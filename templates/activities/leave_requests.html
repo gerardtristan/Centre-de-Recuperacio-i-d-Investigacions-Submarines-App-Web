@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n fitxes %}
-{# ENC-076 (P-1136 C; RN-M02-67; AC31): les baixes d'activitats que els socis demanen fora de termini. Una targeta per a cada pendent, amb un sol motiu i les dues respostes; les tancades, en una taula amb l'estat, qui les ha tractades i el motiu. Els formularis surten segons el permís i mai sobre la pròpia; el servidor ho torna a comprovar. Del participant, només el nom i si ha pagat: cap import ni dada de contacte. Cap diner no torna sol. #}
+{# ENC-076 (P-1136 C; RN-M02-67; AC31): les baixes d'activitats que els socis demanen fora de termini. Una targeta per a cada pendent, amb un sol motiu i les dues respostes; les tancades són a la pestanya «Historial» (ENC-145). Els formularis surten segons el permís i mai sobre la pròpia; el servidor ho torna a comprovar. Del participant, només el nom i si ha pagat: cap import ni dada de contacte. Cap diner no torna sol. #}
 {% block title %}{% translate "Sol·licituds de baixa" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
@@ -9,6 +9,7 @@
     <h1>{% translate "Sol·licituds de baixa" %}</h1>
     <p class="text-2">{% translate "Baixes d'activitats que els socis ja no poden fer sols, perquè el termini ha passat o l'activitat ja ha començat. La inscripció continua fins que algú respon." %}</p>
   </header>
+  {% include "core/_pestanyes_historial.html" with ruta="administration:leave_requests" %}
   {% include "activities/_missatges.html" %}
   {% for row in pending %}{% with leave=row.leave activity=row.leave.enrolment.activity %}
     <section class="targeta altes-targeta" aria-labelledby="baixa-{{ leave.pk }}">
@@ -42,39 +43,4 @@
   {% endwith %}{% empty %}
     <p>{% translate "No hi ha cap baixa per respondre." %}</p>
   {% endfor %}
-
-  {% if page.object_list %}
-    <h2>{% translate "Tancades" %}</h2>
-    <table class="taula">
-      <thead>
-        <tr>
-          <th scope="col">{% translate "Persona" %}</th>
-          <th scope="col">{% translate "Activitat" %}</th>
-          <th scope="col">{% translate "Demanada el" %}</th>
-          <th scope="col">{% translate "Estat" %}</th>
-          <th scope="col">{% translate "Tractada per" %}</th>
-          <th scope="col">{% translate "Motiu de la resposta" %}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {% for leave in page %}
-          <tr>
-            <th scope="row" class="cel-nom">{% persona leave.enrolment.person %}</th>
-            <td data-etiqueta="{% translate 'Activitat' %}">{% activitat leave.enrolment.activity %}</td>
-            <td data-etiqueta="{% translate 'Demanada el' %}"><time datetime="{{ leave.created_at|date:'Y-m-d' }}">{{ leave.created_at|date:"d/m/Y" }}</time></td>
-            <td data-etiqueta="{% translate 'Estat' %}">{% if leave.status == "accepted" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ leave.get_status_display }}</span>{% elif leave.status == "refused" %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {{ leave.get_status_display }}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">–</span> {% translate "Ja no cal respondre-la" %}</span>{% endif %}</td>
-            <td data-etiqueta="{% translate 'Tractada per' %}">{% if leave.decided_by %}{{ leave.decided_by.person }} · <time datetime="{{ leave.decided_at|date:'Y-m-d' }}">{{ leave.decided_at|date:"d/m/Y" }}</time>{% else %}—{% endif %}</td>
-            <td class="text-llarg" data-etiqueta="{% translate 'Motiu de la resposta' %}">{{ leave.decision_reason|default:"—" }}</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
-    {% if page.paginator.num_pages > 1 %}
-      <nav class="accions" aria-label="{% translate 'Pàgines de les tancades' %}">
-        {% if page.has_previous %}<a class="boto boto-petit" href="{% querystring pagina=page.previous_page_number %}">{% translate "Anterior" %}</a>{% endif %}
-        <span aria-current="page">{% blocktranslate with number=page.number total=page.paginator.num_pages %}Pàgina {{ number }} de {{ total }}{% endblocktranslate %}</span>
-        {% if page.has_next %}<a class="boto boto-petit" href="{% querystring pagina=page.next_page_number %}">{% translate "Següent" %}</a>{% endif %}
-      </nav>
-    {% endif %}
-  {% endif %}
 {% endblock %}

@@ -1,0 +1,19 @@
+{% load i18n fitxes %}
+{# ENC-123 (P-1275 B): les inscripcions de la persona, amb AC7 i AC8 (`activities.reports.enrolments_of`). Només de lectura: cap motiu, requisit ni preu. #}
+{% if s.rows %}
+  <table class="taula">
+    <caption class="visualment-amagat">{% translate "Inscripcions a activitats, de la més recent a la més antiga" %}</caption>
+    <thead><tr><th scope="col">{% translate "Activitat" %}</th><th scope="col">{% translate "Data" %}</th><th scope="col">{% translate "Inscripció" %}</th></tr></thead>
+    <tbody>
+      {% for enrolment in s.rows %}
+        <tr>
+          <th scope="row" class="cel-nom">{% activitat enrolment.activity %}</th>
+          <td data-etiqueta="{% translate 'Data' %}"><time datetime="{{ enrolment.activity.starts_on|date:'Y-m-d' }}">{{ enrolment.activity.starts_on|date:"d/m/Y" }}</time></td>
+          <td data-etiqueta="{% translate 'Inscripció' %}">{% include "members/_enrolment_status.html" %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+<p class="text-2">{% translate "Les inscripcions cancel·lades o caducades no surten aquí." %}</p>
+{% include "members/_section_more.html" %}

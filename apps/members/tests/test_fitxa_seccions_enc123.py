@@ -26,7 +26,9 @@ from apps.members.tests.test_route_permissions import a_member, client_for
 pytestmark = pytest.mark.django_db
 D = datetime.date
 R = Role.Code
-KEYS = ["quotes", "llicencia", "historial", "data-alta", "consentiments"]
+KEYS = [
+    "quotes", "activitats", "llicencia", "pagaments", "historial", "data-alta", "consentiments",
+]  # fmt: skip
 
 
 def detail(member, query=""):

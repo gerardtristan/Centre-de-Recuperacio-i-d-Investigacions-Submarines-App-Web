@@ -56,7 +56,7 @@ def test_the_treasurer_refunds_a_cancelled_enrolment(page, live_server, paid_enr
     page.get_by_label("Tipus").select_option(label="Inscripció")
     page.get_by_role("button", name="Filtra").click()
     expect(page).to_have_url(re.compile(r"\?tipus=inscripcio$"))  # el text no hi surt
-    expect(page.locator("#llistat-resum")).to_have_text("1 per decidir")
+    expect(page.locator("#llistat-resum")).to_have_text("1 de 1 per decidir")
     review("devolucions-cerca")
 
     proposals.get_by_role("link", name="Revisa").click()

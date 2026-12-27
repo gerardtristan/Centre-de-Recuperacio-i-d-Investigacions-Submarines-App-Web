@@ -15,6 +15,7 @@ from apps.members.tests.test_cards import make_member
 from apps.payments.models import DirectDebitRemittance, SepaMandate
 from apps.payments.tests import test_mandates
 from apps.payments.tests.test_mandates_list import account, member, members, sign, text  # noqa: F401
+from apps.payments.tests.test_remittances import collection_date, new_member, signer  # noqa: F401
 from apps.treasury.tests.test_views import client_for
 
 pytestmark = pytest.mark.django_db
@@ -135,10 +136,11 @@ def test_1_remittances_by_period_amount_date_and_order(treasurer, remittances):
     assert periods(treasurer.get(REMITTANCES, {"ordre": "periode"})) == [first, second]
 
 
-def test_the_search_never_creates_a_remittance(treasurer, remittances):
+def test_the_search_never_creates_a_remittance(treasurer, remittances, signer, text):  # noqa: F811
     """El POST de la barra només llegeix, també amb els camps de «Sí, crea la remesa»."""
-    form = {"period": "x", "collection_date": "2030-01-01", "previewed": "2030-01-01"}
-    form["confirm"] = "1"
+    new_member(3, signer=signer, text=text)  # hi ha una quota per cobrar
+    day = str(collection_date())
+    form = {"period": "x", "collection_date": day, "previewed": day, "confirm": "1"}
     response = treasurer.post(REMITTANCES, {**form, "ordre": "", "q": "cap"})
     assert "Cap remesa amb aquests filtres." in response.content.decode()
     assert response.context["preview"] is None and DirectDebitRemittance.objects.count() == 2

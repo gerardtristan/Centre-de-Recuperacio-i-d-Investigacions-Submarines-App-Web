@@ -130,9 +130,9 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-118](#enc-118) | PILOT | Important | Un import cobrat diferent, un pagament a mà amb una transferència anunciada i el correu «Ja pots tornar a pagar» | — (MAN-64, P-1266 = A, P-1267 = A) | fet a la #1128 |
 | [ENC-119](../plans/millores-2026-12/lot-a.md#enc-119) | DISSENY | Millora | Les peces comunes del llistat i de la fitxa | — | fet a la #1136 |
 | [ENC-120](../plans/millores-2026-12/lot-a.md#enc-120) | PILOT | Millora | El servei comú de llistats, als socis i als pagaments | — | fet a la #1170, la #1171 i la #1173 |
-| [ENC-121](../plans/millores-2026-12/lot-a.md#enc-121) | PILOT | Millora | La resta de llistats | l'ENC-120 | fet en part a la #1176, la #1186 i la #1188 (a) |
 | [ENC-122](../plans/millores-2026-12/lot-a.md#enc-122) | PILOT | Millora | Tot nom porta a la seva fitxa | — | fet a la #1145; les pantalles de diners (P-1293), a la #1190 |
-| [ENC-123](../plans/millores-2026-12/lot-a.md#enc-123) | PILOT | Millora | Seccions plegables a la fitxa del soci | l'ENC-119 | fet a la #1175 i la #1178 |
+| [ENC-121](../plans/millores-2026-12/lot-a.md#enc-121) | PILOT | Millora | La resta de llistats | l'ENC-120 | fet: tresoreria i pagaments, a la #1176, la #1186 i la #1188; activitats, homologacions i baixes, a la #1177, llicències, a la #1179, i material, web i registre d'activitat, a la #1181, la #1183 i la #1184 |
+| [ENC-123](../plans/millores-2026-12/lot-a.md#enc-123) | PILOT | Millora | Seccions plegables a la fitxa del soci | l'ENC-119 | fet a la #1175, la #1178 i la #1182 |
 | [ENC-124](../plans/millores-2026-12/lot-a.md#enc-124) | DISSENY | Millora | «Altes pendents» a tota l'amplada | — | fet a la #1146 |
 | [ENC-125](../plans/millores-2026-12/lot-a.md#enc-125) | PILOT | Millora | Duplicar des del llistat d'activitats | — | fet a la #1150 |
 | [ENC-126](../plans/millores-2026-12/lot-a.md#enc-126) | PILOT | Millora | «Afegeix-ne un de nou» als desplegables de catàleg | — | fet a la #1172 i la #1180 |
@@ -154,7 +154,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-142](../plans/millores-2026-12/lot-e.md#enc-142) | PILOT | Millora | Tipus d'activitat amb característiques | — | — |
 | [ENC-143](../plans/millores-2026-12/lot-e.md#enc-143) | PILOT i DISSENY | Millora | Menú: Cursos i Activitats | l'ENC-142 | — |
 | [ENC-144](../plans/millores-2026-12/lot-e.md#enc-144) | PILOT i DISSENY | Millora | Inscripció presencial completa | l'ENC-140 (la part b) | — |
-| [ENC-145](../plans/millores-2026-12/lot-e.md#enc-145) | PILOT | Millora | Historial de baixes | — | — |
+| [ENC-145](../plans/millores-2026-12/lot-e.md#enc-145) | PILOT | Millora | Historial de baixes | — | fet a la #1177 |
 | [ENC-146](../plans/millores-2026-12/lot-e.md#enc-146) | PILOT i DISSENY | Millora | «Impacte ambiental», pestanya de l'activitat, amb comentaris i fitxers | — | — |
 | [ENC-147](../plans/millores-2026-12/lot-e.md#enc-147) | PILOT i DISSENY | Millora | Medi ambient: resultats, projectes i documents | l'ENC-146 | — |
 | [ENC-148](../plans/millores-2026-12/lot-f.md#enc-148) | PILOT i DISSENY | Millora | Llistes de material, amb obligatori i opcional | l'ENC-142 | — |

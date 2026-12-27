@@ -398,9 +398,9 @@ STATEMENT_ORDERS = {
 
 
 def _found_lines(states, data, *, names):
-    """Les línies dels filtres (ENC-121). El text es busca al que surt a la fila: el concepte del
-    banc, ja amb els números de compte tapats, la liquidació i els càrrecs; el nom de les
-    persones, només amb P4."""
+    """Les línies dels filtres (ENC-121). Es busca al que surt a la fila, menys els moviments
+    d'una línia ja casada: el concepte del banc, ja amb els números de compte tapats, la
+    liquidació i els càrrecs; el nom de les persones, només amb P4."""
     states = states.filter(between(data, "statement_line__value_date"))
     if data.get("estat"):
         states = states.filter(status=data["estat"])

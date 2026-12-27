@@ -165,6 +165,22 @@ def test_1_refunds_by_date_kind_and_order(client, waiting):
     assert "Cap devolució amb aquests filtres." in response.content.decode()
 
 
+@pytest.mark.parametrize("order", ["data", "import"])
+def test_1_two_refunds_with_the_same_key_never_tie(
+    client, licence_proposal, make_person, treasurer, order
+):
+    """La mateixa clau en dues taules: un empat perdria una fila entre dues pàgines."""
+    cents, at = licence_proposal.amount_cents, licence_proposal.created_at
+    payment = paid(make_person("Pau", "Serra"), amount=cents)
+    RefundRequest.objects.create(
+        pk=licence_proposal.pk, key=uuid4(), payment=payment, amount_cents=cents, reason="Prova",
+        channel="bank", requested_by=treasurer,
+    )  # fmt: skip
+    RefundRequest.objects.update(created_at=at)
+    found = kinds(client.get(REFUNDS, {"ordre": order}))
+    assert len(found) == 2 and kinds(client.get(REFUNDS, {"ordre": f"-{order}"})) == found[::-1]
+
+
 def test_the_refunds_make_the_same_queries_with_more_rows(client, waiting, make_person):
     with CaptureQueriesContext(connection) as few:
         client.get(REFUNDS)

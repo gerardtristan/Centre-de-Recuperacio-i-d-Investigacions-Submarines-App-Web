@@ -230,7 +230,8 @@ class RefundFilterForm(ListingForm):
     )
 
 
-REFUND_ORDERS = {"data": ["created_at"], "import": ["amount_cents"]}
+# El tipus desempata: la mateixa clau pot sortir a més d'una de les quatre taules.
+REFUND_ORDERS = {"data": ["created_at", "tipus"], "import": ["amount_cents", "tipus"]}
 
 
 def _found(data, *, names, references):
