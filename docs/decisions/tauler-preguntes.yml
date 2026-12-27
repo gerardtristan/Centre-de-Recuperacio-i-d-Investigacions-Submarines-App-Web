@@ -169,13 +169,13 @@ opcions:
 
   P-1290:
     opcions:
-      A: "Només l'estat, qui l'ha resolta i quan, el motiu, el tipus demanat i el número de soci; les dades de la persona ja no hi surten."
-      B: "El mateix que quan era pendent (dades de la persona, textos acceptats i historial), sense els botons."
-      D: "Una altra opció: la dius tu."
+      A: "Només l'estat, qui l'ha resolta i quan, el motiu, el tipus demanat i, amb el permís de veure els socis (P4), el número de soci; ni el nom ni les dades de la persona hi surten."
+      B: "El mateix que quan era pendent (nom, dades de la persona, textos acceptats i historial), sense els botons."
+      C: "Una altra opció: la dius tu."
     recomanada: A
     perque: >-
-      Un cop resolta, ningú no necessita el document ni l'adreça per decidir res; qui té permís els
-      troba a la fitxa del soci. Només canvia què es pinta: no toca cap dada.
+      Un cop resolta, ningú no necessita el nom, el document ni l'adreça per decidir res; qui té
+      permís els troba a la fitxa del soci. Només canvia què es pinta: no toca cap dada.
     data: 2026-12-26
 
 noves:

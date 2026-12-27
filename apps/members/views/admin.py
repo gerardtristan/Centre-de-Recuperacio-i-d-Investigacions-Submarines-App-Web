@@ -730,8 +730,9 @@ def join_requests_view(request):
 def join_request_detail_view(request, pk):
     """Fitxa d'una alta: tot el que s'ha escrit i acceptat, i aprovar-la o rebutjar-la (ENC-136,
     decisió 134) amb les mateixes rutes que la llista. Mateixos permisos que la llista: P3a per
-    veure-la, C1 per la data de naixement i C2 per document i adreça. Una alta ja resolta només diu
-    l'estat, qui l'ha resolta i quan: les dades de la persona ja no hi arriben (P-1290)."""
+    veure-la, C1 per la data de naixement i C2 per document i adreça. D'una alta ja resolta, la
+    plantilla només en pinta l'estat, qui l'ha resolta i quan, el motiu, el tipus demanat i, amb
+    P4, el número de soci: ni el nom ni cap dada de la persona (P-1290, opció A)."""
     perms, context = _join_flags(request)
     join_request = get_object_or_404(
         _joins().select_related("resolved_by__person").prefetch_related("acceptances__legal_text"),
@@ -739,10 +740,10 @@ def join_request_detail_view(request, pk):
     )
     context["jr"] = join_request
     if join_request.status != MemberRequest.Status.PENDING:
+        # El número de soci, només amb P4, com la fitxa del soci (el President no en té, 074).
         approved = join_request.status == MemberRequest.Status.APPROVED
-        context["member"] = getattr(join_request.person, "member", None) if approved else None
-        # La fitxa del soci demana P4: sense, el número sense enllaç (el President, 074).
-        context["can_open_member"] = has_perm(request.user, roster.LIST, permissions=perms)
+        if approved and has_perm(request.user, roster.LIST, permissions=perms):
+            context["member"] = getattr(join_request.person, "member", None)
         return render(request, "members/join_request_detail.html", context)
     row = _join_row(
         join_request,
@@ -780,15 +781,19 @@ def _back_to_requests(request, pk):
 def _resolve(request, pk, action):
     join_request = get_object_or_404(MemberRequest, pk=pk, kind=MemberRequest.Kind.JOIN)
     # T-M01-45 (1): l'error surt a dalt de la llista; diu de quina sol·licitud és amb el nom que
-    # ja hi surt a la targeta (qui hi arriba té P3a i el veu igualment).
+    # ja hi surt a la targeta (qui hi arriba té P3a i el veu igualment). D'una alta que ja no és
+    # pendent, el nom ja no surt enlloc (ENC-136, P-1290): «Alta» i el número.
     failed = _("%(person)s: %(error)s")
+    who = join_request.person
+    if join_request.status != MemberRequest.Status.PENDING:
+        who = _("Alta %(number)s") % {"number": join_request.pk}
     try:
         message = action(join_request)
     except OwnMemberChange as error:
-        messages.error(request, failed % {"person": join_request.person, "error": error.args[0]})
+        messages.error(request, failed % {"person": who, "error": error.args[0]})
     except ValidationError as error:
         text = " ".join(error.messages)
-        messages.error(request, failed % {"person": join_request.person, "error": text})
+        messages.error(request, failed % {"person": who, "error": text})
     else:
         messages.success(request, message)
     return _back_to_requests(request, pk)

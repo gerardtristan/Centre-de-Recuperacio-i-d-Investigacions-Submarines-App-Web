@@ -12,6 +12,7 @@ import pytest
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.core import privacy as core_privacy
 from apps.core.models import OutgoingEmail, Role, RolePermission
 from apps.core.tests import conftest as core_conftest
 from apps.members import admissions, services
@@ -33,6 +34,10 @@ LIST = "administration:join_requests"
 APPROVE = "administration:join_approve"
 REJECT = "administration:join_reject"
 FROM_DETAIL = {"torna": "fitxa"}
+# `torna` no és cap adreça: qualsevol altre valor torna a la llista, com sense.
+ORIGINS = pytest.mark.parametrize(
+    "data", [{}, FROM_DETAIL, {"torna": "//evil.example"}], ids=["llista", "fitxa", "inventat"]
+)
 R = MemberRequest.Status
 
 
@@ -48,6 +53,11 @@ def url(name, join_request):
 def detail(client, join_request):
     """La fitxa com la llegeix una persona (amb els apòstrofs sense codificar)."""
     return html.unescape(client.get(url(DETAIL, join_request)).content.decode())
+
+
+def content(page):
+    """El cos de la pantalla, sense el menú ni la capçalera."""
+    return page.split('id="contingut"')[1].split("</main>")[0]
 
 
 def outcome(join_request):
@@ -78,33 +88,36 @@ def test_the_detail_has_the_duplicate_warning_above_the_buttons(secretary):
     assert approve < page.index("Dades de la persona")
     assert 'name="identitat_comprovada"' in page  # la mateixa casella que la llista
     assert page.count('name="torna" value="fitxa"') == 2
-    assert 'name="motiu"' in page and "required" in page
+    assert f'<textarea id="motiu-{join_request.pk}" name="motiu" rows="3" required>' in page
+    assert ">Rebutja</summary>" in page and "…" not in content(page)  # sense «…» (ENC-119)
 
 
 # --- Criteri 1: el resultat és el mateix que des de la llista ----------------------------------
 
 
-@pytest.mark.parametrize("data", [{}, FROM_DETAIL], ids=["llista", "fitxa"])
+@ORIGINS
 def test_ca1_approving_gives_the_same_result_from_the_list_and_the_detail(secretary, data):
     set_counter(12)
     join_request = a_request()
     client = admin_client(secretary)
     response = client.post(url(APPROVE, join_request), data)
     assert response.status_code == 303
-    assert response["Location"] == (url(DETAIL, join_request) if data else reverse(LIST))
+    back = url(DETAIL, join_request) if data == FROM_DETAIL else reverse(LIST)
+    assert response["Location"] == back
     assert outcome(join_request) == (
         R.APPROVED, "", True, (Member.Status.PENDING, 13), 1, ["invitacio-compte"], 1, 0,
     )  # fmt: skip
     assert "número 13" in client.get(response["Location"]).content.decode()
 
 
-@pytest.mark.parametrize("data", [{}, FROM_DETAIL], ids=["llista", "fitxa"])
+@ORIGINS
 def test_ca1_rejecting_gives_the_same_result_from_the_list_and_the_detail(secretary, data):
     join_request = a_request()
     client = admin_client(secretary)
     response = client.post(url(REJECT, join_request), {"motiu": REASON, **data})
     assert response.status_code == 303
-    assert response["Location"] == (url(DETAIL, join_request) if data else reverse(LIST))
+    back = url(DETAIL, join_request) if data == FROM_DETAIL else reverse(LIST)
+    assert response["Location"] == back
     assert outcome(join_request) == (
         R.REJECTED, REASON, True, None, 0, [admissions.REJECTION_TEMPLATE], 0, 1,
     )  # fmt: skip
@@ -185,54 +198,101 @@ def test_ca3_nobody_resolves_their_own_request_from_the_detail(make_admin, route
 # --- Criteri 4: una alta ja resolta no ensenya botons, i diu qui i quan ------------------------
 
 
-def resolved_page(client, join_request):
+def resolved_page(client, join_request, name):
+    """La fitxa d'una alta resolta: cap formulari, «Alta» i el número al títol i a l'encapçalament
+    i, si en té, la data de la resolució. El nom de la persona (`name`) no hi és enlloc."""
     page = detail(client, join_request)
     for text in (url(APPROVE, join_request), url(REJECT, join_request), "Aprova l'alta", "<form"):
-        assert text not in page.split('id="contingut"')[1].split("</main>")[0]
-    when = timezone.localtime(MemberRequest.objects.get(pk=join_request.pk).resolved_at)
-    assert when.strftime("%d/%m/%Y %H:%M") in page
+        assert text not in content(page)
+    assert f"<title>Alta {join_request.pk} · C.R.I.S.</title>" in page
+    assert f"<h1>Alta {join_request.pk} <span" in page
+    for part in (name, *name.split()):
+        assert part not in page
+    resolved_at = MemberRequest.objects.get(pk=join_request.pk).resolved_at
+    if resolved_at:
+        assert timezone.localtime(resolved_at).strftime("%d/%m/%Y %H:%M") in page
     return page
+
+
+def a_data_person():
+    """Una persona amb totes les dades que la fitxa pendent ensenya, per comprovar que no surten."""
+    person = a_person("Xènia", "Sentinella", email="xenia.sentinella@example.org")
+    person.phone, person.address = "600111222", "Carrer Inventat 1"
+    person.save()
+    return person, (
+        "600111222", "Carrer Inventat 1", "14/02/1990", "xenia.sentinella@example.org",
+        person.id_document_number,
+    )  # fmt: skip
 
 
 def test_ca4_an_approved_request_has_no_buttons_and_says_who_and_when(make_admin, secretary):
     set_counter(40)
-    person = a_person("Anna", "Resolta", email="anna.resolta@example.org")
-    person.phone, person.address = "600111222", "Carrer Inventat 1"
-    person.save()
+    person, data = a_data_person()
     join_request = a_request(person, birth=datetime.date(1990, 2, 14))
+    assert "Xènia Sentinella" in detail(admin_client(secretary), join_request)  # pendent, sí
     admissions.approve_join(join_request, by=secretary)
-    page = resolved_page(admin_client(secretary), join_request)
+    page = resolved_page(admin_client(secretary), join_request, "Xènia Sentinella")
     assert "Aprovada" in page and "Pendent de revisar" not in page
     assert f"Resolta per</dt><dd>{secretary.person}</dd>" in page
     member = Member.objects.get(person=person)
-    assert reverse("administration:member_detail", args=[member.pk]) in page  # amb P4
-    assert "Número 41" in page
-    # P-1290: resolta, les dades de la persona ja no hi surten.
-    for hidden in ("600111222", "Carrer Inventat 1", "14/02/1990", person.id_document_number):
+    link = reverse("administration:member_detail", args=[member.pk])
+    assert f'<a href="{link}">Número 41</a>' in page  # amb P4, el número i l'enllaç
+    for hidden in data:  # P-1290 (A): resolta, ni el nom ni les dades de la persona
         assert hidden not in page
-    assert "anna.resolta@example.org" not in page
-    # Sense P4 (el President, 074), el número sense l'enllaç a la fitxa del soci.
-    page = resolved_page(admin_client(make_admin(Role.Code.PRESIDENT)), join_request)
-    assert "Número 41" in page
-    assert reverse("administration:member_detail", args=[member.pk]) not in page
+    # Sense P4 (el President, 074), ni el número ni l'enllaç.
+    page = resolved_page(
+        admin_client(make_admin(Role.Code.PRESIDENT)), join_request, "Xènia Sentinella"
+    )
+    assert "Número" not in page and link not in page and "Soci</dt>" not in page
+    assert f"Resolta per</dt><dd>{secretary.person}</dd>" in page
 
 
 def test_ca4_a_rejected_request_has_no_buttons_and_says_who_when_and_why(secretary):
-    join_request = a_request(a_person("Rita", "Rebutjada"))
+    person, data = a_data_person()
+    join_request = a_request(person, birth=datetime.date(1990, 2, 14))
     admissions.reject_join(join_request, by=secretary, reason=REASON)
-    page = resolved_page(admin_client(secretary), join_request)
+    page = resolved_page(admin_client(secretary), join_request, "Xènia Sentinella")
     assert "Rebutjada" in page and REASON in page
     assert f"Resolta per</dt><dd>{secretary.person}</dd>" in page
     assert "Número" not in page  # no s'ha creat cap soci
+    for hidden in data:
+        assert hidden not in page
 
 
-def test_ca4_a_resolved_request_cannot_be_resolved_again_from_the_detail(secretary):
-    join_request = a_request()
+def test_ca4_a_cancelled_request_has_no_buttons_and_no_name(secretary):
+    """Una alta cancel·lada sense qui ni quan (les tanca l'esborrat RGPD o venen d'abans)."""
+    join_request = a_request(a_person("Xènia", "Sentinella"), status=R.CANCELLED)
+    page = resolved_page(admin_client(secretary), join_request, "Xènia Sentinella")
+    assert "Cancel·lada" in page
+    assert "Resolta per</dt><dd>—</dd>" in page and "Resolta el</dt><dd>—</dd>" in page
+
+
+def test_ca4_the_resolved_detail_of_an_anonymised_person_only_has_the_reference(
+    make_admin, secretary
+):
+    person, data = a_data_person()
+    join_request = a_request(person, birth=datetime.date(1990, 2, 14))
+    admissions.reject_join(join_request, by=secretary, reason=REASON)
+    erased = core_privacy.anonymise_person(person, by=make_admin(Role.Code.ADMINISTRATOR))
+    assert erased.anonymous_ref == f"A-{person.pk:04d}"
+    page = resolved_page(admin_client(secretary), join_request, "Xènia Sentinella")
+    # El motiu escrit a mà se substitueix per la referència (028); la resta, com abans.
+    assert f"Motiu de la resolució</dt><dd>{erased.anonymous_ref}</dd>" in page
+    assert "Rebutjada" in page and f"Resolta per</dt><dd>{secretary.person}</dd>" in page
+    for hidden in (REASON, *data):
+        assert hidden not in page
+
+
+@pytest.mark.parametrize("data", [{}, FROM_DETAIL], ids=["llista", "fitxa"])
+def test_ca4_a_resolved_request_cannot_be_resolved_again_and_the_error_has_no_name(secretary, data):
+    join_request = a_request(a_person("Xènia", "Sentinella"))
     admissions.reject_join(join_request, by=secretary, reason=REASON)
     client = admin_client(secretary)
-    response = client.post(url(APPROVE, join_request), FROM_DETAIL)
-    assert response["Location"] == url(DETAIL, join_request)
-    assert "Aquesta sol·licitud ja no està pendent." in detail(client, join_request)
+    response = client.post(url(APPROVE, join_request), data)
+    assert response["Location"] == (url(DETAIL, join_request) if data else reverse(LIST))
+    page = html.unescape(client.get(response["Location"]).content.decode())
+    assert f"Alta {join_request.pk}: Aquesta sol·licitud ja no està pendent." in page
+    assert "Sentinella" not in page  # ni a la fitxa ni a dalt de la llista
     assert not Member.objects.exists()
 
 

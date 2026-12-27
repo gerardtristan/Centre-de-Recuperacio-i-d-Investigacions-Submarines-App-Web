@@ -47,7 +47,7 @@
     </form>
   {% endif %}
   <details class="altes-rebuig">
-    <summary class="boto boto-text">{% translate "Rebutja…" %}</summary>
+    <summary class="boto boto-text">{% translate "Rebutja" %}</summary>
     <form class="formulari" method="post" action="{% url 'administration:join_reject' jr.pk %}">
       {% csrf_token %}
       {% if torna %}<input type="hidden" name="torna" value="{{ torna }}">{% endif %}
