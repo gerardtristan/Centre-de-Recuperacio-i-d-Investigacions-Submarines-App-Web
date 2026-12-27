@@ -268,7 +268,9 @@ def editor_action_view(request, pk):
         if action == "update":
             form, status, revision = save_block(request, page, previous, index)
             if status == 400:
-                return _editor(request, page, form=form, selected=index, status=status)
+                # Porta la revisió actual: si algú altre havia desat, també la vista prèvia sencera.
+                return _editor(request, page, form=form, selected=index, status=status,
+                               previous=[] if behind else None)  # fmt: skip
             if status == 409:  # el formulari, de nou amb el bloc tal com és ara
                 messages.error(request, " ".join(form.non_field_errors()))
                 return _done(request, page, [], index, status=409)
