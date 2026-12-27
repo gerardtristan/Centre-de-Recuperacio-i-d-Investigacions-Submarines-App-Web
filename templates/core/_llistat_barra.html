@@ -8,7 +8,7 @@
     {% for field in listing.form %}{% if field.name == "q" %}
       <div class="camp camp-ample"><label for="{{ field.id_for_label }}">{{ field.label }}</label><span class="camp-cerca">{% icona "search" %}{{ field }}</span>{{ field.errors }}</div>
     {% else %}{% include "accounts/_camp.html" %}{% endif %}{% endfor %}
-    <button class="boto boto-principal" type="submit" id="llistat-filtra">{% translate "Filtra" %}</button>
+    <button class="boto" type="submit" id="llistat-filtra">{% translate "Filtra" %}</button>
   </form>
   {% if listing.filtered %}<a class="treu-filtres" href="{{ request.path }}">{% translate "Treu els filtres" %}</a>{% endif %}
 </div>
