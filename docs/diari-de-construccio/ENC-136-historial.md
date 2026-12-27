@@ -23,6 +23,11 @@
 - **Amb dues files de pestanyes, a 1280 px ja no hi cabien vuit altes** ([ENC-124](../plans/millores-2026-12/lot-a.md#enc-124)): ho va dir la seva prova al navegador. Les dues tires van de costat i, al mòbil, una sota l'altra.
 - **Les dues pestanyes comparteixen el nom de la ruta**, perquè el menú marqui la mateixa entrada i la taula de permisos en declari un de sol. L'ordre de les dues rutes importa, i una prova el comprova.
 
+## Revisió independent (27/12/2026)
+Cap error que n'aturi la fusió. S'hi han afegit:
+- **Un avís a la fitxa resolta** si el document ja era d'una altra persona: el nom és el d'aquella persona, no el que va escriure qui va enviar l'alta. La fitxa pendent ja ho deia.
+- **Proves de tres coses que ja funcionaven i cap prova no vigilava:** les baixes i els canvis de tipus no surten a l'historial, una readmissió rebutjada no porta el número de soci i el navegador no desa la pàgina.
+
 ## Com se sap que funciona
 - `test_altes_historial_p1290.py`: les pestanyes i el nombre, l'ordre, la cerca (nom i número), les dates, l'estat, el President sense P4, qui no té P3a, una persona anonimitzada, les pàgines i les consultes.
 - `test_alta_fitxa_enc136.py`: la fitxa resolta amb el nom i sense cap altra dada.
