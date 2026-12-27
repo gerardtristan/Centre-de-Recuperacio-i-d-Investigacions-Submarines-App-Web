@@ -119,7 +119,7 @@ def test_p_229_a_a_partial_refund_writes_the_payer_and_is_noted_on_the_receipt(
     receipt = Receipt.objects.get()
     [mail] = OutgoingEmail.objects.filter(template=refunds.PAYER_TEMPLATE)
     assert mail.to_address == "anna.prova@example.org"
-    assert mail.subject == "T'hem tornat 20,00\xa0€"
+    assert mail.subject == "T'hem tornat 20,00 €"  # l'assumpte plega els espais
     assert f"La devolució queda anotada al rebut {receipt.number}." in mail.body_text
     assert "tornen per on vas pagar" in mail.body_text
     assert REASON not in mail.body_text and REASON not in mail.subject  # el motiu és intern

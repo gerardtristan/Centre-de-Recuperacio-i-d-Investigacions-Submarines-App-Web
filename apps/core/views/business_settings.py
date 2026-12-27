@@ -105,7 +105,9 @@ class ValueForm(forms.Form):
         if kind == T.INTEGER:
             field = forms.IntegerField()
         elif kind == T.CENTS:
-            field = EuroField(max_cents=999_999_999)  # el rang de cada valor el comprova el servei
+            signed = setting.min_value is None or setting.min_value < 0
+            # el rang de cada valor el comprova el servei
+            field = EuroField(max_cents=999_999_999, signed=signed)
         elif kind == T.BOOLEAN:
             field = forms.TypedChoiceField(
                 choices=[("1", _("Sí")), ("0", _("No"))], coerce=lambda v: v == "1"

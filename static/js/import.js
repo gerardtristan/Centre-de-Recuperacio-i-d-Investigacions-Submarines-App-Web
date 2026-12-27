@@ -6,11 +6,13 @@
   var AMOUNT = /^(?:([1-9]\d{0,2}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?|(\d+)\.(\d{1,2}))$/;
 
   function format(text) {
-    var match = AMOUNT.exec(text.replace(/[€\s]/g, ''));
+    var compact = text.replace(/[€\s]/g, '');
+    var sign = /^[-−]/.test(compact) ? '-' : '';
+    var match = AMOUNT.exec(compact.slice(sign.length));
     if (!match) return text;
     var units = (match[1] || match[3]).replace(/\./g, '').replace(/^0+(?=\d)/, '');
     var cents = ((match[2] || match[4] || '') + '00').slice(0, 2);
-    return units.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + cents;
+    return sign + units.replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + cents;
   }
 
   // Delegat al document: també val per als camps que porta l'HTMX.

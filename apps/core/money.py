@@ -38,13 +38,17 @@ def price(cents: int) -> str:
     return gettext("Gratuït") if cents == 0 else euros(cents)
 
 
-def parse_amount(text: str) -> int:
-    """Els cèntims d'un import escrit a mà, sense signe. `ValueError` si no és un import."""
-    match = _AMOUNT.match("".join(text.replace(CURRENCY, "").split()))
+def parse_amount(text: str, *, signed: bool = False) -> int:
+    """Els cèntims d'un import escrit a mà. `ValueError` si no és un import; el signe negatiu
+    només s'accepta amb `signed` (un llindar pot ser negatiu; un preu, no)."""
+    compact = "".join(text.replace(CURRENCY, "").split())
+    negative = signed and compact.startswith(("-", "−"))
+    match = _AMOUNT.match(compact[1:] if negative else compact)
     if not match:
         raise ValueError(text)
     units = (match[1] or match[3]).replace(".", "")
-    return int(units) * 100 + int((match[2] or match[4] or "").ljust(2, "0"))
+    cents = int(units) * 100 + int((match[2] or match[4] or "").ljust(2, "0"))
+    return -cents if negative else cents
 
 
 class EuroInput(forms.TextInput):
@@ -79,20 +83,22 @@ class EuroField(forms.Field):
         "max": _("L'import ha de ser com a màxim %(limit)s."),
     }
 
-    def __init__(self, *, min_cents=None, max_cents=MAX_CENTS, **kwargs):
+    def __init__(self, *, min_cents=None, max_cents=MAX_CENTS, signed=False, **kwargs):
         super().__init__(**kwargs)
-        self.min_cents, self.max_cents = min_cents, max_cents
+        self.min_cents, self.max_cents, self.signed = min_cents, max_cents, signed
+        if signed:
+            self.widget.attrs.pop("inputmode")  # el teclat de números de l'iPhone no té el «-»
 
     def to_python(self, value):
         if value in self.empty_values:
             return None
         try:
-            cents = parse_amount(str(value))
+            cents = parse_amount(str(value), signed=self.signed)
         except ValueError:
             raise forms.ValidationError(self.error_messages["invalid"], code="invalid") from None
         for code, limit, wrong in (
             ("min", self.min_cents, self.min_cents is not None and cents < self.min_cents),
-            ("max", self.max_cents, cents > self.max_cents),
+            ("max", self.max_cents, abs(cents) > self.max_cents),
         ):
             if wrong:
                 raise forms.ValidationError(

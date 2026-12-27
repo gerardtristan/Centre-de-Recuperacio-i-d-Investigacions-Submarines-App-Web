@@ -18,7 +18,6 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from apps.core import business_settings, money
-from apps.core.charges import euros
 from apps.core.models import Setting
 from apps.core.permissions import permission_required, request_permissions
 
@@ -52,7 +51,7 @@ def _prices(row) -> dict:
         "includes_first_licence": getattr(row, "includes_first_licence", False),
         "member": money.price(row.price_member_cents),
         "non_member": money.price(row.price_non_member_cents),
-        "reinforcement": None if reinforcement is None else euros(reinforcement),
+        "reinforcement": None if reinforcement is None else money.price(reinforcement),
     }
 
 

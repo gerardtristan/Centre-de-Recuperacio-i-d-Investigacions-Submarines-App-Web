@@ -59,9 +59,9 @@ def test_the_route_is_the_planned_one():
 
 def test_the_treasurer_sees_the_grant_on_its_own_line_and_the_total(as_role, department):
     html = main_of(as_role(R.TREASURER).get(URL, query(department)).content.decode())
-    assert "Ajuts" in html and "3000,00" in html
+    assert "Ajuts" in html and "3.000,00" in html
     assert "Altres ingressos sense activitat" in html and "50,00" in html
-    assert "Total del departament" in html and "3050,00" in html
+    assert "Total del departament" in html and "3.050,00" in html
     assert "Descarrega el CSV" in html
 
 
