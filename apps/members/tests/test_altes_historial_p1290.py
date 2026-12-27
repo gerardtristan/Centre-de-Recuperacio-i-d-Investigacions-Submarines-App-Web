@@ -165,3 +165,43 @@ def test_pages_and_queries_do_not_grow_with_the_rows(client, staff, joins, monke
     monkeypatch.setattr("apps.core.listing.PER_PAGE", 10)
     response = client.get(HISTORY, {"pagina": "2"})
     assert len(names(response)) == 5 and "Pàgina 2 de 2" in response.content.decode()
+
+
+def test_changes_of_type_and_leaves_are_not_joins(client, staff, joins):
+    for number, kind in ((90, MemberRequest.Kind.CHANGE_TYPE), (91, MemberRequest.Kind.LEAVE)):
+        other = resolved("Quim", "Altres", 25, by=staff, number=number)
+        wanted = None if kind == MemberRequest.Kind.LEAVE else other.requested_type
+        MemberRequest.objects.filter(pk=other.pk).update(
+            kind=kind,
+            birth_date=None,
+            member=other.person.member,
+            requested_type=wanted,
+            request_reason=REASON,
+        )
+        assert names(client.get(HISTORY)) == ["Àlex", "Biel", "Núria"]
+        detail = reverse("administration:join_request_detail", args=[other.pk])
+        assert client.get(detail).status_code == 404
+
+
+def test_a_rejected_readmission_does_not_carry_the_member_number(client, staff):
+    join = resolved("Rosa", "Torna", 8, by=staff, status=R.REJECTED, number=88)
+    response = client.get(HISTORY)
+    assert names(response) == ["Rosa"] and ">88<" not in response.content.decode()
+    assert names(client.post(HISTORY, {"q": "88"})) == []
+    detail = client.get(reverse("administration:join_request_detail", args=[join.pk]))
+    assert "Número 88" not in detail.content.decode()
+
+
+def test_the_history_is_never_stored_by_the_browser(client, joins):
+    for response in (client.get(HISTORY), client.post(HISTORY, {"q": "garcia"}, headers=HTMX)):
+        assert "no-store" in response["Cache-Control"]
+
+
+def test_a_name_that_was_already_on_the_platform_is_said(client, joins):
+    """Amb el document d'una altra persona, l'alta porta el nom d'ella, no el de qui l'envia."""
+    join, said = joins[1], "no el que va escriure qui va enviar"
+    detail = reverse("administration:join_request_detail", args=[join.pk])
+    assert said not in client.get(detail).content.decode()
+    join.duplicate_warning = [{"match": "document"}]
+    join.save(update_fields=["duplicate_warning"])
+    assert said in client.get(detail).content.decode()

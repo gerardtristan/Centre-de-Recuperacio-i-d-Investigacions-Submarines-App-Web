@@ -24,6 +24,7 @@
       <div><dt>{% translate "Enviada" %}</dt><dd><time datetime="{{ jr.created_at|date:'c' }}">{{ jr.created_at|date:"d/m/Y H:i" }}</time> · {{ jr.get_channel_display }}</dd></div>
       {% if member %}<div><dt>{% translate "Soci" %}</dt><dd><a href="{% url 'administration:member_detail' member.pk %}">{% blocktranslate with number=member.member_number|default:"—" %}Número {{ number }}{% endblocktranslate %}</a></dd></div>{% endif %}
     </dl>
+    {% if existing_person %}<p class="text-2">{% translate "El document ja era d'una persona de la plataforma: el nom és el d'aquesta persona, no el que va escriure qui va enviar l'alta." %}</p>{% endif %}
     <p class="text-2">{% translate "Aquesta alta ja està resolta: no es pot tornar a aprovar ni a rebutjar. Les altres dades de la persona ja no surten aquí." %}</p>
   </section>
   {% else %}
