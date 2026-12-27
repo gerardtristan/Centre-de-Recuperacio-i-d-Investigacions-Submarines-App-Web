@@ -84,6 +84,12 @@
 
 - **Què cal fer:** una peça comuna: al final del desplegable, «Afegeix-ne un de nou» obre un diàleg amb els camps mínims, desa l'element i el deixa triat, sense perdre el que ja s'havia escrit.
 - **On:** tipus de material, centres, llocs, tipus d'activitat, subtipus i projectes de medi ambient, tipus de llicència, nivells i departaments. Cada un amb el servei i el permís que ja té el seu catàleg.
+- **Comprovat al codi (27/12/2026):** els nou catàlegs tenen servei i permís propis, i tots caben en un diàleg curt.
+  - «Tipus d'activitat» vol dir, avui, tipus de sortida: el tipus d'activitat com a dada arriba amb l'ENC-142.
+  - El tipus de llicència es crea sense preu. L'únic desplegable on fa falta és el de «Registra la llicència que algú ja té»; als preus, el formulari de crear-ne un ja és a la mateixa pantalla.
+  - Hi entra tot formulari que tria un element del catàleg per desar-lo. No hi entren els filtres, els formularis de l'àrea del soci ni els desplegables que només ofereixen una part del catàleg (el nivell oficial i el de destinació d'una homologació, que són els d'una agència; el departament d'un document de recerca). El tipus de la primera llicència d'un alumne, tampoc: sense preu no es pot demanar.
+  - El centre habitual d'un lloc ja en pot crear un al mateix formulari (R18-05): es queda com és.
+  - Els centres ja no deixaven crear dos noms idèntics, però sí variants amb altres majúscules, accents o espais. Des d'un desplegable, ara tampoc, com a tots els altres; la pantalla de «Centres» encara les deixa crear. Si ja hi ha dues variants, s'ofereix l'activa.
 - **Fora d'abast:** tarifes i preus. Són diners: porten data d'entrada en vigor i avís al tresorer (RN-AJ-04).
 - **Criteris d'acceptació:** (1) l'opció només surt amb el permís d'editar aquell catàleg; (2) un nom repetit s'avisa i ofereix triar el que ja hi és; (3) queda al registre d'activitat; (4) en tancar el diàleg, el focus torna al desplegable; (5) sense JavaScript, hi ha un enllaç al catàleg.
 
