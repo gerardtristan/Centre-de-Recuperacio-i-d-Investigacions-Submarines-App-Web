@@ -122,12 +122,15 @@ MAP = {
         "static/js/llistat.js",
         "static/js/menu-exporta.js",
     ),
-    # ENC-121 (c): la resta de llistats, amb el servei comú
+    # ENC-121 (c): inventari, revisions, missatges de contacte i subscriptors
     "test_llistats_enc121.py": (
         "apps/equipment/views_inventory.py",
         "apps/equipment/views_reviews.py",
+        "apps/website/admin_views.py",
         "templates/equipment/inventory.html",
         "templates/equipment/reviews.html",
+        "templates/website/admin/contact_inbox.html",
+        "templates/website/admin/subscribers.html",
     ),
     "test_carnet_079.py": (
         "apps/members/cards.py",

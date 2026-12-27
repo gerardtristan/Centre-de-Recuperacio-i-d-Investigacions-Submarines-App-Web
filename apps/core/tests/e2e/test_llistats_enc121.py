@@ -1,5 +1,5 @@
-"""ENC-121 (c), decisió 134: l'inventari i les revisions amb el servei comú de llistats, al
-navegador. Només dades inventades."""
+"""ENC-121 (c), decisió 134: l'inventari, les revisions, els missatges i els subscriptors
+amb el servei comú de llistats, al navegador. Només dades inventades."""
 
 import datetime
 
@@ -8,10 +8,14 @@ from django.urls import reverse
 from django.utils import timezone
 from playwright.sync_api import expect
 
+from apps.core.models import Setting
 from apps.equipment import inventory, reviews
 from apps.equipment.models import EquipmentItem, EquipmentType
+from apps.website import newsletter
+from apps.website.models import NewsletterSubscription
 
 from .conftest import login_admin, make_admin
+from .test_contacte_admin import _message
 
 pytestmark = pytest.mark.e2e
 
@@ -79,3 +83,36 @@ def test_the_two_forms_of_the_inventory_without_javascript(page, live_server, ke
     expect(plain.get_by_text("Peça MAT-0004 afegida.")).to_be_visible(timeout=15_000)
     assert EquipmentItem.objects.count() == 4
     context.close()
+
+
+def test_the_messages_and_the_subscribers(page, live_server, transactional_db, review, page_checks):
+    _message("Quotes", "Núria Inventada", "Quan es paga la quota?")
+    _message("Cursos", "Marc Inventat", "Hi ha curs al gener?")
+    secretary = make_admin("secretaria.llistats", "secretary")
+    login_admin(page, live_server.url, secretary.login)
+    page.goto(f"{live_server.url}{reverse('administration:website_contact')}")
+    review("missatges")
+    search(page, "Motiu, nom o correu", "nuria", "1 missatge")
+    sort(page, "Nom")
+    review("missatges-cerca")
+
+    Setting.objects.filter(key=newsletter.ENABLED).update(initial_value=True)
+    now = timezone.now()
+    for name in ("laia", "biel"):
+        NewsletterSubscription.objects.create(
+            email=f"{name}@example.org", token=name, status="confirmed", requested_at=now,
+            confirmed_at=now,
+        )  # fmt: skip
+    admin = make_admin("administracio.llistats", "administrator")
+    page.context.clear_cookies()
+    login_admin(page, live_server.url, admin.login)
+    path = reverse("administration:website_subscribers")
+    page.goto(f"{live_server.url}{path}")
+    review("subscriptors")
+    search(page, "Correu", "biel", "1 subscripció")
+    sort(page, "Correu")
+    review("subscriptors-cerca")
+    page_checks.expect_download(path)
+    with page.expect_download() as download:  # el botó del costat encara baixa el fitxer sencer
+        page.get_by_role("button", name="Descarrega el CSV").click()
+    assert "laia@example.org" in download.value.path().read_text(encoding="utf-8-sig")
