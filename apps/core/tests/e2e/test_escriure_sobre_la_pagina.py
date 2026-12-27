@@ -178,6 +178,19 @@ def test_the_form_and_the_page_never_overwrite_each_other(page, editing):
     assert stored()["body"] == "Un, des del formulari. I des de la pàgina."
 
 
+def test_from_one_text_to_the_next_the_cursor_goes_where_it_was_clicked(page, editing):
+    """Clicar un altre text desa el d'abans, i el cursor no hi torna."""
+    preview = editing([{"kind": "text", "body": "Un."}, {"kind": "text", "body": "Dos."}])
+    preview.get_by_text("Un.").click()
+    expect(preview.locator("[data-bloc='0'] [role=textbox]")).to_be_focused()
+    page.keyboard.type(" U")
+    preview.get_by_text("Dos.").click()
+    expect(preview.locator("[data-bloc='1'] [role=textbox]")).to_be_focused()
+    page.keyboard.type(" D")
+    save(page)
+    assert [stored(0)["body"], stored(1)["body"]] == ["Un. U", "Dos. D"]
+
+
 def test_criterion_2_pasting_from_word_only_leaves_the_allowed_format(page, editing, page_checks):
     # Els estils i els `onerror` del que s'enganxa no s'apliquen: el navegador ho diu a la consola.
     page_checks.ignore("Content Security Policy")
