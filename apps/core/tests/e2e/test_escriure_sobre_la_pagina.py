@@ -154,7 +154,8 @@ def test_writing_formatting_and_saving(page, editing, review):
         "Primer *paràgraf*,\nen dues línies.\n\n"
         "Segon text. L'aigua és col·lectiva: preu 2\\*3 [nota]!\n\n- Un\n- Dos\n- Tres"
     )
-    # Clicar un altre bloc ho desa i el tria.
+    # Clicar un altre bloc ho desa i el tria. Esc amaga la barra, que tapa el títol.
+    page.keyboard.press("Escape")
     preview.locator("[data-bloc='0']").click()
     expect(page.get_by_role("textbox", name="Text", exact=True)).to_have_value("Títol")
     assert stored(1)["body"].endswith("- Un\n- Dos\n- Tres")
@@ -390,6 +391,10 @@ def test_the_floating_bar_with_the_mouse_and_the_keyboard(page, editing, review)
     page.keyboard.press("Alt+F10")
     expect(bold).to_be_focused()
     page.keyboard.press("Escape")
+    expect(text).to_be_focused()
+    page.keyboard.press("Escape")  # un altre l'amaga, sense sortir del text
+    expect(bar).to_be_hidden()
+    page.keyboard.press("ArrowRight")
     expect(text).to_be_focused()
     bar.get_by_role("button", name="Llista").click()
     expect(body).to_have_value("- ***Vine*** al mar amb nosaltres")

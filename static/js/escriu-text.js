@@ -257,6 +257,7 @@
     if (chunks.join("").trim() !== field.value.trim() || (chunks.length && chunks.length !== first.childCount)) return null;
     var keys = Object.assign({
       "Mod-k": function () { return panel.enter(true); }, "Alt-F10": function () { return panel.enter(); },
+      Escape: function () { panel.bar(null); return true; }, // la barra pot tapar el bloc de sobre
     }, KEYS);
     return mount(element, field, first, keys, function (doc) { return markdown(doc, first, chunks); }, panel,
       { nodeViews: { paragraph: paragraph }, transformPastedHTML: pasted });

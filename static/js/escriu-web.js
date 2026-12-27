@@ -17,7 +17,7 @@ window.escriuWeb = function (preview, dirty) {
     writing = false;
   }
 
-  // La barra de format, flotant (`popover`): damunt del text, que no tapi el que ve després. Si el
+  // La barra de format, flotant (`popover`): damunt del text i a la dreta, que tapi poc. Si el
   // començament del text no es veu, a la vora del cursor.
   var bar = document.querySelector("[data-barra-text]");
   var form = bar.querySelector("form");
@@ -39,7 +39,7 @@ window.escriuWeb = function (preview, dirty) {
     if (top < 0) top = frame.top + box.caret.bottom * scale + GAP;
     var free = document.documentElement.clientWidth - Math.ceil(bar.getBoundingClientRect().width) - GAP;
     bar.style.top = Math.min(top, view.bottom) + "px"; // si el text surt de la pantalla, la barra també
-    bar.style.left = Math.max(GAP, Math.min(frame.left + box.text.left * scale, free)) + "px";
+    bar.style.left = Math.max(GAP, Math.min(frame.left + box.text.right * scale - bar.offsetWidth, free)) + "px";
   }
   function show(next) {
     tools = next || null;
