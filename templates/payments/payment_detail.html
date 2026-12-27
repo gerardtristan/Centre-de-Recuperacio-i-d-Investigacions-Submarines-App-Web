@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n fitxes %}
-{# ENC-131 (decisió 134; proposta g1.png): la fitxa d'un pagament. Seguretat i privacitat, al servidor: B6 (sense, «no trobat»); només lectura. Sense P4 (P-247) no arriba cap nom al context: ni qui paga, ni qui ha revisat o conciliat, ni la nota de la revisió. Cada pas porta una hora desada; sense, no surt. Els botons només surten amb el seu permís, i la ruta de cada un el torna a comprovar. Cap número de targeta, IBAN ni cos d'una notificació. La línia de passos és la de Tramite, en vertical (§6.13). #}
+{# ENC-131 (decisió 134; proposta g1.png): la fitxa d'un pagament. Seguretat i privacitat, al servidor: B6 (sense, «no trobat»); només lectura. Sense P4 (P-247), «payer» i els passos arriben sense cap nom ni la nota de la revisió; «charge» i «attempt» hi arriben sencers, i aquí no se'n llegeix mai la persona. Cada pas porta una hora desada; sense, no surt. Els botons només surten amb el seu permís, i la ruta de cada un el torna a comprovar. Cap número de targeta, IBAN ni cos d'una notificació. La línia de passos és la de Tramite, en vertical (§6.13). #}
 {% block title %}{% blocktranslate with concept=charge.concept %}Pagament de {{ concept }}{% endblocktranslate %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
@@ -17,6 +17,8 @@
     {% endif %}
   </header>
   {% if own_refund %}<p class="text-2">{% translate "Aquest càrrec és teu: els diners els ha de tornar una altra persona amb permís." %}</p>{% endif %}
+
+  {% if elsewhere %}<p class="text-2">{% blocktranslate with method=elsewhere.get_method_display date=elsewhere.paid_at|date:"d/m/Y" %}Aquest càrrec ja és pagat ({{ method }}, {{ date }}), però no amb cap d'aquests intents.{% endblocktranslate %}</p>{% endif %}
 
   <div class="graella-2 graella-5-7">
     <div class="columna-principal">

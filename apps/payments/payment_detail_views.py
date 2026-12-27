@@ -4,7 +4,8 @@ intents del mateix càrrec i les accions que ja hi ha.
 - Permís B6 (`payments.view`) al servidor; sense, «no trobat». Només GET: cada botó porta a la
   seva ruta, que torna a comprovar el permís i les guardes.
 - Cap nom sense P4 (P-247): ni el pagador, ni qui ha revisat, conciliat o registrat a mà, ni la
-  nota d'una revisió, que és text lliure. El servidor no els passa a la plantilla.
+  nota d'una revisió, que és text lliure. `payer` i els passos arriben buits a la plantilla;
+  `charge` hi arriba sencer, i la plantilla no en llegeix la persona.
 - Cada pas surt d'una hora desada. L'intent no guarda quan canvia d'estat: ho diu el registre
   d'activitat (`attempts.transition`). Sense hora desada, el pas no surt.
 - Els motius escrits per una persona (anul·lar, tornar, registrar a mà) no surten mai. Cap número
@@ -22,9 +23,9 @@ from apps.core.charges import euros
 from apps.core.models import AuditEntry, Charge
 from apps.core.permissions import has_perm, permission_required, request_permissions
 from apps.equipment.models import EquipmentAssignment
-from apps.treasury.models import Reconciliation, TransferReference
+from apps.treasury.models import Movement, Reconciliation, TransferReference
 
-from . import providers, refunds, resend
+from . import providers, refunds, resend, transfers
 from .models import (
     DirectDebitItem,
     PaymentAttempt,
@@ -59,6 +60,11 @@ def payment_view(request, attempt_id):
     can_refund = refundable and has_perm(
         request.user, refunds.REFUND, write=True, permissions=perms
     )
+    others = charge.attempts.exclude(pk=attempt.pk).order_by("-created_at", "-pk")
+    # Pagat sense cap intent pagat: una transferència conciliada amb una targeta en curs (P-137).
+    elsewhere = None
+    if charge.status == Charge.Status.PAID and S.PAID not in {a.status for a in (attempt, *others)}:
+        elsewhere = next(iter(charges.active_payments(charge)), None)
     own = charge.person_id == request.user.person_id  # P-1274: ningú no torna un càrrec seu
     context = {
         "attempt": attempt,
@@ -71,7 +77,8 @@ def payment_view(request, attempt_id):
         "receipt": receipt,
         "reference": _reference(attempt, item),
         "steps": _steps(attempt, changes, payment, item, receipt, names),
-        "others": charge.attempts.exclude(pk=attempt.pk).order_by("-created_at", "-pk"),
+        "others": others,
+        "elsewhere": elsewhere,
         "can_close": attempt.status == S.TO_REVIEW
         and has_perm(request.user, VIEW, write=True, permissions=perms),
         "can_resend": has_perm(request.user, resend.RESEND, write=True, permissions=perms)
@@ -136,12 +143,20 @@ def _steps(attempt, changes, payment, item, receipt, names) -> list[dict]:
     # Una transferència conciliada, un pagament a mà o una notificació lligada: l'intent neix quan
     # ja s'ha cobrat, i el seu «en curs» no és cap pas que hagi passat.
     late = decision or (payment and payment.created_at <= attempt.created_at)
+    # P-137: la transferència es va conciliar amb un altre intent en curs, i aquest neix quan acaba.
+    waited = (
+        late
+        and attempt.method == M.TRANSFER
+        and _entries(transfers.RECEIPT_PENDING, attempt.charge)
+        .filter(created_at__range=(payment.created_at, attempt.created_at))
+        .exists()
+    )
     recorder = payment.recorded_by if payment and attempt.method == M.MANUAL else None
     steps = [
         _step(
             attempt.created_at,
             _("Creat"),
-            _created_by(attempt, decision, late),
+            _created_by(attempt, decision, late, waited),
             by=names and recorder and recorder.person,
         )
     ]
@@ -149,7 +164,17 @@ def _steps(attempt, changes, payment, item, receipt, names) -> list[dict]:
         if entry.new_value == S.IN_PROGRESS and late:
             continue
         title, detail = _change(attempt, entry, item, receipt)
+        if waited and entry.new_value == S.PAID:
+            late_hour = _(
+                "La transferència ja s'havia conciliat: és l'hora en què ha acabat l'altre intent"
+            )
+            detail = " · ".join(filter(None, (detail, late_hour)))
         steps.append(_step(entry.created_at, title, detail, stopped=entry.new_value in STOPPED))
+    # Un fet nou del proveïdor en canvia el motiu, sense canviar l'estat (`attempts.update_review`).
+    steps += [
+        _step(e.created_at, _("Motiu de la revisió canviat"), e.new_value, stopped=True)
+        for e in _entries("payments.attempt_review_updated", attempt)
+    ]
     if item is not None:
         for entry in _entries("payments.remittance.sent", item.remittance):
             steps.append(_step(entry.created_at, _("Enviat al banc")))
@@ -165,7 +190,12 @@ def _steps(attempt, changes, payment, item, receipt, names) -> list[dict]:
     return sorted(steps, key=lambda step: step["at"])
 
 
-def _created_by(attempt, decision, late) -> str:
+def _created_by(attempt, decision, late, waited) -> str:
+    # Abans que qui paga: en aquests dos, `started_by` i `guest_link` no diuen qui l'ha obert.
+    if attempt.method == M.DIRECT_DEBIT:
+        return _("En preparar una remesa")
+    if waited:
+        return _("Per la plataforma, en acabar l'altre intent")
     if attempt.guest_link_id:
         return _("Per qui paga, amb l'enllaç de pagament")
     if attempt.started_by_id:
@@ -211,15 +241,19 @@ def _events(attempt):
         match |= Q(transaction_id=attempt.provider_transaction_id)
     if not match:
         return ProviderEvent.objects.none()
-    return ProviderEvent.objects.filter(match, provider_code=attempt.provider_code).exclude(
-        result=ProviderEvent.Result.REJECTED_SIGNATURE
-    )
+    found = ProviderEvent.objects.filter(match, provider_code=attempt.provider_code)
+    return found.exclude(result=ProviderEvent.Result.REJECTED_SIGNATURE).select_related("decision")
 
 
 def _notification(event) -> dict:
     said = providers.STATUS_LABELS.get(event.event_type, event.event_type)
-    known = event.result == ProviderEvent.Result.PROCESSED
-    result = _("Signatura comprovada") if known else event.get_result_display()
+    decision = getattr(event, "decision", None)  # lligada o descartada a mà: ja no és a revisar
+    if decision:
+        result = decision.get_outcome_display()
+    elif event.result == ProviderEvent.Result.PROCESSED:
+        result = _("Signatura comprovada")
+    else:
+        result = event.get_result_display()
     return _step(
         event.received_at, _("Notificació rebuda"), " · ".join(str(t) for t in (said, result) if t)
     )
@@ -242,12 +276,14 @@ def _reviews(attempt, names) -> list[dict]:
 
 def _reconciliations(payment, names) -> list[dict]:
     """Les conciliacions que van portar aquest pagament al banc: la transferència casada amb el
-    càrrec, la liquidació del proveïdor (o de la remesa) o el moviment casat."""
+    càrrec, la liquidació del proveïdor (o de la remesa) o el seu ingrés casat (no la devolució ni
+    el retorn, que també són moviments del pagament)."""
     own = Q(matched_charges=payment.charge_id, confirmed_at__gte=payment.created_at)
     if hasattr(payment, "cancellation"):  # una de posterior és d'un altre pagament
         own &= Q(confirmed_at__lte=payment.cancellation.cancelled_at)
+    income = Movement.objects.filter(payment=payment, kind=Movement.Kind.INCOME)
     found = Reconciliation.objects.filter(
-        own | Q(settlement__items__payment=payment) | Q(matched_movements__payment=payment)
+        own | Q(settlement__items__payment=payment) | Q(matched_movements__in=income)
     ).distinct()
     steps = []
     for row in found.select_related("confirmed_by__person", "undo__undone_by__person"):

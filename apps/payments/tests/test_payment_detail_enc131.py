@@ -5,6 +5,7 @@ de targeta, IBAN ni cos d'una notificació; (5) cap acció nova, i cada botó am
 dades inventades."""
 
 import re
+from html import unescape
 from uuid import uuid4
 
 import pytest
@@ -61,6 +62,7 @@ from apps.treasury import reconciliation, services, settlements
 from apps.treasury.models import TreasuryAccount
 from apps.treasury.tests.test_reconciliation import lines, ref
 from apps.treasury.tests.test_settlements import confirm as confirm_settlement
+from apps.treasury.tests.test_transfers_and_cash_counts import bank  # noqa: F401 (fixture)
 from apps.treasury.tests.test_views import client_for
 
 pytestmark = pytest.mark.django_db
@@ -80,7 +82,7 @@ def open_it(by, attempt):
 
 
 def page(by, attempt):
-    return main_of(open_it(by, attempt).content.decode())
+    return unescape(main_of(open_it(by, attempt).content.decode()))
 
 
 def titles(by, attempt):
@@ -224,6 +226,8 @@ def test_a_direct_debit_says_when_it_went_to_the_bank(treasurer, sent):
     html = page(treasurer, item.attempt)
     assert item.end_to_end_id in html
     assert iban(1) not in html and "IBAN" not in html
+    # `started_by` hi és qui ha fet la remesa, no qui paga.
+    assert "En preparar una remesa" in html and "Per qui paga" not in html
 
 
 def test_a_linked_notification(treasurer, person):
@@ -237,6 +241,7 @@ def test_a_linked_notification(treasurer, person):
     assert titles(treasurer, attempt) == ["Notificació rebuda", "Creat", "Pagat"]
     html = page(treasurer, attempt)
     assert "En lligar una notificació a aquest càrrec" in html and NOTE not in html
+    assert "Lligada a un càrrec" in html and "A revisar" not in html
 
 
 def test_a_refund_is_a_step(treasurer, attempt):
@@ -245,6 +250,50 @@ def test_a_refund_is_a_step(treasurer, attempt):
     assert titles(treasurer, attempt)[-1] == "Diners tornats"
     html = page(treasurer, attempt)
     assert charges.euros(1000) in html and NOTE not in html
+
+
+def test_a_matched_refund_does_not_reconcile_the_income(treasurer, fee, bank):
+    services.record_manual_payment(fee.charge, account=bank, reason="Prova", by=treasurer)
+    payment = Payment.objects.get()
+    back = services.record_refund(payment, 1000, reason="Prova", by=treasurer)
+    out, into = lines(treasurer, (-1000, "DEVOLUCIO"), (payment.amount_cents, "INGRES"))
+    reconciliation.refresh()
+    reconciliation.match_movements(out, [back.pk], by=treasurer)
+    attempt = PaymentAttempt.objects.get()
+    assert titles(treasurer, attempt) == ["Creat", "Pagat"]
+    income = payment.movements.get(kind="income")
+    reconciliation.match_movements(into, [income.pk], by=treasurer)
+    assert titles(treasurer, attempt) == ["Creat", "Pagat", "Conciliat"]
+
+
+def test_p_137_a_transfer_reconciled_with_a_card_in_progress(treasurer, attempt, fee):
+    charge = fee.charge
+    [line] = lines(treasurer, (charge.amount_cents, f"TRANSF {ref(charge)} QUOTA"))
+    paid = "Aquest càrrec ja és pagat (Transferència,"
+    assert paid not in page(treasurer, attempt)
+    reconciliation.refresh()
+    reconciliation.confirm(line, by=treasurer)
+    assert paid in page(treasurer, attempt)  # amb la targeta encara en curs
+
+    pay(attempt, status=base.DENIED)
+    transfer = PaymentAttempt.objects.get(method="transfer")
+    assert transfer.started_by == attempt.started_by  # copiat; l'obre el sistema
+    assert titles(treasurer, transfer) == ["Conciliat", "Creat", "Pagat"]
+    html = page(treasurer, transfer)
+    assert "Per la plataforma, en acabar l'altre intent" in html and "Per qui paga" not in html
+    assert "és l'hora en què ha acabat l'altre intent" in html and transfer.receipt.number in html
+    assert paid not in html and paid not in page(treasurer, attempt)
+
+
+def test_the_review_reason_in_force(treasurer, attempt):
+    pay(attempt, amount_cents=1)
+    first = attempt.review_reason
+    pay(attempt, event_id="e-2")  # ara, l'import bo
+    assert attempt.review_reason != first
+    steps = [s for s in open_it(treasurer, attempt).context["steps"] if s["stopped"]]
+    [old, new] = steps
+    assert (old["title"], old["detail"]) == ("A revisar", first)
+    assert (new["title"], new["detail"]) == ("Motiu de la revisió canviat", attempt.review_reason)
 
 
 # (3) Cap nom sense P4
@@ -278,7 +327,7 @@ def test_ca3_without_p4_no_name_anywhere(make_admin, treasurer, person):
     assert "Núria" not in html and "Coll" not in html and NOTE not in html
     assert str(treasurer.person) not in html and "Persona</dt>" not in html
     assert "Revisat" in html and "Decisió: Fallit" in html and "Altres intents" in html
-    # Ni al context: no és la plantilla qui l'amaga.
+    # Ni a `payer` ni als passos: no és la plantilla qui l'amaga.
     assert response.context["payer"] is None
     assert not any(step["by"] or step["note"] for step in response.context["steps"])
 
@@ -299,12 +348,23 @@ def test_ca3_without_p4_no_name_of_who_records_or_reconciles(make_admin, treasur
             assert str(name) not in html
 
 
+def test_ca3_a_reason_written_by_a_person_is_never_shown(make_admin, treasurer, sent):
+    remittances.cancel_remittance(sent, reason=NOTE, not_collected=True, by=treasurer)
+    attempt = sent.items.first().attempt
+    assert AuditEntry.objects.filter(target_id=str(attempt.pk), reason=NOTE).exists()
+    for by in (treasurer, make_admin(R.ADMINISTRATOR, without=[P4])):
+        html = page(by, attempt)
+        assert "Fallit" in html and NOTE not in html and "Núria" not in html
+
+
 # (4) Ni targeta, ni IBAN, ni el cos d'una notificació
 
 
 def test_ca4_nothing_of_the_notification_but_its_type(treasurer, attempt):
-    pay(attempt, amount_cents=1)  # no quadra: «a revisar»
+    # Un identificador que no pugui sortir dins de «fake-<hexadecimal>», com sí que feia «e-1».
+    pay(attempt, event_id="esdeveniment-ca4", amount_cents=1)  # no quadra: «a revisar»
     event = ProviderEvent.objects.get()
+    assert event.external_id == "esdeveniment-ca4"
     html = page(treasurer, attempt)
     assert "Notificació rebuda" in html and "A revisar" in html
     assert event.payload_hash not in html and event.external_id not in html
