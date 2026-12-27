@@ -38,7 +38,7 @@
         {% for row in review %}{% with attempt=row.attempt %}
           <tr>
             <th scope="row" class="cel-nom"><time datetime="{{ attempt.updated_at|date:'c' }}">{{ attempt.updated_at|date:"d/m/Y H:i" }}</time></th>
-            <td data-etiqueta="{% translate 'Càrrec' %}" class="cel-valor">{{ attempt.charge.concept }}</td>
+            <td data-etiqueta="{% translate 'Càrrec' %}" class="cel-valor"><a href="{% url 'administration:payments_detail' attempt.pk %}">{{ attempt.charge.concept }}</a></td>
             {% if names %}<td data-etiqueta="{% translate 'Pagador' %}" class="cel-valor">{% persona row.payer %}</td>{% endif %}
             <td data-etiqueta="{% translate 'Mètode' %}" class="cel-valor">{{ attempt.get_method_display }}</td>
             <td data-etiqueta="{% translate 'Motiu' %}">{{ attempt.review_reason }}{% if attempt.closure_outcome == "undecided" %} <span class="text-2">{% translate "(tancat sense decisió)" %}</span>{% endif %}</td>
@@ -153,7 +153,7 @@
         {% for row in closed %}{% with attempt=row.attempt closure=row.closure %}
           <tr>
             <th scope="row" class="cel-nom"><time datetime="{{ closure.closed_at|date:'c' }}">{{ closure.closed_at|date:"d/m/Y H:i" }}</time></th>
-            <td data-etiqueta="{% translate 'Càrrec' %}" class="cel-valor">{{ attempt.charge.concept }}</td>
+            <td data-etiqueta="{% translate 'Càrrec' %}" class="cel-valor"><a href="{% url 'administration:payments_detail' attempt.pk %}">{{ attempt.charge.concept }}</a></td>
             {% if names %}<td data-etiqueta="{% translate 'Pagador' %}" class="cel-valor">{% persona row.payer %}</td>{% endif %}
             <td data-etiqueta="{% translate 'Motiu' %}">{{ closure.review_reason|default:"—" }}</td>
             <td data-etiqueta="{% translate 'Decisió' %}" class="cel-valor">{{ closure.get_outcome_display }}</td>
@@ -218,7 +218,7 @@
       {% for row in rows %}{% with attempt=row.attempt %}
         <tr>
           <th scope="row" class="cel-nom"><time datetime="{{ attempt.created_at|date:'c' }}">{{ attempt.created_at|date:"d/m/Y H:i" }}</time></th>
-          <td data-etiqueta="{% translate 'Càrrec' %}" class="cel-valor">{{ attempt.charge.concept }}</td>
+          <td data-etiqueta="{% translate 'Càrrec' %}" class="cel-valor"><a href="{% url 'administration:payments_detail' attempt.pk %}">{{ attempt.charge.concept }}</a></td>
           {% if names %}<td data-etiqueta="{% translate 'Pagador' %}" class="cel-valor">{% persona row.payer %}</td>{% endif %}
           <td data-etiqueta="{% translate 'Mètode' %}" class="cel-valor">{{ attempt.get_method_display }}</td>
           <td data-etiqueta="{% translate 'Estat' %}">{% if attempt.status == "paid" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ attempt.get_status_display }}</span>{% elif attempt.status == "to_review" %}<span class="estat estat-avis"><span aria-hidden="true">!</span> {{ attempt.get_status_display }}</span>{% if attempt.closure_outcome == "undecided" %} <span class="text-2">{% translate "(tancat sense decisió)" %}</span>{% endif %}{% elif attempt.status == "failed" or attempt.status == "expired" %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {{ attempt.get_status_display }}</span>{% else %}{{ attempt.get_status_display }}{% endif %}{% if attempt.closure_outcome and attempt.closure_outcome == attempt.status %} <span class="text-2">{% translate "(decisió del tresorer)" %}</span>{% endif %}</td>
