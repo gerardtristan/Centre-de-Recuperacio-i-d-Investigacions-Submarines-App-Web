@@ -370,6 +370,10 @@ def test_admin_screens(page, live_server, texts, member):
         ("admin-fitxa", reverse("administration:member_detail", args=[member.pk])),
         ("admin-edita", reverse("administration:member_edit", args=[member.pk])),
         ("admin-altes", reverse("administration:join_requests")),
+        (
+            "admin-altes-historial",
+            reverse("administration:join_requests", kwargs={"vista": "historial"}),
+        ),
         ("admin-alta-presencial", reverse("administration:join_in_person")),
         ("admin-sollicituds", reverse("administration:member_requests")),
         ("admin-quotes", reverse("administration:fees")),

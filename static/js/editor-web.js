@@ -202,8 +202,9 @@
     var parts = answer.querySelector("template[data-previa]");
     var part = parts && parts.content.querySelector('[data-num="' + next + '"]');
     var from = part && part.getAttribute("data-de") || next; // el lloc que tenia abans
+    // Un 409 a «Desa el bloc», també: el bloc que ara té aquest número pot ser un altre.
     var other = active && active.closest('[data-tros="panell"]') &&
-      !(current && current.getAttribute("data-index") === from);
+      (own && !ok && !invalid || !(current && current.getAttribute("data-index") === from));
     // «Desa el bloc» puja la revisió d'un en un. Si ha pujat més, algú altre ha desat mentrestant:
     // el que esperava no surt sense que es vegi què ha canviat.
     var alone = !own || answer.getAttribute("data-revision") - document.querySelector("[name=revision]").value === 1;

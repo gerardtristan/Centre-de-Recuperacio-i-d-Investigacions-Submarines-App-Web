@@ -11,6 +11,7 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
@@ -36,8 +37,10 @@ from apps.members.models import AnnualFee, Member, PhysicalCardOrder
 from apps.members.services import OwnMemberChange, ensure_not_own_member
 
 
-def _to_detail(member):
-    response = redirect("administration:member_detail", member.pk)
+def _to_detail(member, section=""):
+    """La fitxa, amb la secció plegada d'on ve l'acció oberta (ENC-123)."""
+    url = reverse("administration:member_detail", args=[member.pk])
+    response = redirect(f"{url}?obre={section}" if section else url)
     response.status_code = 303
     return response
 
@@ -47,7 +50,7 @@ def _member(request, pk):
     return get_object_or_404(Member.objects.select_related("person"), pk=pk)
 
 
-def _handle(request, member, form, template, context, save):
+def _handle(request, member, form, template, context, save, section=""):
     """GET: el formulari. POST: el servei ho torna a comprovar tot; el conflicte d'interès es
     registra encara que el formulari no sigui vàlid."""
     own = member.person_id == request.user.person_id
@@ -62,10 +65,10 @@ def _handle(request, member, form, template, context, save):
                     messages.success(request, _("Canvis desats. Queden al registre d'activitat."))
                 else:
                     messages.info(request, _("No hi havia cap canvi per desar."))
-                return _to_detail(member)
+                return _to_detail(member, section)
         except OwnMemberChange as error:
             messages.error(request, error.args[0])
-            return _to_detail(member)
+            return _to_detail(member, section)
         except ValidationError as error:
             form.add_error(None, error)
     context.update({"member": member, "person": member.person, "form": form, "own": own})
@@ -114,7 +117,9 @@ def member_join_date_view(request, pk):
         )
 
     context = {"permission": member_edit.EDIT_JOIN_DATE}
-    return _handle(request, member, form, "members/member_join_date.html", context, save)
+    return _handle(
+        request, member, form, "members/member_join_date.html", context, save, "data-alta"
+    )
 
 
 @never_cache
@@ -232,7 +237,7 @@ def member_images_withdraw_view(request, pk):
             messages.success(
                 request, _("Consentiment d'imatges retirat. Queda al registre d'activitat.")
             )
-    return _to_detail(member)
+    return _to_detail(member, "consentiments")
 
 
 @never_cache
@@ -358,10 +363,10 @@ def _fee_resolve(request, pk, fee_pk, mode):
                     else:
                         message = _("Quota eximida. El soci és actiu i té el carnet vigent.")
                     messages.success(request, message)
-                    return _to_detail(member)
+                    return _to_detail(member, "quotes")
         except OwnMemberChange as error:
             messages.error(request, error.args[0])
-            return _to_detail(member)
+            return _to_detail(member, "quotes")
         except ValidationError as error:
             form.add_error(None, error)
     context = {
@@ -450,10 +455,10 @@ def member_fee_instalments_view(request, pk, fee_pk):
                         )
                     else:
                         messages.info(request, _("No hi havia cap canvi per desar."))
-                    return _to_detail(member)
+                    return _to_detail(member, "quotes")
         except OwnMemberChange as error:
             messages.error(request, error.args[0])
-            return _to_detail(member)
+            return _to_detail(member, "quotes")
         except ValidationError as error:
             form.add_error(None, error)
     context = {
@@ -486,10 +491,10 @@ def member_fee_choose_instalments_view(request, pk, fee_pk):
         try:
             instalments.choose_in_person(fee, by=request.user, request=request)
             messages.success(request, _("Terminis creats. Queden al registre d'activitat."))
-            return _to_detail(member)
+            return _to_detail(member, "quotes")
         except OwnMemberChange as exc:
             messages.error(request, exc.args[0])
-            return _to_detail(member)
+            return _to_detail(member, "quotes")
         except ValidationError as exc:
             error = exc.messages[0]
     possible = instalments.can_choose_in_person(fee, request.user)

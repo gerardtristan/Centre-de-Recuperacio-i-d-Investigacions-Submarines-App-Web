@@ -81,7 +81,7 @@ class _PlaceChoice(forms.ModelChoiceField):
         price = catalogue.standard_price_on(place, timezone.localdate())
         if price is None:
             return place.name
-        return _("%(place)s (estàndard: %(member)s soci, %(non_member)s general)") % {
+        return _("%(place)s (estàndard: %(member)s soci, %(non_member)s no soci)") % {
             "place": place.name,
             "member": money.price(price.price_member_cents),
             "non_member": money.price(price.price_non_member_cents),
@@ -143,7 +143,7 @@ class ActivityForm(forms.Form):
     )
     max_places = forms.IntegerField(label=_("Places"), min_value=1, max_value=500)
     price_member_cents = PriceField(label=_("Preu de soci"))
-    price_non_member_cents = PriceField(label=_("Preu general"))
+    price_non_member_cents = PriceField(label=_("Preu no soci"))
     price_override_note = forms.CharField(
         label=_("Motiu del preu diferent de l'estàndard"), required=False, widget=_text(2),
         help_text=_("Obligatori si algun preu no és l'estàndard (del catàleg o del lloc)."),
@@ -151,7 +151,7 @@ class ActivityForm(forms.Form):
     payment_window_hours = forms.IntegerField(
         label=_("Termini de pagament (hores)"), min_value=1, max_value=720, required=False
     )
-    open_to_non_members = forms.BooleanField(label=_("Oberta a usuaris"), required=False)
+    open_to_non_members = forms.BooleanField(label=_("Oberta a no socis"), required=False)
     required_level = forms.CharField(
         label=_("Titulació mínima (text)"), max_length=60, required=False,
         help_text=_("Només informatiu. El que es comprova és el nivell mínim."),
@@ -465,11 +465,17 @@ class PlaceForm(forms.Form):
             section.save(place, {name: self.cleaned_data[key] for key, name in names.items()}, by)
 
 
+class PlaceNameForm(forms.Form):
+    """Un lloc nou des d'un desplegable (ENC-126): el nom; la resta, a la seva fitxa."""
+
+    name = forms.CharField(label=_("Nom"), max_length=120)
+
+
 class PlacePriceForm(forms.Form):
     """Un preu estàndard nou del lloc, vigent des d'avui o més endavant, amb motiu (RN-M02-39)."""
 
     price_member_cents = PriceField(label=_("Preu de soci"))
-    price_non_member_cents = PriceField(label=_("Preu general"))
+    price_non_member_cents = PriceField(label=_("Preu no soci"))
     valid_from = date_field(_("Vigent des del"), help_text=_("Avui o més endavant."))
     note = forms.CharField(label=_("Motiu del canvi"), widget=_text(2))
 
@@ -501,7 +507,7 @@ class EntryForm(forms.ModelForm):
     Els serveis (`catalogue.create_entry` i `update_entry`) ho tornen a comprovar."""
 
     price_member_cents = PriceField(label=_("Preu de soci"))
-    price_non_member_cents = PriceField(label=_("Preu general"))
+    price_non_member_cents = PriceField(label=_("Preu no soci"))
     reinforcement_price_cents = PriceField(label=_("Preu d'una classe de reforç"), required=False)
     NEW_ONLY = ("kind", *catalogue.PRICE_FIELDS)
 
@@ -509,8 +515,6 @@ class EntryForm(forms.ModelForm):
         model = TrainingCatalogueEntry
         fields = ("kind", "name", *catalogue.PRICE_FIELDS, *catalogue.EDITABLE_FIELDS[1:])
         widgets = {"description": _text(), "requirements": _text(3)}
-        # ENC-137: la del model («no soci») es canvia a l'onada 3, amb la migració
-        labels = {"open_to_non_members": _("Oberta a usuaris")}
 
     def __init__(self, data=None, *, entry=None, general_choice):
         super().__init__(data, instance=entry)
@@ -568,6 +572,13 @@ class OutingTypeForm(forms.ModelForm):
         self.fields["default_department"].queryset = Department.objects.filter(active=True)
         if general_choice:
             self.fields["default_requirements_mode"].choices = _modes(general_choice)
+
+
+class QuickOutingTypeForm(OutingTypeForm):
+    """Un tipus nou des d'un desplegable (ENC-126): el mode de requisits, el de l'ajust general."""
+
+    class Meta(OutingTypeForm.Meta):
+        fields = ("name", "default_department", "is_environmental")
 
 
 class SubtypeForm(forms.ModelForm):

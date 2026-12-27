@@ -37,7 +37,8 @@ def _member(request, pk):
 
 
 def _to_detail(member):
-    response = redirect("administration:member_detail", member.pk)
+    url = reverse("administration:member_detail", args=[member.pk])
+    response = redirect(f"{url}?obre=llicencia")  # ENC-123: la secció, oberta
     response.status_code = 303
     return response
 

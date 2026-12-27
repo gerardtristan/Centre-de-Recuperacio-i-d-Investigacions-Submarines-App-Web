@@ -6,6 +6,7 @@ sense, «no trobat». El nom del pagador, només amb P4 (P-247); l'adreça no su
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
@@ -34,7 +35,8 @@ def resend_view(request):
             messages.error(request, " ".join(error.messages))
         fee = getattr(charge, "annual_fee", None)
         if "fitxa" in request.POST and fee is not None:
-            response = redirect("administration:member_detail", fee.member_id)
+            url = reverse("administration:member_detail", args=[fee.member_id])
+            response = redirect(f"{url}?obre=quotes")  # ENC-123: la secció, oberta
         else:
             response = redirect("administration:payments_resend")
         response.status_code = 303  # tornar enrere no torna a enviar el formulari

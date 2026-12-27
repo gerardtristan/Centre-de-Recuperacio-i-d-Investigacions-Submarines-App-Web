@@ -128,6 +128,8 @@ def test_what_is_typed_while_the_list_loads_is_kept(page, live_server, club):
 def test_the_keyboard_stays_in_the_pages(page, live_server, club):
     login_admin(page, live_server.url, club.login)
     page.goto(f"{live_server.url}{reverse('administration:members_list')}")
+    # Amb l'espera de l'HTMX allargada, una tecla ràpida no es pot avançar mai a la barra nova.
+    page.evaluate("htmx.config.defaultSettleDelay = 400")
     page.locator("#llistat-seguent").press("Enter")
     expect(page.get_by_text("Pàgina 2 de 2")).to_be_visible()
     expect(page.locator("#llistat-anterior")).to_be_focused()
