@@ -26,6 +26,7 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from apps.core import money
 from apps.core.charges import euros
 from apps.core.permissions import has_perm, permission_required
+from apps.core.quick_add import DEPARTMENT, offer
 from apps.members import services as people
 from apps.website import clients
 
@@ -67,6 +68,8 @@ from ..permissions import (
     require,
 )
 from . import see_other
+from .admin_catalogue import LEVEL, OUTING_TYPE, PROJECT, SUBTYPE
+from .admin_places import PLACE
 
 MARGIN_VIEW = "expenses.margin.view"  # MG6: el marge és del 09; aquí només l'enllaç
 TYPICAL_EQUIPMENT = "equipment.typical.manage"  # MT5: el material és del 03; només l'enllaç
@@ -140,9 +143,18 @@ def activities_view(request):
     return render(request, "activities/activity_list.html", context)
 
 
+def _offer(request, form):
+    """ENC-126: «Afegeix-ne un de nou», a cada catàleg que aquest compte pot editar."""
+    offer(
+        request, form, place=PLACE, outing_type=OUTING_TYPE, subtype=SUBTYPE, project=PROJECT,
+        min_level=LEVEL, department=DEPARTMENT,
+    )  # fmt: skip
+
+
 def _create(request, kind):
     post = request.POST if request.method == "POST" else None
     form = ActivityForm(post, kind=kind, user=request.user)
+    _offer(request, form)
     if request.method == "POST" and form.is_valid():
         create = services.create_course if kind == K.COURSE else services.create_outing
         try:
@@ -421,7 +433,12 @@ def _detail(
         if editable and not session.cancelled:  # T-M02-06c4
             mine = edited is not None and edited.prefix == f"sessio-{session.pk}"
             row["form"] = edited if mine else SessionForm(session=session)
+            offer(request, row["form"], place=PLACE)
         session_rows.append(row)
+    new_session = SessionForm() if session_form is None or edited else session_form
+    new_block = block_form or BlockForm()
+    for form in (new_session, new_block):
+        offer(request, form, place=PLACE)
     context = {
         "activity": activity,
         "price_member": money.price(activity.price_member_cents),
@@ -457,8 +474,8 @@ def _detail(
         "can_duplicate": has_perm(request.user, MANAGE, write=True),
         "duplicate_error": duplicate_error,  # ENC-125
         "schedule_editable": editable,
-        "session_form": SessionForm() if session_form is None or edited else session_form,
-        "block_form": block_form or BlockForm(),
+        "session_form": new_session,
+        "block_form": new_block,
         "can_cancel": S.CANCELLED in states.allowed_targets(activity)
         and has_perm(request.user, MANAGE, write=True),
         # T-M02-22b: «Què falta per tancar» (sense dades personals; el tancament és del 09)
@@ -565,6 +582,7 @@ def activity_edit_view(request, pk):
     activity = _activity(pk)
     post = request.POST if request.method == "POST" else None
     form = ActivityForm(post, kind=activity.kind, activity=activity, user=request.user)
+    _offer(request, form)
     if request.method == "POST" and form.is_valid():
         try:
             changed = services.update_activity(

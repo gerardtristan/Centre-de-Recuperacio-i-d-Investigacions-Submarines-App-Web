@@ -18,11 +18,13 @@ import datetime
 import unicodedata
 from collections import Counter
 
+from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.files.uploadhandler import MemoryFileUploadHandler, StopUpload
 from django.core.paginator import Paginator
 from django.db import transaction
+from django.db.models import Q
 from django.http import HttpResponse, HttpResponseBadRequest
 from django.http.multipartparser import MultiPartParserError
 from django.shortcuts import get_object_or_404, redirect, render
@@ -36,7 +38,15 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from apps.accounts import personal_reset
 from apps.core import audit, charges, erasure, persons
 from apps.core import privacy as core_privacy
-from apps.core.listing import PER_PAGE, Listing
+from apps.core.listing import (
+    PER_PAGE,
+    Listing,
+    ListingForm,
+    between,
+    by_label,
+    full_name,
+    matches,
+)
 from apps.core.models import ImportBatch, ImportLine, Person
 from apps.core.permissions import (
     has_perm,
@@ -624,7 +634,77 @@ def join_requests_view(request):
         "descending": descending,
         "columns": [{"code": code, "label": label} for code, (label, _key) in JOIN_ORDERS.items()],
     }
+    context["pending_count"] = len(context["rows"])
     return render(request, "members/join_requests.html", context)
+
+
+RESOLVED = [MemberRequest.Status.APPROVED, MemberRequest.Status.REJECTED]
+
+
+class JoinHistoryForm(ListingForm):
+    estat = forms.ChoiceField(
+        label=_("Estat"),
+        required=False,
+        choices=[("", _("Tots")), *((status.value, status.label) for status in RESOLVED)],
+    )
+
+
+JOIN_HISTORY_ORDERS = {
+    "persona": ["person__last_name", "person__first_name"],
+    "tipus": ["requested_type__name"],
+    "estat": [by_label("status", MemberRequest.Status.choices)],
+    "data": ["resolved_at"],
+}
+
+
+@never_cache
+@permission_required(REQUESTS_VIEW)
+@require_http_methods(["GET", "POST"])  # el POST només porta la cerca (ENC-120)
+def join_history_view(request, vista):
+    """L'historial d'altes (P-1290, decisió 135): les aprovades i les rebutjades, la més recent
+    primer, amb el nom perquè se sàpiga de qui era cada una. El número de soci, només amb P4 (ni
+    es veu ni s'hi busca). D'una persona anonimitzada, la referència: ni el número ni la cerca no
+    hi porten."""
+    numbers = has_perm(request.user, roster.LIST, permissions=request_permissions(request))
+    form = JoinHistoryForm(
+        request,
+        search_label=_("Nom o número de soci") if numbers else _("Nom"),
+        date_label=_("Resolta"),
+    )
+    data = form.filters
+    joins = _joins().filter(between(data, "resolved_at__date"), status__in=RESOLVED)
+    if data.get("estat"):
+        joins = joins.filter(status=data["estat"])
+    if text := data.get("q"):
+        found = matches(text, "full_name")
+        if numbers and text.isdecimal():
+            found |= Q(status=MemberRequest.Status.APPROVED, person__member__member_number=text)
+        joins = joins.alias(full_name=full_name("person__")).filter(
+            found, person__status=Person.Status.ACTIVE
+        )
+    found = Listing(
+        request,
+        form,
+        joins.select_related("resolved_by__person"),
+        orders=JOIN_HISTORY_ORDERS,
+        default="-data",
+    )
+    context = {
+        "rows": [(jr, _join_member(jr, numbers)) for jr in found.page],
+        "numbers": numbers,
+        "pending_count": _pending_joins().count(),
+    }
+    return found.render("members/join_history.html", context)
+
+
+def _join_member(join_request, numbers):
+    """El soci que va sortir d'una alta aprovada, per ensenyar-ne el número: només amb P4, com la
+    fitxa del soci (el President no en té, 074), i mai d'una persona anonimitzada."""
+    person = join_request.person
+    approved = join_request.status == MemberRequest.Status.APPROVED
+    if numbers and approved and person.status == Person.Status.ACTIVE:
+        return getattr(person, "member", None)
+    return None
 
 
 @never_cache
@@ -634,8 +714,8 @@ def join_request_detail_view(request, pk):
     """Fitxa d'una alta: tot el que s'ha escrit i acceptat, i aprovar-la o rebutjar-la (ENC-136,
     decisió 134) amb les mateixes rutes que la llista. Mateixos permisos que la llista: P3a per
     veure-la, C1 per la data de naixement i C2 per document i adreça. D'una alta ja resolta, la
-    plantilla només en pinta l'estat, qui l'ha resolta i quan, el motiu, el tipus demanat i, amb
-    P4, el número de soci: ni el nom ni cap dada de la persona (P-1290, opció A)."""
+    plantilla només en pinta el nom, l'estat, qui l'ha resolta i quan, el motiu, el tipus demanat
+    i, amb P4, el número de soci: cap altra dada de la persona (P-1290, decisió 135)."""
     perms, context = _join_flags(request)
     join_request = get_object_or_404(
         _joins().select_related("resolved_by__person").prefetch_related("acceptances__legal_text"),
@@ -643,10 +723,9 @@ def join_request_detail_view(request, pk):
     )
     context["jr"] = join_request
     if join_request.status != MemberRequest.Status.PENDING:
-        # El número de soci, només amb P4, com la fitxa del soci (el President no en té, 074).
-        approved = join_request.status == MemberRequest.Status.APPROVED
-        if approved and has_perm(request.user, roster.LIST, permissions=perms):
-            context["member"] = getattr(join_request.person, "member", None)
+        numbers = has_perm(request.user, roster.LIST, permissions=perms)
+        context["member"] = _join_member(join_request, numbers)
+        context["existing_person"] = admissions.needs_identity_check(join_request)
         return render(request, "members/join_request_detail.html", context)
     row = _join_row(
         join_request,
@@ -683,13 +762,10 @@ def _back_to_requests(request, pk):
 
 def _resolve(request, pk, action):
     join_request = get_object_or_404(MemberRequest, pk=pk, kind=MemberRequest.Kind.JOIN)
-    # T-M01-45 (1): l'error surt a dalt de la llista; diu de quina sol·licitud és amb el nom que
-    # ja hi surt a la targeta (qui hi arriba té P3a i el veu igualment). D'una alta que ja no és
-    # pendent, el nom ja no surt enlloc (ENC-136, P-1290): «Alta» i el número.
+    # T-M01-45 (1): l'error surt a dalt de la llista; diu de quina sol·licitud és amb el nom, que
+    # qui hi arriba (P3a) ja veu a la targeta i a l'historial.
     failed = _("%(person)s: %(error)s")
     who = join_request.person
-    if join_request.status != MemberRequest.Status.PENDING:
-        who = _("Alta %(number)s") % {"number": join_request.pk}
     try:
         message = action(join_request)
     except OwnMemberChange as error:

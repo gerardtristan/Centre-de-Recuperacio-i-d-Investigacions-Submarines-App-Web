@@ -1,13 +1,13 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# Fitxa d'una alta (volta 3 de MILLORES; ENC-136, decisió 134): tot el que s'ha escrit i acceptat i, a dalt, l'avís de possible duplicat i «Aprova» i «Rebutja» amb les mateixes rutes que la llista. Mateixos permisos que la llista: P3a per veure-la, P3 per resoldre-la, C1 per la data de naixement i C2 per document i adreça; la vista no posa al context el que no es pot veure. Amagar els botons no és cap control: les rutes demanen P3 i el servei torna a comprovar el permís i el conflicte d'interès. Una alta ja resolta (sense `row`) només diu l'estat, qui i quan, el motiu, el tipus demanat i, amb P4, el número de soci: cap botó, ni el nom ni cap dada de la persona, tampoc al títol (P-1290, opció A); només el missatge de confirmació, que veu un sol cop qui l'acaba d'aprovar, porta el nom i el número, com a la llista. La pestanya (`cris-solapa`) diu «Alta» i el número, mai el nom: es desa a `sessionStorage` (P-96). #}
-{% block title %}{% if row %}{% blocktranslate with name=jr.person %}Alta: {{ name }}{% endblocktranslate %}{% else %}{% blocktranslate with number=jr.pk %}Alta {{ number }}{% endblocktranslate %}{% endif %} · C.R.I.S.{% endblock %}
+{# Fitxa d'una alta (volta 3 de MILLORES; ENC-136, decisió 134): tot el que s'ha escrit i acceptat i, a dalt, l'avís de possible duplicat i «Aprova» i «Rebutja» amb les mateixes rutes que la llista. Mateixos permisos que la llista: P3a per veure-la, P3 per resoldre-la, C1 per la data de naixement i C2 per document i adreça; la vista no posa al context el que no es pot veure. Amagar els botons no és cap control: les rutes demanen P3 i el servei torna a comprovar el permís i el conflicte d'interès. Una alta ja resolta (sense `row`) només diu el nom, l'estat, qui i quan, el motiu, el tipus demanat i, amb P4, el número de soci: cap botó ni cap altra dada de la persona (P-1290, decisió 135). La pestanya (`cris-solapa`) diu «Alta» i el número, mai el nom: es desa a `sessionStorage` (P-96). #}
+{% block title %}{% blocktranslate with name=jr.person %}Alta: {{ name }}{% endblocktranslate %} · C.R.I.S.{% endblock %}
 {% block solapa %}<meta name="cris-solapa" content="{% blocktranslate with number=jr.pk %}Alta {{ number }}{% endblocktranslate %}">{% endblock %}
 {% block content %}
   {% with person=jr.person %}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% if row %}{% translate "Altes pendents" %}{% else %}{% translate "Altes i sol·licituds" %}{% endif %}</p>
-    <h1>{% if row %}{{ person }}{% else %}{% blocktranslate with number=jr.pk %}Alta {{ number }}{% endblocktranslate %}{% endif %} {% if row %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {% translate "Pendent de revisar" %}</span>{% elif jr.status == "approved" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ jr.get_status_display }}</span>{% elif jr.status == "rejected" %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {{ jr.get_status_display }}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {{ jr.get_status_display }}</span>{% endif %}</h1>
+    <h1>{{ person }} {% if row %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {% translate "Pendent de revisar" %}</span>{% elif jr.status == "approved" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ jr.get_status_display }}</span>{% elif jr.status == "rejected" %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {{ jr.get_status_display }}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {{ jr.get_status_display }}</span>{% endif %}</h1>
   </header>
   {% for message in messages %}
     <div class="avis {% if message.level_tag == 'error' %}avis-error{% else %}avis-ok{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>
@@ -24,7 +24,8 @@
       <div><dt>{% translate "Enviada" %}</dt><dd><time datetime="{{ jr.created_at|date:'c' }}">{{ jr.created_at|date:"d/m/Y H:i" }}</time> · {{ jr.get_channel_display }}</dd></div>
       {% if member %}<div><dt>{% translate "Soci" %}</dt><dd><a href="{% url 'administration:member_detail' member.pk %}">{% blocktranslate with number=member.member_number|default:"—" %}Número {{ number }}{% endblocktranslate %}</a></dd></div>{% endif %}
     </dl>
-    <p class="text-2">{% translate "Aquesta alta ja està resolta: no es pot tornar a aprovar ni a rebutjar, i el nom i les dades de la persona ja no surten aquí." %}</p>
+    {% if existing_person %}<p class="text-2">{% translate "El document ja era d'una persona de la plataforma: el nom és el d'aquesta persona, no el que va escriure qui va enviar l'alta." %}</p>{% endif %}
+    <p class="text-2">{% translate "Aquesta alta ja està resolta: no es pot tornar a aprovar ni a rebutjar. Les altres dades de la persona ja no surten aquí." %}</p>
   </section>
   {% else %}
   {% include "members/_join_request_resolve.html" with torna="fitxa" %}
@@ -106,6 +107,6 @@
 
   {% endif %}
 
-  <p class="enllacos"><a href="{% url 'administration:join_requests' %}{% if row %}#alta-{{ jr.pk }}{% endif %}">{% translate "Torna a les altes pendents" %}</a></p>
+  <p class="enllacos">{% if row %}<a href="{% url 'administration:join_requests' %}#alta-{{ jr.pk }}">{% translate "Torna a les altes pendents" %}</a>{% else %}<a href="{% url 'administration:join_requests' vista='historial' %}">{% translate "Torna a l'historial d'altes" %}</a>{% endif %}</p>
   {% endwith %}
 {% endblock %}

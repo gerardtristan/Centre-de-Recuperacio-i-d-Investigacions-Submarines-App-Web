@@ -16,6 +16,7 @@ from django.views.decorators.http import require_http_methods
 
 from apps.core.models import Department
 from apps.core.permissions import has_perm, request_permissions, require_perm
+from apps.core.quick_add import DEPARTMENT, offer
 
 from . import volunteering
 from .models import VolunteerHours
@@ -56,6 +57,7 @@ def volunteer_hours_view(request):
     if request.method == "POST" and not can_record:
         raise Http404
     form = VolunteerHoursForm(request.POST or None, initial={"date": timezone.localdate()})
+    offer(request, form, department=DEPARTMENT)
     if request.method == "POST" and form.is_valid():
         try:
             volunteering.record_volunteer_hours(by=request.user, **form.cleaned_data)

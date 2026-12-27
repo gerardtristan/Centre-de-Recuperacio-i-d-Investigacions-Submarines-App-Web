@@ -1,0 +1,53 @@
+{% extends "base_admin.html" %}
+{% load i18n fitxes llistats %}
+{# Historial d'altes (P-1290, decisió 135; complement de l'ENC-136): les aprovades i les rebutjades, amb el nom, per saber de qui era cada una. Permís P3a, com les pendents; el número de soci només hi arriba amb P4 (la vista). Cap altra dada de la persona; d'una d'anonimitzada, la referència. #}
+{% block title %}{% translate "Historial d'altes" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Altes i sol·licituds" %}</p>
+    <h1>{% translate "Historial d'altes" %}</h1>
+  </header>
+  <div class="accions">
+    {% include "accounts/_pestanyes_entrada.html" %}
+    {% include "core/_pestanyes_historial.html" with ruta="administration:join_requests" vista="historial" %}
+  </div>
+
+  {% include "core/_llistat_barra.html" %}
+  <p class="llista-resum" id="llistat-resum" role="status">{% blocktranslate count total=listing.page.paginator.count %}{{ total }} alta{% plural %}{{ total }} altes{% endblocktranslate %}</p>
+
+  <div id="llistat" hx-history="false">
+  <table class="taula taula-ordenable">
+    <caption class="visualment-amagat">{% translate "Historial d'altes" %}</caption>
+    <thead>
+      <tr>
+        {% translate "Persona" as person_label %}{% translate "Tipus demanat" as type_label %}{% translate "Estat" as status_label %}{% translate "Resolta el" as date_label %}
+        {% ordena "persona" person_label %}
+        {% if numbers %}<th scope="col">{% translate "Número de soci" %}</th>{% endif %}
+        {% ordena "tipus" type_label %}
+        {% ordena "estat" status_label %}
+        {% ordena "data" date_label %}
+        <th scope="col">{% translate "Resolta per" %}</th>
+        <th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for jr, member in rows %}
+        <tr>
+          <th scope="row" class="cel-nom">{% persona jr.person %}</th>
+          {% if numbers %}<td data-etiqueta="{% translate 'Número de soci' %}">{% if member.member_number %}<span class="codi">{{ member.member_number }}</span>{% else %}—{% endif %}</td>{% endif %}
+          <td data-etiqueta="{% translate 'Tipus demanat' %}">{{ jr.requested_type.name }}</td>
+          <td data-etiqueta="{% translate 'Estat' %}">{% if jr.status == "approved" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ jr.get_status_display }}</span>{% else %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {{ jr.get_status_display }}</span>{% endif %}</td>
+          <td data-etiqueta="{% translate 'Resolta el' %}">{% if jr.resolved_at %}<time datetime="{{ jr.resolved_at|date:'c' }}">{{ jr.resolved_at|date:"d/m/Y" }}</time>{% else %}—{% endif %}</td>
+          <td data-etiqueta="{% translate 'Resolta per' %}">{{ jr.resolved_by.person|default:"—" }}</td>
+          {# Sense `enllac-fila`: taparia l'enllaç del nom. #}
+          <td class="cel-accions"><a class="boto boto-petit" href="{% url 'administration:join_request_detail' jr.pk %}">{% translate "Veure l'alta" %}<span class="visualment-amagat">: {{ jr.person }}</span></a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="{% if numbers %}7{% else %}6{% endif %}">{% if listing.filtered %}{% translate "Cap alta coincideix amb la cerca i els filtres." %}{% else %}{% translate "Encara no hi ha cap alta aprovada ni rebutjada." %}{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "core/_llistat_pagines.html" %}
+  </div>
+{% endblock %}

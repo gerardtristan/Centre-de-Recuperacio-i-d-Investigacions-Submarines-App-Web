@@ -17,6 +17,14 @@ urlpatterns = [
     path("importacions/cluber/", admin.cluber_preview_view, name="cluber_preview"),
     # ENC-001 (T-M05a-20): desfer la importació final, amb motiu (P18).
     path("importacions/cluber/<int:pk>/desfes/", admin.cluber_undo_view, name="cluber_undo"),
+    # «Altes pendents» té dues pestanyes amb el mateix nom de ruta: mateix permís (P3a) i mateixa
+    # entrada del menú. La de sempre va l'última: és la que dona `reverse` sense paràmetres.
+    path(
+        "socis/altes/historial/",
+        admin.join_history_view,
+        {"vista": "historial"},
+        name="join_requests",
+    ),
     path("socis/altes/", admin.join_requests_view, name="join_requests"),
     path("socis/altes/nova/", admin.join_in_person_view, name="join_in_person"),
     path("socis/altes/<int:pk>/", admin.join_request_detail_view, name="join_request_detail"),

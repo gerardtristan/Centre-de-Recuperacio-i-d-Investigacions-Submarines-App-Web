@@ -15,6 +15,7 @@ from django.views.decorators.http import require_http_methods
 
 from apps.core.models import Person
 from apps.core.permissions import has_perm, permission_required
+from apps.core.quick_add import offer
 
 from .. import certification_records as records
 from .. import certifications
@@ -26,6 +27,7 @@ from ..models import (
 )
 from ..permissions import CERTIFICATIONS
 from . import see_other
+from .admin_catalogue import LEVEL
 
 S = DiverCertification.Source
 
@@ -73,6 +75,7 @@ def person_certifications_view(request, person_id):
         request.user, CERTIFICATIONS, write=True
     )
     form = LoadForm(request.POST if request.POST.get("accio") == "carrega" else None)
+    offer(request, form, level=LEVEL)
     if request.method == "POST":
         action = request.POST.get("accio")
         if action in ("verifica", "rebutja"):
