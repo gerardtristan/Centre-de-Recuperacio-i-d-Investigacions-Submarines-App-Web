@@ -354,7 +354,7 @@ def test_what_is_typed_while_saving_stays_and_a_server_error_does_not_take_it(
 
 
 def test_a_waiting_publish_is_not_sent_in_silence_and_what_is_typed_stays(
-    page, live_server, transactional_db, page_checks
+    page, live_server, transactional_db, review, page_checks
 ):
     from apps.website.models import PageVersion
 
@@ -393,6 +393,7 @@ def test_a_waiting_publish_is_not_sent_in_silence_and_what_is_typed_stays(
     page.wait_for_load_state("networkidle")
     assert page.evaluate(STATE)[0] == 1 and not PageVersion.objects.filter(page=web).exists()
     assert texts("mentre-publica") == ["Primer", "D'una altra persona", "Tres"]
+    review("editor-no-enviat")
 
     # Un 400 mentre s'escrivia: el panell no es torna a pintar i l'error es diu al costat del botó.
     for path in (action, autosave):
@@ -434,3 +435,4 @@ def test_a_waiting_publish_is_not_sent_in_silence_and_what_is_typed_stays(
     expect(items).to_have_count(2)
     assert text.input_value() == "Tres, que ja no hi és" and page.evaluate(STATE)[0] == 1
     assert texts("mentre-publica") == ["Segon", "D'una altra persona"]
+    review("editor-bloc-que-ja-no-hi-es")
