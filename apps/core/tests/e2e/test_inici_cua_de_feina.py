@@ -65,8 +65,8 @@ def test_the_secretary_home_is_her_queue_and_each_figure_opens_its_list(
     page.go_back()
     tray(page).get_by_role("link", name="2 altes pendents").click()
     expect(page).to_have_title(re.compile("^Altes pendents"))
-    expect(page.get_by_text("Pendent Una")).to_be_visible()
-    expect(page.get_by_text("Pendent Dues")).to_be_visible()
+    expect(page.get_by_role("link", name="Pendent Una", exact=True)).to_be_visible()
+    expect(page.get_by_role("link", name="Pendent Dues", exact=True)).to_be_visible()
 
 
 def test_the_treasurer_home_has_her_figures(page, live_server, transactional_db, review):
