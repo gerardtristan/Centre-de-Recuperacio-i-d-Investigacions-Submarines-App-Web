@@ -1,5 +1,5 @@
-// Escriure sobre la pàgina (ENC-159, decisió 134), dins de la vista prèvia de l'editor: els textos
-// del bloc triat s'editen on són, amb ProseMirror (static/vendor/prosemirror). El que s'escriu va al
+// Escriure sobre la pàgina (ENC-159, decisió 134), dins de la vista prèvia de l'editor: els textos,
+// els títols i els botons del bloc triat s'editen on són, amb ProseMirror (static/vendor/prosemirror). El que s'escriu va al
 // camp del formulari de l'editor, en el Markdown de `blocks.render_markdown`: es desa, es valida i
 // es desfà pel mateix camí de sempre (escriu-web.js). Sense aquesta peça, el formulari fa el mateix.
 (function () {
@@ -227,22 +227,95 @@
     return { dom: dom, contentDOM: dom };
   }
 
+  // El que tenen en comú un text i un títol. `read(doc)`: el que en va al camp del formulari.
+  function mount(element, field, doc, keys, read, panel, props) {
+    var name = element.getAttribute("data-camp");
+    var view = new PM.EditorView({ mount: element }, Object.assign({
+      state: PM.EditorState.create({ doc: doc, plugins: [PM.history(), PM.keymap(keys), PM.keymap(PM.baseKeymap)] }),
+      attributes: {
+        role: "textbox", "aria-multiline": String(!!props.nodeViews), "aria-label": field.labels[0].textContent.trim(),
+      },
+      dispatchTransaction: function (change) {
+        view.updateState(view.state.apply(change));
+        if (change.docChanged) panel.write(name, read(view.state.doc));
+        if (view.hasFocus()) panel.bar(props.nodeViews && tools(view));
+      },
+      handleDOMEvents: {
+        focus: function () { panel.bar(props.nodeViews && tools(view)); },
+        blur: function () { panel.left(); },
+        click: function (_view, event) { // dins d'un «summary», l'espai també és un clic
+          if (element.localName === "summary") event.preventDefault();
+        },
+      },
+    }, props));
+    return view;
+  }
   // Un camp de text en Markdown. Res si el que es veu no és el que hi ha al formulari.
-  function text(element, field, write) {
+  function text(element, field, panel) {
     var chunks = Array.prototype.map.call(element.children, function (child) { return child.getAttribute("data-md"); });
     var first = PM.DOMParser.fromSchema(schema).parse(element);
     if (chunks.join("").trim() !== field.value.trim() || (chunks.length && chunks.length !== first.childCount)) return null;
-    var view = new PM.EditorView({ mount: element }, {
-      state: PM.EditorState.create({ doc: first, plugins: [PM.history(), PM.keymap(KEYS), PM.keymap(PM.baseKeymap)] }),
-      attributes: { role: "textbox", "aria-multiline": "true", "aria-label": field.labels[0].textContent.trim() },
-      nodeViews: { paragraph: paragraph },
-      transformPastedHTML: pasted,
-      dispatchTransaction: function (change) {
-        view.updateState(view.state.apply(change));
-        if (change.docChanged) write(markdown(view.state.doc, first, chunks));
+    var keys = Object.assign({
+      "Mod-k": function () { return panel.enter(true); }, "Alt-F10": function () { return panel.enter(); },
+    }, KEYS);
+    return mount(element, field, first, keys, function (doc) { return markdown(doc, first, chunks); }, panel,
+      { nodeViews: { paragraph: paragraph }, transformPastedHTML: pasted });
+  }
+  // Un títol, una xifra o el text d'un botó: una sola línia, sense format.
+  var plain = new PM.Schema({ nodes: { doc: { content: "text*" }, text: {} } });
+  function line(element, field, panel) {
+    if (element.textContent.trim() !== field.value.trim()) return null;
+    var first = plain.node("doc", null, field.value ? plain.text(field.value) : null);
+    function flat(value) { return value.replace(/\s+/g, " "); }
+    var keys = { "Mod-z": PM.undo, "Shift-Mod-z": PM.redo, "Mod-y": PM.redo };
+    return mount(element, field, first, keys, function (doc) { return flat(doc.textContent); }, panel, {
+      handleKeyDown: function (_view, event) { return event.key === "Enter"; },
+      handlePaste: function (view, event) {
+        view.dispatch(view.state.tr.insertText(flat(event.clipboardData.getData("text/plain"))));
+        return true;
       },
+      handleDrop: function () { return true; },
     });
-    return view;
+  }
+
+  // La barra de format (escriu-web.js): què hi ha on és el cursor i què fa cada botó.
+  function tools(view) {
+    var state = view.state;
+    var at = state.selection.$from;
+    var link = null; // l'enllaç on és el cursor, sencer
+    at.parent.forEach(function (child, offset) {
+      var mark = marks.link.isInSet(child.marks);
+      var from = at.start() + offset;
+      if (mark && link && link.to === from && link.mark.eq(mark)) link.to += child.nodeSize;
+      else if (mark && (!link || link.to < at.pos)) link = { mark: mark, from: from, to: from + child.nodeSize };
+    });
+    if (link && (at.pos < link.from || at.pos > link.to)) link = null;
+    var listed = at.depth > 1 && at.node(-1).type === nodes.list_item;
+    function has(type) {
+      if (state.selection.empty) return !!type.isInSet(state.storedMarks || at.marks());
+      return state.doc.rangeHasMark(state.selection.from, state.selection.to, type);
+    }
+    return {
+      focus: function () { view.focus(); },
+      active: { strong: has(marks.strong), em: has(marks.em), link: !!link, list: listed },
+      href: link ? link.mark.attrs.href : "",
+      box: function () { return { text: view.dom.getBoundingClientRect(), caret: view.coordsAtPos(at.pos) }; },
+      run: function (name, href) {
+        if (name === "link" || name === "unlink") {
+          var range = state.selection.empty && link ? link : state.selection;
+          var change = state.tr;
+          var to = range.to;
+          if (href && range.from === to) { change.insertText(href, to); to += href.length; }
+          change.removeMark(range.from, to, marks.link);
+          if (href) change.addMark(range.from, to, marks.link.create({ href: href }));
+          view.dispatch(change);
+        } else {
+          (name === "list" ? (listed ? PM.liftListItem(nodes.list_item) : PM.wrapInList(nodes.bullet_list)) :
+            PM.toggleMark(marks[name]))(state, view.dispatch);
+        }
+        view.focus();
+      },
+    };
   }
 
   // On s'ha clicat: triar el bloc demana el formulari al servidor i, quan arriba, el cursor hi va.
@@ -253,16 +326,16 @@
   }, true);
 
   // Obre els textos del bloc `node`. `panel.field(nom)`: el camp del formulari; `panel.write(nom,
-  // valor)`: el que s'hi ha escrit.
+  // valor)`: el que s'hi ha escrit; `bar`, `left` i `enter`: la barra de format.
   window.escriuText = function (node, panel) {
     var views = [];
     node.querySelectorAll("[data-camp]").forEach(function (element) {
       var name = element.getAttribute("data-camp");
       var field = panel.field(name);
-      if (!field || field.localName !== "textarea") return;
+      if (!field) return;
       var details = element.closest("details");
       if (details) details.open = true;
-      var view = text(element, field, function (value) { panel.write(name, value); });
+      var view = (field.localName === "textarea" ? text : line)(element, field, panel);
       if (view) views.push(view);
     });
     node.toggleAttribute("data-escriu", views.length > 0);

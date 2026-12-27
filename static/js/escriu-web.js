@@ -16,8 +16,96 @@ window.escriuWeb = function (preview, dirty) {
     field(name).dispatchEvent(new Event("input", { bubbles: true })); // queda pendent de desar
     writing = false;
   }
+
+  // La barra de format, flotant (`popover`): damunt del text, que no tapi el que ve després. Si el
+  // començament del text no es veu, a la vora del cursor.
+  var bar = document.querySelector("[data-barra-text]");
+  var form = bar.querySelector("form");
+  var address = form.querySelector("input");
+  var tools = null; // les del text on és el cursor
+  var GAP = 8; // px, com --e-2
+  bar.style.margin = "0"; // el navegador la centraria
+  bar.style.padding = "var(--e-2)";
+  function place() {
+    if (!tools) return;
+    var frame = preview.getBoundingClientRect();
+    var view = preview.parentElement.getBoundingClientRect();
+    var scale = frame.width / preview.offsetWidth; // Probador l'encongeix
+    var box = tools.box();
+    var top = frame.top + box.text.top * scale - bar.offsetHeight - GAP;
+    if (top < 0 || box.text.top < 0) top = frame.top + box.caret.top * scale - bar.offsetHeight - GAP;
+    if (top < 0) top = frame.top + box.caret.bottom * scale + GAP;
+    var left = Math.min(frame.left + box.text.left * scale, window.innerWidth - bar.offsetWidth - GAP);
+    bar.style.top = Math.max(0, Math.min(top, view.bottom, window.innerHeight - bar.offsetHeight)) + "px";
+    bar.style.left = Math.max(GAP, left) + "px";
+  }
+  function show(next) {
+    tools = next || null;
+    if (!bar.contains(document.activeElement)) form.hidden = true;
+    bar.hidden = !tools;
+    if (bar.showPopover && bar.matches(":popover-open") !== !!tools) bar.togglePopover();
+    if (!tools) return;
+    bar.querySelectorAll("[data-format]").forEach(function (button) {
+      var active = tools.active[button.getAttribute("data-format")];
+      if (active === undefined) return;
+      button.setAttribute("aria-pressed", String(active));
+      button.querySelector("[data-activa]").hidden = !active;
+    });
+    form.querySelector("[data-format=unlink]").hidden = !tools.active.link;
+    place();
+  }
+  function left() { // el focus surt del text o de la barra: si no va de l'un a l'altra, s'amaga
+    window.setTimeout(function () { if (tools && !within()) show(null); });
+  }
+  function within() {
+    var inner = document.activeElement === preview && preview.contentDocument.activeElement;
+    return bar.contains(document.activeElement) || !!(live && inner && live.node.contains(inner) && inner.isContentEditable);
+  }
+  function enter(link) {
+    if (link) {
+      form.hidden = false;
+      address.value = tools.href;
+      address.setCustomValidity("");
+      place();
+      address.focus();
+      address.select();
+    } else bar.querySelector("button").focus();
+    return true;
+  }
+  bar.addEventListener("mousedown", function (event) { // el cursor es queda al text
+    if (event.target.closest("button")) event.preventDefault();
+  });
+  bar.addEventListener("click", function (event) {
+    var button = event.target.closest("[data-format]");
+    var name = button && button.getAttribute("data-format");
+    if (name === "link") enter(true);
+    else if (name) { form.hidden = true; tools.run(name); }
+  });
+  bar.addEventListener("keydown", function (event) {
+    if (event.key !== "Escape") return;
+    form.hidden = true;
+    tools.focus();
+  });
+  bar.addEventListener("focusout", left);
+  address.addEventListener("input", function () { address.setCustomValidity(""); });
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    event.stopPropagation(); // no és cap formulari de l'editor (editor-web.js)
+    var href = address.value.trim();
+    if (!/^(https:\/\/|mailto:|tel:|\/(?!\/))\S+$|^\/$/i.test(href)) { // com al servidor, que és qui ho decideix
+      address.setCustomValidity(form.getAttribute("data-error"));
+      address.reportValidity();
+      return;
+    }
+    form.hidden = true;
+    tools.run("link", href);
+  });
+  window.addEventListener("scroll", place, { passive: true, capture: true });
+  window.addEventListener("resize", place);
+
   function close() {
     var was = live;
+    show(null);
     live = null;
     if (!was) return;
     was.copy.setAttribute("data-bloc", was.node.getAttribute("data-bloc"));
@@ -42,13 +130,15 @@ window.escriuWeb = function (preview, dirty) {
       node = page && page.querySelector("[data-triat]");
       if (!node || dirty() || !preview.contentWindow.escriuText) return;
       var copy = node.cloneNode(true);
-      live = { node: node, copy: copy, text: preview.contentWindow.escriuText(node, { field: field, write: write }) };
+      page.addEventListener("scroll", place, { passive: true });
+      live = { node: node, copy: copy };
+      live.text = preview.contentWindow.escriuText(node, { field: field, write: write, bar: show, left: left, enter: enter });
     },
     // El bloc que s'està escrivint no es torna a pintar en desar-se: es perdria el cursor.
     keeps: function (node, painted) {
       if (!live || live.node !== node || live.old || !painted) return false;
       live.copy = painted;
-      return dirty() || (document.activeElement === preview && node.contains(preview.contentDocument.activeElement));
+      return dirty() || within();
     },
     // Amb una lletra a mig compondre (accents, teclat del mòbil) no es desa: es fa en acabar.
     composing: function (after) {

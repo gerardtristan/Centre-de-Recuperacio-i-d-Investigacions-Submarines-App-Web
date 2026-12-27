@@ -1,7 +1,8 @@
-"""ENC-159 (decisió 134, lot J), al navegador: els textos del bloc triat s'escriuen sobre la vista
-prèvia. Obrir-los no en canvia res (amb tots els textos de les pàgines inicials), el que no es toca
-es desa igual, del Word només en queda el format permès, els accents i la composició no es tallen, i
-sense la peça el formulari fa el mateix. Pantalles a 1280, 390 i 320 px. Dades inventades."""
+"""ENC-159 (decisió 134, lot J), al navegador: els textos, els títols i els botons del bloc triat
+s'escriuen sobre la vista prèvia, amb una barra de format. Obrir-los no en canvia res (amb tots els
+textos de les pàgines inicials), el que no es toca es desa igual, del Word només en queda el format
+permès, els accents i la composició no es tallen, i sense la peça el formulari fa el mateix.
+Pantalles a 1280, 390 i 320 px. Dades inventades."""
 
 import json
 
@@ -255,3 +256,116 @@ def test_criterion_6_without_the_piece_the_form_still_works(page, editing, page_
     save(page)
     expect(preview.get_by_text("Des del formulari")).to_be_visible()
     assert stored(1)["body"] == "Des del formulari"
+
+
+def test_titles_and_buttons_are_written_where_they_are(page, editing):
+    preview = editing([
+        {"kind": "heading", "text": "Sortides", "level": 2, "anchor": "sortides"},
+        {"kind": "button", "label": "Apunta-t'hi", "target": "/contacte/", "style": "primary"},
+        {"kind": "disclosure", "question": "Què cal?", "answer": "Ganes."},
+        {"kind": "key_figures", "items": [{"value": "1954", "label": "Any"},
+                                          {"value": "2", "label": "Barques"}]},
+    ])  # fmt: skip
+    # Un títol: una sola línia, sense format; Retorn no en fa cap altra i el que s'enganxa s'aplana.
+    preview.get_by_role("heading", name="Sortides").click()
+    title = preview.get_by_role("textbox", name="Text")
+    expect(title).to_be_focused()
+    page.keyboard.press("End")
+    page.keyboard.type(" al mar")
+    page.keyboard.press("Enter")
+    paste(title, "<b>x</b>")
+    expect(page.locator("[name=text]")).to_have_value("Sortides al martext pla")
+    page.keyboard.press("Control+z")
+    page.keyboard.press("Control+z")
+    page.keyboard.type(" i al llac")
+    expect(page.locator("[data-barra-text]")).to_be_hidden()
+    # Un botó: el clic no obre l'enllaç, i la destinació i l'estil es queden com eren.
+    preview.get_by_text("Apunta-t'hi").click()
+    expect(preview.locator("[data-bloc='1'] [role=textbox]")).to_be_focused()
+    assert stored() == {"kind": "heading", "text": "Sortides i al llac", "level": 2,
+                        "anchor": "sortides"}  # fmt: skip
+    page.keyboard.press("End")
+    page.keyboard.type(" ara")
+    # Una pregunta desplegable: l'espai escriu, no la plega. La resposta s'obre per escriure-hi.
+    preview.get_by_text("Què cal?").click()
+    expect(preview.get_by_role("textbox", name="Pregunta")).to_be_focused()
+    assert stored(1) == {"kind": "button", "label": "Apunta-t'hi ara", "target": "/contacte/",
+                         "style": "primary"}  # fmt: skip
+    page.keyboard.press("Home")
+    page.keyboard.type("I a mi ")
+    expect(page.locator("[name=question]")).to_have_value("I a mi Què cal?")
+    expect(preview.get_by_text("Ganes.")).to_be_visible()
+    # Les xifres, cadascuna al seu camp.
+    preview.get_by_text("Barques").click()
+    expect(preview.get_by_role("textbox", name="Elements 2: Text")).to_be_focused()
+    page.keyboard.press("Control+a")
+    page.keyboard.type("Barques i zòdiacs")
+    save(page)
+    assert stored(3)["items"][1] == {"value": "2", "label": "Barques i zòdiacs"}
+
+
+def test_the_floating_bar_with_the_mouse_and_the_keyboard(page, editing, review):
+    preview = editing([{"kind": "text", "body": "Vine al mar amb nosaltres"}])
+    page.locator("[data-probador-dispositius]").get_by_text("Mòbil").click()
+    preview.get_by_text("Vine al mar").click()
+    text = preview.locator("[role=textbox]")
+    expect(text).to_be_focused()
+    bar = page.get_by_role("group", name="Format del text")
+    body = page.locator("[name=body]")
+    bold = bar.get_by_role("button", name="Negreta")
+    expect(bold).to_be_visible()
+
+    def select(start, count):
+        page.keyboard.press("Control+Home")
+        for _ in range(start):
+            page.keyboard.press("ArrowRight")
+        for _ in range(count):
+            page.keyboard.press("Shift+ArrowRight")
+
+    page.wait_for_timeout(300)  # just després del focus, ProseMirror no deixa anar al principi
+    # Amb el ratolí: el cursor i la selecció es queden al text.
+    select(0, 4)
+    bold.click()
+    expect(body).to_have_value("**Vine** al mar amb nosaltres")
+    expect(bold).to_have_attribute("aria-pressed", "true")
+    expect(text).to_be_focused()
+    bar.get_by_role("button", name="Cursiva").click()
+    expect(body).to_have_value("***Vine*** al mar amb nosaltres")
+    review("barra-de-format")
+
+    # Un enllaç, amb el teclat: Ctrl+K, l'adreça i Retorn. Una de no permesa s'explica i no es posa.
+    select(5, 6)
+    page.keyboard.press("Control+k")
+    address = page.get_by_label("Adreça de l'enllaç")
+    expect(address).to_be_focused()
+    address.fill("javascript:alert(1)")
+    page.keyboard.press("Enter")
+    assert "https://" in address.evaluate("node => node.validationMessage")
+    expect(body).to_have_value("***Vine*** al mar amb nosaltres")
+    review("barra-enllac")
+    address.fill("/activitats/")
+    page.keyboard.press("Enter")
+    expect(body).to_have_value("***Vine*** [al mar](/activitats/) amb nosaltres")
+    expect(text).to_be_focused()
+    # Amb el cursor a dins, l'enllaç sencer es canvia o es treu.
+    page.keyboard.press("ArrowLeft")
+    page.keyboard.press("ArrowRight")
+    page.keyboard.press("Control+k")
+    expect(address).to_have_value("/activitats/")
+    bar.get_by_role("button", name="Treu l'enllaç").click()
+    expect(body).to_have_value("***Vine*** al mar amb nosaltres")
+
+    # Alt+F10 porta a la barra i Esc torna al text. «Llista» en fa una i la desfà.
+    page.keyboard.press("Alt+F10")
+    expect(bold).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(text).to_be_focused()
+    bar.get_by_role("button", name="Llista").click()
+    expect(body).to_have_value("- ***Vine*** al mar amb nosaltres")
+    expect(bar.get_by_role("button", name="Llista")).to_have_attribute("aria-pressed", "true")
+    bar.get_by_role("button", name="Llista").click()
+    expect(body).to_have_value("***Vine*** al mar amb nosaltres")
+    # En sortir del text, la barra s'amaga, i el que s'hi ha fet es desa com sempre.
+    save(page)
+    expect(bar).to_be_hidden()
+    assert stored()["body"] == "***Vine*** al mar amb nosaltres"
