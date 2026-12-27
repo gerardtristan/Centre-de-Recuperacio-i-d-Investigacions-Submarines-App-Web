@@ -19,7 +19,7 @@
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.db.models import OuterRef, Q, Subquery
+from django.db.models import Case, OuterRef, Q, Subquery, Value, When
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext
@@ -76,16 +76,19 @@ def _found(attempts, data, *, names, references):
     text = data.get("q")
     if not text:
         return attempts
-    found = matches(text, "charge__concept", "provider_order_id")
+    fields = ["charge__concept", "provider_order_id"]
+    if names:  # el nom d'una persona anonimitzada no es veu, i tampoc no es busca
+        active = Q(charge__person__status=Person.Status.ACTIVE)
+        payer = Case(When(active, then=full_name("charge__person__")), default=Value(""))
+        attempts = attempts.alias(payer=payer)
+        fields.append("payer")
+    found = matches(text, *fields)
     try:
         found |= Q(amount_cents=parse_amount(text))
     except ValueError:
         pass  # no és cap import
     if references and (charge_id := charge_of_reference(text)):
         found |= Q(charge=charge_id)
-    if names:  # el nom d'una persona anonimitzada no es veu, i tampoc no es busca
-        attempts = attempts.alias(payer=full_name("charge__person__"))
-        found |= Q(charge__person__status=Person.Status.ACTIVE) & matches(text, "payer")
     return attempts.filter(found)
 
 
@@ -127,7 +130,6 @@ def transfers_without_receipt():
     )
 
 
-@never_cache
 @permission_required(VIEW)
 @require_http_methods(["GET", "POST"])  # el POST només porta la cerca (ENC-120)
 def payments_view(request):
