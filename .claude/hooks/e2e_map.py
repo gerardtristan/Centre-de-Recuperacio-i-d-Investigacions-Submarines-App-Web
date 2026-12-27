@@ -1192,6 +1192,11 @@ MAP = {
         "static/css/ramillete.css",
     ),
     # ENC-126: «Afegeix-ne un de nou» als desplegables de catàleg.
+    "test_calendari_del_club_enc170.py": (
+        "apps/core/club_calendar.py",
+        "apps/core/views/club_calendar.py",
+        "templates/core/club_calendar.html",
+    ),
     "test_afegeix_de_nou_enc126.py": (
         "apps/core/quick_add.py",
         "static/js/afegeix-de-nou.js",

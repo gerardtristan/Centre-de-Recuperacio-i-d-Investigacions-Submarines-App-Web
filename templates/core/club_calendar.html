@@ -1,0 +1,53 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-170 (decisió 134): el calendari del club, un apartat d'«Ajustos» (RN-RP-22). Seguretat i privacitat: el servidor exigeix `settings.section.calendar` (sense permís, «no trobat»); els formularis i «Treu» només surten amb «Sí», però el control és el servei, que rebutja un intent amb «no trobat» i el deixa al registre. Cap dada personal. Treure un dia no mou cap sessió i es pot tornar a posar: per això no demana confirmació. #}
+{% block title %}{% translate "Calendari del club" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio"><a href="{% url 'administration:settings' %}">{% translate "Ajustos" %}</a></p>
+    <h1>{% translate "Calendari del club" %}</h1>
+    <p class="text-2">{% translate "Els festius i els dies que el club tanca. En posar una data en un d'aquests dies, la plataforma avisa, però ho deixa fer." %}</p>
+  </header>
+  {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
+  {% if days %}
+    <table class="taula">
+      <caption>{% blocktranslate count total=days|length %}{{ total }} dia al calendari{% plural %}{{ total }} dies al calendari{% endblocktranslate %}</caption>
+      <thead>
+        <tr>
+          <th scope="col">{% translate "Nom" %}</th>
+          <th scope="col">{% translate "Dia" %}</th>
+          <th scope="col">{% translate "Tipus" %}</th>
+          {% if can_edit %}<th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for day in days %}
+          <tr>
+            <th scope="row" class="cel-nom">{{ day.name }}</th>
+            <td data-etiqueta="{% translate 'Dia' %}">{% if day.yearly %}{% blocktranslate with date=day.date|date:"d/m" %}{{ date }}, cada any{% endblocktranslate %}{% else %}{{ day.date|date:"d/m/Y" }}{% endif %}</td>
+            <td data-etiqueta="{% translate 'Tipus' %}">{{ day.get_kind_display }}</td>
+            {% if can_edit %}<td class="cel-accions"><form method="post" class="accions">{% csrf_token %}<input type="hidden" name="accio" value="treu"><button class="boto boto-petit" type="submit" name="dia" value="{{ day.pk }}">{% translate "Treu" %}<span class="visualment-amagat">: {{ day.name }}, {{ day.date|date:"d/m/Y" }}</span></button></form></td>{% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p>{% translate "Encara no hi ha cap dia." %}</p>
+  {% endif %}
+  {% if can_edit %}
+    <form class="formulari targeta" method="post" aria-labelledby="titol-dia" novalidate>
+      {% csrf_token %}<input type="hidden" name="accio" value="afegeix">
+      <h2 id="titol-dia">{% translate "Afegeix un dia" %}</h2>
+      {% for field in day_form %}{% include "accounts/_camp.html" %}{% endfor %}
+      <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Afegeix el dia" %}</button></div>
+    </form>
+    <form class="formulari targeta" method="post" aria-labelledby="titol-llista" novalidate>
+      {% csrf_token %}<input type="hidden" name="accio" value="llista">
+      <h2 id="titol-llista">{% translate "Enganxa una llista" %}</h2>
+      {% for field in list_form %}{% include "accounts/_camp.html" %}{% endfor %}
+      <div class="accions"><button class="boto" type="submit">{% translate "Afegeix la llista" %}</button></div>
+    </form>
+  {% else %}
+    <p class="text-2">{% translate "Pots veure el calendari, però no canviar-lo." %}</p>
+  {% endif %}
+{% endblock %}
