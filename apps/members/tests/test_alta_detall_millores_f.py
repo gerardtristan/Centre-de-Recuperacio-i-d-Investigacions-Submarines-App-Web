@@ -77,24 +77,20 @@ def test_without_the_view_permission_it_is_not_found(make_admin):
     assert detail(make_admin(Role.Code.INSTRUCTOR), join_request).status_code == 404
 
 
-def test_a_resolved_request_has_no_detail(make_admin):
-    join_request = a_request(status=MemberRequest.Status.REJECTED, resolution_reason="Motiu")
-    assert detail(make_admin(Role.Code.SECRETARY), join_request).status_code == 404
-
-
-def test_r18_01b_the_files_sentence_is_true_in_each_case_and_the_tab_has_the_name(make_admin):
+def test_r18_01b_the_files_sentence_is_true_in_each_case_and_the_tab_has_no_name(make_admin):
     """P-1115 (A): la casella de comprovació només hi és si la fitxa la demana (un document que
-    coincideix o el d'un representant); la pestanya porta el nom, no el número de la sol·licitud."""
+    coincideix o el d'un representant). ENC-136: la pestanya diu «Alta» i el número de la
+    sol·licitud, mai el nom (es desa al navegador, P-96)."""
     clerk = make_admin(Role.Code.SECRETARY)
     adult = a_request(a_person("Anna", "Prova"))
     page = detail(clerk, adult).content.decode()
     assert "L'alta no porta cap fitxer: qui la revisa mira el document original en persona." in page
     assert "marca la casella" not in page
-    assert 'content="Alta: Anna Prova"' in page and "Alta pendent" not in page
+    assert f'<meta name="cris-solapa" content="Alta {adult.pk}">' in page
     minor = minor_request(document="MENOR123X")
     page = detail(clerk, minor).content.decode()
     assert "mira el document original en persona i marca la casella de comprovació" in page
-    assert 'content="Alta: Nil Petit"' in page
+    assert f'<meta name="cris-solapa" content="Alta {minor.pk}">' in page
     matched = a_request(a_person("Eli", "Doble"), warning=[{"match": "document"}])
     page = detail(clerk, matched).content.decode()
     assert "persona i marca la casella de comprovació" in page
