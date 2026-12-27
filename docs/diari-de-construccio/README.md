@@ -1123,3 +1123,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [Decisió 134](decisio-134.md) | Les millores de la plataforma, especificades per lots (ENC-119 a ENC-178) | 26/12/2026 21:32 | 90bb3f6b | Només documentació | [A comprovar] |
 | [ENC-119](ENC-119.md) | Les peces comunes del llistat i de la fitxa, i cap botó amb «…» | 27/12/2026 01:31 | aef1bbbf | 318 unitàries i 125 e2e | [A comprovar] |
 | [ENC-136](ENC-136.md) | Aprovar o rebutjar una alta des de la seva fitxa, i la pestanya ja no desa el nom al navegador | 27/12/2026 00:16 | 5c2df3b1 | 21 unitàries i 2 e2e noves | [A comprovar] |
+| [ENC-122](ENC-122.md) | Tot nom porta a la seva fitxa: el nom d'una persona i el títol d'una activitat enllacen la fitxa a qui la pot obrir | 27/12/2026 07:29 | ec31b353 | 20 unitàries i 2 e2e noves | [A comprovar] |
