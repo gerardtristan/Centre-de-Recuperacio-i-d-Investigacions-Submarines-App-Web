@@ -35,7 +35,7 @@ Prem el títol d'una pàgina per obrir-ne l'**Editor**.
 
 **Desfés i Refés.** Desfan i refan els teus canvis d'aquesta sessió (també amb Ctrl+Z i Ctrl+Maj+Z, fora d'un camp de text).
 
-**Si algú altre té la pàgina oberta**, surt l'avís «Algú més té aquesta pàgina oberta:» amb el seu nom. No es bloqueja res: si heu tocat el mateix bloc, o la llista ha canviat, el segon que desa rep l'avís «Una altra persona ha canviat l'esborrany mentrestant. Torna a carregar la pàgina: no s'ha desat res.» i no esborra la feina de ningú. Torna a carregar la pàgina i continua.
+**Si algú altre té la pàgina oberta**, surt l'avís «Algú més té aquesta pàgina oberta:» amb el seu nom. No es bloqueja res: si heu tocat el mateix bloc, o la llista ha canviat, el segon que desa rep l'avís «L'esborrany ha canviat mentrestant: no s'ha desat res.» i no esborra la feina de ningú. L'editor li mostra l'esborrany tal com és ara, sense tornar a carregar la pàgina, i pot continuar.
 
 ## 4. Patrons i blocs compartits
 - **Patró:** un grup de blocs per fer servir a moltes pàgines. A **Nom del patró** escriu un nom i prem **Desa com a patró** (desa tots els blocs de la pàgina; amb el nom d'un que ja existeix, en fa una versió nova). Per fer-lo servir, tria'l a **Patró** i prem **Insereix el patró**: la pàgina en rep una còpia, que pots canviar sense tocar el patró.

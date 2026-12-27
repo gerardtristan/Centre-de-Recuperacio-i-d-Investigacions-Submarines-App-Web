@@ -56,9 +56,14 @@ def autosave_view(request, pk):
         index = int(request.POST["index"])
         form, status, revision = save_block(request, page, blocks, index)
     except (ValueError, IndexError):
-        return JsonResponse({"error": _("Aquest bloc ja no hi és."), "others": others}, status=409)
+        gone = _("Aquest bloc ja no hi és. Copia el text si el vols conservar i clica «Desa el "
+                 "bloc» per continuar.")  # fmt: skip
+        return JsonResponse({"error": gone, "others": others}, status=409)
     if status != 200:
         errors = [str(e) for errors in form.errors.values() for e in errors]
+        if status == 409:  # com se'n surt sense perdre el que s'ha escrit
+            errors.append(_("Si vols conservar el teu text, copia'l abans: «Desa el bloc» torna a "
+                            "carregar la versió actual."))  # fmt: skip
         return JsonResponse({"error": " ".join(errors), "others": others}, status=status)
     # `revision` és None si algú altre havia desat abans: la pantalla ha de tornar a carregar
     # abans de fer cap altra acció sobre la llista, i rep la vista prèvia sencera. Si no, de la

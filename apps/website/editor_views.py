@@ -2,6 +2,8 @@
 de pàgines i l'editor de blocs d'una pàgina. Tot demana WP1 (`website.pages`, «Sí»; fa de WP1a fins
 a la T-M07-26) i els serveis ho tornen a comprovar; cada canvi desa l'esborrany validat."""
 
+import secrets
+
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
@@ -19,7 +21,7 @@ from apps.core.permissions import has_perm, require_perm
 from . import blocks as catalog
 from . import editor, library, menus, page_editors, page_templates, pages, review, video
 from . import render as renderer
-from .editor_forms import KINDS, BlockForm, groups, summary
+from .editor_forms import KINDS, BlockForm, groups, icon, summary
 from .models import Page, PageDraft, PageVersion, Pattern, SharedBlock
 
 TO_REVIEW = "per-revisar"  # ENC-029: `?estat=per-revisar`
@@ -68,6 +70,12 @@ def pages_view(request):
     return render(request, "website/admin/pages.html", context)
 
 
+CLIPBOARD = "website.editor.clipboard"  # el bloc copiat (ENC-158), a la sessió
+# L'últim «desa el bloc» de la sessió (ENC-158): [pàgina, `base`, empremta desada, revisió (None
+# si la pantalla ja no anava al dia), pintada del panell que l'ha enviat].
+SAVED = "website.editor.saved"
+
+
 def preview_parts(page, previous: list, blocks: list) -> list:
     """El que canvia a la vista prèvia (ENC-158): de cada bloc, el número que tenia o, si és nou o
     ha canviat, pintat. Amb `previous` buit, tots pintats."""
@@ -103,19 +111,17 @@ def _editor(request, page, *, form=None, selected=None, status=200, details=None
     can_publish = pages.can_publish(request.user, page)
     if details is None and (can_publish or page.status != Page.Status.PUBLISHED):
         details = DetailsForm(instance=page, prefix="pagina")
+    # Un formulari que torna amb errors (400) no es posa al dia: conserva la `base` i la pintada
+    # amb què s'ha enviat, i el desat següent encara veu si algú altre ha canviat el bloc.
+    sent = form.data if form is not None and form.is_bound else {}
     context = {
         "page": page,
         "details": details,
         "items": [
-            (
-                i,
-                b,
-                f"{KINDS['shared']} · {names.get(b.get('shared'), '')}"
-                if b["kind"] == "shared"
-                else summary(b),
-            )
+            (i, b, summary(b, names.get(b.get("shared"), "")), icon(b["kind"]))
             for i, b in enumerate(blocks)
         ],
+        "clipboard": bool(request.session.get(CLIPBOARD)),
         "selected": selected,
         "chosen": chosen,
         "selected_kind": label,
@@ -127,13 +133,14 @@ def _editor(request, page, *, form=None, selected=None, status=200, details=None
         "form": form,
         "groups": [(label, [(k, KINDS[k]) for k in kinds]) for label, kinds in groups()],
         "history": editor.can(request, page),
-        "base": editor.fingerprint(target) if target else "",
+        "base": sent.get("base") or (editor.fingerprint(target) if target else ""),
+        "screen": sent.get("screen") or secrets.token_urlsafe(8),  # vegeu `SAVED`
         "others": editor.touch(page, request.user),
         "autosave_ms": 1000 * business_settings.get("website.autosave_seconds"),
         "theme": "fosc" if request.GET.get("tema") == "fosc" else "clar",
         "versions": page.versions.order_by("-number")[:10],
         "share_warnings": pages.share_warnings(page),
-        "review": review.review(page, blocks),
+        "review": review.located(page, blocks),
         "revision": revision,
         # T-M07-26: el formulari de publicar, només a WP1b (el servei ho torna a comprovar).
         "can_publish": can_publish,
@@ -147,11 +154,11 @@ def _editor(request, page, *, form=None, selected=None, status=200, details=None
     return render(request, f"website/admin/{template}", context, status=status)
 
 
-def _done(request, page, previous: list, selected=None):
+def _done(request, page, previous: list, selected=None, status=200):
     """El final d'una acció: els trossos i els blocs que han canviat o, sense `editor-web.js`,
-    la pàgina de nou."""
+    la pàgina de nou. `status`: 409 si no s'ha fet (editor-web.js no en fa cap més al darrere)."""
     if request.headers.get("X-Editor"):
-        return _editor(request, page, selected=selected, previous=previous)
+        return _editor(request, page, selected=selected, previous=previous, status=status)
     url = reverse("administration:website_page_editor", args=[page.pk])
     return redirect(f"{url}?bloc={selected}" if selected is not None else url)
 
@@ -161,6 +168,13 @@ def _done(request, page, previous: list, selected=None):
 def editor_view(request, pk):
     page = get_object_or_404(Page, pk=pk)
     pages.require(request.user, page)  # «no trobat» també fora de l'abast (CA-M07-29)
+    seen = request.headers.get("X-Editor-Revision", "")
+    if seen.isdigit() and int(seen) != pages.draft_state(page)[1]:
+        # ENC-158: la pantalla que tria és d'abans que algú altre desés, i el número que demana ja
+        # pot ser d'un altre bloc. L'esborrany tal com és, sencer, i cap bloc triat.
+        messages.error(request, _("L'esborrany ha canviat mentrestant: ara el veus tal com és. "
+                                  "Torna a triar el bloc."))  # fmt: skip
+        return _editor(request, page, selected=-1, status=409, previous=[])
     return _editor(request, page)
 
 
@@ -179,14 +193,27 @@ def save_block(request, page, blocks: list, index: int) -> tuple[BlockForm, int,
     form = BlockForm(blocks[index]["kind"], request.POST, block=blocks[index])
     if not form.is_valid():
         return form, 400, None
-    base = request.POST.get("base", "")
+    base, screen = request.POST.get("base", ""), request.POST.get("screen", "")
     # La miniatura d'un vídeo es baixa abans de bloquejar la pàgina (cap espera a la xarxa amb el
     # bloqueig posat).
     prepared = video.with_thumbnail(form.to_block(blocks[index]), request.user, blocks[index])
     extra = {"thumbnail": prepared["thumbnail"]} if prepared.get("thumbnail") else {}
 
+    resent = False
+
     def compute(current):
-        if index >= len(current) or base != editor.fingerprint(current[index]):
+        nonlocal resent
+        if index >= len(current):
+            raise pages.DraftConflict
+        now = editor.fingerprint(current[index])
+        # La resposta de l'últim desat es va perdre i el navegador el torna a enviar: el bloc
+        # encara és el que va desar amb aquesta `base`, i l'envia la mateixa pintada del panell
+        # (una altra pestanya de la mateixa sessió, o el formulari d'un bloc igual, no ho són). Si
+        # algú altre l'ha canviat després, és un conflicte com qualsevol altre.
+        last = request.session.get(SAVED, [])
+        mine = bool(screen) and last[4:] == [screen]
+        resent = base != now and mine and last[:3] == [page.pk, base, now]
+        if base != now and not resent:
             raise pages.DraftConflict
         block = {**form.to_block(current[index]), **extra}
         return editor.apply(current, "update", index, block=block)
@@ -196,12 +223,18 @@ def save_block(request, page, blocks: list, index: int) -> tuple[BlockForm, int,
     except ValidationError as error:  # també `DraftConflict`
         form.add_error(None, error)
         return form, 409 if isinstance(error, pages.DraftConflict) else 400, None
-    return form, 200, draft.revision if before == revision_of(request) else None
+    # Al dia: la pantalla tenia la revisió d'abans o, si reenvia, ja hi anava amb el primer
+    # enviament i ningú no ha desat des de llavors.
+    seen = request.session[SAVED][3] if resent else revision_of(request)
+    revision = draft.revision if before == seen else None
+    saved = editor.fingerprint(draft.blocks[index])
+    request.session[SAVED] = [page.pk, base, saved, revision, screen]
+    return form, 200, revision
 
 
 def _target(action: str, index: int) -> int | None:
     """Quin bloc queda triat després de l'acció."""
-    if action in ("add", "down", "duplicate"):
+    if action in ("add", "down", "duplicate", "paste"):
         return index + 1 if index >= 0 else 0
     return {"up": index - 1, "hide": index, "update": index}.get(action)
 
@@ -215,31 +248,46 @@ def editor_action_view(request, pk):
     # El que té la pantalla, si la seva revisió és la bona (si no, l'acció dona 409).
     previous = editor.editing_blocks(page)
     try:
+        # Sense historial o sense desar res, també: la pantalla és d'abans que algú altre desés.
+        behind = revision_of(request) != pages.draft_state(page)[1]
+        if action in ("undo", "redo", "copy") and behind:
+            raise pages.DraftConflict
         if action in ("undo", "redo"):
             if not editor.step(request, page, action, revision=revision_of(request)):
                 messages.error(request, _("No hi ha res per desfer o refer."))
             return _done(request, page, previous)
         index = int(request.POST.get("index", "-1"))
         order = [int(i) for i in request.POST.get("order", "").split(",") if i != ""]
+        if action == "copy":  # no desa res: el bloc queda a la sessió, per a qualsevol pàgina
+            if not 0 <= index < len(previous):
+                raise IndexError(index)
+            request.session[CLIPBOARD] = previous[index]
+            copied = _("Bloc copiat. El pots enganxar aquí o en una altra pàgina.")
+            messages.success(request, copied)
+            return _done(request, page, previous, index)
         if action == "update":
             form, status, revision = save_block(request, page, previous, index)
             if status == 400:
                 return _editor(request, page, form=form, selected=index, status=status)
             if status == 409:  # el formulari, de nou amb el bloc tal com és ara
                 messages.error(request, " ".join(form.non_field_errors()))
-                return _done(request, page, [], index)
+                return _done(request, page, [], index, status=409)
             if revision is None:  # algú altre havia desat abans: la vista prèvia, sencera
                 previous = []
         else:
 
             def compute(current):
                 return editor.apply(current, action, index, kind=request.POST.get("kind", ""),
-                                    order=order)  # fmt: skip
+                                    order=order, block=request.session.get(CLIPBOARD))  # fmt: skip
 
             editor.change(request, page, compute, revision=revision_of(request))
     except (ValueError, IndexError):
-        messages.error(request, _("Aquesta acció no es pot fer amb aquest bloc."))
-        return _done(request, page, [])
+        # 409, com tot el que no s'ha fet: `editor-web.js` no envia el formulari que esperava i,
+        # si era «Desa el bloc», deixa el text a la pantalla.
+        gone = _("Aquest bloc ja no hi és: no s'ha desat res.")
+        refused = _("Aquesta acció no es pot fer amb aquest bloc.")
+        messages.error(request, gone if action == "update" else refused)
+        return _done(request, page, [], status=409)
     except ValidationError as error:  # sobretot `DraftConflict`: ara amb l'esborrany actual
         messages.error(request, " ".join(error.messages))
         status = 409 if isinstance(error, pages.DraftConflict) else 400

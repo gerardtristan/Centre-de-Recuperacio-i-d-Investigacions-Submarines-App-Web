@@ -227,6 +227,19 @@ opcions:
       l'administració, no la persona de qui es parla: enllaçar-los no ajuda a fer la feina.
     data: 2026-12-27
 
+  P-1302:
+    opcions:
+      A: "Com és ara: «Desfés» torna tot l'esborrany a com era abans del teu últim canvi, també si una altra persona ha desat després (primer surt l'avís; si hi tornes, el seu canvi també es desfà)."
+      B: "Quan una altra persona ha desat després del teu últim canvi, «Desfés» i «Refés» s'apaguen: l'historial de la sessió es buida amb l'avís."
+      C: "«Desfés» només desfà el teu canvi, bloc per bloc, i conserva el de l'altra persona; si tots dos heu tocat el mateix bloc, no es desfà i s'avisa."
+      D: "Una altra opció: la dius tu."
+    recomanada: B
+    perque: >-
+      És un canvi petit i ningú no perd feina d'una altra persona sense veure-ho. La C és la bona
+      si l'editor es fa servir sovint entre dues persones, però vol un historial per bloc. Res
+      publicat no canvia en cap cas.
+    data: 2026-12-27
+
 noves:
   P-444:
     opcions:

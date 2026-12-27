@@ -678,6 +678,7 @@ MAP = {
     ),
     "test_editor_web_sense_recarregar.py": (  # ENC-158
         "apps/website/editor.py",
+        "apps/website/review.py",
         "apps/website/editor_forms.py",
         "apps/website/editor_views.py",
         "apps/website/editor_live.py",
