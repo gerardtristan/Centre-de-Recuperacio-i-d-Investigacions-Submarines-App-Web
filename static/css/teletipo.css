@@ -50,3 +50,10 @@
 @media (min-width: 1024px) {
   .teletipo-app { grid-template-columns: calc(var(--e-8) * 4) minmax(0, 1fr); align-items: start; }
 }
+/* ENC-157 (§6.40): el gest, la marca de la fila activa llisca (tres files iguals) */
+.gest-llisca { position: relative; display: grid; grid-auto-rows: var(--tactil); margin: 0; padding: 0; border: 0; }
+.gest-llisca-marc { position: absolute; inset: 0 0 auto; height: var(--tactil); border-radius: var(--r-m); background: var(--c-pindola); box-shadow: inset var(--v-activa) 0 0 var(--c-accent); transition: transform var(--m-rapid); }
+.gest-llisca:has(label:nth-of-type(2) :checked) .gest-llisca-marc { transform: translateY(100%); }
+.gest-llisca:has(label:nth-of-type(3) :checked) .gest-llisca-marc { transform: translateY(200%); }
+.gest-llisca label { position: relative; display: flex; align-items: center; min-width: 0; padding: 0 var(--e-3); cursor: pointer; }
+.gest-llisca label:has(:focus-visible) { outline: var(--v-focus) solid var(--c-focus); outline-offset: calc(-1 * var(--v-focus)); border-radius: var(--r-m); }
