@@ -130,7 +130,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-118](#enc-118) | PILOT | Important | Un import cobrat diferent, un pagament a mà amb una transferència anunciada i el correu «Ja pots tornar a pagar» | — (MAN-64, P-1266 = A, P-1267 = A) | fet a la #1128 |
 | [ENC-119](../plans/millores-2026-12/lot-a.md#enc-119) | DISSENY | Millora | Les peces comunes del llistat i de la fitxa | — | fet a la #1136 |
 | [ENC-120](../plans/millores-2026-12/lot-a.md#enc-120) | PILOT | Millora | El servei comú de llistats, als socis i als pagaments | — | fet a la #1170, la #1171 i la #1173 |
-| [ENC-121](../plans/millores-2026-12/lot-a.md#enc-121) | PILOT | Millora | La resta de llistats | l'ENC-120 | fet en part a la #1176 (a) |
+| [ENC-121](../plans/millores-2026-12/lot-a.md#enc-121) | PILOT | Millora | La resta de llistats | l'ENC-120 | fet en part a la #1176 i la #1186 (a) |
 | [ENC-122](../plans/millores-2026-12/lot-a.md#enc-122) | PILOT | Millora | Tot nom porta a la seva fitxa | — | fet a la #1145 |
 | [ENC-123](../plans/millores-2026-12/lot-a.md#enc-123) | PILOT | Millora | Seccions plegables a la fitxa del soci | l'ENC-119 | — |
 | [ENC-124](../plans/millores-2026-12/lot-a.md#enc-124) | DISSENY | Millora | «Altes pendents» a tota l'amplada | — | fet a la #1146 |
