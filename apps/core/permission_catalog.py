@@ -221,6 +221,13 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.core",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
+    _perm(  # ENC-127 (decisió 134; VC-78)
+        "settings.edit.core.notices_keep_read_days",
+        "AJ00-3",
+        _("Dies que es guarden els avisos llegits (0: no se n'esborra cap sol)"),
+        requires=("settings.section.core",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
     _perm(
         "core.charges.record_manual",
         "M14",

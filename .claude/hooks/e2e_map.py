@@ -1180,6 +1180,7 @@ MAP = {
     "test_safata_avisos_enc004.py": (
         "templates/core/avisos.html",
         "templates/core/_safata_inici.html",
+        "apps/core/notices.py",
         "apps/core/views/notices.py",
         "apps/core/templatetags/avisos.py",
     ),

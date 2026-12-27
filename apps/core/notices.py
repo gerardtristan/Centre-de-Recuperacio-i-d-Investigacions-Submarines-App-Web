@@ -7,8 +7,12 @@ ja envien el correu: el correu no canvia. Regles:
   qui el crea, amb el mateix text que el correu a la persona;
 - l'enllaç és un camí de la plataforma i la pantalla de destí torna a comprovar el permís;
 - obrir la safata no marca res: ho fan `mark_read` i `mark_all_read` (un POST), només sobre avisos
-  del compte, i no els esborren.
+  del compte, i no els esborren;
+- només un de llegit es pot treure (ENC-127), i s'esborra de veritat: qui no ha de repetir un avís
+  ho sap per una altra banda (`locked_data.notify_kept`), mai perquè encara sigui a la safata.
 """
+
+import datetime
 
 from django.http import Http404
 from django.utils import timezone
@@ -16,6 +20,8 @@ from django.utils import timezone
 from . import mail
 from .models import Notice, Person
 from .permissions import accounts_with_perm
+
+KEEP_READ_DAYS = "core.notices_keep_read_days"  # VC-78
 
 
 def create(account, title, text="", url="") -> Notice | None:
@@ -56,6 +62,10 @@ def unread(account):
     return for_account(account).filter(read_at__isnull=True)
 
 
+def read(account):
+    return for_account(account).filter(read_at__isnull=False)
+
+
 def unread_count(account) -> int:
     """Per al comptador del menú i de l'Inici: el calcula el servidor amb el compte de la sessió."""
     if not getattr(account, "is_authenticated", False):
@@ -78,3 +88,28 @@ def mark_all_read(account, pks) -> int:
     """«Marca-ho tot com a llegit» (ENC-059): els avisos sense llegir de `pks`, els que la pàgina
     ensenyava. Un que ha arribat després, o el d'un altre compte, no es toca."""
     return unread(account).filter(pk__in=pks).update(read_at=timezone.now())
+
+
+def remove(account, pk) -> None:
+    """«Treu» (ENC-127): esborra un avís llegit del compte. Un de sense llegir, o el d'un altre
+    compte, és «no trobat»."""
+    deleted, _models = read(account).filter(pk=pk).delete()
+    if not deleted:
+        raise Http404
+
+
+def remove_all_read(account, pks) -> int:
+    """«Treu tots els llegits» (ENC-127): els llegits de `pks`, els que la pàgina ensenyava."""
+    return read(account).filter(pk__in=pks).delete()[0]
+
+
+def purge_read() -> int:
+    """La tasca diària (ENC-127; VC-78): esborra els avisos llegits fa més dies que l'ajust, en
+    dies de l'hora del club. Amb 0, cap."""
+    from . import business_settings  # importa aquest mòdul
+
+    days = business_settings.get(KEEP_READ_DAYS)
+    if not days:
+        return 0
+    first_kept = timezone.localdate() - datetime.timedelta(days=days)
+    return Notice.objects.filter(read_at__date__lt=first_kept).delete()[0]
