@@ -209,7 +209,7 @@ class PriceForm(forms.Form):
         empty_label=gettext_lazy("Tria un tipus"),
     )
     federacio = EuroField(label=gettext_lazy("Preu de la federació (preu de soci)"), min_cents=1)
-    recarrec = EuroField(label=gettext_lazy("Recàrrec general"), min_cents=0)
+    recarrec = EuroField(label=gettext_lazy("Recàrrec de no soci"), min_cents=0)
     des_de = forms.DateField(
         label=gettext_lazy("Per a llicències que comencin des del"),
         widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
