@@ -66,6 +66,16 @@ def test_the_keeper_creates_edits_and_deactivates_a_centre(login_as, keeper):
     assert "Una tarifa nova" not in main_of(client.get(page(centre)).content.decode())
 
 
+def test_a_repeated_name_is_an_error_of_the_form(login_as, keeper, centre):
+    """El servei dona l'error amb el nom del camp del model, que el formulari no té."""
+    client = login_as(keeper, AREA_ADMIN)
+    other = centres.create_centre(by=keeper, name="Un altre centre inventat")
+    for url, data in ((LIST, {}), (page(other), {"desa": "1"})):
+        response = client.post(url, {**data, "nom": centre.name})
+        assert response.status_code == 200 and "Ja existeix" in response.content.decode()
+    assert DiveCentre.objects.filter(name=centre.name).count() == 1
+
+
 def test_a_new_tariff_is_a_version_with_audit_and_notice(login_as, make_admin, keeper, centre):  # noqa: F811
     treasurer = make_admin(R.TREASURER)
     treasurer.notification_email = "tresoreria@example.org"

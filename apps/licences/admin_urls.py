@@ -25,6 +25,7 @@ urlpatterns = [
     ),
     path("llicencies/exporta/", views.export_view, name="licences_export"),
     path("llicencies/preus/", views.prices_view, name="licences_prices"),
+    path("llicencies/tipus/afegeix/", views.TYPE.view, name="licence_type_quick_add"),  # ENC-126
     path("llicencies/<int:licence_id>/tramita/", views.file_view, name="licences_file"),
     path("llicencies/<int:licence_id>/vigent/", views.activate_view, name="licences_activate"),
     path("llicencies/<int:licence_id>/cancella/", views.cancel_view, name="licences_cancel"),
