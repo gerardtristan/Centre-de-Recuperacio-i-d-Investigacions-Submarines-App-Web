@@ -137,6 +137,9 @@ def test_an_unknown_document_is_kept_and_counted_once(supplier, switched_on, tre
     assert notice.text.startswith("2 proveïdors amb el termini de conservació vençut")
     assert "Document" not in notice.text
     assert notice.url == reverse("administration:expense_catalogues")
+    told = AuditEntry.objects.get(action="locked_data.kept_notified", target_id=str(treasurer.pk))
+    assert told.actor_origin == "expenses.destroy_expired_identities"
+    assert told.details == {"kind": "expenses.supplier", "ids": [s.pk for s in unknown]}
 
 
 def test_the_daily_task_runs_it(supplier, switched_on, monkeypatch):

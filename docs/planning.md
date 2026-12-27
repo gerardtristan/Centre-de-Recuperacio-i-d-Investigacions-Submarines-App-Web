@@ -7339,6 +7339,8 @@ Llegenda de la columna **Canvi**: **—** ja és com ha de ser; **058** vol dir 
 | VC-75 | 00 | `core.event_alert_days`: cada quants dies, com a màxim, es torna a avisar l'administrador d'una mateixa tasca interna que falla (P-245 B) | — | Ajustos (secció AJ00; AJ00-2) | 1 | 1 a 30 | Administrador | Sí | — | 131 (P-245 B) |
 | VC-76 | 02 | `activities.map_service_url`: l'adreça del servei de mapes de l'enllaç «Obre al mapa» d'un lloc, amb els marcadors `{latitud}` i `{longitud}` (P-1119, RN-M02-63) | — | Ajustos (URL) | OpenStreetMap, com fins ara | URL https amb els dos marcadors i cap altre | Qui té «Sí» a tot l'apartat d'activitats (AJ02-30) | Sí | — | 131 (P-1119) |
 | VC-77 | 05b | `payments.saved_card_notice_days`: dies abans de cobrar una quota amb la targeta guardada en què surt l'avís previ al soci (RN-M05b-20) | — | Ajustos | 5 [A validar: tresorer] | 1 a 30 | Tresorer o administrador | Sí | — | 131 (P-302) |
+| VC-78 | 00 | `core.notices_keep_read_days`: dies que es guarden els avisos llegits a la safata; la tasca diària esborra els llegits de fa més dies, mai un de sense llegir | — | Ajustos (secció AJ00; AJ00-3) | 0 (no se n'esborra cap sol) | 0 a 365 | Administrador | Sí | — | 134 (ENC-127) |
+| VC-79 | 02 | `activities.filing_waiting_days`: dies del filtre «A la federació des de fa més de N dies» de les homologacions pendents; N dies justos encara no hi entren | — | Ajustos | 30 | 1 a 365 | Qui té «Sí» a tot l'apartat d'activitats (AJ02-31) | Sí | — | 134 (ENC-135) |
 
 **Fora d'aquesta llista.** Els valors de la spec 00 són a la [spec 00](../specs/00-base-comuna/spec.md) fins que la 00 tingui secció. Els rols i els permisos són dades editables per l'administrador ([059](decisions/059-rols-i-permisos-editables.md)): la configuració inicial és a l'[apèndix de rols i permisos](#rols-i-permisos-059-matriu), i qui canvia cada valor d'aquesta llista és un permís `settings.edit.<clau>` (RN-RP-17). La peça comuna d'ajustos (model, pantalla base, registre i data d'entrada en vigor) és de la 00 i és a la [055](#valors-configurables-055).
 
@@ -7485,6 +7487,7 @@ Per la RN-RP-23, l'administrador té «Sí» a 18 accions que no tenia: M9, M14,
 | M12 | Publicar versions noves dels textos legals | — | — | — | — | — | — | Sí | — | — | Únic candidat |
 | M13 | Consultar dades bloquejades | — | — | — | — | Sí | — | Sí | — | — | **Protegit** (028) |
 | M14 | Registrar un cobrament manual | — | — | — | — | Sí | — | Sí | — | — | Nou (P-12; 072, Q-037: qui veu i edita la tresoreria; demana T1). + Admin. (decisió 134, RN-RP-23); abans començava sense (P-331) |
+| AJ00-3 | Editar `core.notices_keep_read_days`: dies que es guarden els avisos llegits (VC-78) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-127); també l'edita qui té «Sí» a AJ00 (els altres rols, cap d'inici) |
 
 ### 01 Socis i carnet
 | # | Permís | Instr. | Secr. | RCS | RM | Tres. | DH | Admin. | Pres. | Junta | Canvi |
@@ -7582,6 +7585,7 @@ Per la RN-RP-23, l'administrador té «Sí» a 18 accions que no tenia: M9, M14,
 | AJ02-28 | Editar `activities.member_cancel_deadline_days`: dies abans de l'inici fins als quals el soci cancel·la amb pagament fet (VC-73) | — | — | — | — | — | — | Sí | — | — | Nou ([126](decisions/126-respostes-del-propietari-del-18-12-2026-p-1100-a-p-1115.md), P-1106); també l'edita qui té «Sí» a AJ02 (els altres rols, cap d'inici) |
 | AJ02-29 | Editar `activities.declared_certifications_enabled`: els socis poden declarar titulacions (VC-74) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 131, P-1117); també l'edita qui té «Sí» a AJ02 (els altres rols, cap d'inici) |
 | AJ02-30 | Editar `activities.map_service_url`: el servei de mapes d'«Obre al mapa» (VC-76) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 131, P-1119); també l'edita qui té «Sí» a AJ02 (els altres rols, cap d'inici) |
+| AJ02-31 | Editar `activities.filing_waiting_days`: dies del filtre de les homologacions que esperen la federació (VC-79) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-135); també l'edita qui té «Sí» a AJ02 (els altres rols, cap d'inici) |
 
 ### 11 Conferències i contingut històric (mòdul pendent)
 | # | Permís | Instr. | Secr. | RCS | RM | Tres. | DH | Admin. | Pres. | Junta | Canvi |
