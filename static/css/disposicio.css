@@ -289,5 +289,7 @@
   .altes-taula { display: block; }
   .altes-targetes { display: none; }
 }
+.altes-taula .taula tbody :is(th, td) { padding-block: var(--e-1); }
+.capcalera-pagina .deposito-comptadors { margin: 0; }
 .com-funciona p { max-width: var(--amplada-estreta); }
 .com-funciona summary { display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--tactil); cursor: pointer; }

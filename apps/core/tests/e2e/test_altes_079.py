@@ -122,16 +122,37 @@ def test_minor_without_document_shows_the_possible_duplicate(
     login_admin(page, live_server.url, secretary.login)
     page.set_viewport_size({"width": 800, "height": 900})  # ENC-124: per sota de 1024, targetes
     page.goto(f"{live_server.url}/{ADMIN}/socis/altes/")
-    expect(page.get_by_text("Possible duplicat d'un menor sense document")).to_be_visible()
-    expect(page.get_by_text("soci número 77")).to_be_visible()
+    cards = page.locator(".altes-targetes")
+    expect(cards.get_by_text("Possible duplicat d'un menor sense document")).to_be_visible()
+    expect(cards.get_by_text("soci número 77")).to_be_visible()
     review("menor-possible-duplicat")
+    page.set_viewport_size({"width": 800, "height": 900})  # review() canvia l'amplada
     # V3 (B13): amb dues caselles, «Rebutja» continua al costat d'«Aprova l'alta».
-    approve = page.get_by_role("button", name="Aprova l'alta").bounding_box()
-    reject = page.locator("summary", has_text="Rebutja").bounding_box()
+    approve = cards.get_by_role("button", name="Aprova l'alta").bounding_box()
+    reject = cards.locator("summary", has_text="Rebutja").bounding_box()
     assert 0 < reject["x"] - (approve["x"] + approve["width"]) < 64
     assert abs(reject["y"] + reject["height"] / 2 - approve["y"] - approve["height"] / 2) < 4
-    page.get_by_label("He comprovat el document del pare").check()
-    page.get_by_label("He revisat les persones amb el mateix nom").check()
-    page.get_by_role("button", name="Aprova l'alta").click()
+    cards.get_by_label("He comprovat el document del pare").check()
+    cards.get_by_label("He revisat les persones amb el mateix nom").check()
+    cards.get_by_role("button", name="Aprova l'alta").click()
     expect(page.get_by_text("No se li ha enviat cap correu d'accés")).to_be_visible()
     review("menor-aprovat")
+
+
+def test_eight_pending_joins_fit_on_a_desktop_screen(page, live_server, builder, secretary, review):
+    """ENC-124 (criteri 1): a 1280 px es veuen vuit altes sense baixar."""
+    for n in range(8):
+        pending_join(
+            builder,
+            f"Alta{n}",
+            "Inventada",
+            f"alta{n}@example.org",
+            birth_date=datetime.date(1990, 5, 20),
+            guardian_first_name="",
+        )  # sense document
+    login_admin(page, live_server.url, secretary.login)
+    page.set_viewport_size({"width": 1280, "height": 800})
+    page.goto(f"{live_server.url}/{ADMIN}/socis/altes/")
+    last = page.locator(".altes-taula tbody tr").nth(7).bounding_box()
+    assert last["y"] + last["height"] <= 800
+    review("altes-vuit")
