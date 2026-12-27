@@ -22,9 +22,12 @@
 - L'any de dades inventades va parar: el tresorer de mentida es tornava una inscripció seva. Ara la hi torna l'administrador de mentida.
 - Anul·lar un càrrec propi ja es rebutjava, però dins d'una transacció i sense deixar rastre. Ara la comprovació va abans.
 
+- **Doble clic** (trobat a la revisió de la PR): la devolució es feia un sol cop, però el segon enviament deia «Codi incorrecte» i comptava com a intent fallit. Ara, si aquella devolució ja és feta, el segon rep el mateix missatge d'èxit; si encara s'està fent, s'espera que acabi.
+
 ## Com se sap que funciona
 - `test_refund_totp_096.py`: els quatre camins que tornen diners, amb el codi correcte, incorrecte, buit, absent, caducat i ja fet servir. Compara tots els registres abans i després, i compta les crides al proveïdor.
 - El mateix fitxer: el límit d'intents, i nou crides de servei sobre un càrrec propi i sobre el d'una altra persona.
+- El doble clic: als quatre camins, amb el mateix codi i la mateixa clau, hi ha una devolució, una crida al proveïdor i cap intent fallit. També amb el segon clic mentre el proveïdor encara respon.
 - Només amb el proveïdor fals. No s'encén res a producció.
 
 ## Evidències

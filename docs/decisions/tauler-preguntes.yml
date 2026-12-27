@@ -210,6 +210,8 @@ opcions:
     perque: >-
       Són diners que surten del club, i ja és la regla dels pagaments a mà. Si només hi ha una persona
       amb el permís, la seva devolució l'ha de fer un altre compte: l'administrador també el té, de sortida.
+      La comprovació mira la persona deutora del càrrec: no detecta el representant d'un menor ni qui ha
+      pagat el càrrec d'un altre, perquè el model no els enllaça.
     data: 2026-12-27
 
   P-1293:

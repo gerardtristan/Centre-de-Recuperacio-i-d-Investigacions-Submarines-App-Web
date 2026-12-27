@@ -179,7 +179,8 @@ def test_4_a_proposal_done_twice_refunds_once(treasurer, enrolment_proposal):
     url = decision_url("inscripcio", enrolment_proposal)
     data = {"accio": "fes", "reason": REASON, "code": fresh_code(client)}
     assert client.post(url, data).status_code == 302
-    assert client.post(url, data).status_code == 404  # ja no oberta
+    assert client.post(url, data).status_code == 302  # doble clic (096): el mateix resultat
+    assert client.get(url).status_code == 404  # ja no oberta
     assert RefundRequest.objects.count() == 1
 
 

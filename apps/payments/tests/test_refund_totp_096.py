@@ -5,17 +5,22 @@ Els quatre camins que tornen diners: un pagament, una proposta d'inscripció, un
 devolució pendent. Proveïdor fals, sense xarxa. Només dades inventades."""
 
 import html
+import threading
+import time
 from uuid import uuid4
 
 import pytest
+from django.contrib.messages import get_messages
+from django.db import connection
 from django.utils import timezone
 
-from apps.accounts.models import TotpDevice
+from apps.accounts.models import Account, FailedLogin, TotpDevice
 from apps.accounts.security import ACCOUNT_MAX_FAILURES, TOO_MANY_ATTEMPTS, WRONG_CODE
 from apps.accounts.totp import verify_code
 from apps.activities import cancellation
 from apps.activities.models import RefundProposal
-from apps.core.models import AuditEntry, Charge, Payment
+from apps.core.crypto import encrypt
+from apps.core.models import AccountRole, AuditEntry, Charge, Payment, Person, Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.licences import services as licences
 from apps.licences.models import LicenceRefundProposal
@@ -36,7 +41,9 @@ from apps.payments.tests.test_refund_screens import (  # noqa: F401 (fixtures)
     treasurer,
 )
 from apps.treasury.models import Movement
+from apps.treasury.tests.test_record_income import paid, record
 from apps.treasury.tests.test_views import client_for
+from conftest import CommittedDataTestCase
 
 pytestmark = pytest.mark.django_db
 WAYS = ("pagament", "inscripcio", "llicencia", "pendent")
@@ -182,6 +189,130 @@ def test_what_gives_no_money_back_asks_for_no_code(treasurer, licence_proposal, 
     for kind, obj in (("llicencia", licence_proposal), ("pendent", pending)):
         data = {"accio": "descarta", "reason": REASON}
         assert client.post(decision_url(kind, obj), data).status_code == 302
+
+
+# --- Doble clic: el segon enviament torna el mateix resultat i no compta com a intent fallit ------
+
+
+def no_failed_attempt(account) -> bool:
+    account.refresh_from_db()
+    return account.failed_login_count == 0 and not FailedLogin.objects.exists()
+
+
+def test_a_double_click_refunds_once_and_is_no_failed_attempt(way, treasurer, calls):
+    url, data, _charge = way
+    client = client_for(treasurer)
+    data = {**data, "code": fresh_code(client)}
+    first, second = client.post(url, data), client.post(url, data)
+    assert first.status_code == second.status_code == 302 and first.url == second.url
+    said = [str(message) for message in get_messages(second.wsgi_request)]
+    assert len(said) == 2 and said[0] == said[1] and said[0].startswith("Devolució feta: ")
+    assert RefundRequest.objects.count() == len(calls) == 1
+    assert Movement.objects.filter(kind=Movement.Kind.REFUND).count() == 1
+    assert no_failed_attempt(treasurer)
+
+
+@pytest.mark.parametrize("change", ["import", "pagament"])
+def test_the_key_of_another_refund_still_asks_for_the_code(
+    treasurer, card, licence_proposal, calls, change
+):
+    client, key = client_for(treasurer), str(uuid4())
+    data = {"amount": "10,00", "reason": REASON, "key": key, "confirma": "1"}
+    data["code"] = fresh_code(client)
+    assert client.post(refund_url(card), data).status_code == 302
+    payment, before = card, state()
+    if change == "import":
+        data["amount"] = "11,00"
+    else:
+        payment = Payment.objects.get(charge=licence_proposal.licence.charge)
+    again = client.post(refund_url(payment), data)
+    assert errors_of(again) == {"code": [str(WRONG_CODE)]}
+    assert state() == before and len(calls) == 1
+
+
+def test_a_closed_proposal_only_answers_the_resend_of_its_refund(
+    treasurer, make_admin, enrolment_proposal, licence_proposal
+):
+    client, fes = client_for(treasurer), {"accio": "fes", "reason": REASON}
+    done, dropped = (
+        decision_url("inscripcio", enrolment_proposal),
+        decision_url("llicencia", licence_proposal),
+    )
+    assert client.post(done, {**fes, "code": fresh_code(client)}).status_code == 302
+    assert client.post(dropped, {"accio": "descarta", "reason": REASON}).status_code == 302
+    assert client.post(dropped, fes).status_code == 404  # descartada: no se n'ha tornat res
+    assert client.post(done, {"accio": "descarta", "reason": REASON}).status_code == 404
+    assert client.get(done).status_code == 404
+    own = client_for(make_admin("treasurer", person=enrolment_proposal.charge.person))
+    assert own.post(done, fes).status_code == 404
+
+
+def test_a_refund_done_with_its_proposal_still_open_only_closes_it(
+    treasurer, enrolment_proposal, calls
+):
+    """Un tall entre la devolució i la proposta: no torna res més, i la proposta es tanca."""
+    refunds.refund_proposal(
+        enrolment_proposal, enrolment_proposal.charge, reason=REASON, by=treasurer
+    )
+    url = decision_url("inscripcio", enrolment_proposal)
+    data = {"accio": "fes", "reason": REASON, "code": "000000"}
+    assert client_for(treasurer).post(url, data).status_code == 302
+    enrolment_proposal.refresh_from_db()
+    assert enrolment_proposal.status == RefundProposal.Status.DONE
+    assert len(calls) == 1 and no_failed_attempt(treasurer)
+
+
+class TestDoubleClickMeanwhile(CommittedDataTestCase):
+    def test_a_second_click_waits_for_the_refund_being_made(self):
+        """El segon clic arriba mentre el proveïdor encara respon al primer."""
+        fake.reset()
+        person = Person.objects.create(first_name="Tresorera", origin="in_person")
+        account = Account.objects.create_admin(person, f"doble-clic-{person.pk}")
+        TotpDevice.objects.create(
+            account=account,
+            secret_encrypted=encrypt("JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP"),
+            confirmed_at=timezone.now(),
+        )
+        AccountRole.objects.create(admin_account=account, role=Role.objects.get(code="treasurer"))
+        payment = paid(Person.objects.create(first_name="Pau", origin="in_person"), amount=12_000)
+        record(payment)
+        client, other = client_for(account), client_for(account)
+        data = {"amount": "30,00", "reason": REASON, "key": str(uuid4()), "confirma": "1"}
+        data["code"] = fresh_code(client)
+        failed, made, second = FailedLogin.objects.count(), [], []
+
+        def click():
+            try:
+                second.append(other.post(refund_url(payment), data).status_code)
+            finally:
+                connection.close()
+
+        thread, original = threading.Thread(target=click), fake.FakeProvider.refund
+
+        def slow(provider, *args, **kwargs):
+            made.append(args)
+            thread.start()
+            time.sleep(1)
+            assert not second  # espera el final del primer
+            return original(provider, *args, **kwargs)
+
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(fake.FakeProvider, "refund", slow)
+            first = client.post(refund_url(payment), data).status_code
+            thread.join(30)
+        fake.reset()
+
+        assert (first, second) == (302, [302])
+        assert RefundRequest.objects.filter(payment=payment).count() == len(made) == 1
+        account.refresh_from_db()
+        assert account.failed_login_count == 0 and FailedLogin.objects.count() == failed
+
+
+def test_the_code_is_hidden_from_error_reports(treasurer, card, licence_proposal):
+    client = client_for(treasurer)
+    for url in (refund_url(card), decision_url("llicencia", licence_proposal)):
+        response = client.post(url, {"code": "000000"})
+        assert response.wsgi_request.sensitive_post_parameters == ("code",)
 
 
 # --- P-1274: ningú no resol una devolució d'un càrrec seu -----------------------------------------
