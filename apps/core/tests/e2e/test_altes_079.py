@@ -120,6 +120,7 @@ def test_minor_without_document_shows_the_possible_duplicate(
     pending_join(builder, "Nil", "Petit Inventat", "", birth_date=birth, **guardian)
 
     login_admin(page, live_server.url, secretary.login)
+    page.set_viewport_size({"width": 800, "height": 900})  # ENC-124: per sota de 1024, targetes
     page.goto(f"{live_server.url}/{ADMIN}/socis/altes/")
     expect(page.get_by_text("Possible duplicat d'un menor sense document")).to_be_visible()
     expect(page.get_by_text("soci número 77")).to_be_visible()

@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load i18n icones %}
 {# T-M01-14: altes pendents (P3a per veure-les, P3 per resoldre-les). La data de naixement només hi arriba amb C1 i els documents, amb C2 (la vista no els posa al context). Amagar els botons no és cap control: el servei torna a comprovar el permís i el conflicte d'interès. #}
 {% block title %}{% translate "Altes pendents" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -7,17 +7,79 @@
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Altes i sol·licituds" %}</p>
     <h1>{% translate "Altes pendents" %}</h1>
+    <div class="accions">
+      <details class="com-funciona">
+        <summary>{% icona "circle-help" %} {% translate "Com funciona" %}</summary>
+        <p class="text-2">{% translate "En aprovar una alta, la persona passa a soci pendent amb el número següent i es crea la quota anual del seu tipus; quan la paga, passa a actiu. Un menor exempt per edat passa a actiu directament, sense quota. Si s'ha d'eximir de la quota, ho fa qui té el permís des de la fitxa del soci, un cop aprovada l'alta. La persona rep un correu amb un enllaç d'un sol ús per crear el seu compte; als menors de 14 anys no se'ls n'envia cap." %}</p>
+      </details>
+    </div>
   </header>
   {% include "accounts/_pestanyes_entrada.html" %}
   {% for message in messages %}
     <div class="avis {% if message.level_tag == 'error' %}avis-error{% else %}avis-ok{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>
   {% endfor %}
-  <p class="text-2">{% translate "En aprovar una alta, la persona passa a soci pendent amb el número següent i es crea la quota anual del seu tipus; quan la paga, passa a actiu. Un menor exempt per edat passa a actiu directament, sense quota. Si s'ha d'eximir de la quota, ho fa qui té el permís des de la fitxa del soci, un cop aprovada l'alta. La persona rep un correu amb un enllaç d'un sol ús per crear el seu compte; als menors de 14 anys no se'ls n'envia cap." %}</p>
 
   {# Deposito (T-DX-16): el comptador del panell de revisió. #}
   <ul class="deposito-comptadors" aria-label="{% translate 'Resum de la revisió' %}">
     <li{% if rows %} class="es-pendent"{% endif %}><b>{{ rows|length }}</b><span>{% blocktranslate count n=rows|length %}alta per revisar{% plural %}altes per revisar{% endblocktranslate %}</span></li>
   </ul>
+  {# ENC-124: a l'escriptori, una fila per alta; més estret, les targetes de sota. Les dues fan servir els mateixos formularis. #}
+  {% if rows %}
+  <div class="altes-taula">
+    <table class="taula taula-ordenable">
+      <caption class="visualment-amagat">{% translate "Altes pendents" %}</caption>
+      <thead><tr>
+        {% for column in columns %}<th scope="col"{% if column.code == order %} aria-sort="{% if descending %}descending{% else %}ascending{% endif %}"{% endif %}><a class="ordena" href="?ordre={{ column.code }}{% if column.code == order and not descending %}&amp;sentit=desc{% endif %}">{{ column.label }}{% if column.code != order %}{% icona "arrow-up-down" %}{% elif descending %}{% icona "chevron-down" %}{% else %}{% icona "chevron-up" %}{% endif %}</a></th>{% endfor %}
+        <th scope="col">{% translate "Canal" %}</th>
+        <th scope="col">{% translate "Avisos" %}</th>
+        <th scope="col">{% translate "Accions" %}</th>
+      </tr></thead>
+      <tbody>
+        {% for row in rows %}
+        {% with jr=row.request person=row.person %}
+        <tr>
+          <th scope="row" class="cel-nom"><a href="{% url 'administration:join_request_detail' jr.pk %}">{{ person }}</a></th>
+          <td>{{ jr.requested_type.name }}</td>
+          <td><time datetime="{{ jr.created_at|date:'c' }}">{{ jr.created_at|date:"d/m/Y" }}</time></td>
+          <td>{{ jr.get_channel_display }}</td>
+          <td>
+            {% if row.matches or row.similar %}<span class="estat estat-avis"><span aria-hidden="true">!</span> {% translate "Possible duplicat" %}</span>{% endif %}
+            {% if row.birth_conflict %}<span class="estat estat-avis"><span aria-hidden="true">!</span> {% translate "Data de naixement diferent" %}</span>{% endif %}
+            {% if row.own %}<span class="estat estat-neutre">{% translate "És la teva sol·licitud" %}</span>{% elif row.blocker %}<span class="estat estat-avis">{% translate "No es pot aprovar" %}</span> <small>{{ row.blocker }}</small>{% endif %}
+            {% if not row.matches and not row.similar and not row.birth_conflict and not row.own and not row.blocker %}—{% endif %}
+          </td>
+          <td class="cel-accions">
+            {% if can_resolve and not row.own %}
+            <div class="accions">
+              {% if not row.blocker %}
+                {% if row.identity_check or row.guardian_check or row.similar or row.new_contact %}
+                  <details class="altes-rebuig" data-dialeg="{% translate 'Vols aprovar l’alta?' %}">
+                    <summary class="boto boto-petit boto-principal">{% translate "Aprova" %}<span class="visualment-amagat">: {{ person }}</span></summary>
+                    {% include "members/_join_warnings.html" %}
+                    {% include "members/_join_approve_form.html" %}
+                  </details>
+                {% else %}
+                  <form method="post" action="{% url 'administration:join_approve' jr.pk %}">
+                    {% csrf_token %}
+                    <button class="boto boto-petit boto-principal" type="submit">{% translate "Aprova" %}<span class="visualment-amagat"> {% blocktranslate %}l'alta de {{ person }}{% endblocktranslate %}</span></button>
+                  </form>
+                {% endif %}
+              {% endif %}
+              <details class="altes-rebuig" data-dialeg="{% translate 'Vols rebutjar l’alta?' %}">
+                <summary class="boto boto-petit">{% translate "Rebutja" %}<span class="visualment-amagat">: {{ person }}</span></summary>
+                {% include "members/_join_reject_form.html" with ident="motiu-taula" %}
+              </details>
+            </div>
+            {% endif %}
+          </td>
+        </tr>
+        {% endwith %}
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+  <div class="altes-targetes">
   {% for row in rows %}
     {% with jr=row.request person=row.person %}
     <section class="targeta altes-targeta" aria-labelledby="alta-{{ jr.pk }}">
@@ -41,71 +103,13 @@
       </dl>
       <p><a href="{% url 'administration:join_request_detail' jr.pk %}">{% translate "Veure tota la sol·licitud" %}</a> <span class="text-2">{% translate "(dades, textos acceptats i historial)" %}</span></p>
 
-      {% if row.matches %}
-        <div class="avis avis-avis" role="note">
-          <strong>{% translate "Possible duplicat" %}</strong>
-          {% if "document" in row.matches %}{% translate "El document coincideix amb el d'una persona que ja és a la plataforma: la sol·licitud va a aquella persona, però la pot haver enviat qualsevol. Comprova la identitat abans d'aprovar." %}{% endif %}
-          {% if "email" in row.matches %}{% translate "El correu coincideix amb el d'una altra persona de la plataforma." %}{% endif %}
-          {% if "name_phone" in row.matches %}{% translate "El nom i el telèfon coincideixen amb els d'una altra persona de la plataforma." %}{% endif %}
-          {% translate "No es fusiona sol: revisa-ho abans d'aprovar." %}
-        </div>
-      {% endif %}
-
-      {% if row.similar %}
-        <div class="avis avis-avis" role="note">
-          <strong>{% translate "Possible duplicat d'un menor sense document" %}</strong>
-          {% translate "Ja hi ha persones a la plataforma amb el mateix nom, cognoms i data de naixement:" %}
-          {% for other in row.similar %}{% if other %}{% blocktranslate with number=other.member_number|default:"—" status=other.get_status_display %}soci número {{ number }} ({{ status }}){% endblocktranslate %}{% else %}{% translate "persona sense soci" %}{% endif %}{% if forloop.last %}.{% else %}; {% endif %}{% endfor %}
-          {% translate "No es fusiona sol: revisa-ho abans d'aprovar." %}
-        </div>
-      {% endif %}
-      {% if row.birth_conflict %}
-        <div class="avis avis-avis" role="note"><strong>{% translate "Data de naixement diferent" %}</strong>{% translate "La data de naixement de la sol·licitud no és la que ja té la persona. En aprovar, la de la persona no canvia: si cal, corregeix-la després des de la fitxa." %}</div>
-      {% endif %}
-
-      {% if row.own %}
-        <div class="avis avis-sistema" role="note"><strong>{% translate "És la teva sol·licitud" %}</strong>{% translate "No la pots resoldre tu. Ho ha de fer una altra persona amb permís." %}</div>
-      {% elif can_resolve %}
-        <div class="deposito-accions">
-        {% if row.blocker %}
-          <div class="avis avis-avis" role="note"><strong>{% translate "No es pot aprovar" %}</strong>{{ row.blocker }}</div>
-        {% else %}
-          <form class="formulari" method="post" action="{% url 'administration:join_approve' jr.pk %}">
-            {% csrf_token %}
-            {% if row.identity_check %}
-              <label class="casella"><input type="checkbox" name="identitat_comprovada" value="1" required> <span>{% translate "He comprovat la identitat de la persona" %} <span class="etiqueta-obligatori">{% translate "obligatori" %}</span></span></label>
-            {% endif %}
-            {% if row.guardian_check %}
-              <label class="casella"><input type="checkbox" name="representant_comprovat" value="1" required> <span>{% translate "He comprovat el document del pare, la mare o el tutor legal" %} <span class="etiqueta-obligatori">{% translate "obligatori" %}</span></span></label>
-            {% endif %}
-            {% if row.similar %}
-              <label class="casella"><input type="checkbox" name="duplicats_revisats" value="1" required> <span>{% translate "He revisat les persones amb el mateix nom, cognoms i data de naixement" %} <span class="etiqueta-obligatori">{% translate "obligatori" %}</span></span></label>
-            {% endif %}
-            {% if row.new_contact %}
-              <label class="casella"><input type="checkbox" name="actualitza_contacte" value="1"> <span>{% translate "Actualitza el correu i el telèfon de la persona amb els de la sol·licitud" %}</span></label>
-            {% endif %}
-            <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Aprova l'alta" %}</button></div>
-          </form>
-        {% endif %}
-        <details class="altes-rebuig">
-          <summary class="boto boto-text">{% translate "Rebutja" %}</summary>
-          <form class="formulari" method="post" action="{% url 'administration:join_reject' jr.pk %}">
-            {% csrf_token %}
-            <div class="camp">
-              <label for="motiu-{{ jr.pk }}">{% translate "Motiu del rebuig" %} <span class="etiqueta-obligatori">{% translate "obligatori" %}</span></label>
-              <textarea id="motiu-{{ jr.pk }}" name="motiu" rows="3" required></textarea>
-              <p class="ajuda">{% translate "Queda a la sol·licitud i al registre d'activitat. La persona rep un correu sense el motiu." %}</p>
-            </div>
-            <div class="accions"><button class="boto" type="submit">{% translate "Rebutja la sol·licitud" %}</button></div>
-          </form>
-        </details>
-        </div>
-      {% endif %}
+      {% include "members/_join_request_resolve.html" %}
     </section>
     {% endwith %}
   {% empty %}
     <p>{% translate "No hi ha cap alta pendent." %}</p>
   {% endfor %}
+  </div>
 
   <p class="enllacos"><a href="{% url 'administration:home' %}">{% translate "Tornar a l'inici de l'administració" %}</a></p>
 {% endblock %}

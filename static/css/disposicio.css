@@ -282,3 +282,12 @@
   display: inline-flex; align-items: center; gap: var(--e-1); padding: var(--e-1) var(--e-3);
   border: var(--v-fina) solid var(--c-linia-forta); border-radius: var(--r-pastilla); font-size: var(--t-s);
 }
+
+/* Altes pendents (ENC-124): a l'escriptori, la taula; més estret, les targetes */
+.altes-taula { display: none; }
+@media (min-width: 1024px) {
+  .altes-taula { display: block; }
+  .altes-targetes { display: none; }
+}
+.com-funciona p { max-width: var(--amplada-estreta); }
+.com-funciona summary { display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--tactil); cursor: pointer; }
