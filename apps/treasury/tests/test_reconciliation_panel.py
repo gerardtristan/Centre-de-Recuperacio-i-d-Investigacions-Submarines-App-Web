@@ -68,7 +68,8 @@ def test_the_panel_and_its_links_only_with_t4(make_admin, treasurer, charge):
     html = main_of(client_for(treasurer).get(PAGE).content.decode())
     assert "data-panell hidden" in html  # l'obre el JavaScript, mai el servidor
     assert f'href="{match_url(line)}" data-panell-enllac' in html
-    html = main_of(client_for(make_admin(Role.Code.ADMINISTRATOR)).get(PAGE).content.decode())
+    admin = make_admin(Role.Code.ADMINISTRATOR, without=["treasury.reconcile"])
+    html = main_of(client_for(admin).get(PAGE).content.decode())
     assert "data-panell" not in html  # T1 sense T4: ni el panell ni els enllaços
 
 
@@ -96,7 +97,7 @@ def test_match_for_the_panel_is_the_body_only_and_the_page_stays_whole(treasurer
 def test_the_panel_needs_t4_and_the_csrf_like_the_page(make_admin, treasurer, charge):
     quota = charge(9000)
     (line,) = lines(treasurer, (9000, "TRANSF"))
-    for role in (Role.Code.ADMINISTRATOR, Role.Code.SECRETARY):
+    for role in (Role.Code.BOARD, Role.Code.SECRETARY):
         client = client_for(make_admin(role))
         assert client.get(match_url(line), headers=HX).status_code == 404
         assert client.get(movements_url(line), headers=HX).status_code == 404

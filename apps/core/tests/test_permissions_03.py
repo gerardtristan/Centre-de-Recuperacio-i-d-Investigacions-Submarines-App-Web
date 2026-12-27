@@ -62,10 +62,10 @@ def test_the_instructor_sees_the_participant_price_but_not_the_margin(make_admin
 
 
 SETTINGS = {
-    "settings.section.equipment": (_, _, _, CONS, CONS, _, CONS, _, _),  # AJ03
-    "settings.edit.equipment.review_notice_days": (_, _, _, Y, _, _, _, _, _),  # AJ03-1, VC-29
-    "settings.edit.equipment.unreturned_after_days": (_, _, _, Y, _, _, _, _, _),  # AJ03-2, VC-29
-    "settings.edit.equipment.usage_rates": (_, _, _, _, Y, _, _, _, _),  # AJ03-3, VC-28
+    "settings.section.equipment": (_, _, _, CONS, CONS, _, Y, _, _),  # AJ03
+    "settings.edit.equipment.review_notice_days": (_, _, _, Y, _, _, Y, _, _),  # AJ03-1, VC-29
+    "settings.edit.equipment.unreturned_after_days": (_, _, _, Y, _, _, Y, _, _),  # AJ03-2, VC-29
+    "settings.edit.equipment.usage_rates": (_, _, _, _, Y, _, Y, _, _),  # AJ03-3, VC-28
     # AJ03-4, T-M03-11: interruptor del càrrec del lloguer (P-662).
     "settings.edit.equipment.rental_charges_enabled": (_, _, _, _, Y, _, Y, _, _),
 }

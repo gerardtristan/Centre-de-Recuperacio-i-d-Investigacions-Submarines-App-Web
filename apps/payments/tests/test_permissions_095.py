@@ -26,13 +26,14 @@ def test_the_migration_copies_t4_and_t1_and_gives_a4_read_to_the_secretary():
         role=Role.objects.get(code="board"), permission_code=migration.T1, scope="all"
     )
     migration.load(django_apps, None)
-    assert cells(migration.T8) == {"treasurer": "all"}
+    # T8 es copia de T4, que des de la decisió 134 també té l'administrador (RN-RP-23).
+    assert cells(migration.T8) == {"treasurer": "all", "administrator": "all"}
     assert cells(migration.T10) == {"treasurer": "all", "administrator": "all", "board": "all"}
     assert cells(migration.A4)["secretary"] == "read"
     version = PermissionMatrixVersion.objects.order_by("-number").first()
     assert version.note == migration.NOTE
     added = {"role": "secretary", "permission": migration.A4, "before": None, "after": "read"}
-    assert added in version.diff and len(version.diff) == 5
+    assert added in version.diff and len(version.diff) == 6
 
 
 def test_running_it_again_changes_nothing():

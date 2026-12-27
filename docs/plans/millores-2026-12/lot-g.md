@@ -6,7 +6,7 @@
 <a id="enc-130"></a>
 ## ENC-130 · L'administrador té, de sortida, tots els permisos editables · PILOT · M · `risc:alt` (permisos i diners)
 
-- **Què cal fer:** afegir l'administrador a la configuració inicial dels permisos editables que li falten, i donar-los-hi allà on la plataforma ja està instal·lada. Comptats al catàleg (`permission_catalog.py`, PR #1132) són **18 accions i 10 apartats d'ajustos**. El document de recerca en deia 13: es va llegir de la taula del pla, i el catàleg en té més.
+- **Què cal fer:** afegir l'administrador a la configuració inicial dels permisos editables que li falten, i donar-los-hi allà on la plataforma ja està instal·lada. Comptats al catàleg (`permission_catalog.py`, PR #1132) són **18 accions, 10 apartats d'ajustos i 29 permisos d'un sol ajust** (`settings.edit.<clau>`). El document de recerca en deia 13: es va llegir de la taula del pla, i el catàleg en té més. *Corregit en fer l'encàrrec (26/12/2026): la primera versió no comptava els 29 permisos d'un sol ajust.*
 
 | Permís | Què deixa fer |
 |---|---|
@@ -17,6 +17,7 @@
 | AC24 · AC25 · AC32 | Veure i gestionar fotos de titulacions · fitxa resumida d'un participant |
 | M11b · DX1 | Registrar en persona una petició RGPD · veure les pantalles en construcció (lot I) |
 | AJ00, AJ01, AJ02, AJ03, AJ5b, AJ06, AJ07, AJ09, AJ09-M i AJ09-A | De «Cons.» a «Sí»: editar tots els ajustos de cada apartat. L'avís al tresorer dels canvis de diners es manté (RN-AJ-04) |
+| AJ01-3, -4 i -8 · AJ5b-4 a -9 i -12 · AJ06-2 a -5 · AJ03-1 a -3 · AJ09-M2 · AJ02-1, -2, -3, -6 a -12 i -23 | Editar aquell ajust tot sol. Amb el «Sí» de l'apartat ja els edita tots (RN-RP-22): es donen perquè la regla i la prova del criteri 1 valen per a tot permís editable, i perquè es mantinguin si algú li torna l'apartat a «Cons.» |
 
 - **Què queda igual:** B3 (el fitxer de remeses, amb els IBAN) és del tresorer; C5 i AJ12 (documents de justificació), del tresorer i la junta (decisions 044 i 051; resposta 18 = A). A9 (IBAN complet) no el té ningú. Avaluar, proposar reforç i posar l'apte continua sent de qui fa la sessió (AC10a, AC10b i AC12; RN-RP-04).
 - **On:** `apps/core/permission_catalog.py` (`initial`) i una migració amb el patró de `core/0114` i `core/0099`: crea la cel·la si no hi és, passa de «Cons.» a «Sí» només les dels apartats d'ajustos, desa una `PermissionMatrixVersion` amb la nota i es pot desfer.

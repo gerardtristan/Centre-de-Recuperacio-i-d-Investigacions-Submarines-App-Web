@@ -65,7 +65,7 @@ class TestPermissionLine:
     def test_only_without_the_confirm_permission(self, make_admin, treasurer, two_states):
         html = main_of(client_for(treasurer).get(PAGE).content.decode())
         assert PERMISSION_LINE not in html
-        admin = make_admin(Role.Code.ADMINISTRATOR)  # T1 sí, T4 no (P-112)
+        admin = make_admin(Role.Code.ADMINISTRATOR, without=["treasury.reconcile"])  # T1 sí, T4 no
         html = main_of(client_for(admin).get(PAGE).content.decode())
         assert PERMISSION_LINE in html and ">Confirma</button>" not in html
 
