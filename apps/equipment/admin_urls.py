@@ -34,6 +34,7 @@ urlpatterns = [
         name="equipment_load_undo",
     ),  # T-M03-17
     path("material/tipus/", views_kinds.types_view, name="equipment_types"),  # ENC-039
+    path("material/tipus/afegeix/", views_kinds.TYPE.view, name="equipment_type_quick_add"),
     path("material/tipus/<int:type_id>/", views_kinds.type_view, name="equipment_type"),
     path("material/inventari/<int:item_id>/", views_inventory.item_view, name="equipment_item"),
     path(
@@ -70,6 +71,11 @@ urlpatterns = [
     ),
     path("material/cost-d-us/", views.usage_rates_view, name="equipment_usage_rates"),
     path("material/centres/", views_centres.centres_view, name="equipment_centres"),  # ENC-022 (a)
+    path(
+        "material/centres/afegeix/",
+        views_centres.CENTRE.view,
+        name="equipment_centre_quick_add",
+    ),
     path(
         "material/centres/<int:centre_id>/",
         views_centres.centre_view,

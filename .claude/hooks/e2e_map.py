@@ -1172,6 +1172,18 @@ MAP = {
         "templates/core/account_roles.html",
         "static/css/ramillete.css",
     ),
+    # ENC-126: «Afegeix-ne un de nou» als desplegables de catàleg.
+    "test_afegeix_de_nou_enc126.py": (
+        "apps/core/quick_add.py",
+        "static/js/afegeix-de-nou.js",
+        "static/js/dialeg.js",
+        "templates/core/_afegeix_de_nou.html",
+        "templates/core/afegeix_de_nou.html",
+        "apps/activities/views/admin_catalogue.py",
+        "apps/activities/views/admin_places.py",
+        "apps/equipment/views_kinds.py",
+        "apps/equipment/views_centres.py",
+    ),
     "test_peces_llistat.py": (
         "apps/previews/screens/peces_llistat.py",
         "templates/previews/peces_llistat.html",
