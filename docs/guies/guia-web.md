@@ -48,9 +48,10 @@ Prem el títol d'una pàgina per obrir-ne l'**Editor**.
 - **Vídeo propi:** només MP4; la pujada és apagada fins que es decideixi com treure'n les dades amagades (com el lloc).
 
 ## 6. Vista prèvia i compartir
-- **Vista prèvia:** l'esborrany tal com quedarà. Només la veus tu, amb la sessió oberta. Prem un bloc de la vista prèvia per editar-lo. **Mostra-la en fosc** (o **en clar**) canvia el tema.
+- **Vista prèvia:** l'esborrany tal com quedarà. Només la veus tu, amb la sessió oberta. Prem un bloc de la vista prèvia per triar-lo. **Mostra-la en fosc** (o **en clar**) canvia el tema.
 - **Títol i adreça:** canvia'ls i prem **Desa el títol i l'adreça**. Si la pàgina és publicada, el canvi es veu de seguida i només el pot fer qui la pot publicar; l'adreça antiga porta a la nova, i els enllaços que ja circulen continuen funcionant. No es pot fer servir l'adreça d'una altra pàgina ni la d'una pantalla de la plataforma.
 - **En compartir:** com es veurà la pàgina quan algú la comparteixi. Omple **Títol per compartir** (fins a 60 caràcters es veu sencer) i **Descripció per compartir** (fins a 150), i prem **Desa les dades per compartir**. Si són més llargs, surt un avís, però es desa igual.
+- **Escriure sobre la pàgina:** prem un text de la vista prèvia i escriu-hi al damunt. `Ctrl+B` fa negreta, `Ctrl+I` cursiva i `Ctrl+Z` desfà. El que hi escrius surt també al formulari del bloc i es desa igual. Del que enganxis del Word només en queden els títols, la negreta, la cursiva, els enllaços i les llistes. En un mòbil, tria **Mòbil** a **Dispositiu** per llegir-ho millor.
 
 ## 7. Revisar i publicar
 Abans de publicar, el **Revisor de qualitat** et diu el que es pot millorar: una foto sense text alternatiu, un títol de nivell 3 abans d'un de nivell 2, un enllaç que no porta enlloc, una secció buida, més d'un botó principal, textos per compartir massa llargs o un bloc a mig fer. Són **avisos**: es pot publicar igual, tret d'un bloc a mig fer, que no es podrà publicar fins que s'acabi.

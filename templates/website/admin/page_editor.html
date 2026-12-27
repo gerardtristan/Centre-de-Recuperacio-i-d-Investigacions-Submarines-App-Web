@@ -1,8 +1,8 @@
 {% extends "base_admin.html" %}
 {% load i18n static %}
-{# T-M07-06a i 06b (WP1, decisió 106; RN-M07-13 a 16 i 23; CA-M07-20 i 32): blocs de la pàgina, formulari del bloc triat, afegir, moure, duplicar, amagar, treure, desfer i refer. Arrossegar (SortableJS) és una drecera: «Amunt» i «Avall» fan el mateix amb el teclat. Cada canvi desa l'esborrany al servidor, que valida l'esquema i torna a demanar WP1. La vista prèvia només s'obre aquí, amb sessió; el desat automàtic i l'avís d'edició simultània els decideix el servidor. ENC-158 (decisió 134): triar un bloc i moure'l, duplicar-lo, amagar-lo i treure'l no recarreguen la pàgina; els trossos que canvien són a `_editor_trossos.html`. #}
+{# T-M07-06a i 06b (WP1, decisió 106; RN-M07-13 a 16 i 23; CA-M07-20 i 32): blocs de la pàgina, formulari del bloc triat, afegir, moure, duplicar, amagar, treure, desfer i refer. Arrossegar (SortableJS) és una drecera: «Amunt» i «Avall» fan el mateix amb el teclat. Cada canvi desa l'esborrany al servidor, que valida l'esquema i torna a demanar WP1. La vista prèvia només s'obre aquí, amb sessió; el desat automàtic i l'avís d'edició simultània els decideix el servidor. ENC-158 (decisió 134): triar un bloc i moure'l, duplicar-lo, amagar-lo i treure'l no recarreguen la pàgina; els trossos que canvien són a `_editor_trossos.html`. ENC-159: els textos s'escriuen també sobre la vista prèvia (escriu-web.js); van al mateix formulari i es desen igual. #}
 {% block title %}{% blocktranslate with title=page.title %}Editor: {{ title }}{% endblocktranslate %} · C.R.I.S.{% endblock %}
-{% block estils %}<link rel="stylesheet" href="{% static 'css/editor-web.css' %}"><link rel="stylesheet" href="{% static 'css/fototeca.css' %}"><script src="{% static 'vendor/sortablejs/Sortable.min.js' %}" defer></script><script src="{% static 'js/editor-web.js' %}" defer></script><script src="{% static 'js/probador-previa.js' %}" defer></script><link rel="stylesheet" href="{% static 'css/probador.css' %}">{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/editor-web.css' %}"><link rel="stylesheet" href="{% static 'css/fototeca.css' %}"><script src="{% static 'vendor/sortablejs/Sortable.min.js' %}" defer></script><script src="{% static 'js/escriu-web.js' %}" defer></script><script src="{% static 'js/editor-web.js' %}" defer></script><script src="{% static 'js/probador-previa.js' %}" defer></script><link rel="stylesheet" href="{% static 'css/probador.css' %}">{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio"><a href="{% url 'administration:website_pages' %}">{% translate "Pàgines" %}</a></p>
@@ -41,7 +41,7 @@
   {# T-DX-114 (Probador, design-system §6.28): a partir de 1024 px, la columna de la dreta, fixa en baixar. Els botons de dispositiu només canvien l'amplada a què es pinta la vista prèvia (probador-previa.js); sense JavaScript no surten i la vista prèvia ocupa la columna. #}
   <section class="targeta editor-previa" aria-labelledby="titol-previa">
     <h2 id="titol-previa">{% translate "Vista prèvia" %}</h2>
-    <p class="ajuda">{% translate "L'esborrany tal com es veurà. Clica un bloc per editar-lo. Només la veus tu, amb la sessió oberta." %}</p>
+    <p class="ajuda">{% translate "L'esborrany tal com es veurà. Clica un bloc per triar-lo i, si és un text, escriu-hi al damunt. Només la veus tu, amb la sessió oberta." %}</p>
     <div class="probador-controls">
       <fieldset class="probador-grup" data-probador-dispositius hidden><legend>{% translate "Dispositiu" %}</legend><div class="segmentat">
         <label><input class="visualment-amagat" type="radio" name="probador-dispositiu" value="390"><span class="opcio"><span class="marca-activa" aria-hidden="true">✓</span>{% translate "Mòbil" %}</span></label>

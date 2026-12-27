@@ -1,6 +1,7 @@
 """ENC-159 (decisió 134, lot J): escriure sobre la pàgina, al servidor. Obrir i desar sense tocar
-res no canvia cap caràcter (criteri 1), la mateixa neteja decideix què és un enllaç (criteri 3) i
-el que s'edita a la vista prèvia diu quin camp és."""
+res no canvia cap caràcter (criteri 1), la mateixa neteja decideix què és un enllaç (criteri 3), la
+web pública no carrega ProseMirror (criteri 5) i el que s'edita a la vista prèvia diu quin camp és.
+El que passa dins del navegador (2, 4 i 6), a `e2e/test_escriure_sobre_la_pagina.py`."""
 
 import json
 from html.parser import HTMLParser
@@ -173,6 +174,23 @@ def test_criterion_3_a_javascript_link_is_never_a_link_and_a_button_refuses_it(p
     before = editor.editing_blocks(page)[1]
     assert send(1, target="javascript:alert(1)").status_code == 400
     assert editor.editing_blocks(page)[1] == before
+
+
+def test_criterion_5_only_the_preview_of_the_editor_loads_prosemirror(president):
+    page = pages.save_page(None, actor=president, slug="publica", title="Inventada")[0]
+    pages.publish_page(page, [block("text"), block("heading"), block("button")], president)
+    client = admin_client(president)
+    preview = client.get(url(page, "preview"))
+    assert "vendor/prosemirror/prosemirror.js" in preview.content.decode()
+    # La vista prèvia compleix la política de la web pública: tot del mateix origen, cap estil ni
+    # guió en línia.
+    public = client.get("/publica/")
+    policy = public["Content-Security-Policy"]
+    assert preview["Content-Security-Policy"] == policy and "unsafe" not in policy
+    for path in ("/publica/", "/noticies/", "/ajuda/"):
+        html = client.get(path).content.decode().lower()
+        for word in ("prosemirror", "escriu-", "data-camp", "data-md", "contenteditable"):
+            assert word not in html, (path, word)
 
 
 def test_the_preview_says_which_field_each_text_is(president):
