@@ -144,9 +144,9 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-132](../plans/millores-2026-12/lot-g.md#enc-132) | PILOT i DISSENY | Millora | Mandats enllaçats, conciliació entenedora i «Mode consulta» | — | — |
 | [ENC-133](../plans/millores-2026-12/lot-d.md#enc-133) | PILOT | Millora | Afegir una llicència amb el tipus d'una llista | — | fet a la #1137 |
 | [ENC-134](../plans/millores-2026-12/lot-d.md#enc-134) | PILOT i DISSENY | Millora | Documents d'una llicència | — (marcar el DNI, la P-1272) | — |
-| [ENC-135](../plans/millores-2026-12/lot-d.md#enc-135) | DISSENY i PILOT | Millora | Una homologació, pas a pas | — | servidor: fet a la #1148 |
+| [ENC-135](../plans/millores-2026-12/lot-d.md#enc-135) | DISSENY i PILOT | Millora | Una homologació, pas a pas | — | fet: servidor a la #1148, pantalles a la #1154 |
 | [ENC-136](../plans/millores-2026-12/lot-c.md#enc-136) | PILOT | Millora | Aprovar o rebutjar des de la fitxa de l'alta | — | fet a la #1135 |
-| [ENC-137](../plans/millores-2026-12/lot-c.md#enc-137) | DISSENY | Millora | «Usuaris» i «Preu general» a tots els textos | — | — |
+| [ENC-137](../plans/millores-2026-12/lot-c.md#enc-137) | DISSENY | Millora | «Usuaris» i «Preu general» a tots els textos | — | part a la #1159 |
 | [ENC-138](../plans/millores-2026-12/lot-c.md#enc-138) | PILOT i DISSENY | Millora | Llistat i fitxa d'usuari | l'ENC-120 | — |
 | [ENC-139](../plans/millores-2026-12/lot-c.md#enc-139) | PILOT | Millora | El butlletí, a la seva pantalla | l'ENC-121 | — |
 | [ENC-140](../plans/millores-2026-12/lot-c.md#enc-140) | PILOT | Millora | El compte és la norma | l'ENC-138 i l'ENC-141 | — |
@@ -167,12 +167,12 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-155](../plans/millores-2026-12/lot-h.md#enc-155) | DISSENY i PILOT | Millora | Una barra de pestanyes per a tot | l'ENC-136 | — |
 | [ENC-156](../plans/millores-2026-12/lot-h.md#enc-156) | PILOT i DISSENY | Millora | Fixar, tancar-les totes, córrer i tirar enrere | l'ENC-155 | — |
 | [ENC-157](../plans/millores-2026-12/lot-i.md#enc-157) | DISSENY | Millora | Estructura i gest | — | base a la #1149 |
-| [ENC-158](../plans/millores-2026-12/lot-j.md#enc-158) | PILOT i DISSENY | Millora | J-1. Triar i moure un bloc sense recarregar | — | — |
+| [ENC-158](../plans/millores-2026-12/lot-j.md#enc-158) | PILOT i DISSENY | Millora | J-1. Triar i moure un bloc sense recarregar | — | fet a la #1138 i la #1141 |
 | [ENC-159](../plans/millores-2026-12/lot-j.md#enc-159) | PILOT | Millora | J-2. Escriure sobre la pàgina | l'ENC-158 | — |
 | [ENC-160](../plans/millores-2026-12/lot-j.md#enc-160) | DISSENY i PILOT | Millora | J-3. «+» entre blocs i seccions ja fetes | l'ENC-158 | — |
 | [ENC-161](../plans/millores-2026-12/lot-j.md#enc-161) | PILOT i DISSENY | Millora | J-4. Fotos sense sortir de la pàgina | l'ENC-158 | — |
 | [ENC-162](../plans/millores-2026-12/lot-j.md#enc-162) | PILOT i DISSENY | Millora | J-5. Arrossegar a la pàgina i columnes | l'ENC-160 | — |
-| [ENC-163](../plans/millores-2026-12/lot-a.md#enc-163) | DISSENY i PILOT | Millora | Els imports es veuen i s'escriuen com a euros | — | part (a) a la #1140 |
+| [ENC-163](../plans/millores-2026-12/lot-a.md#enc-163) | DISSENY i PILOT | Millora | Els imports es veuen i s'escriuen com a euros | — | fet: (a) a la #1140, (b) a la #1158 |
 | [ENC-164](../plans/millores-2026-12/lot-e.md#enc-164) | PILOT i DISSENY | Millora | Dades pròpies als resultats i a les activitats | l'ENC-142 i l'ENC-146 | — |
 | [ENC-165](../plans/millores-2026-12/lot-i.md#enc-165) | PILOT i DISSENY | Millora | El calendari de l'administració | l'ENC-142 i l'ENC-169 | — |
 | [ENC-166](../plans/millores-2026-12/lot-i.md#enc-166) | PILOT i DISSENY | Millora | Finances per àmbit i pagaments pendents per antiguitat | — | — |

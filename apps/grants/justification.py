@@ -128,7 +128,7 @@ def link_expense(application, expense, amount_cents, *, by, requirement=None) ->
             )
         )
     if isinstance(amount_cents, bool) or not isinstance(amount_cents, int) or amount_cents <= 0:
-        raise GrantError(_("L'import imputat ha de ser un enter de cèntims més gran que zero."))
+        raise GrantError(_("L'import imputat ha de ser més gran que zero."))
     imputed = (
         GrantExpenseLink.objects.filter(expense=expense, removed_at__isnull=True).aggregate(
             total=Sum("amount_cents")

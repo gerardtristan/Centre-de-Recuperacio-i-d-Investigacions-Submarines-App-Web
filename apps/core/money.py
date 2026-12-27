@@ -13,8 +13,11 @@ from django.utils.translation import gettext_lazy as _
 CURRENCY = "€"
 MAX_CENTS = 99_999_999  # 999.999,99 €
 
-# «45», «45,5», «45.50», «1.234,50» i «1.234» (un sol punt amb tres xifres darrere: milers).
-_THOUSANDS = r"[1-9]\d{0,2}(?:\.\d{3})+"
+# «45», «45,5», «45.50», «1.234,50», «1 234,50» i «1.234» (un sol punt amb tres xifres darrere:
+# milers). Un espai interior només separa milers: «45 50» no és cap import.
+_THOUSANDS = r"[1-9]\d{0,2}(?:(?:\.\d{3})+|(?:[ \xa0\u202f]\d{3})+)"
+# El «€» i els espais de les puntes es treuen; els del mig, mai.
+_EDGES = re.compile(rf"^[\s{CURRENCY}]+|[\s{CURRENCY}]+$")
 _AMOUNT = re.compile(rf"^(?:({_THOUSANDS}|\d+)(?:,(\d{{1,2}}))?|(\d+)\.(\d{{1,2}}))$")
 
 
@@ -41,12 +44,12 @@ def price(cents: int) -> str:
 def parse_amount(text: str, *, signed: bool = False) -> int:
     """Els cèntims d'un import escrit a mà. `ValueError` si no és un import; el signe negatiu
     només s'accepta amb `signed` (un llindar pot ser negatiu; un preu, no)."""
-    compact = "".join(text.replace(CURRENCY, "").split())
+    compact = _EDGES.sub("", text)
     negative = signed and compact.startswith(("-", "−"))
-    match = _AMOUNT.match(compact[1:] if negative else compact)
+    match = _AMOUNT.match(compact[1:].lstrip() if negative else compact)
     if not match:
         raise ValueError(text)
-    units = (match[1] or match[3]).replace(".", "")
+    units = re.sub(r"[.\s]", "", match[1] or match[3])
     cents = int(units) * 100 + int((match[2] or match[4] or "").ljust(2, "0"))
     return -cents if negative else cents
 
@@ -57,7 +60,8 @@ class EuroInput(forms.TextInput):
     template_name = "core/_camp_import.html"
 
     def __init__(self, attrs=None):
-        base = {"inputmode": "decimal", "autocomplete": "off", "maxlength": 14, "data-import": True}
+        # Cap `maxlength`: tallaria el que s'enganxa i canviaria l'import; el límit és `max_cents`
+        base = {"inputmode": "decimal", "autocomplete": "off", "data-import": True}
         super().__init__({**base, **(attrs or {})})
 
     def get_context(self, name, value, attrs):

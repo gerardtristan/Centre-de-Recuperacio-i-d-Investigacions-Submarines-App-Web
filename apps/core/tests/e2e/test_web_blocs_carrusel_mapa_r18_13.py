@@ -213,7 +213,9 @@ def test_the_editor_offers_both_blocks_validates_the_link_and_the_preview_switch
     action = reverse("administration:website_page_editor_action", args=[web.pk])
     page_checks.expect(400, action)  # el formulari amb l'error
     page.get_by_role("button", name="Desa el bloc").click()
-    expect(page.get_by_text("no és com el seu tipus demana").first).to_be_visible()
+    # L'error del formulari, no l'avís del revisor, que ja hi era: la resposta arriba sense
+    # recarregar (ENC-158) i el que s'escrigui abans es perdria amb el formulari que torna.
+    expect(page.get_by_role("alert").get_by_text("no és com el seu tipus demana")).to_be_visible()
     assert PageDraft.objects.get(page=web).blocks[0] == {"kind": "map"}  # res no s'ha desat
     page.get_by_label("Pàgina del mapa").fill(MAP_URL)
     page.get_by_role("button", name="Desa el bloc").click()
@@ -232,6 +234,8 @@ def test_the_editor_offers_both_blocks_validates_the_link_and_the_preview_switch
     # La vista prèvia pinta els dos blocs i el commutador només en canvia l'amplada.
     preview = page.frame_locator("[data-vista-previa]")
     expect(preview.locator("figure.bloc-carousel")).to_be_visible()
+    # El bloc desat porta un guió: la vista prèvia es torna a carregar i el carrusel hi funciona.
+    expect(preview.locator("[data-carrusel-controls]")).to_be_visible()
     expect(preview.locator("a.bloc-mapa-enllac")).to_be_visible()
     expect(preview.locator("iframe")).to_have_count(0)
     view = page.locator("[data-probador-vista]")

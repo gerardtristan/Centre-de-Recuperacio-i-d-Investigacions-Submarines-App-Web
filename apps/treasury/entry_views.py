@@ -36,6 +36,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from apps.core import charges
 from apps.core.charges import euros
 from apps.core.models import Charge
+from apps.core.money import EuroDecimalField
 from apps.core.permissions import has_perm, permission_required, require_perm
 from apps.members.roster import FEES
 from apps.payments import attempts
@@ -76,8 +77,8 @@ def problems_of(settlement):
 
 
 def _euros(label, minimum):
-    return forms.DecimalField(
-        label=label, min_value=Decimal(minimum), max_digits=11, decimal_places=2, localize=True
+    return EuroDecimalField(
+        label=label, min_cents=int(Decimal(minimum) * 100), max_cents=99_999_999_999
     )
 
 
@@ -102,7 +103,7 @@ class TransferForm(forms.Form):
         label=_("Cap al compte"),
         empty_label=_("Tria un compte"),
     )
-    amount = _euros(_("Import (€)"), "0.01")
+    amount = _euros(_("Import"), "0.01")
     value_date = _date(_("Data de valor"))
     concept = forms.CharField(label=_("Concepte"), max_length=140)
 
@@ -115,7 +116,7 @@ class CashCountForm(forms.Form):
         label=_("Caixa"),
         empty_label=_("Tria una caixa"),
     )
-    counted = _euros(_("Import comptat (€)"), "0")
+    counted = _euros(_("Import comptat"), "0")
     counted_on = _date(_("Data de l'arqueig"))
     adjustment_reason = forms.CharField(
         label=_("Motiu de l'ajust"),

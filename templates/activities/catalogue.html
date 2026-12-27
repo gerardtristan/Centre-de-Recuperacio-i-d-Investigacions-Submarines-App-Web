@@ -18,7 +18,7 @@
         <th scope="col">{% translate "Fitxa" %}</th>
         <th scope="col">{% translate "Catàleg" %}</th>
         <th scope="col" class="cel-import">{% translate "Soci" %}</th>
-        <th scope="col" class="cel-import">{% translate "No soci" %}</th>
+        <th scope="col" class="cel-import">{% translate "Preu general" %}</th>
         <th scope="col">{% translate "Estat" %}</th>
         <th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>
       </tr>
@@ -29,7 +29,7 @@
           <th scope="row" class="cel-nom">{{ row.entry.name }}</th>
           <td data-etiqueta="{% translate 'Catàleg' %}"><span class="xip">{{ row.entry.get_kind_display }}</span></td>
           <td data-etiqueta="{% translate 'Soci' %}" class="cel-import"><span class="import">{{ row.member }}</span></td>
-          <td data-etiqueta="{% translate 'No soci' %}" class="cel-import"><span class="import">{{ row.non_member }}</span></td>
+          <td data-etiqueta="{% translate 'Preu general' %}" class="cel-import"><span class="import">{{ row.non_member }}</span></td>
           <td data-etiqueta="{% translate 'Estat' %}">{% if row.entry.active %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Activa" %}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">●</span> {% translate "Inactiva" %}</span>{% endif %}</td>
           <td class="cel-accions"><a class="boto boto-petit" href="{% url 'administration:catalogue_entry' row.entry.pk %}">{% translate "Fitxa" %}<span class="visualment-amagat">: {{ row.entry.name }}</span></a></td>
         </tr>

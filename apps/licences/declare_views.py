@@ -46,8 +46,9 @@ def _copy_now(licence) -> None:
     event = Event.objects.filter(
         name=core_events.LICENCE_ISSUED, payload__licence=licence.pk
     ).last()
-    with suppress(core_events.DeliveryFailed):  # queda al registre i la cua ho torna a provar
-        core_events.deliver(event.pk)
+    if event:
+        with suppress(core_events.DeliveryFailed):  # queda al registre; la cua ho torna a provar
+            core_events.deliver(event.pk)
 
 
 @never_cache

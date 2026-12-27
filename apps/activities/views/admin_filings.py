@@ -198,6 +198,9 @@ def _detail(request, filing, *, done_form=None, reject_form=None):
         "filing": filing,
         "can_change": can_change,
         "can_file": can_change and filing.status == F.Status.REQUESTED,
+        "days_filed": (timezone.localdate() - timezone.localdate(filing.filed_at)).days
+        if filing.filed_at
+        else None,
         "done_form": (done_form or DoneForm()) if can_change else None,
         "reject_form": (reject_form or RejectForm()) if can_change else None,
         # T-M02-42b: pujar la foto del carnet de la titulació d'origen.
@@ -224,7 +227,7 @@ def filing_filed_view(request, pk):
     except ValidationError as error:
         messages.error(request, " ".join(error.messages))
     else:
-        messages.success(request, _("Homologació marcada com a tramitada."))
+        messages.success(request, _("Marcada com a enviada a la federació."))
     return see_other("administration:filing_detail", filing.pk)
 
 

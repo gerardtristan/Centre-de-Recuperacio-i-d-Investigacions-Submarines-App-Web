@@ -14,6 +14,10 @@
   border-top: var(--v-fina) solid var(--c-linia);
 }
 .ramillete-actiu body { padding-bottom: calc(var(--dock-alcada) + var(--e-5) + env(safe-area-inset-bottom)); } /* + el botó central, que sobresurt --e-5 (T-DX-120) */
+/* Mentre s'escriu, el teclat redueix la pàgina (`resizes-content`) i la barra li quedaria damunt. */
+@media (max-width: 1023px) {
+  .ramillete-actiu body:has(:is(textarea, input:not([type=checkbox], [type=radio], [type=button], [type=submit], [type=file])):focus) .ramillete { visibility: hidden; }
+}
 /* Tauleta: la mateixa barra, flotant i centrada */
 @media (min-width: 600px) {
   .ramillete-actiu .ramillete {

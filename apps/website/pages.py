@@ -197,8 +197,8 @@ class DraftConflict(ValidationError):
     """Algú altre ha desat l'esborrany des que es va obrir (CA-M07-32): no es desa res."""
 
     def __init__(self):
-        super().__init__(_("Una altra persona ha canviat l'esborrany mentrestant. Torna a carregar "
-                           "la pàgina: no s'ha desat res."))  # fmt: skip
+        text = _("L'esborrany ha canviat mentrestant: no s'ha desat res.")
+        super().__init__(text)
 
 
 def draft_state(page: Page) -> tuple[list, int]:

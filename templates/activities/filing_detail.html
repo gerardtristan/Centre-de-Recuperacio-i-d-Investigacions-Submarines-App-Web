@@ -1,14 +1,69 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
-{# T-M02-44b (AC26; RN-M02-51; CA-M02-53 i 54): la fitxa d'una homologació. «Marca tramitada», «Marca feta» (nivell, número i data: crea la titulació de destinació i verifica l'origen) i «Rebutja» amb motiu. Errata als formularis (§6.10). Els formularis només surten amb el permís, però el servidor el torna a comprovar. #}
-{% block title %}{% translate "Homologació" %} · C.R.I.S.{% endblock %}
+{% load i18n fitxes %}
+{# T-M02-44b i ENC-135 (AC26; RN-M02-51; CA-M02-53 i 54): la fitxa d'una tramitació. La línia de Tramite diu a quin pas és, qui l'ha fet i quan; a sota, només el botó del pas següent (mai enviar i resoldre alhora). Registrar i rebutjar s'obren a la finestra comuna (§6.39). Els botons només surten amb el permís, però el servidor el torna a comprovar. #}
+{% block title %}{% if filing.kind == "course" %}{% translate "Titulació d'un curs del club" %}{% else %}{% translate "Homologació" %}{% endif %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
-    <p class="etiqueta-seccio">{% translate "Activitats" %}</p>
-    <h1>{{ filing.person.last_name }}, {{ filing.person.first_name }}</h1>
-    <p class="text-2">{% include "activities/_filing_status.html" %}</p>
+    <p class="etiqueta-seccio">{% if filing.kind == "course" %}<a href="{% url 'administration:course_filings' %}">{% translate "Titulacions per tramitar" %}</a>{% else %}<a href="{% url 'administration:filings' %}">{% translate "Homologacions" %}</a>{% endif %}</p>
+    <h1>{% with cognoms=filing.person.last_name|add:", " %}{% persona filing.person cognoms|add:filing.person.first_name %}{% endwith %}</h1>
+    <p class="text-2">{% with source=filing.source_certification %}{% if source %}{{ source.agency|default:"" }} {{ source.level|default:source.speciality }} · {% endif %}{% endwith %}{% include "activities/_filing_status.html" %}</p>
   </header>
   {% include "activities/_missatges.html" %}
+  {# Una petició feta fora de pas (no hi ha cap botó que la faci) també ha de dir per què no s'ha fet res. #}
+  {% if can_file %}{% with form=done_form %}{% include "_errata.html" %}{% endwith %}{% endif %}
+
+  <section class="targeta" aria-labelledby="titol-passos">
+    <h2 id="titol-passos">{% translate "On és" %}</h2>
+    <ol class="tramite">
+      <li class="tramite-pas es-fet">
+        <span class="tramite-marca" aria-hidden="true">✓</span>
+        <span>{% translate "Demanada" %}<span class="visualment-amagat">: {% translate "fet" %}</span>
+          <small><time datetime="{{ filing.requested_at|date:'Y-m-d' }}">{{ filing.requested_at|date:"d/m/Y" }}</time> · {% persona filing.requested_by.person %}</small></span>
+      </li>
+      <li class="tramite-pas{% if filing.filed_at %} es-fet{% if messages and filing.status == "filed" %} es-nou{% endif %}{% elif filing.status == "requested" %} es-actual{% endif %}"{% if filing.status == "requested" %} aria-current="step"{% endif %}>
+        <span class="tramite-marca" aria-hidden="true">{% if filing.filed_at %}✓{% else %}2{% endif %}</span>
+        <span>{% translate "Enviada a la federació" %}{% if filing.filed_at %}<span class="visualment-amagat">: {% translate "fet" %}</span>
+          <small><time datetime="{{ filing.filed_at|date:'Y-m-d' }}">{{ filing.filed_at|date:"d/m/Y" }}</time>{% if filing.filed_by %} · {% persona filing.filed_by.person %}{% endif %}</small>{% endif %}</span>
+      </li>
+      <li class="tramite-pas{% if filing.status == "done" %} es-fet{% elif filing.status == "rejected" %} es-avis{% elif filing.status == "filed" %} es-actual{% endif %}"{% if filing.status == "filed" %} aria-current="step"{% endif %}>
+        <span class="tramite-marca" aria-hidden="true">{% if filing.status == "done" %}✓{% elif filing.status == "rejected" %}✕{% else %}3{% endif %}</span>
+        <span>{% translate "Resolta" %}{% if filing.status == "done" %}<span class="visualment-amagat">: {% translate "fet" %}</span>{% elif filing.status == "rejected" %}<span class="visualment-amagat">: {% translate "rebutjada" %}</span>{% endif %}
+          {% if filing.closed_at %}<small><time datetime="{{ filing.closed_at|date:'Y-m-d' }}">{{ filing.closed_at|date:"d/m/Y" }}</time>{% if filing.closed_by %} · {% persona filing.closed_by.person %}{% endif %}</small>{% elif filing.status == "filed" %}<small>{% translate "Esperem la resposta" %}</small>{% endif %}</span>
+      </li>
+    </ol>
+    {% if filing.reason %}<p><strong>{% translate "Motiu del rebuig:" %}</strong> {{ filing.reason }}</p>{% endif %}
+
+    {% if can_file %}
+      <div class="accions">
+        <form method="post" action="{% url 'administration:filing_filed' filing.pk %}">
+          {% csrf_token %}
+          <button class="boto boto-principal" type="submit">{% if filing.kind == "course" %}{% translate "He demanat la titulació a la federació" %}{% else %}{% translate "He enviat la sol·licitud a la federació" %}{% endif %}</button>
+        </form>
+        {# RN-M02-51: una demanada també es pot rebutjar, amb motiu, sense haver-la enviat. #}
+        {% translate "Vols rebutjar-la sense enviar-la?" as titol %}{% translate "Rebutja-la sense enviar-la" as obre %}
+        {% include "activities/_filing_reject.html" with estil="boto boto-text" %}
+      </div>
+    {% elif can_change %}
+      {% if days_filed == 0 %}<p>{% translate "La sol·licitud és a la federació des d'avui. Quan responguin, tria què ha passat:" %}</p>{% elif days_filed is not None %}<p>{% blocktranslate count days=days_filed %}La sol·licitud és a la federació des de fa <strong>{{ days }} dia</strong>. Quan responguin, tria què ha passat:{% plural %}La sol·licitud és a la federació des de fa <strong>{{ days }} dies</strong>. Quan responguin, tria què ha passat:{% endblocktranslate %}</p>{% endif %}
+      <div class="accions">
+        <details data-dialeg="{% translate 'Registra la titulació nova' %}"{% if done_form.errors %} open{% endif %}>
+          <summary class="boto boto-principal">{% translate "Registra la titulació nova" %}</summary>
+          <form class="formulari" method="post" action="{% url 'administration:filing_done' filing.pk %}" novalidate>
+            {% csrf_token %}
+            <p>{% translate "Amb el nivell, el número i la data que ha donat la federació. Es crea la titulació nova, verificada, i l'origen queda verificat." %}</p>
+            {% with form=done_form %}{% include "_errata.html" %}{% endwith %}
+            {% for field in done_form %}{% include "accounts/_camp.html" %}{% endfor %}
+            <div class="accions">
+              <button class="boto" type="button" data-tanca hidden>{% translate "Encara no" %}</button>
+              <button class="boto boto-principal" type="submit">{% translate "Registra-la" %}</button>
+            </div>
+          </form>
+        </details>
+        {% translate "La federació l’ha rebutjada?" as titol %}{% translate "La federació l'ha rebutjada" as obre %}
+        {% include "activities/_filing_reject.html" with estil="boto" %}
+      </div>
+    {% endif %}
+  </section>
 
   <section class="targeta" aria-labelledby="titol-origen">
     <h2 id="titol-origen">{% translate "Titulació d'origen" %}</h2>
@@ -17,41 +72,8 @@
       <div><dt>{% translate "Agència" %}</dt><dd>{{ source.agency|default:"—" }}</dd></div>
       <div><dt>{% translate "Nivell o especialitat" %}</dt><dd>{{ source.level|default:source.speciality|default:"—" }}</dd></div>
       <div><dt>{% translate "Número" %}</dt><dd>{{ source.number|default:"—" }}</dd></div>
-      <div><dt>{% translate "Demanada el" %}</dt><dd><time datetime="{{ filing.requested_at|date:'Y-m-d' }}">{{ filing.requested_at|date:"d/m/Y" }}</time></dd></div>
-      {% if filing.filed_at %}<div><dt>{% translate "Tramitada el" %}</dt><dd><time datetime="{{ filing.filed_at|date:'Y-m-d' }}">{{ filing.filed_at|date:"d/m/Y" }}</time></dd></div>{% endif %}
-      {% if filing.reason %}<div><dt>{% translate "Motiu del rebuig" %}</dt><dd>{{ filing.reason }}</dd></div>{% endif %}
     </dl>
     {% if can_photo %}<p class="enllacos"><a href="{% url 'administration:certification_photo' source.pk %}">{% translate "Puja la foto del carnet" %}</a></p>{% endif %}
     {% endwith %}
-    {% if can_file %}
-      <form method="post" action="{% url 'administration:filing_filed' filing.pk %}" class="accions">
-        {% csrf_token %}
-        <button class="boto" type="submit">{% translate "Marca tramitada" %}</button>
-      </form>
-    {% endif %}
   </section>
-
-  {% if done_form %}
-    <section class="targeta" aria-labelledby="titol-feta">
-      <h2 id="titol-feta">{% translate "Marca-la feta" %}</h2>
-      <p class="text-2">{% translate "Amb el nivell, el número i la data que ha donat la federació. Es crea la titulació nova, verificada, i l'origen queda verificat." %}</p>
-      <form class="formulari" method="post" action="{% url 'administration:filing_done' filing.pk %}" novalidate>
-        {% csrf_token %}
-        {% with form=done_form %}{% include "_errata.html" %}{% endwith %}
-        {% for field in done_form %}{% include "accounts/_camp.html" %}{% endfor %}
-        <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Marca feta" %}</button></div>
-      </form>
-    </section>
-    <section class="targeta" aria-labelledby="titol-rebutja">
-      <h2 id="titol-rebutja">{% translate "Rebutja-la" %}</h2>
-      <p class="text-2">{% translate "Amb el motiu. L'origen no queda verificat." %}</p>
-      <form class="formulari" method="post" action="{% url 'administration:filing_reject' filing.pk %}" novalidate>
-        {% csrf_token %}
-        {% with form=reject_form %}{% include "_errata.html" %}{% endwith %}
-        {% for field in reject_form %}{% include "accounts/_camp.html" %}{% endfor %}
-        <div class="accions"><button class="boto" type="submit">{% translate "Rebutja" %}</button></div>
-      </form>
-    </section>
-  {% endif %}
-  <p class="enllacos"><a href="{% url 'administration:filings' %}">{% translate "Tornar a les homologacions" %}</a></p>
 {% endblock %}

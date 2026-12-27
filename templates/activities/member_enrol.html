@@ -5,7 +5,7 @@
 {% block estils %}<link rel="stylesheet" href="{% static 'css/convite.css' %}">{% endblock %}
 {% block content %}
   <article class="convite convite-targeta" aria-labelledby="convite-titol">
-    {% if member %}{% translate "Preu de soci" as price_label %}{% else %}{% translate "Preu de no soci" as price_label %}{% endif %}
+    {% if member %}{% translate "Preu de soci" as price_label %}{% else %}{% translate "Preu general" as price_label %}{% endif %}
     {% include "activities/_convite_cap.html" %}
   </article>
   {% translate "Requisits" as data_label %}

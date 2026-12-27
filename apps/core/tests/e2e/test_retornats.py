@@ -47,7 +47,7 @@ def test_treasurer_registers_a_return_and_confirms_the_retry(
     review("retornats-buit")
     page.get_by_label("Referència del rebut").fill(item.end_to_end_id)
     page.get_by_label("Codi de motiu").fill("AM04")
-    page.get_by_label("Comissió de retorn (€)").fill("3,00")
+    page.get_by_label("Comissió de retorn").fill("3,00")
     page.get_by_role("button", name="Registra el retorn").click()
 
     # T-DX-245: el formulari del fitxer porta la seva zona amb role=status (buida fins que es tria)

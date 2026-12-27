@@ -11,7 +11,6 @@ permisos; sense permís, «no trobat».
 """
 
 import datetime
-from decimal import Decimal
 
 from django import forms
 from django.contrib import messages
@@ -27,7 +26,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 from apps.activities.forms import PlacePriceForm
 from apps.activities.models import Activity
 from apps.core import audit
-from apps.core.money import euros, plain_euros
+from apps.core.money import EuroDecimalField, euros, plain_euros
 from apps.core.permissions import has_perm, request_permissions
 from apps.members.roster import to_csv
 
@@ -54,10 +53,7 @@ class UsageRateForm(forms.Form):
         queryset=EquipmentType.objects.filter(active=True).order_by("name"),
         empty_label=gettext_lazy("Tria…"),
     )
-    cost = forms.DecimalField(
-        label=gettext_lazy("Cost per dia (€)"), min_value=Decimal("0"), max_digits=7,
-        decimal_places=2, localize=True,
-    )  # fmt: skip
+    cost = EuroDecimalField(label=gettext_lazy("Cost per dia"), min_cents=0, max_cents=9_999_999)
     des_de = forms.DateField(label=gettext_lazy("Vigent des del"), widget=DATE)
     nota = forms.CharField(
         label=gettext_lazy("Motiu del canvi"), widget=forms.Textarea(attrs={"rows": 2})
