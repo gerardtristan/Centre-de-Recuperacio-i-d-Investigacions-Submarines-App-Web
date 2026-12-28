@@ -55,6 +55,7 @@ def visible(response):
     [
         ("estat del soci", [STATUS]),  # el nom que es llegeix, no la clau
         ("ESTÀT soci", [STATUS]),
+        ("d’ajut", [GRANT]),  # l'apòstrof dels mòbils
         ("status_changed", []),
         ("Pau.p20", [TYPE]),
         ("tipus pau.p20", [TYPE]),  # cada paraula, a l'acció o al compte
@@ -121,12 +122,18 @@ def test_4_each_account_only_finds_what_it_could_already_see(readers, who, insid
 
 
 @pytest.mark.parametrize("who", ["m6", "p20"])
-@pytest.mark.parametrize("text", ["Carrer Inventat", "youth", "192.0.2.11", "Marta", "Roca"])
+@pytest.mark.parametrize(
+    "text", ["Carrer Inventat", "youth", "192.0.2.11", "Marta", "Roca", "Motiu inventat", "X-7741"]
+)
 def test_4_values_addresses_and_names_are_never_searched(readers, who, text):
     """Ni el valor amagat, ni la IP, ni el nom de la persona: amb cap permís («Marta» és també
     dins del compte marta.m6, que sí que surt a la fila)."""
     if text == "Marta":
         text = "Marta Sala"
+    AuditEntry.objects.create(
+        action=STATUS, actor_origin="proves", target_type="members.member", target_id="X-7741",
+        reason="Motiu inventat",
+    )  # fmt: skip
     found = search(readers[who], text)
     assert actions_in(found) == [] and visible(found) == visible(search(readers[who], "zzzz"))
 

@@ -39,7 +39,7 @@ def test_treasurer_counts_transfers_and_reverses(page, live_server, transactiona
     expect(page.get_by_role("alert")).to_contain_text("Ajustos de caixa")
     review("tresoreria-arqueig-confirma")
     page.get_by_role("button", name="Sí, registra l'arqueig").click()
-    expect(page.get_by_role("status")).to_contain_text("Arqueig registrat")
+    expect(page.locator(".avis[role=status]")).to_contain_text("Arqueig registrat")
 
     page.goto(base)
     page.get_by_role("link", name="Registra un traspàs").click()
@@ -51,14 +51,14 @@ def test_treasurer_counts_transfers_and_reverses(page, live_server, transactiona
     expect(page.get_by_role("alert")).to_contain_text("Sortiran 150,00 €")
     review("tresoreria-traspas-confirma")
     page.get_by_role("button", name="Sí, registra el traspàs").click()
-    expect(page.get_by_role("status")).to_contain_text("Traspàs registrat")
+    expect(page.locator(".avis[role=status]")).to_contain_text("Traspàs registrat")
     expect(page.get_by_text("−150,00 €")).to_be_visible()
 
     page.get_by_role("link", name="Anul·la el moviment").first.click()
     page.get_by_label("Motiu").fill("Arqueig equivocat (prova)")
     page.get_by_role("button", name="Revisa l'anul·lació").click()
     page.get_by_role("button", name="Sí, anul·la el moviment").click()
-    expect(page.get_by_role("status")).to_contain_text("Moviment anul·lat")
+    expect(page.locator(".avis[role=status]")).to_contain_text("Moviment anul·lat")
     review("tresoreria-moviment-anullat")
 
     page.goto(base + "liquidacions/")
@@ -88,7 +88,7 @@ def test_treasurer_reverses_an_expense_and_meets_a_closed_period(
     page.get_by_label("Motiu").fill("Factura duplicada (prova)")
     page.get_by_role("button", name="Revisa l'anul·lació").click()
     page.get_by_role("button", name="Sí, anul·la el moviment").click()
-    expect(page.get_by_role("status")).to_contain_text("Moviment anul·lat")
+    expect(page.locator(".avis[role=status]")).to_contain_text("Moviment anul·lat")
 
     monkeypatch.setattr(services, "_GUARDS", [])
     services.register_movement_guard(timezone.localdate)  # període tancat fins avui

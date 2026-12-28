@@ -1,5 +1,6 @@
 """Pantalles de tresoreria (T-M04-15, primer tall; C1 i C8 de M04-3): comptes amb el saldo calculat
-i llista de moviments amb filtres. Només lectura: només GET, i l'únic formulari és el dels filtres.
+i llista de moviments amb filtres. Només lectura: el POST d'un llistat només porta el text buscat,
+els filtres, l'ordre i la pàgina (ENC-121; `core.listing`).
 
 - Permís T1 (`treasury.view`) al servidor; sense, «no trobat» (059). Ruta d'administració, amb TOTP.
 - Cap IBAN: del compte només surten el nom, el tipus i els quatre darrers dígits (RN-T03).
@@ -32,17 +33,30 @@ permís, el mateix POST amb CSRF i les mateixes comprovacions; en reben només e
 Sense JavaScript, la pàgina sencera, com abans. El panell no és cap control.
 
 Exportació CSV (T-M04-16, C8; CA-T15.1): els moviments amb els mateixos filtres que la llista,
-per POST i amb T9 al servidor; cada exportació queda al registre amb els filtres i les files.
+per POST i amb T9 al servidor; cada exportació queda al registre amb els filtres i les files, i del
+text buscat, només que n'hi havia. Amb un filtre no vàlid, surt la llista amb l'error (ENC-121).
 """
 
 from urllib.parse import urlencode
 
 from django import forms
 from django.contrib import messages
+from django.contrib.postgres.aggregates import StringAgg
 from django.core.exceptions import ValidationError
-from django.core.paginator import Paginator
-from django.db.models import Count, DurationField, ExpressionWrapper, Value
-from django.db.models.functions import Greatest, Least
+from django.db.models import (
+    BigIntegerField,
+    Case,
+    Count,
+    DurationField,
+    ExpressionWrapper,
+    F,
+    OuterRef,
+    Q,
+    Subquery,
+    Value,
+    When,
+)
+from django.db.models.functions import Concat, Greatest, Least
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -54,8 +68,10 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 from apps.core import audit, charges
 from apps.core.charges import euros
 from apps.core.imports import bank_statement, statement_lines
+from apps.core.listing import Listing, ListingForm, between
 from apps.core.models import AuditEntry, Department
 from apps.core.permissions import has_perm, permission_required
+from apps.payments.listings import NAMES, person_name, search
 
 from . import entry_views, exports, reconciliation, services, settlements
 from .balances import balances
@@ -72,7 +88,6 @@ from .models import (
 VIEW = "treasury.view"  # T1
 EXPORT = "treasury.export"  # T9, «Exportar moviments en CSV» (M04-4)
 EXPORTED = "treasury.movements_exported"
-PER_PAGE = 50
 CLOSED_SHOWN = 50  # shortcut: només els tancaments més recents; si en calen més, paginar-los
 
 
@@ -86,7 +101,7 @@ class BalanceDateForm(forms.Form):
     on = _date_field(_("Saldo a"))
 
 
-class MovementFilterForm(forms.Form):
+class MovementFilterForm(ListingForm):
     account = forms.ModelChoiceField(
         TreasuryAccount.objects.order_by("name"),
         label=_("Compte"),
@@ -105,15 +120,11 @@ class MovementFilterForm(forms.Form):
         required=False,
         empty_label=_("Tots"),
     )
-    date_from = _date_field(_("Des del dia"))
-    date_to = _date_field(_("Fins al dia"))
 
-    def clean(self):
-        data = super().clean()
-        start, end = data.get("date_from"), data.get("date_to")
-        if start and end and start > end:
-            self.add_error("date_to", _("Ha de ser igual o posterior a «Des del dia»."))
-        return data
+    def __init__(self, request):
+        super().__init__(
+            request, search_label=_("Concepte, import o referència"), date_label=_("Data de valor")
+        )
 
 
 def _signed(movement) -> str:
@@ -140,35 +151,51 @@ def accounts_view(request):
     return render(request, "treasury/accounts.html", context)
 
 
-def _filtered(form):
-    """Els moviments dels filtres vàlids: els no vàlids surten com a error i no filtren."""
-    data = {}
-    if form.is_bound:
-        form.is_valid()
-        data = form.cleaned_data
-    movements = Movement.objects.all()
+MOVEMENT_ORDERS = {
+    "data": ["value_date", "recorded_at"],
+    "concepte": ["concept"],
+    # Com es veu: una sortida és negativa.
+    "import": [
+        Case(
+            When(direction=Movement.Direction.OUT, then=-F("amount_cents")),
+            default=F("amount_cents"),
+            output_field=BigIntegerField(),
+        )
+    ],
+}
+
+
+def _filtered(data, *, can_export):
+    """Els moviments dels filtres vàlids: els no vàlids surten com a error i no filtren. La
+    referència és la de `exports.reference`; la del proveïdor només surt a l'exportació, i només
+    es busca amb T9."""
+    movements = Movement.objects.filter(between(data, "value_date"))
     for field in ("account", "department", "cost_centre"):
         if data.get(field):
             movements = movements.filter(**{field: data[field]})
-    if data.get("date_from"):
-        movements = movements.filter(value_date__gte=data["date_from"])
-    if data.get("date_to"):
-        movements = movements.filter(value_date__lte=data["date_to"])
-    return movements, data
+    fields = ["concept", "settlement__external_id"]
+    if can_export:
+        fields.append("payment__provider_reference")
+    return search(
+        movements,
+        data.get("q"),
+        *fields,
+        amount="amount_cents",
+        charges=lambda charge: Q(payment__charge=charge),
+    )
 
 
 @never_cache
 @permission_required(VIEW)
-@require_GET
+@require_http_methods(["GET", "POST"])  # el POST només porta la cerca (ENC-121)
 def movements_view(request):
-    form = MovementFilterForm(request.GET or None)
-    movements, _data = _filtered(form)
+    can_export = has_perm(request.user, EXPORT)
+    form = MovementFilterForm(request)
+    movements = _filtered(form.filters, can_export=can_export)
     movements = movements.with_reversal().select_related(
         "account", "department", "cost_centre", "payment__proof"
     )
-    page = Paginator(movements.order_by("-value_date", "-recorded_at", "-id"), PER_PAGE).get_page(
-        request.GET.get("pagina")
-    )
+    found = Listing(request, form, movements, orders=MOVEMENT_ORDERS, default="-data")
     can_reverse = has_perm(request.user, services.REVERSE, write=True)
     # P-12b: l'enllaç només a qui el pot obrir (M14); el control és a `files.can_access`.
     can_proof = has_perm(request.user, charges.MANUAL_PAYMENT)
@@ -179,29 +206,28 @@ def movements_view(request):
             "reversible": can_reverse and m.kind in entry_views.REVERSIBLE,
             "proof": can_proof and m.payment and m.payment.proof,
         }
-        for m in page
+        for m in found.page
     ]
-    can_export = has_perm(request.user, EXPORT)
-    context = {
-        "form": form,
-        "page": page,
-        "rows": rows,
-        "can_export": can_export,
-        "can_reverse": can_reverse,
-    }
-    return render(request, "treasury/movements.html", context)
+    context = {"rows": rows, "can_export": can_export, "can_reverse": can_reverse}
+    return found.render("treasury/movements.html", context)
 
 
 @never_cache
 @permission_required(EXPORT)
 @require_POST
 def export_view(request):
-    movements, data = _filtered(MovementFilterForm(request.POST))
-    content, total = exports.movements_csv(movements)
+    form = MovementFilterForm(request)
+    data = form.filters
+    if form.errors:
+        request.path = reverse("administration:treasury_movements")  # on envia la barra
+        return movements_view(request)
+    content, total = exports.movements_csv(_filtered(data, can_export=True))
     response = HttpResponse(content, content_type="text/csv; charset=utf-8")
     today = timezone.localdate()
     response["Content-Disposition"] = f'attachment; filename="moviments-{today:%Y-%m-%d}.csv"'
-    filters = {field: request.POST[field] for field in data if data[field]}
+    filters = {name: request.POST[name] for name in data if data[name] and name != "q"}
+    if data["q"]:  # mai el text
+        filters["search"] = True
     audit.record(
         EXPORTED, actor=request.user, details={"filters": filters, "rows": total}, request=request
     )
@@ -347,9 +373,59 @@ def _page(request, template, context):
     return render(request, template, {**context, "panell": panell, "base": base})
 
 
+class StatementFilterForm(ListingForm):
+    estat = forms.ChoiceField(
+        label=_("Estat"),
+        required=False,
+        choices=[("", _("Tots")), *StatementLineState.Status.choices],
+    )
+
+    def __init__(self, request, names):
+        super().__init__(
+            request,
+            search_label=_("Concepte, import, referència o persona")
+            if names
+            else _("Concepte, import o referència"),
+            date_label=_("Data de valor"),
+        )
+
+
+STATEMENT_ORDERS = {
+    "data": ["statement_line__value_date", "statement_line__pk"],
+    "concepte": ["statement_line__concept"],
+    "import": ["statement_line__amount_cents"],
+}
+
+
+def _found_lines(states, data, *, names):
+    """Les línies dels filtres (ENC-121). Es busca al que surt a la fila, menys els moviments
+    d'una línia ja casada: el concepte del banc, ja amb els números de compte tapats, la
+    liquidació i els càrrecs; el nom de les persones, només amb P4."""
+    states = states.filter(between(data, "statement_line__value_date"))
+    if data.get("estat"):
+        states = states.filter(status=data["estat"])
+    if not data.get("q"):
+        return states
+    links = StatementLineState.proposed_charges.through.objects
+    text = F("charge__concept")
+    if names:
+        text = Concat(text, Value(" "), person_name("charge__person__"))
+    of_line = links.filter(statementlinestate=OuterRef("pk")).values("statementlinestate")
+    of_line = of_line.annotate(text=StringAgg(text, " ")).values("text")
+    return search(
+        states.alias(charges_text=Subquery(of_line)),  # una fila per línia, encara que en porti més
+        data["q"],
+        "statement_line__concept",
+        "proposed_settlement__external_id",
+        "charges_text",
+        amount="statement_line__amount_cents",
+        charges=lambda pk: Q(pk__in=links.filter(charge=pk).values("statementlinestate")),
+    )
+
+
 @never_cache
 @permission_required(VIEW)
-@require_GET
+@require_http_methods(["GET", "POST"])  # el POST només porta la cerca (ENC-121)
 def reconciliation_view(request):
     if request.headers.get("HX-Request"):
         # Un pas del panell que acaba aquí (una redirecció) porta tota la pàgina: la conciliació no
@@ -361,18 +437,19 @@ def reconciliation_view(request):
     states = (
         StatementLineState.objects.filter(statement_line__in=statement_lines())
         .select_related("statement_line", "proposed_settlement")
-        .prefetch_related("proposed_charges__person")
-        .order_by("-statement_line__value_date", "-statement_line__pk")
+        .prefetch_related("proposed_charges__person__member")  # l'enllaç a la fitxa (P-1293)
     )
     S = StatementLineState.Status
+    names = has_perm(request.user, NAMES)
+    form = StatementFilterForm(request, names)
+    listed = _found_lines(states, form.filters, names=names)
+    found = Listing(request, form, listed, orders=STATEMENT_ORDERS, default="-data")
+    page = found.page
     # P2 (T-DX-220): les fitxes dels comptadors filtren; els comptadors són sempre del total.
-    status = request.GET.get("estat") if request.GET.get("estat") in S.values else None
-    listed = states.filter(status=status) if status else states
-    page = Paginator(listed, PER_PAGE).get_page(request.GET.get("pagina"))
-    counts = dict(states.order_by().values_list("status").annotate(Count("pk")))
+    counts = dict(states.values_list("status").annotate(Count("pk")))
     live = {
-        found.statement_line_id: found
-        for found in Reconciliation.objects.filter(
+        done.statement_line_id: done
+        for done in Reconciliation.objects.filter(
             statement_line__in=[state.statement_line_id for state in page], undo__isnull=True
         )
         .select_related("settlement")
@@ -392,9 +469,8 @@ def reconciliation_view(request):
         for state in page
     ]
     context = {
-        "status": status,
-        "status_label": S(status).label if status else "",
-        "page": page,
+        "status": form.filters.get("estat"),
+        "has_lines": bool(counts),
         "rows": rows,
         "counts": {status: counts.get(status, 0) for status in S.values},
         "open": counts.get(S.PENDING, 0) + counts.get(S.PROPOSED, 0),
@@ -403,7 +479,7 @@ def reconciliation_view(request):
         "can_review": has_perm(request.user, reconciliation.REVIEW),
         "can_import": has_perm(request.user, bank_statement.PERMISSION),
     }
-    return render(request, "treasury/reconciliation.html", context)
+    return found.render("treasury/reconciliation.html", context)
 
 
 def _back_to_reconciliation(request, action, success):

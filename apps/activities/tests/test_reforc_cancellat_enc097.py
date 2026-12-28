@@ -110,7 +110,7 @@ def test_a_paid_reinforcement_has_its_own_proposal_and_its_own_refund(
 
     treasurer = make_admin(Role.Code.TREASURER)
     html = main_of(client_for(treasurer).get(LIST).content.decode())
-    assert "2 propostes de devolució" in html and extra.concept in html
+    assert html.count(">Inscripció</td>") == 2 and extra.concept in html
 
     for proposal in RefundProposal.objects.all():
         cancellation.decide_refund(proposal, approve=True, note="Vent.", by=treasurer)

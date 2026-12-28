@@ -124,7 +124,9 @@ def test_without_an_admin_session_it_asks_for_the_admin_login(client, personal_a
 
 @pytest.mark.parametrize("url", ROUTES)
 def test_read_only_no_method_writes(make_admin, url):  # noqa: F811
-    assert client_for(make_admin(R.TREASURER)).post(url).status_code == 405
+    # Als moviments, el POST és la cerca (ENC-121): sense text, torna a l'adreça dels filtres.
+    expected = 302 if url == MOVEMENTS else 405
+    assert client_for(make_admin(R.TREASURER)).post(url).status_code == expected
     # Sense permís, «no trobat» abans de mirar el mètode: no revela que la ruta existeix.
     assert client_for(make_admin(R.SECRETARY)).post(url).status_code == 404
 
@@ -215,15 +217,14 @@ def test_filters_by_account_department_and_dates(treasurer, two_fees, cash):
     assert count(account=cash.pk) == 1
     assert count(department=Department.objects.get(name="General").pk) == 3
     assert count(department=other.pk) == 0
-    assert count(date_from="2026-11-14") == 1
-    assert count(date_to="2026-11-13") == 2
-    assert count(date_from="2026-11-13", date_to="2026-11-13") == 2
+    assert count(des_de="2026-11-14") == 1
+    assert count(fins_a="2026-11-13") == 2
+    assert count(des_de="2026-11-13", fins_a="2026-11-13") == 2
 
 
-def test_a_reversed_date_range_is_an_error_and_the_end_does_not_filter(treasurer, two_fees):
-    # Com al registre d'activitat: els camps vàlids filtren; el que té l'error, no.
-    html = page(treasurer, MOVEMENTS, date_from="2026-11-01", date_to="2026-10-01")
-    assert "Ha de ser igual o posterior" in html
+def test_a_reversed_date_range_is_an_error_and_does_not_filter(treasurer, two_fees):
+    html = page(treasurer, MOVEMENTS, des_de="2026-11-01", fins_a="2026-10-01")
+    assert "La data final és anterior a la inicial." in html
     assert html.count('<th scope="row"') == 2
 
 

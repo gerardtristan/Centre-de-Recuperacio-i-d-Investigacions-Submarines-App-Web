@@ -64,7 +64,7 @@ def test_r18_01b_the_statement_link_is_a_button_and_the_empty_state_offers_it_to
     html = page(treasurer, RECONCILIATION)
     assert html.count(link) == 2 and "Primer cal importar l'extracte del banc." in html
     filtered = page(treasurer, f"{RECONCILIATION}?estat=pending")
-    assert filtered.count(link) == 1 and "Cap línia en aquest estat." in filtered
+    assert filtered.count(link) == 1 and "Cap línia amb aquests filtres." in filtered
     assert '<h2 id="puja-titol">Importa un extracte</h2>' in page(treasurer, STATEMENT)
     RolePermission.objects.filter(role__code=R.TREASURER, permission_code=STATEMENT_IMPORT).delete()
     assert "Importa un extracte" not in page(treasurer, RECONCILIATION)

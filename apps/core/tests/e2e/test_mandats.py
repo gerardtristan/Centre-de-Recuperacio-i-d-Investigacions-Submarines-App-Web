@@ -95,7 +95,7 @@ def test_treasurer_revokes_a_mandate_on_written_request(
     page.get_by_label("Motiu").fill("Correu del soci del 15/11/2026.")
     review("revoca-mandat-admin")
     page.get_by_role("button", name="Sí, revoca'l").click()
-    expect(page.get_by_role("status")).to_contain_text("CRIS000427M01 revocat")
+    expect(page.locator(".avis[role=status]")).to_contain_text("CRIS000427M01 revocat")
     row = page.get_by_role("row", name="Marta Prova")
     expect(row).to_contain_text("CRIS000427M01")  # P-305 B: el darrer mandat, amb l'estat
     expect(row).to_contain_text("Revocat")
