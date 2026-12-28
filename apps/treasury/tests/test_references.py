@@ -92,6 +92,10 @@ class TestReference:
         old = references.transfer_reference(new_charge(make_person("Núria", "Coll")))
         settings.TRANSFER_REFERENCE_PREFIX = ""
         assert references.references_in(f"TRANSF {old}") == [old]
+        text = f"REBUT ABCDE {references.check_character('ABCDE')}"  # sense prefix, no és cap
+        for wrong in ("", "("):
+            settings.TRANSFER_REFERENCE_PREFIX = wrong
+            assert references.references_in(text) == []
 
 
 def new_charge(person):
