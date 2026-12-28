@@ -82,7 +82,10 @@ OBJECT_FOR_ROUTE = {
     "administration:membership_type_edit": "membership_type",  # T-M01-52
     "administration:physical_card_delivered": "physical_order",  # T-DX-227b
     "administration:cluber_undo": "cluber_batch",  # ENC-001
+    "administration:non_member_detail": "guest",  # ENC-138
 }
+# ENC-138: cada secció de la fitxa de no soci demana, a més, el permís del seu mòdul.
+ALSO_NEEDS = {"administration:non_member_section": (("members.field.identity", False),)}
 _numbers = iter(range(500, 10_000))
 
 
@@ -149,6 +152,7 @@ def world(make_admin):  # noqa: F811
     )
     return SimpleNamespace(
         cluber_batch=cluber_batch,
+        guest=Person.objects.create(first_name="Convidada", last_name="Prova", origin="guest"),
         section=SimpleNamespace(pk="historial"),  # ENC-123
         other=other,
         membership_type=other.type,
@@ -225,6 +229,8 @@ def client_for(account):
 
 
 def url_for(name, world):
+    if name == "administration:non_member_section":
+        return reverse(name, args=[world.guest.pk, "consentiments"])
     kwargs = {
         param: getattr(world, OBJECT_FOR_ROUTE.get(name) or OBJECT_FOR_PARAM[param]).pk
         for param in MODULE_ROUTES[name]
@@ -270,7 +276,8 @@ def test_ca_rp_13_admin_route_cell(make_admin, world, name, who):  # noqa: F811
             # El compte personal no entra a l'administració: cap a l'entrada d'administració.
             assert is_login_redirect(response, "administration:login"), (method, response)
             continue
-        allowed = all(has_perm(account, code, write=w) for code, w in ROUTES[name][method])
+        needs = (*ROUTES[name][method], *ALSO_NEEDS.get(name, ()))
+        allowed = all(has_perm(account, code, write=w) for code, w in needs)
         if allowed:
             assert response.status_code != 404, method
             assert not is_login_redirect(response, "administration:login"), method

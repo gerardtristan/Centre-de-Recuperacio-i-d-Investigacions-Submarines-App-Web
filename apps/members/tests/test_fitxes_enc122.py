@@ -28,7 +28,7 @@ from apps.treasury.tests.test_views import client_for
 
 pytestmark = pytest.mark.django_db
 R = Role.Code
-P4, AC7 = "members.list", "activities.manage"
+P4, P24, AC7 = "members.list", "members.non_members.view", "activities.manage"
 SYSTEM = audit.system("proves-enc-122")
 
 
@@ -81,9 +81,19 @@ def test_without_p4_the_name_is_text_and_the_html_has_no_identifier(make_admin):
     assert render(make_admin(R.COURSES_MANAGER), "{% persona p %}", p=member.person) == "Anna Mero"
 
 
-def test_a_person_without_a_member_file_is_text_even_with_p4(make_admin, make_person):  # noqa: F811
+def test_who_is_not_a_member_links_to_the_other_file_only_with_p24(make_admin, make_person):  # noqa: F811
+    """ENC-138. Qui té un compte d'administrador o és una persona tècnica no té fitxa: text."""
     guest = make_person("Núria", "Coll")
+    url = reverse("administration:non_member_detail", args=[guest.pk])
+    secretary = make_admin(R.SECRETARY)
+    assert render(secretary, "{% persona p %}", p=guest) == f'<a href="{url}">Núria Coll</a>'
+    assert render(make_admin(R.COURSES_MANAGER), "{% persona p %}", p=guest) == "Núria Coll"
+    without(R.SECRETARY, P24)
     assert render(make_admin(R.SECRETARY), "{% persona p %}", p=guest) == "Núria Coll"
+    guest.origin = Person.Origin.TECHNICAL
+    treasurer = make_admin(R.TREASURER)
+    for other in (guest, secretary.person):
+        assert "<a" not in render(treasurer, "{% persona p %}", p=other)
 
 
 def test_an_anonymised_person_shows_the_reference_and_no_link(make_admin):  # noqa: F811
@@ -180,13 +190,15 @@ def in_review(person):
     return attempts.transition(attempt, PaymentAttempt.Status.TO_REVIEW, by=SYSTEM, reason="Prova")
 
 
-def test_payments_link_a_member_payer_and_leave_a_guest_as_text(make_admin, make_person):  # noqa: F811
+def test_payments_link_a_member_payer_and_a_guest_each_to_its_file(make_admin, make_person):  # noqa: F811
     member = make_member(1954, "Anna", "Mero")
     in_review(member.person)
-    in_review(make_person("Núria", "Coll"))
+    guest = make_person("Núria", "Coll")
+    in_review(guest)
     html = page(make_admin(R.TREASURER), "payments_list")
     assert html.count(link(member, "Anna Mero")) == 2  # «a revisar» i el llistat
-    assert "Núria Coll" in html and html.count("/socis/") == 2
+    assert html.count("/socis/") == 2
+    assert html.count(reverse("administration:non_member_detail", args=[guest.pk])) == 2
 
 
 def test_the_payer_link_costs_no_query(make_admin):  # noqa: F811
@@ -289,10 +301,11 @@ def test_closed_leave_requests_make_no_query_per_row(make_admin):  # noqa: F811
     assert queries(treasurer, "leave_requests") == few
 
 
-def test_non_members_stay_as_text(make_admin, make_person):  # noqa: F811
-    make_person("Núria", "Coll")
+def test_the_non_members_list_links_each_name_to_its_file(make_admin, make_person):  # noqa: F811
+    guest = make_person("Núria", "Coll")
+    url = reverse("administration:non_member_detail", args=[guest.pk])
     html = page(make_admin(R.TREASURER), "non_members")
-    assert "Núria Coll" in html and "/no-socis/" not in html.split("</form>", 1)[1]
+    assert f'<a href="{url}">Núria Coll</a>' in html
 
 
 def test_the_non_members_list_makes_no_query_per_row(make_admin, make_person):  # noqa: F811

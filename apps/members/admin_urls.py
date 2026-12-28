@@ -36,6 +36,12 @@ urlpatterns = [
     # mateix nom de ruta: la bona va l'última, que és la que dona `reverse`.
     path("socis/sense-fitxa/", admin_non_members.old_address_view, name="non_members"),
     path("no-socis/", admin_non_members.non_members_view, name="non_members"),
+    path("no-socis/<int:pk>/", admin_non_members.non_member_view, name="non_member_detail"),
+    path(
+        "no-socis/<int:pk>/seccio/<slug:key>/",
+        admin_non_members.non_member_section_view,
+        name="non_member_section",
+    ),
     # T-M01-52: tipus de soci (091, RN-M01-107), amb els permisos dels ajustos de socis.
     path("socis/tipus/", admin_types.types_view, name="membership_types"),
     path("socis/tipus/<int:pk>/", admin_types.type_edit_view, name="membership_type_edit"),

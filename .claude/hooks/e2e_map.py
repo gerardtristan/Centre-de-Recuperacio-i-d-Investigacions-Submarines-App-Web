@@ -434,6 +434,14 @@ MAP = {
         "templates/members/join_request_detail.html",
         "templates/treasury/reconciliation.html",
     ),
+    "test_fitxa_no_soci_enc138.py": (
+        "apps/members/non_members.py",
+        "apps/members/views/admin_member_sections.py",
+        "apps/members/views/admin_non_members.py",
+        "templates/activities/report_participants.html",
+        "templates/members/_non_member_payments.html",
+        "templates/members/non_member_detail.html",
+    ),
     "test_persones_sense_fitxa_r18_12.py": (
         "apps/members/admin_urls.py",
         "apps/members/permissions.py",
