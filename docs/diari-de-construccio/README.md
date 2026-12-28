@@ -1191,3 +1191,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-172](ENC-172.md) | «Com va»: la peça del recorregut, amb dades inventades | 29/12/2026 00:03 | 55838660 | 105 unitàries i 32 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [ENC-165 (a)](ENC-165a.md) | El calendari de l'administració: les peces de la setmana, els xocs i el dia | 29/12/2026 00:17 | 3c2f740a | 105 unitàries i 32 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [ENC-165 (b)](ENC-165b.md) | Canviar qui dona una sessió: la peça, amb dades inventades | 29/12/2026 00:35 | a431dc59 | 104 i 32 de navegador (les dels fitxers tocats) | [A comprovar] |
+| [ENC-165 (c)](ENC-165c.md) | El calendari: la vista de mes i canviar una data, amb dades inventades | 29/12/2026 00:52 | e9581803 | 121 i 39 de navegador (les dels fitxers tocats) | [A comprovar] |
