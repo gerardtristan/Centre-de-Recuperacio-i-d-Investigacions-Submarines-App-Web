@@ -232,16 +232,27 @@ def lines(response):
 def test_5_the_file_has_the_filtered_rows_and_the_log_the_filters(more, admin):
     client = admin_client(admin)
     file = client.post(URL, {"q": "B", "des_de": "2026-05-10", "fins_a": "2026-05-12"})
-    assert lines(file) == ["berta@example.org;Confirmada;"]
+    assert lines(file) == ["berta@example.org;"]
     entry = AuditEntry.objects.get(action=newsletter.ACTION_EXPORTED)
     assert entry.actor_account == admin and entry.details["rows"] == 1
     assert entry.details["filters"] == {
-        "status": "confirmed", "search": True, "from": "2026-05-10", "to": "2026-05-12",
+        "search": True, "from": "2026-05-10", "to": "2026-05-12",
     }  # fmt: skip
     client.post(URL, {"q": "berta@example.org"})
     assert "berta" not in str(AuditEntry.objects.values_list("details", flat=True))
-    pending = client.post(URL, {"estat": "pending"})
-    assert lines(pending) == [f"{PENDING};Pendent de confirmar;"]
+
+
+@pytest.mark.parametrize("text", ["", "pendent"])
+def test_5_the_pending_ones_never_go_to_a_file(more, admin, text):
+    """P-1287: ni el botó, ni un POST fet a mà, ni el servei."""
+    client = admin_client(admin)
+    page = client.get(URL, {"estat": "pending"}).content.decode()
+    assert PENDING in page and "Descarrega el CSV" not in page
+    response = client.post(URL, {"estat": "pending", "q": text}, follow=True)
+    assert response.status_code == 200 and response["Content-Type"].startswith("text/html")
+    assert not AuditEntry.objects.filter(action=newsletter.ACTION_EXPORTED).exists()
+    file = newsletter.export_subscribers(actor=admin, data={"estat": "pending"}).decode()
+    assert PENDING not in file and CONFIRMED in file
 
 
 def test_5_the_button_sends_the_filters_of_the_list(more, admin):

@@ -241,14 +241,14 @@ opcions:
 
   P-1287:
     opcions:
-      A: "Sí, però només si es tria el filtre «Pendent de confirmar»: mai barrejats amb qui rep el butlletí."
+      A: "Sí, amb el filtre «Pendent de confirmar», a la pantalla i també al fitxer CSV."
       B: "No: només quants són, com fins ara. El filtre «Estat» desapareix."
-      C: "Sí a la pantalla, però no al fitxer CSV."
+      C: "Sí a la pantalla, amb el filtre «Pendent de confirmar», però mai al fitxer CSV."
       D: "Una altra opció: la dius tu."
-    recomanada: A
+    recomanada: C
     perque: >-
-      Serveix per ajudar qui diu que s'ha subscrit i no rep res. Només ho veu qui té el permís dels subscriptors
-      (d'inici, l'administrador), i el fitxer diu l'estat de cada correu i queda al registre.
+      A la pantalla serveix per ajudar qui diu que s'ha subscrit i no rep res. Un correu pendent el pot haver
+      escrit una altra persona i ningú no hi ha consentit: un fitxer acabaria servint per enviar-hi correus.
     data: 2026-12-28
 
 noves:

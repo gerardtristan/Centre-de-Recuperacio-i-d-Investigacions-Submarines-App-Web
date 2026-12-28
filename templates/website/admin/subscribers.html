@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load fitxes i18n llistats %}
-{# ENC-030 (WP7, `website.subscribers`; RN-M07-06): qui rep el butlletí ara. Seguretat i privacitat: el servidor exigeix WP7 (sense, «no trobat»); només hi ha el correu, l'estat i la data (ENC-139). El correu porta a la fitxa de la persona amb l'etiqueta `persona`: si el compte no la pot obrir, la fila és igual que la d'un correu de ningú. L'exportació és un POST amb els filtres de la barra i queda al registre d'activitat, sense cap correu. La cerca va per un altre POST (ENC-121) i cap correu no surt a l'adreça. #}
+{# ENC-030 (WP7, `website.subscribers`; RN-M07-06): qui rep el butlletí ara. Seguretat i privacitat: el servidor exigeix WP7 (sense, «no trobat»); només hi ha el correu, l'estat i la data (ENC-139). El correu porta a la fitxa de la persona amb l'etiqueta `persona`: si el compte no la pot obrir, la fila és igual que la d'un correu de ningú. L'exportació, mai dels pendents (P-1287), és un POST amb els filtres de la barra i queda al registre d'activitat, sense cap correu. La cerca va per un altre POST (ENC-121) i cap correu no surt a l'adreça. #}
 {% block title %}{% translate "Subscriptors del butlletí" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
@@ -10,15 +10,15 @@
   </header>
   {% if pending %}<p class="text-2">{% blocktranslate count n=pending %}{{ n }} persona encara no ha confirmat el correu i no el rep.{% plural %}{{ n }} persones encara no han confirmat el correu i no el reben.{% endblocktranslate %}</p>{% endif %}
   {% if any %}
-    <p class="ajuda">{% translate "El CSV porta el correu, l'estat i la preferència de les files de la llista, amb els filtres que hi hagi. Cada descàrrega queda al registre d'activitat. No el guardis: baixa'n un de nou cada vegada, perquè no hi quedi ningú que s'hagi donat de baixa." %}</p>
+    <p class="ajuda">{% translate "El CSV porta el correu i la preferència de les files de la llista, amb els filtres que hi hagi. Qui no ha confirmat el correu no hi surt mai. Cada descàrrega queda al registre d'activitat. No el guardis: baixa'n un de nou cada vegada, perquè no hi quedi ningú que s'hagi donat de baixa." %}</p>
     {% include "core/_llistat_barra.html" %}
     <p class="llista-resum" id="llistat-resum" role="status">{% blocktranslate count n=listing.page.paginator.count %}{{ n }} subscripció{% plural %}{{ n }} subscripcions{% endblocktranslate %}</p>
     <div id="llistat">
-    <form class="exporta" method="post">
+    {% if not shows_pending %}<form class="exporta" method="post">
       {% csrf_token %}
       {% for field in listing.form %}<input type="hidden" name="{{ field.html_name }}" value="{{ field.value|default_if_none:'' }}">{% endfor %}
       <button class="boto" type="submit">{% translate "Descarrega el CSV" %}</button>
-    </form>
+    </form>{% endif %}
     <table class="taula taula-ordenable">
       <caption class="visualment-amagat">{% translate "Subscriptors del butlletí" %}</caption>
       <thead>

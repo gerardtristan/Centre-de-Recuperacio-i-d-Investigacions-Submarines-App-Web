@@ -335,13 +335,16 @@ class SubscriberFilterForm(ListingForm):
 def subscribers_view(request):
     """WP7 (ENC-030 i 139): el llistat i, amb el botó, el fitxer amb les files filtrades. El servei
     torna a mirar el permís. Hi arriben dos formularis: la barra (ENC-121), que sempre envia
-    l'ordre, i el botó. Un filtre no vàlid no dona cap fitxer: surt el llistat amb l'error."""
+    l'ordre, i el botó. Amb un filtre no vàlid o amb els pendents (P-1287) no hi ha fitxer: surt el
+    llistat."""
     everyone = newsletter.subscribers(request.user)
     form = SubscriberFilterForm(
         request, search_label=gettext_lazy("Correu"), date_label=gettext_lazy("Data")
     )
     filters = form.filters
-    if request.method == "POST" and "ordre" not in request.POST and not form.errors:
+    shows_pending = filters.get("estat") == Subscription.Status.PENDING
+    exports = request.method == "POST" and "ordre" not in request.POST
+    if exports and not form.errors and not shows_pending:
         content = newsletter.export_subscribers(actor=request.user, data=filters, request=request)
         response = HttpResponse(content, content_type="text/csv; charset=utf-8")
         response["Content-Disposition"] = 'attachment; filename="subscriptors-butlleti.csv"'
@@ -360,7 +363,7 @@ def subscribers_view(request):
     context = {
         "pending": pending,
         "any": pending or everyone.exists(),
-        "shows_pending": filters.get("estat") == Subscription.Status.PENDING,
+        "shows_pending": shows_pending,
     }
     return listing.render("website/admin/subscribers.html", context)
 

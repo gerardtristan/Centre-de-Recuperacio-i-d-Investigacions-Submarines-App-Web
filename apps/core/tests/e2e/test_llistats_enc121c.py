@@ -150,6 +150,7 @@ def test_enc_139_the_subscribers_by_state_and_their_file(
     expect(page.locator("#llistat-resum")).to_have_text("1 subscripció")
     expect(rows).to_contain_text("ona.un.correu")
     assert page.url.endswith("?estat=pending")
+    expect(page.get_by_role("button", name="Descarrega el CSV")).to_have_count(0)  # P-1287
     review("subscriptors-pendents")
     page.goto(f"{live_server.url}{reverse('administration:website_subscribers')}")
     rows.get_by_role("link").click()

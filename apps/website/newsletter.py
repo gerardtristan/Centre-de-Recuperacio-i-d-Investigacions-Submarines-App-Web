@@ -461,16 +461,14 @@ def subscribers(actor, data=None):
 
 
 def export_subscribers(*, actor, data=None, request=None) -> bytes:
-    """El CSV de les files filtrades, protegit contra fórmules: el correu, l'estat i la preferència.
-    Mai l'enllaç de baixa. Queda al registre amb els filtres, sense cap correu ni el text buscat
-    (RN-M07-14)."""
-    data = data or {}
-    rows = [
-        (row.email, row.get_status_display(), row.preference) for row in subscribers(actor, data)
-    ]
-    content = to_csv([_("Correu"), _("Estat"), _("Preferència")], rows)
+    """El CSV de les files filtrades, protegit contra fórmules: només el correu i la preferència,
+    que és el que cal per enviar el butlletí. Mai l'enllaç de baixa. Només confirmats, encara que
+    `data` demani els pendents: un correu sense confirmar no ha consentit res (P-1287). Queda al
+    registre amb els filtres, sense cap correu ni el text buscat (RN-M07-14)."""
+    data = {**(data or {}), "estat": ""}
+    rows = list(subscribers(actor, data).values_list("email", "preference"))
+    content = to_csv([_("Correu"), _("Preferència")], rows)
     filters = {
-        "status": data.get("estat") or Status.CONFIRMED.value,
         "search": bool(data.get("q")),
         "from": str(data.get("des_de") or ""),
         "to": str(data.get("fins_a") or ""),
