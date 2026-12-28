@@ -385,6 +385,12 @@ ACTION_LABELS = {
     "licences.activated": _("Llicència activada"),
     "licences.cancelled": _("Llicència cancel·lada"),
     "licences.declared_existing": _("Llicència que ja es tenia declarada"),
+    "licences.document_removed": _("Document d'una llicència esborrat"),
+    "licences.document_type_active_changed": _(
+        "Tipus de document de llicència activat o desactivat"
+    ),
+    "licences.document_type_created": _("Tipus de document de llicència creat"),
+    "licences.document_uploaded": _("Document d'una llicència pujat"),
     "licences.expiry_confirmed": _("Caducitat d'una llicència confirmada"),
     "licences.expiry_declared": _("Caducitat d'una llicència declarada"),
     "licences.exported": _("Llicències per tramitar exportades"),
@@ -400,6 +406,7 @@ ACTION_LABELS = {
     "licences.requested": _("Llicència demanada"),
     "licences.type_active_changed": _("Tipus de llicència activat o desactivat"),
     "licences.type_created": _("Tipus de llicència creat"),
+    "licences.type_identity_copy_changed": _("«Demana còpia del DNI» d'un tipus de llicència"),
     # Despeses, marge i ajuts (AJ11 en veu les «grants.*»)
     "expenses.catalogue_active_changed": _("Proveïdor o categoria activats o desactivats"),
     "expenses.category_changed": _("Categoria de despesa canviada"),

@@ -7,13 +7,13 @@
   5 minuts), que es genera després de comprovar el compte i l'objecte (`can_access`). Sense
   permís, «no trobat».
 - Els tipus d'`ENCRYPTED_KINDS` (documents de justificació de la 051, factures emeses, fotos de
-  titulacions de la 104, fotos de les sortides de medi ambient i la resolució d'un ajut; T-M09-25a,
-  T-M02-20 i T-M09A-20b) es xifren a l'aplicació abans de desar-los, amb la clau pròpia
-  `FILE_ENCRYPTION_KEYS`. No tenen
-  mai URL signada: només surten desxifrats per la vista `private_file`, amb `open_decrypted`,
-  que comprova `can_access` i deixa cada obertura al registre d'activitat. Els documents de
-  justificació no els torna a obrir qui els ha pujat: només els comptes d'administrador amb el
-  permís (RN-M09-23).
+  titulacions de la 104, fotos de les sortides de medi ambient, la resolució d'un ajut i documents
+  de llicències; T-M09-25a, T-M02-20, T-M09A-20b i ENC-134) es xifren a l'aplicació
+  abans de desar-los, amb la clau pròpia `FILE_ENCRYPTION_KEYS`. No tenen mai URL signada: només
+  surten desxifrats per la vista `private_file`, amb `open_decrypted`, que comprova `can_access` i
+  deixa cada obertura al registre d'activitat. Els documents de justificació no els torna a obrir
+  qui els ha pujat: només els comptes d'administrador amb el permís (RN-M09-23). Els de llicències
+  no surten per aquí, sinó per la vista del 06, que hi posa la marca d'aigua (RN-M06-29).
 - Clau i identificador aleatoris: cap nom previsible, cap dada personal a la ruta.
 - Els fitxers pujats es comproven pel contingut i per la mida (`validate_upload`; checklist C10).
 - L'exportació RGPD caduca als `GDPR_EXPORT_RETENTION_DAYS` dies i la tasca diària l'esborra.
@@ -22,7 +22,8 @@
   transacció es desfà després de desar-ne un, la tasca diària n'esborra el fitxer sense fila
   (`purge_orphan_files`; P-12c, P-900).
 - En un esborrat RGPD, els fitxers de la persona sense obligació legal s'esborren (RN-B8):
-  `expire_owner_files`: l'exportació RGPD i les fotos de titulacions. Un tipus amb obligació
+  `expire_owner_files`: l'exportació RGPD, les fotos de titulacions i els documents de llicències.
+  Un tipus amb obligació
   legal (factures, justificants) no ha d'entrar a `ERASABLE_KINDS`: es bloqueja amb el seu mòdul.
 
 Fora d'abast ara: els fitxers de cada mòdul (carnet en PDF a la T-M01-19) i les còpies (RN-B6).
@@ -84,6 +85,8 @@ _KIND_PERMISSION = {
     PrivateFile.Kind.CERTIFICATION_PHOTO: "activities.card_photos.view",  # AC24 (RN-M02-48)
     PrivateFile.Kind.ENVIRONMENT_PHOTO: "activities.environment.manage",  # AC14 (T-M02-20; P-41)
     PrivateFile.Kind.RESEARCH_DOCUMENT: "activities.environment.manage",  # AC14 (P-545, RN-M02-60)
+    # LC12 (RN-M06-29). El 06 hi registra una condició: només s'obre per la seva vista.
+    PrivateFile.Kind.LICENCE_DOCUMENT: "licences.documents",
 }
 
 # Xifrats a l'aplicació abans de desar-los (051 i 104): mai URL signada.
@@ -98,6 +101,7 @@ ENCRYPTED_KINDS = frozenset(
         PrivateFile.Kind.CERTIFICATION_PHOTO,
         PrivateFile.Kind.ENVIRONMENT_PHOTO,
         PrivateFile.Kind.RESEARCH_DOCUMENT,
+        PrivateFile.Kind.LICENCE_DOCUMENT,
     }
 )
 # El titular (qui l'ha pujat) no el torna a obrir amb el compte personal (RN-M09-23).
@@ -133,6 +137,7 @@ KIND_PREFIXES = {
     PrivateFile.Kind.RESEARCH_DOCUMENT: "recerca/",
     PrivateFile.Kind.ISSUED_INVOICE: "factures/",
     PrivateFile.Kind.GRANT_RESOLUTION: "ajuts/",
+    PrivateFile.Kind.LICENCE_DOCUMENT: "llicencies/",
 }
 # Marge tècnic d'integritat, no de negoci: mai no es toca un fitxer d'una pujada en curs.
 ORPHAN_MIN_AGE = datetime.timedelta(hours=24)
@@ -430,8 +435,15 @@ def destroy(file: PrivateFile, *, actor) -> None:
 
 
 # Tipus de fitxer sense obligació legal de conservació (RN-B8). Les fotos de titulacions
-# s'esborren al moment en un esborrat RGPD (RN-M02-54).
-ERASABLE_KINDS = frozenset({PrivateFile.Kind.GDPR_EXPORT, PrivateFile.Kind.CERTIFICATION_PHOTO})
+# s'esborren al moment en un esborrat RGPD (RN-M02-54); els documents de llicències, també
+# (RN-M06-29).
+ERASABLE_KINDS = frozenset(
+    {
+        PrivateFile.Kind.GDPR_EXPORT,
+        PrivateFile.Kind.CERTIFICATION_PHOTO,
+        PrivateFile.Kind.LICENCE_DOCUMENT,
+    }
+)
 
 
 def expire_owner_files(owner, *, kinds=ERASABLE_KINDS) -> int:
