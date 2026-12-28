@@ -38,7 +38,7 @@ from apps.members.roster import to_csv
 
 from . import certifications, permissions, requirements
 from . import enrolment as enrolments
-from .models import Activity, Enrolment
+from .models import Activity, Enrolment, Session
 
 A = Activity.Status
 S = Enrolment.Status
@@ -121,6 +121,22 @@ def participants_table(activity, *, viewer, request=None):
         people.append(_member_id(row.person))
         enrolled.append(row)
     return [str(h) for h in headers], body, people, enrolled
+
+
+def enrolments_of(person, *, viewer, perms=None):
+    """Les inscripcions vives d'una persona per a la fitxa del soci (ENC-123, P-1275 B), de
+    l'activitat més recent a la més antiga, o `None` si `viewer` no les pot veure. Demana AC7 (la
+    fitxa de l'activitat) i AC8 (qui hi va inscrit), amb els límits de la llista de participants:
+    cap de cancel·lada ni caducada i, amb «les seves sessions», només les confirmades d'on fa
+    classe."""
+    codes = (permissions.MANAGE, permissions.PARTICIPANTS)
+    if not all(has_perm(viewer, code, permissions=perms) for code in codes):
+        return None
+    rows = Enrolment.objects.filter(person=person).exclude(status__in=Enrolment.ENDED)
+    if scope_for(viewer, permissions.PARTICIPANTS, permissions=perms) == SCOPE_OWN_SESSIONS:
+        taught = Session.objects.filter(cancelled=False, instructors=viewer.person_id)
+        rows = rows.filter(status=S.CONFIRMED, activity__in=taught.values("activity"))
+    return rows.select_related("activity").order_by("-activity__starts_on", "-pk")
 
 
 @dataclass(frozen=True)

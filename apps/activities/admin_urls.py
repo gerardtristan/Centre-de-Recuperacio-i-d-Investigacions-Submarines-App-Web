@@ -51,6 +51,13 @@ urlpatterns = [
     path("activitats/cataleg/afegeix/projecte/", entries.PROJECT.view, name="project_quick_add"),
     path("activitats/cataleg/afegeix/nivell/", entries.LEVEL.view, name="level_quick_add"),
     # ENC-076 (P-1136 C; AC31): les baixes que els socis demanen fora de termini.
+    # Dues pestanyes amb el mateix nom de ruta, com «Altes pendents» (`apps/members/admin_urls.py`).
+    path(
+        "activitats/baixes/historial/",
+        leave_requests.leave_history_view,
+        {"vista": "historial"},
+        name="leave_requests",
+    ),
     path("activitats/baixes/", leave_requests.leave_requests_view, name="leave_requests"),
     # T-M02-44b: homologacions a la federació (AC25 i AC26).
     path("homologacions/", filings.filings_view, name="filings"),

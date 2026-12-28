@@ -19,4 +19,4 @@ def test_the_actions_cell_has_no_visible_label(login_as, make_admin, make_licenc
     assert html.count('<td class="cel-accions">') == 2
     assert '<span class="visualment-amagat">Accions</span>' in html
     assert html.count("boto-principal") == 1
-    assert '<button class="boto" type="submit">Filtra</button>' in html
+    assert '<button class="boto" type="submit" id="llistat-filtra">Filtra</button>' in html

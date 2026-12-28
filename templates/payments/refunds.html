@@ -11,7 +11,7 @@
   {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
   {% if not total %}<p>{% translate "No hi ha cap devolució per fer." %}</p>{% else %}
     {% include "core/_llistat_barra.html" %}
-    <p class="llista-resum" id="llistat-resum" role="status">{% blocktranslate count n=listing.page.paginator.count %}{{ n }} per decidir{% plural %}{{ n }} per decidir{% endblocktranslate %}</p>
+    <p class="llista-resum" id="llistat-resum" role="status">{% blocktranslate with n=listing.page.paginator.count %}{{ n }} de {{ total }} per decidir{% endblocktranslate %}</p>
 
     <div id="llistat">
     <table class="taula taula-ordenable">

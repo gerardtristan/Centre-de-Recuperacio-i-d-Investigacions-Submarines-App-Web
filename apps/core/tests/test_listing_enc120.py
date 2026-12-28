@@ -2,10 +2,11 @@
 dades inventades."""
 
 import pytest
-from django.db.models import Q
+from django.db.models import F, Q
+from django.db.models.functions import Lower
 
 from apps.core.listing import Listing, ListingForm, matches
-from apps.core.models import Person
+from apps.core.models import AuditEntry, Person
 
 pytestmark = pytest.mark.django_db
 
@@ -46,3 +47,23 @@ def test_a_search_without_fields_is_an_error_and_without_words_finds_nothing():
     Person.objects.create(first_name="Pau", last_name="Igual", origin="web")
     assert not Person.objects.filter(matches(" , ", "last_name")).exists()
     assert matches("a", "last_name") != Q()
+
+
+def test_only_what_can_be_empty_is_sorted_with_nulls_last(rf):
+    """«NULLS LAST» no deixa fer servir l'índex: al registre d'activitat (ENC-121) faria llegir i
+    ordenar la taula sencera per ensenyar-ne cinquanta files."""
+
+    def order_of(rows, field):
+        request = rf.get("/llistat/")
+        form = ListingForm(request)
+        found = Listing(request, form, rows, orders={"camp": [field]}, default="-camp")
+        return str(found.page.paginator.object_list.query).split(" ORDER BY ")[1]
+
+    entries = AuditEntry.objects.all()
+    table = '"core_auditentry"'
+    assert order_of(entries, "created_at") == f'{table}."created_at" DESC, {table}."id" DESC'
+    for field in ("ip_address", "actor_account__login", Lower("action")):
+        first, tie = order_of(entries, field).rsplit(", ", 1)
+        assert first.endswith("DESC NULLS LAST") and tie == f'{table}."id" DESC'
+    note = entries.annotate(note=F("reason"))
+    assert "DESC NULLS LAST" in order_of(note, "note")

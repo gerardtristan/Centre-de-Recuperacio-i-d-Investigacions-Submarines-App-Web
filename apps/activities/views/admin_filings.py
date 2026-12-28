@@ -25,10 +25,13 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from apps.core import business_settings
+from apps.core.listing import Listing, ListingForm, between, by_label, full_name, matches
+from apps.core.models import Person
 from apps.core.permissions import has_perm, permission_required
 from apps.licences.filing import FILE_PERMISSION
 from apps.licences.models import LicenceType
@@ -102,26 +105,59 @@ class RequestForm(forms.Form):
         self.fields["certification"].queryset = eligible_certifications()
 
 
+class FilingFilterForm(ListingForm):
+    espera = forms.ChoiceField(label=_("Mostra"), required=False)
+
+    def __init__(self, request, *, days):
+        super().__init__(
+            request, search_label=_("Persona o número de titulació"), date_label=_("Demanada")
+        )
+        waiting = ngettext(
+            "A la federació des de fa més d'%(days)s dia",
+            "A la federació des de fa més de %(days)s dies",
+            days,
+        )
+        self.fields["espera"].choices = [
+            ("", _("Totes les obertes")),
+            ("1", waiting % {"days": days}),
+        ]
+
+
+ORDERS = {
+    "persona": ["person__last_name", "person__first_name"],
+    "demanada": ["requested_at"],
+    "estat": [by_label("status", F.Status.choices)],
+}
+
+
 @never_cache
 @permission_required(FILINGS)
-@require_GET
+@require_http_methods(["GET", "POST"])  # el POST només porta la cerca (ENC-120)
 def filings_view(request):
     """`?espera=1` (ENC-135): només les que són a la federació des de fa més de `WAITING_KEY` dies,
     en dies de l'hora del club."""
-    rows = filings.pending(by=request.user)
     waiting_days = business_settings.get(WAITING_KEY)
-    waiting_filter = request.GET.get("espera") == "1"
+    form = FilingFilterForm(request, days=waiting_days)
+    data = form.filters
+    rows = filings.pending(by=request.user).filter(between(data, "requested_at__date"))
+    if text := data.get("q"):  # una persona anonimitzada no es busca
+        rows = rows.alias(full_name=full_name("person__")).filter(
+            matches(text, "full_name", "source_certification__number"),
+            person__status=Person.Status.ACTIVE,
+        )
+    waiting_filter = data.get("espera") == "1"
     if waiting_filter:
         limit = timezone.localdate() - datetime.timedelta(days=waiting_days)
         rows = rows.filter(status=F.Status.FILED, filed_at__date__lt=limit)
+    found = Listing(request, form, rows, orders=ORDERS, default="demanada")
     context = {
-        "rows": rows,
+        "rows": found.page,
         "waiting_filter": waiting_filter,
         "waiting_days": waiting_days,
         "can_request": has_perm(request.user, CARD_PHOTOS_MANAGE, write=True),
         "can_export": has_perm(request.user, FILINGS, write=True),
     }
-    return render(request, "activities/filings.html", context)
+    return found.render("activities/filings.html", context)
 
 
 class FirstLicenceForm(forms.Form):

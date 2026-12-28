@@ -253,6 +253,27 @@ def test_a_refund_is_a_step(treasurer, attempt):
     assert charges.euros(1000) in html and NOTE not in html
 
 
+def test_all_the_money_given_back_never_says_paid(treasurer, attempt, member):
+    """Ni a la fitxa del pagament, ni al llistat, ni a la fitxa del soci (la línia plegada i la
+    fila, ENC-123); si només se'n torna una part, continua dient «Pagat»."""
+    pay(attempt)
+    payment, client = Payment.objects.get(), client_for(treasurer)
+
+    def said():
+        file = client.get(reverse("administration:member_detail", args=[member.pk]))
+        member_page = main_of(file.content.decode()).split('id="pagaments"')[1]
+        listed = main_of(client.get(LIST).content.decode()).split("<tbody>")[1]
+        head = page(treasurer, attempt).split("</header>")[0]
+        texts = (head, listed, *member_page.split("</summary>")[:2])
+        return [("Pagat<" in text, "Diners tornats<" in text) for text in texts]
+
+    refunds.refund(payment, 1000, reason=NOTE, key=uuid4(), by=treasurer)
+    assert said() == [(True, False)] * 4
+    rest = payment.amount_cents - 1000
+    refunds.refund(payment, rest, reason=NOTE, key=uuid4(), by=treasurer)
+    assert said() == [(False, True)] * 4
+
+
 def test_a_matched_refund_does_not_reconcile_the_income(treasurer, fee, bank):
     services.record_manual_payment(fee.charge, account=bank, reason="Prova", by=treasurer)
     payment = Payment.objects.get()

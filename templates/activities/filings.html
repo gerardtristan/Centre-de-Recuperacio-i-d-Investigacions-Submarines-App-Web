@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n fitxes %}
+{% load i18n fitxes llistats %}
 {# T-M02-44b (AC26; RN-M02-51 i 53): homologacions obertes i el CSV per a la federació. Dades personals (nom i titulació) només per a qui té AC26; el CSV porta la data de naixement, no es desa i la descàrrega queda al registre. Cap foto ni document d'identitat. El servidor torna a comprovar el permís. #}
 {% block title %}{% translate "Homologacions pendents" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -22,19 +22,19 @@
   </div>
   {% if can_export %}<p class="text-2">{% translate "El CSV porta les demanades (no les que ja són a la federació), sense fotos ni documents d'identitat. La descàrrega queda al registre d'activitat." %}</p>{% endif %}
 
-  <nav class="accions" aria-label="{% translate 'Filtre' %}">
-    <a class="boto boto-petit{% if not waiting_filter %} boto-principal{% endif %}" href="{% url 'administration:filings' %}"{% if not waiting_filter %} aria-current="true"{% endif %}>{% translate "Totes les obertes" %}</a>
-    <a class="boto boto-petit{% if waiting_filter %} boto-principal{% endif %}" href="?espera=1"{% if waiting_filter %} aria-current="true"{% endif %}>{% blocktranslate count days=waiting_days %}A la federació des de fa més d'{{ days }} dia{% plural %}A la federació des de fa més de {{ days }} dies{% endblocktranslate %}</a>
-  </nav>
+  {% include "core/_llistat_barra.html" %}
+  <p class="llista-resum" id="llistat-resum" role="status">{% blocktranslate count total=listing.page.paginator.count %}{{ total }} homologació oberta{% plural %}{{ total }} homologacions obertes{% endblocktranslate %}</p>
 
-  <table class="taula">
-    <caption>{% if waiting_filter %}{% blocktranslate count total=rows|length with days=waiting_days %}{{ total }} homologació és a la federació des de fa més de {{ days }} dies{% plural %}{{ total }} homologacions són a la federació des de fa més de {{ days }} dies{% endblocktranslate %}{% else %}{% blocktranslate count total=rows|length %}{{ total }} homologació oberta{% plural %}{{ total }} homologacions obertes{% endblocktranslate %}{% endif %}</caption>
+  <div id="llistat" hx-history="false">
+  <table class="taula taula-ordenable">
+    <caption class="visualment-amagat">{% translate "Homologacions pendents" %}</caption>
     <thead>
       <tr>
-        <th scope="col">{% translate "Persona" %}</th>
+        {% translate "Persona" as person_label %}{% translate "Demanada el" as date_label %}{% translate "Estat" as status_label %}
+        {% ordena "persona" person_label %}
         <th scope="col">{% translate "Titulació d'origen" %}</th>
-        <th scope="col">{% translate "Demanada el" %}</th>
-        <th scope="col">{% translate "Estat" %}</th>
+        {% ordena "demanada" date_label %}
+        {% ordena "estat" status_label %}
         <th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>
       </tr>
     </thead>
@@ -46,12 +46,15 @@
           <td data-etiqueta="{% translate "Titulació d'origen" %}">{% if source %}{{ source.agency }} {{ source.level|default:source.speciality }}{% if source.number %} ({{ source.number }}){% endif %}{% else %}—{% endif %}</td>
           <td data-etiqueta="{% translate 'Demanada el' %}"><time datetime="{{ filing.requested_at|date:'Y-m-d' }}">{{ filing.requested_at|date:"d/m/Y" }}</time></td>
           <td data-etiqueta="{% translate 'Estat' %}">{% include "activities/_filing_status.html" %}</td>
-          <td class="cel-accions"><a class="boto boto-petit enllac-fila" href="{% url 'administration:filing_detail' filing.pk %}">{% translate "Fitxa" %}<span class="visualment-amagat">: {{ filing.person.last_name }}, {{ filing.person.first_name }}</span></a></td>
+          {# Sense `enllac-fila`: taparia l'enllaç del nom (ENC-122). #}
+          <td class="cel-accions"><a class="boto boto-petit" href="{% url 'administration:filing_detail' filing.pk %}">{% translate "Fitxa" %}<span class="visualment-amagat">: {{ filing.person.last_name }}, {{ filing.person.first_name }}</span></a></td>
         </tr>
         {% endwith %}
       {% empty %}
-        <tr><td colspan="5">{% if waiting_filter %}{% blocktranslate with days=waiting_days %}Cap homologació és a la federació des de fa més de {{ days }} dies.{% endblocktranslate %}{% else %}{% translate "Cap homologació oberta." %}{% endif %}</td></tr>
+        <tr><td colspan="5">{% if listing.filtered %}{% translate "Cap homologació oberta coincideix amb la cerca i els filtres." %}{% else %}{% translate "Cap homologació oberta." %}{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
+  {% include "core/_llistat_pagines.html" %}
+  </div>
 {% endblock %}

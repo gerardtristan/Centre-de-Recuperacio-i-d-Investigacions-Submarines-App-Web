@@ -11,6 +11,7 @@ from django.utils.translation import gettext_lazy
 
 from apps.core import audit, business_settings, charges
 from apps.core.models import Charge
+from apps.core.permissions import has_perm
 
 from .models import PaymentAttempt
 
@@ -99,6 +100,15 @@ def update_review(attempt: PaymentAttempt, *, reason: str, code: str, by) -> Pay
         details={"code": code},
     )
     return locked
+
+
+def of_person(person, *, viewer, perms=None):
+    """Els intents dels càrrecs d'una persona per a la fitxa del soci (ENC-123, P-1275 B), el més
+    recent primer, o `None` si `viewer` no pot veure els pagaments (B6)."""
+    if not has_perm(viewer, "payments.view", permissions=perms):
+        return None
+    attempts = PaymentAttempt.objects.filter(charge__person=person).select_related("charge")
+    return attempts.order_by("-created_at", "-pk")
 
 
 def uncollectable(charge_ids) -> dict:
