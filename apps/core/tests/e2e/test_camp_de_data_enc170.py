@@ -100,7 +100,7 @@ def test_criterion_1_a_holiday_is_told_after_saving(page, live_server, form_url,
 def test_criterion_4_the_whole_calendar_with_the_keyboard(page, live_server, form_url):
     login_admin(page, live_server.url, "cursos.prova")
     page.goto(form_url)
-    start = page.get_by_label("Data d'inici")
+    start = page.locator("#id_starts_on")
     start.fill("2027-03-30")
     link = page.get_by_role("link", name=OPEN_START)
     link.focus()
