@@ -30,6 +30,20 @@
         {% elif recurs.codi == "retorno" %}
           <p><a class="retorn" href="">{% icona "chevron-right" %}<span class="visualment-amagat">{% translate "Enrere:" %} </span>{% translate "Cursos i sortides" %}</a></p>
           <p class="text-2">{% translate "Per provar-ho sencer, entra al mòbil amb un compte de soci, obre una sortida, ves al carnet i torna a Activitats." %}</p>
+        {% elif recurs.codi == "recoveco" %}
+          <details class="targeta seccio-plegable">
+            <summary><h3 class="seccio-titol">{% translate "Titulacions" %}</h3><span class="seccio-resum">{% translate "Dues" %}</span>{% icona "chevron-right" %}</summary>
+            <div class="seccio-cos"><ul><li>{% translate "Busseig, primer nivell" %}</li><li>{% translate "Primers auxilis" %}</li></ul></div>
+          </details>
+        {% elif recurs.codi == "hojaldre" %}
+          <details data-dialeg="{% translate 'Primera finestra' %}">
+            <summary class="boto">{% translate "Obre una finestra" %}</summary>
+            <p>{% translate "Des d'aquí se n'obre una altra, a sobre." %}</p>
+            <details data-dialeg="{% translate 'Segona finestra' %}">
+              <summary class="boto">{% translate "Obre'n una altra a sobre" %}</summary>
+              <p>{% translate "Aquesta és a sobre: la de sota s'ha enfonsat. Esc la tanca." %}</p>
+            </details>
+          </details>
         {% else %}
           <fieldset class="gest-llisca">
             <legend class="visualment-amagat">{% translate "Resultats d'exemple" %}</legend>
