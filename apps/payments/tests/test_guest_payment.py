@@ -76,7 +76,8 @@ class TestGuestPays:
     ):
         html = guest.get(SCREEN).content.decode()
         assert "120,00" in html and "Paga amb targeta" in html
-        assert "Mar" not in html and EMAIL not in html  # cap dada personal (CA-02.2)
+        # Cap dada personal (CA-02.2). Paraula sencera: el testimoni del formulari és aleatori.
+        assert not re.search(r"\bMar\b", html) and EMAIL not in html
 
         response = pay(guest)
 

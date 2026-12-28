@@ -87,7 +87,8 @@ class TestCaM0190CreateAndStore:
         assert "/compte/invitacio/" in email.body_text
         assert str(invitations.hours()) in email.body_text
         for text in ("Mar", "Soler", EMAIL):
-            assert text not in email.body_text
+            # Paraula sencera: l'enllaç porta un testimoni aleatori.
+            assert not re.search(rf"\b{re.escape(text)}\b", email.body_text)
             assert text not in email.subject
 
 
@@ -144,7 +145,8 @@ class TestCaM0190Accept:
         assert page["Referrer-Policy"] == "same-origin"
         assert token not in page.content.decode()
         for text in ("Mar", "Soler", EMAIL):  # la pàgina no mostra cap dada de la persona
-            assert text not in page.content.decode()
+            # Paraula sencera: el testimoni aleatori del formulari pot dur «Mar» a dins.
+            assert not re.search(rf"\b{re.escape(text)}\b", page.content.decode())
         assert not Account.objects.filter(kind=Account.Kind.PERSONAL).exists()  # el GET no crea res
 
         done = submit(client)
