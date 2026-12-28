@@ -37,6 +37,14 @@ class LicencesConfig(AppConfig):
             ),
         )
 
+        # ENC-134 (RN-M06-29): només s'obren per la vista del 06, amb C2 i la marca d'aigua.
+        from apps.core import files
+        from apps.core.models import PrivateFile
+
+        from . import documents
+
+        files.register_access_guard(PrivateFile.Kind.LICENCE_DOCUMENT, documents.can_open_file)
+
         # ENC-018: els textos dels correus, editables a Configuració → Ajustos (T-M00-08).
         from apps.core import texts
 

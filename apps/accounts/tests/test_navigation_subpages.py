@@ -24,6 +24,7 @@ STANDALONE = {
     "administration:change_temporary_credential",
     "administration:totp_enrol",
     "administration:private_file",
+    "administration:licence_document",  # ENC-134: un fitxer, no una pantalla
     # T-M07-06b: la vista prèvia (dins de l'editor) i les accions de l'editor, només POST.
     "administration:website_page_preview",
     "administration:website_page_autosave",

@@ -13,11 +13,16 @@ from django.apps import apps
 from django.core.management.color import no_style
 from django.db import connection, transaction
 from django.db.migrations.executor import MigrationExecutor
+from django.middleware import csrf
 from django.test import TransactionTestCase
 
 from apps.accounts.models import Account
 from apps.accounts.sessions import AREA_SESSION_KEY, AUTH_AT_SESSION_KEY
 from apps.core.models import Person
+
+# El testimoni CSRF és a l'atzar i surt a cada pàgina: amb tot l'alfabet, a vegades hi havia un
+# nom curt («Ana», «Mar») i fallava la prova que comprova que aquell nom no hi surt.
+csrf.CSRF_ALLOWED_CHARS = "jkqwxz"
 
 PASSWORD = "contrasenya-de-proves-1954"  # noqa: S105 (dada inventada de proves)
 # Quan una prova necessita una segona o una tercera contrasenya (canviar-la, dues peticions

@@ -693,6 +693,15 @@ PERMISSIONS: tuple[Permission, ...] = (
         initial={R.ADMINISTRATOR: _ALL},
         touches_personal_data=True,
     ),
+    # ENC-134 (decisió 134; RN-M06-29): la còpia del DNI demana, a més, C2.
+    _perm(
+        "licences.documents",
+        "LC12",
+        _("Documents de les llicències"),
+        allowed_scopes=(SCOPE_ALL, SCOPE_READ),
+        initial={R.SECRETARY: _ALL, R.ADMINISTRATOR: _ALL},
+        touches_personal_data=True,
+    ),
     _perm(
         "licences.field.details",
         "C6",
@@ -1388,6 +1397,23 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.licences",),
         initial={R.SECRETARY: _ALL, R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
+    ),
+    # ENC-134 (decisió 134; RN-M06-29; VC-82 i VC-83): la conservació dels documents.
+    _perm(
+        "settings.edit.licences.document_retention_months",
+        "AJ06-6",
+        _("Mesos que es conserven els documents d'una llicència després que caduqui"),
+        requires=("settings.section.licences",),
+        initial={R.ADMINISTRATOR: _ALL},
+        touches_personal_data=True,
+    ),
+    _perm(
+        "settings.edit.licences.identity_copy_days",
+        "AJ06-7",
+        _("Dies que es conserva, com a màxim, la còpia del DNI d'un tràmit"),
+        requires=("settings.section.licences",),
+        initial={R.ADMINISTRATOR: _ALL},
+        touches_personal_data=True,
     ),
     # --- 02 Activitats (cursos i sortides) --------------------------------------------------
     # T-M02-33 i T-M02-38: la matriu inicial de la 059 («02 Activitats»), cel·la per cel·la.
@@ -2093,6 +2119,15 @@ PERMISSIONS: tuple[Permission, ...] = (
         _("Dies d'espera a la federació, per al filtre de les homologacions"),
         requires=("settings.section.activities",),
         initial={R.ADMINISTRATOR: _ALL},
+    ),
+    # ENC-134 (decisió 134; RN-M06-29; VC-84): apagat fins que la federació ho demani (P-1272).
+    _perm(
+        "settings.edit.activities.filing_identity_copy",
+        "AJ02-32",
+        _("Demanar una còpia del DNI per a les homologacions"),
+        requires=("settings.section.activities",),
+        initial={R.ADMINISTRATOR: _ALL},
+        touches_personal_data=True,
     ),
     # --- 07 Web pública (M07-4; T-M07-02) -----------------------------------------------------
     # La matriu inicial de M07-4, amb el Responsable de comunicació de la P-43 (T-M07-38). Les

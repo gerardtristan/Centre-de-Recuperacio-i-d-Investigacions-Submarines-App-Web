@@ -21,7 +21,15 @@
 
 - **Què cal fer:** a la llicència i a la fitxa del soci, una secció «Documents» on es puja i s'obre la foto de la targeta de la llicència, el carnet d'una altra agència o el justificant de la federació. El soci també els puja i els veu des de «La meva llicència».
 - **Dades (06):** `LicenceDocumentType` (nom, actiu, `is_identity`; inicials: «Foto de la llicència», «Carnet d'una altra agència», «Justificant de la federació» i «Document d'identitat») i `LicenceAttachment` (llicència, tipus, fitxer privat, qui, quan, retirat amb motiu). `PrivateFile.Kind.LICENCE_DOCUMENT`, a `ENCRYPTED_KINDS` i a `ERASABLE_KINDS`, amb la seva carpeta.
-- **Fitxers:** JPG, PNG, WebP, HEIC i PDF, comprovats pel contingut (`validate_upload`), fins a `UPLOAD_MAX_BYTES`. De les fotos se'n treuen les metadades (com `card_photos.strip_*`).
+- **Fitxers:** JPG, PNG, WebP i PDF, comprovats pel contingut (`validate_upload`), fins a `UPLOAD_MAX_BYTES`. De les fotos se'n treuen les metadades: es tornen a codificar sempre com a JPG, amb la rotació aplicada i 2.000 px de costat llarg com a màxim.
+- **Correccions del 28/12/2026, en fer la part (a):**
+  - **Cap HEIC.** Pillow no l'obre sense una biblioteca nova, i sense obrir-lo no se'n poden treure la ubicació ni ensenyar-lo. Es rebutja i el missatge diu què cal fer. El dibuix de dalt encara l'anomena: la pantalla no l'ha d'oferir.
+  - **Un PDF es desa tal com arriba**, com els de les titulacions: netejar-lo trencaria la signatura d'un justificant.
+  - **La còpia del DNI, només en foto.** En un PDF, la marca d'aigua és una capa que es pot treure.
+  - **El nom del fitxer el posa la plataforma**, no el soci (`PrivateFile.download_name`): el dibuix ensenya «llicencia-davant.jpg», però un nom com «DNI Maria Puig.jpg» és una dada personal. La pantalla diu el tipus, qui i quan.
+  - **El DNI també pot anar lligat a una homologació** (`LicenceAttachment.filing`), que no té cap llicència.
+  - **També s'esborra** si el tràmit es cancel·la, es rebutja o no es tramita a temps, i si es desmarca la casella.
+  - **Només s'obren per la vista de les llicències** (`licence_document` a l'administració, `document` a l'àrea del soci): l'adreça general dels fitxers privats no els obre mai, perquè allà no hi ha marca d'aigua.
 - **Permís nou LC12** (`licences.documents`, «Documents de les llicències»; «Cons.» o «Sí»): secretaria i administrador, «Sí». El soci, sobre les seves, sense permís de la matriu.
 - **Conservació:** `licences.document_retention_months` (12 mesos després que caduqui la llicència; d'1 a 72). El fitxer s'esborra i la fila queda sense fitxer, amb el patró de les fotos de titulacions (VC-57).
 - **La còpia del DNI:** el propietari confirma que cal en bastants casos, sobretot a les llicències. Es demana només quan el tràmit la necessita:
@@ -30,7 +38,7 @@
   - L'obre qui té LC12 **i** C2 (el permís del número de document). S'ensenya amb una marca d'aigua, «Només per a la tramitació de la llicència», també en baixar-la.
   - S'esborra sola quan la llicència queda vigent o la homologació, resolta, i com a molt als `licences.identity_copy_days` (30; de 1 a 90).
   - **Per què així:** l'AEPD considera excessiu demanar una còpia si n'hi ha prou de comprovar el document. Per això va lligada a un tràmit que la demana, i a l'alta de soci continua comprovant-se a la vista (RN-M01-99).
-- **Regla del pla:** RN-M06-29 nova amb aquests punts.
+- **Regla del pla:** [RN-M06-29](../../planning.md#M06-7-regles), nova, amb aquests punts; ajustos VC-82 a VC-84.
 - **PR:** (a) models, serveis, permís i conservació; (b) pantalles de l'administració i del soci.
 - **Criteris d'acceptació:** (1) un `.jpg` que per dins és una altra cosa es rebutja; (2) només l'obren qui té LC12 i el titular, i cada obertura queda al registre; (3) la foto desada no porta ubicació; (4) sense la casella marcada, el DNI no es demana ni es pot pujar, encara que s'enviï el seu codi; amb la casella, desapareix sol en acabar el tràmit i queda la fila que diu qui i quan; (5) passat el termini, el fitxer no hi és i la llicència sí; (6) en un esborrat RGPD s'esborren tots; (7) surten a l'exportació RGPD de la persona; (8) cap text de la pantalla no parla de dades de salut.
 

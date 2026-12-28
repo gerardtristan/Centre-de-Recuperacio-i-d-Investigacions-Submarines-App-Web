@@ -13,15 +13,21 @@ la 00 no importa el mòdul.
   (`locked_data.lock`). Les entrades del registre de les llicències passen a la referència
   (`audit_targets`); de les del càrrec, només el motiu, que és el de la cancel·lació
   (`audit_reasons`).
+- **Documents** (ENC-134; RN-M06-29): a l'exportació, les dades de cada un, també dels ja esborrats;
+  el fitxer s'obre a part, amb registre. En anonimitzar, el fitxer el fa caducar la 00
+  (`ERASABLE_KINDS`) i la fila es queda sense fitxer i sense el motiu escrit a mà.
 - **No s'esborra** mentre té una llicència pagada o tramitada que la federació encara no ha emès
   (`blockers`; P-1041 A, decisió 131): la federació necessita la identitat per emetre-la.
 """
 
+from django.db.models import Q
+from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from apps.accounts.models import Account
 from apps.core.privacy import note
 
-from .models import Licence, LicenceRefundProposal
+from .models import Licence, LicenceAttachment, LicenceRefundProposal
 
 NOT_ISSUED = (Licence.Status.PAID, Licence.Status.FILED)
 
@@ -34,6 +40,12 @@ def _proposals(person):
     return LicenceRefundProposal.objects.filter(licence__person=person).select_related(
         "licence__licence_type"
     )
+
+
+def _attachments(person):
+    return LicenceAttachment.objects.filter(
+        Q(licence__person=person) | Q(filing__person=person)
+    ).select_related("document_type", "uploaded_by", "licence__licence_type")
 
 
 def export_personal_data(person) -> dict:
@@ -61,6 +73,17 @@ def export_personal_data(person) -> dict:
             }
             for p in _proposals(person).order_by("created_at", "pk")
         ],
+        "documents": [
+            {
+                "tipus": a.document_type.name,
+                "llicencia": a.licence.licence_type.name if a.licence_id else _("Homologació"),
+                "pujat_el": a.uploaded_at,
+                "pujat_per": _("Tu") if a.uploaded_by.person_id == person.pk else _("El club"),
+                "esborrat_el": a.removed_at,
+                "per_que_s_ha_esborrat": a.get_removal_display(),
+            }
+            for a in _attachments(person).order_by("uploaded_at", "pk")
+        ],
     }
 
 
@@ -69,6 +92,11 @@ def admin_notes(person) -> list[dict]:
         note(f"licences.licence.{licence.pk}", _("Cancel·lació de la llicència «%(type)s»")
              % {"type": licence.licence_type.name}, licence.updated_at, licence.cancellation_reason)
         for licence in _licences(person).exclude(cancellation_reason="")
+    ]  # fmt: skip
+    found += [
+        note(f"licences.document.{a.pk}", _("Retirada del document «%(type)s»")
+             % {"type": a.document_type.name}, a.removed_at, a.removal_reason)
+        for a in _attachments(person).exclude(removal_reason="")
     ]  # fmt: skip
     return found + [
         note(f"licences.refund.{p.pk}", _("Decisió de la devolució de la llicència «%(type)s»")
@@ -79,7 +107,9 @@ def admin_notes(person) -> list[dict]:
 
 def audit_targets(person) -> dict:
     ids = list(_licences(person).values_list("pk", flat=True))
-    return {"licences.licence": ids} if ids else {}
+    documents = list(_attachments(person).values_list("pk", flat=True))
+    targets = {"licences.licence": ids, "licences.licenceattachment": documents}
+    return {label: pks for label, pks in targets.items() if pks}
 
 
 def audit_reasons(person) -> dict:
@@ -108,3 +138,11 @@ def anonymise(person, *, by, request=None) -> None:
         licence.save(update_fields=["federation_number", "cancellation_reason", "updated_at"])
     _proposals(person).exclude(reason="").update(reason=neutral)
     _proposals(person).exclude(decision_note="").update(decision_note=neutral)
+    attachments = LicenceAttachment.objects.filter(pk__in=_attachments(person).values("pk"))
+    attachments.exclude(removal_reason="").update(removal_reason=neutral)
+    attachments.filter(file__isnull=False).update(
+        file=None,
+        removal=LicenceAttachment.Removal.ERASED,
+        removed_by=by if isinstance(by, Account) else None,  # o la tasca de les baixes
+        removed_at=timezone.now(),
+    )
