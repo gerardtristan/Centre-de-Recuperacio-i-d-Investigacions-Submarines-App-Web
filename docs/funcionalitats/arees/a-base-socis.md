@@ -1,6 +1,6 @@
 # A. Base, comptes, socis i carnet
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 9a83c980 (28/12/2026). Mòduls: 00 Base comuna i 01 Socis i carnet. Apps: `core`, `accounts`, `members`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 3ca70a6f (28/12/2026). Mòduls: 00 Base comuna i 01 Socis i carnet. Apps: `core`, `accounts`, `members`.
 
 Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…) i l'abast de la configuració inicial; l'administrador la pot canviar a «Rols i permisos» (F). Les rutes d'administració comencen per `/gestio/` (es pot canviar a la instal·lació). Els menús són els de la configuració inicial. Sense permís, cada pantalla respon «no trobat»: amagar un enllaç no és el control.
 
@@ -629,7 +629,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 
 - **Qui:** Secretaria i Administrador (P2, veure i editar).
 - **On:** Persones → Altes i sol·licituds → pestanya «Alta presencial» (`/gestio/socis/altes/nova/`).
-- **Entra i surt:** el mateix formulari que A-42, també amb passaport → sol·licitud d'alta pendent (canal presencial), que s'aprova a A-45. Avisa de duplicats a qui pot veure les sol·licituds. «No vull rebre informació d'activitats» atura el butlletí, però des del taulell no surt cap correu que ho digui (#1064). **«Fes-lo soci»** (des de la #1214, ENC-138): des de la fitxa d'un no soci (A-93), amb P2 i P24, s'obre aquest formulari (`?persona=<fitxa>`) amb el que la fitxa ja sap i el compte pot veure. L'alta és de la mateixa persona: no se'n crea cap altra ni perd cap inscripció ni cap pagament. Només omple el que faltava; si el nom, el document o l'adreça no són els de la fitxa, no desa res i demana corregir-ho abans amb «Edita les dades» (A-94). Si ja té una alta pendent, no en fa cap altra. Avisa de les persones que s'hi assemblen.
+- **Entra i surt:** el mateix formulari que A-42, també amb passaport → sol·licitud d'alta pendent (canal presencial), que s'aprova a A-45. Avisa de duplicats a qui pot veure les sol·licituds. «No vull rebre informació d'activitats» atura el butlletí, però des del taulell no surt cap correu que ho digui (#1064). **«Fes-lo soci»** (des de la #1214, ENC-138): des de la fitxa d'un no soci (A-93), amb P2 i P24, s'obre aquest formulari (`?persona=<fitxa>`) amb el que la fitxa ja sap i el compte pot veure. L'alta és de la mateixa persona: no se'n crea cap altra ni perd cap inscripció ni cap pagament. Només omple el que faltava (cognoms, telèfon, adreça i document); si el nom, el document o l'adreça no són els de la fitxa, no desa res i demana corregir-ho abans amb «Edita les dades» (A-94). Si ja té una alta pendent, no en fa cap altra ni omple res. Avisa de les persones que s'hi assemblen.
 - **Estats:** sol·licitud d'alta → pendent.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** `rebut-sollicitud-alta`.
@@ -1327,7 +1327,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 
 - **Qui:** El sistema, sol; i Secretaria i Administrador, a mà (M2, veure i editar, i P24).
 - **On:** sol, en inscriure algú al taulell (C-23) o quan demana una llicència sense ser soci (C-64, apagada), des de la #1213 (ENC-140); a mà, a la fitxa d'un no soci (A-93) → «Envia la invitació del compte» o «Torna a enviar la invitació del compte», des de la #1216.
-- **Entra i surt:** un correu amb l'enllaç per crear el compte (48 hores, un sol ús; A-13), a part del de pagar. Sola se n'envia una per persona, encara que hagi caducat (P-1288, opció per defecte). No la rep un menor de 14 anys, qui no té correu, un soci (tret d'un de baixa), qui té un compte d'administrador, ni si el correu ja obre un compte, és d'una altra persona o és el d'un representant. La fitxa diu si té compte, quin dia es va enviar l'última i si ja no serveix; i, a qui la pot enviar, per què no es pot. A mà també es pot amb l'ajust apagat: tres cada hora i sis cada dia per persona, com a màxim. La resposta del formulari no diu mai si el correu ja era d'algú.
+- **Entra i surt:** un correu amb l'enllaç per crear el compte (48 hores, un sol ús; A-13), a part del de pagar. Sola se n'envia una per persona, encara que hagi caducat (P-1288, opció per defecte). No la rep un menor de 14 anys, qui no té correu, un soci (tret d'un de baixa), qui té un compte d'administrador, ni si el correu ja obre un compte, és d'una altra persona o és el d'un representant. La fitxa diu si té compte, quin dia es va enviar l'última i si ja no serveix; i, a qui la pot enviar, per què no es pot. A mà també es pot amb l'ajust apagat: tres cada hora i sis cada dia per persona, com a màxim; dos clics seguits (en menys d'un minut) envien un sol correu. Sense C1, el motiu no diu que és per l'edat. La resposta del formulari no diu mai si el correu ja era d'algú.
 - **Estats:** invitació nova → l'anterior deixa de valer.
 - **Ajustos i interruptors:** `accounts.invite_new_users` (encès; Administrador, AJ01-22; VC-85): la que s'envia sola.
 - **Avisos i correus:** `invitacio-no-soci` (text editable, a l'àrea de socis; provisional).
