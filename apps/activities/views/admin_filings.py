@@ -33,6 +33,7 @@ from apps.core import business_settings
 from apps.core.listing import Listing, ListingForm, between, by_label, full_name, matches
 from apps.core.models import Person
 from apps.core.permissions import has_perm, permission_required
+from apps.licences import documents
 from apps.licences.filing import FILE_PERMISSION
 from apps.licences.models import LicenceType
 from apps.licences.services import LicenceRequestError
@@ -242,6 +243,11 @@ def _detail(request, filing, *, done_form=None, reject_form=None):
         # T-M02-42b: pujar la foto del carnet de la titulació d'origen.
         "can_photo": card_photos.enabled()
         and has_perm(request.user, CARD_PHOTOS_MANAGE, write=True),
+        # ENC-134 (VC-84): la còpia del DNI, només si l'ajust la demana.
+        "identity": documents.may(request.user, filing.person, identity=True)
+        and documents.identity_requested(filing),
+        "identity_missing": documents.identity_missing(filing),
+        "identity_days": business_settings.get(documents.IDENTITY_DAYS_KEY),
     }
     return render(request, "activities/filing_detail.html", context)
 

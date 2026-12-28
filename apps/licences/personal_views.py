@@ -20,7 +20,7 @@ from apps.members.services import is_member, licence_record
 from apps.payments import checkout
 from apps.website import clients
 
-from . import prices, services
+from . import documents, prices, services
 from .listing import TO_RENEW_DAYS
 from .models import Licence, LicencePrice, LicenceType, ValidityRule
 
@@ -132,15 +132,17 @@ def mine_view(request):
     to_renew_days = business_settings.get(TO_RENEW_DAYS, today)
     found = list(
         Licence.objects.filter(person=person)
-        .select_related("licence_type")
+        .select_related("licence_type", "person")
         .order_by("-expires_on", "-pk")
     )
     reviews = checkout.under_review([row.charge_id for row in found if row.charge_id])  # MAN-65
+    missing = documents.missing_identity(found)
     licences = [
         {
             "licence": licence,
             "status": licence.display_status(today, to_renew_days),
             "review": reviews.get(licence.charge_id),
+            "identity_missing": licence.pk in missing,
         }
         for licence in found
     ]
@@ -155,6 +157,7 @@ def mine_view(request):
     )
     context = {
         "licences": licences,
+        "identity_days": business_settings.get(documents.IDENTITY_DAYS_KEY),
         # T-DX-224b (F9): sense cap llicència del 06, el registre mínim del 01, com l'inici.
         "record": None if licences else licence_record(person),
         "undated": undated,

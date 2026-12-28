@@ -12,6 +12,11 @@
   {# Una petició feta fora de pas (no hi ha cap botó que la faci) també ha de dir per què no s'ha fet res. #}
   {% if can_file %}{% with form=done_form %}{% include "_errata.html" %}{% endwith %}{% endif %}
 
+  {% if identity %}{% url 'administration:filing_identity' filing.pk as adreca %}{# ENC-134: el DNI, amb LC12 i C2 #}
+    {% if identity_missing %}{% include "licences/_identity_notice.html" with homologacio=True %}
+    {% else %}<p class="enllacos"><a href="{{ adreca }}">{% translate "Còpia del DNI" %}</a></p>{% endif %}
+  {% endif %}
+
   <section class="targeta" aria-labelledby="titol-passos">
     <h2 id="titol-passos">{% translate "On és" %}</h2>
     <ol class="tramite">

@@ -22,6 +22,7 @@ from apps.core.listing import between, full_name, matches
 from apps.core.models import Person
 from apps.core.permissions import effective_permissions, has_perm
 
+from . import documents
 from .models import Licence, ValidityRule
 
 LIST_PERMISSION = "licences.list"  # LC4
@@ -45,6 +46,7 @@ class LicenceRow:
     expires_on: datetime.date | None  # només amb C6
     federation_number: str | None  # només amb C6
     payable_charge_id: int | None  # ENC-027: el càrrec pendent, només a qui el pot registrar a mà
+    identity_missing: bool = False  # «Falta la còpia del DNI» (ENC-134), amb LC12 i C2
 
 
 def expiring(days: int, today: datetime.date | None = None):
@@ -136,7 +138,11 @@ def rows(actor, licences, *, today=None) -> list[LicenceRow]:
     details = has_perm(actor, DETAILS_FIELD, permissions=perms)
     today = today or timezone.localdate()
     to_renew_days = business_settings.get(TO_RENEW_DAYS, today)
-    shown = []
+    licences, shown = list(licences), []
+    missing = documents.missing_identity(
+        [row for row in licences
+         if documents.may(actor, row.person, identity=True, permissions=perms)]
+    )  # fmt: skip
     for licence in licences:
         shown.append(
             LicenceRow(
@@ -154,6 +160,7 @@ def rows(actor, licences, *, today=None) -> list[LicenceRow]:
                 if licence.charge
                 and charges.can_record_manual_payment(actor, licence.charge, permissions=perms)
                 else None,
+                identity_missing=licence.pk in missing,
             )
         )
     return shown

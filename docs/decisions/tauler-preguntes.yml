@@ -239,6 +239,18 @@ opcions:
       algú podria pensar que una llicència s'ha perdut.
     data: 2026-12-27
 
+  P-1284:
+    opcions:
+      A: "10 documents per llicència i, a part, 2 fotos del DNI: el davant i el darrere."
+      B: "Un document de cada tipus, com les fotos de les titulacions."
+      C: "Que sigui un ajust, i cada club hi posa el número."
+      D: "Una altra opció: la dius tu."
+    recomanada: A
+    perque: >-
+      És només un topall perquè ningú no ompli l'emmagatzematge. Amb la B no s'hi podrien pujar les dues cares
+      d'un carnet ni els de dues agències.
+    data: 2026-12-28
+
   P-1285:
     opcions:
       A: "No: s'accepta qualsevol data futura, com ara."

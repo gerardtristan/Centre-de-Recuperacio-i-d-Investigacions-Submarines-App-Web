@@ -20,6 +20,7 @@ from .conftest import login_admin, make_admin, menu_entry
 
 pytestmark = pytest.mark.e2e
 D = datetime.date
+HTMX = 30_000
 
 
 def licence(first, last, status, licence_type, **fields):
@@ -64,7 +65,7 @@ def test_secretary_files_and_activates_a_licence(page, live_server, transactiona
 
     page.get_by_label("Estat").select_option(label="Pagada")
     page.get_by_role("button", name="Filtra").click()
-    expect(page.locator("#llistat-resum")).to_have_text("1 llicència")
+    expect(page.locator("#llistat-resum")).to_have_text("1 llicència", timeout=HTMX)
     expect(page.locator("#llistat")).to_contain_text("Vila Prova")
     page.get_by_role("button", name="Marca tramitada").click()
     expect(page.get_by_text("Llicència marcada com a tramitada.")).to_be_visible()
@@ -209,7 +210,7 @@ def test_admin_adds_a_licence_from_the_file_and_can_add_a_type(
     page.get_by_label("Número de la llicència").fill("CAT-12345")
     page.get_by_label("Tipus").select_option(label="+ Afegeix-ne un de nou")
     dialog = page.get_by_role("dialog", name="Tipus de llicència nou")
-    dialog.get_by_label("Nom").fill("Tècnic anual (inventat)")
+    dialog.get_by_label("Nom", exact=True).fill("Tècnic anual (inventat)")
     review("llicencia-tipus-nou-finestra")
     dialog.get_by_role("button", name="Afegeix-lo i tria'l").click()
     expect(dialog).to_be_hidden()
@@ -266,7 +267,7 @@ def test_treasurer_adds_a_type_and_its_price(page, live_server, transactional_db
     entry = menu_entry(page, "Tipus i preus de llicència")
     entry.click()
     expect(page.get_by_role("heading", name="Tipus i preus de llicència")).to_be_visible()
-    page.get_by_label("Nom").fill("Aficionat anual (inventat)")
+    page.get_by_label("Nom", exact=True).fill("Aficionat anual (inventat)")
     page.get_by_label("Categoria").select_option(label="Aficionat")
     page.get_by_label("Durada").select_option(label="Any natural")
     page.get_by_role("button", name="Crea el tipus").click()

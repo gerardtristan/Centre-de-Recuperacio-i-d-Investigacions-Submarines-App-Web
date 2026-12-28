@@ -30,6 +30,12 @@
   - **El DNI també pot anar lligat a una homologació** (`LicenceAttachment.filing`), que no té cap llicència.
   - **També s'esborra** si el tràmit es cancel·la, es rebutja o no es tramita a temps, i si es desmarca la casella.
   - **Només s'obren per la vista de les llicències** (`licence_document` a l'administració, `document` a l'àrea del soci): l'adreça general dels fitxers privats no els obre mai, perquè allà no hi ha marca d'aigua.
+- **Correccions del 28/12/2026, en fer la part (b):**
+  - **La llicència no tenia cap fitxa a l'administració.** Els documents són en una pàgina pròpia, que s'obre des del llistat i des de la fitxa del soci.
+  - **A la fitxa del soci, la secció** ensenya els documents de cada llicència i els obre; pujar i retirar es fa a la pàgina de la llicència.
+  - **Qui marca la casella no és la secretaria**, que no té l'LC8: són el tresorer, el president o l'administrador.
+  - **El tipus «Document d'identitat» no es desactiva ni canvia de nom:** un tràmit demanaria un document que no es pot pujar.
+  - **Màxim de documents:** 10 per llicència i 2 fotos del DNI ([P-1284](../../decisions/pendents.md)).
 - **Permís nou LC12** (`licences.documents`, «Documents de les llicències»; «Cons.» o «Sí»): secretaria i administrador, «Sí». El soci, sobre les seves, sense permís de la matriu.
 - **Conservació:** `licences.document_retention_months` (12 mesos després que caduqui la llicència; d'1 a 72). El fitxer s'esborra i la fila queda sense fitxer, amb el patró de les fotos de titulacions (VC-57).
 - **La còpia del DNI:** el propietari confirma que cal en bastants casos, sobretot a les llicències. Es demana només quan el tràmit la necessita:

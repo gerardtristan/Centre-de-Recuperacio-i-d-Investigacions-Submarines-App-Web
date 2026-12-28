@@ -49,6 +49,7 @@ SCREENS = {
             "members.fees.exempt",
             "members.fees.edit_instalments",
             "licences.declare_existing",
+            "licences.documents",
             "core.people.manage",
             "core.gdpr.handle",
             "core.gdpr.register_in_person",
@@ -140,6 +141,7 @@ SCREENS = {
             "core.charges.record_manual",
         ),
     ),
+    "licence_documents": ("licences.documents", ("licences.documents",)),
     "licences_prices": ("licences.prices", ("licences.prices",)),
     "activity_margin": (
         "expenses.margin.view",

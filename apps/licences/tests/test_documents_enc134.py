@@ -131,6 +131,19 @@ def test_a_photo_is_saved_the_right_way_up_and_a_huge_one_is_rejected(licence, h
     assert error.value.code == "big"
 
 
+def test_the_size_limit_also_counts_the_photo_before_it_is_reduced(licence, holder, monkeypatch):
+    """Un JPEG progressiu en guarda tots els coeficients, encara que en surti reduït."""
+    monkeypatch.setattr(documents, "MAX_SOURCE_PIXELS", 4000 * 3000 - 1)
+    with pytest.raises(ValidationError) as error:
+        upload(licence, holder, data=jpeg((4000, 3000)))
+    assert error.value.code == "big"
+
+
+def test_a_wide_photo_from_a_phone_is_accepted(licence, holder):
+    content = files.read_decrypted(upload(licence, holder, data=jpeg((6000, 3376))).file)
+    assert Image.open(io.BytesIO(content)).width == documents.MAX_SIDE
+
+
 def test_a_photo_with_broken_metadata_is_rejected_with_a_message(licence, holder, monkeypatch):
     monkeypatch.setattr(documents.ImageOps, "exif_transpose", lambda image: int(None))
     with pytest.raises(ValidationError) as error:
@@ -315,6 +328,7 @@ def test_an_inactive_type_does_not_take_new_documents_but_the_identity_asked_for
     with pytest.raises(ValidationError, match="aquí"):
         upload(licence, holder)
     assert upload(licence, holder, identity=True).pk
+    assert [row.is_identity for row in documents.uploadable_types(holder, licence)] == [True]
 
 
 # --- CA-5: conservació, i retirar ---------------------------------------------------------------
