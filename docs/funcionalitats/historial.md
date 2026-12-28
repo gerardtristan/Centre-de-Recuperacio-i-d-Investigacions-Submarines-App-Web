@@ -4,6 +4,27 @@ Què ha canviat a la plataforma, explicat per a la gent del club. El més nou, a
 
 Res d'això no és encara a producció: tot es pot provar a la demostració amb dades inventades. Què es pot fer avui, al [catàleg](cataleg.md).
 
+## 28/12/2026
+
+**Funcions noves**
+- «Calendari del club», a Ajustos: la secretaria i l'administrador hi apunten els festius i els dies que el club tanca, un a un o enganxant-hi una llista. D'entrada és buit (#1189, [ENC-170](../diari-de-construccio/ENC-170.md)).
+- En posar una data a una activitat o a una sessió, a sota s'hi llegeix quin dia de la setmana és i si és festiu, i es pot obrir un calendari amb el que ja hi ha programat. Si es desa un dia festiu o tancat, l'app avisa, però no ho impedeix (#1191 i #1192, [ENC-170 (camp)](../diari-de-construccio/ENC-170-camp.md) i [ENC-170 (avís)](../diari-de-construccio/ENC-170-avis.md)).
+- «Afegeix sessions que es repeteixen»: per a un curs de cada dimarts, l'app proposa totes les dates, se salta els festius i els dies que el club tanca, i les desa de cop. Els inscrits reben un sol avís (#1197, [ENC-170 (sèries)](../diari-de-construccio/ENC-170-series.md)).
+- «Mode consulta»: si una pantalla només la pots mirar, ho diu a dalt, amb els rols que hi poden fer canvis (#1195, [ENC-132 (c)](../diari-de-construccio/ENC-132c.md)).
+
+**Millores de la interfície**
+- La conciliació del banc explica com es fa, en tres passos: el que diu el banc, el que proposa la plataforma i el que confirmes tu. I la fitxa del soci diu quin mètode de pagament té i porta al seu mandat (#1193, [ENC-132](../diari-de-construccio/ENC-132.md)).
+- Més llistats de diners es poden buscar, filtrar per dates i ordenar: els moviments, la conciliació, els mandats, les remeses, els retornats i les devolucions, que ara són una sola taula (#1176, #1186 i #1188, [ENC-121a](../diari-de-construccio/ENC-121a.md), [ENC-121a2](../diari-de-construccio/ENC-121a2.md) i [ENC-121a3](../diari-de-construccio/ENC-121a3.md)).
+- El nom d'un soci porta a la seva fitxa també des de les remeses, els retornats, les devolucions, la conciliació i el pagament a mà, a qui la pot obrir (#1190, [P-1293](../diari-de-construccio/P-1293.md)).
+- Al mòbil, la barra de l'àrea del soci recorda on eres: cada botó torna a la pantalla i al punt on l'havies deixat, hi ha una fletxa per tornar enrere, i avisa abans de perdre un formulari a mitges (#1194, [ENC-174](../diari-de-construccio/ENC-174.md)).
+- A l'editor de la web, el botó de negreta, cursiva o llista que és posat es veu marcat, i la vista prèvia comença amb la mida del mòbil (#1198, [ENC-159d](../diari-de-construccio/ENC-159d.md)).
+- Cada xifra del dashboard obre el seu llistat ja filtrat, amb el mateix nombre: els impagats, les llicències per renovar, les places lliures, els ajuts que tanquen, les despeses sense factura… (#1196 i #1199, [ENC-129 (a)](../diari-de-construccio/ENC-129a.md) i [ENC-129 (b)](../diari-de-construccio/ENC-129b.md)).
+- El calendari per triar una data ensenya cada dia en una casella, amb els festius, els dies tancats i el nom de l'activitat (#1201, [ENC-170 (estil)](../diari-de-construccio/ENC-170-estil.md)).
+- Als llistats, un avís diu si hi ha filtres triats que encara no s'han aplicat. A la fitxa d'un pagament, l'hora de cada pas surt en una columna (#1200, [ENC-120 (d)](../diari-de-construccio/ENC-120d.md)).
+
+**Canvis de com funciona**
+- Les «llicències per renovar» del dashboard ja no compten les que encara no han començat, i el nombre pot baixar (#1196, [ENC-129 (a)](../diari-de-construccio/ENC-129a.md)).
+
 ## 27/12/2026
 
 **Funcions noves**
@@ -12,6 +33,9 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 - Una homologació es porta pas a pas: demanada, enviada a la federació i resolta, amb qui i quan ha fet cada pas i només el botó que toca. Un filtre ensenya les que fa massa dies que són a la federació; els dies es canvien als ajustos (#1148 i #1154, [ENC-135](../diari-de-construccio/ENC-135.md)).
 - Una alta es pot aprovar o rebutjar des de la seva fitxa. I una alta ja resolta es pot tornar a obrir per veure com va acabar, sense les dades de la persona (#1135, [ENC-136](../diari-de-construccio/ENC-136.md)).
 - A l'editor de la web, un bloc es pot copiar i enganxar, també en una altra pàgina, i si es perd la connexió el canvi es pot tornar a enviar (#1141, [ENC-158](../diari-de-construccio/ENC-158.md)).
+- Cada pagament té la seva fitxa: què és, qui l'ha fet, tots els passos amb l'hora i els altres intents, amb els botons per revisar-lo, reenviar l'enllaç o tornar els diners (#1167 i #1169, [ENC-131](../diari-de-construccio/ENC-131.md)).
+- «Altes» té un «Historial»: totes les altes aprovades i rebutjades, amb el nom, per veure com va acabar cada una. Les baixes d'activitat també en tenen (#1174 i #1177, [ENC-136](../diari-de-construccio/ENC-136-historial.md) i [ENC-121 (b)](../diari-de-construccio/ENC-121-b.md)).
+- «Afegeix-ne un de nou»: si en un formulari falta un lloc, un centre, un tipus de material, un departament o un altre element d'una llista, es crea allà mateix i queda triat, sense perdre el que s'havia escrit. Només ho pot fer qui pot canviar aquella llista (#1172 i #1180, [ENC-126](../diari-de-construccio/ENC-126.md)).
 
 **Millores de la interfície**
 - «Altes pendents» fa servir tota l'amplada de la pantalla: una taula que s'ordena per persona, tipus o data, amb «Aprova» i «Rebutja» a cada fila (#1146, [ENC-124](../diari-de-construccio/ENC-124.md)).
@@ -23,12 +47,20 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 - Els botons ja no acaben en «…», i hi ha a punt les peces comunes per als llistats i les fitxes que vindran (#1136, [ENC-119](../diari-de-construccio/ENC-119.md)).
 - A «Pantalles en construcció» es poden comparar tres dissenys nous amb l'original, a l'espera que el propietari digui quins vol (#1149, [ENC-157](../diari-de-construccio/ENC-157.md)).
 - Retocs a les homologacions («enviada» en lloc de «tramitada») i altres detalls trobats en revisar el lot (#1155).
+- El llistat de socis i el de pagaments es busquen, es filtren per dates i s'ordenen clicant el títol de cada columna. Tant se val si s'escriu amb accents o sense, i el fitxer que es baixa porta el que s'ha buscat (#1170, #1171 i #1173, [ENC-120](../diari-de-construccio/ENC-120.md) i [ENC-120 (c)](../diari-de-construccio/ENC-120c.md)).
+- També els cursos i sortides, les homologacions, les baixes, les llicències, l'inventari, les revisions, els missatges de contacte, els subscriptors i el registre d'activitat (#1177, #1179, #1181, #1183 i #1184, [ENC-121 (b)](../diari-de-construccio/ENC-121-b.md), [ENC-121 (b), llicències](../diari-de-construccio/ENC-121-b-llicencies.md), [ENC-121 (c)](../diari-de-construccio/ENC-121c.md) i [ENC-121 (c), registre](../diari-de-construccio/ENC-121c3.md)).
+- La fitxa del soci és més curta: cada apartat és plegat, amb un resum, i s'obre quan cal. Hi surten també les activitats i els pagaments, a qui els pot veure (#1175, #1178 i #1182, [ENC-123](../diari-de-construccio/ENC-123.md) i [ENC-123 (c)](../diari-de-construccio/ENC-123c.md)).
+- A l'editor de la web, els textos s'escriuen directament sobre la pàgina, amb una barra petita per posar negreta, cursiva, enllaços i llistes (#1160 a #1162, [ENC-159](../diari-de-construccio/ENC-159.md)).
+- Al final, qui no té fitxa de soci torna a dir-se «no soci» a tot arreu: «No socis», «Preu no soci» i «Oberta a no socis». «Usuari» és qualsevol persona amb compte (#1185, [ENC-137 (b)](../diari-de-construccio/ENC-137b.md)).
+- A «Pantalles en construcció», els recursos de disseny es veuen moguts, tal com serien. El propietari n'ha acceptat tres (#1164, [ENC-157](../diari-de-construccio/ENC-157.md)).
+- Les finestres d'afegir i la fitxa d'un pagament marquen la seva entrada al menú (#1187, [ENC-126 (c)](../diari-de-construccio/ENC-126c.md)).
 
 **Canvis de com funciona**
 - L'administrador té d'entrada tots els permisos que es poden editar. Per tant, també pot fer la feina de diners del tresorer (conciliar, tornar diners, registrar un pagament a mà), menys les remeses (#1139, [ENC-130](../diari-de-construccio/ENC-130.md)).
 - Cada vegada que es tornen diners cal un codi nou del mòbil, i ningú no pot tornar, descartar ni anul·lar un càrrec seu (#1151, [T-096](../diari-de-construccio/T-096-devolucions.md)).
 - El dashboard ensenya les xifres exactes, també les petites. Abans les amagava o les arrodonia; els dos ajustos que ho regulaven ja no hi són (#1142, [ENC-128](../diari-de-construccio/ENC-128.md)).
 - «Afegeix una llicència», a la fitxa del soci, demana el tipus d'una llista, el número i la caducitat, i la llicència compta de seguida per a les activitats (#1137, [ENC-133](../diari-de-construccio/ENC-133.md)).
+- A l'editor de la web, «Desfés» ja no pot desfer el canvi d'una altra persona, i el que s'escriu mentre s'està desant no es perd (#1165 i #1168, [ENC-158](../diari-de-construccio/ENC-158.md)).
 
 ## 24/12/2026
 
@@ -439,6 +471,6 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 
 ---
 
-No s'hi apunten les PR que només són de documentació, de proves, de dades de demostració, del servidor de proves, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964, #981, #994, #998, #999, #1004 a #1014, #1019, #1021 a #1024, #1033, #1042, #1047, #1049, #1051, #1053, #1054, #1076, #1079, #1100, #1103, #1104, #1105, #1122, #1123, #1124, #1132, #1133, #1134) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980, #996, #997, #1016, #1017, #1029, #1034, #1038, #1043, #1048, #1052, #1060, #1072, #1078, #1085, #1094, #1099, #1111, #1120, #1131, #1144, #1152, #1153, #1157).
+No s'hi apunten les PR que només són de documentació, de proves, de dades de demostració, del servidor de proves, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964, #981, #994, #998, #999, #1004 a #1014, #1019, #1021 a #1024, #1033, #1042, #1047, #1049, #1051, #1053, #1054, #1076, #1079, #1100, #1103, #1104, #1105, #1122, #1123, #1124, #1132, #1133, #1134, #1163, #1166) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980, #996, #997, #1016, #1017, #1029, #1034, #1038, #1043, #1048, #1052, #1060, #1072, #1078, #1085, #1094, #1099, #1111, #1120, #1131, #1144, #1152, #1153, #1157).
 
-**Revisat fins a la PR #1159, commit `32449345`** (27/12/2026; la #1159 va entrar amb el lot #1157).
+**Revisat fins a la PR #1201, commit `232d8543`** (28/12/2026; les #1196, #1197, #1199, #1200 i #1201 van entrar amb la #1195).
