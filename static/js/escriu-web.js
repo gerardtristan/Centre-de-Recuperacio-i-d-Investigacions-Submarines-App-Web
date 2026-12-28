@@ -24,9 +24,6 @@ window.escriuWeb = function (preview, dirty) {
   var address = form.querySelector("input");
   var tools = null; // les del text on és el cursor
   var GAP = 8; // px, com --e-2
-  bar.style.margin = "0"; // el navegador la centraria
-  bar.style.padding = "var(--e-2)";
-  bar.style.right = GAP + "px";
   function place() {
     if (!tools) return;
     var frame = preview.getBoundingClientRect();

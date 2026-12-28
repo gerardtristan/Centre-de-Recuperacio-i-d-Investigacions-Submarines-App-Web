@@ -7,6 +7,12 @@
   var vista = document.querySelector("[data-probador-vista]");
   if (!grup || !vista) return;
   grup.hidden = false;
+  // ENC-159: si l'escriptori s'hagués d'encongir a menys de la meitat no es pot llegir ni escriure-hi;
+  // llavors es comença pel mòbil.
+  if (vista.clientWidth < 640) {
+    var mobil = grup.querySelector('input[value="390"]');
+    if (mobil) mobil.checked = true;
+  }
 
   function aplica() {
     var triat = grup.querySelector("input:checked");
