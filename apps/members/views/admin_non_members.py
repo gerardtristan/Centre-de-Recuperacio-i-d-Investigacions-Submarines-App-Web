@@ -23,7 +23,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.accounts.models import Account
-from apps.core import audit, charges, persons
+from apps.core import audit, business_settings, charges, persons
 from apps.core.listing import Listing, ListingForm, between, full_name, matches
 from apps.core.models import Person
 from apps.core.permissions import has_perm, permission_required, request_permissions
@@ -212,6 +212,18 @@ def open_file(request, pk):
     return vis, person, perms
 
 
+def _newsletter(request, person, vis, perms) -> bool | None:
+    """Si rep el butlletí al correu de la fitxa; `None` (no es diu) amb el butlletí apagat o sense
+    el permís dels subscriptors, WP7 (P-1279)."""
+    from apps.website import newsletter  # el 07 importa el 01
+
+    if not (vis.full and person.contact_email and business_settings.get(newsletter.ENABLED)):
+        return None
+    if not has_perm(request.user, newsletter.SUBSCRIBERS, permissions=perms):
+        return None
+    return newsletter.receives_newsletter(person.contact_email)
+
+
 def _who(person):
     """La persona, com les seccions compartides esperen el soci."""
     return SimpleNamespace(pk=person.pk, person=person, person_id=person.pk)
@@ -240,6 +252,7 @@ def _file(request, vis, person, perms):
         "birth_date": person.birth_date if vis.birth_date else None,
         "age_band": persons.age_band(person) if vis.full and not vis.birth_date else None,
         "pending_join": pending,
+        "newsletter": _newsletter(request, person, vis, perms) if active else None,
         # «Edita les dades» (M2) i «Fes-lo soci» (P2): la ruta i el servei ho tornen a comprovar.
         "can_edit": active and bool(non_members.editable_fields(request.user, vis, perms)),
         "can_join": active

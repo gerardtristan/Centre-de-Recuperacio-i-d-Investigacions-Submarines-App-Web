@@ -239,6 +239,18 @@ opcions:
       algú podria pensar que una llicència s'ha perdut.
     data: 2026-12-27
 
+  P-1279:
+    opcions:
+      A: "No, d'inici: la línia demana el mateix permís que «Subscriptors» (WP7). Si cal, l'administrador el dona a la secretaria."
+      B: "Sí: la veu qui obre la fitxa i pot veure els consentiments (C2), com la secretaria."
+      C: "Sí: la veu tothom qui obre la fitxa (P24), també el tresorer."
+      D: "Una altra opció: la dius tu."
+    recomanada: A
+    perque: >-
+      La mateixa dada no ha de demanar dos permisos diferents segons la pantalla. Qui la necessiti la pot tenir
+      des de l'editor de permisos, sense canviar res del programa.
+    data: 2026-12-28
+
   P-1287:
     opcions:
       A: "Sí, amb el filtre «Pendent de confirmar», a la pantalla i també al fitxer CSV."

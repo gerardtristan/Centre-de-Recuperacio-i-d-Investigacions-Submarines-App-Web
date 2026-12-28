@@ -435,6 +435,17 @@ MAP = {
         "templates/members/join_request_detail.html",
         "templates/treasury/reconciliation.html",
     ),
+    "test_fes_lo_soci_enc138.py": (
+        "apps/members/join.py",
+        "apps/members/member_edit.py",
+        "apps/members/non_members.py",
+        "apps/members/views/admin_non_members.py",
+        "templates/members/_non_member_certifications.html",
+        "templates/members/_non_member_licences.html",
+        "templates/members/join_in_person.html",
+        "templates/members/member_edit.html",
+        "templates/members/non_member_detail.html",
+    ),
     "test_fitxa_no_soci_enc138.py": (
         "apps/members/non_members.py",
         "apps/members/views/admin_member_sections.py",

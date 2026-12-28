@@ -11,7 +11,15 @@ from django.urls import reverse
 
 from apps.activities.models import CertificationLevel, DiverCertification
 from apps.activities.tests.helpers import a_licence
-from apps.core.models import AuditEntry, OutgoingEmail, Person, Role, RolePermission
+from apps.core.models import (
+    AuditEntry,
+    LegalText,
+    OutgoingEmail,
+    Person,
+    Role,
+    RolePermission,
+    Setting,
+)
 from apps.core.permissions import effective_permissions
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.members import admissions, join, non_members
@@ -29,6 +37,7 @@ from apps.members.tests.test_fitxa_no_soci_enc138 import (
 from apps.members.tests.test_join import texts  # noqa: F401 (fixture)
 from apps.members.tests.test_non_members_r18_12 import owe, person
 from apps.members.tests.test_route_permissions import client_for
+from apps.website import newsletter
 
 pytestmark = pytest.mark.django_db
 R = Role.Code
@@ -278,3 +287,21 @@ def test_the_manager_of_an_own_activity_gets_neither(make_admin, guest):
     assert missing(page, ("Llicències", "Titulacions", "Edita", "Fes-lo")) == [
         "Llicències", "Titulacions", "Edita", "Fes-lo",
     ]  # fmt: skip
+
+
+# --- Butlletí -------------------------------------------------------------------------------------
+
+
+def test_the_newsletter_needs_its_permission_and_the_switch(make_admin, secretary, guest):
+    admin = client_for(make_admin(R.ADMINISTRATOR))
+    assert "Butlletí" not in html(admin, guest)  # apagat, com surt de fàbrica
+    Setting.objects.filter(key=newsletter.ENABLED).update(initial_value=True)
+    assert "No el rep" in html(admin, guest)
+    text = LegalText.objects.create(kind="newsletter", version=1, content="Butlletí inventat")
+    subscription, _ = newsletter.subscribe(guest.contact_email, legal_text=text)
+    assert "No el rep" in html(admin, guest)  # encara no ho ha confirmat
+    newsletter.confirm(subscription.token)
+    assert "El rep en aquest correu" in html(admin, guest)
+    assert "Butlletí" not in html(client_for(secretary), guest)  # sense WP7 (P-1279)
+    Person.objects.filter(pk=guest.pk).update(contact_email="")
+    assert "Butlletí" not in html(admin, guest)
