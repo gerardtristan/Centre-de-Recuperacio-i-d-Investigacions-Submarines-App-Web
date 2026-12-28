@@ -912,9 +912,11 @@ Una sola finestra (`<dialog>`, `templates/core/_dialeg.html` i `static/js/dialeg
 | Solapas: la pestanya oberta creix i les altres li fan lloc | `gest-creix` (`solapas.css`) | en obrir-la (`--m-panell`) |
 | Trámite: la línia s'omple fins al pas nou | `tramite-pas es-nou` (`tramite.css`) | el pas que s'acaba de fer, en carregar (`--m-panell`) |
 | Teletipo: la marca de la fila activa llisca | `gest-llisca` (`teletipo.css`) | en moure's amb les fletxes (`--m-rapid`) |
+| Recoveco: el contingut d'una secció baixa | `seccio-plegable` (`disposicio.css`, `::details-content`) | en obrir-la (`--m-rapid`); en carregar la pàgina, no. Al navegador que no ho sap fer, s'obre de cop |
+| Hojaldre: la finestra de sota s'enfonsa | `dialeg-enfonsat` (§6.39) | en obrir la segona finestra (`--m-rapid`) |
 
 - Tots són només CSS: sense JavaScript hi són igual, i amb el moviment reduït `tokens.css` els atura.
-- **Els gestos, per mirar-los** (`/en-construccio/recursos-comparacio/`): els tres nostres, funcionant. No s'hi posa cap captura dels originals: el repositori és públic (el propietari, 27/12/2026). Cap recurs es dona per fet fins que el propietari l'hi ha vist i ha dit que sí.
+- **Els gestos, per mirar-los** (`/en-construccio/recursos-comparacio/`): els nostres, funcionant. No s'hi posa cap captura dels originals: el repositori és públic (el propietari, 27/12/2026). Cap recurs es dona per fet fins que el propietari l'hi ha vist i ha dit que sí.
 - **Buit, carregant i error:** els de la peça on el gest viu; el gest no n'afegeix cap.
 
 ### 6.41 La barra del soci recorda on eres (Retorno, ENC-174)

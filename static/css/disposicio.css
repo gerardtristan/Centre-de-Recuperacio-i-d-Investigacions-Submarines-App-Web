@@ -277,6 +277,9 @@
 }
 .seccio-cos { display: grid; gap: var(--e-3); padding: 0 var(--e-5) var(--e-5); }
 .seccio-plegable .taula thead th { background: var(--c-fons); }
+/* Gest Recoveco (ENC-157, §6.40): el contingut baixa en obrir la secció; en carregar la pàgina, no. */
+.seccio-plegable::details-content { opacity: 0; translate: 0 calc(-1 * var(--e-2)); transition: opacity var(--m-rapid) var(--m-corba), translate var(--m-rapid) var(--m-corba); }
+.seccio-plegable[open]::details-content { opacity: 1; translate: none; }
 .seccio-mes { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-2); }
 /* L'esquelet de «Carrega'n més» només mentre l'HTMX demana (sense els estils de l'HTMX, per la CSP) */
 .seccio-carrega { display: none; }

@@ -1176,3 +1176,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-170 (estil)](ENC-170-estil.md) | El mes del calendari en caselles: cap de setmana, festius i el nom de cada dia | 28/12/2026 09:26 | 517ecb7c | camp de data i navegador dels fitxers tocats | [A comprovar] |
 | [ENC-170 (retocs)](ENC-170-retocs.md) | Retocs del tancament de l'onada 2: mes del calendari, sessions repetides, menú i «Mode consulta» | 28/12/2026 11:13 | 13b4141a | 142 i 60 de navegador | [A comprovar] |
 | [ENC-139](ENC-139.md) | El butlletí, a la seva pantalla: subscriptors per estat, amb l'enllaç a la fitxa, i el CSV de les files filtrades | 28/12/2026 15:29 | 9cf508dc i 1ed4cfc2 | 1517 unitàries i 14 de navegador (les dels fitxers tocats) | [A comprovar] |
+| [ENC-157 (gestos)](ENC-157-gestos.md) | Els gestos Recoveco (seccions) i Hojaldre (finestres), a la comparació | 28/12/2026 15:13 | 6647f3dd | 132 de navegador | [A comprovar] |
