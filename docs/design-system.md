@@ -936,6 +936,17 @@ Adaptació del recurs Retorno damunt del Ramillete (§6.12), per a l'àrea del s
 - **Formulari a mitges:** abans de marxar amb la barra o la fletxa, la finestra comuna (§6.39) ho pregunta.
 - **Sense JavaScript** no canvia res. No s'hi mou res, per tant el moviment reduït no hi afegeix cap cas.
 
+### 6.42 «Com va»: el recorregut (ENC-172, decisió 134)
+
+Del recurs Taller: en quin punt ets, què s'ha fet i quan, què ve ara i què s'espera de tu. Dibuix: `design/wireframes/millores-2026-12/i_recorregut.png`. Mostra, amb dades inventades: `/en-construccio/recorregut/`.
+
+- **Peça:** `templates/members/_recorregut.html` amb `recorregut`: `etapes` (`titol`, `estat` `feta`, `ara`, `pendent` o `rebutjada`, `data` i `detall`) i, si s'espera res, `accio_text`, `accio_url` i `accio_detall` (opcional). `recorregut.titol` (si no, «Com va») i `id` són opcionals.
+- **Què es veu:** primer «Esperem una cosa teva», una `targeta` amb la barra daurada i un `boto-principal`; després la línia de Tramite en vertical (`tramite historial-estats recorregut-etapes`, §6.13): ✓ i línia verda a les fetes, el número a la d'ara (la marca plena amb l'accent, amb «Ara» i `aria-current="step"`) i a les pendents (línia clara), i ✕ amb «Rebutjada» en paraules. La data, a la dreta del nom.
+- **Lector de pantalla:** cada etapa diu «Etapa 3 de 6, ara».
+- **A la pàgina:** dins de `recorregut-pagina`, quan el cos fa 56rem o més el recorregut va a l'esquerra i la resta a la dreta; si no, una columna amb l'acció a dalt.
+- **Estats:** buit (sense etapes ni acció), no surt res; carregant, no n'hi ha: la pinta el servidor; rebutjada, el motiu va a `detall` i què es pot fer, a l'acció; després d'una etapa rebutjada no se n'envien de pendents.
+- **Límits:** la peça no calcula res. Una etapa només surt feta si el servidor la té feta, i no porta notes internes ni qui l'ha revisada.
+
 ### 6.43 El calendari de l'administració: setmana, xocs i dia (ENC-165 a, decisió 134)
 
 Recursos Horario, Solape i Asueto. Mostra, amb dades inventades: `/en-construccio/calendari-administracio/`. Cal `horario.css` al bloc `estils`.

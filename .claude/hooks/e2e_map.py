@@ -93,6 +93,12 @@ MAP = {
         "static/css/tramite.css",
         "static/css/teletipo.css",
     ),
+    # ENC-172: «Com va»
+    "test_recorregut_enc172.py": (
+        "templates/members/_recorregut.html",
+        "templates/previews/recorregut.html",
+        "static/css/tramite.css",
+    ),
     # ENC-165 (a): el calendari de l'administració
     "test_calendari_peces_enc165.py": (
         "templates/core/calendari/*.html",
