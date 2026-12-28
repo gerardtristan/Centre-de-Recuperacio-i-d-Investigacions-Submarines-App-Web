@@ -142,7 +142,7 @@ def test_the_enrolment_and_the_rental_have_one_proposal_each(
     assert {charge: amount for charge, amount, _status in proposals()} == both
 
     html = main_of(client_for(treasurer).get(LIST).content.decode())
-    assert "2 propostes de devolució" in html and "Lloguer de material: Jaquet" in html
+    assert html.count(">Inscripció</td>") == 2 and "Lloguer de material: Jaquet" in html
     for proposal in RefundProposal.objects.all():
         client = client_for(treasurer)
         data = {"accio": "fes", "reason": WIND, "code": fresh_code(client)}
@@ -231,7 +231,8 @@ def test_a_rental_that_was_not_charged_is_not_paid_and_is_voided(not_charged):
 def test_the_treasurer_does_not_have_to_wait_for_it(not_charged, treasurer):
     client, url = client_for(treasurer), decision_url("carrec", not_charged.charge)
     page = main_of(html.unescape(client.get(LIST).content.decode()))
-    assert "1 càrrec que ja no s'ha de pagar" in page and "Lloguer de material: Jaquet" in page
+    assert page.count(">Càrrec que ja no s'ha de pagar</td>") == 1
+    assert "Lloguer de material: Jaquet" in page
     assert client.post(url, {"accio": "anulla", "reason": "No ha arribat."}).status_code == 302
     assert state(not_charged) == (A.CANCELLED, C.CANCELLED)
 
