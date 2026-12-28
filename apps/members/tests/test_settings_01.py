@@ -98,7 +98,7 @@ def test_the_01_values_are_settings_with_their_initial_values():
         google.SWITCH: False,  # T-M01-54: apagat (D2, autenticació)
         passkeys.SWITCH: False,  # T-M01-55: apagat (D2, autenticació)
         passkeys.MAX_SETTING: 10,
-        invitations.SWITCH: True,  # ENC-140 (VC-82): encès (decisió 134)
+        invitations.SWITCH: True,  # ENC-140 (VC-85): encès (decisió 134)
         values.PEOPLE_SEARCH_PER_HOUR: 30,  # T-M02-62 (P-895, decisió 113)
         values.INVOICES_RECEIPT_NOTICE: Setting.objects.get(
             key=values.INVOICES_RECEIPT_NOTICE

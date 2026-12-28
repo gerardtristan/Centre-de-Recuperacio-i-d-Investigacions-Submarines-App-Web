@@ -1,4 +1,4 @@
-"""ENC-140 (decisió 134; VC-82 i AJ01-22): l'ajust `accounts.invite_new_users` (encès), amb el seu
+"""ENC-140 (decisió 134; VC-85 i AJ01-22): l'ajust `accounts.invite_new_users` (encès), amb el seu
 permís, de l'Administrador, i el text buit (el per defecte del codi) del correu
 `invitacio-no-soci`, a l'àrea de socis. Una versió nova de la matriu (060); patró de la 0135."""
 
@@ -51,6 +51,6 @@ def unload(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-    dependencies = [("core", "0137_non_members_file_permissions")]
+    dependencies = [("core", "0138_licence_documents")]
 
     operations = [migrations.RunPython(load, unload)]

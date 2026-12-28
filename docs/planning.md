@@ -6002,6 +6002,7 @@ Llegenda com a [M01-4](#M01-4-rols). A les taules, «[A validar]» sense propiet
 | LC9 | Activar l'opció de llicència per a no socis (per decisió de la junta) | — | — | — | — | — | — | — | — | — | — | — | Sí | — |
 | LC10 | Veure si la llicència d'un participant és vigent | — | — | — | Les seves sessions (només «vigent sí o no» per a la data de la sessió) | Sí | Les seves activitats (només «vigent sí o no» per a la data de l'activitat) | — | — | — | — | — | Sí | — |
 | LC11 | Passar els registres del 01 al 06 | — | — | — | — | — | — | — | — | — | — | — | Sí | — |
+| LC12 | Documents de les llicències: veure'ls, pujar-ne i retirar-ne; la còpia del DNI demana, a més, C2 (RN-M06-29) | — | — | Propi | — | Sí | — | — | — | — | — | — | Sí | — |
 
 **Per objecte.**
 - **Titular:** només les seves llicències.
@@ -6107,6 +6108,11 @@ App Django `licences` (nova). Noms de codi en anglès. Imports en cèntims. Cap 
 - `LicenceReminderDigest` (només INSERT): `day`, `days_before`, `count`, `sent_to` (secretaria), `sent_at`. Únic `(day, days_before)`: un sol resum per dia i tram per a la secretaria (RN-M06-12).
 - `LicenceRefundProposal`: `licence`, `amount_cents`, `reason`, `status` (`proposed`, `done`, `rejected`), `decided_by`. Com la `RefundProposal` del 02: el tresorer la fa amb `payments.refund`.
 
+### LicenceDocumentType i LicenceAttachment (RN-M06-29)
+- `LicenceDocumentType`: `name` (únic), `active`, `is_identity` (un de sol, i no canvia mai). Inicials: «Foto de la llicència», «Carnet d'una altra agència», «Justificant de la federació» i «Document d'identitat».
+- `LicenceAttachment`: `licence` o `filing` (una homologació del 02, només per al document d'identitat), `document_type`, `file` (fitxer privat xifrat, null quan s'ha esborrat), `uploaded_by`, `uploaded_at`, `removal` (`withdrawn`, `completed`, `expired`, `erased`), `removal_reason`, `removed_by` (null: la tasca diària), `removed_at`. La fila no s'esborra mai.
+- `LicenceType.requires_identity_copy`: la casella «Demana còpia del DNI», sense marcar d'inici.
+
 ### Valors configurables (pantalla d'ajustos, T-M06-20)
 Valors de la [regla general](#regles), a la pantalla d'ajustos del mòdul sobre la [peça comuna](#valors-configurables-055) de la [055](decisions/055-ajustos-configurables-i-addendes.md): cada canvi es comprova al servidor (rol i rang), queda al registre amb el valor anterior i, si afecta diners, porta data d'entrada en vigor i avisa per correu el tresorer i la junta (RN-AJ-03 i RN-AJ-04). Els valors inicials són els supòsits que ja hi havia; les preguntes obertes continuen obertes.
 
@@ -6117,6 +6123,8 @@ Valors de la [regla general](#regles), a la pantalla d'ajustos del mòdul sobre 
 | `licences.reminder_days` | VC-41 | 60, 30 i 7 | 1 a 120 | Secretaria | — |
 | `licences.to_renew_days` | VC-41 | 60 | 1 a 120 | Secretaria | — |
 | `licences.next_year_opens_on` (dia i mes, RN-M06-21) | VC-42 | 1/12 [A verificar: FECDAS] | 1/10 a 31/12 | Secretaria | — |
+| `licences.document_retention_months` (RN-M06-29) | VC-82 | 12 | 1 a 72 | Administrador (AJ06-6) | — |
+| `licences.identity_copy_days` (RN-M06-29) | VC-83 | 30 | 1 a 90 | Administrador (AJ06-7) | — |
 
 Tipus, categories, regles de validesa i preus (VC-38) ja són dades amb versions (`valid_from`); un canvi de preu també avisa el tresorer i la junta (RN-AJ-04). Es queden: `LICENCE_REMINDER_BATCH_SIZE`, variable d'entorn d'informàtica (VC-43), i preu de soci igual al de la federació (VC-44, regla).
 
@@ -6147,6 +6155,7 @@ Tipus, categories, regles de validesa i preus (VC-38) ja són dades amb versions
 | RN-M06-20 | **Condicional a `licences.day_enabled`:** si una llicència d'un dia pagada (o tramitada) no ha arribat a `active` en acabar el seu dia, la tasca diària la marca **«no tramitada a temps»** (`lapsed`), avisa la secretaria i el tresorer i crea una proposta de devolució (`LicenceRefundProposal`). Cap devolució automàtica: la fa el tresorer amb el 05b | 28/10/2026 |
 | RN-M06-21 | **Sol·licitud anticipada de l'any següent:** des de `licences.next_year_opens_on` (supòsit: 1/12 [A verificar: FECDAS, quan s'obre cada any]), es pot demanar una llicència d'any natural de l'any següent amb `starts_on` l'1/1, al preu de la versió que cobreix l'1/1 i, per a soci o no soci, segons `members.is_member(person, on=data en què es demana)` (RN-M06-04). Si la persona es dona de baixa abans de l'1/1, la secretaria cancel·la la llicència amb proposta de devolució (P-M06-G) [A validar: tresorer, S-M06-14]. Es paga quan es demana; la secretaria la tramita quan la federació obri el període. Abans d'aquella data, es rebutja (`NextYearNotOpen`) | 28/10/2026 |
 | RN-M06-22 | **Visibilitat per a l'instructor i el responsable de l'activitat** (igual al [M02-4](#M02-4-rols)): l'**instructor** només veu «vigent sí o no» per a la data de la sessió (una llicència en tràmit és «no»); el **responsable de l'activitat** veu «vigent», «en tràmit» o «no» per a la data de l'activitat. Cap dels dos veu mai la data de venciment, el número federatiu, la categoria ni el document | 28/10/2026 |
+| RN-M06-29 | **Documents d'una llicència.** Els pugen i els obren el titular, sobre les seves, i qui té LC12; cada obertura, també la del titular, queda al registre. **Formats:** JPG, PNG, WebP i PDF, comprovats pel contingut; un HEIC es rebutja i es diu què cal fer. La foto es desa sense metadades; el PDF, tal com ha arribat. **Conservació:** `licences.document_retention_months` mesos des que caduca la llicència (o des que es puja, si és posterior o no se'n sap la caducitat); després s'esborra el fitxer i la fila queda, amb qui, quan i per què. Retirar-ne un demana un motiu i també n'esborra el fitxer; el titular només retira els que ha pujat i la còpia del seu DNI.<br>**Còpia del DNI:** només una foto, i només mentre un tràmit obert la demana: una llicència d'un tipus amb la casella «Demana còpia del DNI» o, amb `activities.filing_identity_copy`, una homologació. D'inici no la demana cap tràmit ([P-1272](decisions/pendents.md)). A l'administració demana LC12 i C2. Surt sempre amb la marca d'aigua «Només per a la tramitació de la llicència» (o «de l'homologació»). S'esborra quan la llicència queda vigent, es cancel·la o no es tramita a temps, quan l'homologació es resol o es rebutja, quan el tràmit deixa de demanar-la i, com a molt, al cap de `licences.identity_copy_days` dies. En una alta de soci el document es continua comprovant a la vista (RN-M01-99) | [134](decisions/134-millores-de-la-plataforma-lots-a-a-j.md) (ENC-134) |
 
 **Exemples** (preus inventats; els reals són [A verificar: FECDAS])
 - **Dates:** inici el 15/3/2027: any natural → 15/3/2027 a 31/12/2027; 365 dies → 15/3/2027 a 13/3/2028 (el 29/2/2028 és pel mig); inici el 15/3/2026 amb 365 dies → 14/3/2027; un dia (només amb l'opció) → 15/3/2027 a 15/3/2027.
@@ -7343,8 +7352,11 @@ Llegenda de la columna **Canvi**: **—** ja és com ha de ser; **058** vol dir 
 | VC-78 | 00 | `core.notices_keep_read_days`: dies que es guarden els avisos llegits a la safata; la tasca diària esborra els llegits de fa més dies, mai un de sense llegir | — | Ajustos (secció AJ00; AJ00-3) | 0 (no se n'esborra cap sol) | 0 a 365 | Administrador | Sí | — | 134 (ENC-127) |
 | VC-79 | 02 | `activities.filing_waiting_days`: dies del filtre «A la federació des de fa més de N dies» de les homologacions pendents; N dies justos encara no hi entren | — | Ajustos | 30 | 1 a 365 | Qui té «Sí» a tot l'apartat d'activitats (AJ02-31) | Sí | — | 134 (ENC-135) |
 | VC-80 | 01 | `members.detail_rows`: files que ensenya cada secció plegada de la fitxa del soci en obrir-la, i les que hi afegeix «Carrega'n més» | — | Ajustos | 5 | 1 a 50 | Administrador (AJ01-21) | Sí | — | 134 (ENC-123) |
-| VC-82 | 01 | `accounts.invite_new_users`: qui no és soci rep sola la invitació per crear el compte en inscriure'l al taulell o en demanar una llicència. Apagat, només s'envia a mà des de la fitxa | — | Ajustos (sí o no) | Sí | — | Administrador (AJ01-22) | Sí | — | 134 (ENC-140) |
 | VC-81 | 00 | `core.ClubDay`: els festius i els dies que el club tanca (data, nom, tipus i si es repeteix cada any). Un dia marcat avisa en posar-hi una data, però no prohibeix res; treure'l no mou cap sessió, i cap termini no passa a dies hàbils | — | Dada, a «Ajustos › Calendari del club» | Cap dia | Una sola entrada per data | Secretaria o administrador (AJ00-C) | Sí | — | 134 (ENC-170) |
+| VC-82 | 06 | `licences.document_retention_months`: mesos que es conserven els documents d'una llicència després que caduqui (RN-M06-29) | — | Ajustos | 12 | 1 a 72 | Administrador (AJ06-6) | Sí | — | 134 (ENC-134) |
+| VC-83 | 06 | `licences.identity_copy_days`: dies que es conserva, com a màxim, la còpia del DNI d'un tràmit (RN-M06-29) | — | Ajustos | 30 | 1 a 90 | Administrador (AJ06-7) | Sí | — | 134 (ENC-134) |
+| VC-84 | 02 | `activities.filing_identity_copy`: les homologacions demanen una còpia del DNI (RN-M06-29; [P-1272](decisions/pendents.md)) | — | Ajustos (commutador) | Desactivada | Sí o no | Administrador (AJ02-32) | Sí | — | 134 (ENC-134) |
+| VC-85 | 01 | `accounts.invite_new_users`: qui no és soci rep sola la invitació per crear el compte en inscriure'l al taulell o en demanar una llicència. Apagat, només s'envia a mà des de la fitxa | — | Ajustos (sí o no) | Sí | — | Administrador (AJ01-22) | Sí | — | 134 (ENC-140) |
 
 **Fora d'aquesta llista.** Els valors de la spec 00 són a la [spec 00](../specs/00-base-comuna/spec.md) fins que la 00 tingui secció. Els rols i els permisos són dades editables per l'administrador ([059](decisions/059-rols-i-permisos-editables.md)): la configuració inicial és a l'[apèndix de rols i permisos](#rols-i-permisos-059-matriu), i qui canvia cada valor d'aquesta llista és un permís `settings.edit.<clau>` (RN-RP-17). La peça comuna d'ajustos (model, pantalla base, registre i data d'entrada en vigor) és de la 00 i és a la [055](#valors-configurables-055).
 
@@ -7518,7 +7530,7 @@ Per la RN-RP-23, l'administrador té «Sí» a 18 accions que no tenia: M9, M14,
 | C1 | Camp: data de naixement | — | Sí | — | — | — | — | Sí | — | — | **Protegit** (058); la resta veu «major», «menor» o «edat desconeguda» |
 | C2 | Camps: document d'identitat, adreça i consentiments d'altres | — | Sí | — | — | — | — | Sí | — | — | El tresorer aprova sense veure'ls (D-04) |
 | AJ01-21 | Editar `members.detail_rows`: files de cada secció de la fitxa del soci (VC-80) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-123); també l'edita qui té «Sí» a AJ01 (els altres rols, cap d'inici) |
-| AJ01-22 | Editar `accounts.invite_new_users`: la invitació automàtica del compte a qui no és soci (VC-82) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-140); també l'edita qui té «Sí» a AJ01 (els altres rols, cap d'inici) |
+| AJ01-22 | Editar `accounts.invite_new_users`: la invitació automàtica del compte a qui no és soci (VC-85) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-140); també l'edita qui té «Sí» a AJ01 (els altres rols, cap d'inici) |
 
 ### 04 Tresoreria
 | # | Permís | Instr. | Secr. | RCS | RM | Tres. | DH | Admin. | Pres. | Junta | Canvi |
@@ -7594,6 +7606,7 @@ Per la RN-RP-23, l'administrador té «Sí» a 18 accions que no tenia: M9, M14,
 | AJ02-29 | Editar `activities.declared_certifications_enabled`: els socis poden declarar titulacions (VC-74) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 131, P-1117); també l'edita qui té «Sí» a AJ02 (els altres rols, cap d'inici) |
 | AJ02-30 | Editar `activities.map_service_url`: el servei de mapes d'«Obre al mapa» (VC-76) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 131, P-1119); també l'edita qui té «Sí» a AJ02 (els altres rols, cap d'inici) |
 | AJ02-31 | Editar `activities.filing_waiting_days`: dies del filtre de les homologacions que esperen la federació (VC-79) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-135); també l'edita qui té «Sí» a AJ02 (els altres rols, cap d'inici) |
+| AJ02-32 | Editar `activities.filing_identity_copy`: demanar una còpia del DNI per a les homologacions (VC-84) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-134); també l'edita qui té «Sí» a AJ02 (els altres rols, cap d'inici) |
 
 ### 11 Conferències i contingut històric (mòdul pendent)
 | # | Permís | Instr. | Secr. | RCS | RM | Tres. | DH | Admin. | Pres. | Junta | Canvi |
@@ -7656,6 +7669,7 @@ En un lloguer puntual, qui el registra escriu el **cost del centre**. El preu pe
 | LC9 | Activar l'opció de llicència per a no socis | — | — | — | — | — | — | Sí | — | — | — |
 | LC10 | Veure si la llicència d'un participant és vigent | Les seves (només sí o no) | Sí | Les seves | — | — | — | Sí | Sí | — | + Pres. |
 | LC11 | Passar els registres del 01 al 06 | — | — | — | — | — | — | Sí | — | — | — |
+| LC12 | Documents de les llicències («Cons.» els veu; la còpia del DNI demana, a més, C2) | — | Sí | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-134) |
 | C6 | Camps: número federatiu, categoria i venciment | — | Sí | Sí | — | Sí | — | Sí | Sí | — | Els veu qui té LC4; l'instructor continua amb «sí o no» (RN-M06-22) |
 
 ### 07 Web pública
