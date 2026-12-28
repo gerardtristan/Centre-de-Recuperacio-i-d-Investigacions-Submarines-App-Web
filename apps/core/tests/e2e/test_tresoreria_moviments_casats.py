@@ -40,7 +40,7 @@ def test_treasurer_matches_the_cash_deposit_line_with_the_bank_leg(
     expect(page.get_by_text("Confirma el casament")).to_be_visible()
     review("casa-moviments-confirma")
     page.get_by_role("button", name="Sí, casa-la").click()
-    expect(page.get_by_role("status")).to_contain_text("No s'ha mogut cap diner")
+    expect(page.locator(".avis[role=status]")).to_contain_text("No s'ha mogut cap diner")
     expect(row).to_contain_text("Conciliada")
     expect(row).to_contain_text("Traspàs · Ingrés de l'efectiu de la caixa")
     review("casa-moviments-conciliada")
@@ -48,6 +48,6 @@ def test_treasurer_matches_the_cash_deposit_line_with_the_bank_leg(
     row.locator("summary", has_text="Desfés la conciliació").click()
     row.get_by_label("Motiu per desfer-la").fill("Era un altre ingrés (prova)")
     row.get_by_role("button", name="Desfés la conciliació").click()
-    expect(page.get_by_role("status")).to_contain_text("Els moviments no es toquen")
+    expect(page.locator(".avis[role=status]")).to_contain_text("Els moviments no es toquen")
     expect(row.get_by_role("link", name="Casa amb moviments")).to_be_visible()
     assert Movement.objects.count() == 2  # les dues potes, sense cap contramoviment

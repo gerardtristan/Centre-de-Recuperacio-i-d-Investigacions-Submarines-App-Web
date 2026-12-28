@@ -4,6 +4,7 @@ fitxer de retornats del banc (pain.002, T-M05b-12b), en veu la previsualització
 Pantalles a 1280, 390 i 320 px (clar i fosc). Només dades inventades."""
 
 import pytest
+from django.urls import reverse
 from playwright.sync_api import expect
 
 from apps.accounts.models import Account
@@ -54,6 +55,17 @@ def test_treasurer_registers_a_return_and_confirms_the_retry(
     expect(page.locator(".avis[role=status]")).to_contain_text("Proposta: reintent")
     expect(page.get_by_role("button", name="Reintent (intent 2)")).to_be_visible()
     review("retornats-per-decidir")
+    page.get_by_label("Rebut, import, motiu o soci").fill("soci427")  # ENC-121
+    page.get_by_role("button", name="Filtra").click()
+    expect(page.get_by_role("link", name="Treu els filtres")).to_be_visible()
+    expect(page.locator("#llistat-resum")).to_have_text("1 retorn")
+    assert "soci427" not in page.url
+    review("retornats-cerca")
+    member = item.mandate.member  # P-1293: el nom porta a la fitxa
+    link = page.get_by_role("link", name=str(member.person))
+    expect(link).to_have_attribute(
+        "href", reverse("administration:member_detail", args=[member.pk])
+    )
     current = page.locator('#barra-lateral [aria-current="page"]')
     expect(current).to_have_text("Remeses i retornats")  # T-DX-76, T-DX-332
     page.get_by_role("button", name="Reintent (intent 2)").click()

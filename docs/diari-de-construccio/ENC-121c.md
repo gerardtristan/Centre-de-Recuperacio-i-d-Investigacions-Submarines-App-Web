@@ -23,7 +23,7 @@
 
 ## Com se sap que funciona
 - `apps/equipment/tests/test_llistats_enc121.py` i `apps/website/tests/test_llistats_enc121.py`: el número de cada prova és el del criteri. La resposta a un correu de baixa, a un de sense confirmar i a un d'inventat és la mateixa, lletra per lletra; i igual amb un missatge d'un altre motiu.
-- Al navegador, `test_llistats_enc121.py`: cerca, ordre i l'altre formulari de cada pantalla, i l'inventari sense JavaScript.
+- Al navegador, `test_llistats_enc121c.py`: cerca, ordre i l'altre formulari de cada pantalla, i l'inventari sense JavaScript.
 
 ## Evidències
 - Després d'una cerca: inventari, [1280 px](captures/2026-12-27_2019_ENC-121c_inventari-cerca-1280.png) i [390 px](captures/2026-12-27_2019_ENC-121c_inventari-cerca-390.png); revisions, [1280 px](captures/2026-12-27_2019_ENC-121c_revisions-cerca-1280.png); missatges, [1280 px](captures/2026-12-27_2019_ENC-121c_missatges-cerca-1280.png); subscriptors, [390 px](captures/2026-12-27_2019_ENC-121c_subscriptors-cerca-390.png).
@@ -31,7 +31,7 @@
 - Sortida de proves · executada el 27/12/2026 en local (PostgreSQL 16):
   ```
   677 passed in 450.14s (0:07:30)                (material, web, previsualitzacions i cues de feina)
-  3 passed, 1 warning in 73.00s (0:01:13)        (navegador, test_llistats_enc121.py)
+  3 passed, 1 warning in 73.00s (0:01:13)        (navegador, test_llistats_enc121c.py)
   1 failed, 19 passed, 1 warning in 396.21s      (navegador, pantalles veïnes; la que falla buscava el títol antic de la taula)
   1 passed, 11 deselected in 66.01s (0:01:06)    (la mateixa, corregida)
   ```

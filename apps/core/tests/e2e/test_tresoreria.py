@@ -100,7 +100,7 @@ def test_treasurer_excludes_a_line_to_review(page, live_server, transactional_db
     row.get_by_label("Motiu de l'exclusió").fill("Transferència d'una altra entitat (prova)")
     review("a-revisar-motiu")
     row.get_by_role("button", name="Exclou la línia").click()
-    expect(page.get_by_role("status")).to_contain_text("Línia exclosa")
+    expect(page.locator(".avis[role=status]")).to_contain_text("Línia exclosa")
     expect(page.get_by_text("No hi ha res a revisar.")).to_be_visible()
     review("a-revisar-buida")
 
@@ -135,7 +135,7 @@ def test_treasurer_confirms_and_undoes_a_reconciliation(
     review("conciliacio-proposada")
 
     row.get_by_role("button", name="Confirma").click()
-    expect(page.get_by_role("status")).to_contain_text("Conciliació confirmada")
+    expect(page.locator(".avis[role=status]")).to_contain_text("Conciliació confirmada")
     expect(row).to_contain_text("Conciliada")
     review("conciliacio-conciliada")
 
@@ -145,7 +145,7 @@ def test_treasurer_confirms_and_undoes_a_reconciliation(
     assert page.evaluate(WRAPPED_JS, ".conciliacio tbody td > details .boto") == []
     review("conciliacio-desfer-motiu")
     row.get_by_role("button", name="Desfés la conciliació").click()
-    expect(page.get_by_role("status")).to_contain_text("Conciliació desfeta")
+    expect(page.locator(".avis[role=status]")).to_contain_text("Conciliació desfeta")
     # P-113 (131): «a revisar», sense proposta, encara que porti la mateixa referència.
     expect(row).to_contain_text("A revisar")
     expect(row).to_contain_text("Conciliació desfeta")
@@ -217,11 +217,11 @@ def test_treasurer_matches_a_line_by_hand(page, live_server, transactional_db, r
     review("casa-a-ma-cerca")
 
     page.get_by_role("button", name="Revisa el casament").click()
-    expect(page.get_by_role("status")).to_contain_text("Els càrrecs sumen 125,00 €")
+    expect(page.locator(".avis[role=status]")).to_contain_text("Els càrrecs sumen 125,00 €")
     page.get_by_label("Motiu per casar-la a mà").fill("Són germans i ho han avisat (prova)")
     review("casa-a-ma-revisio")
     page.get_by_role("button", name="Sí, casa-la").click()
-    expect(page.get_by_role("status")).to_contain_text("Línia casada")
+    expect(page.locator(".avis[role=status]")).to_contain_text("Línia casada")
     expect(page.get_by_role("row", name="02/11/2026")).to_contain_text("Conciliada")
     review("casa-a-ma-conciliada")
 
@@ -260,7 +260,7 @@ def test_treasurer_closes_a_settlement_to_review(page, live_server, transactiona
     review("tanca-liquidacio-sense-nota")
     page.get_by_label("Nota").fill("Cobrament duplicat al proveïdor, comprovat per telèfon (prova)")
     page.get_by_role("button", name="Sí, tanca-la").click()
-    expect(page.get_by_role("status")).to_contain_text("Liquidació tancada")
+    expect(page.locator(".avis[role=status]")).to_contain_text("Liquidació tancada")
     expect(page.get_by_text("No hi ha res a revisar.")).to_be_visible()
     expect(page.get_by_role("heading", name="Tancades")).to_be_visible()
     expect(page.get_by_role("row", name="LIQ-DUBTE")).to_contain_text("comprovat per telèfon")
@@ -296,13 +296,13 @@ def test_treasurer_reconciles_a_provider_settlement(page, live_server, transacti
     expect(page.get_by_role("row", name="REF-A")).to_contain_text("0,87 €")
     review("conciliacio-liquidacio-confirma")
     page.get_by_role("button", name="Sí, confirma-la").click()
-    expect(page.get_by_role("status")).to_contain_text("Liquidació conciliada")
+    expect(page.locator(".avis[role=status]")).to_contain_text("Liquidació conciliada")
     expect(row).to_contain_text("Conciliada")
 
     row.locator("summary", has_text="Desfés la conciliació").click()
     row.get_by_label("Motiu per desfer-la").fill("Casada amb una altra liquidació (prova)")
     row.get_by_role("button", name="Desfés la conciliació").click()
-    expect(page.get_by_role("status")).to_contain_text("la liquidació torna a «rebuda»")
+    expect(page.locator(".avis[role=status]")).to_contain_text("la liquidació torna a «rebuda»")
     expect(row).to_contain_text("Conciliació desfeta")  # P-113 (131)
 
 
@@ -341,7 +341,7 @@ def test_treasurer_chooses_between_two_settlements(page, live_server, transactio
     page.get_by_role("button", name="Revisa aquesta liquidació").click()
     expect(page.get_by_role("row", name="REF-C")).to_contain_text("1,20 €")
     page.get_by_role("button", name="Sí, confirma-la").click()
-    expect(page.get_by_role("status")).to_contain_text("Liquidació conciliada")
+    expect(page.locator(".avis[role=status]")).to_contain_text("Liquidació conciliada")
     expect(row).to_contain_text("LIQ-002")
 
 
@@ -359,7 +359,7 @@ def test_administrator_maintains_cost_centres_and_accounts(page, live_server, re
     page.get_by_label("Departament", exact=True).select_option(label="General")
     page.locator("#id_centre-name").fill("Excursions (inventat)")
     page.get_by_role("button", name="Crea el centre de cost").click()
-    expect(page.get_by_role("status")).to_contain_text("Desat")
+    expect(page.locator(".avis[role=status]")).to_contain_text("Desat")
     page.get_by_role("link", name="Canvia General / Excursions (inventat)").click()
     page.get_by_label("Nom").fill("Sortides (inventat)")
     review("estructura-canvia")

@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load fitxes i18n %}
 {# ENC-032 (B7; P-244): tornar a enviar l'enllaç de convidat o l'alternativa de pagament d'un càrrec pendent. Sense wireframe propi; només components existents. Seguretat i privacitat, al servidor: B7 amb edició (sense, «no trobat»); el servei torna a comprovar el permís, que el càrrec continuï pendent i que ja s'hagués enviat; POST amb CSRF i dos clics seguits envien un sol correu. El nom del pagador, només amb P4 (P-247); l'adreça no surt mai ni es pot escriure. Cap IBAN ni dada de targeta. #}
 {% block title %}{% translate "Reenvia un enllaç de pagament" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -29,7 +29,7 @@
         {% for row in rows %}
           <tr>
             <th scope="row" class="cel-nom">{{ row.charge.concept }}</th>
-            {% if names %}<td data-etiqueta="{% translate 'Pagador' %}" class="cel-valor">{{ row.payer }}</td>{% endif %}
+            {% if names %}<td data-etiqueta="{% translate 'Pagador' %}" class="cel-valor">{% persona row.payer %}</td>{% endif %}
             <td data-etiqueta="{% translate 'Què es reenvia' %}" class="cel-valor">{% if row.guest %}{% translate "Enllaç de convidat" %}{% else %}{% translate "Alternativa de pagament" %}{% endif %}</td>
             <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ row.amount }}</span></td>
             <td class="cel-accions"><form method="post" class="accions">{% csrf_token %}<button class="boto boto-petit" type="submit" name="carrec" value="{{ row.charge.pk }}">{% translate "Reenvia" %}<span class="visualment-amagat"> · {{ row.charge.concept }}{% if names %} · {{ row.payer }}{% endif %}</span></button></form></td>

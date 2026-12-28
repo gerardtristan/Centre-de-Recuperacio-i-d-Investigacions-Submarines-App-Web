@@ -2,56 +2,100 @@
 M05a-3; A4 i A9 de M05a-4; RN-M05a-06; wireframe `admin.html#vista-pagaments-mandats`).
 
 - Permís A4 (`payments.mandates.view`) al servidor; sense, «no trobat». Ruta d'administració, amb
-  TOTP. Només lectura: només GET, i l'únic formulari és el filtre.
+  TOTP. Només lectura: l'únic formulari és la barra del llistat (ENC-121; `core.listing`), i el seu
+  POST només porta la cerca, els filtres, l'ordre i la pàgina.
 - El servidor tria les columnes per l'abast: amb «Cons.» només surt «té mètode: sí/no» i no es
-  consulta cap mandat ni targeta. Amagar columnes a la plantilla no és el control.
+  consulta, no es busca ni s'ordena per cap mandat ni targeta. Amagar columnes a la plantilla no
+  és el control.
 - L'IBAN, emmascarat (país i quatre darrers, P-121: «…»). No es desxifra mai: el text xifrat ni
   tan sols es llegeix de la base de dades (A9, 044). Revocar (A6, C8): `mandate_revoke_view`.
 """
 
 from django import forms
 from django.contrib import messages
+from django.db.models import OuterRef, Subquery
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET, require_http_methods
+from django.views.decorators.http import require_http_methods
 
+from apps.core.listing import Listing, ListingForm, between
 from apps.core.permissions import READ_ONLY_SCOPES, has_perm, permission_required, require_perm
 from apps.members.models import Member
 
 from . import campaigns, mandates, tasks
+from .listings import NAMES, search
 from .models import FeeMethod, FeePaymentPreference, SepaMandate
 
 VIEW = "payments.mandates.view"  # A4
 NO_ANSWER = "none"
 
 
-class MethodFilterForm(forms.Form):
+class MethodFilterForm(ListingForm):
     metode = forms.ChoiceField(
         label=_("Mètode"),
         required=False,
         choices=[("", _("Tots")), *FeeMethod.choices, (NO_ANSWER, _("Sense resposta"))],
     )
 
+    def __init__(self, request, *, full, names):
+        if full:
+            label = _("Soci, número o mandat") if names else _("Número de soci o mandat")
+        else:
+            label = _("Nom o número de soci") if names else _("Número de soci")
+        super().__init__(
+            request, search_label=label, date_label=_("Data de signatura") if full else None
+        )
+        if not full:
+            del self.fields["metode"]
+
+
+def _members(data, *, full, names):
+    """Els socis actius dels filtres. El mandat és el de la fila: el darrer (P-305 B)."""
+    members = Member.objects.filter(status=Member.Status.ACTIVE).select_related("person")
+    fields = []
+    if full:
+        last = SepaMandate.objects.filter(member=OuterRef("pk")).order_by("-pk")
+        members = members.alias(
+            mandate_reference=Subquery(last.values("reference")[:1]),
+            signed_at=Subquery(last.values("signed_at")[:1]),
+        ).filter(between(data, "signed_at__date"))
+        fields = ["mandate_reference"]  # mai el compte: ni l'IBAN ni els quatre darrers
+        if chosen := data.get("metode"):
+            answers = FeePaymentPreference.objects.values("member")
+            members = (
+                members.exclude(pk__in=answers)
+                if chosen == NO_ANSWER
+                else members.filter(pk__in=answers.filter(method=chosen))
+            )
+    person = "person__" if names else None
+    return search(members, data.get("q"), *fields, person=person, number="member_number")
+
 
 @never_cache
 @permission_required(VIEW)
-@require_GET
+@require_http_methods(["GET", "POST"])  # el POST només porta la cerca (ENC-121)
 def mandates_view(request):
     full = require_perm(request, VIEW) not in READ_ONLY_SCOPES
-    members = (
-        Member.objects.filter(status=Member.Status.ACTIVE)
-        .select_related("person")
-        .order_by("member_number", "pk")
+    names = has_perm(request.user, NAMES)
+    form = MethodFilterForm(request, full=full, names=names)
+    orders = {"soci": ["person__last_name", "person__first_name"]}
+    if full:
+        orders["signatura"] = ["signed_at"]
+    found = Listing(
+        request,
+        form,
+        _members(form.filters, full=full, names=names),
+        orders=orders,
+        default="-signatura" if full else "soci",
     )
+    members = list(found.page)
     preferences = {
         p.member_id: p
         for p in FeePaymentPreference.objects.filter(member__in=members).select_related(
             "saved_card"
         )
     }
-    form = MethodFilterForm(request.GET or None) if full else None
-    chosen = form.cleaned_data["metode"] if form and form.is_valid() else ""
     mandates = {}
     if full:
         # P-305 B: el darrer de cada soci, amb el seu estat. Si en té un d'actiu, sempre és aquest.
@@ -66,22 +110,19 @@ def mandates_view(request):
     rows = []
     for member in members:
         preference = preferences.get(member.pk)
-        method = preference.method if preference else NO_ANSWER
-        if chosen and method != chosen:
-            continue
         row = {"member": member, "has_method": preference is not None}
         if full:
-            card = preference.saved_card if method == FeeMethod.SAVED_CARD else None
+            saved = preference is not None and preference.method == FeeMethod.SAVED_CARD
+            card = preference.saved_card if saved else None
             row.update(preference=preference, mandate=mandates.get(member.pk), card=card)
         rows.append(row)
     context = {
         "rows": rows,
         "full": full,
-        "form": form,
-        "total": members.count(),
+        "total": Member.objects.filter(status=Member.Status.ACTIVE).count(),
         "can_revoke": full and has_perm(request.user, REVOKE, write=True),
     }
-    return render(request, "payments/mandates.html", context)
+    return found.render("payments/mandates.html", context)
 
 
 # --- Campanya de mandats (T-M05a-13; C5 de M05a-3; A5; P-M05a-E; wireframe

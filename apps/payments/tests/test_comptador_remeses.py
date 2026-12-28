@@ -53,5 +53,5 @@ def test_without_b3_it_is_zero(make_admin, all_states, role):  # noqa: F811
 
 def test_it_matches_the_list(treasurer, all_states):
     listed = client_for(treasurer).get(reverse("administration:payments_remittances"))
-    to_send = [row for row in listed.context["remittances"] if row.status in remittances.TO_SEND]
+    to_send = [row for row in listed.context["listing"].page if row.status in remittances.TO_SEND]
     assert len(to_send) == remittances.to_send_count(treasurer) == 2

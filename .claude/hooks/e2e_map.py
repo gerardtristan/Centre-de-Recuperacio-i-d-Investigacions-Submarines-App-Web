@@ -148,8 +148,23 @@ MAP = {
         "static/js/llistat.js",
         "static/js/menu-exporta.js",
     ),
-    # ENC-121 (c): inventari, revisions, missatges de contacte i subscriptors
+    # ENC-121 (a): el mateix servei, als llistats de tresoreria i de pagaments
     "test_llistats_enc121.py": (
+        "apps/core/listing.py",
+        "apps/payments/listings.py",
+        "apps/payments/admin_views.py",
+        "apps/payments/remittance_views.py",
+        "apps/treasury/views.py",
+        "templates/core/_llistat_*.html",
+        "templates/payments/mandates.html",
+        "templates/payments/remittances.html",
+        "templates/treasury/movements.html",
+        "templates/treasury/reconciliation.html",
+        "static/js/llistat.js",
+        "static/js/conciliacio.js",
+    ),
+    # ENC-121 (c): inventari, revisions, missatges de contacte, subscriptors i registre d'activitat
+    "test_llistats_enc121c.py": (
         "apps/core/views/audit.py",
         "apps/equipment/views_inventory.py",
         "apps/equipment/views_reviews.py",
@@ -622,6 +637,7 @@ MAP = {
         "apps/payments/retention.py",
         "templates/expenses/documents.html",
         "templates/grants/*",
+        "templates/treasury/movements.html",
     ),
     "test_despeses_ajut.py": (  # ENC-009 (a3)
         "apps/grants/views.py",
@@ -931,6 +947,8 @@ MAP = {
         "templates/members/_licence_records.html",
     ),
     "test_devolucions_enc002.py": (
+        "apps/core/listing.py",
+        "apps/payments/listings.py",
         "apps/payments/refund_views.py",
         "apps/payments/refunds.py",
         "apps/payments/payment_admin_views.py",
@@ -1003,6 +1021,8 @@ MAP = {
         "templates/payments/_remittance_status.html",
     ),
     "test_retornats.py": (
+        "apps/core/listing.py",
+        "apps/payments/listings.py",
         "apps/payments/return_views.py",
         "apps/payments/returns.py",
         "apps/payments/bank_returns.py",
@@ -1148,6 +1168,8 @@ MAP = {
     "test_disposicio.py": (  # T-DX-57; l'inici del soci, T-DX-60
         "static/css/disposicio.css",
         "templates/core/home.html",
+        "templates/treasury/movements.html",
+        "templates/treasury/reconciliation.html",
         "static/css/oleaje.css",
     ),
     "test_perfil_dx239.py": ("templates/members/personal_profile.html",),
@@ -1673,6 +1695,7 @@ SECONDS = {
     "test_peces_llistat.py": 20,
     "test_llistats_enc120.py": 40,
     "test_llistats_enc121.py": 40,
+    "test_llistats_enc121c.py": 40,
     "test_fitxa_seccions_enc123.py": 20,
     "test_fitxa_activitats_pagaments_enc123.py": 40,
     "test_fitxa_carrega_mes_enc123.py": 40,
