@@ -32,8 +32,10 @@ urlpatterns = [
     path("socis/altes/<int:pk>/rebutja/", admin.join_reject_view, name="join_reject"),
     path("socis/", admin.members_list_view, name="members_list"),
     path("socis/exporta/", admin.members_export_view, name="members_export"),
-    # R18-12 (P-1108; RN-M01-109): les persones sense fitxa de soci, només lectura (P24).
-    path("socis/sense-fitxa/", admin_non_members.non_members_view, name="non_members"),
+    # RN-M01-109 (ENC-138): qui no és soci (P24). L'adreça d'abans porta a la nova, amb el
+    # mateix nom de ruta: la bona va l'última, que és la que dona `reverse`.
+    path("socis/sense-fitxa/", admin_non_members.old_address_view, name="non_members"),
+    path("no-socis/", admin_non_members.non_members_view, name="non_members"),
     # T-M01-52: tipus de soci (091, RN-M01-107), amb els permisos dels ajustos de socis.
     path("socis/tipus/", admin_types.types_view, name="membership_types"),
     path("socis/tipus/<int:pk>/", admin_types.type_edit_view, name="membership_type_edit"),

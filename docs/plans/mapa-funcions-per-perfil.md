@@ -539,7 +539,7 @@ Segons `docs/planning.md` i `docs/estat/*.md`, **sense pantalla** a `master`. É
 | Ordenar i amagar blocs del dashboard | 08 | Junta | No construïda (P-647) |
 | Safata d'avisos dins l'app | 01, 02, 03 | Tothom | Bloquejada: cap tasca no la crea |
 | Crear comptes d'administrador | 00 | Administrador | Decidida (P-1107 A; RN-M01-108) |
-| Llistat de no socis amb els seus pagaments | 01 / 04 | Tresorer | Decidida (P-1108 A; RN-M01-109, permís P23) |
+| Llistat de no socis amb el que tenen per pagar | 01 / 04 | Secretaria, tresorer | Construïda (RN-M01-109, permís P24; ENC-138) |
 | Titulacions que declara el soci; acceptar requisits que falten | 02 | Soci, secretaria | Decidida (P-1104 A i P-1105 A; RN-M02-65 i 66) |
 
 ### 6.5 Les peticions del document «Problemes Plataforma CRIS»
