@@ -23,7 +23,7 @@ from apps.core.quick_add import Catalogue
 from apps.members.services import membership_fees
 
 from . import documents, filing, imports, listing, prices, reminders, services, types
-from .models import Licence, LicencePrice, LicenceType, ValidityRule
+from .models import Licence, LicenceDocumentType, LicencePrice, LicenceType, ValidityRule
 from .services import NON_MEMBERS_ENABLED, LicenceRequestError
 
 LIST_URL = "administration:licences"
@@ -216,6 +216,10 @@ TYPE = Catalogue(  # ENC-126: un tipus nou des d'un desplegable, sense preu
 )  # fmt: skip
 
 
+class DocumentTypeForm(forms.Form):
+    nom = forms.CharField(label=gettext_lazy("Nom del document nou"), max_length=80)
+
+
 class PriceForm(forms.Form):
     tipus = forms.ModelChoiceField(
         label=gettext_lazy("Tipus"),
@@ -247,19 +251,54 @@ def _type_rows(today):
     return rows
 
 
+def _change_documents(request) -> str:
+    """ENC-134 (RN-M06-29): la casella «Demana còpia del DNI» d'un tipus de llicència, o el nom o
+    l'estat d'un tipus de document. Torna el missatge."""
+    data, actor = request.POST, request.user
+    if "copia_dni" in data:
+        licence_type = get_object_or_404(LicenceType, pk=data.get("tipus"))
+        required = data["copia_dni"] == "1"
+        types.set_requires_identity_copy(licence_type, required, actor=actor)
+        if required:
+            return _("Desat: aquest tipus demana la còpia del DNI.")
+        return _("Desat: ja no la demana. Les còpies que hi havia s'esborraran soles.")
+    document_type = get_object_or_404(LicenceDocumentType, pk=data.get("document"))
+    if "document_nom" in data:
+        types.rename_document_type(document_type, data["document_nom"], actor=actor)
+    else:
+        types.set_document_type_active(document_type, data["document_actiu"] == "1", actor=actor)
+    return _("Tipus de document actualitzat.")
+
+
 @never_cache
 @require_http_methods(["GET", "POST"])
 def prices_view(request):
     """GET: tipus, preu vigent avui i historial de versions. POST (només «Sí»): un tipus nou,
-    activar-lo o desactivar-lo, o una versió de preu nova (nota obligatòria, avís)."""
+    activar-lo o desactivar-lo, una versió de preu nova (nota obligatòria, avís) o els documents
+    que es demanen (`_change_documents`)."""
     scope = require_perm(request, types.PERMISSION)
     can_edit = scope == "all"
     type_form = TypeForm(request.POST if "nou_tipus" in request.POST else None, prefix="t")
     price_form = PriceForm(request.POST if "nou_preu" in request.POST else None, prefix="p")
+    document_form = DocumentTypeForm(
+        request.POST if "nou_document" in request.POST else None, prefix="d"
+    )
     if request.method == "POST":
         if not can_edit:
             raise Http404
+        if {"copia_dni", "document_nom", "document_actiu"} & request.POST.keys():
+            try:
+                messages.success(request, _change_documents(request))
+            except ValidationError as error:
+                messages.error(request, " ".join(error.messages))
+            return redirect(PRICES_URL)
         try:
+            if "nou_document" in request.POST and document_form.is_valid():
+                types.create_document_type(
+                    name=document_form.cleaned_data["nom"], actor=request.user
+                )
+                messages.success(request, _("Tipus de document creat."))
+                return redirect(PRICES_URL)
             if "nou_tipus" in request.POST and type_form.is_valid():
                 data = type_form.cleaned_data
                 types.create_type(name=data["nom"], category=data["categoria"],
@@ -284,7 +323,10 @@ def prices_view(request):
                 )
                 return redirect(PRICES_URL)
         except ValidationError as error:
-            form = type_form if "nou_tipus" in request.POST else price_form
+            if "nou_document" in request.POST:
+                form = document_form
+            else:
+                form = type_form if "nou_tipus" in request.POST else price_form
             form.add_error(None, error.messages)
     context = {
         "rows": _type_rows(timezone.localdate()),
@@ -300,6 +342,8 @@ def prices_view(request):
         "can_edit": can_edit,
         "type_form": type_form,
         "price_form": price_form,
+        "document_types": LicenceDocumentType.objects.order_by("-is_identity", "name"),
+        "document_form": document_form,
     }
     return render(request, "licences/prices.html", context)
 

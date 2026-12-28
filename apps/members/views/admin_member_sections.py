@@ -1,6 +1,7 @@
 """Les seccions plegades de la fitxa del soci (ENC-123, decisió 134): quotes, llicència, historial
 d'estats i tipus, correccions de la data d'alta i consentiments i, amb la P-1275 (B), activitats i
-pagaments, que llegeixen els serveis del 02 i del 05b.
+pagaments, que llegeixen els serveis del 02 i del 05b, i els documents de les llicències (ENC-134),
+que llegeixen els del 06.
 
 Cada secció comprova aquí el seu permís, tant si la demana la fitxa com si és el fragment de
 «Carrega'n més»: sense permís no hi ha ni secció, ni línia de resum, ni fragment («no trobat»). La
@@ -161,6 +162,34 @@ def _licences(request, member, vis, perms, shown):
     }
 
 
+def _documents(request, member, vis, perms, shown):
+    """LC12 i, per a la còpia del DNI, C2 (RN-M06-29). Sense cap llicència al 06, cap secció."""
+    from apps.licences import documents  # el 06 importa el 01
+
+    user, person = request.user, member.person
+    if not documents.may(user, person, identity=False):
+        return None
+    found = list(person.licences.select_related("licence_type").order_by("-expires_on", "-pk"))
+    if not found:
+        return None
+    saved = {}
+    for row in documents.shown(user, person, licence__person=person):
+        if row["can_open"]:
+            saved.setdefault(row["attachment"].licence_id, []).append(row["attachment"])
+    missing = documents.missing_identity(found)
+    rows = [
+        {"licence": row, "documents": saved.get(row.pk, []), "missing": row.pk in missing}
+        for row in found[:shown]
+    ]
+    return {
+        "rows": rows,
+        "total": len(found),
+        "saved": sum(map(len, saved.values())),
+        "missing": bool(missing),
+        "can_upload": documents.may(user, person, identity=False, write=True),
+    }
+
+
 def _history(request, member, vis, perms, shown):
     """P4, també amb «dades mínimes». «Des del» només surt d'un canvi fet a la plataforma: el d'un
     soci importat és la data d'alta, que «dades mínimes» no veu."""
@@ -216,6 +245,11 @@ SECTIONS = {
     "quotes": (_("Quotes"), "members/_member_fees.html", _fees),
     "activitats": (_("Activitats"), "members/_member_activities.html", _activities),
     "llicencia": (_("Llicència"), "members/_licence_records.html", _licences),
+    "documents": (
+        _("Documents de les llicències"),
+        "members/_member_documents.html",
+        _documents,
+    ),
     "pagaments": (_("Pagaments"), "members/_member_payments.html", _payments),
     "historial": (_("Historial d'estats i tipus"), "members/_member_history.html", _history),
     "data-alta": (

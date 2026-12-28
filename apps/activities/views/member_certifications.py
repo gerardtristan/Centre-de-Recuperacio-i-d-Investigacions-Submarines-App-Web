@@ -25,6 +25,7 @@ from django.views.decorators.http import require_http_methods
 
 from apps.accounts.models import Account
 from apps.core import business_settings
+from apps.licences import documents
 
 from .. import catalogue, certification_records, certifications, filings
 from ..models import (
@@ -79,6 +80,7 @@ def _rows(person):
         "requested_at", "pk"
     ):
         latest[filing.source_certification_id] = filing  # l'última de cada titulació
+    missing = documents.missing_identity(latest.values())  # ENC-134
     rows = []
     for cert in (
         certifications.of(person, with_rejected=True).select_related("agency").order_by("pk")
@@ -92,6 +94,8 @@ def _rows(person):
             "origin": certifications.ORIGIN_LABELS[certifications.origin(cert)],
             "pending": certifications.origin(cert) == certifications.UNVERIFIED,
             "filing": filing,
+            "identity": filing is not None and documents.identity_requested(filing),
+            "identity_missing": filing is not None and filing.pk in missing,
             "can_request": foreign and (filing is None or filing.status not in F.OPEN),
             "can_photo": photos and foreign,
             "can_withdraw": cert.is_undecided and filing is None,
@@ -136,5 +140,10 @@ def my_certifications_view(request):
         return see_other("activities:my_certifications")
     rows, target = _rows(person)
     enabled = business_settings.get(certification_records.ENABLED_KEY) or declare.is_bound
-    context = {"rows": rows, "target": target, "form": declare if enabled else None}
+    context = {
+        "rows": rows,
+        "target": target,
+        "form": declare if enabled else None,
+        "identity_days": business_settings.get(documents.IDENTITY_DAYS_KEY),
+    }
     return render(request, "activities/my_certifications.html", context)

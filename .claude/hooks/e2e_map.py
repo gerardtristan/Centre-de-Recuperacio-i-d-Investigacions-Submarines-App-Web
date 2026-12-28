@@ -947,6 +947,7 @@ MAP = {
         "templates/licences/documents.html",
         "templates/licences/_document_origin.html",
         "templates/licences/_identity_notice.html",
+        "templates/members/_member_documents.html",
     ),
     "test_llicencies.py": (
         "apps/licences/views.py",

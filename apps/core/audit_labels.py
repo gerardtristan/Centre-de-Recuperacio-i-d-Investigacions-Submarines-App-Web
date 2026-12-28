@@ -390,6 +390,7 @@ ACTION_LABELS = {
         "Tipus de document de llicència activat o desactivat"
     ),
     "licences.document_type_created": _("Tipus de document de llicència creat"),
+    "licences.document_type_renamed": _("Nom d'un tipus de document de llicència canviat"),
     "licences.document_uploaded": _("Document d'una llicència pujat"),
     "licences.expiry_confirmed": _("Caducitat d'una llicència confirmada"),
     "licences.expiry_declared": _("Caducitat d'una llicència declarada"),

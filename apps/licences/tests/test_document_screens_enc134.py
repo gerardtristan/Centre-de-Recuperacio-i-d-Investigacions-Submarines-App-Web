@@ -12,15 +12,17 @@ from django.urls import reverse
 from apps.accounts.security import AREA_ADMIN, AREA_PERSONAL
 from apps.activities.tests.helpers import a_member
 from apps.activities.tests.test_card_photos import jpeg
-from apps.activities.tests.test_filings import levels, secretary  # noqa: F401
+from apps.activities.tests.test_filings import levels, padi_cert, secretary  # noqa: F401
+from apps.core.models import AuditEntry, Role, RolePermission
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
-from apps.licences import documents
-from apps.licences.models import LicenceAttachment, LicenceDocumentType
+from apps.licences import documents, types
+from apps.licences.models import LicenceAttachment, LicenceDocumentType, LicenceType
 
 from .test_documents_enc134 import asks, holder, homologation, licence, upload  # noqa: F401
 
 pytestmark = pytest.mark.django_db
 MISSING = "Falta la còpia del DNI"
+PRICES = reverse("administration:licences_prices")
 
 
 def page(client, url, data=None):
@@ -79,10 +81,11 @@ def test_there_is_a_maximum_and_the_identity_copy_has_its_own(asks, licence, hol
 def test_the_missing_copy_says_what_it_is_for_and_when_it_goes(
     asks, licence, holder, secretary, login_as
 ):
+    detail = reverse("administration:member_detail", args=[holder.person.member.pk])
     screens = (
         (holder, AREA_PERSONAL, (reverse("licences:mine"),
                                  reverse("licences:documents", args=[licence.pk]))),
-        (secretary, AREA_ADMIN, (reverse("administration:licences"),
+        (secretary, AREA_ADMIN, (reverse("administration:licences"), detail,
                                  reverse("administration:licence_documents", args=[licence.pk]))),
     )  # fmt: skip
     for account, area, urls in screens:
@@ -98,10 +101,97 @@ def test_the_missing_copy_says_what_it_is_for_and_when_it_goes(
             assert MISSING not in page(client, url), url
 
 
+def test_the_member_record_shows_what_each_account_may_open(
+    asks, licence, holder, secretary, make_admin, login_as
+):
+    photo, copy = upload(licence, holder), upload(licence, holder, identity=True)
+    detail = reverse("administration:member_detail", args=[holder.person.member.pk])
+    links = [reverse("administration:licence_document", args=[a.pk]) for a in (photo, copy)]
+    both = reverse("administration:licence_documents", args=[licence.pk])
+    text = page(login_as(secretary, AREA_ADMIN), detail)
+    assert all(link in text for link in (*links, both)) and "Puja o retira documents" in text
+
+    treasurer = make_admin(Role.Code.TREASURER)  # sense LC12, cap secció ni pàgina
+    client = login_as(treasurer, AREA_ADMIN)
+    assert 'id="documents"' not in page(client, detail)
+    assert client.get(both).status_code == 404
+    assert both not in page(client, reverse("administration:licences"))
+    RolePermission.objects.create(
+        role=Role.objects.get(code=Role.Code.TREASURER), permission_code=documents.PERMISSION,
+        scope="read",
+    )  # fmt: skip
+    for url in (detail, both):  # amb «Cons.» i sense C2: ni el DNI ni cap botó
+        text = page(client, url)
+        assert links[0] in text and links[1] not in text and "Puja " not in text
+    assert "Mode consulta" in text
+    assert client.post(both, sent()).status_code == 200 and documents.live().count() == 2
+
+
 def test_another_member_never_reaches_them(licence, homologation, login_as):
     client = login_as(a_member("Pau"), AREA_PERSONAL)
     for name, target in (("documents", licence), ("filing_identity", homologation)):
         assert client.get(reverse(f"licences:{name}", args=[target.pk])).status_code == 404
+
+
+def test_a_homologation_asks_for_the_copy_only_with_the_setting_on(
+    homologation, holder, secretary, login_as
+):
+    mine = reverse("activities:my_certifications")
+    own, admin = (
+        reverse(f"{space}:filing_identity", args=[homologation.pk])
+        for space in ("licences", "administration")
+    )
+    detail = reverse("administration:filing_detail", args=[homologation.pk])
+    client = login_as(holder, AREA_PERSONAL)
+    text = page(client, mine)
+    assert MISSING in text and own in text and "tramitar l'homologació" in text
+    form = page(client, own)
+    assert 'accept="image/jpeg,image/png,image/webp"' in form and "La llicència" not in form
+    assert MISSING not in page(client, own, sent(identity=True))
+    assert MISSING not in page(client, mine) and own in page(client, mine)
+    client = login_as(secretary, AREA_ADMIN)
+    assert admin in page(client, detail) and "Obre" in page(client, admin)
+
+
+def test_without_the_setting_nothing_about_the_copy_shows(holder, secretary, levels, login_as):
+    from apps.activities import filings
+
+    filing = filings.request_homologation(padi_cert(holder.person, levels[0]), by=holder)
+    client = login_as(holder, AREA_PERSONAL)
+    assert "DNI" not in page(client, reverse("activities:my_certifications"))
+    assert client.get(reverse("licences:filing_identity", args=[filing.pk])).status_code == 404
+    client = login_as(secretary, AREA_ADMIN)
+    assert "DNI" not in page(client, reverse("administration:filing_detail", args=[filing.pk]))
+
+
+def test_the_catalogue_says_what_is_asked_and_edits_the_kinds(annual, make_admin, login_as):
+    client = login_as(make_admin(Role.Code.TREASURER), AREA_ADMIN)  # LC8
+    assert "ja no la demana" not in page(client, PRICES)
+    assert "demana la còpia del DNI" in page(client, PRICES, {"tipus": annual.pk, "copia_dni": "1"})
+    assert LicenceType.objects.get(pk=annual.pk).requires_identity_copy
+    assert "ja no la demana" in page(client, PRICES, {"tipus": annual.pk, "copia_dni": "0"})
+
+    assert "Certificat inventat" in page(
+        client, PRICES, {"nou_document": "1", "d-nom": "Certificat inventat"}
+    )
+    new = LicenceDocumentType.objects.get(name="Certificat inventat")
+    page(client, PRICES, {"document": new.pk, "document_nom": "Certificat nou"})
+    page(client, PRICES, {"document": new.pk, "document_actiu": "0"})
+    new.refresh_from_db()
+    assert (new.name, new.active, new.is_identity) == ("Certificat nou", False, False)
+    renamed = AuditEntry.objects.get(action=types.ACTION_DOCUMENT_RENAMED)
+    assert (renamed.old_value, renamed.new_value) == ("Certificat inventat", "Certificat nou")
+    taken = {"document": new.pk, "document_nom": "Foto de la llicència"}
+    assert 'role="alert"' in page(client, PRICES, taken)
+    identity = LicenceDocumentType.objects.get(is_identity=True)
+    for change in ({"document_nom": "Una altra cosa"}, {"document_actiu": "0"}):
+        assert "no es pot canviar" in page(client, PRICES, {"document": identity.pk, **change})
+    identity.refresh_from_db()
+    assert identity.active and identity.name == "Document d'identitat"
+
+    client = login_as(make_admin(Role.Code.BOARD), AREA_ADMIN)  # LC8, «Cons.»
+    assert "document_actiu" not in page(client, PRICES)
+    assert client.post(PRICES, {"tipus": annual.pk, "copia_dni": "1"}).status_code == 404
 
 
 def test_ca_8_no_text_talks_about_health(asks, licence, homologation, holder, secretary, login_as):

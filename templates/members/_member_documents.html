@@ -1,0 +1,16 @@
+{% load i18n %}
+{# ENC-134 (RN-M06-29; LC12 i, per al DNI, C2): les llicències de la persona amb els seus documents. S'obren des d'aquí; pujar i retirar, a la pàgina de cada llicència. #}
+<table class="taula">
+  <caption class="visualment-amagat">{% translate "Documents de cada llicència" %}</caption>
+  <thead><tr><th scope="col">{% translate "Llicència" %}</th><th scope="col">{% translate "Documents" %}</th><th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th></tr></thead>
+  <tbody>
+    {% for row in s.rows %}
+      <tr>
+        <th scope="row" class="cel-nom">{{ row.licence.licence_type }}{% if row.licence.starts_on %} <span class="text-2">{{ row.licence.starts_on|date:"Y" }}</span>{% endif %}</th>
+        <td data-etiqueta="{% translate 'Documents' %}"><div>{% for document in row.documents %}<a href="{% url 'administration:licence_document' document.pk %}">{{ document.document_type }}<span class="visualment-amagat">, {{ document.uploaded_at|date:"d/m/Y" }}</span></a>{% if not forloop.last %} · {% endif %}{% empty %}{% if not row.missing %}—{% endif %}{% endfor %}{% if row.missing %} <span class="estat estat-avis"><span aria-hidden="true">◷</span> {% translate "Falta la còpia del DNI" %}</span>{% endif %}</div></td>
+        <td class="cel-accions"><a href="{% url 'administration:licence_documents' row.licence.pk %}">{% if s.can_upload %}{% translate "Puja o retira documents" %}{% else %}{% translate "Mira'ls tots" %}{% endif %}<span class="visualment-amagat">: {{ row.licence.licence_type }}</span></a></td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% include "members/_section_more.html" %}

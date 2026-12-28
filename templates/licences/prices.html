@@ -23,6 +23,7 @@
         <th scope="col">{% translate "Durada" %}</th>
         <th scope="col" class="cel-import">{% translate "Soci" %}</th>
         <th scope="col" class="cel-import">{% translate "No soci" %}</th>
+        <th scope="col">{% translate "Demana còpia del DNI" %}</th>
         <th scope="col">{% translate "Estat" %}</th>
         {% if can_edit %}<th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>{% endif %}
       </tr>
@@ -35,6 +36,8 @@
           <td data-etiqueta="{% translate 'Durada' %}">{{ licence_type.get_validity_rule_display }}</td>
           <td data-etiqueta="{% translate 'Soci' %}" class="cel-import">{% if row.member %}<span class="import">{{ row.member }}</span>{% else %}{% translate "Sense preu" %}{% endif %}</td>
           <td data-etiqueta="{% translate 'No soci' %}" class="cel-import">{% if row.non_member %}<span class="import">{{ row.non_member }}</span>{% else %}—{% endif %}</td>
+          <td data-etiqueta="{% translate 'Demana còpia del DNI' %}"><div>{% if licence_type.requires_identity_copy %}{% translate "Sí" %}{% else %}{% translate "No" %}{% endif %}
+            {% if can_edit %}<form method="post">{% csrf_token %}<input type="hidden" name="tipus" value="{{ licence_type.pk }}"><button class="boto boto-petit" type="submit" name="copia_dni" value="{% if licence_type.requires_identity_copy %}0{% else %}1{% endif %}">{% if licence_type.requires_identity_copy %}{% translate "No la demanis" %}{% else %}{% translate "Demana-la" %}{% endif %}<span class="visualment-amagat">: {{ licence_type.name }}</span></button></form>{% endif %}</div></td>
           <td data-etiqueta="{% translate 'Estat' %}">{% if licence_type.active %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Actiu" %}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">●</span> {% translate "Inactiu" %}</span>{% endif %}</td>
           {% if can_edit %}
             <td class="cel-accions">
@@ -48,7 +51,7 @@
           {% endif %}
         </tr>
       {% endwith %}{% empty %}
-        <tr><td colspan="7">{% translate "Encara no hi ha cap tipus de llicència." %}</td></tr>
+        <tr><td colspan="8">{% translate "Encara no hi ha cap tipus de llicència." %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
@@ -66,6 +69,46 @@
       {% with form=type_form %}{% include "_errata.html" %}{% endwith %}
       {% for field in type_form %}{% include "accounts/_camp.html" %}{% endfor %}
       <div class="accions"><button class="boto" type="submit" name="nou_tipus" value="1">{# D19: el principal és «Desa el preu», la feina més freqüent #}{% translate "Crea el tipus" %}</button></div>
+    </form>
+  {% endif %}
+  {# ENC-134 (RN-M06-29): el document d'identitat no es canvia; es demana, o no, a cada tipus de llicència. #}
+  <h2>{% translate "Documents que s'hi poden pujar" %}</h2>
+  <p class="text-2">{% translate "La còpia del DNI només es pot pujar si el tipus de llicència la demana i mentre es tramita. Demana-la només si la federació l'exigeix." %}</p>
+  <table class="taula">
+    <caption class="visualment-amagat">{% translate "Tipus de document d'una llicència" %}</caption>
+    <thead><tr><th scope="col">{% translate "Document" %}</th><th scope="col">{% translate "Estat" %}</th>{% if can_edit %}<th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>{% endif %}</tr></thead>
+    <tbody>
+      {% for document in document_types %}
+        <tr>
+          <th scope="row" class="cel-nom">{{ document.name }}</th>
+          <td data-etiqueta="{% translate 'Estat' %}">{% if document.is_identity %}{% translate "Segons el tipus de llicència" %}{% elif document.active %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Actiu" %}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">●</span> {% translate "Inactiu" %}</span>{% endif %}</td>
+          {% if can_edit %}<td class="cel-accions">{% if not document.is_identity %}<div class="accions">
+            <form method="post">
+              {% csrf_token %}
+              <input type="hidden" name="document" value="{{ document.pk }}">
+              <button class="boto boto-petit" type="submit" name="document_actiu" value="{% if document.active %}0{% else %}1{% endif %}">{% if document.active %}{% translate "Desactiva" %}{% else %}{% translate "Activa" %}{% endif %}<span class="visualment-amagat">: {{ document.name }}</span></button>
+            </form>
+            <details data-dialeg="{% translate 'Canvia el nom del document' %}">
+              <summary class="boto boto-petit boto-text">{% translate "Canvia el nom" %}<span class="visualment-amagat">: {{ document.name }}</span></summary>
+              <form class="formulari" method="post">
+                {% csrf_token %}
+                <input type="hidden" name="document" value="{{ document.pk }}">
+                <div class="camp"><label for="document-{{ document.pk }}">{% translate "Nom del document" %}</label><input id="document-{{ document.pk }}" name="document_nom" value="{{ document.name }}" maxlength="80" required></div>
+                <div class="accions"><button class="boto" type="submit">{% translate "Desa el nom" %}</button></div>
+              </form>
+            </details>
+          </div>{% endif %}</td>{% endif %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if can_edit %}
+    <form class="formulari" method="post" novalidate>
+      {% csrf_token %}
+      <h3>{% translate "Un document nou" %}</h3>
+      {% with form=document_form %}{% include "_errata.html" %}{% endwith %}
+      {% for field in document_form %}{% include "accounts/_camp.html" %}{% endfor %}
+      <div class="accions"><button class="boto" type="submit" name="nou_document" value="1">{% translate "Crea el document" %}</button></div>
     </form>
   {% endif %}
   <h2>{% translate "Historial de preus" %}</h2>
