@@ -9,6 +9,12 @@
     <p class="etiqueta-seccio">{% translate "No soci" %}</p>
     <h1>{{ person }}</h1>
     {% if vis.full %}<p class="text-2">{% blocktranslate with date=person.created_at|date:"d/m/Y" %}Alta com a no soci: {{ date }}{% endblocktranslate %}</p>{% endif %}
+    {% if can_join or can_edit %}
+      <div class="accions">
+        {% if can_join %}<a class="boto boto-principal boto-petit" href="{% url 'administration:join_in_person' %}?persona={{ person.pk }}">{% translate "Fes-lo soci" %}</a>{% endif %}
+        {% if can_edit %}<a class="boto boto-petit" href="{% url 'administration:non_member_edit' person.pk %}">{% translate "Edita les dades" %}</a>{% endif %}
+      </div>
+    {% endif %}
   </header>
   {% for message in messages %}
     <div class="avis {% if message.level_tag == 'error' %}avis-error{% else %}avis-ok{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>

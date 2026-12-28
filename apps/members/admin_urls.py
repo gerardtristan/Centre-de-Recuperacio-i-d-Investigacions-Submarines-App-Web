@@ -38,6 +38,9 @@ urlpatterns = [
     path("no-socis/", admin_non_members.non_members_view, name="non_members"),
     path("no-socis/<int:pk>/", admin_non_members.non_member_view, name="non_member_detail"),
     path(
+        "no-socis/<int:pk>/edita/", admin_non_members.non_member_edit_view, name="non_member_edit"
+    ),
+    path(
         "no-socis/<int:pk>/seccio/<slug:key>/",
         admin_non_members.non_member_section_view,
         name="non_member_section",

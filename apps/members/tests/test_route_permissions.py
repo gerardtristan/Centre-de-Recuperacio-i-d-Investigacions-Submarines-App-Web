@@ -83,6 +83,7 @@ OBJECT_FOR_ROUTE = {
     "administration:physical_card_delivered": "physical_order",  # T-DX-227b
     "administration:cluber_undo": "cluber_batch",  # ENC-001
     "administration:non_member_detail": "guest",  # ENC-138
+    "administration:non_member_edit": "guest",
 }
 # ENC-138: cada secció de la fitxa de no soci demana, a més, el permís del seu mòdul.
 ALSO_NEEDS = {"administration:non_member_section": (("members.field.identity", False),)}

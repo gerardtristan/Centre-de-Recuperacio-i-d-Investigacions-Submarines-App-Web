@@ -9,13 +9,17 @@
 
 from dataclasses import dataclass
 
+from django.http import Http404
+
 from apps.accounts.models import Account
 from apps.core.models import Person
 from apps.core.permission_catalog import SCOPE_ALL
-from apps.core.permissions import has_perm, scope_for
+from apps.core.permissions import effective_permissions, has_perm, scope_for
 
-from . import roster
-from .permissions import P24, P25
+from . import member_edit, roster
+from .permissions import M2, P24, P25
+
+CONTACT_FIELDS = ("phone", "landline", "address", "postal_code", "city", "province")  # P25
 
 
 @dataclass(frozen=True)
@@ -58,6 +62,43 @@ def visibility_for(viewer, person, perms) -> Visibility | None:
         identity=full and has_perm(viewer, roster.IDENTITY, permissions=perms),
         birth_date=full and has_perm(viewer, roster.BIRTH_DATE, permissions=perms),
     )
+
+
+def editable_fields(viewer, vis, perms) -> tuple[str, ...]:
+    """M2 amb edició i P24: el nom i el correu i, amb el permís que els deixa veure, la resta."""
+    if not (vis.full and has_perm(viewer, M2, write=True, permissions=perms)):
+        return ()
+    return (
+        *member_edit.NAME_FIELDS,
+        "contact_email",
+        *(CONTACT_FIELDS if vis.contact else ()),
+        *(("id_document_type", "id_document_number") if vis.identity else ()),
+        *(member_edit.BIRTH_DATE_FIELDS if vis.birth_date else ()),
+    )
+
+
+def edit(person, *, by, fields, request=None) -> list[str]:
+    """Torna els camps que han canviat. Sense el permís d'algun camp, o si la persona ja té fitxa de
+    soci, «no trobat». Ningú no hi edita les seves: qui té compte d'administrador no té fitxa."""
+    perms = effective_permissions(by)
+    vis = visibility_for(by, person, perms)
+    allowed = editable_fields(by, vis, perms) if vis else ()
+    if not allowed or set(fields) - set(allowed) or not people().filter(pk=person.pk).exists():
+        raise Http404
+    return member_edit.save_person(person, by=by, fields=fields, request=request)
+
+
+def join_initial(person, vis) -> dict:
+    """«Fes-lo soci»: el que la fitxa ja sap, i qui fa l'alta pot veure, per omplir el formulari."""
+    names = [*member_edit.NAME_FIELDS, "contact_email"]
+    names += ["phone", "address"] if vis.contact else []
+    names += member_edit.BIRTH_DATE_FIELDS if vis.birth_date else []
+    known = {name: getattr(person, name) for name in names}
+    if vis.identity:
+        passport = person.id_document_type == Person.DocumentType.PASSPORT
+        known["id_document"] = person.id_document_number
+        known["id_document_kind"] = person.id_document_type if passport else ""
+    return known
 
 
 def has_file(request, person) -> bool:

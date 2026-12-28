@@ -289,7 +289,8 @@ def test_more_rows_come_from_this_file_and_open_without_javascript(make_admin, g
         enrol(guest, admin, f"Sortida {day}", admin.person, day=day)
     client = client_for(admin)
     page = html(client, guest, "?obre=activitats")
-    assert 'id="activitats" open' in page and "/socis/" not in page
+    assert 'id="activitats" open' in page
+    assert reverse("administration:member_section", args=[guest.pk, "activitats"]) not in page
     assert f"{rows(guest, 'activitats')}?files=" in page
     assert f"{url(guest)}?obre=activitats&amp;files=" in page
     more = client.get(rows(guest, "activitats"), {"files": 50}).content.decode()

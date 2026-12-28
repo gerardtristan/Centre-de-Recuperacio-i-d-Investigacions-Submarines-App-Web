@@ -6,7 +6,7 @@
 {% block content %}
   {# T-DX-65 (§5.3): capçalera comuna; a l'escriptori, el formulari de 40rem i l'ajuda plegada al costat. Només disposició: els camps, el permís i el POST són els mateixos. #}
   <header class="capcalera-pagina">
-    <p class="etiqueta-seccio">{% translate "Fitxa del soci" %}</p>
+    <p class="etiqueta-seccio">{% if member %}{% translate "Fitxa del soci" %}{% else %}{% translate "No soci" %}{% endif %}</p>
     <h1>{% translate "Edita les dades" %}</h1>
     <p>{{ person }}{% if member.member_number %} · <span class="codi">{% blocktranslate with number=member.member_number %}Soci {{ number }}{% endblocktranslate %}</span>{% endif %}</p>
   </header>
@@ -22,16 +22,17 @@
       {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
       <div class="accions">
         <button class="boto boto-principal" type="submit">{% translate "Desa els canvis" %}</button>
-        <a class="boto boto-text" href="{% url 'administration:member_detail' member.pk %}">{% translate "Cancel·la" %}</a>
+        <a class="boto boto-text" href="{{ back_url }}">{% translate "Cancel·la" %}</a>
       </div>
     </form>
-    <section class="columna-lateral" aria-labelledby="ajuda-titol">
+    {# L'ajuda parla del soci: a la fitxa de qui no ho és (ENC-138), no hi surt. #}
+    {% if member %}<section class="columna-lateral" aria-labelledby="ajuda-titol">
       <h2 class="etiqueta-seccio" id="ajuda-titol">{% translate "Ajuda" %}</h2>
       {# T-M00-08e: la resposta és un text editable (àrea de socis); text pla, escapat. #}
       {% load textos %}{% text_ajuda "texts-members.ajuda-edicio-soci" as ajuda %}
       <details class="recoveco-p" name="ajuda" open><summary><span>{{ ajuda.question }}</span><span class="recoveco-mes" aria-hidden="true"></span></summary><div class="recoveco-resp"><p>{{ ajuda.text|linebreaksbr }}</p></div></details>
-    </section>
+    </section>{% endif %}
     </div>
   {% endif %}
-  <p class="enllacos"><a href="{% url 'administration:member_detail' member.pk %}">{% translate "Tornar a la fitxa" %}</a></p>
+  <p class="enllacos"><a href="{{ back_url }}">{% translate "Tornar a la fitxa" %}</a></p>
 {% endblock %}

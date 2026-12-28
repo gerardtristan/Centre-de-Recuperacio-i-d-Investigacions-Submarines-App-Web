@@ -111,6 +111,7 @@ ROUTES = {
     # (`non_members.visibility_for`), i cada secció torna a demanar el seu permís.
     "administration:non_member_detail": _both((P24, READ)),
     "administration:non_member_section": _both((P24, READ)),
+    "administration:non_member_edit": _both((M2, WRITE), (P24, READ)),
     "administration:fee_mark_unpaid": _both((P9, WRITE)),
     "administration:fee_unmark_unpaid": _both((P9, WRITE)),
     # 079 (A-17, RN-M01-89): marcar com a revisat el pagament d'un soci de baixa.

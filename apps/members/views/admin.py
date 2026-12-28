@@ -23,9 +23,8 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.core.files.uploadhandler import MemoryFileUploadHandler, StopUpload
 from django.core.paginator import Paginator
-from django.db import transaction
 from django.db.models import Q
-from django.http import HttpResponse, HttpResponseBadRequest
+from django.http import Http404, HttpResponse, HttpResponseBadRequest
 from django.http.multipartparser import MultiPartParserError
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -62,6 +61,7 @@ from apps.members import (
     join,
     member_edit,
     member_requests,
+    non_members,
     roster,
     services,
 )
@@ -71,7 +71,7 @@ from apps.members.forms import LEGAL_LABELS, JoinForm
 from apps.members.imports import cluber, final
 from apps.members.models import AnnualFee, Member, MemberCard, MemberRequest
 from apps.members.services import OwnMemberChange
-from apps.members.views import admin_member_sections
+from apps.members.views import admin_member_sections, admin_non_members
 from apps.members.views.public import PREVIEW, render_preview
 
 FIELD = "fitxer"
@@ -368,18 +368,33 @@ def join_in_person_view(request):
     texts = join.current_texts()
     if texts is None:
         return render(request, "members/join_in_person.html", {"unavailable": True}, status=503)
+    person, known = None, None
+    if "persona" in request.GET:  # «Fes-lo soci» (ENC-138): només l'identificador, mai cap dada
+        vis, person, perms = admin_non_members.open_file(request, request.GET["persona"])
+        if vis is None:
+            return redirect("administration:member_detail", person.pk)
+        if not vis.full or person.status != Person.Status.ACTIVE:
+            raise Http404
+        known = non_members.join_initial(person, vis)
     done = request.session.pop(JOIN_DONE_KEY, None) if request.method == "GET" else None
-    form = JoinForm(request.POST or None, texts=texts, in_person=True)
+    form = JoinForm(request.POST or None, texts=texts, in_person=True, initial=known)
     if request.method == "POST" and request.POST.get(PREVIEW):
         return render_preview(request, form)
+    outcome = None
     if request.method == "POST" and form.is_valid():
-        with transaction.atomic():
+        try:
             outcome = join.submit(
                 form.cleaned_data,
                 channel=MemberRequest.Channel.IN_PERSON,
                 by=request.user,
                 request=request,
+                person=person,
             )
+        except ValidationError as error:
+            if person is None:
+                raise
+            form.add_error(None, error)
+    if outcome is not None:
         can_see = has_perm(request.user, "members.requests.view")
         request.session[JOIN_DONE_KEY] = {
             "duplicate": can_see and outcome.duplicate,
@@ -388,7 +403,7 @@ def join_in_person_view(request):
         response = redirect("administration:join_in_person")
         response.status_code = 303
         return response
-    context = {"form": form, "texts": texts, "done": done}
+    context = {"form": form, "texts": texts, "done": done, "person": person}
     return render(request, "members/join_in_person.html", context)
 
 

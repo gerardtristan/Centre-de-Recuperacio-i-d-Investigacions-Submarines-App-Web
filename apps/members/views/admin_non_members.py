@@ -10,10 +10,13 @@ compte d'emergència ni qui té un compte d'administrador (P-1118 B, decisió 13
 from types import SimpleNamespace
 
 from django import forms
+from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.db.models import Exists, OuterRef, Q, Sum
 from django.db.models.functions import Coalesce
 from django.http import Http404, HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext as _now
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
@@ -25,11 +28,13 @@ from apps.core.listing import Listing, ListingForm, between, full_name, matches
 from apps.core.models import Person
 from apps.core.permissions import has_perm, permission_required, request_permissions
 
-from .. import non_members, roster
+from .. import join, member_edit, non_members, roster
 from ..fees import UNPAID_CHARGE
-from ..models import Member, MemberRequest
-from ..permissions import P3A, P24, P25
+from ..models import Member
+from ..permissions import M2, P2, P3A, P24, P25
 from . import admin_member_sections as shared
+
+CERTIFICATIONS = "activities.certifications.manage"  # AC29, del 02
 
 ORDERS = {
     "nom": ["last_name", "first_name"],
@@ -120,6 +125,46 @@ def _payments(request, who, vis, perms, shown):
     return section | {"owed": owed, "summary": summary}
 
 
+def _more(first, total) -> str:
+    """La línia plegada: la primera fila i quantes n'hi ha més."""
+    more = _now(" · %(n)s més") % {"n": total - 1} if total > 1 else ""
+    return f"{first}{more}"
+
+
+def _licences(request, who, vis, perms, shown):
+    """LC4 i, per a la caducitat i el número, C6: ho decideix el llistat del 06."""
+    from apps.licences import listing  # el 06 importa el 01
+
+    if not vis.full or not has_perm(request.user, listing.LIST_PERMISSION, permissions=perms):
+        return None
+    found = listing.found(request.user).filter(person=who.person).order_by("-starts_on", "-pk")
+    total = found.count()
+    rows = listing.rows(request.user, found[:shown])
+    return {
+        "rows": rows,
+        "total": total,
+        "details": has_perm(request.user, listing.DETAILS_FIELD, permissions=perms),
+        "summary": _more(rows[0].licence_type, total) if rows else _now("Cap llicència"),
+    }
+
+
+def _certifications(request, who, vis, perms, shown):
+    """AC29; carregar-les i verificar-les es fa a la pantalla del 02, que ho torna a comprovar."""
+    from apps.activities import certifications  # el 02 importa el 01
+
+    if not vis.full or not has_perm(request.user, CERTIFICATIONS, permissions=perms):
+        return None
+    found = [
+        {"certification": c, "origin": certifications.ORIGIN_LABELS[certifications.origin(c)]}
+        for c in certifications.of(who.person, with_rejected=True)
+    ]
+    return {
+        "rows": found[:shown],
+        "total": len(found),
+        "summary": _more(found[0]["certification"], len(found)) if found else _now("Cap titulació"),
+    }
+
+
 SCREEN = shared.Screen(
     {
         "activitats": (
@@ -128,6 +173,12 @@ SCREEN = shared.Screen(
             _activities,
         ),
         "pagaments": (_("Pagaments"), "members/_non_member_payments.html", _payments),
+        "llicencies": (_("Llicències"), "members/_non_member_licences.html", _licences),
+        "titulacions": (
+            _("Titulacions"),
+            "members/_non_member_certifications.html",
+            _certifications,
+        ),
         "consentiments": (_("Consentiments"), "members/_member_consents.html", shared._consents),
     },
     "administration:non_member_detail",
@@ -135,11 +186,13 @@ SCREEN = shared.Screen(
 )
 
 
-def _open(request, pk):
+def open_file(request, pk):
     """El que se'n veu, la persona i els permisos. Si ja és sòcia, `None` i el soci: la seva fitxa
     és l'altra. Sense permís sobre la persona, «no trobat», com si no existís."""
     perms = request_permissions(request)
     if not any(has_perm(request.user, code, permissions=perms) for code in (P24, P25)):
+        raise Http404
+    if not str(pk).isdecimal():  # a `?persona=` hi pot haver qualsevol text
         raise Http404
     member = Member.objects.filter(person_id=pk).first()
     if member is not None:
@@ -166,35 +219,83 @@ def _who(person):
 
 @never_cache
 def non_member_view(request, pk):
-    return _file(request, *_open(request, pk))  # el permís es comprova abans que el mètode
+    return _file(request, *open_file(request, pk))  # el permís es comprova abans que el mètode
 
 
 @require_GET
 def _file(request, vis, person, perms):
     if vis is None:
         return redirect("administration:member_detail", person.pk)
-    can_see_joins = vis.full and has_perm(request.user, P3A, permissions=perms)
+    who = _who(person)
+    active = person.status == Person.Status.ACTIVE
+    # Només qui veu les sol·licituds sap que n'hi ha una; el servei no en crea mai cap segona.
+    pending = vis.full and has_perm(request.user, P3A, permissions=perms) and join.pending(person)
     context = {
         "person": person,
         "vis": vis,
-        "active": person.status == Person.Status.ACTIVE,
+        "active": active,
         "account": vis.full and person.accounts.filter(kind=Account.Kind.PERSONAL).exists(),
         "document": roster.document_label(person) if vis.identity else "",
         # Sense C1, només la franja d'edat; la data no arriba a la plantilla (RN-M01-48).
         "birth_date": person.birth_date if vis.birth_date else None,
         "age_band": persons.age_band(person) if vis.full and not vis.birth_date else None,
-        "pending_join": can_see_joins
-        and person.member_requests.filter(
-            kind=MemberRequest.Kind.JOIN, status=MemberRequest.Status.PENDING
-        ).first(),
-        "sections": shared.sections_for(request, _who(person), vis, perms, SCREEN),
+        "pending_join": pending,
+        # «Edita les dades» (M2) i «Fes-lo soci» (P2): la ruta i el servei ho tornen a comprovar.
+        "can_edit": active and bool(non_members.editable_fields(request.user, vis, perms)),
+        "can_join": active
+        and vis.full
+        and not pending
+        and has_perm(request.user, P2, write=True, permissions=perms),
+        "member": who,
+        "sections": shared.sections_for(request, who, vis, perms, SCREEN),
     }
     return render(request, "members/non_member_detail.html", context)
 
 
 @never_cache
+@permission_required(M2, write=True)
+@require_http_methods(["GET", "POST"])
+def non_member_edit_view(request, pk):
+    """M2 i P24. El servei torna a comprovar el permís i els camps; un camp que el compte no pot
+    veure no hi surt, i si la petició el porta, s'ignora."""
+    vis, person, perms = open_file(request, pk)
+    if vis is None:  # ha passat a ser sòcia mentre s'editava
+        messages.error(request, _("Aquesta persona ja és sòcia: edita-la des d'aquí."))
+        return redirect("administration:member_detail", person.pk)
+    fields = non_members.editable_fields(request.user, vis, perms)
+    if not fields:
+        raise Http404
+    form = member_edit.MemberDataForm(
+        request.POST or None, person=person, fields=fields,
+        may_lack=("last_name", "contact_email", "phone"),
+    )  # fmt: skip
+    if request.method == "POST" and form.is_valid():
+        try:
+            changed = non_members.edit(
+                person, by=request.user, fields=form.person_fields(), request=request
+            )
+        except ValidationError as error:
+            form.add_error(None, error)
+        else:
+            if changed:
+                messages.success(request, _("Canvis desats. Queden al registre d'activitat."))
+            else:
+                messages.info(request, _("No hi havia cap canvi per desar."))
+            response = redirect("administration:non_member_detail", person.pk)
+            response.status_code = 303
+            return response
+    context = {
+        "person": person,
+        "form": form,
+        "anonymised": person.status != Person.Status.ACTIVE,
+        "back_url": reverse("administration:non_member_detail", args=[person.pk]),
+    }
+    return render(request, "members/member_edit.html", context)
+
+
+@never_cache
 def non_member_section_view(request, pk, key):
-    vis, person, perms = _open(request, pk)
+    vis, person, perms = open_file(request, pk)
     if vis is None:
         raise Http404
     rows = shared.section_rows(request, _who(person), vis, perms, key, SCREEN)
