@@ -278,6 +278,7 @@ ENTRIES = (
             "administration:licences_export",
             "administration:licences_cancel",  # ENC-007
             "administration:licences_declare",  # ENC-045 (LC3)
+            "administration:licence_documents",  # ENC-134
         ),
     ),  # T-M06-09 (vistes v1); text i lloc per revisar amb DISSENY
     (
@@ -355,6 +356,7 @@ ENTRIES = (
             "administration:certification_photo",  # T-M02-42b (AC25)
             "administration:course_filings",  # T-M02-45b; enllaç a «Homologacions» (ENC-045)
             "administration:filings_csv",
+            "administration:filing_identity",  # ENC-134: la còpia del DNI d'una homologació
         ),
     ),  # T-M02-44b; text i lloc per revisar amb DISSENY
     (

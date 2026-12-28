@@ -108,6 +108,8 @@ def test_p1124_the_secretary_sends_and_revokes_a_link(page, live_server, texts, 
     # T-DX-334: l'Inici té la cua de feina
     menu_entry(page, "Pagaments de persones sense compte").click()
     expect(page.get_by_role("rowheader", name="Mar Convidada Inventada")).to_be_visible()
+    entry = page.locator("#barra-lateral a[aria-current=page]")  # el nom llarg no desborda
+    assert entry.evaluate("a => a.scrollWidth <= a.clientWidth")
     page.get_by_role("button", name=re.compile("Genera i envia")).click()
     expect(page.get_by_text("Enllaç enviat al correu de contacte")).to_be_visible()
     review("secretaria-enllac-enviat")

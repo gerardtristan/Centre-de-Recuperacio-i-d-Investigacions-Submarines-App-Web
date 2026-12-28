@@ -69,6 +69,7 @@ ENTRIES = {
             "members:erase",
             "members:export_data",
             "licences:mine",
+            "licences:documents",  # ENC-134
         ),
     ),
     "security": (
@@ -111,7 +112,7 @@ ENTRIES = {
         _("Titulacions"),
         "badge-check",
         None,
-        ("activities:my_certification_photo",),
+        ("activities:my_certification_photo", "licences:filing_identity"),
     ),
     "invoices": (
         "invoicing:my_invoices",

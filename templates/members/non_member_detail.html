@@ -9,11 +9,10 @@
     <p class="etiqueta-seccio">{% translate "No soci" %}</p>
     <h1>{{ person }}</h1>
     {% if vis.full %}<p class="text-2">{% blocktranslate with date=person.created_at|date:"d/m/Y" %}Alta com a no soci: {{ date }}{% endblocktranslate %}</p>{% endif %}
-    {% if can_join or can_edit or can_invite %}
+    {% if can_join or can_edit %}
       <div class="accions">
         {% if can_join %}<a class="boto boto-principal boto-petit" href="{% url 'administration:join_in_person' %}?persona={{ person.pk }}">{% translate "Fes-lo soci" %}</a>{% endif %}
         {% if can_edit %}<a class="boto boto-petit" href="{% url 'administration:non_member_edit' person.pk %}">{% translate "Edita les dades" %}</a>{% endif %}
-        {% if can_invite %}<form method="post" action="{% url 'administration:person_invite' person.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="boto boto-petit" type="submit">{% if account.sent_at %}{% translate "Torna a enviar la invitació del compte" %}{% else %}{% translate "Envia la invitació del compte" %}{% endif %}</button></form>{% endif %}
       </div>
     {% endif %}
   </header>
@@ -22,6 +21,14 @@
   {% endfor %}
   {% if not active %}<div class="avis avis-avis" role="status">{% translate "Les dades d'aquesta persona estan anonimitzades." %}</div>{% endif %}
   {% if pending_join %}<div class="avis avis-avis" role="status">{% translate "Té una alta de soci pendent." %} <a href="{% url 'administration:join_request_detail' pending_join.pk %}">{% translate "Revisa l'alta" %}</a></div>{% endif %}
+
+  {# ENC-138: el compte és la norma (ENC-140). El botó no és el principal: la capçalera ja en té un (D19). #}
+  {% if can_invite %}
+    <div class="avis avis-avis avis-accio" id="sense-compte">
+      <p><strong>{% translate "Encara no té compte." %}</strong> {% translate "Amb el compte veurà les seves inscripcions i pagarà des d'allà." %}</p>
+      <form method="post" action="{% url 'administration:person_invite' person.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="boto" type="submit">{% icona "mail" %} {% if account.sent_at %}{% translate "Torna a enviar la invitació del compte" %}{% else %}{% translate "Envia la invitació del compte" %}{% endif %}</button></form>
+    </div>
+  {% endif %}
 
   <div class="graella-2 graella-5-7 fitxa-soci">
     <section aria-labelledby="dades-titol">
@@ -43,6 +50,12 @@
     </section>
 
     <div class="disposicio-pagina fitxa-taules">
+      {% for s in sections %}{% if s.key == "pagaments" and s.owed %}
+        <section class="targeta" id="pendent" aria-labelledby="pendent-titol">
+          <h2 id="pendent-titol">{{ s.summary }}</h2>
+          {% for row in s.owed %}<p class="text-2">{{ row.charge.concept }} · <span class="import">{{ row.amount }}</span></p>{% endfor %}
+        </section>
+      {% endif %}{% endfor %}
       {% for s in sections %}
         <details class="targeta seccio-plegable" id="{{ s.key }}"{% if s.open %} open{% endif %}>
           <summary><h2 class="seccio-titol" id="{{ s.key }}-titol">{{ s.title }}</h2><span class="seccio-resum">{% include "members/_section_summary.html" %}</span>{% icona "chevron-right" %}</summary>

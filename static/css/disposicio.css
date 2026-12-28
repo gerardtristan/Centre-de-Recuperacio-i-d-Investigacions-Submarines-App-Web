@@ -137,6 +137,9 @@
   .fitxa-soci > *, .fitxa-soci > .fitxa-carnet { grid-column: 1; }
   .fitxa-soci > .fitxa-taules { grid-column: 2; grid-row: 1 / -1; }
 }
+/* ENC-138: avís amb la seva acció: el botó, a la dreta si hi cap i a sota si no */
+.avis-accio { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--e-3); }
+.avis-accio strong { display: inline; }
 /* «Més» a la capçalera: la llista es col·loca respecte a la fila d'accions (no al botó), perquè no
    surti de la pàgina a 320 px; amb les accions a la dreta, s'obre cap a l'esquerra */
 .capcalera-pagina > .accions { position: relative; }
