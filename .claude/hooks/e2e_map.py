@@ -1359,6 +1359,7 @@ MAP = {
     ),
     "test_reassignar_dx256.py": (
         "templates/previews/reassignar.html",
+        "templates/core/calendari/_reassigna.html",
         "static/css/reasigna.css",
     ),
     "test_fotos_dx257.py": (
