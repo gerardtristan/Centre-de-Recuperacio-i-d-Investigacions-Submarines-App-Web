@@ -166,7 +166,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-154](../plans/millores-2026-12/lot-h.md#enc-154) | DISSENY i PILOT | Millora | La pàgina d'inici | l'ENC-153 | — |
 | [ENC-155](../plans/millores-2026-12/lot-h.md#enc-155) | DISSENY i PILOT | Millora | Una barra de pestanyes per a tot | l'ENC-136 | — |
 | [ENC-156](../plans/millores-2026-12/lot-h.md#enc-156) | PILOT i DISSENY | Millora | Fixar, tancar-les totes, córrer i tirar enrere | l'ENC-155 | — |
-| [ENC-157](../plans/millores-2026-12/lot-i.md#enc-157) | DISSENY | Millora | Estructura i gest | — | en part a la #1149 i la #1164: Solapas, Trámite i Teletipo, acceptats (decisió 135); Retorno, a la #1194, acceptat pel propietari el 28/12/2026; Recoveco i Hojaldre, a la #1204, esperen el sí |
+| [ENC-157](../plans/millores-2026-12/lot-i.md#enc-157) | DISSENY | Millora | Estructura i gest | — | en part a la #1149 i la #1164: Solapas, Trámite i Teletipo, acceptats (decisió 135); Retorno, a la #1194, acceptat pel propietari el 28/12/2026; Recoveco i Hojaldre, a la #1204, acceptats pel propietari el 28/12/2026 (decisió 137) |
 | [ENC-158](../plans/millores-2026-12/lot-j.md#enc-158) | PILOT i DISSENY | Millora | J-1. Triar i moure un bloc sense recarregar | — | fet a la #1138 i la #1141; dues persones, #1168 |
 | [ENC-159](../plans/millores-2026-12/lot-j.md#enc-159) | PILOT | Millora | J-2. Escriure sobre la pàgina | l'ENC-158 | fet a la #1160, la #1161 i la #1162; retocs a la #1198 |
 | [ENC-160](../plans/millores-2026-12/lot-j.md#enc-160) | DISSENY i PILOT | Millora | J-3. «+» entre blocs i seccions ja fetes | l'ENC-158 | — |
@@ -174,20 +174,21 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-162](../plans/millores-2026-12/lot-j.md#enc-162) | PILOT i DISSENY | Millora | J-5. Arrossegar a la pàgina i columnes | l'ENC-160 | — |
 | [ENC-163](../plans/millores-2026-12/lot-a.md#enc-163) | DISSENY i PILOT | Millora | Els imports es veuen i s'escriuen com a euros | — | fet: (a) a la #1140, (b) a la #1158 |
 | [ENC-164](../plans/millores-2026-12/lot-e.md#enc-164) | PILOT i DISSENY | Millora | Dades pròpies als resultats i a les activitats | l'ENC-142 i l'ENC-146 | — |
-| [ENC-165](../plans/millores-2026-12/lot-i.md#enc-165) | PILOT i DISSENY | Millora | El calendari de l'administració | l'ENC-142 i l'ENC-169 | — |
+| [ENC-165](../plans/millores-2026-12/lot-i.md#enc-165) | PILOT i DISSENY | Millora | El calendari de l'administració | l'ENC-142 i l'ENC-169 | en part: les peces de (a), a la #1222; falten el servidor, (b) i (c) |
 | [ENC-166](../plans/millores-2026-12/lot-i.md#enc-166) | PILOT i DISSENY | Millora | Finances per àmbit i pagaments pendents per antiguitat | — | — |
 | [ENC-167](../plans/millores-2026-12/lot-i.md#enc-167) | PILOT i DISSENY | Millora | Guardar una activitat | — | — |
 | [ENC-168](../plans/millores-2026-12/lot-i.md#enc-168) | DISSENY i PILOT | Millora | Signatures de correu | — | — |
 | [ENC-169](../plans/millores-2026-12/lot-a.md#enc-169) | DISSENY i PILOT | Millora | Finestres emergents i reconfirmacions | — | fet a la #1143 i la #1156 |
 | [ENC-170](../plans/millores-2026-12/lot-e.md#enc-170) | PILOT i DISSENY | Millora | Triar dates amb el calendari del club | — | fet a la #1192 i la #1197; estil del mes, a la #1201; retocs, a la #1203 |
 | [ENC-171](../plans/millores-2026-12/lot-i.md#enc-171) | PILOT i DISSENY | Millora | Disponibilitat d'instructors i quadrant | l'ENC-165 | — |
-| [ENC-172](../plans/millores-2026-12/lot-i.md#enc-172) | DISSENY i PILOT | Millora | «Com va»: el recorregut, a l'àrea del soci | l'ENC-135 | — |
+| [ENC-172](../plans/millores-2026-12/lot-i.md#enc-172) | DISSENY i PILOT | Millora | «Com va»: el recorregut, a l'àrea del soci | l'ENC-135 | feta en part: la peça i la mostra, a la #1220; falten els serveis |
 | [ENC-173](../plans/millores-2026-12/lot-b.md#enc-173) | PILOT i DISSENY | Millora | Quant triga cada tràmit | l'ENC-129 | — |
 | [ENC-174](../plans/millores-2026-12/lot-h.md#enc-174) | DISSENY i PILOT | Millora | La barra del mòbil recorda on eres | — | fet a la #1194, acceptat el 28/12/2026; la part de l'administració, amb l'ENC-155 |
 | [ENC-175](../plans/millores-2026-12/lot-h.md#enc-175) | DISSENY i PILOT | Millora | Dues pantalles de costat | l'ENC-156 | — |
 | [ENC-176](../plans/millores-2026-12/lot-j.md#enc-176) | PILOT i DISSENY | Millora | El mapa de la web | l'ENC-158 | — |
 | [ENC-177](../plans/millores-2026-12/lot-j.md#enc-177) | DISSENY i PILOT | Millora | Aspecte de tota la pàgina i vista per amplades | l'ENC-158 | — |
 | [ENC-178](../plans/millores-2026-12/lot-j.md#enc-178) | PILOT i DISSENY | Millora | La biblioteca de fotos del club | l'ENC-161 | — |
+| [ENC-179](#enc-179) | PILOT | Important | Les respostes del 28/12/2026 i nou mancances del lot del 24/12/2026 | — (decisió 137) | — |
 
 Els encàrrecs ENC-119 a ENC-178 són els deu lots de millores de la [decisió 134](../decisions/134-millores-de-la-plataforma-lots-a-a-j.md). L'especificació de cadascun i l'ordre són a [`docs/plans/millores-2026-12/`](../plans/millores-2026-12/README.md).
 
@@ -1136,3 +1137,13 @@ Els encàrrecs ENC-119 a ENC-178 són els deu lots de millores de la [decisió 1
 - **On:** 05b (`reviews.py`, `attempts.py`, `checkout.py`, `email_texts.py`).
 - **Criteris d'acceptació:** (1) la pantalla diu al tresorer que apunti o torni els diners abans de tancar com a «Fallit», i qui paga llegeix el missatge de la decisió 133; (2) el pagament a mà deixa abandonada la transferència anunciada, i es rebutja si l'extracte en porta cap línia; (3) el correu és nou i editable, i ningú no en rep dos.
 - **Regla o pregunta:** MAN-64, P-1266 = A, P-1267 = A ([decisió 133](../decisions/133-respostes-del-propietari-del-24-12-2026-tarda.md)).
+
+<a id="enc-179"></a>
+## ENC-179 · per a PILOT · important
+
+Les respostes del propietari del 28/12/2026 que demanen codi i les mancances que va dir d'arreglar ([decisió 137](../decisions/137-respostes-del-propietari-del-28-12-2026.md)). Tres PR `risc:alt`, sense fitxers en comú. Va abans de l'onada 4 de la 134.
+
+- **(a) Persones, activitats, llicències i material:** P-1276 B, P-1285 B (MAN-88), P-1288 B, MAN-85 i MAN-86.
+- **(b) Cobraments:** P-1294 B, P-1295 B, MAN-75, MAN-76 i MAN-80.
+- **(c) Ajuts, despeses i retenció:** MAN-77, MAN-82, MAN-83 i MAN-84.
+- **Criteris d'acceptació:** (1) cada mancança té una prova que fallava abans de l'arreglo; (2) mai no hi ha dues invitacions vigents per a la mateixa persona, tampoc amb dues inscripcions alhora; (3) sense P4, el número de soci no surt a cap pantalla ni fitxer de «Cobraments»; (4) el rebut només s'obre amb B6; (5) l'interruptor de les destruccions continua apagat, i apagat no destrueix res; (6) un paquet de justificació ja enviat es continua obrint.
