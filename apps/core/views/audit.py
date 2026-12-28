@@ -30,7 +30,7 @@ from django.views.decorators.http import require_http_methods
 from .. import business_settings, consents, permission_matrix
 from ..audit_labels import ACTION_LABELS
 from ..charges import euros
-from ..listing import Listing, ListingForm, by_label, matches
+from ..listing import Listing, ListingForm, by_label, fold, matches, words_of
 from ..models import AuditEntry, Person, Setting
 from ..permissions import has_perm, request_permissions
 
@@ -193,7 +193,7 @@ def _start_of(day):
     return timezone.make_aware(datetime.combine(day, time.min))
 
 
-def _filter(entries, data, action_name):
+def _filter(entries, data, actions):
     if data.get("des_de"):
         entries = entries.filter(created_at__gte=_start_of(data["des_de"]))
     if data.get("fins_a"):
@@ -205,8 +205,13 @@ def _filter(entries, data, action_name):
     if data.get("target_id"):
         entries = entries.filter(target_id=data["target_id"].strip())
     if data.get("q"):
-        entries = entries.alias(action_name=action_name)
-        entries = entries.filter(matches(data["q"], "action_name", "actor_account__login"))
+        # El nom de l'acció es mira aquí: a la consulta, cada paraula repetiria tots els noms.
+        names = [(code, fold(label)) for code, label in actions]
+        found = Q() if words_of(data["q"]) else Q(pk__in=[])
+        for word in words_of(data["q"]):
+            codes = [code for code, name in names if fold(word) in name]
+            found &= Q(action__in=codes) | matches(word, "actor_account__login")
+        entries = entries.filter(found)
     return entries
 
 
@@ -263,13 +268,13 @@ def audit_log_view(request):
 
     form = AuditFilterForm(request, visible=visible)
     # El nom que es llegeix a la taula, només de les accions que el lector ja veu.
-    action_name = by_label("action", form.fields["action"].choices[1:])
-    entries = _filter(visible, form.filters, action_name)
+    actions = form.fields["action"].choices[1:]
+    entries = _filter(visible, form.filters, actions)
     listing = Listing(
         request,
         form,
         entries.select_related("actor_account", "actor_person"),
-        orders={"data": ["created_at"], "accio": [action_name, "created_at"]},
+        orders={"data": ["created_at"], "accio": [by_label("action", actions), "created_at"]},
         default="-data",
     )
     page = listing.page

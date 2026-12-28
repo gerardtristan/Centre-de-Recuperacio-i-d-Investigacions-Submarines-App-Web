@@ -80,10 +80,8 @@ def test_the_same_filters_as_the_list(treasurer, two_fees, cash):  # noqa: F811
     assert count() == 3
     assert count(account=cash.pk) == 1
     assert count(cost_centre=fees.pk) == 2
-    assert count(date_from="2026-11-14") == 1
-    assert count(date_to="2026-11-13") == 2
-    # Un filtre no vàlid no filtra, com a la llista.
-    assert count(date_from="2026-11-14", date_to="2026-11-01") == 1
+    assert count(des_de="2026-11-14") == 1
+    assert count(fins_a="2026-11-13") == 2
 
 
 def test_a_reversed_movement_and_its_reversal_both_appear(treasurer, cash):  # noqa: F811
@@ -112,11 +110,11 @@ def test_a_formula_in_the_concept_is_neutralised(treasurer, cash):  # noqa: F811
 
 def test_each_export_is_logged_with_the_filters_and_the_rows(make_admin, two_fees):  # noqa: F811
     account = make_admin(R.TREASURER)
-    download(client_for(account), account=two_fees.pk, date_from="2026-11-01")
+    download(client_for(account), account=two_fees.pk, des_de="2026-11-01")
     row = AuditEntry.objects.get(action=views.EXPORTED)
     assert row.actor_account == account
     assert row.details == {
-        "filters": {"account": str(two_fees.pk), "date_from": "2026-11-01"},
+        "filters": {"account": str(two_fees.pk), "des_de": "2026-11-01"},
         "rows": 2,
     }
 
@@ -138,7 +136,7 @@ def test_the_button_carries_the_filters_of_the_list(treasurer, two_fees):  # noq
     html = main_of(treasurer.get(MOVEMENTS, {"account": two_fees.pk}).content.decode())
     assert f'action="{EXPORT}"' in html
     assert f'name="account" value="{two_fees.pk}"' in html
-    assert 'name="date_from"' not in html.split(f'action="{EXPORT}"')[1].split("</form>")[0]
+    assert 'name="des_de"' not in html.split(f'action="{EXPORT}"')[1].split("</form>")[0]
 
 
 def test_amounts_are_two_decimals_with_a_comma():

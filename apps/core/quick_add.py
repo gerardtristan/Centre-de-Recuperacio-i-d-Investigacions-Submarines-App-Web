@@ -5,7 +5,6 @@ permís que ja té**; `offer` posa l'opció als desplegables. La petició que de
 permís. Cap preu: són diners i van a la seva pantalla (RN-AJ-04)."""
 
 import json
-import unicodedata
 from collections.abc import Callable
 from dataclasses import dataclass
 from operator import attrgetter
@@ -23,15 +22,11 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from . import charges
+from .listing import fold
 from .models import Department
 from .permissions import has_perm, request_permissions, require_perm
 
 ADDED = "cataleg-afegit"  # l'esdeveniment que espera static/js/afegeix-de-nou.js
-
-
-def _fold(text: str) -> str:
-    decomposed = unicodedata.normalize("NFKD", " ".join(text.split()))
-    return "".join(c for c in decomposed if not unicodedata.combining(c)).casefold()
 
 
 @dataclass(frozen=True)
@@ -46,8 +41,8 @@ class Catalogue:
     usable: Callable = attrgetter("active")
 
     def _same_name(self, form, field):
-        name = _fold(form.data.get(form.add_prefix(field), ""))
-        same = [o for o in self.model.objects.all() if _fold(o.name) == name]
+        name = fold(form.data.get(form.add_prefix(field), ""))
+        same = [o for o in self.model.objects.all() if fold(o.name) == name]
         return min(same, key=lambda o: not self.usable(o), default=None)  # primer, la usable
 
     def _save(self, request, form):

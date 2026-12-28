@@ -228,7 +228,7 @@ def test_admin_lists_on_the_desktop(page, live_server):
         page.goto(f"{live_server.url}{reverse(name)}")
         assert page.evaluate(WIDTH_JS) > 1000, name
         assert page.evaluate(OVERFLOW_JS) <= 0, name
-        if name != "administration:members_list":
+        if name == "administration:fees":  # els altres dos ja porten la barra comuna (ENC-120)
             assert page.evaluate(FILTER_COLUMNS_JS) == 2, name  # els camps i, al costat, els botons
         expect(page.locator(".capcalera-pagina h1")).to_be_visible()
 
@@ -642,7 +642,7 @@ def test_reconciliation_with_the_panel_of_the_chosen_line(
     shoot_screen(page, folder, "conciliacio-panell-confirma")
     panel.get_by_label("Motiu per casar-la a mà").fill("Ho ha avisat per telèfon (prova)")
     panel.get_by_role("button", name="Sí, casa-la").click()
-    expect(page.get_by_role("status")).to_contain_text("Línia casada")
+    expect(page.locator(".avis[role=status]")).to_contain_text("Línia casada")
     expect(title).to_have_text("Queden 2 línies per conciliar")
     expect(rows[3]).to_contain_text("Conciliada")
     page.wait_for_load_state()  # sense els guions, l'enllaç obre la pàgina a part (ENC-060)

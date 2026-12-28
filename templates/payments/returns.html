@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
-{% load i18n payments_money static %}
-{# T-M05b-12 i 27, retornats (P-M05b-F; B4). Sense wireframe propi; només components existents. Seguretat i privacitat, al servidor: totes les rutes demanen B4 (sense, «no trobat»); registrar i decidir, B4 amb edició i POST amb CSRF (sense, els formularis no arriben a l'HTML i el servidor respon «no trobat»). Cap IBAN ni nom: número de soci, concepte i import. Un rebut sense cap reintent possible no surt a «Per decidir»: l'alternativa ja s'ha aplicat en registrar-lo (P-292). Fitxer del banc (pain.002, T-M05b-12b): pujar-lo i confirmar-lo, B4 amb edició al servidor; el testimoni de la confirmació va signat i el servei torna a comprovar cada rebut. #}
+{% load fitxes i18n llistats payments_money static %}
+{# T-M05b-12 i 27, retornats (P-M05b-F; B4). Sense wireframe propi; només components existents. Seguretat i privacitat, al servidor: totes les rutes demanen B4 (sense, «no trobat»); registrar i decidir, B4 amb edició i POST amb CSRF (sense, els formularis no arriben a l'HTML i el servidor respon «no trobat»). Cap IBAN: número de soci, concepte, import i, només amb P4, el nom amb l'enllaç a la fitxa (P-1293). Un rebut sense cap reintent possible no surt a «Per decidir»: l'alternativa ja s'ha aplicat en registrar-lo (P-292). Fitxer del banc (pain.002, T-M05b-12b): pujar-lo i confirmar-lo, B4 amb edició al servidor; el testimoni de la confirmació va signat i el servei torna a comprovar cada rebut. #}
 {% block title %}{% translate "Retornats" %} · C.R.I.S.{% endblock %}
 {% block estils %}<script src="{% static 'js/zona-magnetica.js' %}" defer></script>{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -11,9 +11,9 @@
   </header>
   {% include "accounts/_pestanyes_entrada.html" %}
   <p class="text-2">{% translate "Rebuts domiciliats que el banc ha tornat. En registrar-ne un, la quota queda retornada i la tresoreria apunta la sortida i la comissió." %}</p>
-  {# Deposito (T-DX-16): el comptador del panell de revisió, amb la llista que la vista ja dona. #}
+  {# Deposito (T-DX-16): el comptador del panell de revisió, sempre del total, també amb un filtre. #}
   <ul class="deposito-comptadors" aria-label="{% translate 'Resum de la revisió' %}">
-    <li{% if pending %} class="es-pendent"{% endif %}><b>{{ pending|length }}</b><span>{% blocktranslate count n=pending|length %}retorn per decidir{% plural %}retorns per decidir{% endblocktranslate %}</span></li>
+    <li{% if total %} class="es-pendent"{% endif %}><b>{{ total }}</b><span>{% blocktranslate count n=total %}retorn per decidir{% plural %}retorns per decidir{% endblocktranslate %}</span></li>
   </ul>
   {% for message in messages %}
     {% if message.level_tag == "error" %}<div class="avis avis-error" role="alert">{{ message }}</div>
@@ -91,14 +91,22 @@
     {% if not file_preview %}</div>{% endif %}
   {% endif %}
 
-  <table class="taula">
-    <caption>{% translate "Per decidir" %}</caption>
+  <h2>{% translate "Per decidir" %}</h2>
+  {% if total %}
+    {% include "core/_llistat_barra.html" %}
+    <p class="llista-resum" id="llistat-resum" role="status">{% blocktranslate count n=listing.page.paginator.count %}{{ n }} retorn{% plural %}{{ n }} retorns{% endblocktranslate %}</p>
+  {% endif %}
+  <div id="llistat">
+  <table class="taula taula-ordenable">
+    <caption class="visualment-amagat">{% translate "Per decidir" %}</caption>
     <thead>
       <tr>
-        <th scope="col">{% translate "Rebut" %}</th>
+        {% translate "Rebut" as receipt_label %}{% translate "Import" as amount_label %}{% translate "Data" as date_label %}
+        {% ordena "rebut" receipt_label %}
         <th scope="col">{% translate "Soci" %}</th>
-        <th scope="col" class="cel-import">{% translate "Import" %}</th>
+        {% ordena "import" amount_label "cel-import" %}
         <th scope="col">{% translate "Motiu" %}</th>
+        {% ordena "data" date_label %}
         <th scope="col">{% translate "Proposta" %}</th>
       </tr>
     </thead>
@@ -106,9 +114,10 @@
       {% for item, can_retry in pending %}
         <tr>
           <th scope="row" class="cel-nom"><span class="codi">{{ item.end_to_end_id }}</span> {{ item.attempt.charge.concept }}</th>
-          <td data-etiqueta="{% translate 'Soci' %}">{{ item.mandate.member.member_number|stringformat:"04d" }}</td>
+          <td data-etiqueta="{% translate 'Soci' %}">{% if names %}{% persona item.mandate.member.person %} · {% endif %}{{ item.mandate.member.member_number|stringformat:"04d" }}</td>
           <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ item.amount_cents|euros }}</span></td>
-          <td data-etiqueta="{% translate 'Motiu' %}"><span class="codi">{{ item.return_reason_code }}</span> <time datetime="{{ item.returned_on|date:'Y-m-d' }}">{{ item.returned_on|date:"d/m/Y" }}</time></td>
+          <td data-etiqueta="{% translate 'Motiu' %}"><span class="codi">{{ item.return_reason_code }}</span></td>
+          <td data-etiqueta="{% translate 'Data' %}"><time datetime="{{ item.returned_on|date:'Y-m-d' }}">{{ item.returned_on|date:"d/m/Y" }}</time></td>
           <td data-etiqueta="{% translate 'Proposta' %}">
             {% if can_manage %}
               <form method="post" action="{% url 'administration:payments_return_decision' item.pk %}" class="accions">
@@ -120,8 +129,11 @@
           </td>
         </tr>
       {% empty %}
-        <tr><td colspan="5">{% translate "No hi ha cap retorn per decidir." %}</td></tr>
+        <tr><td colspan="6">{% if total %}{% translate "Cap retorn amb aquests filtres." %}{% else %}{% translate "No hi ha cap retorn per decidir." %}{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
+
+  {% include "core/_llistat_pagines.html" %}
+  </div>
 {% endblock %}

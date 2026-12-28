@@ -4,6 +4,7 @@ diners» d'un pagament des del llistat de pagaments, en part. Totes dues demanen
 (decisió 096). Pantalles a 1280, 390 i 320 px.
 Només dades inventades."""
 
+import re
 from datetime import datetime
 
 import pyotp
@@ -47,10 +48,16 @@ def test_the_treasurer_refunds_a_cancelled_enrolment(page, live_server, paid_enr
     entry = menu_entry(page, "Devolucions")  # només surt amb B5
     entry.click()
     expect(page).to_have_url(f"{live_server.url}{reverse('administration:payments_refunds')}")
-    proposals = page.get_by_role("table", name="1 proposta de devolució")
+    proposals = page.get_by_role("table", name="Devolucions")
     expect(proposals).to_contain_text("Inscripció")
     expect(proposals).to_contain_text(REASON)
     review("devolucions-llista")
+    page.get_by_label("Càrrec, import, referència o pagador").fill("inventada")  # ENC-121
+    page.get_by_label("Tipus").select_option(label="Inscripció")
+    page.get_by_role("button", name="Filtra").click()
+    expect(page).to_have_url(re.compile(r"\?tipus=inscripcio$"))  # el text no hi surt
+    expect(page.locator("#llistat-resum")).to_have_text("1 de 1 per decidir")
+    review("devolucions-cerca")
 
     proposals.get_by_role("link", name="Revisa").click()
     expect(page.get_by_role("heading", name="Revisa una devolució")).to_be_visible()

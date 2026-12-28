@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
-{# T-M04-15 (primer i tercer tall) i T-M04-16, C8: «Anul·la el moviment» només surt amb T5 i per als tipus que es poden anul·lar (el servidor ho torna a comprovar); moviments amb filtres per compte, departament, centre de cost i dates, i l'exportació CSV amb els mateixos filtres (POST, T9 al servidor; el botó només surt amb T9, però amagar-lo no és el control). Només lectura (RN-T07): els filtres van per GET i l'exportació no escriu cap moviment. Permís T1 al servidor. Un moviment anul·lat no desapareix: surt marcat (CA-T06.1, RN-T25). Imports amb signe, color i xifres tabulars, a la dreta (B8). El concepte no porta noms (RNF-T4). #}
+{% load i18n llistats %}
+{# T-M04-15 (primer i tercer tall) i T-M04-16, C8: «Anul·la el moviment» només surt amb T5 i per als tipus que es poden anul·lar (el servidor ho torna a comprovar); moviments amb filtres per compte, departament, centre de cost i dates, i l'exportació CSV amb els mateixos filtres (POST, T9 al servidor; el botó només surt amb T9, però amagar-lo no és el control). Només lectura (RN-T07): la cerca va per POST (ENC-121) i l'exportació no escriu cap moviment. Permís T1 al servidor. Un moviment anul·lat no desapareix: surt marcat (CA-T06.1, RN-T25). Imports amb signe, color i xifres tabulars, a la dreta (B8). El concepte no porta noms (RNF-T4). #}
 {% block title %}{% translate "Moviments de tresoreria" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
@@ -10,35 +10,30 @@
   </header>
   {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
 
-  <form class="formulari barra-filtres" method="get" action="{% url 'administration:treasury_movements' %}" novalidate>
-    <fieldset class="filtres">
-      <legend>{% translate "Filtres" %}</legend>
-      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
-    </fieldset>
-    <div class="accions">
-      <button class="boto boto-principal" type="submit">{% translate "Filtra" %}</button>
-      <a class="boto boto-text" href="{% url 'administration:treasury_movements' %}">{% translate "Treu els filtres" %}</a>
-    </div>
-  </form>
+  {% include "core/_llistat_barra.html" %}
+  <p class="llista-resum" id="llistat-resum" role="status">{% blocktranslate count total=listing.page.paginator.count %}{{ total }} moviment{% plural %}{{ total }} moviments{% endblocktranslate %}</p>
+
+  <div id="llistat">
   {% if can_export %}
     <form class="accions" method="post" action="{% url 'administration:treasury_export' %}">
       {% csrf_token %}
-      {% for field in form %}{% if field.value %}<input type="hidden" name="{{ field.html_name }}" value="{{ field.value }}">{% endif %}{% endfor %}
+      {% for field in listing.form %}{% if field.value %}<input type="hidden" name="{{ field.html_name }}" value="{{ field.value }}">{% endif %}{% endfor %}
       <button class="boto" type="submit">{% translate "Descarrega el CSV per a la gestoria" %}</button>
     </form>
   {% endif %}
 
-  <table class="taula">
-    <caption>{% blocktranslate count total=page.paginator.count %}{{ total }} moviment, del més recent al més antic per data de valor{% plural %}{{ total }} moviments, del més recent al més antic per data de valor{% endblocktranslate %}</caption>
+  <table class="taula taula-ordenable">
+    <caption class="visualment-amagat">{% translate "Moviments de tresoreria" %}</caption>
     <thead>
       <tr>
-        <th scope="col">{% translate "Data de valor" %}</th>
+        {% translate "Data de valor" as date_label %}{% translate "Concepte" as concept_label %}{% translate "Import" as amount_label %}
+        {% ordena "data" date_label %}
         <th scope="col">{% translate "Compte" %}</th>
         <th scope="col">{% translate "Tipus" %}</th>
-        <th scope="col">{% translate "Concepte" %}</th>
+        {% ordena "concepte" concept_label %}
         <th scope="col">{% translate "Departament" %}</th>
         <th scope="col">{% translate "Estat" %}</th>
-        <th scope="col" class="cel-import">{% translate "Import" %}</th>
+        {% ordena "import" amount_label "cel-import" %}
         {% if can_reverse %}<th scope="col">{% translate "Acció" %}</th>{% endif %}
       </tr>
     </thead>
@@ -61,12 +56,7 @@
     </tbody>
   </table>
 
-  {% if page.paginator.num_pages > 1 %}
-    <nav class="accions" aria-label="{% translate 'Pàgines dels moviments' %}">
-      {% if page.has_previous %}<a class="boto boto-petit" href="{% querystring pagina=page.previous_page_number %}">{% translate "Més recents" %}</a>{% endif %}
-      <span aria-current="page">{% blocktranslate with number=page.number total=page.paginator.num_pages %}Pàgina {{ number }} de {{ total }}{% endblocktranslate %}</span>
-      {% if page.has_next %}<a class="boto boto-petit" href="{% querystring pagina=page.next_page_number %}">{% translate "Més antics" %}</a>{% endif %}
-    </nav>
-  {% endif %}
+  {% include "core/_llistat_pagines.html" %}
+  </div>
   <p class="enllacos"><a href="{% url 'administration:treasury_accounts' %}">{% translate "Torna als comptes i saldos" %}</a></p>
 {% endblock %}

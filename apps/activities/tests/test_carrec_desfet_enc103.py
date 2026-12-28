@@ -204,7 +204,7 @@ def test_the_treasurer_voids_it_from_refunds_with_a_reason(undone, treasurer, wh
     charge = undone[which]
     client = client_for(treasurer)
     page = main_of(html.unescape(client.get(LIST).text))
-    assert "2 càrrecs que ja no s'han de pagar" in page and charge.concept in page
+    assert page.count(">Càrrec que ja no s'ha de pagar</td>") == 2 and charge.concept in page
     assert refund_views.waiting_count(treasurer) == 4  # dues propostes i dos càrrecs
 
     url = decision_url("carrec", charge)
@@ -220,7 +220,8 @@ def test_the_treasurer_voids_it_from_refunds_with_a_reason(undone, treasurer, wh
     entry = AuditEntry.objects.filter(target_type="core.charge", target_id=str(charge.pk)).last()
     assert (entry.actor_account, entry.new_value) == (treasurer, C.CANCELLED)
     assert client.post(url, {"accio": "anulla", "reason": "Un altre cop."}).status_code == 404
-    assert "1 càrrec que ja no s'ha de pagar" in main_of(html.unescape(client.get(LIST).text))
+    page = main_of(html.unescape(client.get(LIST).text))
+    assert page.count(">Càrrec que ja no s'ha de pagar</td>") == 1
 
 
 def test_discarded_the_course_can_be_closed_and_the_person_erased(undone, treasurer):

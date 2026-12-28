@@ -195,6 +195,7 @@ def test_a_reconciled_transfer_and_one_undone(treasurer, person):
     ]  # fmt: skip
     second = PaymentAttempt.objects.get(status=S.PAID)
     assert titles(treasurer, second) == ["Creat", "Pagat", "Conciliat"]
+    assert "En conciliar la transferència" in page(treasurer, second)
     assert NOTE not in page(treasurer, attempt)
 
 
@@ -304,6 +305,21 @@ def test_p_137_a_transfer_reconciled_with_a_card_in_progress(treasurer, attempt,
     assert "Per la plataforma, en acabar l'altre intent" in html and "Per qui paga" not in html
     assert "és l'hora en què ha acabat l'altre intent" in html and transfer.receipt.number in html
     assert paid not in html and paid not in page(treasurer, attempt)
+
+
+def test_p_137_undone_with_the_card_in_progress_and_matched_later(treasurer, attempt, fee):
+    """L'avís de la primera conciliació ja no hi compta: aquest intent neix en casar-la després."""
+    charge = fee.charge
+    [line] = lines(treasurer, (charge.amount_cents, f"TRANSF {ref(charge)} QUOTA"))
+    reconciliation.refresh()
+    first = reconciliation.confirm(line, by=treasurer)
+    reconciliation.undo(first, reason=NOTE, by=treasurer)
+    pay(attempt, status=base.DENIED)
+    reconciliation.match(line, [charge.pk], reason="Ara sí (prova)", by=treasurer)
+    transfer = PaymentAttempt.objects.get(method="transfer")
+    html = page(treasurer, transfer)
+    assert "En conciliar la transferència" in html and "l'altre intent" not in html
+    assert titles(treasurer, transfer) == ["Creat", "Pagat", "Conciliat"]
 
 
 def test_the_review_reason_in_force(treasurer, attempt):

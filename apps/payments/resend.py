@@ -70,7 +70,7 @@ def resendable() -> list[Charge]:
     """Els càrrecs amb alguna cosa per reenviar, cadascun amb `resend_kind`."""
     # shortcut: sense paginar; si n'hi ha massa, filtrar per dates
     found = _sendable()
-    rows = Charge.objects.filter(pk__in=found).select_related("person")
+    rows = Charge.objects.filter(pk__in=found).select_related("person__member")
     rows = list(rows.order_by("-created_at", "-pk"))
     for charge in rows:
         charge.resend_kind = found[charge.pk][0]
