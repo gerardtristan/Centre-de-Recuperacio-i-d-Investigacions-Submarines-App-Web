@@ -913,6 +913,17 @@ Una sola finestra (`<dialog>`, `templates/core/_dialeg.html` i `static/js/dialeg
 - **Els gestos, per mirar-los** (`/en-construccio/recursos-comparacio/`): els tres nostres, funcionant. No s'hi posa cap captura dels originals: el repositori és públic (el propietari, 27/12/2026). Cap recurs es dona per fet fins que el propietari l'hi ha vist i ha dit que sí.
 - **Buit, carregant i error:** els de la peça on el gest viu; el gest no n'afegeix cap.
 
+### 6.41 La barra del soci recorda on eres (Retorno, ENC-174)
+
+Adaptació del recurs Retorno damunt del Ramillete (§6.12), per a l'àrea del soci fins a 1023 px. L'administració al mòbil espera les pestanyes de l'ENC-155.
+
+- **Cada botó de la barra** (Inici, Activitats, Carnet i Quotes) guarda el camí del seu apartat: en tornar-hi, la mateixa pantalla i el mateix punt. Tocar el botó on ja ets torna al principi.
+- **La fletxa** (`.retorn`) surt a dalt del contingut amb el nom de la pantalla anterior («Enrere:» per als lectors). Va al mateix lloc que l'enrere del telèfon; no hi ha cap gest propi.
+- **Què es desa** (`sessionStorage`): adreça, nom i punt de cada pantalla. Mai el que s'escriu, ni les pantalles de pagament. En sortir o en caducar la sessió no en queda res.
+- **Estats.** Buit: al principi de l'apartat no hi ha fletxa. Carregant: el botó tocat diu `aria-busy` mentre es comprova que la pantalla desada encara s'obre. Error: si ja no s'obre, s'obre el principi de l'apartat.
+- **Formulari a mitges:** abans de marxar amb la barra o la fletxa, la finestra comuna (§6.39) ho pregunta.
+- **Sense JavaScript** no canvia res. No s'hi mou res, per tant el moviment reduït no hi afegeix cap cas.
+
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.
 - El **selector de tema** és un control segmentat de tres opcions, **Sistema / Clar / Fosc** (◐ ○ ●), fet amb botons de ràdio dins d'un `fieldset` amb la llegenda «Tema». Funciona amb el teclat (Tab i fletxes). Cada opció es veu de 32 px d'alt, però té una àrea tàctil de 44 × 44 px (§4). Als prototips, al mòbil només es veuen les icones (el text continua disponible per al lector de pantalla) i a partir de tauleta, la icona i el text. **A la plataforma (T-M01-45), la capçalera de comptes, socis i administració mostra la icona i el text a totes les mides**, com demana la revisió de pantalles; a 320 px el selector passa a la seva fila (`comptes.css`).
