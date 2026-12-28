@@ -289,6 +289,33 @@
   border: var(--v-fina) solid var(--c-linia-forta); border-radius: var(--r-pastilla); font-size: var(--t-s);
 }
 
+/* Calendari del mes (ENC-170, e_dates.png): una casella per dia; el cap de setmana, ratllat; el festiu i el
+   dia tancat, amb el fons d'avís i F o T. El nom (de l'activitat o del dia), quan la graella és ampla; si
+   no, el número d'activitats. */
+.calendari-mes { container: mes / inline-size; }
+.calendari-graella { inline-size: 100%; table-layout: fixed; border-collapse: separate; border-spacing: var(--e-1); }
+.calendari-graella th { padding: 0; color: var(--c-text-2); font-size: var(--t-xs); text-align: center; }
+.calendari-graella td { padding: 0; block-size: 1px; vertical-align: top; }  /* 1px: el fill pot fer tota l'alçada de la fila */
+.calendari-dia {
+  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: var(--e-1);
+  box-sizing: border-box; inline-size: 100%; block-size: 100%; min-block-size: var(--tactil); padding: var(--e-1);
+  border: var(--v-fina) solid transparent; border-radius: var(--r-m); background: var(--c-pindola);
+  color: var(--c-text); font: inherit; font-size: var(--t-s); text-align: start;
+}
+button.calendari-dia { cursor: pointer; }
+.es-cap-de-setmana > .calendari-dia { background: repeating-linear-gradient(135deg, var(--c-pindola) 0 var(--e-1), transparent var(--e-1) var(--e-2)); }
+.es-club > .calendari-dia { background: var(--c-error-fons); color: var(--c-error-text); }
+.calendari-dia[aria-current="date"] { border-color: var(--c-text); font-weight: var(--p-negreta); }
+.calendari-graella .calendari-dia.boto-principal { background: var(--c-accent); color: var(--c-accent-text); }  /* el dia triat */
+.calendari-quants { font-size: var(--t-xs); }
+.calendari-llista { margin: 0; padding-inline-start: var(--e-5); }  /* els punts, dins de la pàgina */
+.calendari-nom { display: none; }
+@container mes (min-width: 28rem) {
+  .calendari-dia { min-block-size: calc(var(--tactil) + var(--e-5)); }
+  .calendari-nom { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-size: var(--t-xs); overflow-wrap: anywhere; hyphens: auto; }
+  .calendari-quants { display: none; }
+}
+
 /* Camp d'import (ENC-163; sistema de disseny §6.38): el «€» a la vista, dins i a la dreta, i les
    xifres tabulars alineades a la dreta */
 .camp-import { display: flex; align-items: center; position: relative; }
