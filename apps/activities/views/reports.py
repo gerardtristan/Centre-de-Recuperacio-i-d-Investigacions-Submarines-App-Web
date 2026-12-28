@@ -17,7 +17,8 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.core.charges import can_record_manual_payment, euros
 from apps.core.permissions import has_perm, permission_required, request_permissions
-from apps.members import roster
+from apps.members import non_members, roster
+from apps.members.permissions import P24, P25
 
 from .. import guardians, reports, requirement_acceptance
 from ..models import Activity, Enrolment
@@ -29,6 +30,7 @@ from ..permissions import (
     REPORTS,
     REQUIREMENTS_ACCEPT,
     can,
+    responsible_for,
 )
 from .participant_manage import actions as manage_actions
 
@@ -89,6 +91,16 @@ def participants_view(request, pk):
         and reverse("administration:activity_participant_card", args=[activity.pk, e.pk])
         for pk, e in zip(member_ids, enrolments, strict=True)
     ]  # R18-03: el nom obre la fitxa resumida (diàleg); el servei torna a comprovar el permís
+    # ENC-138: el de qui no és soci, la seva fitxa, amb P24 o, amb P25, si l'activitat és seva
+    reachable = has_perm(request.user, P24, permissions=perms) or (
+        has_perm(request.user, P25, permissions=perms) and responsible_for(request.user, activity)
+    )
+    file_urls = [
+        reverse("administration:non_member_detail", args=[e.person_id])
+        if reachable and not member_pk and non_members.has_file(request, e.person)
+        else None
+        for member_pk, e in zip(member_ids, enrolments, strict=True)
+    ]
     # R18-08 (RN-M02-65; AC30): «Accepta els requisits», només amb el permís i a qui li'n falten.
     # Amagar el botó no és el control: la pantalla i el servei tornen a comprovar AC30.
     accept = can(request.user, REQUIREMENTS_ACCEPT, activity)
@@ -130,7 +142,7 @@ def participants_view(request, pk):
     context = {
         "activity": activity,
         "headers": headers,
-        "rows": list(zip(rows, links, *actions, unguarded, unauthorised, strict=True)),
+        "rows": list(zip(rows, links, file_urls, *actions, unguarded, unauthorised, strict=True)),
         "has_actions": any(map(any, actions)),
         "reports_link": has_perm(request.user, REPORTS, permissions=perms),
     }

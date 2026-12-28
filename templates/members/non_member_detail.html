@@ -1,0 +1,59 @@
+{% extends "base_admin.html" %}
+{% load i18n icones static %}
+{# RN-M01-109 (ENC-138): fitxa de qui no és soci, amb les peces de la del soci. P24 l'obre; el telèfon i l'adreça, P25; el document i els consentiments, C2; la data de naixement, C1; cada secció, el permís del seu mòdul. Sense P24, el responsable d'una activitat on és inscrita només en veu el nom, el correu, el contacte i aquestes inscripcions. El que un compte no pot veure no arriba a la plantilla. Una persona anonimitzada surt amb la seva referència i sense cap acció. La pestanya diu el número de la fitxa, mai el nom: es desa a `sessionStorage` (P-96). #}
+{% block title %}{{ person }} · {% translate "No soci" %} · C.R.I.S.{% endblock %}
+{% block solapa %}<meta name="cris-solapa" content="{% blocktranslate with number=person.pk %}No soci · fitxa {{ number }}{% endblocktranslate %}">{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "No soci" %}</p>
+    <h1>{{ person }}</h1>
+    {% if vis.full %}<p class="text-2">{% blocktranslate with date=person.created_at|date:"d/m/Y" %}Alta com a no soci: {{ date }}{% endblocktranslate %}</p>{% endif %}
+    {% if can_join or can_edit %}
+      <div class="accions">
+        {% if can_join %}<a class="boto boto-principal boto-petit" href="{% url 'administration:join_in_person' %}?persona={{ person.pk }}">{% translate "Fes-lo soci" %}</a>{% endif %}
+        {% if can_edit %}<a class="boto boto-petit" href="{% url 'administration:non_member_edit' person.pk %}">{% translate "Edita les dades" %}</a>{% endif %}
+      </div>
+    {% endif %}
+  </header>
+  {% for message in messages %}
+    <div class="avis {% if message.level_tag == 'error' %}avis-error{% else %}avis-ok{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>
+  {% endfor %}
+  {% if not active %}<div class="avis avis-avis" role="status">{% translate "Les dades d'aquesta persona estan anonimitzades." %}</div>{% endif %}
+  {% if pending_join %}<div class="avis avis-avis" role="status">{% translate "Té una alta de soci pendent." %} <a href="{% url 'administration:join_request_detail' pending_join.pk %}">{% translate "Revisa l'alta" %}</a></div>{% endif %}
+
+  <div class="graella-2 graella-5-7 fitxa-soci">
+    <section aria-labelledby="dades-titol">
+      <h2 id="dades-titol">{% translate "Dades" %}</h2>
+      <dl class="dades-soci">
+        {% if active %}
+          <div><dt>{% translate "Correu" %}</dt><dd>{{ person.contact_email|default:"—" }}</dd></div>
+          {% if vis.contact %}
+            <div><dt>{% translate "Telèfon" %}</dt><dd>{{ person.phone|default:"—" }}</dd></div>
+            <div><dt>{% translate "Adreça" %}</dt><dd>{{ person.address|default:"—" }}</dd></div>
+          {% endif %}
+          {% if vis.identity %}<div><dt>{% translate "Document" %}</dt><dd class="codi">{{ document|default:"—" }}</dd></div>{% endif %}
+          {% if vis.birth_date %}<div><dt>{% translate "Data de naixement" %}</dt><dd>{{ birth_date|date:"d/m/Y"|default:"—" }}</dd></div>{% endif %}
+          {% if age_band %}<div><dt>{% translate "Edat" %}</dt><dd>{{ age_band.label }}</dd></div>{% endif %}
+        {% endif %}
+        {% if vis.full %}<div><dt>{% translate "Compte" %}</dt><dd>{% if account %}{% translate "Té compte" %}{% else %}{% translate "Encara no té compte" %}{% endif %}</dd></div>{% endif %}
+        {% if newsletter is not None %}<div><dt>{% translate "Butlletí" %}</dt><dd>{% if newsletter %}{% translate "El rep en aquest correu" %}{% else %}{% translate "No el rep" %}{% endif %}</dd></div>{% endif %}
+      </dl>
+    </section>
+
+    <div class="disposicio-pagina fitxa-taules">
+      {% for s in sections %}
+        <details class="targeta seccio-plegable" id="{{ s.key }}"{% if s.open %} open{% endif %}>
+          <summary><h2 class="seccio-titol" id="{{ s.key }}-titol">{{ s.title }}</h2><span class="seccio-resum">{% include "members/_section_summary.html" %}</span>{% icona "chevron-right" %}</summary>
+          <div class="seccio-cos" id="{{ s.key }}-files">{% include s.template %}</div>
+        </details>
+      {% endfor %}
+    </div>
+  </div>
+
+  <p class="enllacos">
+    {% if vis.full %}<a href="{% url 'administration:non_members' %}">{% translate "Tornar al llistat de no socis" %}</a>{% endif %}
+    <a href="{% url 'administration:home' %}">{% translate "Tornar a l'administració" %}</a>
+  </p>
+  <script src="{% static 'js/fitxa-seccions.js' %}" defer></script>
+{% endblock %}

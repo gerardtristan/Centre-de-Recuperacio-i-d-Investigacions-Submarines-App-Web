@@ -73,6 +73,7 @@ def _handle(request, member, form, template, context, save, section=""):
             form.add_error(None, error)
     context.update({"member": member, "person": member.person, "form": form, "own": own})
     context["anonymised"] = anonymised
+    context["back_url"] = reverse("administration:member_detail", args=[member.pk])
     return render(request, template, context)
 
 

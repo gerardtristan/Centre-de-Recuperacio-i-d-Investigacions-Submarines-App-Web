@@ -37,6 +37,7 @@ P21 = "members.card.revoke"
 P22 = "members.fees.exempt"
 P23 = "members.fees.edit_instalments"  # T-M01-49c (P-413)
 P24 = "members.non_members.view"  # RN-M01-109: llistat i fitxa de no soci
+P25 = "members.users.contact"  # RN-M01-109: el telèfon i l'adreça d'un no soci
 LC3 = "licences.declare_existing"  # del 06: «Ja en té una» (ENC-133)
 AJ01 = "settings.section.members"  # ajustos de socis: «Cons.» veu, «Sí» edita (RN-RP-22)
 AJ01_2 = "settings.edit.members.membership_types"  # T-M01-52 (P-376)
@@ -106,6 +107,11 @@ ROUTES = {
     "administration:member_fee_choose_instalments": _both((P23, WRITE), (P4, READ), (P10, READ)),
     "administration:fees": _both((P10, READ)),
     "administration:non_members": _both((P24, READ)),  # RN-M01-109; el POST porta la cerca
+    # Sense P24, també l'obre P25 per a qui és a les seves activitats: ho comprova la vista
+    # (`non_members.visibility_for`), i cada secció torna a demanar el seu permís.
+    "administration:non_member_detail": _both((P24, READ)),
+    "administration:non_member_section": _both((P24, READ)),
+    "administration:non_member_edit": _both((M2, WRITE), (P24, READ)),
     "administration:fee_mark_unpaid": _both((P9, WRITE)),
     "administration:fee_unmark_unpaid": _both((P9, WRITE)),
     # 079 (A-17, RN-M01-89): marcar com a revisat el pagament d'un soci de baixa.

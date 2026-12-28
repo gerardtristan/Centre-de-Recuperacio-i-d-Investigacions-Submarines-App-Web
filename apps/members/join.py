@@ -35,6 +35,7 @@ from dataclasses import dataclass
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import Http404
+from django.utils.translation import gettext as _
 
 from apps.core import audit, consents, mail, persons
 from apps.core.models import LegalText, Person
@@ -44,7 +45,7 @@ from apps.core.persons import check_birth_date, create_or_get
 from apps.website import clients
 
 from . import fee_rules, recipients
-from .models import JoinAcceptance, MemberRequest
+from .models import JoinAcceptance, Member, MemberRequest
 
 # Tots publicats perquè el formulari es pugui fer servir [A validar: quins són obligatoris, Q-16].
 REQUIRED_TEXTS = ("privacy", "membership_terms", "guardian_authorization")
@@ -137,11 +138,48 @@ def _warnings(check, person, email: str) -> list[dict]:
     return found
 
 
-def _complete(account, fields: dict, request) -> list[dict]:
-    """Només omple les dades que la persona del compte encara no té (telèfon, adreça i
+def pending(person) -> MemberRequest | None:
+    """L'alta pendent de la persona, si en té."""
+    return MemberRequest.objects.filter(
+        person=person, kind=MemberRequest.Kind.JOIN, status=MemberRequest.Status.PENDING
+    ).first()
+
+
+def _check_existing(person, fields: dict) -> Person:
+    """«Fes-lo soci» (ENC-138): l'alta presencial d'una persona que ja hi és. Ni crea cap persona ni
+    canvia el que ja en sabem: si el nom, el document o l'adreça no són els de la fitxa, es rebutja
+    i es corregeix allà. El correu i el telèfon van per la Q-042, com sempre."""
+    person = Person.objects.select_for_update().get(pk=person.pk)
+    if person.status != Person.Status.ACTIVE:
+        raise ValidationError(persons.ANONYMISED_NOT_EDITABLE)
+    if Member.objects.filter(person=person).exists():
+        raise ValidationError(_("Aquesta persona ja té fitxa de soci. No s'ha desat res."))
+    typed = Person(**fields)
+    typed.normalize()
+    labels = {
+        "first_name": _("nom"), "last_name": _("cognoms"),
+        "id_document_number": _("document"), "address": _("adreça"),
+    }  # fmt: skip
+    different = [
+        str(label)
+        for name, label in labels.items()
+        if getattr(typed, name) and getattr(person, name) not in ("", getattr(typed, name))
+    ]
+    if different:
+        raise ValidationError(
+            _(
+                "No coincideix amb la fitxa: %(fields)s. Si és un error de la fitxa, corregeix-lo "
+                "primer amb «Edita les dades»."
+            )
+            % {"fields": ", ".join(different)}
+        )
+    return person
+
+
+def _complete(person, fields: dict, by, request) -> list[dict]:
+    """Només omple les dades que una persona que ja hi és encara no té (telèfon, adreça i
     document); cap no se sobreescriu. Un document que ja és d'una altra persona no s'hi posa i
     queda l'avís per a la secretaria: els perfils no es fusionen sols (RN-07)."""
-    person = account.person
     blank = {n: fields[n] for n in ("phone", "address") if fields[n] and not getattr(person, n)}
     warning = []
     number = fields["id_document_number"]
@@ -153,7 +191,7 @@ def _complete(account, fields: dict, request) -> list[dict]:
         else:
             blank |= doc
     if blank:
-        persons.update(person, by=account, request=request, **blank)
+        persons.update(person, by=by, request=request, **blank)
     return warning
 
 
@@ -172,11 +210,12 @@ def _subscribe(account, request) -> None:
 
 @transaction.atomic
 def submit(
-    data: dict, *, channel: str, by=None, request=None, send_receipt=True, account=None
+    data: dict, *, channel: str, by=None, request=None, send_receipt=True, account=None, person=None
 ) -> JoinOutcome:
     """`data` és el `cleaned_data` del formulari. `by`: el compte de l'alta presencial, o None
     al formulari web (visitant sense identificar). L'alta presencial exigeix P2 també aquí, no
-    només a la vista (T-M01-37): sense permís, «no trobat»."""
+    només a la vista (T-M01-37): sense permís, «no trobat». `person`: qui ja hi és i es fa soci
+    (ENC-138); la vista ja ha comprovat que `by` en pot obrir la fitxa."""
     if channel != MemberRequest.Channel.WEB and not has_perm(by, IN_PERSON_PERMISSION):
         raise Http404
     if data.get(clients.FIELD):  # P-1076 A (decisió 130): el «no» també val per al butlletí
@@ -217,9 +256,13 @@ def submit(
         # T-M01-53 (108, C.1): l'alta «per a mi» va a la persona del compte personal.
         if age < fee_rules.FULL_TYPE_MIN_AGE:
             raise ValidationError("Alta «per a mi» d'un menor de 14 anys (Q-012).")
-        person, created, warning = account.person, False, _complete(account, fields, request)
+        person, created = account.person, False
+        warning = _complete(person, fields, account, request)
         if data.get("accept_newsletter") is True:
             _subscribe(account, request)
+    elif person is not None:
+        person = _check_existing(person, fields)
+        created, warning = False, _complete(person, fields, by, request)
     else:
         person, created, check = create_or_get(origin=origin, **fields)
         warning = _warnings(check, person, fields["contact_email"])
@@ -233,9 +276,7 @@ def submit(
             clients.object_to_person(person, request=request)
     # D'un en un per persona: dues sol·licituds alhora no en creen dues de pendents.
     Person.objects.select_for_update().filter(pk=person.pk).first()
-    pending = MemberRequest.objects.filter(
-        person=person, kind=MemberRequest.Kind.JOIN, status=MemberRequest.Status.PENDING
-    ).exists()
+    already = pending(person)
 
     # Q-042 (072): si la persona ja existia, el contacte escrit no la modifica; es desa a la
     # sol·licitud si és diferent, i la secretaria decideix en aprovar.
@@ -247,7 +288,7 @@ def submit(
         if phone and phone != person.phone:
             new_contact["new_contact_phone"] = phone
     join_request = None
-    if not pending:
+    if not already:
         join_request = MemberRequest.objects.create(
             kind=MemberRequest.Kind.JOIN,
             person=person,

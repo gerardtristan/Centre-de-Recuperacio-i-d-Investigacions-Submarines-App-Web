@@ -146,9 +146,14 @@ def edit_member_data(member, *, by, fields, request=None) -> list[str]:
     authorize(member, by, EDIT, request=request)
     if set(fields) - set(editable_fields(by)):
         raise Http404
+    return save_person(member.person, by=by, fields=fields, request=request)
+
+
+def save_person(person, *, by, fields, request=None) -> list[str]:
+    """Desa les dades d'una persona, també la de qui no és soci (`non_members.edit`), amb el valor
+    anterior al registre. Qui crida ja ha comprovat el permís i els camps."""
     with transaction.atomic():
         _check_account_active(by, lock=True)
-        person = member.person
         if (
             person.id_document_number
             and fields.get("id_document_number") == ""
@@ -261,7 +266,8 @@ class MemberDataForm(forms.Form):
         error_messages={"invalid": _("Escriu una data vàlida, per exemple 12/03/1987.")},
     )
 
-    def __init__(self, data=None, *, person, fields):
+    def __init__(self, data=None, *, person, fields, may_lack=()):
+        """`may_lack`: els camps que la persona pot no tenir; si ja en té, no es buiden."""
         self.person = person
         initial = {name: getattr(person, name) for name in fields}
         initial["id_document"] = person.id_document_number
@@ -270,13 +276,19 @@ class MemberDataForm(forms.Form):
         for name in list(self.fields):
             if name not in keep:
                 del self.fields[name]
+        for name in may_lack:
+            if name in self.fields and not getattr(person, name):
+                field = self.fields[name]
+                field.required = False
+                field.label = _("%(label)s (opcional)") % {"label": field.label}
         for field in self.fields.values():
             field.widget.attrs["autocomplete"] = "off"  # no les dades de qui edita
         if "id_document" in self.fields:
             self.fields["id_document"].widget.attrs["spellcheck"] = "false"
 
     def clean_phone(self):
-        return clean_phone_value(self.cleaned_data["phone"])
+        value = self.cleaned_data["phone"]  # buit, només el de qui no és soci i encara no en té
+        return clean_phone_value(value) if value else ""
 
     def clean_id_document(self):
         """El document actual es pot deixar tal com és (també un passaport). Un de nou ha de ser

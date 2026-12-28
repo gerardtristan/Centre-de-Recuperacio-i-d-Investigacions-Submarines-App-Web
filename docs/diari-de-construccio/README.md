@@ -1181,3 +1181,5 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-134 (a)](ENC-134a.md) | Els documents d'una llicència i la còpia del DNI, al servidor: pujar, obrir i esborrar sols | 28/12/2026 16:11 | 81b84b68 | 6.202 unitàries en dues tandes i 43 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [ENC-134 (b)](ENC-134b.md) | Les pantalles dels documents d'una llicència, i l'avís de la còpia del DNI que falta | 28/12/2026 17:31 | a5f4fc56 | 768 unitàries i 18 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [ENC-120 (filtres)](ENC-120-filtres.md) | La barra de filtres: «Filtra» a la fila i cap opció tallada | 28/12/2026 16:52 | f2d26d2a | 82 de navegador | [A comprovar] |
+| [ENC-138 (b)](ENC-138b.md) | La fitxa de qui no és soci: cada compte hi veu el que els seus permisos ja li deixaven veure | 28/12/2026 17:15 | 351cafd8 | 4.201 unitàries i 45 de navegador (les dels fitxers tocats) | [A comprovar] |
+| [ENC-138 (c)](ENC-138c.md) | Editar qui no és soci i fer-lo soci, sense crear cap persona nova | 28/12/2026 17:53 | 77e9cbf7 | 4.108 unitàries i 52 de navegador (les dels fitxers tocats) | [A comprovar] |

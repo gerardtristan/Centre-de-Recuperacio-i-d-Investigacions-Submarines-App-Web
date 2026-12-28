@@ -1,0 +1,21 @@
+{% load i18n %}
+{# ENC-138: les titulacions, amb AC29. Una de declarada només diu l'any (R18-09). Carregar-les i verificar-les, a la pantalla del 02. #}
+{% if s.rows %}
+  <table class="taula">
+    <caption class="visualment-amagat">{% translate "Titulacions" %}</caption>
+    <thead><tr><th scope="col">{% translate "Titulació" %}</th><th scope="col">{% translate "Data o any" %}</th><th scope="col">{% translate "Origen" %}</th></tr></thead>
+    <tbody>
+      {% for row in s.rows %}{% with c=row.certification %}
+        <tr>
+          <th scope="row" class="cel-nom">{{ c }}</th>
+          <td data-etiqueta="{% translate 'Data o any' %}">{% if not c.issued_on %}—{% elif c.source == "declared" %}{{ c.issued_on|date:"Y" }}{% else %}{{ c.issued_on|date:"d/m/Y" }}{% endif %}</td>
+          <td data-etiqueta="{% translate 'Origen' %}">{% if c.is_verified %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ row.origin }}</span>{% elif c.is_rejected %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {% translate "Rebutjada" %}</span>{% else %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {{ row.origin }}</span>{% endif %}</td>
+        </tr>
+      {% endwith %}{% endfor %}
+    </tbody>
+  </table>
+  {% include "members/_section_more.html" %}
+{% else %}
+  <p>{% translate "No hi ha cap titulació." %}</p>
+{% endif %}
+{% if member.person.status == "active" %}<p><a class="boto boto-petit" href="{% url 'administration:person_certifications' member.pk %}">{% translate "Titulacions" %}</a></p>{% endif %}

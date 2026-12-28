@@ -21,6 +21,7 @@
         {% endif %}
       {% endif %}
     {% endif %}
+    {% if person %}<p>{% blocktranslate %}Alta de <strong>{{ person }}</strong>, que ja hi és com a no soci: no es crea cap persona nova i conserva les inscripcions i els pagaments. El nom, el document i l'adreça que ja té no es canvien des d'aquí.{% endblocktranslate %} <a href="{% url 'administration:non_member_detail' person.pk %}">{% translate "Torna a la fitxa" %}</a></p>{% endif %}
     <p class="text-2">{% translate "La sol·licitud queda pendent de revisar a Altes i sol·licituds, pestanya Altes." %}</p>
     <div class="amb-columna-lateral lateral-formulari">
       {% include "_errata.html" %}

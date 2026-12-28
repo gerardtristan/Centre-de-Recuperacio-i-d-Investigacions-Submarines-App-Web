@@ -7,8 +7,11 @@ Cada secció comprova aquí el seu permís, tant si la demana la fitxa com si é
 «Carrega'n més»: sense permís no hi ha ni secció, ni línia de resum, ni fragment («no trobat»). La
 línia plegada només diu coses que ja són a les files de la secció."""
 
+from dataclasses import dataclass
+
 from django.http import Http404
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
@@ -262,8 +265,21 @@ SECTIONS = {
 }
 
 
-def _section(key, request, member, vis, perms, step, shown) -> dict | None:
-    title, template, find = SECTIONS[key]
+@dataclass(frozen=True)
+class Screen:
+    """Una fitxa amb seccions: les seves i les dues rutes de «Carrega'n més». La del no soci
+    (`admin_non_members`) fa servir les mateixes peces, amb `member.person` i `member.pk`."""
+
+    sections: dict
+    page: str
+    rows: str
+
+
+MEMBER = Screen(SECTIONS, "administration:member_detail", "administration:member_section")
+
+
+def _section(key, request, member, vis, perms, step, shown, screen) -> dict | None:
+    title, template, find = screen.sections[key]
     section = find(request, member, vis, perms, shown)
     if section is None:
         return None
@@ -276,6 +292,8 @@ def _section(key, request, member, vis, perms, step, shown) -> dict | None:
         "paged": section["total"] > step,
         "more": min(step, left),
         "next": len(section["rows"]) + step,
+        "page_url": reverse(screen.page, args=[member.pk]),
+        "rows_url": reverse(screen.rows, args=[member.pk, key]),
     }
 
 
@@ -285,32 +303,36 @@ def _shown(request, step) -> int:
     return max(int(asked), step) if asked.isdecimal() and len(asked) < 6 else step
 
 
-def sections_for(request, member, vis, perms) -> list[dict]:
+def sections_for(request, member, vis, perms, screen=MEMBER) -> list[dict]:
     """Les seccions que el compte pot veure. `?obre=<clau>` en deixa una d'oberta (en tornar d'un
     formulari o d'un error, i a «Carrega'n més» sense JavaScript, amb `&files=`)."""
     step = business_settings.get(values.DETAIL_ROWS)
     opened = request.GET.get("obre")
     found = (
         _section(
-            key, request, member, vis, perms, step, _shown(request, step) if key == opened else step
+            key, request, member, vis, perms, step,
+            _shown(request, step) if key == opened else step, screen,
         )
-        for key in SECTIONS
-    )
+        for key in screen.sections
+    )  # fmt: skip
     return [section | {"open": section["key"] == opened} for section in found if section]
+
+
+def section_rows(request, member, vis, perms, key, screen=MEMBER):
+    """Les files d'una secció (HTMX). Una secció sense permís, o que no existeix, «no trobat»."""
+    if key not in screen.sections:
+        raise Http404
+    step = business_settings.get(values.DETAIL_ROWS)
+    section = _section(key, request, member, vis, perms, step, _shown(request, step), screen)
+    if section is None:
+        raise Http404
+    return render(request, section["template"], {"member": member, "s": section})
 
 
 @never_cache
 @permission_required(roster.LIST)
 @require_GET
 def member_section_view(request, pk, key):
-    """Les files d'una secció (HTMX). Una secció sense permís, o que no existeix, «no trobat»."""
-    if key not in SECTIONS:
-        raise Http404
     perms = request_permissions(request)
     vis = roster.visibility_for(request.user, perms)
-    member = load_member(pk, vis)
-    step = business_settings.get(values.DETAIL_ROWS)
-    section = _section(key, request, member, vis, perms, step, _shown(request, step))
-    if section is None:
-        raise Http404
-    return render(request, section["template"], {"member": member, "s": section})
+    return section_rows(request, load_member(pk, vis), vis, perms, key)
