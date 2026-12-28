@@ -63,6 +63,13 @@ def expiring(days: int, today: datetime.date | None = None):
     )
 
 
+def to_renew(today: datetime.date | None = None):
+    """Les que es veuen «Per renovar» (M06-5): vigents, ja començades, que caduquen dins dels dies
+    de l'ajust (VC-41). La xifra del dashboard i el filtre per estat surten d'aquí (ENC-129)."""
+    today = today or timezone.localdate()
+    return expiring(business_settings.get(TO_RENEW_DAYS, today), today).filter(starts_on__lte=today)
+
+
 def orders(details: bool, today: datetime.date) -> dict:
     """Les columnes que ordenen el llistat. La caducitat, només amb C6: primer la que caduca abans
     i, sempre al final, les caducades, les cancel·lades i les no tramitades (P-1303)."""
@@ -110,7 +117,9 @@ def found(
         licences = licences.alias(full_name=full_name("person__")).filter(
             matches(text, *fields), person__status=Person.Status.ACTIVE
         )
-    if status is not None:  # l'estat que es veu es calcula: no és cap camp
+    if status == Licence.Display.TO_RENEW:
+        licences = licences.filter(pk__in=to_renew(today).values("pk"))
+    elif status is not None:  # l'estat que es veu es calcula: no és cap camp
         days = business_settings.get(TO_RENEW_DAYS, today)
         shown = [lic.pk for lic in licences if lic.display_status(today, days) == status]
         licences = licences.filter(pk__in=shown)

@@ -58,6 +58,9 @@ def test_p2_dashboard(page, live_server, transactional_db, capture, monkeypatch)
     capture("activitat")
 
     page.locator("main").get_by_role("link", name="Comunicació", exact=True).click()
-    link = page.get_by_role("link", name="Veure el detall de «Missatges de contacte pendents»")
-    expect(link).to_have_attribute("href", reverse("administration:website_contact"))
+    link = page.get_by_role(
+        "link", name="Veure els 2 missatges de «Missatges de contacte pendents»"
+    )
+    inbox = reverse("administration:website_contact")
+    expect(link).to_have_attribute("href", f"{inbox}?estat=new")  # ja filtrat (ENC-129)
     capture("comunicacio")

@@ -28,21 +28,27 @@
 ![Proposta: cada xifra enllaça al seu llistat](../../../design/wireframes/millores-2026-12/b2.png)
 
 - **Què cal fer:** cada `Indicator` porta, a més de `detail_route`, els filtres que reprodueixen el seu càlcul per al període triat.
-- **On:** `apps/dashboard/indicators.py` i els llistats de destí, que han d'acceptar el filtre que els falti.
+- **On:** `apps/dashboard/details.py` (nou: els filtres i l'enllaç de cada compte), `indicators.py` i els llistats de destí, que resolen el filtre amb la mateixa consulta que la xifra.
 
-| Indicador | Destí i filtre |
-|---|---|
-| Socis actius · Altes del període | Llistat de socis: estat actiu · data d'alta dins del període |
-| Socis impagats | Quotes i impagats: estat impagat |
-| Llicències per renovar | Llicències: per renovar, la que caduca abans primer |
-| Places lliures · Poca ocupació | Activitats obertes que comencen després d'avui · amb poca ocupació |
-| Material per revisar | Revisions: vençudes o dins de l'avís |
-| Ajuts que tanquen aviat | Calendari dels ajuts, dins del tram d'avís |
-| Ingressos i despeses per departament | Informe per departament, amb el departament i el període |
-| Despeses sense factura | El seu llistat, amb el període |
-| Missatges de contacte pendents | La safata, sense respondre |
+| Indicador | Destí i filtre | Permís del destí |
+|---|---|---|
+| Socis actius, sols i per tipus | Llistat de socis: estat actiu | P4 |
+| Altes del període | Llistat de socis: data d'alta, del primer dia del període a avui | P4 sencer (el «Cons.» no filtra per data) |
+| Socis impagats | Quotes i impagats: estat impagat | P10 |
+| Llicències per renovar | Llicències: estat «Per renovar»; amb C6, la que caduca abans primer | LC4 |
+| Places lliures | Activitats: obertes, «Places a les properes: amb places lliures». El resum del llistat diu quantes activitats i quantes places | AC7 |
+| Poca ocupació | Activitats: obertes, «Places a les properes: amb poca ocupació» | AC7 |
+| Material per revisar | Revisions: ja només ensenya les vençudes o dins de l'avís | MT11 |
+| Ajuts que tanquen aviat | Calendari dels ajuts, dins del tram d'avís (`?tram=avis`) | AJ3 |
+| Ingressos i despeses per departament | Un enllaç per departament a l'informe, amb el període. Els ingressos són la suma de les línies «Ajuts» i «Altres ingressos» | MG8 |
+| Despeses sense factura, nombre i import | El seu llistat, amb la data de la factura dins del període | MG2 |
+| Missatges de contacte pendents | La safata, estat «Nou» | WP5, i que li arribin tots els pendents |
 
-- **Criteris d'acceptació:** (1) una prova per indicador: el nombre de files del destí és la xifra del bloc; (2) sense el permís del destí, la xifra surt sense enllaç (RN-M08-05); (3) si l'indicador és d'un dia passat i el llistat només sap l'estat d'avui, l'enllaç no surt i el bloc diu «Xifra del dd/mm/aaaa», perquè no portaria a la mateixa xifra; (4) l'enllaç no porta cap dada personal.
+- **Sense filtre, com fins ara («Veure el detall»):** els percentatges, les altes i baixes per mes, les inscripcions per setmana, el material en ús, els ajuts concedits, els mandats i els saldos. No són el nombre de files de cap llistat.
+- **Quan no hi ha enllaç encara que hi hagi el permís:** si el compte trobaria un altre nombre. Passa amb un pendent d'un motiu que no li arriba, i amb una alta del període d'una persona anonimitzada, que compta però no surt a cap llistat.
+- **Criteris d'acceptació:** (1) una prova per indicador: el total del destí és la xifra del bloc; (2) sense el permís del destí, la xifra surt sense enllaç (RN-M08-05); (3) si l'indicador és d'un dia passat i el llistat només sap l'estat d'avui, l'enllaç no surt i el bloc diu «Xifra del dd/mm/aaaa», perquè no portaria a la mateixa xifra. Tots els períodes contenen avui (P-641): només passa amb una xifra desada a la memòria cau abans de mitjanit; (4) l'enllaç no porta cap dada personal.
+- **Substitueix** la resposta A de la P-661 (l'enllaç, sense període).
+- **En dues PR:** (a) socis, quotes, llicències, material i missatges; (b) places, poca ocupació, ajuts, departaments i despeses sense factura.
 
 <a id="enc-173"></a>
 ## ENC-173 · Quant triga cada tràmit (Lapso) · PILOT i DISSENY · M · `risc:mitja` · després de l'ENC-129

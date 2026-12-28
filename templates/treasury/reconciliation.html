@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load fitxes i18n icones llistats static %}
+{% load consulta fitxes i18n icones llistats static %}
 {# T-DX-72 (PR 9b): el títol diu el que queda (D13) i, a sobre, els comptadors de Deposito. A l'escriptori, la taula a tota l'amplada i, amb una línia oberta, la taula (8/12, sense «Càrrecs» i amb el concepte retallat; T-DX-73) i el panell de la línia triada (4/12): els enllaços amb data-panell-enllac hi carreguen amb HTMX la mateixa vista (mateix permís, CSRF i comprovacions), J i K passen de línia i Esc o «Tanca» el tanquen (conciliacio.js). Al mòbil, a la tauleta i sense JavaScript, l'enllaç porta a la pàgina com abans. #}
 {# T-M04-15, segon tall (C5, C6; P-M04-E, passos 3 i 5): línies dels extractes vigents amb l'estat, el concepte (tapat per la importació: cap número de compte ni de targeta) i els càrrecs proposats o casats. Sense wireframe propi (M04-5, «Falten»): mateix patró que «A revisar». Veure-la: T1; «Confirma», «Desfés», «Casa a mà» (T-M04-12e), «Casa amb moviments» (T-M04-12f) i «Exclou»: T4 (P-190). Amagar els formularis no és cap control: les vistes i els serveis tornen a comprovar el permís i l'estat. Del càrrec, només el nom, el concepte i l'import (M04-4). Una línia amb una liquidació del proveïdor (T-M04-13b) en mostra el proveïdor, l'identificador i el net, i «Revisa i confirma…» porta al pas de revisió. #}
 {% block title %}{% translate "Conciliació" %} · C.R.I.S.{% endblock %}
@@ -13,6 +13,7 @@
     {# MIL-D: la importació de l'extracte demana el seu propi permís (M9); aquí només s'hi enllaça. #}
     {% if can_review or can_import %}<div class="accions">{% if can_review %}<a href="{% url 'administration:treasury_review' %}">{% translate "Mira les línies a revisar" %}</a>{% endif %}{% if can_import %}<a class="boto" href="{% url 'administration:bank_statement' %}">{% translate "Importa un extracte" %}</a>{% endif %}</div>{% endif %}
   </header>
+  {% mode_consulta %}
   {% for message in messages %}
     <div class="avis {% if message.level_tag == 'error' %}avis-error{% else %}avis-ok{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>
   {% endfor %}
@@ -36,7 +37,7 @@
     <li><a href="?estat=reconciled"{% if status == "reconciled" %} aria-current="true"{% endif %}><b>{{ counts.reconciled }}</b> <span>{% blocktranslate count n=counts.reconciled %}conciliada{% plural %}conciliades{% endblocktranslate %}</span></a></li>
     <li><a href="?estat=excluded"{% if status == "excluded" %} aria-current="true"{% endif %}><b>{{ counts.excluded }}</b> <span>{% blocktranslate count n=counts.excluded %}exclosa{% plural %}excloses{% endblocktranslate %}</span></a></li>
   </ul>
-  {% if rows and not can_reconcile %}<p class="text-2">{% translate "Amb el teu rol pots consultar les conciliacions, però no confirmar-les." %}</p>{% endif %}
+  {% if rows and can_exclude and not can_reconcile %}<p class="text-2">{% translate "Amb el teu rol pots consultar les conciliacions, però no confirmar-les." %}</p>{% endif %}
 
   {% if has_lines %}
     {# ENC-121: la barra, sense HTMX (`hx-disable`): cada cerca torna a carregar la pàgina, i el panell i el teclat (conciliacio.js) comencen sempre amb la taula que es veu. #}

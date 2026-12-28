@@ -126,12 +126,35 @@ def test_wrong_lines_are_told_one_by_one_and_nothing_is_saved(secretary):
 
 @pytest.mark.parametrize("line", [
     "26/03/2027-28/03/2027 Setmana Santa", "26/03/2027 - 28/03 Setmana Santa",
-    "26/03/2027 al 28/03/2027 Setmana Santa", "26/03/0207 Divendres Sant",
+    "26/03/2027 al 28/03/2027 Setmana Santa", "26/03/2027 al 28/03 Setmana Santa",
 ])  # fmt: skip
-def test_a_range_or_a_mistyped_year_is_not_understood(secretary, line):
+def test_a_range_is_not_understood(secretary, line):
     with pytest.raises(ValidationError, match="no s'entén"):
         club_calendar.add_list(line, kind=K.HOLIDAY, by=secretary)
     assert not ClubDay.objects.exists()
+
+
+def test_a_name_with_a_number_is_not_a_range(secretary):
+    club_calendar.add_list("24/06/2027 Final del curs 2026-27", kind=K.CLOSED, by=secretary)
+    assert ClubDay.objects.get().name == "Final del curs 2026-27"
+
+
+@pytest.mark.parametrize("year", ["0207", "2207"])
+def test_a_mistyped_year_is_told_in_the_list_and_in_the_form(secretary, year):
+    with pytest.raises(ValidationError, match="L'any"):
+        club_calendar.add_list(f"26/03/{year} Divendres", kind=K.HOLIDAY, by=secretary)
+    data = {"accio": "afegeix", "dia-date": f"{year}-03-26", "dia-name": "Divendres",
+            "dia-kind": "holiday"}  # fmt: skip
+    response = admin_client(secretary).post(url(), data)
+    assert response.status_code == 200 and "L&#x27;any" in response.content.decode()
+    assert not ClubDay.objects.exists()
+
+
+@pytest.mark.parametrize("line", ["26/03/2027" + " " * 20_000 + "x", "26/03/2027 " + "1" * 20_000])
+def test_a_huge_line_is_refused_at_once(secretary, line, monkeypatch):
+    monkeypatch.setattr(club_calendar, "LINE", None)  # no arriba a l'expressió regular
+    with pytest.raises(ValidationError, match="com a màxim 80 caràcters"):
+        club_calendar.add_list(line, kind=K.HOLIDAY, by=secretary)
 
 
 # --- Permisos i pantalla ------------------------------------------------------------------------

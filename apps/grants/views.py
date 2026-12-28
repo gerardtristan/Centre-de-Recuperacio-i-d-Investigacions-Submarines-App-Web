@@ -55,7 +55,7 @@ from apps.core.views.audit import GRANT_ENTRIES
 from apps.expenses.documents import OPEN_DOCUMENTS
 
 from . import income, justification, package, requirements, services
-from .calendar import calendar
+from .calendar import calendar, closing
 from .forms import (
     AnswerForm,
     ApplicationForm,
@@ -121,12 +121,15 @@ def calendar_view(request):
     today = timezone.localdate()
     first = _month(request.GET.get("mes"), today)
     last = _shift(first, 1) - datetime.timedelta(days=1)
+    notice = request.GET.get("tram") == "avis"  # ENC-129: les que compta el dashboard
     context = {
+        "notice": notice,
         "month": first,
         "previous": _shift(first, -1),
         "next": _shift(first, 1),
         "events": calendar(first, last),
-        "upcoming": calendar(today, datetime.date.max),  # totes les dates a partir d'avui
+        # Totes les dates a partir d'avui, o només les del tram d'avís.
+        "upcoming": closing(today) if notice else calendar(today, datetime.date.max),
         # L-M09A-01: sense tancament no té cap data; surt a part, com a oberta.
         "open_calls": GrantCall.objects.filter(closes_on=None)
         .exclude(opens_on__gt=today)

@@ -163,6 +163,12 @@ MAP = {
         "static/js/llistat.js",
         "static/js/conciliacio.js",
     ),
+    # ENC-132 (c): «Mode consulta»; les pantalles, totes, a test_mode_consulta_enc132 (unitària)
+    "test_mode_consulta_enc132.py": (
+        "templates/core/_mode_consulta.html",
+        "templates/licences/prices.html",
+        "templates/treasury/reconciliation.html",
+    ),
     # ENC-121 (c): inventari, revisions, missatges de contacte, subscriptors i registre d'activitat
     "test_llistats_enc121c.py": (
         "apps/core/views/audit.py",
@@ -1233,6 +1239,13 @@ MAP = {
         "apps/core/views/club_calendar.py",
         "templates/core/club_calendar.html",
     ),
+    "test_sessions_repetides_enc170.py": (
+        "apps/activities/series.py",
+        "apps/activities/views/admin_series.py",
+        "templates/activities/session_series.html",
+        "templates/activities/_session_fields.html",
+        "apps/activities/forms.py",
+    ),
     "test_camp_de_data_enc170.py": (
         "apps/core/dates.py",
         "apps/core/views/dates.py",
@@ -1658,6 +1671,16 @@ MAP = {
         "templates/payments/payments.html",
         "apps/payments/remittance_views.py",
         "apps/payments/providers/__init__.py",
+    ),
+    # ENC-129: cada xifra del dashboard obre el seu llistat, ja filtrat, amb el mateix nombre.
+    "test_xifres_al_llistat_enc129.py": (
+        "apps/dashboard/details.py",
+        "apps/dashboard/indicators.py",
+        "templates/dashboard/dashboard.html",
+        "apps/activities/stats.py",
+        "templates/activities/activity_list.html",
+        "templates/grants/calendar.html",
+        "templates/expenses/without_invoice.html",
     ),
     # P2 dashboard (T-DX-220): una adreça, títols sense enllaç, inscripcions per mes, saldos.
     "test_dashboard_p2.py": (

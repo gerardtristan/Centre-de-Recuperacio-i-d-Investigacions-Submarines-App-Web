@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load consulta i18n %}
 {# T-DX-103: a la taula apilada (mòbil), les cel·les sense valor (`cel-buida`: res programat, sense valor inicial) no surten, i l'enllaç diu «Canvia» amb el nom només per al lector de pantalla: un apartat amb molts textos d'ajuda (el del dashboard en té 25) ja no és una pàgina molt llarga. #}
 {# P1-2a (decisió 117): la fila diu el nom de l'ajust i el valor en català; la clau només surt a la fitxa, dins de «Detalls tècnics». #}
 {# T-AJ-02: valors d'un apartat d'ajustos (055, RN-AJ-05; RN-RP-22). Seguretat i privacitat: el servidor exigeix `settings.section.<apartat>` (sense permís, «no trobat»); «Canvia» només surt a qui pot editar el valor («Sí» de l'apartat o `settings.edit.<clau>`), però amagar-lo no és el control: el servei rebutja l'edició sense permís amb «no trobat» i la deixa al registre. Cap dada personal. #}
@@ -8,6 +8,7 @@
 {% block content %}
   <p class="etiqueta-seccio"><a href="{% url 'administration:settings' %}">{% translate "Ajustos" %}</a></p>
   <h1>{{ title }}</h1>
+  {% mode_consulta %}
   {% if rows %}
     <table class="taula">
       <thead>

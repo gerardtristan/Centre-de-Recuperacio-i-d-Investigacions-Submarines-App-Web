@@ -1,11 +1,12 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load consulta i18n %}
 {# T-M01-52: tipus de soci (091, RN-M01-107). Seguretat i privacitat: el servidor exigeix `settings.section.members` (sense permís, «no trobat»); el formulari de crear només surt a qui pot editar els tipus («Sí» de l'apartat o `settings.edit.members.membership_types`), però amagar-lo no és el control: el servei rebutja un POST sense permís amb «no trobat» i el deixa al registre. Un tipus nou es crea amb el seu preu a «Ajustos de socis», on es canvia amb data i nota. Només el nombre de socis, cap dada personal. #}
 {% block title %}{% translate "Tipus de soci" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
   <p class="etiqueta-seccio"><a href="{% url 'administration:settings_section' 'members' %}">{% translate "Ajustos de socis" %}</a></p>
   <h1>{% translate "Tipus de soci" %}</h1>
+  {% mode_consulta %}
   {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
   <table class="taula">
     <thead>
@@ -41,7 +42,5 @@
       {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
       <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Crea el tipus" %}</button></div>
     </form>
-  {% else %}
-    <p class="text-2">{% translate "Pots veure els tipus, però no crear-ne ni canviar-los." %}</p>
   {% endif %}
 {% endblock %}

@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n payments_money %}
+{% load consulta i18n payments_money %}
 {# R18-06 (P-1100; RN-M02-61): preu base per sortida de cada centre de busseig, tercer nivell del preu estàndard d'una sortida (després del de l'activitat i el del lloc). El veu qui té AC21; el formulari surt només amb AC22, però el servidor ho torna a comprovar i un intent directe queda al registre. Un canvi és una versió nova amb data no anterior a avui i motiu, avisa el tresorer i la junta (RN-AJ-04) i no toca cap activitat ja creada (RN-M02-42). Un centre no s'esborra. #}
 {% block title %}{% translate "Preu base de les sortides per centre" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -9,6 +9,7 @@
     <h1>{% translate "Preu base de les sortides per centre" %}</h1>
     <p class="text-2">{% translate "El preu d'una sortida nova surt, per aquest ordre, del que s'escriu a l'activitat, del preu estàndard del lloc i, si el lloc no en té, d'aquest preu base del centre habitual del lloc. Un canvi no toca les activitats ja creades. Provisional fins que el tresorer ho confirmi." %}</p>
   </header>
+  {% mode_consulta %}
   {% include "activities/_missatges.html" %}
   <table class="taula">
     <caption>{% translate "Preu base per sortida de cada centre actiu, avui i el proper canvi" %}</caption>

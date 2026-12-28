@@ -159,6 +159,12 @@
   width: var(--v-plena); background: var(--c-linia-forta);
 }
 .historial-estats-text { display: grid; gap: var(--e-1); overflow-wrap: anywhere; min-width: 0; }
+/* amb-hora (ENC-131): l'hora de cada pas en una columna a l'esquerra, i la línia verda entre passos fets */
+.tramite.historial-estats.amb-hora .tramite-pas { grid-template-columns: max-content var(--e-5) minmax(0, 1fr); }
+/* La línia, col·locada a la columna de la marca: així no depèn de l'amplada de l'hora. */
+.tramite.historial-estats.amb-hora .tramite-pas::after { grid-column: 2; grid-row: 1; bottom: calc(-1 * var(--e-4)); }
+.tramite.historial-estats.amb-hora .tramite-pas.es-fet::after { background: var(--c-ok); }
+.pas-hora { display: grid; font-size: var(--t-s); white-space: nowrap; }
 
 /* conciliacio (T-DX-72, PR 9b; T-DX-73): la taula de la conciliació i el panell de la línia triada. El
    panell només existeix amb JavaScript (conciliacio.js li treu «hidden»), quan el cos fa 56rem o més
@@ -253,7 +259,7 @@
 }
 
 /* (c) Secció plegable amb càrrega (`details`): el títol, el resum a la línia plegada i la fletxa */
-.seccio-plegable.targeta { padding: 0; }
+.seccio-plegable.targeta { padding: 0; container: seccio / inline-size; }  /* en columna estreta, el resum va a sota */
 .seccio-plegable > summary {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "titol fletxa" "resum fletxa";
   align-items: center; column-gap: var(--e-4); min-height: var(--tactil-gran); padding: var(--e-3) var(--e-5);
@@ -266,7 +272,7 @@
 .seccio-resum { grid-area: resum; color: var(--c-text-2); overflow-wrap: anywhere; }
 .seccio-plegable > summary > .icona { grid-area: fletxa; transition: rotate var(--m-rapid) var(--m-corba); }
 .seccio-plegable[open] > summary > .icona { rotate: 90deg; }
-@container cos (min-width: 37.5rem) {
+@container seccio (min-width: 37.5rem) {
   .seccio-plegable > summary { grid-template-columns: 12rem minmax(0, 1fr) auto; grid-template-areas: "titol resum fletxa"; }
 }
 .seccio-cos { display: grid; gap: var(--e-3); padding: 0 var(--e-5) var(--e-5); }
@@ -281,6 +287,33 @@
 .mode-consulta strong {
   display: inline-flex; align-items: center; gap: var(--e-1); padding: var(--e-1) var(--e-3);
   border: var(--v-fina) solid var(--c-linia-forta); border-radius: var(--r-pastilla); font-size: var(--t-s);
+}
+
+/* Calendari del mes (ENC-170, e_dates.png): una casella per dia; el cap de setmana, ratllat; el festiu i el
+   dia tancat, amb el fons d'avís i F o T. El nom (de l'activitat o del dia), quan la graella és ampla; si
+   no, el número d'activitats. */
+.calendari-mes { container: mes / inline-size; }
+.calendari-graella { inline-size: 100%; table-layout: fixed; border-collapse: separate; border-spacing: var(--e-1); }
+.calendari-graella th { padding: 0; color: var(--c-text-2); font-size: var(--t-xs); text-align: center; }
+.calendari-graella td { padding: 0; block-size: 1px; vertical-align: top; }  /* 1px: el fill pot fer tota l'alçada de la fila */
+.calendari-dia {
+  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; gap: var(--e-1);
+  box-sizing: border-box; inline-size: 100%; block-size: 100%; min-block-size: var(--tactil); padding: var(--e-1);
+  border: var(--v-fina) solid transparent; border-radius: var(--r-m); background: var(--c-pindola);
+  color: var(--c-text); font: inherit; font-size: var(--t-s); text-align: start;
+}
+button.calendari-dia { cursor: pointer; }
+.es-cap-de-setmana > .calendari-dia { background: repeating-linear-gradient(135deg, var(--c-pindola) 0 var(--e-1), transparent var(--e-1) var(--e-2)); }
+.es-club > .calendari-dia { background: var(--c-error-fons); color: var(--c-error-text); }
+.calendari-dia[aria-current="date"] { border-color: var(--c-text); font-weight: var(--p-negreta); }
+.calendari-graella .calendari-dia.boto-principal { background: var(--c-accent); color: var(--c-accent-text); }  /* el dia triat */
+.calendari-quants { font-size: var(--t-xs); }
+.calendari-llista { margin: 0; padding-inline-start: var(--e-5); }  /* els punts, dins de la pàgina */
+.calendari-nom { display: none; }
+@container mes (min-width: 28rem) {
+  .calendari-dia { min-block-size: calc(var(--tactil) + var(--e-5)); }
+  .calendari-nom { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-size: var(--t-xs); overflow-wrap: anywhere; hyphens: auto; }
+  .calendari-quants { display: none; }
 }
 
 /* Camp d'import (ENC-163; sistema de disseny §6.38): el «€» a la vista, dins i a la dreta, i les

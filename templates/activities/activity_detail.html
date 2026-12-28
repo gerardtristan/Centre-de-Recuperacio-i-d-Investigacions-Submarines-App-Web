@@ -238,6 +238,7 @@
           <div class="accions"><button class="boto" type="submit" name="sessio_nova" value="1">{% translate "Afegeix la sessió" %}</button></div>
         </form>
       </details>
+      <p class="enllacos"><a href="{% url 'administration:session_series' activity.pk %}">{% translate "Afegeix sessions que es repeteixen" %}</a></p>
     {% endif %}
   </section>
 

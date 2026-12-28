@@ -48,6 +48,8 @@ def test_manager_duplicates_from_the_list_in_a_dialog(page, live_server, transac
     expect(dialog.get_by_role("alert")).to_have_text(
         "Escriu la data d'inici de la còpia.", timeout=HTMX
     )
+    page.wait_for_timeout(500)  # l'HTMX ja ha acabat d'assentar l'error
+    expect(page.get_by_text("Hi ha filtres sense aplicar")).to_be_hidden()  # no s'ha filtrat res
     expect(page).to_have_url(listing)  # l'error es diu a la finestra, sense sortir del llistat
     review("llistat-duplica-error")
     dialog.get_by_label("Data d'inici de la còpia").fill("2027-09-14")

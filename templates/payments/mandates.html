@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n fitxes llistats %}
+{% load i18n fitxes llistats consulta %}
 {# T-M05a-14, C6: mètode de pagament de la quota de cada soci actiu (wireframe admin.html#vista-pagaments-mandats). Permís A4 al servidor. Amb «Cons.» la vista només posa «té mètode» al context: les altres columnes no arriben a l'HTML. L'IBAN, sempre emmascarat i mai desxifrat (A9, P-121), i només el del mandat actiu; d'un de caducat, bloquejat o revocat, només l'estat (P-305, opció B). Revocar (A6): l'enllaç només surt amb el permís i mai per al mandat propi, però el control és al servidor (mandate_revoke_view). #}
 {% block title %}{% translate "Mètodes i mandats" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -9,6 +9,7 @@
     <h1>{% translate "Mètodes i mandats" %}</h1>
   </header>
   {% include "accounts/_pestanyes_entrada.html" %}
+  {% mode_consulta %}
   {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
   {% if full %}
     <p class="text-2">{% translate "L'IBAN surt sempre emmascarat. Ningú no el veu sencer." %}</p>

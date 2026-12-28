@@ -52,7 +52,8 @@ BLOCK_FIELDS = ("starts_at", "ends_at", "label", "place", "responsible_label")
 _CONTACT = re.compile(r"@|\d[\d .-]{5,}\d")
 
 
-def _editable(activity) -> Activity:
+def lock_editable(activity) -> Activity:
+    """L'activitat bloquejada fins al final de la transacció, si encara es pot editar."""
     locked = Activity.objects.select_for_update().get(pk=activity.pk)
     if not states.is_editable(locked):
         raise ValidationError(
@@ -170,10 +171,11 @@ def add_session(
     is_practice=False,
     instructors=(),
     request=None,
+    notify=True,
 ) -> Session:
-    """Afegeix una sessió a l'activitat."""
+    """Afegeix una sessió a l'activitat. Amb `notify=False`, qui la crida avisa els inscrits."""
     permissions.require(by, permissions.MANAGE)
-    locked = _editable(activity)
+    locked = lock_editable(activity)
     data = _clean_session(
         {
             "kind": kind,
@@ -202,13 +204,14 @@ def add_session(
         },
         request=request,
     )
-    notifications.notify_activity_change(locked)  # RN-M02-18
+    if notify:
+        notifications.notify_activity_change(locked)  # RN-M02-18
     return session
 
 
 def _live(session) -> Session:
     locked = Session.objects.select_for_update().get(pk=session.pk)
-    _editable(locked.activity)
+    lock_editable(locked.activity)
     if locked.cancelled:
         raise ValidationError(_("Aquesta sessió està cancel·lada."))
     return locked
@@ -339,7 +342,7 @@ def _clean_block(raw: dict, kept_places) -> dict:
 def set_programme(activity, blocks, *, by, request=None) -> list[ProgrammeBlock]:
     """Desa el programa del dia sencer, en l'ordre de la llista (pot ser buida)."""
     permissions.require(by, permissions.MANAGE)
-    locked = _editable(activity)
+    locked = lock_editable(activity)
     current = locked.programme_blocks.order_by("order")
     kept = {block.place for block in current if block.place is not None}
     cleaned = [_clean_block(dict(raw), kept) for raw in blocks]

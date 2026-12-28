@@ -29,11 +29,12 @@
         <button class="boto" type="submit">{% translate "Filtra" %}</button>
         {% if filtered %}<a class="boto boto-text" href="{% url 'administration:expenses_without_invoice' %}">{% translate "Treu els filtres" %}</a>{% endif %}
       </div>
+      {% if filtered %}<p class="ajuda">{% translate "L'import per departament és de tota la llista: els filtres només trien les files de sota." %}</p>{% endif %}
     </form>
   </section>
   {% endif %}
   <table class="taula">
-    <caption>{% blocktranslate count total=rows|length %}{{ total }} despesa sense factura, la més antiga primer{% plural %}{{ total }} despeses sense factura, la més antiga primer{% endblocktranslate %}{% if rows %} · {% if filtered %}{% translate "Total del departament" %}{% else %}{% translate "Total" %}{% endif %}: <span class="import">{{ total }}</span>{% endif %}</caption>
+    <caption>{% blocktranslate count total=rows|length %}{{ total }} despesa sense factura, la més antiga primer{% plural %}{{ total }} despeses sense factura, la més antiga primer{% endblocktranslate %}{% if rows %} · {% if by_department %}{% translate "Total del departament" %}{% else %}{% translate "Total" %}{% endif %}: <span class="import">{{ total }}</span>{% endif %}</caption>
     <thead>
       <tr>
         <th scope="col">{% translate "Descripció" %}</th>
