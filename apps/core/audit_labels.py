@@ -244,6 +244,9 @@ ACTION_LABELS = {
     "core.bank_statement.confirmed": _("Extracte del banc confirmat"),
     "core.bank_statement.preview": _("Extracte del banc: vista prèvia"),
     "core.bank_statement.undone": _("Extracte del banc desfet"),
+    "core.club_day.added": _("Dia afegit al calendari del club"),
+    "core.club_day.edit_denied": _("Intent de canviar el calendari del club sense permís"),
+    "core.club_day.removed": _("Dia tret del calendari del club"),
     "invoicing.customer_identity_destroyed": _(
         "Nom i NIF del client d'una factura substituïts per una referència"
     ),

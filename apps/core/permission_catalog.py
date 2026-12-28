@@ -228,6 +228,14 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.core",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
+    # ENC-170 (decisió 134; VC-81), `core/0136`: els festius els hi posa la secretaria.
+    _perm(
+        "settings.section.calendar",
+        "AJ00-C",
+        _("Calendari del club"),
+        allowed_scopes=(SCOPE_ALL, SCOPE_READ),
+        initial={R.SECRETARY: _ALL, R.ADMINISTRATOR: _ALL},
+    ),
     _perm(
         "core.charges.record_manual",
         "M14",

@@ -8,6 +8,13 @@ class ActivitiesConfig(AppConfig):
     verbose_name = "Activitats (cursos i sortides)"
 
     def ready(self):
+        # ENC-170: el que ja hi ha programat, al calendari dels camps de data.
+        from apps.core import dates
+
+        from . import programmed
+
+        dates.register_programme(programmed.days)
+
         # RGPD (M02-8): el nucli crida els mòduls registrats; no importa mai el 02.
         from apps.core import charges as core_charges
         from apps.core import events

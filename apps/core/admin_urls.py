@@ -3,10 +3,13 @@ dins de l'espai de noms `administration` (sessió d'administració i TOTP)."""
 
 from django.urls import path
 
+from .club_calendar import SECTION as CALENDAR
 from .views import (
     audit,
     bank_statement,
     business_settings,
+    club_calendar,
+    dates,
     gdpr,
     guest,
     legal_texts,
@@ -93,6 +96,17 @@ urlpatterns = [
     ),
     # T-AJ-02: ajustos de cada apartat, amb `settings.section.<apartat>` (RN-RP-22).
     path("ajustos/", business_settings.settings_index_view, name="settings"),
+    # ENC-170: el calendari d'un camp de data, sense permís propi (cada mòdul filtra el seu).
+    path("calendari/", dates.calendar_month_view, name="calendar_month"),
+    path("calendari/dia/", dates.calendar_day_view, name="calendar_day"),
+    # ENC-170: l'apartat «Calendari del club» té la seva pantalla, amb el mateix nom de ruta (el
+    # menú marca «Ajustos» i l'índex hi enllaça com als altres). Abans que la general.
+    path(
+        f"ajustos/{CALENDAR}/",
+        club_calendar.club_calendar_view,
+        {"section": CALENDAR},
+        name="settings_section",
+    ),
     path(
         "ajustos/<slug:section>/",
         business_settings.settings_section_view,

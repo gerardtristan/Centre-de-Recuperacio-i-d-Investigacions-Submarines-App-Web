@@ -98,7 +98,8 @@ def test_ca_m09a_09_i_10_les_regles_del_servei_surten_a_la_pantalla(
 ):
     client = login_as(treasurer, AREA_ADMIN)
     other = expense(treasurer, department=Department.objects.create(name="Medi ambient"))
-    assert f'value="{other.pk}"' not in html_of(client.get(page(granted)))  # no s'ofereix
+    offered = client.get(page(granted)).context["link_form"].fields["expense"].queryset
+    assert other not in offered
     response = client.post(page(granted), link_data(other), follow=True)
     assert "Despesa:" in html_of(response)
     shared = expense(treasurer, amount=10000, number="F-2")

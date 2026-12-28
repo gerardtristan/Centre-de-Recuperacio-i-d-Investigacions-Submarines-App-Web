@@ -432,7 +432,14 @@ def _payment_method(member, user, perms) -> str:
     preference = preferences.current(member)
     if not has_perm(user, VIEW, write=True, permissions=perms):
         return _("Sí") if preference else _("No")
-    return capfirst(preference.get_method_display()) if preference else _("Sense resposta")
+    if not preference:
+        return _("Sense resposta")
+    method = capfirst(preference.get_method_display())
+    if preference.method == "direct_debit" and not preferences.fee_payment_method(member):
+        # El mandat ja no serveix per cobrar (P-195).
+        status = preference.mandate.get_status_display().lower()
+        return _("%(method)s · mandat %(status)s") % {"method": method, "status": status}
+    return method
 
 
 @never_cache

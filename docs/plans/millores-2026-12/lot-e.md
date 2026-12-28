@@ -85,15 +85,16 @@
 - **Criteris d'acceptació:** (1) un camp nou surt a l'activitat sense desplegar res; (2) canviar-ne el nom no perd cap valor; (3) un camp amb valors es desactiva, no s'esborra, i els valors antics es continuen veient; (4) el tipus d'un camp amb valors no es pot canviar; (5) una suma mai no barreja unitats; (6) un camp obligatori només bloqueja el desament dels resultats, no la publicació de l'activitat; (7) duplicar una activitat copia els camps de la fitxa i no els resultats.
 
 <a id="enc-170"></a>
-## ENC-170 · Triar dates amb el calendari del club (Hábil) · PILOT i DISSENY · M, en dues PR · `risc:mitja` (migració petita)
+## ENC-170 · Triar dates amb el calendari del club (Hábil) · PILOT i DISSENY · M, en quatre PR · `risc:alt` (migració i permís)
 
 ![Proposta: triar els dies d'un curs](../../../design/wireframes/millores-2026-12/e_dates.png)
 
 - **Què cal fer:** un sol camp de data, a tota la plataforma, amb un calendari que ensenya els caps de setmana, els festius, els dies que el club tanca i el que ja hi ha programat.
   1. **Sessions que es repeteixen:** «cada dimarts, 6 sessions» les proposa totes, se salta els festius i els dies tancats, i diu quins dies s'ha saltat i per què. Cada data es pot canviar abans de desar.
-  2. **Terminis:** al costat de «tanca la inscripció 5 dies abans» surt la data exacta («dimarts 9 de març»).
+  2. **Terminis:** sota la data límit d'inscripció surt la data en paraules i quants dies són abans de l'inici («dimarts 9 de març de 2027, 5 dies abans de l'inici»). El camp és una data, no un nombre de dies: si n'hi ha d'haver un, és la [P-1277](../../decisions/pendents.md).
 - **Dades (00):** `core.ClubDay` (data, nom, tipus: festiu o tancat, si es repeteix cada any). S'edita a «Ajustos › Calendari del club». Neix buit: els festius de cada any els hi posa la secretaria, d'un en un o amb una llista enganxada.
 - **El que no canvia:** la 070 i els altres terminis del pla continuen comptant com ara. Aquí només s'ensenya la data que en surt; cap termini no passa a dies hàbils.
 - **On:** `templates/core/_camp_data.html`. Es continua podent escriure la data («15/11/2026») i, al mòbil, surt el selector del telèfon.
-- **PR:** (a) camp i calendari del club; (b) sessions que es repeteixen, a cursos i activitats.
+- **PR:** (a1) calendari del club i el servei que el llegeix; (a2) camp de data; (a3) l'avís en desar un festiu; (b) sessions que es repeteixen, a cursos i activitats.
+- **On és el camp ara:** les dates d'una activitat (inici, final i límit d'inscripció) i les de cada sessió. Per posar-lo en un altre formulari, `apps.core.dates.DateInput` o `DateTimeInput`. **Falta on també es programa un dia:** la còpia d'una activitat i reobrir-ne les inscripcions (fitxa de l'activitat), les propostes de reforç, les revisions del material, la data de cobrament d'una remesa, i publicar una pàgina o destacar una sortida a la web. **No li cal** on s'apunta un dia que ja ha passat o que no es tria per calendari: naixements, altes, llicències, despeses, tresoreria, preus «vigents des del» i filtres dels llistats.
 - **Criteris d'acceptació:** (1) un festiu avisa, però no prohibeix; (2) treure un festiu no mou cap sessió ja desada; (3) el dia del canvi d'hora, una sessió de les 19.00 continua sent a les 19.00; (4) es fa servir amb el teclat i sense JavaScript; (5) només surten les activitats que el compte pot veure.

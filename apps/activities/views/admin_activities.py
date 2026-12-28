@@ -23,7 +23,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
-from apps.core import money
+from apps.core import dates, money
 from apps.core.charges import euros
 from apps.core.listing import Listing, ListingForm, between, by_label, matches
 from apps.core.permissions import has_perm, permission_required
@@ -165,6 +165,21 @@ def _offer(request, form):
     )  # fmt: skip
 
 
+def _warn_days(request, form):
+    """ENC-170: posar-hi un festiu o un dia tancat avisa, però no ho prohibeix. D'una sortida, tots
+    els dies; d'un curs, el primer i l'últim: els altres són els de les sessions. També avisa si la
+    data límit s'ha quedat a les 00:00."""
+    for text in dates.midnights(form, "registration_closes_at"):
+        messages.warning(request, text)
+    if not {"starts_on", "ends_on"} & set(form.changed_data):
+        return
+    first, last = form.cleaned_data["starts_on"], form.cleaned_data["ends_on"]
+    length = (last - first).days
+    days = (0, length) if form.kind == K.COURSE else range(length + 1)
+    for text in dates.warnings({first + datetime.timedelta(days=n) for n in days}):
+        messages.warning(request, text)
+
+
 def _create(request, kind):
     post = request.POST if request.method == "POST" else None
     form = ActivityForm(post, kind=kind, user=request.user)
@@ -177,6 +192,7 @@ def _create(request, kind):
             form.add_error(None, error)
         else:
             messages.success(request, ADDED)
+            _warn_days(request, form)
             return _to_detail(activity)
     context = {"form": form, "title": ADD_TITLES[kind], "activity": None}
     return render(request, "activities/activity_form.html", context)
@@ -408,6 +424,11 @@ def _edit_schedule(request, activity):
     messages.success(request, SCHEDULE_DONE)
     for notice in notices:  # ENC-095
         messages.warning(request, notice)
+    names = ("starts_at", "ends_at")
+    if session_form and set(names) & set(session_form.changed_data):  # ENC-170
+        days = {timezone.localdate(session_form.cleaned_data[name]) for name in names}
+        for text in dates.warnings(days) + dates.midnights(session_form, *names):
+            messages.warning(request, text)
     return _to_detail(activity)
 
 
@@ -608,6 +629,7 @@ def activity_edit_view(request, pk):
             messages.success(request, SAVED if changed else UNCHANGED)
             for notice in activity.date_notices:  # ENC-095
                 messages.warning(request, notice)
+            _warn_days(request, form)
             return _to_detail(activity)
     context = {"form": form, "title": _("Edita l'activitat"), "activity": activity}
     return render(request, "activities/activity_form.html", context)

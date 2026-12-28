@@ -8,6 +8,7 @@ from django.urls import reverse
 from apps.core.models import RolePermission
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.members.models import Member
+from apps.payments.models import SepaMandate
 from apps.payments.tests import test_mandates
 from apps.payments.tests.test_mandates_list import (  # noqa: F401 (fixtures)
     URL,
@@ -39,6 +40,12 @@ def test_the_method_of_the_member_page_opens_only_its_row(make_admin, members, m
     assert f'href="{URL}">Treu els filtres' in page
     laia = Member.objects.get(member_number=502)
     assert f'<a href="{URL}?soci={laia.pk}">Sense resposta</a>' in detail(client, laia)
+
+
+def test_a_mandate_that_no_longer_collects_says_so(make_admin, members, member):
+    SepaMandate.objects.update(status=SepaMandate.Status.EXPIRED)
+    page = detail(client_for(make_admin(R.TREASURER)), member)
+    assert ">Domiciliació · mandat caducat</a>" in page
 
 
 def test_a_made_up_member_filters_nothing_or_finds_nobody(make_admin, members):
