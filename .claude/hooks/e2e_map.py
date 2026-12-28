@@ -169,6 +169,8 @@ MAP = {
         "templates/licences/prices.html",
         "templates/treasury/reconciliation.html",
     ),
+    # ENC-120 (retoc): la barra de filtres, amb «Filtra» a la fila i cap opció tallada
+    "test_barra_filtres_enc120.py": ("templates/core/_llistat_barra.html",),
     # ENC-121 (c): inventari, revisions, missatges de contacte, subscriptors i registre d'activitat
     "test_llistats_enc121c.py": (
         "apps/core/views/audit.py",
@@ -1742,6 +1744,7 @@ SECONDS = {
     "test_peces_llistat.py": 20,
     "test_llistats_enc120.py": 40,
     "test_llistats_enc121.py": 40,
+    "test_barra_filtres_enc120.py": 20,
     "test_llistats_enc121c.py": 40,
     "test_fitxa_seccions_enc123.py": 20,
     "test_fitxa_activitats_pagaments_enc123.py": 40,

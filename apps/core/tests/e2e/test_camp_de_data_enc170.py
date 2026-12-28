@@ -226,7 +226,10 @@ def test_after_a_failed_request_the_calendar_still_works(page, live_server, form
     expect(day).to_be_focused(timeout=HTMX)
     for fail in failures:  # en canviar de mes: el que hi ha es queda i es pot tornar a provar
         page.route(month, fail)
-        page.keyboard.press("ArrowDown")
+        # Fins que la petició ha fallat: si es tragués abans la fallada, arribaria el mes d'abril.
+        ended = "requestfinished" if fail is failures[0] else "requestfailed"
+        with page.expect_event(ended, lambda request: month.search(request.url)):
+            page.keyboard.press("ArrowDown")
         page.wait_for_timeout(300)
         page.unroute(month)
         expect(day).to_be_focused()
