@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load fitxes i18n %}
 {# ENC-002 (a): la fitxa d'un pagament amb «Torna els diners». Seguretat i privacitat, al servidor: B5 amb edició (sense, «no trobat»); import, motiu i clau obligatoris; POST amb CSRF; res no es torna sense el pas de confirmar (ENC-002b), que demana un codi TOTP nou, comprovat abans de fer res (decisió 096); ningú no torna un càrrec seu (P-1274); la clau, que posa el servidor i passa pels dos passos, fa que tornar a enviar el formulari no faci una segona devolució; el servei no deixa tornar més del cobrat. El nom del pagador només arriba amb P4 (P-247). Cap IBAN ni dada de targeta. #}
 {% block title %}{% translate "Torna els diners" %} · C.R.I.S.{% endblock %}
 {% block content %}
@@ -15,7 +15,7 @@
     <section class="targeta" aria-label="{% translate 'El pagament' %}">
       <dl class="dades-soci">
         <div><dt>{% translate "Càrrec" %}</dt><dd>{% blocktranslate with concept=charge.concept number=charge.pk %}{{ concept }} (càrrec {{ number }}){% endblocktranslate %}</dd></div>
-        {% if payer %}<div><dt>{% translate "Pagador" %}</dt><dd>{{ payer }}</dd></div>{% endif %}
+        {% if payer %}<div><dt>{% translate "Pagador" %}</dt><dd>{% persona payer %}</dd></div>{% endif %}
         <div><dt>{% translate "Mètode" %}</dt><dd>{{ payment.get_method_display }}</dd></div>
         <div><dt>{% translate "Pagat" %}</dt><dd><span class="import">{{ amount }}</span></dd></div>
         <div><dt>{% translate "Queda per tornar" %}</dt><dd><span class="import">{{ left }}</span></dd></div>

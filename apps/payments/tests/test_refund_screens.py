@@ -192,7 +192,7 @@ def test_5_enrolment_proposal_done_cancels_the_charge_and_the_receipt(
 ):
     client = client_for(treasurer)
     listed = main_of(client.get(LIST).content.decode())
-    assert "1 proposta de devolució" in listed and "Inscripció" in listed
+    assert "1 per decidir" in listed and "Inscripció" in listed
 
     response = client.post(
         decision_url("inscripcio", enrolment_proposal),
@@ -212,7 +212,7 @@ def test_5_enrolment_proposal_done_cancels_the_charge_and_the_receipt(
 def test_a_proposal_is_discarded_with_a_reason_and_nothing_is_refunded(treasurer, licence_proposal):
     client = client_for(treasurer)
     url = decision_url("llicencia", licence_proposal)
-    assert "1 proposta de devolució" in main_of(client.get(LIST).content.decode())
+    assert "1 per decidir" in main_of(client.get(LIST).content.decode())
 
     empty = client.post(url, {"accio": "descarta", "reason": " "})
     assert empty.status_code == 200 and "Cal un motiu." in empty.content.decode()
@@ -232,7 +232,7 @@ def test_a_pending_refund_is_retried_or_discarded(treasurer, card, monkeypatch):
     failed = post_refund(client, card, "20,00")
     assert "queda pendent" in failed.content.decode()
     first = RefundRequest.objects.get(status=RefundRequest.Status.PENDING)
-    assert "1 devolució pendent" in main_of(client.get(LIST).content.decode())
+    assert [row["kind"] for row in client.get(LIST).context["rows"]] == ["pendent"]
     monkeypatch.undo()
 
     retry = {"accio": "fes", "code": fresh_code(client)}
@@ -262,7 +262,7 @@ def test_an_unknown_kind_is_not_found(treasurer, card):
 
 
 def rows_listed(client):
-    return sum(len(rows) for _caption, rows in client.get(LIST).context["tables"])
+    return len(client.get(LIST).context["rows"])
 
 
 def test_the_waiting_count_is_the_rows_of_the_list(

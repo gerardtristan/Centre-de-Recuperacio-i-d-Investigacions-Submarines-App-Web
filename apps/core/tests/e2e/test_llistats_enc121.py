@@ -1,142 +1,118 @@
-"""ENC-121 (c), decisió 134: l'inventari, les revisions, els missatges, els subscriptors i
-el registre d'activitat amb el servei comú de llistats, al navegador. Només dades inventades."""
+"""ENC-121 (decisió 134): els llistats de tresoreria i de pagaments amb el servei comú, al
+navegador. Només dades inventades."""
 
-import datetime
+from datetime import date
 
 import pytest
 from django.urls import reverse
-from django.utils import timezone
 from playwright.sync_api import expect
 
-from apps.core import audit
-from apps.core.models import AuditEntry, Setting
-from apps.equipment import inventory, reviews
-from apps.equipment.models import EquipmentItem, EquipmentType
-from apps.website import newsletter
-from apps.website.models import NewsletterSubscription
+from apps.core.models import Person
+from apps.members.tests.test_cards import make_member
+from apps.payments.models import DirectDebitRemittance
+from apps.payments.tests.test_payments_list import fee
+from apps.treasury.references import transfer_reference
+from apps.treasury.tests.test_reconciliation import lines
+from apps.treasury.tests.test_record_income import new_transit, paid, record
 
 from .conftest import login_admin, make_admin
-from .test_contacte_admin import _message
 
 pytestmark = pytest.mark.e2e
 
 
-@pytest.fixture
-def keeper(transactional_db):
-    keeper = make_admin("material.llistats", "equipment_manager")
-    today = timezone.localdate()
-    for name, extra in (
-        ("Jaquet", {"size": "M"}),
-        ("Ampolla", {"litres": 12, "next_review_on": today - datetime.timedelta(days=3)}),
-        ("Ampolla", {"litres": 15, "next_review_on": today + datetime.timedelta(days=5)}),
-    ):
-        item = inventory.create_item(
-            equipment_type=EquipmentType.objects.get(name=name), by=keeper, **extra
-        )
-        reviews.schedule_review(item, kind="visual_inspection", due_on=today, by=keeper)
-    return keeper
+def person(first, last="García Inventat"):
+    return Person.objects.create(first_name=first, last_name=last, origin="web")
 
 
-def search(page, label, text, summary):
-    page.get_by_label(label, exact=True).fill(text)
+def search(page, label, text):
+    page.get_by_label(label).fill(text)
     page.get_by_role("button", name="Filtra").click()
-    # Sense JavaScript, la pàgina es torna a carregar sencera.
-    expect(page.locator("#llistat-resum")).to_have_text(summary, timeout=15_000)
-    assert text.lower() not in page.url.lower()
 
 
-def sort(page, name):
-    page.locator("#llistat").get_by_role("columnheader", name=name).get_by_role("button").click()
-    expect(page.locator("th[aria-sort=ascending]")).to_contain_text(name)
+def test_movements(page, live_server, transactional_db, review):
+    new_transit()
+    for amount in (9000, 123450):
+        record(paid(person("Núria"), amount=amount))
+    treasurer = make_admin("tresoreria.llistats", "treasurer")
+    login_admin(page, live_server.url, treasurer.login)
+    url = f"{live_server.url}{reverse('administration:treasury_movements')}"
+    page.goto(url)
+    expect(page.locator("#llistat-resum")).to_have_text("2 moviments")
+    review("moviments")
+    search(page, "Concepte, import o referència", "1.234,50")
+    expect(page.locator("#llistat-resum")).to_have_text("1 moviment")
+    page.get_by_role("columnheader", name="Import").get_by_role("button").click()
+    expect(page.locator("th[aria-sort=ascending]")).to_contain_text("Import")
+    assert page.url == f"{url}?ordre=import"
+    # L'exportació porta el que s'ha buscat, i no surt a l'adreça.
+    export = page.locator(f"form[action='{reverse('administration:treasury_export')}']")
+    expect(export.locator("input[name=q]")).to_have_value("1.234,50")
+    review("moviments-cerca")
 
 
-def test_the_inventory_and_the_reviews(page, live_server, keeper, review):
-    login_admin(page, live_server.url, keeper.login)
-    page.goto(f"{live_server.url}{reverse('administration:equipment_inventory')}")
-    review("inventari")
-    search(page, "Codi o tipus", "ampòlla", "2 peces")
-    sort(page, "Codi")
-    expect(page.locator("#llistat tbody tr").first).to_contain_text("MAT-0002")
-    review("inventari-cerca")
-    # L'altre formulari de la pantalla: una alta amb errors ho diu i no és cap cerca.
-    page.get_by_role("button", name="Afegeix la peça").click()
-    expect(page.get_by_role("heading", name="Hi ha 1 error")).to_be_visible()
-
-    page.goto(f"{live_server.url}{reverse('administration:equipment_reviews')}?estat=vencudes")
-    expect(page.get_by_label("Peces que vencen")).to_have_value("vencudes")
-    search(page, "Peça o tipus", "ampolla", "1 peça que venç · 2 revisions obertes")
-    assert page.url.endswith("?estat=vencudes")
-    sort(page, "Peça")
-    review("revisions-cerca")
-
-
-def test_the_two_forms_of_the_inventory_without_javascript(page, live_server, keeper):
-    login_admin(page, live_server.url, keeper.login)
-    context = page.context.browser.new_context(
-        java_script_enabled=False, storage_state=page.context.storage_state()
+def test_the_reconciliation_panel_and_the_keys_work_after_a_search(
+    page, live_server, transactional_db, review
+):
+    treasurer = make_admin("tresoreria.llistats", "treasurer")
+    quota = fee(person("Núria"), "Quota 2027 (prova)")
+    lines(
+        treasurer,
+        (9000, f"TRANSF {transfer_reference(quota)}"),
+        (4200, "INGRES DESCONEGUT U"),
+        (5200, "INGRES DESCONEGUT DOS"),
     )
-    plain = context.new_page()
-    plain.goto(f"{live_server.url}{reverse('administration:equipment_inventory')}")
-    search(plain, "Codi o tipus", "jaquet", "1 peça")
-    plain.get_by_label("Tipus de material").select_option(label="Jaquet")
-    plain.get_by_label("Talla", exact=True).fill("L")
-    plain.get_by_role("button", name="Afegeix la peça").click()
-    expect(plain.get_by_text("Peça MAT-0004 afegida.")).to_be_visible(timeout=15_000)
-    assert EquipmentItem.objects.count() == 4
-    context.close()
+    login_admin(page, live_server.url, treasurer.login)
+    url = f"{live_server.url}{reverse('administration:treasury_reconciliation')}"
+    page.goto(url)
+    review("conciliacio")
+    search(page, "Concepte, import, referència o persona", "garcia")
+    expect(page.locator("#llistat-resum")).to_have_text("1 línia")
+    expect(page.locator("tbody tr")).to_contain_text("Núria García Inventat")
+    assert page.url == url
+
+    search(page, "Concepte, import, referència o persona", "desconegut")
+    expect(page.locator("#llistat-resum")).to_have_text("2 línies")
+    page.keyboard.press("Escape")
+    page.locator("h1").click()  # el focus, fora del camp i dels botons
+    page.keyboard.press("j")
+    expect(page.locator("tr.es-triada")).to_contain_text("DOS")
+    page.locator("tr.es-triada").get_by_role("link", name="Casa a mà").click()
+    panel = page.locator("[data-panell]")
+    expect(panel.get_by_role("heading", name="Casa la línia a mà")).to_be_visible()
+    review("conciliacio-cerca-panell")
+    page.keyboard.press("k")
+    page.keyboard.press("j")
+    expect(page.locator("tr.es-triada")).to_contain_text("DESCONEGUT U")
+
+    page.locator(".deposito-comptadors").get_by_role("link", name="proposada").click()
+    expect(page).to_have_url(f"{url}?estat=proposed")
+    expect(page.locator("#id_estat")).to_have_value("proposed")
 
 
-def test_the_messages_and_the_subscribers(page, live_server, transactional_db, review, page_checks):
-    _message("Quotes", "Núria Inventada", "Quan es paga la quota?")
-    _message("Cursos", "Marc Inventat", "Hi ha curs al gener?")
-    secretary = make_admin("secretaria.llistats", "secretary")
-    login_admin(page, live_server.url, secretary.login)
-    page.goto(f"{live_server.url}{reverse('administration:website_contact')}")
-    review("missatges")
-    search(page, "Motiu, nom o correu", "nuria", "1 missatge")
-    sort(page, "Nom")
-    review("missatges-cerca")
-
-    Setting.objects.filter(key=newsletter.ENABLED).update(initial_value=True)
-    now = timezone.now()
-    for name in ("laia", "biel"):
-        NewsletterSubscription.objects.create(
-            email=f"{name}@example.org", token=name, status="confirmed", requested_at=now,
-            confirmed_at=now,
+def test_mandates_and_remittances(page, live_server, transactional_db, review):
+    for number, first in ((311, "Núria"), (502, "Laia")):
+        make_member(first, number=number, document=f"0000{number}X")
+    treasurer = make_admin("tresoreria.llistats", "treasurer")
+    for period, month in (("2026-11", 11), ("2026-12", 12)):
+        DirectDebitRemittance.objects.create(
+            period=period, collection_date=date(2026, month, 20), item_count=1,
+            total_cents=month * 1000, created_by=treasurer,
         )  # fmt: skip
-    admin = make_admin("administracio.llistats", "administrator")
-    page.context.clear_cookies()
-    login_admin(page, live_server.url, admin.login)
-    path = reverse("administration:website_subscribers")
-    page.goto(f"{live_server.url}{path}")
-    review("subscriptors")
-    search(page, "Correu", "biel", "1 subscripció")
-    sort(page, "Correu")
-    review("subscriptors-cerca")
-    page_checks.expect_download(path)
-    with page.expect_download() as download:  # el botó del costat encara baixa el fitxer sencer
-        page.get_by_role("button", name="Descarrega el CSV").click()
-    assert "laia@example.org" in download.value.path().read_text(encoding="utf-8-sig")
+    login_admin(page, live_server.url, treasurer.login)
+    url = f"{live_server.url}{reverse('administration:payments_mandates')}"
+    page.goto(url)
+    search(page, "Soci, número o mandat", "nuria")
+    expect(page.locator("#llistat-resum")).to_have_text("1 de 2 socis actius")
+    assert page.url == url
+    review("mandats-cerca")
 
-
-def test_the_activity_log(page, live_server, transactional_db, review):
-    admin, other = (make_admin(f"{name}.llistats", "administrator") for name in ("ona", "pau"))
-    for actor, action, new in (
-        (admin, audit.Action.ROLE_ASSIGNED, "board"),
-        (other, audit.Action.ROLE_ASSIGNED, "treasurer"),
-        (other, "licences.requested", None),
-    ):
-        audit.record(action, actor=actor, target=admin, field="role" if new else "", new=new)
-    login_admin(page, live_server.url, admin.login)
-    page.goto(f"{live_server.url}{reverse('administration:audit_log')}")
-    review("registre")
-    before = AuditEntry.objects.count()
-    search(page, "Acció o compte", "pau.llistats", "2 entrades")
-    sort(page, "Acció")
-    expect(page.locator("#llistat tbody tr").first).to_contain_text("Llicència demanada")
-    review("registre-cerca")
-    page.get_by_label("Acció", exact=True).select_option(label="Llicència demanada")
-    page.get_by_role("button", name="Filtra").click()
-    expect(page.locator("#llistat-resum")).to_have_text("1 entrada")
-    assert page.url.endswith("?action=licences.requested&ordre=accio")
-    assert AuditEntry.objects.count() == before  # mirar el registre no hi escriu res
+    url = f"{live_server.url}{reverse('administration:payments_remittances')}"
+    page.goto(url)
+    page.locator("#id_period").fill("2027-01")
+    search(page, "Període o import", "120")
+    expect(page.locator("#llistat-resum")).to_have_text("1 remesa")
+    expect(page.locator("tbody tr")).to_contain_text("2026-12")
+    # La cerca no toca el que s'havia escrit a «Nova remesa».
+    expect(page.locator("#id_period")).to_have_value("2027-01")
+    assert page.url == url
+    review("remeses-cerca")

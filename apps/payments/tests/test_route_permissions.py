@@ -60,9 +60,9 @@ def w(code):  # escriptura: un abast «Cons.» no hi val
 # Ruta d'administració → mètode → permisos que comprova la vista (tots calen).
 ADMIN_ROUTES = {
     "administration:treasury_accounts": {"GET": {r(T1)}},
-    "administration:treasury_movements": {"GET": {r(T1)}},
+    "administration:treasury_movements": {"GET": {r(T1)}, "POST": {r(T1)}},  # POST: ENC-121
     "administration:treasury_export": {"POST": {r(T9)}},
-    "administration:treasury_reconciliation": {"GET": {r(T1)}},
+    "administration:treasury_reconciliation": {"GET": {r(T1)}, "POST": {r(T1)}},  # ENC-121
     "administration:treasury_confirm_line": {"POST": {w(T4)}},
     "administration:treasury_match_line": {"GET": {w(T4)}, "POST": {w(T4)}},
     "administration:treasury_match_movements": {"GET": {w(T4)}, "POST": {w(T4)}},
@@ -86,12 +86,12 @@ ADMIN_ROUTES = {
     "administration:payments_event_review": {"GET": {w(B6)}, "POST": {w(B6)}},
     # ENC-002: els serveis del 02 i del 06 demanen, a més, AC18 i LC7 (proves de cada mòdul).
     "administration:payments_refund": {"GET": {w(B5)}, "POST": {w(B5)}},
-    "administration:payments_refunds": {"GET": {w(B5)}},
+    "administration:payments_refunds": {"GET": {w(B5)}, "POST": {w(B5)}},  # POST: ENC-121
     # ENC-017 (P-333): amb l'interruptor apagat, «no trobat» per a tothom; una quota demana P10.
     "administration:payments_manual_revert": {"GET": {w(M14)}, "POST": {w(M14)}},
     "administration:payments_refund_decision": {"GET": {w(B5)}, "POST": {w(B5)}},
     "administration:payments_resend": {"GET": {w(B7)}, "POST": {w(B7)}},  # ENC-032
-    "administration:payments_mandates": {"GET": {r(A4)}},
+    "administration:payments_mandates": {"GET": {r(A4)}, "POST": {r(A4)}},  # POST: ENC-121
     "administration:payments_mandate_revoke": {"GET": {w(A6)}, "POST": {w(A6)}},
     "administration:payments_campaign": {"GET": {r(A4)}, "POST": {r(A4), w(A5)}},
     "administration:payments_remittances": {"GET": {r(B3)}, "POST": {r(B3), w(B3)}},

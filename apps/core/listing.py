@@ -10,6 +10,7 @@ ni majúscules, filtre de dates, ordre i pàgines, tot al servidor.
 - La barra, les capçaleres i les pàgines són botons del mateix formulari: sense JavaScript fan el
   mateix (`core/_llistat_barra.html`, `{% ordena %}` i `core/_llistat_pagines.html`)."""
 
+import unicodedata
 from urllib.parse import urlencode
 
 from django import forms
@@ -67,10 +68,22 @@ class ListingForm(forms.Form):
         return self.cleaned_data
 
 
+def fold(text) -> str:
+    """El text sense accents, majúscules ni espais de més, per comparar-lo fora de la consulta. Com
+    `unaccent`, l'apòstrof tipogràfic (el dels mòbils) és el recte."""
+    straight = str(text).replace("’", "'").replace("‘", "'")
+    decomposed = unicodedata.normalize("NFKD", " ".join(straight.split()))
+    return "".join(c for c in decomposed if not unicodedata.combining(c)).casefold()
+
+
+def words_of(text) -> list[str]:
+    return text.replace(",", " ").split()
+
+
 def matches(text, field, *fields) -> Q:
     """Cada paraula del text és dins d'algun dels camps, en qualsevol ordre i sense mirar accents
     ni majúscules. S'hi passen tots els camps junts, i només els que el compte pot veure."""
-    words = text.replace(",", " ").split()
+    words = words_of(text)
     found = Q() if words else Q(pk__in=[])  # una coma sola no torna totes les files
     for word in words:
         found &= Q(
