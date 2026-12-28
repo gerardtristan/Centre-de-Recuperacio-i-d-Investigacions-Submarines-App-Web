@@ -136,3 +136,9 @@
 .ramillete-compte .codi { color: color-mix(in srgb, var(--c-text-2) 55%, var(--c-text)); font-size: var(--t-s); }
 .ramillete-compte form { flex-basis: 100%; margin: 0; }
 .ramillete-compte .boto { width: 100%; }
+
+/* Retorno (ENC-174, §6.41): la fletxa d'enrere, només on hi ha la barra */
+.retorn { display: inline-flex; align-items: center; gap: var(--e-1); min-height: var(--tactil); max-width: 100%; color: var(--c-text-2); font-weight: var(--p-semi); overflow-wrap: anywhere; }
+.retorn .icona { flex: none; rotate: 180deg; }
+.ramillete-pestanya[aria-busy="true"] { cursor: progress; }
+@media (min-width: 1024px) { .retorn { display: none; } }

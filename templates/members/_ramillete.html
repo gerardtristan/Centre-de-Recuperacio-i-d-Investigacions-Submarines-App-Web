@@ -7,7 +7,10 @@
    entrades, «Més» amb els grups i el compte. Es construeix al servidor amb el compte de la sessió;
    amagar un enllaç no és cap control.
    Un sol «Surt» per pantalla: a la capçalera fins a 1023 px i al panell a partir de 1024 px (T-M01-46).{% endcomment %}{% member_navigation as nav %}{% with current=request.resolver_match.view_name member=user.person.member %}{% if current != "members:accept_policies" %}
-<nav class="ramillete" aria-label="{% translate 'Àrea de socis' %}" data-ramillete>
+<nav class="ramillete" aria-label="{% translate 'Àrea de socis' %}" data-ramillete{% if request.resolver_match.namespace == "payments" %} data-retorn-efimera{% endif %}
+     data-retorn-pregunta="{% translate 'Vols marxar?' %}" data-retorn-text="{% translate 'Hi ha dades escrites sense desar. Si marxes, es perden.' %}" data-retorn-si="{% translate 'Marxa sense desar' %}" data-retorn-no="{% translate 'Continua editant' %}">
+  {# Retorno (ENC-174, §6.41): la fletxa d'enrere; ramillete.js la posa a dalt del contingut. #}
+  <template data-retorn-plantilla><a class="retorn" href="">{% icona "chevron-right" %}<span class="visualment-amagat">{% translate "Enrere:" %} </span><span data-retorn-nom></span></a></template>
   {# Mòbil i tauleta: la barra, amb «Més» al mig, i el ventall amb els grups de «Més». #}
   <ul class="ramillete-barra">
     {% for e in nav.bar_start %}<li><a class="ramillete-pestanya" href="{{ e.url }}"{% if e.current %} aria-current="page"{% endif %}>{% icona e.icon "icona-nav" %}{{ e.short }}</a></li>{% endfor %}

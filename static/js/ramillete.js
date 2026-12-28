@@ -93,3 +93,134 @@
     });
   });
 })();
+
+/* Retorno (ENC-174, design-system §6.41): al mòbil, cada botó de la barra recorda el seu camí.
+   A `sessionStorage` només hi ha, per apartat, l'adreça, el nom i el punt de cada pantalla; mai el
+   que s'ha escrit. En una pàgina sense la barra (entrar, sortir, sessió caducada) s'esborra tot.
+   Tornar a un apartat torna a posar les pantalles anteriors a l'historial, perquè l'enrere del
+   telèfon i la fletxa vagin al mateix lloc. Les pantalles de pagament no es recorden. */
+(function () {
+  'use strict';
+  var KEY = 'cris-retorn';
+  function read() {
+    try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
+  }
+  function write(all) {
+    try { sessionStorage.setItem(KEY, JSON.stringify(all)); } catch (e) { /* sense memòria */ }
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var nav = document.querySelector('[data-ramillete]');
+    if (!nav) { try { sessionStorage.removeItem(KEY); } catch (e) { /* res a esborrar */ } return; }
+
+    var here = location.pathname;
+    var from = document.referrer.indexOf(location.origin + '/') === 0
+      ? new URL(document.referrer).pathname : '';
+    var current = nav.querySelector('.ramillete-barra a[aria-current="page"]');
+    var section = current && !nav.hasAttribute('data-retorn-efimera')
+      ? current.getAttribute('href') : '';
+    var parent = null;
+
+    // Una entrada posada per `pushState` pot tornar amb la pàgina d'un altre lloc: es recarrega.
+    function check() { if (location.pathname !== here) location.reload(); }
+    window.addEventListener('pageshow', check);
+    window.addEventListener('popstate', check);
+
+    var all = read();
+    var back = all.vull === here ||
+      (performance.getEntriesByType('navigation')[0] || {}).type === 'back_forward';
+    delete all.vull;
+
+    if (section) {
+      var stack = all[section] || [];
+      var root = { u: section, t: current.textContent.trim(), y: 0 };
+      var screen = { u: here, t: document.title.replace(/ · C\.R\.I\.S\.$/, ''), y: 0 };
+      var at = stack.map(function (s) { return s.u; }).indexOf(here);
+      if (here === section) stack = [back && stack[0] ? stack[0] : root];
+      else if (from && at > -1) stack = stack.slice(0, at + 1);
+      else if (from && stack.length && stack[stack.length - 1].u === from) stack.push(screen);
+      else stack = [root, screen];  // d'un correu o d'un altre lloc: enrere és l'inici de l'apartat
+      all[section] = stack;
+      if (stack.length > 1) parent = stack[stack.length - 2];
+      var y = stack[stack.length - 1].y;
+      if (back && y) window.addEventListener('load', function () { window.scrollTo(0, y); });
+    }
+    write(all);
+
+    window.addEventListener('pagehide', function () {
+      var now = read();
+      var top = section && now[section] && now[section][now[section].length - 1];
+      if (top && top.u === here) { top.y = Math.round(window.scrollY); write(now); }
+    });
+
+    function dirty() {
+      var fields = document.querySelectorAll(
+        'main form[method="post" i] :is(input:not([type=hidden]), textarea, select)');
+      return Array.prototype.some.call(fields, function (f) {
+        if (f.type === 'checkbox' || f.type === 'radio') return f.checked !== f.defaultChecked;
+        if (f.tagName !== 'SELECT') return f.value !== f.defaultValue;
+        var initial = Array.prototype.findIndex.call(f.options, function (o) { return o.defaultSelected; });
+        return f.selectedIndex !== Math.max(initial, 0);
+      });
+    }
+    function ask(leave) {
+      var t = nav.dataset;
+      if (!dirty() || !window.crisPregunta ||
+          !window.crisPregunta(t.retornPregunta, t.retornText, t.retornSi, t.retornNo, leave)) leave();
+    }
+    function goTo(url) {
+      var now = read();
+      now.vull = url;
+      write(now);
+      location.assign(url);
+    }
+    // El botó d'un altre apartat: a on hi eres, si la pantalla encara s'obre.
+    function open(link) {
+      var target = link.getAttribute('href');
+      var stack = read()[target];
+      if (link === current || !stack) { location.assign(target); return; }
+      var last = stack[stack.length - 1];
+      if (last.u === target) { goTo(target); return; }
+      link.setAttribute('aria-busy', 'true');
+      fetch(last.u, { redirect: 'manual' }).then(function (response) {
+        if (!response.ok) {
+          var now = read();
+          delete now[target];
+          write(now);
+          location.assign(target);
+          return;
+        }
+        stack.slice(0, -1).forEach(function (s) { history.pushState(null, '', s.u); });
+        goTo(last.u);
+      }, function () { location.assign(target); });
+    }
+    function plain(e) { return e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey; }
+
+    Array.prototype.forEach.call(nav.querySelectorAll('.ramillete-barra > li > a'), function (link) {
+      link.addEventListener('click', function (e) {
+        if (plain(e)) return;
+        e.preventDefault();
+        if (link.getAttribute('aria-busy') !== 'true') ask(function () { open(link); });
+      });
+    });
+
+    var main = document.getElementById('contingut');
+    var template = nav.querySelector('[data-retorn-plantilla]');
+    if (!parent || !main || !template) return;
+    var arrow = template.content.firstElementChild.cloneNode(true);
+    arrow.href = parent.u;
+    arrow.querySelector('[data-retorn-nom]').textContent = parent.t;
+    arrow.addEventListener('click', function (e) {
+      if (plain(e)) return;
+      e.preventDefault();
+      ask(function () {
+        if (from === parent.u) { history.back(); return; }
+        var now = read();
+        now.vull = parent.u;
+        write(now);
+        location.replace(parent.u);
+      });
+    });
+    main.insertBefore(arrow, main.firstChild);
+  });
+})();
