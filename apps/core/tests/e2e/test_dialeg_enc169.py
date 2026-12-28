@@ -52,6 +52,35 @@ def test_dialog_layers_and_focus(page, live_server, builder, member, settings, r
     expect(page.locator("details", has=opener).get_by_text("Deixa de veure's")).to_be_hidden()
 
 
+def test_a_slow_link_takes_the_layer_that_is_free_when_it_arrives(
+    page, live_server, builder, member, settings
+):
+    settings.SHOW_UNDER_CONSTRUCTION = True
+    login_personal(page, live_server.url, builder.personal(member.person))
+    page.goto(f"{live_server.url}/en-construccio/peces-llistat/")
+    held = []
+    page.route("**/tarda/", lambda route: held.append(route))
+    link = '<a href="/tarda/" data-dialeg>Tarda</a>'
+    page.locator("main").evaluate("(m, html) => m.insertAdjacentHTML('beforeend', html)", link)
+    page.get_by_role("link", name="Tarda").click()
+    opener = page.locator("summary", has_text="Treu el document")
+    opener.click()
+    first = page.get_by_role("dialog", name="Vols treure el document?")
+    expect(first).to_be_visible()
+    held[0].fulfill(
+        content_type="text/html", body="<div data-dialeg-contingut><h2>Ha arribat</h2></div>"
+    )
+    late = page.get_by_role("dialog", name="Ha arribat")
+    expect(late).to_be_visible()
+    page.keyboard.press("Escape")
+    expect(late).to_be_hidden()
+    expect(first.locator("summary")).to_be_visible()  # la primera no s'ha tocat
+    page.keyboard.press("Escape")
+    expect(first).to_be_hidden()
+    opener.click()
+    expect(first.locator("summary")).to_be_visible()  # el plegable ha recuperat el que hi havia
+
+
 def open_roles(page, base_url, texts):
     make_admin("bernat.prova", "instructor")
     login_admin(page, base_url, texts.login)
