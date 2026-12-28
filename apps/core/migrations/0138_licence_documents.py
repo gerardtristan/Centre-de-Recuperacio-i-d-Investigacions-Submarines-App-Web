@@ -44,7 +44,7 @@ def unload(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-    dependencies = [("core", "0136_club_calendar")]
+    dependencies = [("core", "0137_non_members_file_permissions")]
 
     operations = [
         migrations.RemoveConstraint(
