@@ -89,8 +89,22 @@ def test_resending_has_a_limit_per_address(login_as, secretary, guest):
     most = limits.RECIPIENT_WINDOWS[0].max_count
     for _n in range(most):
         assert "Invitació enviada" in invite(client, guest)[1]
+        before = timezone.now() - datetime.timedelta(minutes=2)
+        AccountInvitation.objects.update(created_at=before)
     assert "massa" in invite(client, guest)[1]
     assert OutgoingEmail.objects.count() == most
+
+
+def test_two_clicks_send_one_email_and_its_link_works(login_as, secretary, guest):
+    client = login_as(secretary, AREA_ADMIN)
+    for _n in range(2):
+        assert "Invitació enviada" in invite(client, guest)[1]
+    assert OutgoingEmail.objects.count() == 1
+    assert AccountInvitation.objects.get().invalidated_at is None
+    # Amb un altre correu, el primer enllaç ja no val: s'envia de seguida.
+    persons.update(guest, by=secretary, contact_email="nil.bo@example.org")
+    assert "Invitació enviada" in invite(client, guest)[1]
+    assert OutgoingEmail.objects.count() == 2
 
 
 def test_resending_to_someone_who_cannot_have_it_says_why(login_as, secretary, guest):
@@ -184,3 +198,10 @@ def test_2_the_file_says_why_it_cannot_be_sent(login_as, secretary, make_admin, 
     page = file_of(login_as(make_admin(Role.Code.TREASURER), AREA_ADMIN), child)
     assert "Encara no té compte" in page and "Menor d&#x27;edat" in page
     assert "14 anys" not in page and "invitació del compte" not in page
+    # Qui la pot enviar però no té C1 sap que no es pot, i no que és per l'edat (RN-M01-48).
+    from apps.members.tests.test_fitxa_no_soci_enc138 import give
+
+    give(Role.Code.TREASURER, invitations.MANAGE)
+    client = login_as(make_admin(Role.Code.TREASURER), AREA_ADMIN)
+    assert "No pot rebre la invitació del compte." in file_of(client, child)
+    assert "14 anys" not in file_of(client, child) + invite(client, child)[1]

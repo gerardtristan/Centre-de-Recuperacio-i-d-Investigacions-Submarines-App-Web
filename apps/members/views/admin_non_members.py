@@ -242,15 +242,16 @@ def _file(request, vis, person, perms):
     active = person.status == Person.Status.ACTIVE
     # Només qui veu les sol·licituds sap que n'hi ha una; el servei no en crea mai cap segona.
     pending = vis.full and has_perm(request.user, P3A, permissions=perms) and join.pending(person)
-    account = invitations.account_status(person) if vis.full else None
+    account = None
+    if vis.full:
+        account = invitations.account_status(person, birth_date=vis.birth_date)
     can_resend = active and vis.full and invitations.can_resend(request.user, perms)
     context = {
         "person": person,
         "vis": vis,
         "active": active,
         "account": account,
-        # ENC-140: per què no se li pot enviar només ho veu qui l'enviaria: hi pot dir si té menys
-        # de 14 anys, i sense C1 només es veu la franja d'edat (RN-M01-48).
+        # ENC-140: per què no se li pot enviar només ho veu qui l'enviaria.
         "why_not": account.reason if can_resend else "",
         "can_invite": can_resend and not account.has_account and not account.reason,
         "document": roster.document_label(person) if vis.identity else "",

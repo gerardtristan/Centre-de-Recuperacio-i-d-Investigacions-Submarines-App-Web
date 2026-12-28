@@ -171,7 +171,7 @@ def test_admin_menu_groups_and_tablet_rail(page, live_server, review):
     page.goto(f"{live_server.url}/{ADMIN}/")
     width = sidebar.evaluate("(b) => b.getBoundingClientRect().width")
     assert 60 <= width <= 90, width  # carril de --lateral-carril
-    socis = sidebar.locator(".lateral-grup", has_text="Persones").locator("summary")
+    socis = sidebar.locator(".lateral-grup summary", has_text="Persones")
     expect(socis).to_have_accessible_name("Persones")
     socis.click()
     expect(sidebar.get_by_role("link", name="Llistat de socis")).to_be_visible()
