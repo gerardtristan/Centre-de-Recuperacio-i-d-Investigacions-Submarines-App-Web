@@ -307,13 +307,16 @@ def test_the_join_does_not_open_who_the_account_cannot_see(make_admin, guest, te
 
 def test_the_contact_permission_alone_opens_only_the_own_activities(make_admin, guest, texts):
     """P25 sense P24, encara que tingui l'abast «tot» i els altres permisos."""
+    admin = make_admin(R.ADMINISTRATOR)
+    activity = enrol(guest, admin, "Curs inventat", admin.person).activity
     RolePermission.objects.all().delete()
     give(R.BOARD, P25, M2, "members.create_in_person", LC4, AC29, C2, "payments.view",
          "activities.manage", "activities.participants.view")  # fmt: skip
     account = make_admin(R.BOARD)
     client = client_for(account)
     assert client.get(url(guest)).status_code == 404
-    enrol(guest, make_admin(R.ADMINISTRATOR), "Curs inventat", account.person)
+    activity.responsible = account.person
+    activity.save()
     page = html(client, guest)
     assert "622222222" in page
     for hidden in ("00000000T", "Pagaments", "Consentiments", "Edita les dades", "Fes-lo soci"):
