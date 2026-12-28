@@ -18,7 +18,9 @@ def test_who_only_looks_sees_it_and_who_can_act_does_not(
     treasurer = make_admin("tresoreria.consulta", "treasurer")
     lines(treasurer, (4200, "INGRES DESCONEGUT"))
     only_looks = make_admin(
-        "admin.consulta", "administrator", without=["treasury.reconcile", "treasury.exclude"]
+        "admin.consulta",
+        "administrator",
+        without=["treasury.reconcile", "treasury.exclude", "core.bank_statement.import"],
     )
     badge = page.locator(".mode-consulta")
     url = f"{live_server.url}{reverse('administration:treasury_reconciliation')}"

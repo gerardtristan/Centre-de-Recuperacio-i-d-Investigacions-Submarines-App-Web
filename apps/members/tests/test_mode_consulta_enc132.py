@@ -3,20 +3,32 @@
 mirar però no tocar, diu quins rols hi poden fer canvis i no surt quan sí que pot. Es recorren
 totes les de `SCREENS`, obertes de debò. Només dades inventades."""
 
+import re
+
 import pytest
+from django.db import transaction
+from django.test import RequestFactory
 from django.urls import resolve, reverse
 
-from apps.activities.models import Activity, EnvironmentalSubtype, OutingType, Place
+from apps.activities.models import (
+    Activity,
+    DiverCertification,
+    EnvironmentalSubtype,
+    OutingType,
+    Place,
+)
 from apps.activities.tests.helpers import outing_data
+from apps.core import business_settings as service
 from apps.core.models import Person, Role, RolePermission, Setting
 from apps.core.permission_catalog import ADMINISTRATOR_ONLY, CATALOG, READ_ONLY_SCOPES
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.equipment.models import DiveCentre
+from apps.grants.models import GrantApplication, GrantCall
 from apps.grants.tests.test_models import new_application, new_call
-from apps.members.models import MemberRequest, MembershipType
-from apps.members.templatetags.consulta import SCREENS, _codes
+from apps.members.models import Member, MemberRequest, MembershipType
+from apps.members.templatetags.consulta import SCREENS, _codes, mode_consulta
 from apps.members.tests.test_cards import make_member
-from apps.treasury.tests.test_views import client_for
+from apps.treasury.tests.test_views import MANAGEMENT_ROLES, client_for
 
 pytestmark = pytest.mark.django_db
 R = Role.Code
@@ -94,7 +106,10 @@ def main(client, url):
 def test_the_badge_only_when_the_account_can_look_and_not_touch(make_admin, name):
     url = address(name, make_admin(R.ADMINISTRATOR))
     RolePermission.objects.all().delete()  # la matriu, buida: només el que posa la prova
-    view, actions = _codes(resolve(url))
+    view, groups = _codes(resolve(url))
+    # Un permís protegit no té files: aquí només compten els que es poden donar.
+    groups = [[c for c in group if not CATALOG[c].protected] for group in groups]
+    assert not {c for group in groups for c in group} & ADMINISTRATOR_ONLY
     board, history = R.BOARD, R.HISTORY_DEPARTMENT
     look = next((s for s in CATALOG[view].allowed_scopes if s in READ_ONLY_SCOPES), "all")
     give(board, view, look)
@@ -102,16 +117,22 @@ def test_the_badge_only_when_the_account_can_look_and_not_touch(make_admin, name
     client = client_for(account)
     page = main(client, url)
     assert page.count(BADGE) == 1 and "Hi poden fer canvis" not in page  # encara no pot ningú
-    give(history, actions[-1])
-    if actions[-1] != view:  # pot fer-hi canvis, però no obrir-la: no serveix de res dir-ho
+    if name == "grant_justification":  # AJ12, protegit, només el tenen el tresorer i la Junta
+        history, who = R.TREASURER, "Hi poden fer canvis: Tresorer."
+    else:
+        who = WHO
+    for code in groups[-1]:
+        give(history, code)
+    if view not in groups[-1]:  # pot fer-hi canvis, però no obrir-la: no serveix de res dir-ho
         assert "Hi poden fer canvis" not in main(client, url)
         give(history, view)
     page = main(client, url)
-    assert page.count(BADGE) == 1 and WHO in page
-    for code in dict.fromkeys(actions):
-        give(board, code)
-        assert BADGE not in main(client, url), code
-        RolePermission.objects.filter(role__code=board, permission_code=code).delete()
+    assert page.count(BADGE) == 1 and who in page
+    for group in groups:
+        for code in group:
+            give(board, code)
+        assert BADGE not in main(client, url), group
+        RolePermission.objects.filter(role__code=board, permission_code__in=group).delete()
         give(board, view, look)
 
 
@@ -128,12 +149,6 @@ def test_every_permission_that_can_be_only_read_has_its_screens():
     assert readable - views - in_a_page == ONLY_TO_LOOK
 
 
-def test_the_table_only_names_permissions_of_the_matrix():
-    codes = {c for view, actions in SCREENS.values() for c in (view, *actions) if "{" not in c}
-    for code in codes:
-        assert not CATALOG[code].protected and code not in ADMINISTRATOR_ONLY
-
-
 def test_two_roles_a_changed_matrix_and_never_a_name(make_admin):
     """Criteri 1: amb només T1 surt i diu qui; amb T4 d'un altre rol del mateix compte, no."""
     url = reverse("administration:treasury_reconciliation")
@@ -144,6 +159,11 @@ def test_two_roles_a_changed_matrix_and_never_a_name(make_admin):
     assert BADGE not in main(client_for(make_admin(R.BOARD, R.TREASURER)), url)
     for code in ("treasury.reconcile", "treasury.exclude"):
         RolePermission.objects.filter(role__code=R.TREASURER, permission_code=code).delete()
+    page = main(client_for(make_admin(R.TREASURER)), url)  # encara pot importar un extracte
+    assert BADGE not in page and "Importa un extracte" in page
+    RolePermission.objects.filter(
+        role__code=R.TREASURER, permission_code="core.bank_statement.import"
+    ).delete()
     page = main(client_for(make_admin(R.TREASURER)), url)
     assert "Hi poden fer canvis: Administrador." in page
 
@@ -170,3 +190,159 @@ def test_a_setting_that_only_the_section_can_change(make_admin):
     assert BADGE in page and "Secretaria" in page and "Desa el valor" not in page
     page = main(secretary, url)
     assert BADGE not in page and "Desa el valor" in page
+
+
+def badge_for(account, url):
+    """L'etiqueta sola, sense pintar la pantalla."""
+    request = RequestFactory().get(url)
+    request.user, request.resolver_match = account, resolve(url)
+    return mode_consulta({"request": request})
+
+
+@pytest.mark.parametrize("role", MANAGEMENT_ROLES)
+def test_every_setting_says_the_same_as_the_service(make_admin, role):
+    """Amb la matriu inicial: cada ajust i cada apartat, contra `business_settings.can_edit`."""
+    account = make_admin(role)
+    editable = {}
+    for setting in Setting.objects.all():
+        section = service.section_code(setting.module)
+        if section not in CATALOG or not service.can_view(account, setting.module):
+            continue
+        can = service.can_edit(account, setting)
+        url = reverse("administration:setting_detail", args=[setting.module, setting.key])
+        assert bool(badge_for(account, url)) != can, setting.key
+        editable[setting.module] = editable.get(setting.module, False) or can
+    for module, can in editable.items():
+        url = reverse("administration:settings_section", args=[module])
+        assert bool(badge_for(account, url)) != can, module
+
+
+def test_the_justification_needs_also_the_documents(make_admin):
+    """Generar el paquet demana AJ7 amb edició i AJ12 (protegit): l'administrador no té AJ12 i la
+    Junta només consulta AJ7. Només hi pot fer res el tresorer."""
+    url = address("grant_justification", make_admin(R.TREASURER))
+    for role in (R.ADMINISTRATOR, R.BOARD):
+        assert "Hi poden fer canvis: Tresorer." in badge_for(make_admin(role), url), role
+    assert badge_for(make_admin(R.TREASURER), url) == ""
+
+
+def test_to_revoke_a_mandate_one_must_see_it_whole(make_admin):
+    url = address("payments_mandates", None)
+    give(R.SECRETARY, "payments.mandates.revoke")  # A4 li queda amb «Cons.»: no en veu cap
+    assert "Administrador, Tresorer." in badge_for(make_admin(R.SECRETARY), url)
+
+
+# --- La taula no pot quedar enrere ----------------------------------------------------------------
+
+# On porten els enllaços que només fan mirar. Qualsevol altre enllaç, botó o formulari al costat de
+# «Mode consulta» fa fallar la prova: o el seu permís falta a `SCREENS`, o s'apunta aquí.
+ONLY_TO_LOOK_AT = set(SCREENS) | {
+    "home",
+    "settings",
+    "audit_log",
+    "private_file",
+    "members_list",
+    "activity_detail",
+    "activity_reports",
+    "activity_participant_card",
+    "environmental_project",
+    "equipment_assignments",
+    "grants_calendar",
+    "payments_detail",
+    "payments_list",
+    "treasury_settlements",
+}
+# Formularis que no canvien res: la cerca dels llistats, un CSV i la vista prèvia d'un text legal.
+SEARCHES = {"payments_mandates", "treasury_movements", "treasury_reconciliation", "licences"}
+HARMLESS_FORMS = SEARCHES | {"treasury_export", "activity_participants", "legal_text_detail"}
+
+
+def one_of_each(rows, *fields):
+    """Una fila de cada estat: els botons d'una pantalla depenen de com és el que s'hi mira."""
+    kinds = rows.order_by().values(*fields).distinct()
+    return [[rows.filter(**kind).order_by("pk").last().pk] for kind in kinds]
+
+
+def every_address():
+    """Cada pantalla de la taula, amb les dades de demostració ja carregades."""
+    activities = one_of_each(Activity.objects.all(), "kind", "status")
+    green = Activity.objects.filter(outing_type__is_environmental=True)
+    grants = one_of_each(GrantApplication.objects.all(), "status")
+    joins = MemberRequest.objects.filter(kind="join")
+    requests = MemberRequest.objects.exclude(kind="join")
+    args = {
+        "legal_text_detail": [["privacy"]],
+        "settings_section": [["members"], ["payments"]],
+        "setting_detail": [["members", "members.renewal_notice_months"]],
+        "membership_type_edit": [[MembershipType.objects.get(code="full").pk]],
+        "member_detail": one_of_each(Member.objects.all(), "status"),
+        "join_request_detail": one_of_each(joins, "status"),
+        "member_request_detail": one_of_each(requests, "kind", "status"),
+        "place_detail": [[Place.objects.last().pk]],
+        "person_certifications": [[DiverCertification.objects.last().person_id]],
+        "equipment_centre": [[DiveCentre.objects.last().pk]],
+        "grant_call": one_of_each(GrantCall.objects.all(), "eligibility_status"),
+        "grant_application": grants,
+        "grant_justification": grants,
+        "activity_environment": one_of_each(green, "status"),
+        "activity_participants": activities,
+        "activity_margin": activities,
+        "equipment_activity_assignments": activities,
+    }
+    for name in SCREENS:
+        for each in args.get(name, [[]]):
+            yield name, reverse(f"administration:{name}", args=each)
+
+
+def changes_beside_the_badge(client, url) -> set[str]:
+    """Els enllaços i formularis que poden canviar alguna cosa, si la pantalla diu que no."""
+    response = client.get(url)
+    if response.status_code == 404:
+        return set()
+    page = main_of(response.content.decode())
+    if BADGE not in page:
+        return set()
+    found = set()
+    for tag, attributes in re.findall(r"<(a|form|button)\b([^>]*)>", page):
+        to = re.search(r'\b(?:href|action|formaction|hx-post)="([^"?#]*)', attributes)
+        if "pestanya" in attributes:  # el menú: una altra pantalla, amb la seva etiqueta
+            continue
+        if (tag == "form" and "post" not in attributes) or (tag == "button" and not to):
+            continue
+        name = resolve((to and to[1]) or url).url_name
+        if name not in (ONLY_TO_LOOK_AT if tag == "a" else HARMLESS_FORMS):
+            found.add(f"{tag} {name}")
+    return found
+
+
+def screens_that_lie(make_admin) -> dict[str, set[str]]:
+    """Obre cada pantalla (1) amb cada rol i la matriu inicial, i (2) amb tots els permisos
+    menys els que `SCREENS` diu que hi fan canvis: si hi queda un botó, a la taula li'n falta un.
+    La crida la prova que ja carrega el conjunt «any», que tarda uns minuts."""
+    lies: dict[str, set[str]] = {}
+    addresses = list(every_address())
+    for role in MANAGEMENT_ROLES:
+        client = client_for(make_admin(role))
+        for name, url in addresses:
+            if found := changes_beside_the_badge(client, url):
+                lies.setdefault(f"{name} ({role})", set()).update(found)
+    all_roles = (R.TREASURER, R.BOARD, R.ADMINISTRATOR)  # amb ells, també els protegits
+    client = client_for(make_admin(*all_roles))
+    for role in all_roles:
+        for code, permission in CATALOG.items():
+            if not permission.protected:
+                give(role, code, permission.allowed_scopes[0])
+    for name, url in addresses:
+        view, groups = _codes(resolve(url))
+        look = next((s for s in CATALOG[view].allowed_scopes if s in READ_ONLY_SCOPES), "all")
+        with transaction.atomic():
+            RolePermission.objects.filter(
+                permission_code__in={c for g in groups for c in g}
+            ).delete()
+            for role in all_roles:
+                give(role, view, look)
+            assert BADGE in main(client, url), url
+            if found := changes_beside_the_badge(client, url):
+                lies.setdefault(f"{name} (falta a la taula)", set()).update(found)
+            transaction.set_rollback(True)
+    return lies

@@ -14,6 +14,7 @@ from django.template.loader import render_to_string
 from django.utils.translation import gettext as _
 
 from apps.core import permissions
+from apps.core.business_settings import permission_code, section_code
 from apps.core.models import Role, RolePermission, Setting
 from apps.core.permission_catalog import READ_ONLY_SCOPES
 from apps.core.permissions import active_role_codes, has_perm, request_permissions
@@ -27,12 +28,14 @@ _TYPES = ("settings.section.members", ("settings.edit.members.membership_types",
 _TEXTS = ("core.legal_texts.publish", ("core.legal_texts.publish",))  # M12
 _SECTION = "settings.section.{section}"
 
-# Pantalla → (permís que l'obre, permisos que hi fan algun canvi).
+# Pantalla → (permís que l'obre, permisos que hi fan algun canvi). Un parell de permisos vol dir que
+# calen tots dos alhora. Una prova obre cada pantalla sense cap d'aquests permisos i amb tots els
+# altres, i falla si encara hi queda un botó: una acció nova s'ha d'afegir aquí.
 SCREENS = {
     "legal_texts": _TEXTS,
     "legal_text_detail": _TEXTS,
     "settings_section": (_SECTION, (_SECTION,)),  # i els dels valors de l'apartat: `_codes`
-    "setting_detail": (_SECTION, (_SECTION, "settings.edit.{key}")),
+    "setting_detail": (_SECTION, (_SECTION,)),  # i el del valor: `_codes`
     "membership_types": _TYPES,
     "membership_type_edit": _TYPES,
     "member_detail": (
@@ -111,12 +114,18 @@ SCREENS = {
     ),
     "treasury_accounts": ("treasury.view", ("treasury.transfer", "treasury.cash_count")),
     "treasury_movements": ("treasury.view", ("treasury.reverse",)),
-    "treasury_reconciliation": ("treasury.view", ("treasury.reconcile", "treasury.exclude")),
+    "treasury_reconciliation": (
+        "treasury.view",
+        ("treasury.reconcile", "treasury.exclude", "core.bank_statement.import"),
+    ),
     "treasury_review": (
         "treasury.review",
         ("treasury.review", "treasury.reconcile", "treasury.exclude"),
     ),
-    "payments_mandates": ("payments.mandates.view", ("payments.mandates.revoke",)),
+    "payments_mandates": (
+        "payments.mandates.view",
+        (("payments.mandates.view", "payments.mandates.revoke"),),  # amb «Cons.», cap mandat
+    ),
     "payments_campaign": ("payments.mandates.view", ("payments.campaign.send",)),
     "licences": (
         "licences.list",
@@ -150,41 +159,53 @@ SCREENS = {
             "grants.applications.undo",
         ),
     ),
-    "grant_justification": ("grants.justification", ("grants.justification",)),
+    "grant_justification": (
+        "grants.justification",
+        (("grants.justification", "grants.documents.open"),),  # AJ7 amb edició i AJ12
+    ),
 }
 
 
-def _codes(match) -> tuple[str, list[str]] | None:
-    """El permís que obre la pantalla de la petició i els que hi fan canvis."""
+def _codes(match) -> tuple[str, list[tuple[str, ...]]] | None:
+    """El permís que obre la pantalla de la petició i els grups de permisos que hi fan canvis."""
     if match is None or match.namespace != "administration" or match.url_name not in SCREENS:
         return None
     view, actions = SCREENS[match.url_name]
-    actions = [code.format(**match.kwargs) for code in actions]
-    if match.url_name == "settings_section":
-        keys = Setting.objects.filter(module=match.kwargs["section"]).values_list("key", flat=True)
+    groups = [(action,) if isinstance(action, str) else action for action in actions]
+    if view == _SECTION:
+        section, key = match.kwargs["section"], match.kwargs.get("key")
+        keys = Setting.objects.filter(module=section).values_list("key", flat=True)
         if not keys:
             return None  # un apartat sense cap valor: no hi ha res a canviar
-        actions += [f"settings.edit.{key}" for key in keys]
-    # Un valor sense permís propi només el toca qui té «Sí» a l'apartat.
-    return view.format(**match.kwargs), [code for code in actions if code in permissions.CATALOG]
+        view = section_code(section)
+        # Un valor sense permís propi al catàleg només el toca qui té «Sí» a l'apartat.
+        own = {permission_code(k) for k in ([key] if key else keys)}
+        groups = [(view,), *((code,) for code in sorted(own) if code in permissions.CATALOG)]
+    return view, groups
 
 
-def _who(view, actions, account) -> list[str]:
+def _who(view, groups, account) -> list[str]:
     """Els rols que, amb la matriu d'ara, obren la pantalla i hi poden fer algun canvi. Els del
     mateix compte no hi surten: si un només ho pot fer en allò que porta, no és aquest cas."""
-    held: dict[str, set[str]] = {}
-    can: set[str] = set()
-    rows = RolePermission.objects.filter(
-        permission_code__in=[view, *actions], role__is_management=True
-    )
-    for role, code, scope in rows.values_list("role__code", "permission_code", "scope"):
-        if scope not in permissions.CATALOG[code].allowed_scopes:
-            continue  # com el motor: una fila que no val no dona res
-        held.setdefault(role, set()).add(code)
-        if code in actions and scope not in READ_ONLY_SCOPES:
-            can.add(role)
-    can = {role for role in can if view in held[role]} - active_role_codes(account)
-    return sorted(str(Role.Code(role).label) for role in can)
+    wanted = {code: permissions.CATALOG[code] for code in {view, *(c for g in groups for c in g)}}
+    cells = [
+        (role, code, scope)
+        for role, code, scope in RolePermission.objects.filter(
+            permission_code__in=wanted, role__is_management=True
+        ).values_list("role__code", "permission_code", "scope")
+        # Com el motor: una fila que no val, o d'un permís protegit, no dona res.
+        if scope in wanted[code].allowed_scopes and not wanted[code].protected
+    ]
+    cells += [
+        (role, code, scope)
+        for code, permission in wanted.items()
+        if permission.protected
+        for role, scope in permission.initial.items()
+    ]
+    opens = {role for role, code, _scope in cells if code == view}
+    edits = {(role, code) for role, code, scope in cells if scope not in READ_ONLY_SCOPES}
+    can = {role for role in opens if any(all((role, c) in edits for c in g) for g in groups)}
+    return sorted(str(Role.Code(role).label) for role in can - active_role_codes(account))
 
 
 @register.simple_tag(takes_context=True)
@@ -193,11 +214,15 @@ def mode_consulta(context, obj=None):
     codes = _codes(getattr(request, "resolver_match", None))
     if codes is None:
         return ""
-    view, actions = codes
+    view, groups = codes
     perms = request_permissions(request)
-    if any(has_perm(request.user, c, obj, write=True, permissions=perms) for c in actions):
+
+    def holds(code):
+        return has_perm(request.user, code, obj, write=True, permissions=perms)
+
+    if any(all(map(holds, group)) for group in groups):
         return ""
     text = _("Pots mirar aquesta pantalla, però no canviar-hi res.")
-    if roles := _who(view, actions, request.user):
+    if roles := _who(view, groups, request.user):
         text += " " + _("Hi poden fer canvis: %(roles)s.") % {"roles": ", ".join(roles)}
     return render_to_string("core/_mode_consulta.html", {"text": text})
