@@ -252,6 +252,7 @@ ONLY_TO_LOOK_AT = set(SCREENS) | {
     "audit_log",
     "private_file",
     "members_list",
+    "non_member_detail",
     "activity_detail",
     "activity_reports",
     "activity_participant_card",
