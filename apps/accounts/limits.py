@@ -66,12 +66,6 @@ def lock_recipient(key: str) -> None:
     _advisory_lock(f"cris-email-links-to:{key}")
 
 
-def lock_invitation(email: str) -> None:
-    """ENC-140: les invitacions a una mateixa adreça, d'una en una, encara que siguin de dues
-    persones. Clau pròpia: qui ja té bloquejada l'adreça per un altre límit no s'hi creua."""
-    _advisory_lock(f"cris-invitation-to:{recipient_key(email)}")
-
-
 EMAIL_LINK_PURPOSES = (
     EmailLinkRequest.Purpose.RESET_PASSWORD,
     EmailLinkRequest.Purpose.VERIFY_EMAIL,

@@ -9,6 +9,7 @@ from apps.activities import cancellation, enrolment, guests, notifications
 from apps.activities.models import Enrolment
 from apps.core.models import LegalText, OutgoingEmail, Person, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
+from conftest import send_new_invitations
 
 from .helpers import BEFORE_DEADLINE, a_member, an_open_outing
 from .test_guests import data
@@ -46,6 +47,7 @@ def test_at_the_desk_only_the_first_email_has_the_notice(manager):
     )
     row = guests.enrol_guest(outing, data(), by=manager, now=NOW)
     assert (row.channel, row.status) == (Enrolment.Channel.DESK, Enrolment.Status.CONFIRMED)
+    send_new_invitations()
     cancellation.cancel_enrolment(row, by=manager, reason="No pot venir.", now=NOW)
     sent = list(OutgoingEmail.objects.order_by("pk").values_list("template", flat=True))
     invitation = "invitacio-no-soci"  # ENC-140: també la invitació per crear el compte

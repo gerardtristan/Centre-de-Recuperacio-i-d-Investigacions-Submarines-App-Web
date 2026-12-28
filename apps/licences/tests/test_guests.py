@@ -5,12 +5,16 @@ import datetime
 
 import pytest
 from django.core.exceptions import ValidationError
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
+from apps.accounts.models import Account
 from apps.core import business_settings
 from apps.core.models import Consent, GuestLink, LegalText, OutgoingEmail, Person
 from apps.licences import guests, prices, services
 from apps.licences.models import Licence
+from conftest import PASSWORD, send_new_invitations
 
 D = datetime.date
 TODAY = D(2027, 3, 15)
@@ -75,12 +79,36 @@ def test_a_guest_gets_a_requested_licence_at_the_non_member_price_and_a_payment_
     assert GuestLink.objects.filter(charge=licence.charge).count() == 1
     assert OutgoingEmail.objects.filter(template="enllac-convidat", to_address=EMAIL).exists()
     # ENC-140: i una sola invitació per crear el compte, encara que en demani una altra.
+    send_new_invitations()
     guests.request_as_guest(priced, data(), today=TODAY)
+    send_new_invitations()
     assert OutgoingEmail.objects.filter(template="invitacio-no-soci", to_address=EMAIL).count() == 1
+
+
+def test_the_public_form_does_the_same_work_whoever_has_the_email(options, privacy, priced):
+    """Revisió de la #1213: el temps de resposta no diu si un correu ja és d'un compte o d'una
+    altra persona. La invitació la decideix la cua, amb només l'identificador de la persona."""
+    owner = Person.objects.create(first_name="Berta", last_name="Titular", origin="web")
+    Account.objects.create_personal(owner, "compte@example.org", PASSWORD)
+    Person.objects.create(first_name="Pol", origin="web", contact_email="persona@example.org")
+    guests.request_as_guest(priced, data(contact_email="abans@example.org"), today=TODAY)
+    queries = []
+    for name in ("lliure", "compte", "persona"):
+        with CaptureQueriesContext(connection) as captured:
+            guests.request_as_guest(priced, data(contact_email=f"{name}@example.org"), today=TODAY)
+        queries.append(len(captured))
+    assert len(set(queries)) == 1
+    send_new_invitations()
+    sent = OutgoingEmail.objects.filter(template="invitacio-no-soci")
+    assert set(sent.values_list("to_address", flat=True)) == {
+        "abans@example.org",
+        "lliure@example.org",
+    }
 
 
 def test_without_the_recipient_quota_no_link_is_sent(options, privacy, priced):
     licence = guests.request_as_guest(priced, data(), today=TODAY, send_link=False)
+    send_new_invitations()
     assert not GuestLink.objects.filter(charge=licence.charge).exists()
     assert not OutgoingEmail.objects.exists()  # tampoc la invitació del compte (ENC-140)
 

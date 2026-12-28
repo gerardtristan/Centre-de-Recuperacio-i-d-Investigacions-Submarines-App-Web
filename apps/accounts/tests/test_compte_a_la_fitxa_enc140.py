@@ -54,7 +54,7 @@ def test_2_and_3_the_status_says_why_there_is_no_invitation(guest, make_person):
     assert "14 anys" in invitations.account_status(child).reason
     assert "cap correu" in invitations.account_status(make_person("Pol", "Mut")).reason
     taken = invitations.account_status(guest).reason
-    assert "En cal un altre" in taken  # sense dir que és el d'un compte, ni de qui
+    assert "cal un altre" in taken  # sense dir que és el d'un compte, ni de qui
     assert not any(word in taken for word in ("Berta", "Titular", EMAIL, "ja té"))
     assert invitations.account_status(owner).has_account
 
@@ -99,6 +99,29 @@ def test_resending_to_someone_who_cannot_have_it_says_why(login_as, secretary, g
     Account.objects.create_personal(guest, EMAIL, PASSWORD)
     assert "Ja té compte" in invite(login_as(secretary, AREA_ADMIN), guest)[1]
     assert not OutgoingEmail.objects.exists()
+
+
+def test_the_email_of_another_person_or_a_former_member(login_as, secretary, guest, make_person):
+    """Revisió de la #1213: el correu d'una altra persona activa no serveix, i el motiu és el
+    mateix que si fos d'un compte. Un soci de baixa sí que la pot rebre."""
+    from apps.activities.tests.helpers import a_member
+    from apps.members.models import Member
+
+    client = login_as(secretary, AREA_ADMIN)
+    other = make_person("Berta", "Titular", contact_email=EMAIL)
+    said = invite(client, guest)[1]
+    assert "Aquest correu no serveix per crear el compte: cal un altre." in said
+    assert not any(word in said for word in ("Berta", "Titular", EMAIL, "persona"))
+    assert not OutgoingEmail.objects.exists()
+    Person.objects.filter(pk=other.pk).update(contact_email="")
+    assert "Invitació enviada" in invite(client, guest)[1]
+
+    former = a_member(account=False)
+    Person.objects.filter(pk=former.pk).update(contact_email="antic@example.org")
+    Member.objects.filter(person=former).update(status=Member.Status.LEFT)
+    assert "Invitació enviada" in invite(client, former)[1]
+    email = OutgoingEmail.objects.get(to_address="antic@example.org")
+    assert email.template == invitations.NON_MEMBER_TEMPLATE
 
 
 @pytest.mark.parametrize("missing", [invitations.MANAGE, invitations.NON_MEMBERS])

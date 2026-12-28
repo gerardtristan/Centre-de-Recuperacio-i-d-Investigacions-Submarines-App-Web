@@ -18,7 +18,7 @@ from apps.activities import catalogue, services, states
 from apps.activities.models import Enrolment, OutingType, Place
 from apps.activities.tests.helpers import a_personal_account
 from apps.core.models import LegalText, OutgoingEmail
-from conftest import PASSWORD
+from conftest import PASSWORD, send_new_invitations
 
 from .conftest import login_admin, make_admin
 from .test_carnet_079 import login_personal
@@ -108,6 +108,7 @@ def test_a_guest_online_and_another_at_the_desk(page, live_server, transactional
     # ENC-140 (decisió 134): en Pau ha rebut sola la invitació; en activar el compte, hi troba la
     # inscripció i el pagament pendent.
     page.context.clear_cookies()
+    send_new_invitations()  # a les proves no hi ha cap procés que faci la feina de la cua
     email = OutgoingEmail.objects.get(template="invitacio-no-soci", to_address="pau@example.org")
     path = re.search(r"/compte/invitacio/\S+", email.body_text).group(0)
     page.goto(f"{live_server.url}{path}")

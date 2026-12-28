@@ -73,5 +73,5 @@ def request_as_guest(
             guest_links.create(
                 person, licence.charge, by=LINK_ACTOR, request=request, third_party=True
             )
-            invitations.invite_new(person, by=LINK_ACTOR, request=request)
+            invitations.invite_new(person)
     return licence

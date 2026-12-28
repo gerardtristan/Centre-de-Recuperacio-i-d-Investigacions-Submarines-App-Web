@@ -24,7 +24,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from apps.core import audit, roles
-from apps.core.models import AccountRole, Person
+from apps.core.models import AccountRole
 from apps.core.permissions import has_perm, permission_required
 
 from . import email_links, emergency, google, invitations, limits, passkeys, signup, tokens, totp
@@ -666,8 +666,7 @@ def person_invite_view(request, pk):
     """ENC-140: tornar a enviar la invitació del compte a qui no és soci, des de la seva fitxa (M2
     amb edició i P24; el servei ho torna a comprovar). Un soci la té a la seva
     (`member_invite`). `next`: on es torna."""
-    people = Person.objects.filter(member__isnull=True).exclude(origin=Person.Origin.TECHNICAL)
-    person = get_object_or_404(people.exclude(accounts__kind=Account.Kind.ADMIN), pk=pk)  # P-1118
+    person = get_object_or_404(invitations.non_members(), pk=pk)
     if error := invitations.resend(person, by=request.user, request=request):
         messages.error(request, _("No s'ha enviat cap invitació. %(why)s") % {"why": error})
     else:

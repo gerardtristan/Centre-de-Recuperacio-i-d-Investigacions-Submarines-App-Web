@@ -141,7 +141,7 @@ def enrol_guest(activity, data, *, by=None, now=None, request=None) -> Enrolment
         if row.charge_id:
             # T-DX-265 (P-944, B): qui omple el formulari o el taulell pot no ser la persona.
             guest_links.create(person, row.charge, by=LINK_ACTOR, request=request, third_party=True)
-        invite_new(person, by=by or LINK_ACTOR, request=request)
+        invite_new(person)
     return row
 
 
@@ -159,7 +159,7 @@ def enrol_existing(activity, person_pk, *, by, guardian=None, request=None) -> E
         )  # fmt: skip
         if row.charge_id and mail.recipient_for(person) and not has_active_personal_account(person):
             guest_links.create(person, row.charge, by=LINK_ACTOR, request=request, third_party=True)
-        invite_new(person, by=by, request=request)
+        invite_new(person)
     return row
 
 
