@@ -82,13 +82,14 @@ def mandates_view(request):
     orders = {"soci": ["person__last_name", "person__first_name"]}
     if full:
         orders["signatura"] = ["signed_at"]
-    found = Listing(
-        request,
-        form,
-        _members(form.filters, full=full, names=names),
-        orders=orders,
-        default="-signatura" if full else "soci",
-    )
+    listed = _members(form.filters, full=full, names=names)
+    # ENC-132: «Mètode de pagament» de la fitxa del soci porta aquí, només amb la seva fila. No és
+    # cap camp de la barra: una cerca nova torna a mirar tots els socis.
+    chosen = request.GET.get("soci", "")
+    if one := chosen.isdecimal() and len(chosen) <= 18:
+        listed = listed.filter(pk=chosen)
+    found = Listing(request, form, listed, orders=orders, default="-signatura" if full else "soci")
+    found.filtered |= one  # «Treu els filtres» torna al llistat sencer
     members = list(found.page)
     preferences = {
         p.member_id: p

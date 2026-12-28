@@ -9,6 +9,7 @@ import pytest
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.activities.models import RefundProposal
 from apps.core.models import Charge, Person, Role, RolePermission
@@ -89,6 +90,29 @@ def test_1_returns_by_date_and_order(client, returned):
     response = client.get(RETURNS, day)
     assert listed(response) == [first]
     assert "<b>2</b>" in response.content.decode()  # el comptador, sempre del total
+
+
+def test_enc_132_the_retry_costs_the_same_with_more_rows(client, returned):
+    """Sense mandat actiu o sense intents, no; les consultes no creixen amb les files."""
+    first, second = returned
+
+    def ask():
+        with CaptureQueriesContext(connection) as queries:
+            pending = client.get(RETURNS).context["pending"]
+        return {item.pk: again for item, again in pending}, len(queries)
+
+    DirectDebitItem.objects.filter(pk=first).update(status="collected")
+    shown, one = ask()
+    assert shown == {second: True}
+    DirectDebitItem.objects.filter(pk=first).update(status="returned")
+    shown, two = ask()
+    assert shown == {first: True, second: True} and two == one
+    mandate = DirectDebitItem.objects.get(pk=first).mandate
+    type(mandate).objects.filter(pk=mandate.pk).update(
+        status="revoked", revoked_at=timezone.now(), revoked_reason="Prova"
+    )
+    DirectDebitItem.objects.filter(pk=second).update(attempt_number=returns.max_attempts())
+    assert ask()[0] == {first: False, second: False}
 
 
 def test_the_search_never_registers_a_return(client, collected):

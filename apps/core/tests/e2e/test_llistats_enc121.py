@@ -116,3 +116,34 @@ def test_mandates_and_remittances(page, live_server, transactional_db, review):
     expect(page.locator("#id_period")).to_have_value("2027-01")
     assert page.url == url
     review("remeses-cerca")
+
+
+def test_enc_132_the_folded_steps_stay_folded(page, live_server, transactional_db, review):
+    treasurer = make_admin("tresoreria.llistats", "treasurer")
+    lines(treasurer, (4200, "INGRES DESCONEGUT"))
+    login_admin(page, live_server.url, treasurer.login)
+    page.goto(f"{live_server.url}{reverse('administration:treasury_reconciliation')}")
+    steps, title = page.locator("[data-passos]"), page.get_by_text("Com es fa", exact=True)
+    expect(steps.get_by_text("La plataforma proposa")).to_be_visible()
+    review("conciliacio-passos")
+    title.click()
+    page.reload()
+    expect(steps).not_to_have_attribute("open", "")
+    expect(steps.get_by_text("La plataforma proposa")).to_be_hidden()
+    assert page.evaluate("localStorage.getItem('cris-passos-conciliacio')") == "1"  # res personal
+    review("conciliacio-passos-plegats")
+    title.click()
+    page.reload()
+    expect(steps.get_by_text("La plataforma proposa")).to_be_visible()
+
+
+def test_enc_132_from_the_member_to_the_mandate(page, live_server, transactional_db, review):
+    member = make_member("Núria", number=4102)
+    make_member("Biel", number=4103, document="00000003A")
+    admin = make_admin("administra.llistats", "administrator")
+    login_admin(page, live_server.url, admin.login)
+    page.goto(f"{live_server.url}{reverse('administration:member_detail', args=[member.pk])}")
+    review("fitxa-metode")
+    page.get_by_role("link", name="Sense resposta").click()
+    expect(page.locator("#llistat-resum")).to_have_text("1 de 2 socis actius")
+    review("mandats-del-soci")

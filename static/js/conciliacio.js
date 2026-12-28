@@ -132,3 +132,18 @@
     (enllac || fila).focus();
   });
 }());
+
+/* ENC-132: els tres passos plegats es queden plegats en aquest navegador. Cap dada: només si ho són.
+   Oberts, la clau s'esborra. */
+(function () {
+  'use strict';
+  var CLAU = 'cris-passos-conciliacio';
+  var passos = document.querySelector('[data-passos]');
+  if (!passos) return;
+  try { if (localStorage.getItem(CLAU)) passos.open = false; } catch (e) { /* sense localStorage, oberts */ }
+  passos.addEventListener('toggle', function () {
+    try {
+      if (passos.open) localStorage.removeItem(CLAU); else localStorage.setItem(CLAU, '1');
+    } catch (e) { /* res */ }
+  });
+}());

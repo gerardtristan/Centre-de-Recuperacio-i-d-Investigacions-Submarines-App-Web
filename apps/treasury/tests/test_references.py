@@ -83,6 +83,16 @@ class TestReference:
         with pytest.raises(ImproperlyConfigured):
             references.new_reference()
 
+    @pytest.mark.django_db
+    def test_enc_132_a_wrong_prefix_does_not_break_reading(self, settings, make_person):
+        """Cercar o conciliar només llegeix: les referències ja emeses continuen valent."""
+        settings.TRANSFER_REFERENCE_PREFIX = ""
+        assert references.references_in("TRANSF CRIS-ABCDEFGH-1") == []
+        settings.TRANSFER_REFERENCE_PREFIX = "CRIS"
+        old = references.transfer_reference(new_charge(make_person("Núria", "Coll")))
+        settings.TRANSFER_REFERENCE_PREFIX = ""
+        assert references.references_in(f"TRANSF {old}") == [old]
+
 
 def new_charge(person):
     return charges.create_charge(
