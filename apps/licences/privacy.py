@@ -24,6 +24,7 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from apps.accounts.models import Account
 from apps.core.privacy import note
 
 from .models import Licence, LicenceAttachment, LicenceRefundProposal
@@ -142,6 +143,6 @@ def anonymise(person, *, by, request=None) -> None:
     attachments.filter(file__isnull=False).update(
         file=None,
         removal=LicenceAttachment.Removal.ERASED,
-        removed_by=by,
+        removed_by=by if isinstance(by, Account) else None,  # o la tasca de les baixes
         removed_at=timezone.now(),
     )
