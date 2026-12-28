@@ -32,9 +32,9 @@ Detall: [lot C](../plans/millores-2026-12/lot-c.md#enc-140), decisió [134](../d
 - Al navegador, `test_activitats_inscripcio.py`: del taulell al compte nou, amb la inscripció i el pagament pendent.
 
 ## Evidències
-- Crear el compte des del correu: ![1280](captures/2026-12-28_1658_ENC-140a_invitacio-1280.png) ![390](captures/2026-12-28_1658_ENC-140a_invitacio-390.png)
+- Crear el compte des del correu: ![1280](captures/2026-12-28_1831_ENC-140a_invitacio-1280.png) ![390](captures/2026-12-28_1831_ENC-140a_invitacio-390.png)
 - La inscripció, al compte nou: ![1280](captures/2026-12-28_1658_ENC-140a_activitats-1280.png) ![390](captures/2026-12-28_1658_ENC-140a_activitats-390.png)
-  *28/12/2026 16:58 (Europa/Madrid) · local, dades inventades de les proves al navegador · commit 13fadf5a*
+  *28/12/2026 16:58 (commit 13fadf5a) i, la primera, 18:31 (commit df069bb1) · Europa/Madrid · local, dades inventades de les proves al navegador*
 - Sortida de proves · commit 13fadf5a · executada el 28/12/2026 en local (PostgreSQL 16):
   ```
   $ pytest apps/accounts
@@ -48,6 +48,13 @@ Detall: [lot C](../plans/millores-2026-12/lot-c.md#enc-140), decisió [134](../d
   266 passed
   $ pytest -m e2e (inscripció, altes, mandats, pagament de convidat, ajustos i conjunt mínim)
   32 passed
+  Després de la revisió (commit df069bb1):
+  $ pytest (els fitxers de la tasca, invitacions, altes, campanya i ajustos)
+  418 passed
+  $ pytest (correu, textos, persones, matriu de permisos, migracions i any de demostració)
+  161 passed i 62 passed
+  $ pytest -m e2e (inscripció, altes i mandats)
+  8 passed
   ```
 
 ## Termes nous
