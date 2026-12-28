@@ -1,5 +1,6 @@
 """Invitació per crear el compte personal en aprovar una alta (T-M01-14; decisió 079, A-11;
-RN-M01-87, CA-M01-90 i 91; especificació a docs/planning.md#M01-079-invitacio).
+RN-M01-87, CA-M01-90 i 91; especificació a docs/planning.md#M01-079-invitacio) i, sola, quan
+s'apunta algú que no és soci (ENC-140; decisió 134).
 
 - Testimoni aleatori de 256 bits. Només se'n desa l'empremta SHA-256, la caducitat i si s'ha
   fet servir: el testimoni en clar només existeix dins del correu i no surt mai al registre.
@@ -7,6 +8,13 @@ RN-M01-87, CA-M01-90 i 91; especificació a docs/planning.md#M01-079-invitacio).
 - Qui la rep (`eligible`): la persona, al seu correu de contacte, si té 14 anys o més i no té
   compte personal. Mai el representant (Q-012). Si ja té compte personal, rep un avís sense
   enllaç (`send_for_approved_join`).
+- Qui no és soci (o és de baixa) la rep sola en inscriure'l o en demanar una llicència, amb
+  `accounts.invite_new_users` encès (hi neix) i un text propi, editable (`email_texts`). Una sola
+  per persona: si caduca, es torna a enviar a mà des de la fitxa (`resend`; P-1288). Ho decideix la
+  cua (`invite_new` només hi posa la tasca): així la resposta d'un formulari públic triga igual
+  tant si el correu ja és d'algú com si no.
+- Un correu que també és d'una altra persona activa no en rep cap: el compte quedaria lligat a la
+  persona equivocada (`_email_taken`).
 - La campanya de mandats la fa servir al seu correu (`link_for`; P-198 B, decisió 131).
 - En fer-la servir es crea el compte personal **actiu** amb el correu de la persona: rebre
   l'enllaç verifica l'adreça (P-M01-A, pas 6). No s'obre cap sessió.
@@ -16,21 +24,27 @@ RN-M01-87, CA-M01-90 i 91; especificació a docs/planning.md#M01-079-invitacio).
 
 import hashlib
 import secrets
+from copy import copy
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import datetime, timedelta
 from urllib.parse import quote
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from django.db.models import Q
+from django.http import Http404
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
-from apps.core import audit, mail
+from apps.core import audit, business_settings, mail
 from apps.core.models import Person
 from apps.core.normalization import normalize_email
-from apps.core.persons import age_on
+from apps.core.permissions import has_perm
+from apps.core.persons import AgeBand, age_band, age_on
 
+from . import limits
 from .forms import NewPasswordForm
 from .models import Account, AccountInvitation
 
@@ -42,7 +56,13 @@ TOKEN_BYTES = 32
 SESSION_KEY = "link_invitation"
 NEXT_SESSION_KEY = "link_invitation_next"  # on va en entrar, si l'enllaç ho diu (P-198 B)
 INVITATION_TEMPLATE = "invitacio-compte"
+NON_MEMBER_TEMPLATE = "invitacio-no-soci"  # text editable: `email_texts`
 NOTICE_TEMPLATE = "alta-aprovada"
+SWITCH = "accounts.invite_new_users"
+MANAGE = "core.people.manage"  # M2, com el reenviament de la fitxa del soci
+NON_MEMBERS = "members.non_members.view"  # P24: la fitxa de no soci
+NEW_ACTOR = audit.system(SWITCH)
+LEFT = "left"  # `members.Member.Status.LEFT`: un exsoci compta com a no soci
 CREATED = "accounts.invitation.created"
 ACCEPTED = "accounts.invitation.accepted"
 
@@ -73,9 +93,54 @@ def has_active_personal_account(person) -> bool:
 def eligible(person, *, today=None) -> bool:
     """Pot rebre una invitació: persona activa, amb correu propi, de 14 anys o més (amb l'edat
     desconeguda no es bloqueja, RN-M01-55) i sense compte personal."""
-    if person.status != Person.Status.ACTIVE or not person.contact_email:
+    return not _why_not(person, today) and not has_personal_account(person)
+
+
+def _why_not(person, today=None) -> str:
+    """Per què la persona no pot tenir cap invitació; buit si en pot tenir."""
+    if person.status != Person.Status.ACTIVE:
+        return _("Les dades d'aquesta persona estan anonimitzades.")
+    if _under_min_age(person, today):
+        return _("Té menys de 14 anys: no pot tenir compte propi.")
+    if not person.contact_email:
+        return _("No té cap correu a la fitxa.")
+    return ""
+
+
+def _locked(person) -> Person:
+    """La persona tal com és ara, bloquejada: l'objecte de qui crida pot tenir el correu d'abans."""
+    return Person.objects.select_for_update().get(pk=person.pk)
+
+
+def non_members():
+    """Qui pot rebre la invitació de qui no és soci: ni un soci que no sigui de baixa (té la de
+    l'alta o la campanya), ni una persona tècnica, ni qui té un compte d'administrador (P-1118)."""
+    return (
+        Person.objects.filter(Q(member__isnull=True) | Q(member__status=LEFT))
+        .exclude(origin=Person.Origin.TECHNICAL)
+        .exclude(accounts__kind=Account.Kind.ADMIN)
+    )
+
+
+def _is_member(person) -> bool:
+    members = Person.objects.filter(pk=person.pk, member__isnull=False)
+    return members.exclude(member__status=LEFT).exists()
+
+
+def _email_taken(person) -> bool:
+    """El correu no és només seu: ja obre un compte, és d'una altra persona activa (menys un menor
+    de 14 anys, que no pot tenir compte) o és el del representant d'un menor (RN-M01-87)."""
+    email = normalize_email(person.contact_email)
+    others = Person.objects.filter(status=Person.Status.ACTIVE, contact_email__iexact=email)
+    if Account.objects.filter(login=email).exists() or any(
+        not _under_min_age(other) for other in others.exclude(pk=person.pk)
+    ):
+        return True
+    if age_band(person) != AgeBand.MINOR:
         return False
-    return not _under_min_age(person, today) and not has_personal_account(person)
+    without_email = copy(person)
+    without_email.contact_email = ""  # sense correu propi, se li escriu al representant
+    return normalize_email(mail.recipient_for(without_email)) == email
 
 
 def _under_min_age(person, today=None) -> bool:
@@ -95,7 +160,7 @@ def invalidate(person) -> int:
 @transaction.atomic
 def create(person, *, by=None, request=None) -> str:
     """Crea la invitació i torna el testimoni en clar (l'únic moment en què existeix)."""
-    Person.objects.select_for_update().get(pk=person.pk)
+    _locked(person)
     invalidate(person)
     token = secrets.token_urlsafe(TOKEN_BYTES)
     invitation = AccountInvitation.objects.create(
@@ -112,11 +177,13 @@ def _link(token: str) -> str:
     return settings.PUBLIC_SITE_URL + reverse("accounts:invitation_link", args=[token])
 
 
+@transaction.atomic
 def link_for(person, *, to: str, after: str, by=None) -> str:
     """L'enllaç d'activació per posar-lo en un altre correu del club (P-198 B): un sol ús i la
     mateixa caducitat; en entrar, la persona arriba a `after`. Buit si no el pot fer servir (ja té
     compte, o el seu correu és el d'un altre compte) o si `to` no és el seu correu: rebre'l
     verifica l'adreça, i el representant no l'ha de tenir (Q-012). Qui crida no ho ensenya."""
+    person = _locked(person)
     email = normalize_email(person.contact_email)
     if normalize_email(to) != email or not eligible(person):
         return ""
@@ -125,19 +192,95 @@ def link_for(person, *, to: str, after: str, by=None) -> str:
     return f"{_link(create(person, by=by))}?next={quote(after)}"
 
 
-def send(person, *, by=None, request=None) -> bool:
-    """Crea una invitació i n'envia l'enllaç al correu de la persona. Torna si s'ha enviat."""
-    if not eligible(person):
-        return False
+def send(person, *, by=None, request=None, third_party=False) -> bool:
+    """Crea una invitació i n'envia l'enllaç al correu que la persona té ara, amb un text que no
+    parla de cap alta si no és sòcia. Torna si s'ha enviat."""
     with transaction.atomic():
+        person = _locked(person)
+        if not eligible(person):
+            return False
         token = create(person, by=by, request=request)
         mail.queue_email(
-            INVITATION_TEMPLATE,
+            INVITATION_TEMPLATE if _is_member(person) else NON_MEMBER_TEMPLATE,
             to=person.contact_email,
             person=person,
             context={"link": _link(token), "hours": hours()},
+            third_party=third_party,
         )
     return True
+
+
+def invite_new(person) -> None:
+    """ENC-140: la invitació automàtica de qui no és soci. Dins de la transacció que l'inscriu,
+    posa la feina a la cua sense mirar res: qui crida no sap si s'enviarà."""
+    from .tasks import invite_new as task
+
+    task.defer(person_id=person.pk)
+
+
+@transaction.atomic
+def send_new(person_id: int) -> bool:
+    """La feina de la cua. Cap si l'ajust és apagat, si no toca (`non_members`), si la persona ja
+    en va rebre una (encara que hagi caducat, P-1288) o si el correu no és només seu."""
+    person = non_members().select_for_update(of=("self",)).filter(pk=person_id).first()
+    if person is None or not business_settings.get(SWITCH) or not eligible(person):
+        return False
+    if AccountInvitation.objects.filter(person=person).exists() or _email_taken(person):
+        return False
+    return send(person, by=NEW_ACTOR, third_party=True)
+
+
+@dataclass(frozen=True)
+class AccountStatus:
+    """El compte personal d'una persona, per a la seva fitxa."""
+
+    has_account: bool
+    sent_at: datetime | None = None  # l'última invitació enviada a la persona
+    expired: bool = False  # aquesta última ja no serveix
+    reason: str = ""  # per què no en pot rebre cap; buit si en pot rebre
+
+
+def account_status(person) -> AccountStatus:
+    if has_personal_account(person):
+        return AccountStatus(has_account=True)
+    reason = _why_not(person)
+    if not reason and _email_taken(person):  # sense dir per què ni de qui és
+        reason = _("Aquest correu no serveix per crear el compte: cal un altre.")
+    last = AccountInvitation.objects.filter(person=person).order_by("-created_at", "-pk").first()
+    if last is None:
+        return AccountStatus(has_account=False, reason=reason)
+    expired = last.invalidated_at is not None or last.expires_at <= timezone.now()
+    return AccountStatus(False, last.created_at, expired, reason)
+
+
+def can_resend(by, permissions=None) -> bool:
+    """M2 amb edició i P24, com el soci amb M2 i P4 (`admissions.can_invite`)."""
+    return has_perm(by, MANAGE, write=True, permissions=permissions) and has_perm(
+        by, NON_MEMBERS, permissions=permissions
+    )
+
+
+def resend(person, *, by, request=None) -> str:
+    """Torna a enviar la invitació a qui no és soci, també amb l'ajust apagat. Torna per què no
+    s'ha enviat, o buit si s'ha enviat. Sense permís, «no trobat». Els límits de RN-M01-58, per
+    persona: el seu correu no és de ningú més."""
+    if not can_resend(by):
+        raise Http404
+    with transaction.atomic():
+        person = _locked(person)
+        status = account_status(person)
+        if status.has_account:
+            return _("Ja té compte.")
+        if status.reason:
+            return status.reason
+        now, sent = timezone.now(), AccountInvitation.objects.filter(person=person)
+        if any(
+            sent.filter(created_at__gt=now - window.period).count() >= window.max_count
+            for window in limits.RECIPIENT_WINDOWS
+        ):
+            return _("Se n'hi han enviat massa de seguides. Torna-ho a provar més tard.")
+        send(person, by=by, request=request, third_party=True)
+    return ""
 
 
 def send_for_approved_join(person, *, by=None, request=None) -> str | None:

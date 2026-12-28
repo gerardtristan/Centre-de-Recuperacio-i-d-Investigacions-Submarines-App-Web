@@ -65,6 +65,7 @@ STANDALONE = {
     # ENC-138: ha de penjar de «No socis»; quan hi sigui al menú, treu-la d'aquí.
     "administration:non_member_detail",
     "administration:non_member_edit",
+    "administration:person_invite",  # ENC-140, només POST, des de la fitxa de no soci
 }
 
 

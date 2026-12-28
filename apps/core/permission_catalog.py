@@ -1118,6 +1118,13 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.members",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
+    _perm(  # ENC-140 (decisió 134; VC-85), `core/0139`
+        "settings.edit.accounts.invite_new_users",
+        "AJ01-22",
+        _("Enviar sola la invitació per crear el compte a qui no és soci"),
+        requires=("settings.section.members",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
     # T-M01-49 (097, P-61): els quatre ajustos del pagament a terminis (`members.instalments.*`,
     # família registrada pel 01). Matriu inicial com el preu de la quota (P-396).
     _perm(

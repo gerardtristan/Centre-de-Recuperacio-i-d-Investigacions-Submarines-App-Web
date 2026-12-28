@@ -76,7 +76,7 @@ def test_a_known_person_gets_the_invitation_and_no_new_person(texts, rf):
         is None
     )
     assert Person.objects.count() == 2  # l'administradora dels textos i la Nura
-    assert OutgoingEmail.objects.filter(template="invitacio-compte", to_address=EMAIL).exists()
+    assert OutgoingEmail.objects.filter(template="invitacio-no-soci", to_address=EMAIL).exists()
 
 
 def test_only_personal_accounts_are_found(make_admin):  # noqa: F811

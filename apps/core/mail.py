@@ -70,6 +70,7 @@ TEMPLATE_PRIORITIES = {
     "verificacio-correu": _Priority.ACCOUNT,
     "canvi-correu": _Priority.ACCOUNT,
     "invitacio-compte": _Priority.ACCOUNT,  # fa de verificació (079, A-11)
+    "invitacio-no-soci": _Priority.ACCOUNT,  # la mateixa, a qui no és soci (ENC-140)
     "compte-existent": _Priority.ACCOUNT,  # T-M01-53: avís sense enllaç
     "entrada-correu": _Priority.ACCOUNT,  # T-M01-56: l'enllaç deixa entrar
     "google-enllacat": _Priority.ACCOUNT,  # T-M01-54: avís sense enllaç al titular

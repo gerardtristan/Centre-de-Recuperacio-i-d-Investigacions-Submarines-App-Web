@@ -82,7 +82,7 @@ class TestCaM0190CreateAndStore:
     def test_send_queues_the_email_with_the_link_and_no_personal_data(self, person):
         assert invitations.send(person) is True
         email = OutgoingEmail.objects.get()
-        assert email.template == invitations.INVITATION_TEMPLATE
+        assert email.template == invitations.NON_MEMBER_TEMPLATE
         assert email.to_address == EMAIL
         assert "/compte/invitacio/" in email.body_text
         assert str(invitations.hours()) in email.body_text

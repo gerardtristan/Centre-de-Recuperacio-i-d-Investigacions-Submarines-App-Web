@@ -230,7 +230,7 @@ def test_an_existing_person_without_account_gets_the_invitation_not_a_duplicate(
     client = Client()
     assert client.post(URL, _data()).status_code == 303
     assert Person.objects.count() == before and not Account.objects.filter(login=EMAIL).exists()
-    assert OutgoingEmail.objects.filter(template="invitacio-compte", person=person).count() == 1
+    assert OutgoingEmail.objects.filter(template="invitacio-no-soci", person=person).count() == 1
     assert "Revisa el correu" in _confirmation(client)
 
 

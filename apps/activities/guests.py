@@ -14,7 +14,8 @@ política de privacitat acceptada amb la versió vigent; la persona es
 crea amb `persons.create_or_get` (mai es fusiona amb cap altra, encara que el correu coincideixi)
 i s'inscriu amb `enrolment.enrol` (preu de no soci, requisits i places). Si queda pendent de
 pagament, rep al correu l'enllaç de convidat de la 00 per pagar el càrrec, que només obre aquell
-càrrec (CA-M02-11, CA-02.2). La resposta no diu mai si el correu ja era d'algú.
+càrrec (CA-M02-11, CA-02.2). I rep la invitació per crear el compte, una sola vegada
+(`invitations.invite_new`; ENC-140, decisió 134). La resposta no diu mai si el correu ja era d'algú.
 
 **Edat (T-M02-63; RN-M02-35; P-458, decisió 115):** la data de naixement és obligatòria i, si
 l'activitat té edat mínima, cal tenir-la complerta el dia que comença (`too_young`). Ja no hi ha la
@@ -23,7 +24,7 @@ casella «Soc major d'edat» (T-M02-34): els consentiments que se'n van desar es
 **Persona que ja existeix (ENC-013; P-1203 = A, propietari 19/12/2026):** `enrol_existing` inscriu
 al taulell la persona triada amb el selector del 00 (soci o no soci amb fitxa), sense crear-ne cap
 de nova, amb el preu de `enrolment.enrol` (RN-M02-04). Si queda pendent de pagament i no té compte
-personal actiu, rep l'enllaç de convidat, com al formulari.
+personal actiu, rep l'enllaç de convidat, com al formulari; si no és soci, també la invitació.
 
 **Menors de 14 anys (ENC-025; P-1052 B, decisió 128):** un convidat de menys de 14 anys només
 s'inscriu al taulell, amb les dades i l'autorització del representant (`guardians`). Del menor no
@@ -41,7 +42,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy as _lazy
 
-from apps.accounts.invitations import has_active_personal_account
+from apps.accounts.invitations import has_active_personal_account, invite_new
 from apps.core import audit, consents, guest_links, mail, persons
 from apps.core.models import Consent, Person
 from apps.members import services as members
@@ -140,6 +141,7 @@ def enrol_guest(activity, data, *, by=None, now=None, request=None) -> Enrolment
         if row.charge_id:
             # T-DX-265 (P-944, B): qui omple el formulari o el taulell pot no ser la persona.
             guest_links.create(person, row.charge, by=LINK_ACTOR, request=request, third_party=True)
+        invite_new(person)
     return row
 
 
@@ -157,6 +159,7 @@ def enrol_existing(activity, person_pk, *, by, guardian=None, request=None) -> E
         )  # fmt: skip
         if row.charge_id and mail.recipient_for(person) and not has_active_personal_account(person):
             guest_links.create(person, row.charge, by=LINK_ACTOR, request=request, third_party=True)
+        invite_new(person)
     return row
 
 

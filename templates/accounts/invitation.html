@@ -7,7 +7,7 @@
   <h1>{% translate "Crear el compte" %}</h1>
   {% if state == "ready" %}
     <div>
-      <p>{% translate "Tria una contrasenya per al teu compte de l'àrea de socis. Entraràs amb el correu on has rebut aquest enllaç." %}</p>
+      <p>{% translate "Tria una contrasenya per al teu compte del C.R.I.S. Entraràs amb el correu on has rebut aquest enllaç." %}</p>
       {% if form.errors %}<div class="avis avis-error" role="alert">{% translate "Revisa els camps marcats." %}</div>{% endif %}
       <form class="formulari" method="post" novalidate>
         {% csrf_token %}
@@ -17,7 +17,7 @@
     </div>
   {% elif state == "done" %}
     <div>
-      <div class="avis avis-ok" role="status">{% translate "Compte creat. Ja pots entrar a l'àrea de socis amb el teu correu i la contrasenya que has triat." %}</div>
+      <div class="avis avis-ok" role="status">{% translate "Compte creat. Ja pots entrar amb el teu correu i la contrasenya que has triat." %}</div>
       <div class="accions"><a class="boto boto-principal" href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% translate "Entrar" %}</a></div>
     </div>
   {% else %}

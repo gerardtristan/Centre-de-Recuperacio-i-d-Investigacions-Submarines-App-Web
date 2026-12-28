@@ -15,7 +15,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Prefetch
 from django.http import Http404
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -657,6 +657,23 @@ def personal_totp_disable_view(request):
         field = {WRONG_PASSWORD: "password", WRONG_CODE: "code"}.get(error)
         form.add_error(field, error)
     return render(request, "accounts/security.html", {"has_totp": True, "disable_form": form})
+
+
+@never_cache
+@require_POST
+@permission_required(invitations.MANAGE, write=True)
+def person_invite_view(request, pk):
+    """ENC-140: tornar a enviar la invitació del compte a qui no és soci, des de la seva fitxa (M2
+    amb edició i P24; el servei ho torna a comprovar). Un soci la té a la seva
+    (`member_invite`). `next`: on es torna."""
+    person = get_object_or_404(invitations.non_members(), pk=pk)
+    if error := invitations.resend(person, by=request.user, request=request):
+        messages.error(request, _("No s'ha enviat cap invitació. %(why)s") % {"why": error})
+    else:
+        messages.success(
+            request, _("Invitació enviada. L'enllaç anterior, si n'hi havia, ja no serveix.")
+        )
+    return redirect(safe_next(request, request.POST.get("next")) or "administration:non_members")
 
 
 @never_cache

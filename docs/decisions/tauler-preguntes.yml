@@ -285,6 +285,18 @@ opcions:
       escrit una altra persona i ningú no hi ha consentit: un fitxer acabaria servint per enviar-hi correus.
     data: 2026-12-28
 
+  P-1288:
+    opcions:
+      A: "No: una de sola. Si caduca, la secretaria la torna a enviar des de la fitxa."
+      B: "Sí, si l'anterior ja ha caducat: cada nova inscripció en porta una altra."
+      C: "Sí, però com a màxim una cada uns quants mesos (un valor dels Ajustos)."
+      D: "Una altra opció: la dius tu."
+    recomanada: A
+    perque: >-
+      És el més senzill i ningú no rep correus que no ha demanat. Qui vol el compte també el pot crear quan vulgui
+      des de «Crea el compte», amb el mateix correu.
+    data: 2026-12-28
+
 noves:
   P-444:
     opcions:
