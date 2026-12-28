@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n static %}
+{% load consulta i18n static %}
 {# T-AJ-02: un valor d'ajustos, el formulari segons el tipus i l'historial (055, RN-AJ-02 a 05, CA-AJ-05; RN-RP-22). Seguretat i privacitat: el servidor exigeix `settings.section.<apartat>` (sense permís, o amb una clau que no és de l'apartat, «no trobat»); el formulari només surt a qui pot editar el valor, però el control és el servei: un POST sense permís d'edició es rebutja amb «no trobat» i queda al registre. El tipus, el rang, la data d'entrada en vigor i la nota es comproven al servidor; si no passen, no es desa res. L'historial mostra el nom d'usuari del compte d'administrador que ha fet el canvi, com el registre d'activitat. Textos dels correus (T-M00-08): la vista prèvia demana el mateix permís que desar, fa servir dades inventades i no desa res; el text es mostra escapat (text pla, mai com a plantilla). #}
 {% block title %}{{ row.label }} · {{ title }} · C.R.I.S.{% endblock %}
 {% block estils %}{% if is_help %}<link rel="stylesheet" href="{% static 'css/recoveco.css' %}">{% endif %}{% endblock %}
@@ -10,6 +10,7 @@
     <p class="etiqueta-seccio"><a href="{% url 'administration:settings_section' section %}">{{ title }}</a></p>
     <h1>{{ row.label }}</h1>
   </header>
+  {% mode_consulta %}
   {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
   <dl class="dades-soci" id="valor">
     <div><dt>{% translate "Vigent" %}</dt><dd>{{ row.current }}</dd></div>
@@ -38,8 +39,6 @@
         <p class="text-2">{% translate "Encara no s'ha desat res." %}</p>
       </section>
     {% endif %}
-  {% else %}
-    <p class="text-2">{% translate "Pots veure aquest valor, però no canviar-lo." %}</p>
   {% endif %}
   <section aria-labelledby="historial-titol">
     <h2 id="historial-titol">{% translate "Historial" %}</h2>

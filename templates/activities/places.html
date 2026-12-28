@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load consulta i18n %}
 {# T-M02-39: apartat «Llocs» dels ajustos del 02 (AC21 per veure, AC22 per editar; RN-M02-38, 39 i 46). Amb AC21 i sense AC22 no surt cap control d'edició; el servidor ho torna a comprovar i un intent directe queda al registre (CA-M02-46). Un lloc no s'esborra: es desactiva. Les notes són internes i no surten mai al públic. #}
 {% block title %}{% translate "Llocs" %} · {% translate "Activitats" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -9,6 +9,7 @@
     <h1>{% translate "Llocs" %}</h1>
     <p class="text-2">{% translate "Els llocs de les sortides, les piscines i l'aula. Un lloc desactivat no surt al selector de les activitats noves; les que ja el tenen el conserven." %}</p>
   </header>
+  {% mode_consulta %}
   {% include "activities/_missatges.html" %}
   <div class="accions">
     {% if can_edit %}<a class="boto boto-principal" href="{% url 'administration:place_add' %}">{% translate "Lloc nou" %}</a>{% endif %}

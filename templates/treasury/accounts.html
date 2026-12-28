@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load consulta i18n %}
 {# T-M04-15 (primer tall), C1: comptes amb el saldo calculat a partir dels moviments (RN-T02, CA-T02.1). Només lectura: cap camp escriu el saldo i l'únic formulari és el de la data, amb GET. Permís T1 al servidor. Cap IBAN: només els quatre darrers dígits (RN-T03). #}
 {% block title %}{% translate "Comptes i saldos" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -9,6 +9,7 @@
     <h1>{% translate "Comptes i saldos" %}</h1>
     <p>{% translate "El saldo el calcula la plataforma: entrades menys sortides amb data de valor fins al dia triat. No s'escriu a mà." %}</p>
   </header>
+  {% mode_consulta %}
 
   <form class="formulari barra-filtres" method="get" action="{% url 'administration:treasury_accounts' %}" novalidate>
     <fieldset class="filtres">

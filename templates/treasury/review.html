@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load consulta i18n %}
 {# T-M04-14, C6: línies de l'extracte «a revisar» amb el motiu (CA-T13.1) i «Exclou…» amb motiu obligatori (CA-T12.1). Veure-la: T10; excloure: T8; «Casa a mà» (T-M04-12e): T4 (P-190, 095). Amagar el formulari no és cap control: la vista i el servei tornen a comprovar el permís. Sense el concepte de la línia (pot portar noms de fora del club; només a la conciliació, M04-4). T-M04-14b (P-191): també les liquidacions «a revisar» (CA-T11.2) amb la referència i el problema, sense cap nom, i l'enllaç a «Liquidacions»; els intents del 05b es revisen a la seva llista (enllaç només amb B6). T-M04-14c (P-390, resposta B): «Tanca» només surt amb T10 amb edició, però el control és al servidor (la ruta i el servei demanen el permís); tancar no mou diners ni canvia la liquidació. La nota d'un tancament només arriba al context amb T10 amb edició; la resta veu «—». #}
 {% block title %}{% translate "A revisar" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -9,6 +9,7 @@
     <h1>{% translate "A revisar" %}</h1>
     <p class="text-2">{% translate "Línies de l'extracte i liquidacions que necessiten una persona. Des d'aquí no es mou cap diner: cada cosa es resol a la seva pantalla." %}</p>
   </header>
+  {% mode_consulta %}
   {% for message in messages %}
     <div class="avis {% if message.level_tag == 'error' %}avis-error{% else %}avis-ok{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>
   {% endfor %}

@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load consulta i18n %}
 {# T-M06-02 (vistes v2): tipus de llicència i preus (P-M06-A; RN-M06-05, 06, 08 i 18; LC8). «Cons.» (la Junta) només ho veu; els formularis surten amb «Sí», però el servidor ho torna a comprovar. El preu de soci és sempre el de la federació: no hi ha cap camp per a un altre (CA-M06-04). Cada preu és una versió nova amb nota obligatòria, i avisa el tresorer, la junta i la secretaria. Sense wireframe (T-M06-01): segueix les pantalles de la tresoreria. #}
 {% block title %}{% translate "Tipus i preus de llicència" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -9,6 +9,7 @@
     <h1>{% translate "Tipus i preus de llicència" %}</h1>
     <p class="text-2">{% translate "El soci paga el preu de la federació; qui no és soci hi afegeix el recàrrec. Un canvi de preu no toca les llicències ja demanades." %}</p>
   </header>
+  {% mode_consulta %}
   {% for message in messages %}
     {% if message.level_tag == "error" %}<div class="avis avis-error" role="alert">{{ message }}</div>
     {% else %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endif %}

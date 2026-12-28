@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n static %}
+{% load consulta i18n static %}
 {# T-M02-24b (AC8 amb objecte, P-1080 B; C3): participants d'una activitat. Les columnes les decideix el servei: l'instructor, només els confirmats amb nom, titulacions i llicència vigent; la resta, també l'estat, la llista d'espera, el canal i els requisits; el preu, només amb AC19. Cap dada de contacte. El CSV porta noms: es baixa amb un POST i queda al registre. El nom obre la fitxa resumida en un diàleg (R18-03, P-1114; HTMX i <dialog> natiu) només amb el permís de la llista de socis (MILLORES C2), que el servidor torna a comprovar; sense JavaScript, l'enllaç porta a la mateixa fitxa en una pàgina; el CSV i la impressió no canvien. R18-08 (RN-M02-65; AC30): amb el permís, a la fila d'una inscripció amb requisits per revisar hi surt «Accepta els requisits», que obre la pantalla del motiu; la cel·la de requisits diu qui els ha acceptat i quan. R18-01b: una cel·la sense valor (`cel-buida`) no surt a la taula apilada del mòbil; a la taula, queda buida com sempre. ENC-005: «Gestiona» (llista d'espera amb AC16, plaça oferta d'un convidat i cancel·lar en nom seu amb AC5) només a les files on el compte pot fer alguna cosa; la pantalla i els serveis ho tornen a comprovar. ENC-027: «Registra un pagament a mà» només amb M14 i a la fila d'un càrrec pendent d'una altra persona; porta a la pantalla de sempre. ENC-045: «Titulacions» només amb AC29 d'edició i d'un soci (P-572, opció A); obre la pantalla de la fitxa del soci, que ho torna a comprovar. ENC-054 (P-1053 B; RN-M02-69): «Falta l'autorització» al costat del nom d'un menor, sense cap edat ni data; es registra a «Gestiona». #}
 {% block title %}{% translate "Participants" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -9,6 +9,7 @@
     <h1>{{ activity.title }}</h1>
     <p class="text-2">{% blocktranslate with start=activity.starts_on|date:"d/m/Y" %}Comença el {{ start }}.{% endblocktranslate %}</p>
   </header>
+  {% if not has_actions %}{% mode_consulta activity %}{% endif %}
   {% include "activities/_missatges.html" %}
   <div class="accions no-imprimeix">
     <button class="boto" type="button" data-imprimeix hidden>{% translate "Imprimeix" %}</button>

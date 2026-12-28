@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load consulta i18n %}
 {# P-1117 C (RN-M02-66): «Rebutja…», amb motiu, només en una declaració que ningú no ha verificat; plegat, com les altres accions rares. R18-09 (RN-M02-66): «Ja he comprovat el carnet» carrega i verifica d'un sol pas, amb els mateixos serveis; una titulació declarada es mostra només amb l'any. T-M02-52b (RN-M02-32; AC29, P-459): les titulacions d'una persona, des de la fitxa del soci (P-572). Són dades personals: AC29 al servidor (sense, «no trobat»); la Junta només les consulta. Carregar i verificar demanen AC29 amb «Sí» i mai sobre les pròpies; els serveis ho tornen a comprovar. Cap foto ni document: les fotos dels carnets són de la T-M02-42. Components existents: taula, estat, formulari i Errata. #}
 {% block title %}{% translate "Titulacions" %} · {{ person.first_name }} {{ person.last_name }} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -9,6 +9,7 @@
     <h1>{% blocktranslate with name=person.first_name surname=person.last_name %}Titulacions de {{ name }} {{ surname }}{% endblocktranslate %}</h1>
     <p>{% translate "Les carregades a mà queden «sense verificar» fins que algú comprova el carnet. En mode de bloqueig, només compten les verificades i les dels cursos del club." %}</p>
   </header>
+  {% mode_consulta %}
   {% for message in messages %}
     {% if message.level_tag == "error" %}<div class="avis avis-error" role="alert">{{ message }}</div>
     {% else %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endif %}
