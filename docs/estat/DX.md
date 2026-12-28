@@ -330,3 +330,4 @@ Mapa, ordre i detall de cada tasca: [`plans/recursos-disseny-extern.md` §7](../
 | ENC-159 (d) Barra de format de l'editor: el botó posat es veu; la vista prèvia comença al mòbil | feta | 28/12/2026 | #1198 | `page_editor.html`, `editor-web.css`, `probador-previa.js`, `escriu-web.js` |
 | ENC-120 (d), ENC-123 i ENC-131 (retocs) Filtres sense aplicar, resum de secció a la fitxa del soci, columna de l'hora al pagament | feta | 28/12/2026 | #1200 | `llistat.js`, `disposicio.css`, `payment_detail.html` |
 | ENC-170 (estil) El mes del calendari en caselles (e_dates.png) i la llista sense tallar a 390 px | feta | 28/12/2026 | #1201 | `calendari_mes.html`, `disposicio.css` |
+| ENC-170 i ENC-132 (retocs) Mes del calendari més ample, sessions repetides en una fila, menú i «Mode consulta» al sistema de disseny | feta | 28/12/2026 | [A comprovar] | `calendari_mes.html`, `disposicio.css`, `_session_fields.html`, `navigation.py` |
