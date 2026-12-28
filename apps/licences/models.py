@@ -12,7 +12,14 @@ from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 from apps.core import business_settings
-from apps.core.models import AppendOnlyModel, Charge, ImportBatch, Person, UndeletableModel
+from apps.core.models import (
+    AppendOnlyModel,
+    Charge,
+    ImportBatch,
+    Person,
+    PrivateFile,
+    UndeletableModel,
+)
 
 
 class ValidityRule(models.TextChoices):
@@ -40,6 +47,8 @@ class LicenceType(models.Model):
         _("regla de validesa"), max_length=13, choices=ValidityRule.choices
     )
     active = models.BooleanField(_("actiu"), default=True)
+    # RN-M06-29: cap tipus no neix marcat; els marca el club segons la federació (P-1272).
+    requires_identity_copy = models.BooleanField(_("demana còpia del DNI"), default=False)
 
     class Meta:
         verbose_name = _("tipus de llicència")
@@ -435,3 +444,107 @@ class LicenceReminderDigest(AppendOnlyModel):
 
     def __str__(self):
         return f"{self.day:%d/%m/%Y} · {self.days_before}"
+
+
+class LicenceDocumentType(models.Model):
+    """Tipus de document d'una llicència (RN-M06-29): una llista que s'edita des de l'app. Només
+    n'hi ha un d'identitat, el de les dades inicials."""
+
+    name = models.CharField(_("nom"), max_length=80, unique=True)
+    active = models.BooleanField(_("actiu"), default=True)
+    is_identity = models.BooleanField(_("és un document d'identitat"), default=False)
+
+    class Meta:
+        verbose_name = _("tipus de document de llicència")
+        verbose_name_plural = _("tipus de document de llicència")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["is_identity"],
+                condition=Q(is_identity=True),
+                name="licences_document_type_one_identity",
+            )
+        ]
+
+    def __str__(self):
+        return self.name
+
+    def save(self, *args, **kwargs):
+        """Un tipus no deixa de ser d'identitat ni ho passa a ser: els seus fitxers canviarien de
+        permís (LC12 i C2) i de conservació."""
+        before = type(self).objects.filter(pk=self.pk).values_list("is_identity", flat=True).first()
+        if before is not None and before != self.is_identity:
+            raise ValidationError(
+                gettext("Aquest canvi no es pot fer en un tipus que ja existeix.")
+            )
+        super().save(*args, **kwargs)
+
+
+class LicenceAttachment(UndeletableModel):
+    """Document d'una llicència o, només el d'identitat, d'una homologació del 02 (RN-M06-29).
+    Quan s'esborra, la fila es queda sense fitxer i diu qui, quan i per què."""
+
+    class Removal(models.TextChoices):
+        WITHDRAWN = "withdrawn", _("Retirat")
+        COMPLETED = "completed", _("El tràmit ja no el necessita")
+        EXPIRED = "expired", _("Ha passat el termini de conservació")
+        ERASED = "erased", _("Esborrat de les dades de la persona")
+
+    licence = models.ForeignKey(
+        Licence, on_delete=models.PROTECT, null=True, related_name="attachments",
+        verbose_name=_("llicència"),
+    )  # fmt: skip
+    filing = models.ForeignKey(
+        "activities.CertificationFiling", on_delete=models.PROTECT, null=True,
+        related_name="attachments", verbose_name=_("homologació"),
+    )  # fmt: skip
+    document_type = models.ForeignKey(
+        LicenceDocumentType, on_delete=models.PROTECT, related_name="+", verbose_name=_("tipus")
+    )
+    file = models.OneToOneField(
+        PrivateFile, on_delete=models.PROTECT, null=True, related_name="+",
+        verbose_name=_("fitxer"),
+    )  # fmt: skip
+    uploaded_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
+        verbose_name=_("pujat per"),
+    )  # fmt: skip
+    uploaded_at = models.DateTimeField(_("pujat el"), auto_now_add=True)
+    removal = models.CharField(_("esborrat"), max_length=9, choices=Removal.choices, blank=True)
+    removal_reason = models.TextField(_("motiu de la retirada"), blank=True)
+    # Buit: ho ha fet la tasca diària.
+    removed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, related_name="+",
+        verbose_name=_("esborrat per"),
+    )  # fmt: skip
+    removed_at = models.DateTimeField(_("esborrat el"), null=True)
+
+    class Meta:
+        verbose_name = _("document de llicència")
+        verbose_name_plural = _("documents de llicència")
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(licence__isnull=False, filing__isnull=True)
+                | Q(licence__isnull=True, filing__isnull=False),
+                name="licences_attachment_one_target",
+            ),
+            models.CheckConstraint(
+                condition=Q(file__isnull=False, removed_at__isnull=True, removal="")
+                | Q(
+                    file__isnull=True,
+                    removed_at__isnull=False,
+                    removal__in=["withdrawn", "completed", "expired", "erased"],
+                ),
+                name="licences_attachment_file_or_removed",
+            ),
+            models.CheckConstraint(
+                condition=~Q(removal="withdrawn") | ~Q(removal_reason__regex=r"^\s*$"),
+                name="licences_attachment_withdrawn_has_reason",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.document_type} · {self.uploaded_at:%d/%m/%Y}"
+
+    @property
+    def target(self):
+        return self.licence or self.filing

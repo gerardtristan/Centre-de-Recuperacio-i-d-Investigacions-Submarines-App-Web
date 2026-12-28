@@ -22,6 +22,7 @@ MATRIX = {
     "licences.prices": (None, None, None, None, Y, None, Y, Y, CONS),  # LC8
     "licences.participant_status": (OWN_S, Y, OWN_A, None, None, None, Y, Y, None),  # LC10
     "licences.import_m01": (None, None, None, None, None, None, Y, None, None),  # LC11
+    "licences.documents": (None, Y, None, None, None, None, Y, None, None),  # LC12 (ENC-134)
     "licences.field.details": (None, Y, Y, None, Y, None, Y, Y, None),  # C6
     # Ajustos de llicències (M06-6; T-M06-20): «Cons.» de l'apartat per a qui hi edita algun valor.
     "settings.section.licences": (None, CONS, None, None, CONS, None, Y, None, None),

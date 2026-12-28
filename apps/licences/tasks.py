@@ -2,7 +2,7 @@
 
 from procrastinate.contrib.django import app
 
-from . import day, events, reminders
+from . import day, documents, events, reminders
 
 
 # Cada dia, de matinada: les llicències d'un dia que no han arribat a vigents (RN-M06-20).
@@ -17,6 +17,13 @@ def lapse_overdue(timestamp: int) -> None:
 @app.task(name="licences.expire_due", queue="maintenance")
 def expire_due(timestamp: int) -> None:
     events.expire_due()
+
+
+# Cada dia, de matinada: els documents que ja no s'han de conservar (RN-M06-29).
+@app.periodic(cron="35 3 * * *")
+@app.task(name="licences.purge_documents", queue="maintenance")
+def purge_documents(timestamp: int) -> None:
+    documents.purge_expired()
 
 
 # Cada dia, al matí: el resum de cada tram a qui tramita i els avisos als titulars en lots

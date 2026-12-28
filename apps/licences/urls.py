@@ -4,12 +4,17 @@ sessió (el middleware) i l'objecte surt de la sessió. La pàgina pública per 
 
 from django.urls import path
 
-from . import guest_views, personal_views, views
+from . import document_views, guest_views, personal_views, views
 
 app_name = "licences"
 
 urlpatterns = [
     path("socis/llicencia/", personal_views.mine_view, name="mine"),
+    path(  # ENC-134: el titular obre un document seu
+        "socis/llicencia/documents/<int:attachment_id>/",
+        document_views.document_view,
+        name="document",
+    ),
     # Pública declarada (RN-40), només amb `licences.non_members_enabled` (RN-M06-03).
     path("llicencies/", views.public_view, name="public"),
     path("llicencies/demana/", guest_views.guest_request_view, name="guest_request"),

@@ -51,7 +51,7 @@ from apps.accounts.models import Account
 from apps.core import audit, business_settings, notices
 from apps.core.models import AuditEntry
 from apps.core.permissions import has_perm
-from apps.licences import first
+from apps.licences import documents, first
 from apps.licences.models import LicenceType
 from apps.licences.services import LicenceRequestError
 
@@ -303,6 +303,7 @@ def mark_done(
     locked.target_level, locked.result_certification = target_level, result
     locked.closed_by, locked.closed_at = by, now
     locked.save()
+    documents.close_identity(locked, by=by)  # RN-M06-29
     return locked
 
 
@@ -318,6 +319,7 @@ def reject(filing, *, by, reason, now=None, request=None) -> CertificationFiling
     _change(locked, F.Status.REJECTED, by=by, reason=reason, request=request)
     locked.reason, locked.closed_by, locked.closed_at = reason, by, now or timezone.now()
     locked.save()
+    documents.close_identity(locked, by=by)  # RN-M06-29
     return locked
 
 

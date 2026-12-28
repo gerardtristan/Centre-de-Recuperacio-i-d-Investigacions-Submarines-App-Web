@@ -219,7 +219,7 @@ ENTRIES = (
     ),  # T-DX-145
     ("administration:physical_card_orders", _("Carnets físics"), ()),  # T-DX-310 (decisió 119)
     ("administration:certification_import", _("Importació de titulacions"), ()),  # T-DX-310
-    ("administration:non_members", _("No socis"), ()),  # R18-12 (P-1108)
+    ("administration:non_members", _("No socis"), ()),  # ENC-138 (P24): llistat i fitxa
     (
         "administration:members_list",
         _("Llistat de socis"),
@@ -714,7 +714,7 @@ GROUPS = (
         "users",
         (
             "administration:members_list",
-            "administration:non_members",  # R18-12 (P-1108): només lectura, P24
+            "administration:non_members",  # ENC-138 (P24): llistat i fitxa
             "administration:join_requests",  # T-DX-331: «Altes i sol·licituds» (3 pestanyes)
             "administration:licences",  # T-DX-331: «Llicències» (3 pestanyes)
             "administration:physical_card_orders",  # T-DX-310: només amb l'interruptor encès

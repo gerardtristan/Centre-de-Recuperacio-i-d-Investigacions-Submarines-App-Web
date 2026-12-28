@@ -1,5 +1,6 @@
 """Tipus de llicència (P-M06-A, pas 1; RN-M06-01; LC8). Una llista que és una dada: el tresorer, el
-President i l'administrador la mantenen des de l'app (VC-38). Cada canvi, al registre."""
+President i l'administrador la mantenen des de l'app (VC-38). Cada canvi, al registre. També la
+casella «Demana còpia del DNI» i els tipus de document (RN-M06-29)."""
 
 from django.db import transaction
 from django.http import Http404
@@ -7,11 +8,14 @@ from django.http import Http404
 from apps.core import audit
 from apps.core.permissions import has_perm
 
-from .models import LicenceType
+from .models import LicenceDocumentType, LicenceType
 
 PERMISSION = "licences.prices"  # LC8 («Cons.» només la veu)
 ACTION_CREATED = "licences.type_created"
 ACTION_ACTIVE = "licences.type_active_changed"
+ACTION_IDENTITY = "licences.type_identity_copy_changed"
+ACTION_DOCUMENT_CREATED = "licences.document_type_created"
+ACTION_DOCUMENT_ACTIVE = "licences.document_type_active_changed"
 
 
 def require(actor):
@@ -48,3 +52,41 @@ def set_active(licence_type: LicenceType, active: bool, *, actor) -> LicenceType
     audit.record(ACTION_ACTIVE, actor=actor, target=licence_type, field="active",
                  old=previous, new=active)  # fmt: skip
     return licence_type
+
+
+@transaction.atomic
+def set_requires_identity_copy(licence_type: LicenceType, required: bool, *, actor) -> LicenceType:
+    """RN-M06-29: en desmarcar-la, la tasca diària esborra les còpies que ja no calen."""
+    require(actor)
+    licence_type = LicenceType.objects.select_for_update().get(pk=licence_type.pk)
+    previous = licence_type.requires_identity_copy
+    licence_type.requires_identity_copy = required
+    licence_type.save(update_fields=["requires_identity_copy"])
+    audit.record(ACTION_IDENTITY, actor=actor, target=licence_type,
+                 field="requires_identity_copy", old=previous, new=required)  # fmt: skip
+    return licence_type
+
+
+@transaction.atomic
+def create_document_type(*, name, actor) -> LicenceDocumentType:
+    """Mai d'identitat: només ho és el de les dades inicials."""
+    require(actor)
+    document_type = LicenceDocumentType(name=(name or "").strip())
+    document_type.full_clean()
+    document_type.save()
+    audit.record(ACTION_DOCUMENT_CREATED, actor=actor, target=document_type,
+                 new={"name": document_type.name})  # fmt: skip
+    return document_type
+
+
+@transaction.atomic
+def set_document_type_active(document_type, active: bool, *, actor) -> LicenceDocumentType:
+    """Desactivar-ne un el treu de les pujades noves; els documents que hi ha no canvien."""
+    require(actor)
+    document_type = LicenceDocumentType.objects.select_for_update().get(pk=document_type.pk)
+    previous = document_type.active
+    document_type.active = active
+    document_type.save(update_fields=["active"])
+    audit.record(ACTION_DOCUMENT_ACTIVE, actor=actor, target=document_type, field="active",
+                 old=previous, new=active)  # fmt: skip
+    return document_type
