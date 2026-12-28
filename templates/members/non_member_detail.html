@@ -30,7 +30,7 @@
           {% if vis.birth_date %}<div><dt>{% translate "Data de naixement" %}</dt><dd>{{ birth_date|date:"d/m/Y"|default:"—" }}</dd></div>{% endif %}
           {% if age_band %}<div><dt>{% translate "Edat" %}</dt><dd>{{ age_band.label }}</dd></div>{% endif %}
         {% endif %}
-        {% if vis.full %}<div><dt>{% translate "Compte" %}</dt><dd>{% if account %}{{ account.get_status_display }}{% else %}{% translate "Encara no té compte" %}{% endif %}</dd></div>{% endif %}
+        {% if vis.full %}<div><dt>{% translate "Compte" %}</dt><dd>{% if account %}{% translate "Té compte" %}{% else %}{% translate "Encara no té compte" %}{% endif %}</dd></div>{% endif %}
       </dl>
     </section>
 

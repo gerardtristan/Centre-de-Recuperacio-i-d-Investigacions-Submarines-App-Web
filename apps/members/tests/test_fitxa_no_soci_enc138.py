@@ -262,9 +262,9 @@ def test_the_account_and_the_joining_date(make_admin, guest):
     client = client_for(make_admin(R.TREASURER))
     page = html(client, guest)
     assert "Alta com a no soci: 09/12/2026" in page and "Encara no té compte" in page
-    account = Account.objects.create_personal(guest, "nuria.coll@example.org")
+    Account.objects.create_personal(guest, "nuria.coll@example.org")
     page = html(client, guest)
-    assert "Encara no té compte" not in page and account.get_status_display() in page
+    assert "Encara no té compte" not in page and "Té compte" in page
 
 
 # --- Pagaments i «Carrega'n més» ------------------------------------------------------------------

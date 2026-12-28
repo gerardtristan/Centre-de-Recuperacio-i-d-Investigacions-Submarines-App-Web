@@ -178,7 +178,7 @@ def _file(request, vis, person, perms):
         "person": person,
         "vis": vis,
         "active": person.status == Person.Status.ACTIVE,
-        "account": person.accounts.filter(kind=Account.Kind.PERSONAL).first() if vis.full else None,
+        "account": vis.full and person.accounts.filter(kind=Account.Kind.PERSONAL).exists(),
         "document": roster.document_label(person) if vis.identity else "",
         # Sense C1, només la franja d'edat; la data no arriba a la plantilla (RN-M01-48).
         "birth_date": person.birth_date if vis.birth_date else None,
