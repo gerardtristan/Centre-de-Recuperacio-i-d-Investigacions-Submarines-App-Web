@@ -219,7 +219,11 @@ ENTRIES = (
     ),  # T-DX-145
     ("administration:physical_card_orders", _("Carnets físics"), ()),  # T-DX-310 (decisió 119)
     ("administration:certification_import", _("Importació de titulacions"), ()),  # T-DX-310
-    ("administration:non_members", _("No socis"), ()),  # ENC-138 (P24): llistat i fitxa
+    (
+        "administration:non_members",  # ENC-138 (P24): llistat i fitxa
+        _("No socis"),
+        ("administration:non_member_detail", "administration:non_member_edit"),
+    ),
     (
         "administration:members_list",
         _("Llistat de socis"),
@@ -579,7 +583,7 @@ ENTRIES = (
     ("administration:cluber_preview", _("Importació de Cluber (prova)"), ()),
     (
         "administration:guest_links",
-        _("Enllaços de convidat"),
+        _("Pagaments de persones sense compte"),  # ENC-140: abans «Enllaços de convidat»
         ("administration:guest_link_send", "administration:guest_link_revoke"),
     ),
     (
@@ -718,7 +722,6 @@ GROUPS = (
             "administration:join_requests",  # T-DX-331: «Altes i sol·licituds» (3 pestanyes)
             "administration:licences",  # T-DX-331: «Llicències» (3 pestanyes)
             "administration:physical_card_orders",  # T-DX-310: només amb l'interruptor encès
-            "administration:guest_links",  # T-DX-325: de «Seguretat i RGPD»; envia la secretaria
         ),
     ),
     (
@@ -754,6 +757,7 @@ GROUPS = (
         (
             "administration:fees",
             "administration:payments_list",
+            "administration:guest_links",  # ENC-140: abans, a «Persones»
             "administration:payments_refunds",  # ENC-002
             "administration:payments_remittances",  # T-DX-332: «Remeses i retornats» (2 pestanyes)
             "administration:payments_mandates",  # T-DX-332: «Mandats i campanya» (2 pestanyes)

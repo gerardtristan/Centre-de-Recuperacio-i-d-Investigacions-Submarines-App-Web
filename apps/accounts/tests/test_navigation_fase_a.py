@@ -76,6 +76,7 @@ def test_money_is_in_three_groups_by_job():
     assert group("Cobraments") == (
         "administration:fees",
         "administration:payments_list",
+        "administration:guest_links",  # ENC-140
         "administration:payments_refunds",  # ENC-002
         "administration:payments_remittances",  # T-DX-332: «Remeses i retornats»
         "administration:payments_mandates",  # T-DX-332: «Mandats i campanya»
@@ -105,10 +106,11 @@ def test_no_entry_repeats_its_group_in_the_name(login_as, make_admin):  # noqa: 
     assert not [label for label in labels if label.startswith(("Tresoreria:", "Pagaments:"))]
 
 
-def test_guest_links_are_with_the_people_and_the_security_group_is_access():
-    """T-DX-325: «Enllaços de convidat» és amb les persones (qui els envia) i «Seguretat i RGPD» es
-    diu «Accés i RGPD», que és el que conté (comptes, rols, registre, RGPD)."""
-    assert "administration:guest_links" in group("Persones")
+def test_payments_without_an_account_are_charges_and_the_security_group_is_access():
+    """ENC-140: «Pagaments de persones sense compte» (abans «Enllaços de convidat») és a
+    «Cobraments». T-DX-325: «Seguretat i RGPD» es diu «Accés i RGPD», que és el que conté."""
+    assert "administration:guest_links" in group("Cobraments")
+    assert "administration:guest_links" not in group("Persones")
     assert "administration:guest_links" not in group("Accés i RGPD")
     assert "Seguretat i RGPD" not in group_labels()
     assert "administration:permission_matrix" in group("Accés i RGPD")

@@ -451,6 +451,7 @@ MAP = {
         "templates/members/non_member_detail.html",
     ),
     "test_fitxa_no_soci_enc138.py": (
+        "apps/accounts/invitations.py",
         "apps/members/non_members.py",
         "apps/members/views/admin_member_sections.py",
         "apps/members/views/admin_non_members.py",
@@ -1162,6 +1163,7 @@ MAP = {
         "templates/core/bank_statement.html",
     ),
     "test_enllacos_convidat.py": (
+        "templates/accounts/_crea_compte.html",
         "apps/core/guest_links.py",
         "apps/core/views/guest.py",
         "templates/core/guest*.html",
@@ -1563,6 +1565,7 @@ MAP = {
         "static/js/copia.js",
     ),
     "test_pagament_convidat.py": (
+        "templates/accounts/_crea_compte.html",
         "apps/payments/views.py",
         "apps/payments/checkout.py",
         "apps/payments/attempts.py",

@@ -259,6 +259,7 @@ def guest_charge_view(request, link):
         **_status_context(charge, guest=True),
         "amount": charges.euros(charge.amount_cents),
         "guest": True,
+        "invite_account": guest_links.invites_account(request, link),
     }
     return render(request, "payments/charge.html", context)
 
@@ -272,7 +273,11 @@ def guest_pay_view(request, link, method):
 @_guest
 @require_GET
 def guest_status_view(request, link):
-    return render(request, "payments/_status.html", _status_context(link.charge, guest=True))
+    context = {
+        **_status_context(link.charge, guest=True),
+        "invite_account": guest_links.invites_account(request, link),
+    }
+    return render(request, "payments/_status.html", context)
 
 
 @_guest

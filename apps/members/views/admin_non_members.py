@@ -12,7 +12,7 @@ from types import SimpleNamespace
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.db.models import Exists, OuterRef, Q, Sum
+from django.db.models import Q, Sum
 from django.db.models.functions import Coalesce
 from django.http import Http404, HttpResponseNotAllowed
 from django.shortcuts import get_object_or_404, redirect, render
@@ -22,8 +22,8 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
-from apps.accounts.models import Account
-from apps.core import audit, business_settings, charges, persons
+from apps.accounts import invitations
+from apps.core import audit, business_settings, charges, guest_links, persons
 from apps.core.listing import Listing, ListingForm, between, full_name, matches
 from apps.core.models import Person
 from apps.core.permissions import has_perm, permission_required, request_permissions
@@ -70,9 +70,8 @@ def non_members_view(request):
     if data.get("pagaments"):
         owes = Q(owed_cents__gt=0)
         people = people.filter(owes if data["pagaments"] == "pendents" else ~owes)
-    if data.get("sense_compte"):  # els mateixos que a «Enllaços de convidat» (`guest_links`)
-        personal = Account.objects.filter(person=OuterRef("pk"), kind=Account.Kind.PERSONAL)
-        people = people.filter(~Exists(personal), status=Person.Status.ACTIVE)
+    if data.get("sense_compte"):  # els mateixos que a «Pagaments de persones sense compte»
+        people = people.filter(pk__in=guest_links.without_account())
     if text := data.get("q"):
         people = people.alias(full_name=full_name("")).filter(
             matches(text, "full_name", "contact_email"), status=Person.Status.ACTIVE
@@ -242,11 +241,17 @@ def _file(request, vis, person, perms):
     active = person.status == Person.Status.ACTIVE
     # Només qui veu les sol·licituds sap que n'hi ha una; el servei no en crea mai cap segona.
     pending = vis.full and has_perm(request.user, P3A, permissions=perms) and join.pending(person)
+    account = invitations.account_status(person) if vis.full else None
+    can_resend = active and vis.full and invitations.can_resend(request.user, perms)
     context = {
         "person": person,
         "vis": vis,
         "active": active,
-        "account": vis.full and person.accounts.filter(kind=Account.Kind.PERSONAL).exists(),
+        "account": account,
+        # ENC-140: per què no se li pot enviar només ho veu qui l'enviaria: hi pot dir si té menys
+        # de 14 anys, i sense C1 només es veu la franja d'edat (RN-M01-48).
+        "why_not": account.reason if can_resend else "",
+        "can_invite": can_resend and not account.has_account and not account.reason,
         "document": roster.document_label(person) if vis.identity else "",
         # Sense C1, només la franja d'edat; la data no arriba a la plantilla (RN-M01-48).
         "birth_date": person.birth_date if vis.birth_date else None,

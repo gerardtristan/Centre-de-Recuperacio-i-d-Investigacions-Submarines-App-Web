@@ -96,6 +96,11 @@ def eligible(person, *, today=None) -> bool:
     return not _why_not(person, today) and not has_personal_account(person)
 
 
+def may_have_account(person) -> bool:
+    """Si es pot convidar a crear el compte sense dir si ja en té (la pàgina del convidat)."""
+    return not _why_not(person)
+
+
 def _why_not(person, today=None) -> str:
     """Per què la persona no pot tenir cap invitació; buit si en pot tenir."""
     if person.status != Person.Status.ACTIVE:

@@ -57,7 +57,7 @@
 
 - **Què cal fer:**
   - (a) En crear un usuari (inscripció presencial o llicència de fora; «Crea un usuari» encara no existeix i és de l'[ENC-144](lot-e.md#enc-144)), rep sola la invitació per activar el compte (`invitations.send`, un sol ús i caducitat). La fitxa diu «Encara no té compte», quan es va enviar l'última i deixa tornar-la a enviar.
-  - (b) «Enllaços de convidat» passa a dir-se **«Pagaments de persones sense compte»** i va a Cobraments. L'enllaç de pagament (7 dies) continua, com a acció secundària, amb M5; després de pagar, la pàgina convida a crear el compte.
+  - (b) «Enllaços de convidat» passa a dir-se **«Pagaments de persones sense compte»** i va a Cobraments. L'enllaç de pagament (7 dies, V-02: un termini de seguretat escrit al codi, no un ajust) continua, com a acció secundària, amb M5; després de pagar, la pàgina convida a crear el compte.
 - **On:** `apps/accounts/invitations.py`, `apps/activities/guests.py`, `apps/licences/guests.py`, `apps/core/guest_links.py` i `views/guest.py`; `navigation.py`.
 - **Configurable:** `accounts.invite_new_users` (encès) i el text del correu, editable com la resta.
 - **Regla del pla:** substitueix la 021. Les frases de M02 que diuen «Inscriure'm sense compte» (M02-5, pas 2) passen a dir que inscriure's demana compte (108, C.1) i que a l'usuari inscrit al taulell se li envia la invitació.
@@ -68,6 +68,11 @@
   - **Un soci pendent, actiu o impagat** no la rep per aquí: té la de l'alta o la campanya de mandats. Un soci **de baixa** sí, amb el text de qui no és soci. Tampoc no la rep qui té un compte d'administrador (P-1118).
   - **El text** és propi i editable (`invitacio-no-soci`, a «Textos dels correus: socis») i no diu «soci». També el rep qui, sense ser soci, fa servir «Crea el compte» o Google amb un correu que el club ja té: fins ara li deia que la seva alta de soci estava aprovada.
   - **Per a la fitxa** (es connecta amb l'[ENC-138](#enc-138) b): `invitations.account_status(persona)`, `can_resend(compte)` i la ruta `administration:person_invite` (POST, M2 i P24, amb els límits de RN-M01-58). Quan el correu no serveix, el motiu és sempre el mateix i no diu de qui és.
+- **Com s'ha fet la (b) (28/12/2026):** les adreces, els permisos i els noms de codi no canvien (`administration:guest_links`, M5). Canvia també el nom que la gent llegeix al catàleg de permisos, al registre d'activitat i a «Reenvia un enllaç de pagament».
+  - **L'acció principal és el compte:** a la llista, el nom porta a la fitxa, on hi ha la invitació; l'enllaç de pagament és un botó petit.
+  - **Després de pagar,** la pàgina del pagament i la de l'enllaç conviden a crear el compte només quan el servidor té el càrrec pagat. El text és el mateix per a tothom i porta a «Crea el compte», que tampoc no diu si el correu ja en té. No surt a un menor de 14 anys, a qui no té correu a la fitxa ni a qui ja ha entrat amb un compte.
+  - **A la fitxa,** la data de l'última invitació la veu qui té P24. El motiu pel qual no se'n pot enviar cap, només qui la podria enviar (M2 i P24): «Té menys de 14 anys» diria més que la franja d'edat a qui no té C1 (RN-M01-48).
+  - **Criteri 6:** una sola condició, `guest_links.without_account()`, per a les dues pantalles. La de pagaments porta, a més, els socis que encara no tenen compte.
 
 <a id="enc-141"></a>
 ## ENC-141 · CLAUDE.md, la frase dels comptes · PILOT · S · `risc:alt` (CLAUDE.md) · **espera el «fusiona la #N» del propietari**

@@ -48,8 +48,8 @@ def last_token():
 def test_admin_sends_the_link_and_the_guest_opens_it(page, live_server, texts, review):
     charge = guest_charge(texts)
     login_admin(page, live_server.url, texts.login)
-    page.get_by_role("main").get_by_role("link", name="Enllaços de convidat").click()
-    expect(page.get_by_role("heading", name="Enllaços de convidat")).to_be_visible()
+    page.get_by_role("main").get_by_role("link", name="Pagaments de persones sense compte").click()
+    expect(page.get_by_role("heading", name="Pagaments de persones sense compte")).to_be_visible()
     expect(page.get_by_role("rowheader", name="Mar Convidada Inventada")).to_be_visible()
     review("administracio-sense-enllac")
 
@@ -79,6 +79,8 @@ def test_admin_sends_the_link_and_the_guest_opens_it(page, live_server, texts, r
     charges.mark_paid(charge, payment, origin="provider", by=audit.system("proves-e2e"))
     page.reload()
     expect(page.get_by_text("Aquest pagament ja està fet")).to_be_visible()
+    # ENC-140: i la invitació a crear el compte, que porta a «Crea el compte».
+    expect(page.get_by_role("main").get_by_role("link", name="Crea el compte")).to_be_visible()
     review("convidat-pagat")
 
     # L'administració el revoca (segon pas desplegable) i la pàgina oberta deixa de mostrar res.
@@ -98,12 +100,13 @@ def test_admin_sends_the_link_and_the_guest_opens_it(page, live_server, texts, r
 
 
 def test_p1124_the_secretary_sends_and_revokes_a_link(page, live_server, texts, review):
-    """P-1124 A (19/12/2026): la Secretaria té M5; troba «Enllaços de convidat» al menú, envia
-    i revoca l'enllaç, i cada acció queda al registre amb el seu compte."""
+    """P-1124 A (19/12/2026): la Secretaria té M5; troba «Pagaments de persones sense compte»
+    al menú, envia i revoca l'enllaç, i cada acció queda al registre amb el seu compte."""
     charge = guest_charge(texts)
     secretary = make_admin("secretaria.prova", "secretary")
     login_admin(page, live_server.url, secretary.login)
-    menu_entry(page, "Enllaços de convidat").click()  # T-DX-334: l'Inici té la cua de feina
+    # T-DX-334: l'Inici té la cua de feina
+    menu_entry(page, "Pagaments de persones sense compte").click()
     expect(page.get_by_role("rowheader", name="Mar Convidada Inventada")).to_be_visible()
     page.get_by_role("button", name=re.compile("Genera i envia")).click()
     expect(page.get_by_text("Enllaç enviat al correu de contacte")).to_be_visible()
