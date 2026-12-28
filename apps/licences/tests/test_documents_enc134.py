@@ -4,11 +4,13 @@
 
 import datetime
 import io
+import threading
 
 import pytest
 from django.core.exceptions import ValidationError
 from django.core.files.storage import storages
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import connection, transaction
 from django.http import Http404
 from django.urls import reverse
 from django.utils import timezone
@@ -25,12 +27,13 @@ from apps.activities.tests.test_filings import (  # noqa: F401 (fixtures)
     secretary,
     setting,
 )
-from apps.core import files, privacy
+from apps.core import audit, files, privacy
 from apps.core.audit import Action
 from apps.core.models import AuditEntry, PrivateFile, Role, RolePermission, Setting
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.licences import day, documents, filing, services, types
 from apps.licences.models import Licence, LicenceAttachment, LicenceDocumentType, LicenceType
+from conftest import CommittedDataTestCase
 
 pytestmark = pytest.mark.django_db
 Removal = LicenceAttachment.Removal
@@ -114,6 +117,38 @@ def test_a_big_photo_is_reduced_and_a_pdf_is_kept_as_it_is(licence, holder):
     assert Image.open(io.BytesIO(files.read_decrypted(big))).width == documents.MAX_SIDE
     pdf = upload(licence, holder, name="j.pdf", data=PDF)
     assert documents.open_document(holder, pdf)[0] == PDF
+
+
+def test_a_photo_is_saved_the_right_way_up_and_a_huge_one_is_rejected(licence, holder, monkeypatch):
+    exif, out = Image.Exif(), io.BytesIO()
+    exif[0x0112] = 6  # feta amb el mòbil dret
+    Image.new("RGB", (40, 25)).save(out, "JPEG", exif=exif)
+    content = files.read_decrypted(upload(licence, holder, data=out.getvalue()).file)
+    assert Image.open(io.BytesIO(content)).size == (25, 40)
+    monkeypatch.setattr(documents, "MAX_PIXELS", 40 * 25 - 1)
+    with pytest.raises(ValidationError) as error:
+        upload(licence, holder, name="b.png", data=png())
+    assert error.value.code == "big"
+
+
+def test_the_size_limit_also_counts_the_photo_before_it_is_reduced(licence, holder, monkeypatch):
+    """Un JPEG progressiu en guarda tots els coeficients, encara que en surti reduït."""
+    monkeypatch.setattr(documents, "MAX_SOURCE_PIXELS", 4000 * 3000 - 1)
+    with pytest.raises(ValidationError) as error:
+        upload(licence, holder, data=jpeg((4000, 3000)))
+    assert error.value.code == "big"
+
+
+def test_a_wide_photo_from_a_phone_is_accepted(licence, holder):
+    content = files.read_decrypted(upload(licence, holder, data=jpeg((6000, 3376))).file)
+    assert Image.open(io.BytesIO(content)).width == documents.MAX_SIDE
+
+
+def test_a_photo_with_broken_metadata_is_rejected_with_a_message(licence, holder, monkeypatch):
+    monkeypatch.setattr(documents.ImageOps, "exif_transpose", lambda image: int(None))
+    with pytest.raises(ValidationError) as error:
+        upload(licence, holder)
+    assert error.value.code == "broken"
 
 
 # --- CA-2: qui els obre -------------------------------------------------------------------------
@@ -286,10 +321,14 @@ def test_if_the_storage_fails_the_licence_is_active_and_the_next_day_erases_it(
     assert documents.purge_expired() == 1 and gone(copy, Removal.COMPLETED)
 
 
-def test_an_inactive_type_does_not_take_new_documents(licence, holder):
+def test_an_inactive_type_does_not_take_new_documents_but_the_identity_asked_for(
+    asks, licence, holder
+):
     LicenceDocumentType.objects.update(active=False)
     with pytest.raises(ValidationError, match="aquí"):
         upload(licence, holder)
+    assert upload(licence, holder, identity=True).pk
+    assert [row.is_identity for row in documents.uploadable_types(holder, licence)] == [True]
 
 
 # --- CA-5: conservació, i retirar ---------------------------------------------------------------
@@ -306,6 +345,21 @@ def test_ca_5_the_file_goes_after_the_term_and_the_licence_stays(licence, holder
     assert Licence.objects.filter(pk=licence.pk).exists()
     entry = AuditEntry.objects.get(action=documents.ACTION_REMOVED)
     assert (entry.actor_kind, entry.actor_origin) == ("system", "licences.purge_documents")
+
+
+def test_a_date_that_cannot_be_counted_does_not_stop_the_others(asks, make_licence, holder):
+    far = make_licence(person=holder.person, expires_on=datetime.date(9999, 12, 31))
+    kept, copy = upload(far, holder), upload(far, holder, identity=True)
+    LicenceAttachment.objects.update(uploaded_at=timezone.now() - datetime.timedelta(days=60))
+    assert documents.purge_expired() == 1 and gone(copy, Removal.EXPIRED)
+    assert documents.live().get() == kept
+
+
+def test_a_file_is_never_erased_inside_a_transaction_that_could_be_undone(licence, holder):
+    attachment = upload(licence, holder)
+    with pytest.raises(RuntimeError), transaction.atomic():
+        documents.withdraw(attachment, reason="És borrosa", by=holder)
+    assert documents.open_document(holder, attachment)
 
 
 def test_withdrawing_needs_a_reason_and_the_holder_only_withdraws_their_own(
@@ -341,6 +395,54 @@ def test_ca_6_an_erasure_deletes_them_all(
     assert "Laia" not in entry.reason
     with pytest.raises(Http404):
         upload(Licence.objects.get(pk=licence.pk), secretary)
+
+
+def test_ca_6_a_task_erases_them_too(
+    licence, homologation, holder, make_admin, django_capture_on_commit_callbacks
+):
+    """La tasca de les baixes i qualsevol altra no tenen compte: qui, al registre."""
+    task = audit.system("tasca inventada")
+    copy = upload(homologation, holder, identity=True)
+    with django_capture_on_commit_callbacks(execute=True):
+        setting(documents.FILING_KEY, False, make_admin(Role.Code.ADMINISTRATOR))  # ja no cal
+        documents.close_identity(homologation, by=task)
+    assert gone(copy, Removal.COMPLETED) and copy.removed_by is None
+    kept = upload(licence, holder)
+    with django_capture_on_commit_callbacks(execute=True):
+        privacy.anonymise_person(holder.person, by=task)
+    assert gone(kept, Removal.ERASED) and kept.removed_by is None
+
+
+class TestUploadingWhileThePersonIsErased(CommittedDataTestCase):
+    def test_ca_6_the_document_does_not_outlive_the_person(self):
+        holder = a_member("Laia")
+        kind = LicenceType.objects.create(
+            name="Anual (inventada)", category="amateur", validity_rule="calendar_year"
+        )
+        licence = Licence.objects.create(
+            person=holder.person, licence_type=kind, validity_rule=kind.validity_rule,
+            status="requested", origin="club", price_kind="member", price_cents=9000,
+            starts_on=datetime.date(2027, 3, 15), expires_on=datetime.date(2027, 12, 31),
+        )  # fmt: skip
+
+        def erase():
+            try:
+                privacy.anonymise_person(holder.person, by=audit.system("prova"))
+            finally:
+                connection.close()
+
+        eraser, read = threading.Thread(target=erase), documents._read
+
+        def read_while_erasing(*args, **kwargs):
+            eraser.start()
+            eraser.join(2)
+            return read(*args, **kwargs)
+
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(documents, "_read", read_while_erasing)
+            attachment = upload(licence, holder)
+        eraser.join(20)
+        assert gone(attachment, Removal.ERASED)
 
 
 def test_ca_7_they_are_in_the_personal_export_without_the_file(
