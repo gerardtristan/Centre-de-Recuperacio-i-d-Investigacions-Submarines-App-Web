@@ -2,7 +2,8 @@
 decisió 108, C.1): sense sessió, «Inscriu-te sense ser soci» porta a entrar i, en entrar, torna a
 l'activitat, a la inscripció de l'àrea personal amb el preu de no soci, on escriu la data de
 naixement. El responsable n'inscriu una altra en persona des de la fitxa (T-M02-14), sempre amb la
-data de naixement i contra l'edat mínima (T-M02-63; P-458). Pantalles a 1280, 390 i 320 px (clar
+data de naixement i contra l'edat mínima (T-M02-63; P-458); aquesta persona rep la invitació, crea
+el compte i hi troba la inscripció (ENC-140). Pantalles a 1280, 390 i 320 px (clar
 i fosc). Només dades inventades."""
 
 import datetime
@@ -16,7 +17,7 @@ from playwright.sync_api import expect
 from apps.activities import catalogue, services, states
 from apps.activities.models import Enrolment, OutingType, Place
 from apps.activities.tests.helpers import a_personal_account
-from apps.core.models import LegalText
+from apps.core.models import LegalText, OutgoingEmail
 from conftest import PASSWORD
 
 from .conftest import login_admin, make_admin
@@ -103,6 +104,24 @@ def test_a_guest_online_and_another_at_the_desk(page, live_server, transactional
     expect(section.get_by_text("com a mínim 18 anys el dia que comença").first).to_be_visible()
     review("inscripcio-presencial-massa-jove")
     assert not Enrolment.objects.filter(activity=young).exists()
+
+    # ENC-140 (decisió 134): en Pau ha rebut sola la invitació; en activar el compte, hi troba la
+    # inscripció i el pagament pendent.
+    page.context.clear_cookies()
+    email = OutgoingEmail.objects.get(template="invitacio-no-soci", to_address="pau@example.org")
+    path = re.search(r"/compte/invitacio/\S+", email.body_text).group(0)
+    page.goto(f"{live_server.url}{path}")
+    page.get_by_label("Contrasenya nova").fill(PASSWORD)
+    page.get_by_label("Torna-la a escriure").fill(PASSWORD)
+    review("invitacio-no-soci")
+    page.get_by_role("button", name="Crear el compte").click()
+    expect(page.get_by_text("Compte creat")).to_be_visible()
+    page.goto(f"{live_server.url}{reverse('activities:mine')}")  # demana entrar i hi torna
+    page.get_by_label("Correu electrònic").fill("pau@example.org")
+    page.get_by_label("Contrasenya").fill(PASSWORD)
+    page.get_by_role("button", name="Entrar").click()
+    expect(page.get_by_text("Sortida inventada oberta").first).to_be_visible()
+    review("invitacio-no-soci-activitats")
 
 
 def test_enc_025_a_child_goes_to_the_desk_with_the_representative(

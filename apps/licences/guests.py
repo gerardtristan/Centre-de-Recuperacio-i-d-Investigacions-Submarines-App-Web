@@ -9,7 +9,8 @@ i 04; decisió 021; RN-30 a RN-33 de la 00).
 - la persona es crea amb `persons.create_or_get` (origen convidat; mai es fusiona amb cap altra,
   encara que el correu coincideixi) i la llicència és la de `services.place_request`: `requested`,
   amb el càrrec al preu de no soci (RN-M06-04);
-- l'enllaç de convidat de la 00 va al correu i només obre aquell càrrec, per pagar-lo (05b).
+- l'enllaç de convidat de la 00 va al correu i només obre aquell càrrec, per pagar-lo (05b);
+- també rep la invitació per crear el compte, una sola vegada (ENC-140, decisió 134).
 La resposta no diu mai si el correu ja era d'algú.
 """
 
@@ -18,6 +19,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
+from apps.accounts import invitations
 from apps.core import audit, business_settings, consents, guest_links, persons
 from apps.core.models import Consent, Person
 
@@ -71,4 +73,5 @@ def request_as_guest(
             guest_links.create(
                 person, licence.charge, by=LINK_ACTOR, request=request, third_party=True
             )
+            invitations.invite_new(person, by=LINK_ACTOR, request=request)
     return licence

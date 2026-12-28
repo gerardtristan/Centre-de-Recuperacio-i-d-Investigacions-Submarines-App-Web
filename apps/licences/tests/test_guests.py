@@ -74,11 +74,15 @@ def test_a_guest_gets_a_requested_licence_at_the_non_member_price_and_a_payment_
     assert Consent.objects.filter(person=person, legal_text__kind="privacy").exists()
     assert GuestLink.objects.filter(charge=licence.charge).count() == 1
     assert OutgoingEmail.objects.filter(template="enllac-convidat", to_address=EMAIL).exists()
+    # ENC-140: i una sola invitació per crear el compte, encara que en demani una altra.
+    guests.request_as_guest(priced, data(), today=TODAY)
+    assert OutgoingEmail.objects.filter(template="invitacio-no-soci", to_address=EMAIL).count() == 1
 
 
 def test_without_the_recipient_quota_no_link_is_sent(options, privacy, priced):
     licence = guests.request_as_guest(priced, data(), today=TODAY, send_link=False)
     assert not GuestLink.objects.filter(charge=licence.charge).exists()
+    assert not OutgoingEmail.objects.exists()  # tampoc la invitació del compte (ENC-140)
 
 
 def test_disabled_or_without_privacy_text_nothing_is_created(options, priced, db):

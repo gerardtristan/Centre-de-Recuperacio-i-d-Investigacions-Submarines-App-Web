@@ -291,6 +291,8 @@ MAP = {
     "test_activitats_inscripcio.py": (
         "apps/activities/views/guest_enrolment.py",
         "apps/activities/views/admin_activities.py",
+        "apps/activities/guests.py",
+        "apps/accounts/invitations.py",
         "templates/activities/public_detail.html",
         "templates/activities/activity_detail.html",
     ),

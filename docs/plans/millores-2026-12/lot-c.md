@@ -54,12 +54,17 @@
 ## ENC-140 · El compte és la norma · PILOT · L, en dues PR · `risc:alt` (autenticació i dades personals)
 
 - **Què cal fer:**
-  - (a) En crear un usuari (inscripció presencial, llicència d'un dia o «Crea un usuari»), rep sola la invitació per activar el compte (`invitations.send`, un sol ús i caducitat). La fitxa diu «Encara no té compte», quan es va enviar l'última i deixa tornar-la a enviar.
+  - (a) En crear un usuari (inscripció presencial o llicència de fora; «Crea un usuari» encara no existeix i és de l'[ENC-144](lot-e.md#enc-144)), rep sola la invitació per activar el compte (`invitations.send`, un sol ús i caducitat). La fitxa diu «Encara no té compte», quan es va enviar l'última i deixa tornar-la a enviar.
   - (b) «Enllaços de convidat» passa a dir-se **«Pagaments de persones sense compte»** i va a Cobraments. L'enllaç de pagament (7 dies) continua, com a acció secundària, amb M5; després de pagar, la pàgina convida a crear el compte.
 - **On:** `apps/accounts/invitations.py`, `apps/activities/guests.py`, `apps/licences/guests.py`, `apps/core/guest_links.py` i `views/guest.py`; `navigation.py`.
 - **Configurable:** `accounts.invite_new_users` (encès) i el text del correu, editable com la resta.
 - **Regla del pla:** substitueix la 021. Les frases de M02 que diuen «Inscriure'm sense compte» (M02-5, pas 2) passen a dir que inscriure's demana compte (108, C.1) i que a l'usuari inscrit al taulell se li envia la invitació.
 - **Criteris d'acceptació:** (1) crear un usuari amb correu envia una sola invitació, encara que s'apunti a dues activitats el mateix dia; (2) un menor de 14 anys o qui no té correu no en rep cap, i la fitxa diu per què; (3) si el correu ja és d'un compte, no se'n crea cap altre i no es revela a qui ho demana; (4) en activar el compte, hi troba les inscripcions i els pagaments pendents; (5) l'enllaç de pagament no obre res més que aquell càrrec; (6) «Sense compte» compta el mateix al llistat i a la pantalla de pagaments, per a qui té un càrrec pendent.
+- **Com s'ha fet la (a) (28/12/2026):** `invitations.invite_new(persona)` és l'única porta, i la criden la inscripció presencial (persona nova o ja existent, `apps/activities/guests.py`) i la llicència per a qui no és soci (`apps/licences/guests.py`). «Crea un usuari» l'haurà de cridar.
+  - **Una sola** per persona i per adreça: cada inscripció amb dades noves crea una altra persona (RN-07), i no ha de rebre un segon correu. Una que ha caducat no es torna a enviar sola ([P-1288](../../decisions/pendents.md)).
+  - **Qui té fitxa de soci**, també de baixa, no la rep per aquí: té la de l'alta o la campanya de mandats.
+  - **El text** és propi i editable (`invitacio-no-soci`, a «Textos dels correus: socis») i no diu «soci». També el rep qui, sense ser soci, fa servir «Crea el compte» o Google amb un correu que el club ja té: fins ara li deia que la seva alta de soci estava aprovada.
+  - **Per a la fitxa** (es connecta amb l'[ENC-138](#enc-138) b): `invitations.account_status(persona)`, `can_resend(compte)` i la ruta `administration:person_invite` (POST, M2 i P24, amb el límit per adreça de RN-M01-58).
 
 <a id="enc-141"></a>
 ## ENC-141 · CLAUDE.md, la frase dels comptes · PILOT · S · `risc:alt` (CLAUDE.md) · **espera el «fusiona la #N» del propietari**

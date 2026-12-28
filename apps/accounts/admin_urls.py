@@ -22,6 +22,8 @@ urlpatterns = [
         views.reset_credentials_view,
         name="reset_credentials",
     ),
+    # ENC-140: la invitació del compte, des de la fitxa de no soci (M2 i P24).
+    path("comptes/invita/<int:pk>/", views.person_invite_view, name="person_invite"),
     path("entrar/", views.login_view, {"area": AREA_ADMIN}, name="login"),
     path("entrar/codi/", views.login_totp_view, {"area": AREA_ADMIN}, name="login_totp"),
     path("entrar/doble-factor/", views.totp_enrol_view, name="totp_enrol"),

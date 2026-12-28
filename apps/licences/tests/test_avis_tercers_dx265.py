@@ -26,5 +26,8 @@ def test_the_first_guest_link_has_the_notice_and_a_resent_one_not(options, priva
     # Un enllaç nou del mateix càrrec, també marcat: ja no és el primer correu de la persona.
     guest_links.create(licence.person, licence.charge, by=audit.system("prova"), third_party=True)
     assert GuestLink.objects.filter(charge=licence.charge).count() == 2
-    second = OutgoingEmail.objects.exclude(pk=first.pk).get()
-    assert OPENING not in second.body_text and POLICY_URL not in second.body_text
+    invitation, second = OutgoingEmail.objects.exclude(pk=first.pk).order_by("pk")
+    assert invitation.template == "invitacio-no-soci"  # ENC-140
+    assert second.template == first.template
+    for later in (invitation, second):
+        assert OPENING not in later.body_text and POLICY_URL not in later.body_text

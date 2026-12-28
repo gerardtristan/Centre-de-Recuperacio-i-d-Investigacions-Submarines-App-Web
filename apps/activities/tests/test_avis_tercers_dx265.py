@@ -48,7 +48,8 @@ def test_at_the_desk_only_the_first_email_has_the_notice(manager):
     assert (row.channel, row.status) == (Enrolment.Channel.DESK, Enrolment.Status.CONFIRMED)
     cancellation.cancel_enrolment(row, by=manager, reason="No pot venir.", now=NOW)
     sent = list(OutgoingEmail.objects.order_by("pk").values_list("template", flat=True))
-    assert sent == [notifications.CONFIRMED, notifications.CANCELLED]
+    invitation = "invitacio-no-soci"  # ENC-140: també la invitació per crear el compte
+    assert sent == [notifications.CONFIRMED, invitation, notifications.CANCELLED]
     assert with_notice() == [notifications.CONFIRMED]
 
 

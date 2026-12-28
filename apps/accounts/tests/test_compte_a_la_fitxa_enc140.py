@@ -1,0 +1,118 @@
+"""ENC-140 (a): l'estat del compte de qui no és soci, per a la seva fitxa, i tornar-li a enviar la
+invitació (M2 i P24; decisió 134, resposta 4). Només dades inventades."""
+
+import datetime
+
+import pytest
+from django.contrib.messages import get_messages
+from django.urls import reverse
+from django.utils import timezone
+
+from apps.accounts import invitations, limits
+from apps.accounts.models import Account, AccountInvitation
+from apps.accounts.security import AREA_ADMIN
+from apps.core import persons
+from apps.core.models import OutgoingEmail, Person, Role, Setting
+from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
+from conftest import PASSWORD
+
+pytestmark = pytest.mark.django_db
+EMAIL = "nil@example.org"
+
+
+@pytest.fixture
+def secretary(make_admin):  # noqa: F811
+    return make_admin(Role.Code.SECRETARY)
+
+
+@pytest.fixture
+def guest(make_person):
+    return make_person("Nil", "Inventat", contact_email=EMAIL)
+
+
+def invite(client, person, **post):
+    response = client.post(reverse("administration:person_invite", args=[person.pk]), post)
+    said = " ".join(str(m) for m in get_messages(response.wsgi_request))
+    return response, said
+
+
+def test_the_status_of_someone_without_an_account(guest):
+    assert invitations.account_status(guest) == invitations.AccountStatus(has_account=False)
+    invitations.send(guest)
+    status = invitations.account_status(guest)
+    invitation = AccountInvitation.objects.get()
+    assert (status.sent_at, status.expired, status.reason) == (invitation.created_at, False, "")
+    AccountInvitation.objects.update(expires_at=timezone.now() - datetime.timedelta(minutes=1))
+    assert invitations.account_status(guest).expired
+
+
+def test_2_and_3_the_status_says_why_there_is_no_invitation(guest, make_person):
+    born = timezone.localdate() - datetime.timedelta(days=365 * 10)
+    child = make_person("Ona", "Petita", contact_email="ona@example.org", birth_date=born)
+    owner = make_person("Berta", "Titular")
+    Account.objects.create_personal(owner, EMAIL, PASSWORD)
+    assert "14 anys" in invitations.account_status(child).reason
+    assert "cap correu" in invitations.account_status(make_person("Pol", "Mut")).reason
+    taken = invitations.account_status(guest).reason
+    assert "En cal un altre" in taken  # sense dir que és el d'un compte, ni de qui
+    assert not any(word in taken for word in ("Berta", "Titular", EMAIL, "ja té"))
+    assert invitations.account_status(owner).has_account
+
+
+def test_resending_from_the_file_replaces_the_link_and_returns_there(login_as, secretary, guest):
+    old = invitations.create(guest)
+    Setting.objects.filter(key=invitations.SWITCH).update(initial_value=False)
+    back = reverse("administration:home")
+    response, said = invite(login_as(secretary, AREA_ADMIN), guest, next=back)
+    assert (response.status_code, response["Location"]) == (302, back)
+    assert "Invitació enviada" in said
+    assert invitations.invitation_for_token(old) is None
+    assert OutgoingEmail.objects.get().template == invitations.NON_MEMBER_TEMPLATE
+    assert AccountInvitation.objects.latest("pk").created_by == secretary
+    response, _said = invite(login_as(secretary, AREA_ADMIN), guest, next="https://dolent.example")
+    assert response["Location"] == reverse("administration:non_members")
+
+
+def test_correcting_the_email_cancels_the_link_sent_to_the_wrong_address(secretary, guest):
+    """Error trobat a l'ENC-140: qui havia rebut l'enllaç a l'adreça equivocada podia crear el
+    compte de la persona, amb la seva contrasenya, encara que el club hagués corregit el correu."""
+    token = invitations.create(guest)
+    persons.update(guest, by=secretary, phone="600000000")
+    assert invitations.invitation_for_token(token) is not None
+    persons.update(guest, by=secretary, contact_email="nil.bo@example.org")
+    assert invitations.invitation_for_token(token) is None
+    assert invitations.account_status(guest).expired
+
+
+def test_resending_has_a_limit_per_address(login_as, secretary, guest):
+    client = login_as(secretary, AREA_ADMIN)
+    most = limits.RECIPIENT_WINDOWS[0].max_count
+    for _n in range(most):
+        assert "Invitació enviada" in invite(client, guest)[1]
+    assert "massa" in invite(client, guest)[1]
+    assert OutgoingEmail.objects.count() == most
+
+
+def test_resending_to_someone_who_cannot_have_it_says_why(login_as, secretary, guest):
+    Person.objects.filter(pk=guest.pk).update(contact_email="")
+    assert "cap correu" in invite(login_as(secretary, AREA_ADMIN), guest)[1]
+    Account.objects.create_personal(guest, EMAIL, PASSWORD)
+    assert "Ja té compte" in invite(login_as(secretary, AREA_ADMIN), guest)[1]
+    assert not OutgoingEmail.objects.exists()
+
+
+@pytest.mark.parametrize("missing", [invitations.MANAGE, invitations.NON_MEMBERS])
+def test_without_m2_or_p24_it_is_not_found(login_as, make_admin, guest, missing):  # noqa: F811
+    client = login_as(make_admin(Role.Code.SECRETARY, without=[missing]), AREA_ADMIN)
+    assert invite(client, guest)[0].status_code == 404
+    assert not OutgoingEmail.objects.exists()
+
+
+def test_a_member_an_administrator_or_a_get_are_not_found(login_as, secretary, guest):
+    from apps.activities.tests.helpers import a_member
+
+    client = login_as(secretary, AREA_ADMIN)
+    for person in (a_member(account=False), secretary.person):
+        assert invite(client, person)[0].status_code == 404
+    url = reverse("administration:person_invite", args=[guest.pk])
+    assert client.get(url).status_code == 405

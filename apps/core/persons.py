@@ -156,6 +156,11 @@ def update(person, *, by, request=None, **fields) -> list[str]:
                 locked.save(update_fields=[*changes, "updated_at"])
         except IntegrityError:  # una altra edició simultània amb el mateix document
             raise ValidationError(DOCUMENT_IN_USE) from None
+        if "contact_email" in changes:
+            # Una invitació verifica l'adreça on va arribar: amb un correu nou, ja no val (ENC-140).
+            from apps.accounts import invitations  # els comptes importen el nucli
+
+            invitations.invalidate(locked)
         audit.record_changes(UPDATED, actor=by, target=locked, changes=changes, request=request)
     person.refresh_from_db()
     return list(changes)

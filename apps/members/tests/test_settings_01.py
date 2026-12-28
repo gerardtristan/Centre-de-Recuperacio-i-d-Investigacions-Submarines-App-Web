@@ -11,7 +11,7 @@ from django.http import Http404
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.accounts import google, passkeys
+from apps.accounts import google, invitations, passkeys
 from apps.core import audit, business_settings
 from apps.core.models import AuditEntry, OutgoingEmail, Setting
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
@@ -75,6 +75,7 @@ EDITORS = {
     values.LEFT_PROFILE_LOCK_YEARS: {"administrator"},
     values.LEFT_PROFILE_ANONYMISE_ENABLED: {"administrator"},
     values.DETAIL_ROWS: {"administrator"},  # ENC-123 (AJ01-21)
+    invitations.SWITCH: {"administrator"},  # ENC-140 (AJ01-22): autenticació
 }
 ROLES = ["treasurer", "administrator", "secretary", "president", "board", "instructor"]
 
@@ -97,6 +98,7 @@ def test_the_01_values_are_settings_with_their_initial_values():
         google.SWITCH: False,  # T-M01-54: apagat (D2, autenticació)
         passkeys.SWITCH: False,  # T-M01-55: apagat (D2, autenticació)
         passkeys.MAX_SETTING: 10,
+        invitations.SWITCH: True,  # ENC-140 (VC-82): encès (decisió 134)
         values.PEOPLE_SEARCH_PER_HOUR: 30,  # T-M02-62 (P-895, decisió 113)
         values.INVOICES_RECEIPT_NOTICE: Setting.objects.get(
             key=values.INVOICES_RECEIPT_NOTICE
