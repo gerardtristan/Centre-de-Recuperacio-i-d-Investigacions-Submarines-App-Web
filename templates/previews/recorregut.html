@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  {# ENC-172 (design-system §6.42; dibuix i_recorregut.png): la peça `members/_recorregut.html` amb dades inventades. En construcció: cap enllaç no porta enlloc i res no es desa. #}
+  <section class="en-construccio-bloc" aria-describedby="ec-recorregut">
+    {% include "_en_construccio.html" with id="ec-recorregut" %}
+    <p class="etiqueta-seccio">{% translate "Els meus cursos" %}</p>
+    <h1>{% translate "Bussejador 1 estrella" %}</h1>
+    <div class="recorregut-pagina">
+      {% include "members/_recorregut.html" with recorregut=curs id="curs" %}
+      <section class="targeta" aria-labelledby="proxima-titol">
+        <h2 id="proxima-titol">{% translate "La pròxima classe" %}</h2>
+        <p>{% translate "Dilluns 22 de març, a les 19.00" %}<br>{% translate "Piscina del club" %}</p>
+        <p><button class="boto" type="button" disabled>{% translate "Afegeix-la al calendari" %}</button></p>
+      </section>
+    </div>
+    <h2>{% translate "Quan alguna cosa es rebutja" %}</h2>
+    <div class="recorregut-pagina">
+      {% include "members/_recorregut.html" with recorregut=alta id="alta" %}
+    </div>
+  </section>
+{% endblock %}

@@ -52,3 +52,20 @@
 @keyframes tramite-omple { from { transform: scaleX(0); } }
 /* Sota l'etapa, quan i qui l'ha feta (ENC-135) */
 .tramite-pas small { display: block; font-size: var(--t-xs); font-weight: var(--p-normal); color: var(--c-text-2); }
+/* ENC-172 «Com va» (§6.42): el recorregut en vertical, amb la data a la dreta del nom. A l'escriptori,
+   el recorregut a l'esquerra i, a la dreta, el que s'espera de tu i el que la pàgina hi posi. */
+.recorregut, .recorregut-accio, .recorregut-pagina > .targeta { display: grid; gap: var(--e-3); align-content: start; justify-items: start; }
+.recorregut > ol { justify-self: stretch; }
+.recorregut-accio { border-inline-start: var(--v-activa) solid var(--c-accent); }
+.tramite.recorregut-etapes .tramite-pas { font-size: var(--t-m); }
+.recorregut-etapes .historial-estats-text { justify-self: stretch; }  /* la data, a la vora dreta */
+.tramite.historial-estats.recorregut-etapes .tramite-pas.es-fet::after { background: var(--c-ok); }
+.tramite-pas.es-rebutjat .tramite-marca { border-color: var(--c-error); background: var(--c-error-fons); color: var(--c-error-text); }
+.recorregut-cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--e-3); }
+.recorregut-quan { font-size: var(--t-s); color: var(--c-text-2); }
+.recorregut-pagina { display: grid; gap: var(--e-5); align-items: start; margin-block-end: var(--e-6); }
+@container cos (min-width: 56rem) {
+  .recorregut-pagina { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto 1fr; grid-auto-flow: row dense; }
+  .recorregut-pagina > .recorregut { grid-column: 1; grid-row: 1 / span 3; }
+  .recorregut-pagina > :not(.recorregut) { grid-column: 2; }
+}

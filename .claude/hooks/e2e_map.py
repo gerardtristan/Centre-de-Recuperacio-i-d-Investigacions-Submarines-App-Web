@@ -93,6 +93,12 @@ MAP = {
         "static/css/tramite.css",
         "static/css/teletipo.css",
     ),
+    # ENC-172: «Com va»
+    "test_recorregut_enc172.py": (
+        "templates/members/_recorregut.html",
+        "templates/previews/recorregut.html",
+        "static/css/tramite.css",
+    ),
     "test_altes_079.py": (
         "apps/members/admissions.py",
         "apps/accounts/invitations.py",
