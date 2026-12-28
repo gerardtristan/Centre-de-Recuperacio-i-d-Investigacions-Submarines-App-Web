@@ -1,39 +1,40 @@
 {% extends "base_admin.html" %}
-{% load i18n llistats %}
-{# ENC-030 (WP7, `website.subscribers`; RN-M07-06): qui rep el butlletí ara. Seguretat i privacitat: el servidor exigeix WP7 (sense, «no trobat»); només hi ha el correu, la preferència i la data de confirmació; dels que no han confirmat, només quants. L'exportació és un POST i queda al registre d'activitat, sense cap correu. La cerca va per un altre POST (ENC-121) i cap correu no surt a l'adreça. #}
+{% load fitxes i18n llistats %}
+{# ENC-030 (WP7, `website.subscribers`; RN-M07-06): qui rep el butlletí ara. Seguretat i privacitat: el servidor exigeix WP7 (sense, «no trobat»); només hi ha el correu, l'estat i la data (ENC-139). El correu porta a la fitxa de la persona amb l'etiqueta `persona`: si el compte no la pot obrir, la fila és igual que la d'un correu de ningú. L'exportació, mai dels pendents (P-1287), és un POST amb els filtres de la barra i queda al registre d'activitat, sense cap correu. La cerca va per un altre POST (ENC-121) i cap correu no surt a l'adreça. #}
 {% block title %}{% translate "Subscriptors del butlletí" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Butlletí" %}</p>
     <h1>{% translate "Subscriptors del butlletí" %}</h1>
-    <p class="text-2">{% translate "Qui el rep ara. Qui es dona de baixa deixa de sortir aquí de seguida." %}</p>
+    <p class="text-2">{% translate "Qui el rep ara i, amb el filtre «Estat», qui encara no ha confirmat el correu. Qui es dona de baixa deixa de sortir aquí de seguida." %}</p>
   </header>
   {% if pending %}<p class="text-2">{% blocktranslate count n=pending %}{{ n }} persona encara no ha confirmat el correu i no el rep.{% plural %}{{ n }} persones encara no han confirmat el correu i no el reben.{% endblocktranslate %}</p>{% endif %}
   {% if any %}
-    <form class="formulari" method="post">
-      {% csrf_token %}
-      <p class="ajuda">{% translate "El fitxer porta el correu i la preferència de tots els subscriptors, encara que la llista estigui filtrada. Cada descàrrega queda al registre d'activitat. No el guardis: baixa'n un de nou cada vegada, perquè no hi quedi ningú que s'hagi donat de baixa." %}</p>
-      <div class="accions"><button class="boto" type="submit">{% translate "Descarrega el CSV" %}</button></div>
-    </form>
+    <p class="ajuda">{% translate "El CSV porta el correu i la preferència de les files de la llista, amb els filtres que hi hagi. Qui no ha confirmat el correu no hi surt mai. Cada descàrrega queda al registre d'activitat. No el guardis: baixa'n un de nou cada vegada, perquè no hi quedi ningú que s'hagi donat de baixa." %}</p>
     {% include "core/_llistat_barra.html" %}
     <p class="llista-resum" id="llistat-resum" role="status">{% blocktranslate count n=listing.page.paginator.count %}{{ n }} subscripció{% plural %}{{ n }} subscripcions{% endblocktranslate %}</p>
     <div id="llistat">
+    {% if not shows_pending %}<form class="exporta" method="post">
+      {% csrf_token %}
+      {% for field in listing.form %}<input type="hidden" name="{{ field.html_name }}" value="{{ field.value|default_if_none:'' }}">{% endfor %}
+      <button class="boto" type="submit">{% translate "Descarrega el CSV" %}</button>
+    </form>{% endif %}
     <table class="taula taula-ordenable">
       <caption class="visualment-amagat">{% translate "Subscriptors del butlletí" %}</caption>
       <thead>
         <tr>
-          {% translate "Correu" as email_label %}{% translate "Preferència" as preference_label %}{% translate "Confirmada el" as confirmed_label %}
+          {% translate "Correu" as email_label %}{% if shows_pending %}{% translate "Demanada el" as date_label %}{% else %}{% translate "Confirmada el" as date_label %}{% endif %}
           {% ordena "correu" email_label %}
-          {% ordena "preferencia" preference_label %}
-          {% ordena "data" confirmed_label %}
+          <th scope="col">{% translate "Estat" %}</th>
+          {% ordena "data" date_label %}
         </tr>
       </thead>
       <tbody>
         {% for item in listing.page %}
           <tr>
-            <th scope="row" class="cel-nom text-llarg">{{ item.email }}</th>
-            <td data-etiqueta="{% translate 'Preferència' %}">{{ item.preference|default:_("Tot el butlletí") }}</td>
-            <td data-etiqueta="{% translate 'Confirmada el' %}">{{ item.confirmed_at|date:"d/m/Y"|default:"—" }}</td>
+            <th scope="row" class="cel-nom text-llarg">{% if item.person %}{% persona item.person item.email %}{% else %}{{ item.email }}{% endif %}</th>
+            <td data-etiqueta="{% translate 'Estat' %}">{% if shows_pending %}<span class="estat estat-avis"><span aria-hidden="true">◷</span>{% else %}<span class="estat estat-ok"><span aria-hidden="true">✓</span>{% endif %} {{ item.get_status_display }}</span></td>
+            <td data-etiqueta="{{ date_label }}">{{ item.date|date:"d/m/Y"|default:"—" }}</td>
           </tr>
         {% empty %}
           <tr><td colspan="3">{% translate "Cap subscripció amb aquests filtres." %}</td></tr>
@@ -43,6 +44,6 @@
     {% include "core/_llistat_pagines.html" %}
     </div>
   {% else %}
-    <p class="text-2">{% translate "Encara no hi ha cap subscripció confirmada." %}</p>
+    <p class="text-2">{% translate "Encara no hi ha cap subscripció." %}</p>
   {% endif %}
 {% endblock %}
