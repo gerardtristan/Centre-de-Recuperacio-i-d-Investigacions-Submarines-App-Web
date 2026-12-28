@@ -11,7 +11,7 @@ from playwright.sync_api import expect
 
 from apps.activities.models import Activity, Enrolment
 from apps.activities.tests.helpers import a_place, outing_data
-from apps.core.models import Person
+from apps.core.models import Charge, Person
 from apps.payments import attempts
 from apps.payments.tests.test_payments_list import SYSTEM, fee, in_progress
 
@@ -47,6 +47,7 @@ def world(transactional_db):
         charge = fee(guest, f"{title} (prova)", 6000)
         if n:
             attempts.transition(in_progress(charge), "paid", by=SYSTEM)
+            Charge.objects.filter(pk=charge.pk).update(status=Charge.Status.PAID)
     return manager, guest
 
 
@@ -58,7 +59,7 @@ def test_from_the_list_to_the_file(page, live_server, world, review):
     main = page.locator("main")
     expect(main).to_contain_text("Encara no té compte")
     expect(main).not_to_contain_text("600000000")  # el tresorer no té P25
-    expect(page.locator("#pagaments .seccio-resum")).to_contain_text("pendents")
+    expect(page.locator("#pagaments .seccio-resum")).to_contain_text("60,00 € pendents")
     for key in ("activitats", "pagaments"):
         page.locator(f"#{key} > summary").focus()
         page.keyboard.press("Enter")

@@ -193,10 +193,12 @@ def test_the_name_opens_the_dialog_for_who_can_and_is_plain_text_for_the_others(
     assert "Alumna Prova" in body and url not in body and "hx-get" not in body
 
 
-def test_a_guest_is_plain_text_in_the_list(login_as, card_world):
+def test_a_guest_has_no_card_and_the_name_opens_the_non_member_file(login_as, card_world):
+    """ENC-138: sense diàleg; l'enllaç, només amb P24 o si l'activitat és de qui mira."""
     Member.objects.filter(person=card_world.waiting.person).delete()
     page = get(login_as(card_world.treasurer, AREA_ADMIN), participants_url(card_world.course))
-    assert "Espera Prova" in page and ">Espera Prova</a>" not in page
+    file = reverse("administration:non_member_detail", args=[card_world.waiting.person_id])
+    assert f'<a href="{file}">Espera Prova</a>' in page
     assert card_url(card_world.waiting) not in page
 
 

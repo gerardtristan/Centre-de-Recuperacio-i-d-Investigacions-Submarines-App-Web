@@ -2,8 +2,8 @@
 resumida en un diàleg (tipus de soci i requisits). S'hi va amb el teclat, Esc el tanca i el focus
 torna al nom. El responsable de cursos i l'instructor de l'activitat també l'obren, sense cap enllaç
 a la fitxa del soci (P-1137 C; AC32); un instructor d'una altra activitat, «no trobat», i qui no té
-cap dels dos permisos hi veu el nom com a text. Un convidat no és mai un enllaç. Pantalles a 1280,
-390 i 320 px. Només dades inventades."""
+cap dels dos permisos hi veu el nom com a text. El d'un no soci obre la seva fitxa
+(ENC-138), sense diàleg. Pantalles a 1280, 390 i 320 px. Només dades inventades."""
 
 import pytest
 from django.urls import reverse
@@ -40,8 +40,8 @@ def test_the_name_opens_the_card_in_a_dialog_and_closing_returns_the_focus(
     page.goto(live_server.url + reverse("administration:activity_participants", args=[outing.pk]))
     link = page.get_by_role("link", name="Alumna Prova", exact=True)
     expect(link).to_be_visible()
-    # Una convidada no té fitxa: el nom no és cap enllaç (sí que en té el del pagament a mà).
-    expect(page.get_by_role("link", name="Convidada Prova", exact=True)).to_have_count(0)
+    guest = page.get_by_role("link", name="Convidada Prova", exact=True)
+    expect(guest).not_to_have_attribute("aria-haspopup", "dialog")  # la fitxa de no soci (ENC-138)
     expect(page.get_by_role("rowheader", name="Convidada Prova")).to_be_visible()
     review("participants-nom-amb-enllac")
 

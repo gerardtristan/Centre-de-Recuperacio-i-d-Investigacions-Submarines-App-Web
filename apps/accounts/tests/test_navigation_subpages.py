@@ -57,6 +57,9 @@ STANDALONE = {
     "administration:locked_data_file",  # ENC-023, només POST, des de la consulta
     "administration:member_section",  # ENC-123, fragment de la fitxa del soci
     "administration:member_images_withdraw",  # ENC-043, només POST, des de la fitxa
+    "administration:non_member_section",  # ENC-138, fragment de la fitxa de no soci
+    # ENC-138: ha de penjar de «No socis»; quan hi sigui al menú, treu-la d'aquí.
+    "administration:non_member_detail",
 }
 
 

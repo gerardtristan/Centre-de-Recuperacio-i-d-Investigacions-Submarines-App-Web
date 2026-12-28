@@ -156,9 +156,15 @@ def test_3_two_accounts_of_the_same_person_are_not_ambiguous(three, admin):  # n
     assert link(member) in html_of(admin)
 
 
-def test_3_a_person_without_a_file_is_the_address_alone(three, admin, make_person):  # noqa: F811
+def test_3_who_is_not_a_member_links_to_the_other_file_only_with_p24(three, admin, make_person):  # noqa: F811
+    """ENC-138: amb P24, la fitxa de no soci, que també ensenya el correu; sense, l'adreça sola."""
     guest = make_person("Núria", "Coll")
     Person.objects.filter(pk=guest.pk).update(contact_email=CONFIRMED)
+    url = reverse("administration:non_member_detail", args=[guest.pk])
+    html = rows_of(html_of(admin))
+    assert f'<a href="{url}">{CONFIRMED}</a>' in html and "Núria" not in html
+    assert CONFIRMED in admin_client(admin).get(url).content.decode()
+    RolePermission.objects.filter(permission_code="members.non_members.view").delete()
     html = rows_of(html_of(admin))
     assert CONFIRMED in html and "<a href=" not in html and "Núria" not in html
 
