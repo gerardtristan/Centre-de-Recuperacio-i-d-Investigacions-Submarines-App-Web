@@ -1,45 +1,44 @@
 {% extends "base_admin.html" %}
-{% load i18n payments_money fitxes %}
-{# R18-12 (P-1108; RN-M01-109): persones sense fitxa de soci. Només lectura, permís P24 (el servidor el demana; aquí no hi ha cap acció). Només nom, correu, activitats i pagaments: mai document, data de naixement, telèfon ni adreça. Una persona anonimitzada surt amb la seva referència i sense correu. #}
+{% load i18n payments_money fitxes llistats %}
+{# RN-M01-109 (ENC-138): qui no és soci, sota P24. Només nom, correu, data d'alta i el que té per pagar: mai document, data de naixement, telèfon ni adreça. Una persona anonimitzada surt amb la seva referència i sense correu. #}
 {% block title %}{% translate "No socis" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
-    <p class="etiqueta-seccio">{% translate "Socis" %}</p>
+    <p class="etiqueta-seccio">{% translate "Persones" %}</p>
     <h1>{% translate "No socis" %}</h1>
-    <p class="text-2">{% translate "Alumnes, convidats, llicències d'un dia i comptes que no són socis. Només es consulta: no és un tipus de soci i no es pot editar ni convertir en soci des d'aquí." %}</p>
+    <p class="text-2">{% translate "Persones que fan servir el club sense ser-ne sòcies: alumnes, assistents i llicències d'un dia." %}</p>
   </header>
 
-  <table class="taula">
-    <caption>{% blocktranslate count total=page.paginator.count %}{{ total }} persona{% plural %}{{ total }} persones{% endblocktranslate %}</caption>
+  {% include "core/_llistat_barra.html" %}
+  <p class="llista-resum" id="llistat-resum" role="status">{% blocktranslate count total=listing.page.paginator.count %}{{ total }} no soci{% plural %}{{ total }} no socis{% endblocktranslate %}</p>
+
+  <div id="llistat">
+  <table class="taula taula-ordenable">
+    <caption class="visualment-amagat">{% translate "No socis" %}</caption>
     <thead>
       <tr>
-        <th scope="col">{% translate "Persona" %}</th>
+        {% translate "No soci" as name_label %}{% translate "Data d'alta" as created_label %}{% translate "Pagaments" as owed_label %}
+        {% ordena "nom" name_label %}
         <th scope="col">{% translate "Correu" %}</th>
-        <th scope="col">{% translate "Activitats" %}</th>
-        <th scope="col">{% translate "Pagaments" %}</th>
+        {% ordena "alta" created_label %}
+        {% ordena "pagaments" owed_label %}
       </tr>
     </thead>
     <tbody>
-      {% for person in page %}
+      {% for person in listing.page %}
         <tr>
           <th scope="row" class="cel-nom">{% persona person %}</th>
           <td data-etiqueta="{% translate 'Correu' %}">{% if person.status == "active" and person.contact_email %}{{ person.contact_email }}{% else %}—{% endif %}</td>
-          <td data-etiqueta="{% translate 'Activitats' %}">{% for enrolment in person.activity_enrolments.all %}{% if not forloop.first %}<br>{% endif %}{% activitat enrolment.activity %} <span class="text-2">({{ enrolment.get_status_display }})</span>{% empty %}—{% endfor %}</td>
-          <td data-etiqueta="{% translate 'Pagaments' %}">{% for charge in person.charges.all %}{% if not forloop.first %}<br>{% endif %}{{ charge.concept }} · <span class="import">{{ charge.amount_cents|euros }}</span> {% include "members/_charge_status.html" %}{% empty %}—{% endfor %}</td>
+          <td data-etiqueta="{% translate "Data d'alta" %}"><time datetime="{{ person.created_at|date:'Y-m-d' }}">{{ person.created_at|date:"d/m/Y" }}</time></td>
+          <td data-etiqueta="{% translate 'Pagaments' %}">{% if person.owed_cents %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {% blocktranslate with amount=person.owed_cents|euros %}{{ amount }} pendents{% endblocktranslate %}</span>{% else %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Al dia" %}</span>{% endif %}</td>
         </tr>
       {% empty %}
-        <tr><td>{% translate "Cap persona que no sigui sòcia." %}</td></tr>
+        <tr><td colspan="4">{% if listing.filtered %}{% translate "Cap no soci coincideix amb la cerca i els filtres." %}{% else %}{% translate "Encara no hi ha cap no soci." %}{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
-
-  {% if page.paginator.num_pages > 1 %}
-    <nav class="accions" aria-label="{% translate 'Pàgines del llistat' %}">
-      {% if page.has_previous %}<a class="boto boto-petit" href="{% querystring pagina=page.previous_page_number %}">{% translate "Anterior" %}</a>{% endif %}
-      <span aria-current="page">{% blocktranslate with number=page.number total=page.paginator.num_pages %}Pàgina {{ number }} de {{ total }}{% endblocktranslate %}</span>
-      {% if page.has_next %}<a class="boto boto-petit" href="{% querystring pagina=page.next_page_number %}">{% translate "Següent" %}</a>{% endif %}
-    </nav>
-  {% endif %}
+  {% include "core/_llistat_pagines.html" %}
+  </div>
   <p class="enllacos"><a href="{% url 'administration:home' %}">{% translate "Tornar a l'inici de l'administració" %}</a></p>
 {% endblock %}

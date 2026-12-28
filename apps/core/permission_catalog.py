@@ -353,14 +353,26 @@ PERMISSIONS: tuple[Permission, ...] = (
         initial={R.SECRETARY: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
     ),
-    # R18-12 (P-1108; RN-M01-109; decisió 126): el llistat de només lectura de les persones sense
-    # fitxa de soci. El pla l'anomena «P23», però aquesta referència ja és la dels terminis (a dalt)
-    # i cada `ref` és única: aquí és «P24». Editable; per defecte, Tresorer i Administrador.
+    # RN-M01-109 (decisions 126 i 134, ENC-138): qui no és soci. P24 obre el llistat i la fitxa; el
+    # telèfon i l'adreça demanen P25, el document, C2, i la data de naixement, C1. El responsable de
+    # cursos no té P24: només veu el contacte de qui és a les seves activitats.
     _perm(
         "members.non_members.view",
         "P24",
-        _("Veure el llistat de persones sense fitxa de soci (només lectura)"),
-        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
+        _("No socis: llistat i fitxa"),
+        initial={R.SECRETARY: _ALL, R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
+        touches_personal_data=True,
+    ),
+    _perm(
+        "members.users.contact",
+        "P25",
+        _("Telèfon i adreça dels no socis"),
+        allowed_scopes=(SCOPE_ALL, SCOPE_OWN_ACTIVITIES),
+        initial={
+            R.SECRETARY: _ALL,
+            R.COURSES_MANAGER: SCOPE_OWN_ACTIVITIES,
+            R.ADMINISTRATOR: _ALL,
+        },
         touches_personal_data=True,
     ),
     _perm(

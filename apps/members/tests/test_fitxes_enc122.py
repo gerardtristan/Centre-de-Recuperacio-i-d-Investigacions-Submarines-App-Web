@@ -13,7 +13,6 @@ from django.test import RequestFactory
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
-from apps.activities.models import Enrolment
 from apps.activities.tests.helpers import a_course
 from apps.activities.tests.test_cancellation import provider  # noqa: F401 (fixture autouse)
 from apps.activities.tests.test_sollicituds_baixa_p1136 import ask, decide
@@ -290,21 +289,10 @@ def test_closed_leave_requests_make_no_query_per_row(make_admin):  # noqa: F811
     assert queries(treasurer, "leave_requests") == few
 
 
-def test_non_members_stay_as_text_and_link_the_activity_with_ac7(make_admin, make_person):  # noqa: F811
-    guest = make_person("Núria", "Coll")
-    activity = a_course(make_admin(R.COURSES_MANAGER), title="Curs (prova)")
-    Enrolment.objects.create(
-        activity=activity, person=guest, status=Enrolment.Status.CONFIRMED,
-        channel=Enrolment.Channel.GUEST, price_kind=Enrolment.PriceKind.NON_MEMBER,
-        price_cents=6000, created_at=activity.created_at,
-    )  # fmt: skip
-    url = reverse("administration:activity_detail", args=[activity.pk])
+def test_non_members_stay_as_text(make_admin, make_person):  # noqa: F811
+    make_person("Núria", "Coll")
     html = page(make_admin(R.TREASURER), "non_members")
-    assert "Núria Coll" in html and "/socis/" not in html  # encara no hi ha fitxa d'usuari
-    assert f'<a href="{url}">Curs (prova)</a>' in html
-    without(R.TREASURER, AC7)
-    html = page(make_admin(R.TREASURER), "non_members")
-    assert "Curs (prova)" in html and url not in html
+    assert "Núria Coll" in html and "/no-socis/" not in html.split("</form>", 1)[1]
 
 
 def test_the_non_members_list_makes_no_query_per_row(make_admin, make_person):  # noqa: F811
