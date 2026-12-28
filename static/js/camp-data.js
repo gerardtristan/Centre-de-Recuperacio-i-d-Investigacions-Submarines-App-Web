@@ -7,12 +7,16 @@
   window.crisCalendari = true;
   var opener = null;  // l'enllaç que ha obert la finestra
   var opening = false;
+  var picking = false;  // el calendari escriu el dia, i l'hora encara no l'ha triada ningú
+  var leaving = false;  // la sessió ha caducat i HTMX és a punt de marxar cap a l'entrada
+  var stayed = false;  // ja ho ha preguntat, i qui omple el formulari s'hi ha quedat
   var loading = null;  // el mes que hi ha mentre se'n demana un altre: encara no s'hi pot triar
   var STEPS = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
 
   function part() { return document.querySelector('dialog[open] #calendari-mes'); }
   function field(link) { return document.getElementById(link.dataset.calendari); }
 
+  function unset(input) { return document.getElementById(input.id + '_sense_hora'); }
   function busy() { return loading && loading === part(); }
 
   // El títol diu per a quin camp és la data.
@@ -50,7 +54,7 @@
     var start = document.getElementById(note.dataset.inici);
     window.htmx.ajax('GET', note.dataset.nota, {
       source: note, target: note, swap: 'innerHTML',
-      values: { data: input.value, inici: start ? start.value : '' }
+      values: { data: input.value, inici: start ? start.value : '', sense_hora: unset(input) ? unset(input).value : '' }
     });
   }
 
@@ -60,6 +64,7 @@
   }
 
   document.addEventListener('change', function (event) {
+    if (unset(event.target)) unset(event.target).value = picking ? '1' : '';
     tell(event.target);
     document.querySelectorAll('[data-nota][data-inici="' + event.target.id + '"]').forEach(function (note) {
       tell(document.getElementById(note.id.replace(/_nota$/, '')));
@@ -100,9 +105,11 @@
       if (!busy()) load(month.href, function () { document.getElementById(month.id).focus(); });
     } else if (day && !busy()) {
       var input = field(opener);
-      var hour = input.type === 'datetime-local' ? 'T' + (input.value.split('T')[1] || '00:00') : '';
-      input.value = day.dataset.dia + hour;
+      var hour = input.value.split('T')[1];
+      picking = !!unset(input) && (!hour || !!unset(input).value);
+      input.value = day.dataset.dia + (unset(input) ? 'T' + (hour || '00:00') : '');
       input.dispatchEvent(new Event('change', { bubbles: true }));
+      picking = false;
       day.closest('dialog').close();
     }
   });
@@ -130,8 +137,16 @@
     event.preventDefault();
   });
 
-  // Si la finestra no es pot carregar, la pàgina marxaria i es perdria el que s'ha escrit.
+  document.addEventListener('htmx:beforeOnLoad', function (event) {
+    if (!event.target.matches('[data-nota], #calendari-mes') || !event.detail.xhr.getResponseHeader('HX-Redirect')) return;
+    if (stayed) event.preventDefault();
+    else leaving = true;
+  });
+
+  // Si la finestra no es pot carregar o la sessió ha caducat, la pàgina marxaria i es perdria el que s'ha escrit.
   window.addEventListener('beforeunload', function (event) {
-    if (document.querySelector('a[data-calendari][aria-busy]')) event.preventDefault();
+    if (leaving || document.querySelector('a[data-calendari][aria-busy]')) event.preventDefault();
+    stayed = stayed || leaving;
+    leaving = false;
   });
 })();

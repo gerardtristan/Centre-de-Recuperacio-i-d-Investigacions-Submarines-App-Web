@@ -214,6 +214,32 @@ def test_after_a_failed_request_the_calendar_still_works(page, live_server, form
     expect(start).to_have_value("2027-04-06")
 
 
+def test_an_expired_session_asks_before_leaving_the_form(page, live_server, form_url, page_checks):
+    login_admin(page, live_server.url, "cursos.prova")
+    page.goto(form_url)
+    page_checks.ignore("/gestio/calendari/", "Failed to load resource", "consola: ")
+    start, asked = page.locator("#id_starts_on"), []
+    page.on("dialog", lambda question: (asked.append(question.type), question.dismiss()))
+    expired = {"status": 401, "headers": {"HX-Redirect": "/gestio/entrar/"}, "body": ""}
+    start.fill("2027-03-30")
+    page.get_by_role("link", name=OPEN_START).click()
+    expect(page.get_by_role("button", name="dimarts 30 de març de 2027")).to_be_focused(
+        timeout=HTMX
+    )
+    page.route(re.compile("/calendari/"), lambda route: route.fulfill(**expired))
+    page.keyboard.press("PageDown")  # canviar de mes
+    page.wait_for_timeout(500)
+    assert asked == ["beforeunload"]
+    page.keyboard.press("Escape")
+    start.fill("2027-04-01")  # el text de sota: ja ho ha preguntat, i s'hi queda
+    page.wait_for_timeout(500)
+    expect(start).to_have_value("2027-04-01")
+    page.unroute(re.compile("/calendari/"))
+    page.get_by_role("link", name="Tornar a les activitats").click()  # no ho torna a preguntar
+    expect(page).to_have_url(re.compile("/activitats/$"))
+    assert len(asked) == 1
+
+
 def test_an_hour_nobody_chose_is_never_silent(page, live_server, form_url, review):
     login_admin(page, live_server.url, "cursos.prova")
     page.goto(form_url)
@@ -236,6 +262,8 @@ def test_an_hour_nobody_chose_is_never_silent(page, live_server, form_url, revie
     page.get_by_role("dialog").locator("[data-dia][tabindex='0']").click()
     expect(closes).to_have_value(re.compile("T00:00$"))
     expect(note).to_contain_text("Comprova l'hora: ara són les 00:00.", timeout=HTMX)
+    closes.fill("2027-03-09T00:00")  # escrita a mà, ja no cal comprovar-la
+    expect(note).to_have_text("dimarts 9 de març de 2027.", timeout=HTMX)
 
     closes.evaluate("input => { input.value = '12027-03-09T20:15'; }")  # un any de cinc xifres
     link.click()

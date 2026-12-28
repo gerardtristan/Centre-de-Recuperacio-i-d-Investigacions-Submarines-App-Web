@@ -98,6 +98,7 @@ def test_criterion_1_a_course_warns_of_its_first_and_last_day(rf, manager, make_
     days = [(D(2027, 6, day), f"Festa {day}") for day in (14, 15, 16)]
     club_calendar.add(days, kind=ClubDay.Kind.HOLIDAY, by=make_admin(R.SECRETARY))
     form = SimpleNamespace(
+        fields={"registration_closes_at": SimpleNamespace(widget=dates.DateTimeInput())},
         kind="course", changed_data=["starts_on"],
         cleaned_data={"starts_on": D(2027, 6, 14), "ends_on": D(2027, 6, 16)},
     )  # fmt: skip
@@ -123,25 +124,41 @@ def test_a_very_long_outing_does_not_fill_the_screen_with_warnings(client_of, ma
 
 def test_midnight_is_told_on_the_form_and_when_saving(client_of, manager):
     client = client_of(manager)
+    unset = {"registration_closes_at_sense_hora": "1"}  # hi ha triat el dia el calendari
     midnight = outing_post(
         manager, a_place_today(manager), registration_closes_at="2027-06-10T00:00", title=""
     )
-    wrong = client.post(ADD_OUTING, midnight | {"max_places": ""})  # torna pintat pel servidor
+    wrong = client.post(
+        ADD_OUTING, midnight | unset | {"max_places": ""}
+    )  # torna pintat pel servidor
     assert "Comprova l&#x27;hora: ara són les 00:00." in wrong.content.decode()
 
     def hours_of(response):
         return [str(m) for m in get_messages(response.wsgi_request) if "00:00" in str(m)]
 
-    response = client.post(ADD_OUTING, midnight)
+    response = client.post(ADD_OUTING, midnight | unset)
     assert response.status_code == 303 and hours_of(response) == [
         "«Data límit d'inscripció» queda a les 00:00. Si no és l'hora que volies, canvia-la."
     ]
     course = an_open_course(manager)
     client.get(detail(course))  # els missatges ja s'han ensenyat
-    ends = {"sessio-starts_at": "2027-06-14T00:00", "sessio-ends_at": "2027-06-14T01:00"}
+    ends = {"sessio-starts_at": "2027-06-14T00:00", "sessio-ends_at": "2027-06-14T01:00",
+            "sessio-starts_at_sense_hora": "1"}  # fmt: skip
     response = client.post(detail(course), session_post(a_place(manager), **ends))
     assert response.status_code == 303 and len(hours_of(response)) == 1
     assert "«Comença»" in hours_of(response)[0]
+
+
+def test_a_midnight_somebody_wrote_is_not_told(client_of, manager):
+    outing = an_outing(manager, registration_closes_at=moment(2027, 6, 10))
+    client = client_of(manager)
+    edit = client.get(reverse("administration:activity_edit", args=[outing.pk])).content.decode()
+    assert "10 de juny de 2027" in edit and "Comprova l&#x27;hora" not in edit
+    course = an_open_course(manager)
+    night = {"sessio-starts_at": "2027-06-14T22:00", "sessio-ends_at": "2027-06-15T00:00"}
+    response = client.post(detail(course), session_post(a_place(manager), **night))
+    assert response.status_code == 303
+    assert not [m for m in get_messages(response.wsgi_request) if "00:00" in str(m)]
 
 
 # --- Criteri 2: treure un festiu no mou cap sessió ----------------------------------------------
@@ -276,7 +293,8 @@ def test_the_deadline_says_the_exact_date_and_the_days_before(client_of, manager
         ({"data": "2027-06-14T09:00", "inici": "2027-06-14"},
          "dilluns 14 de juny de 2027, el mateix dia que comença. Festiu: Festa inventada."),
         ({"data": "2027-06-15", "inici": "2027-06-14"}, "dimarts 15 de juny de 2027."),
-        ({"data": "2027-06-16T00:00"},
+        ({"data": "2027-06-16T00:00"}, "dimecres 16 de juny de 2027."),
+        ({"data": "2027-06-16T00:00", "sense_hora": "1"},
          "dimecres 16 de juny de 2027. Comprova l&#x27;hora: ara són les 00:00."),
         ({"data": "<b>"}, ""),
         ({}, ""),

@@ -152,7 +152,7 @@ def test_all_or_none(client_of, manager):
     for wrong, told in (
         ({"sessio-day_3": ""}, "Escriu la data, o treu la sessió."),
         ({"sessio-day_3": "2027-03-01"}, "Aquest dia ja el té una altra sessió."),
-        ({"sessio-day_3": "0207-03-01"}, "Escriu una data vàlida"),
+        ({"sessio-day_3": "0207-03-01"}, "L&#x27;any 207 no és correcte."),
         ({"sessio-place": ""}, "Aquest camp és obligatori."),
         ({f"sessio-out_{n}": "on" for n in range(1, 7)}, "Deixa-hi almenys una sessió."),
     ):

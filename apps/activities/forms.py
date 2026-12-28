@@ -2,17 +2,15 @@
 desats en cèntims); els serveis tornen a comprovar totes les regles. Els desplegables només
 ofereixen el que es pot triar, mai tot el cens."""
 
-import datetime
-
 from django import forms
 from django.core.exceptions import ValidationError
-from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db.models import Q
 from django.utils import timezone
 from django.utils.dates import WEEKDAYS
 from django.utils.translation import gettext_lazy as _
 
 from apps.core import business_settings, dates, money, persons
+from apps.core.club_calendar import check_year
 from apps.core.models import Department, Person
 from apps.core.money import EuroField
 from apps.core.permissions import accounts_with_perm
@@ -660,13 +658,6 @@ class SessionForm(forms.Form):
         )
 
 
-# Un any mal escrit (0207, 20277) no és cap data del club.
-SERIES_DAYS = [
-    MinValueValidator(datetime.date(2000, 1, 1), DATE_ERROR),
-    MaxValueValidator(datetime.date(2100, 1, 1), DATE_ERROR),
-]
-
-
 def _hour(label):
     return forms.TimeField(label=label, widget=forms.TimeInput({"type": "time"}, format="%H:%M"))
 
@@ -675,7 +666,7 @@ class SeriesRuleForm(forms.Form):
     """«Cada dimarts, 6 sessions» (ENC-170). Només serveix per proposar les dates."""
 
     weekday = forms.TypedChoiceField(label=_("Cada"), coerce=int, choices=list(WEEKDAYS.items()))
-    first = date_field(_("A partir del"), calendar=True, validators=SERIES_DAYS)
+    first = date_field(_("A partir del"), calendar=True, validators=[check_year])
     count = forms.IntegerField(label=_("Quantes sessions"), min_value=1, max_value=series.MAX)
     starts = _hour(_("Comencen"))
     ends = _hour(_("Acaben"))
@@ -701,7 +692,7 @@ class SeriesForm(SessionForm):
         for n, day in zip(self.numbers, days, strict=True):
             self.fields[f"day_{n}"] = date_field(
                 _("Sessió %(n)s, a les %(hour)s") % {"n": n, "hour": f"{starts:%H:%M}"},
-                calendar=True, required=False, initial=day, validators=SERIES_DAYS,
+                calendar=True, required=False, initial=day, validators=[check_year],
             )  # fmt: skip
             self.fields[f"out_{n}"] = forms.BooleanField(
                 label=_("Treu la sessió %(n)s") % {"n": n}, required=False

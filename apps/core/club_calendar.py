@@ -29,10 +29,8 @@ NAME_LENGTH = ClubDay._meta.get_field("name").max_length
 # «26/03/2027 Divendres Sant»; entre la data i el nom també hi val un tabulador, «;», «,», «:» o
 # «-». Un interval («26/03/2027-28/03/2027 Setmana Santa») no: només se'n
 # desaria el primer dia.
-LINE = re.compile(
-    r"(\d{1,2})[/.-](\d{1,2})[/.-]([12]\d{3})[\s;,:–-]+"
-    r"(?!\d{1,2}[/.-]\d|.*\d{1,2}[/.-]\d{1,2}[/.-]\d{2})(\w.*)"
-)
+LINE = re.compile(r"(\d{1,2})[/.-](\d{1,2})[/.-](\d{4})[\s;,:–-]+(?!.*\b\d{1,2}[/.-]\d)(\w.*)")
+LINE_LENGTH = NAME_LENGTH + 20  # la data, uns quants separadors i el nom
 
 
 def between(start: datetime.date, end: datetime.date) -> dict[datetime.date, ClubDay]:
@@ -49,6 +47,12 @@ def between(start: datetime.date, end: datetime.date) -> dict[datetime.date, Clu
             if start <= day <= end:
                 found[day] = row
     return found
+
+
+def check_year(day: datetime.date) -> None:
+    """Un any fora d'aquí és mal escrit (0207, 2207)."""
+    if not 2000 <= day.year <= 2100:
+        raise ValidationError(_("L'any %(year)s no és correcte.") % {"year": day.year})
 
 
 def on(day: datetime.date) -> ClubDay | None:
@@ -84,18 +88,23 @@ def add_list(text, *, kind, yearly=False, by, request=None) -> list[ClubDay]:
     ho diu de cada una i no desa res."""
     require_edit(by, request)
     rows, numbers, errors = [], [], []
+    too_long = _("El nom pot tenir com a màxim %(max)s caràcters.") % {"max": NAME_LENGTH}
     for number, line in enumerate(text.splitlines(), start=1):
-        if not line.strip():
+        line = line.strip()
+        if not line:
+            continue
+        if len(line) > LINE_LENGTH:  # l'expressió regular hi trigaria segons
+            errors.append((number, too_long))
             continue
         try:
-            day, month, year, name = LINE.fullmatch(line.strip()).groups()
+            day, month, year, name = LINE.fullmatch(line).groups()
             rows.append((datetime.date(int(year), int(month), int(day)), name))
             numbers.append(number)
         except (AttributeError, ValueError):  # no té la forma, o la data no existeix (31/02)
             message = _(
                 "«%(line)s» no s'entén. Escriu la data i el nom: 26/03/2027 Divendres Sant."
             )
-            errors.append((number, message % {"line": line.strip()[:NAME_LENGTH]}))
+            errors.append((number, message % {"line": line[:NAME_LENGTH]}))
     days, wrong = _check(rows, kind, yearly)
     errors += [(numbers[index], message) for index, message in wrong]
     if errors:
@@ -116,6 +125,11 @@ def _check(rows, kind, yearly):
             every_year[known.date.month, known.date.day] = known.name
     days, errors = [], []
     for index, (date, name) in enumerate(rows):
+        try:
+            check_year(date)
+        except ValidationError as error:
+            errors.append((index, error.message))
+            continue
         name = " ".join(name.split())
         there = dates.get(date) or every_year.get((date.month, date.day))
         if there:
