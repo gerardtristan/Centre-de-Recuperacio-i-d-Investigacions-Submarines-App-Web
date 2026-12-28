@@ -454,7 +454,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** Secretaria i Administrador (WP5, veure i editar). Cada compte només veu els missatges dels motius que tenen algun dels seus rols.
 - **On:** Web pública → Contacte → pestanya «Missatges» (`/gestio/web/contacte/`, `…/<id>/`, `…/<id>/respon/`, `…/<id>/tanca/`).
-- **Entra i surt:** la resposta s'escriu i s'envia per correu des de cris@cris1954.cat. Tancar un missatge sense respondre demana un motiu sense dades del visitant. Un missatge fora de l'abast dona «no trobat». Els missatges acabats fa més dels mesos de conservació desapareixen de la safata (E-32). Des de la #1183 (ENC-121), els missatges es busquen pel motiu, el nom i el correu, es filtren pel dia que van arribar i pel motiu, i s'ordenen; cada compte continua veient només els seus.
+- **Entra i surt:** la resposta s'escriu i s'envia per correu des de cris@cris1954.cat. Tancar un missatge sense respondre demana un motiu sense dades del visitant. Un missatge fora de l'abast dona «no trobat». Els missatges acabats fa més dels mesos de conservació desapareixen de la safata (E-32). Des de la #1183 (ENC-121), els missatges es busquen pel motiu, el nom i el correu, es filtren pel dia que van arribar i pel motiu, i s'ordenen; cada compte continua veient només els seus. Des de la #1196 (ENC-129), també es filtren per estat.
 - **Estats:** nou → respost; nou → tancat.
 - **Ajustos i interruptors:** `website.contact_retention_months` (12).
 - **Avisos i correus:** plantilla `resposta-contacte` al visitant (només el motiu i la resposta; el text que l'envolta es canvia a Ajustos des de la #956).

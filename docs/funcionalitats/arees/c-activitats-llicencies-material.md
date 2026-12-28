@@ -60,7 +60,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Registre d'activitat:** `activities.place.created`, `activities.place.updated`, `activities.catalogue.active_changed`, `equipment.usual_centre_changed`, `equipment.centre_created`; intent d'editar sense AC22: `activities.place.edit_denied`.
 - **Estat:** funciona.
 - **Depèn de:** C-07.
-- **Alimenta:** C-05; C-06; C-09; C-11; C-82 (centre proposat per al lloguer); A-92 (se'n pot crear un des del desplegable d'un formulari).
+- **Alimenta:** C-05; C-06; C-09; C-11; C-82 (centre proposat per al lloguer); A-92 (se'n pot crear un des del desplegable d'un formulari); C-99 (el lloc).
 
 <a id="c-05"></a>
 ### C-05 · Preu estàndard d'un lloc
@@ -111,13 +111,13 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Responsables d'activitats (AC7, veure i editar).
 - **On:** Activitats → Cursos i sortides (`/gestio/activitats/`)
-- **Entra i surt:** filtres per estat (per defecte, en preparació o en marxa) i per classe; surt la llista paginada, amb enllaços a Llocs i al Catàleg si hi té permís. Des de la #970, «Amb reforç per resoldre» (`?estat=reforc`) només surt a qui té AC11 (C-39). Des de la #1150 (ENC-125), «Duplica» a cada fila, amb AC7 d'edició (C-14). Des de la #1177 (ENC-121), es busca pel títol o el lloc, es filtra per dates d'inici, classe i estat, i s'ordena per inici, títol, classe, lloc o estat.
+- **Entra i surt:** filtres per estat (per defecte, en preparació o en marxa) i per classe; surt la llista paginada, amb enllaços a Llocs i al Catàleg si hi té permís. Des de la #970, «Amb reforç per resoldre» (`?estat=reforc`) només surt a qui té AC11 (C-39). Des de la #1150 (ENC-125), «Duplica» a cada fila, amb AC7 d'edició (C-14). Des de la #1177 (ENC-121), es busca pel títol o el lloc, es filtra per dates d'inici, classe i estat, i s'ordena per inici, títol, classe, lloc o estat. Des de la #1199 (ENC-129), el filtre «Places a les properes» ensenya les que tenen places lliures (amb el total) o poca ocupació, com les xifres del dashboard.
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
-- **Depèn de:** C-09; C-39 (els reforços per decidir).
+- **Depèn de:** C-09; C-39 (els reforços per decidir); F-01 (la xifra hi porta, ja filtrat).
 - **Alimenta:** C-10 a C-17 (C-14, des de la fila).
 
 <a id="c-09"></a>
@@ -125,7 +125,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Responsables d'activitats (AC7, veure i editar).
 - **On:** Activitats → Cursos i sortides → «Curs nou» / «Sortida nova» (`/gestio/activitats/curs/nou/`, `/gestio/activitats/sortida/nova/`)
-- **Entra i surt:** fitxa del catàleg (curs) o tipus, subtipus i projecte no acabat (sortida), títol, descripció, dates, data límit d'inscripció, lloc, punt de trobada, places, preus (amb motiu si no són els estàndard), termini de pagament, «Oberta a no socis» (el nom, des de la #1185), requisits (nivell, especialitats, edat, llicència, mode), responsable, departament i centre de cost, enllaç a la previsió; surt l'activitat en esborrany amb el preu estàndard copiat, el material típic copiat i el cost de material previst. Des de les #1191 i #1192 (ENC-170), a sota de cada data es llegeix el dia de la setmana i si és festiu o tancat (A-91), i «Obre el calendari» (`/gestio/calendari/`) ensenya el mes amb els caps de setmana, els dies del calendari del club i el que ja hi ha programat i el compte pot veure. Si es desa un dia festiu o tancat, un missatge ho diu, però es desa igualment. Si en triar el dia l'hora s'ha quedat a les 00:00, també ho avisa. Sota la data límit d'inscripció es llegeix quants dies abans de l'inici és; el camp continua sent una data (P-1277, opció per defecte).
+- **Entra i surt:** fitxa del catàleg (curs) o tipus, subtipus i projecte no acabat (sortida), títol, descripció, dates, data límit d'inscripció, lloc, punt de trobada, places, preus (amb motiu si no són els estàndard), termini de pagament, «Oberta a no socis» (el nom, des de la #1185), requisits (nivell, especialitats, edat, llicència, mode), responsable, departament i centre de cost, enllaç a la previsió; surt l'activitat en esborrany amb el preu estàndard copiat, el material típic copiat i el cost de material previst. Des de les #1191 i #1192 (ENC-170), a sota de cada data es llegeix el dia de la setmana i si és festiu o tancat (A-91), i «Obre el calendari» (`/gestio/calendari/`) ensenya el mes amb els caps de setmana, els dies del calendari del club i el que ja hi ha programat i el compte pot veure; des de la #1201, en caselles, amb una «F» o una «T» als festius i als dies tancats i el nom de l'activitat. Si es desa un dia festiu o tancat, un missatge ho diu, però es desa igualment. Si en triar el dia l'hora s'ha quedat a les 00:00, també ho avisa. Sota la data límit d'inscripció es llegeix quants dies abans de l'inici és; el camp continua sent una data (P-1277, opció per defecte).
 - **Estats:** activitat nova en «esborrany».
 - **Ajustos i interruptors:** `activities.default_payment_window_hours` (72 h), `activities.default_requirements_mode` («avís»).
 - **Avisos i correus:** des de la #1087 (ENC-087), `avis-canvi-diners` al Tresorer i a la Junta, i l'avís a la safata, si el preu és diferent de l'estàndard, també en un esborrany (F-15). Amb el preu estàndard, o si no n'hi ha cap, no surt.
@@ -146,7 +146,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Registre d'activitat:** `activities.activity.updated` (una entrada per camp, amb el valor anterior).
 - **Estat:** funciona.
 - **Depèn de:** C-03 (els projectes i els tipus que es poden triar); C-09; C-14; C-08; F-18 (text dels correus); A-92 («Afegeix-ne un de nou»: tipus, lloc i departament); A-91 (l'avís d'un dia festiu o tancat).
-- **Alimenta:** C-20; C-24; C-80 (el botó «Material típic» de la fitxa, amb MT5); C-15 (l'avís del cost, en canviar el tipus de sortida, les dates o el lloc); A-89 (l'avís a la safata de l'alumne); C-82 (els dies del material); F-15 (l'avís d'un preu diferent).
+- **Alimenta:** C-20; C-24; C-80 (el botó «Material típic» de la fitxa, amb MT5); C-15 (l'avís del cost, en canviar el tipus de sortida, les dates o el lloc); A-89 (l'avís a la safata de l'alumne); C-82 (els dies del material); F-15 (l'avís d'un preu diferent); C-99 (només si es pot editar).
 
 <a id="c-11"></a>
 ### C-11 · Sessions, instructors i programa del dia
@@ -159,8 +159,22 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Avisos i correus:** `canvi-programa` als inscrits amb plaça quan s'afegeix, canvia o es cancel·la una sessió i, des de la #1082 (ENC-083), quan canvia el programa del dia. Un correu per desat; en un esborrany, cap. Qui és a la llista d'espera no en rep.
 - **Registre d'activitat:** `activities.session.added`, `activities.session.updated`, `activities.session.cancelled`, `activities.session.instructors_changed`, `activities.programme.changed`.
 - **Estat:** funciona.
-- **Depèn de:** C-04; C-77; A (Soci actiu; un impagat no compta, A-70); A (Comptes d'administrador i rols, rol d'instructor); F-18 (text dels correus); C-09; C-19; C-08; A-92 («Afegeix-ne un de nou»: lloc); A-91 (l'avís d'un dia festiu o tancat).
+- **Depèn de:** C-04; C-77; A (Soci actiu; un impagat no compta, A-70); A (Comptes d'administrador i rols, rol d'instructor); F-18 (text dels correus); C-09; C-19; C-08; A-92 («Afegeix-ne un de nou»: lloc); A-91 (l'avís d'un dia festiu o tancat); C-99 (les sessions d'una sèrie).
 - **Alimenta:** C-82 (els dies del material); C-91 (cancel·lar-la allibera el material previst); C-12 (publicar demana sessions, si és un curs, i instructors); C-15 (l'avís del cost, si una sessió canvia les dates o el lloc); C-35; C-36; C-42; C-58; A (Elements sense responsable); A-89 (l'avís a la safata de l'alumne); C-39.
+
+<a id="c-99"></a>
+### C-99 · Sessions que es repeteixen
+
+- **Qui:** Responsables d'activitats (AC7, veure i editar), com per afegir una sessió.
+- **On:** des de la #1197 (ENC-170): Cursos i sortides → fitxa → «Afegeix sessions que es repeteixen» (`/gestio/activitats/<id>/sessions/serie/`). Només mentre l'activitat es pot editar.
+- **Entra i surt:** dia de la setmana, a partir de quin dia, quantes sessions (d'1 a 52) i l'hora de començar i d'acabar → les dates proposades, que se salten els dies festius i tancats del calendari del club (A-91) i diuen quins i per què. Cada data es pot canviar o treure; la classe, el lloc i els instructors són els mateixos per a totes. Es desen totes o cap, amb les regles de C-11. Si ja hi són totes iguals, no se'n repeteix cap; si n'hi ha alguna, ho diu i no en desa cap. Una data fora de les de l'activitat surt amb un avís, però es pot desar (P-1278, opció per defecte). Després són sessions com les altres: un festiu nou no en mou cap.
+- **Estats:** —
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** `canvi-programa` als inscrits amb plaça: un sol correu per tota la sèrie; en un esborrany, cap.
+- **Registre d'activitat:** `activities.session.added`, una entrada per sessió.
+- **Estat:** funciona.
+- **Depèn de:** C-10 (que es pugui editar); C-04 (el lloc); A-91 (els dies que se salta); A-92 («Afegeix-ne un de nou»: lloc); F-18 (text del correu).
+- **Alimenta:** C-11 (les sessions); C-12; C-35; C-42; C-58; A-89 (l'avís a la safata).
 
 <a id="c-12"></a>
 ### C-12 · Publicar, tancar i reobrir inscripcions, marcar feta
@@ -173,7 +187,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Avisos i correus:** —
 - **Registre d'activitat:** `activities.activity.status_changed`.
 - **Estat:** funciona.
-- **Depèn de:** C-09; C-11.
+- **Depèn de:** C-09; C-11; C-99 (les sessions d'una sèrie).
 - **Alimenta:** C-20; C-21; C-17; C-27 (amb les inscripcions tancades no s'ofereix cap plaça); D (Tancament d'activitat); C-18; C-51.
 
 <a id="c-13"></a>
@@ -541,7 +555,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Avisos i correus:** —
 - **Registre d'activitat:** `activities.attendance.marked` (correccions), `activities.incident.added`; fora d'abast: `activities.out_of_scope`.
 - **Estat:** funciona.
-- **Depèn de:** C-49 (titulacions a la llista); C-11; C-26; C-77; C-97 (l'autorització d'un menor); C-94 (el representant d'un convidat de menys de 14 anys).
+- **Depèn de:** C-49 (titulacions a la llista); C-11; C-26; C-77; C-97 (l'autorització d'un menor); C-94 (el representant d'un convidat de menys de 14 anys); C-99 (les sessions d'una sèrie).
 - **Alimenta:** C-36; C-40; C-59; D (Repartiment de despeses); D (Marge previst i real).
 
 <a id="c-36"></a>
@@ -639,7 +653,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Avisos i correus:** `recordatori-activitat`.
 - **Registre d'activitat:** —
 - **Estat:** funciona.
-- **Depèn de:** C-11; C-26; C-39; F-18 (text dels correus).
+- **Depèn de:** C-11; C-26; C-39; F-18 (text dels correus); C-99 (les sessions d'una sèrie).
 - **Alimenta:** A-89 (l'avís a la safata de l'alumne).
 
 ## Titulacions i homologacions
@@ -869,7 +883,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
-- **Depèn de:** C-11.
+- **Depèn de:** C-11; C-99 (les sessions d'una sèrie).
 - **Alimenta:** —
 
 <a id="c-59"></a>
@@ -1307,7 +1321,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Avisos i correus:** —
 - **Registre d'activitat:** `equipment.review_scheduled`, `equipment.review_sent`, `equipment.review_closed`.
 - **Estat:** funciona.
-- **Depèn de:** C-78; C-83 (una peça lliurada surt «En ús», també abans del primer dia, des de la #1110).
+- **Depèn de:** C-78; C-83 (una peça lliurada surt «En ús», també abans del primer dia, des de la #1110); F-01 (la xifra hi porta).
 - **Alimenta:** C-78 (una revisió fallida dona la peça de baixa); C-87; C-90; C-82 (una revisió vençuda impedeix assignar); C-83 (i lliurar, des de la #1086); D (Despeses, el cost de la revisió: no hi ha cap enllaç automàtic).
 
 <a id="c-87"></a>

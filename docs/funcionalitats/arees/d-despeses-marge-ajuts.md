@@ -25,7 +25,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 
 - **Qui:** Tresorer i Administrador (MG2, veure i editar). El botó «Despesa nova» (abans «Registra una despesa»; #965) només surt amb MG1.
 - **On:** Despeses i ajuts → Despeses → pestanya «Sense factura» (`/gestio/despeses/sense-factura/`; la pestanya, des de la #965)
-- **Entra i surt:** filtre per departament. Surt la llista de despeses vives (no anul·lades) sense factura o amb la factura marcada il·legible, la més antiga primer, amb el total i l'anell per departament; cada fila enllaça als documents (D-03).
+- **Entra i surt:** filtres per departament i, des de la #1199 (ENC-129), per la data de la factura; amb la data, l'import per departament continua sent el de tota la llista. Surt la llista de despeses vives (no anul·lades) sense factura o amb la factura marcada il·legible, la més antiga primer, amb el total i l'anell per departament; cada fila enllaça als documents (D-03).
 - **Estats:** — (només lectura)
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
@@ -345,7 +345,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
-- **Depèn de:** D-07; D-08 (les anul·lacions); D-10 (els ajustos posteriors); D-14; D-15; D-16; D-21; D-34.
+- **Depèn de:** D-07; D-08 (les anul·lacions); D-10 (els ajustos posteriors); D-14; D-15; D-16; D-21; D-34; F-01 (l'enllaç de cada departament).
 - **Alimenta:** D-10 (l'enllaç); F (Dashboard: marge de les activitats realitzades, ingressos i despeses per departament).
 
 ## Ajuts: convocatòries
@@ -611,13 +611,13 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 
 - **Qui:** Tresorer, Junta i Administrador (AJ3, veure i editar).
 - **On:** Despeses i ajuts → Calendari d'ajuts (`/gestio/ajuts/calendari/`)
-- **Entra i surt:** el mes (amb l'anterior i el següent). Surten els tancaments de convocatòries, les respostes previstes de les presentades, les dates de justificació de les concedides (o la pròrroga) i les dates límit dels requeriments sense resposta; a sota, totes les dates a partir d'avui. Des de la #1084 (ENC-085), també les convocatòries sense data de tancament («Oberta tot l'any») i les sol·licituds «Sense responsable». Cap dada personal.
+- **Entra i surt:** el mes (amb l'anterior i el següent). Surten els tancaments de convocatòries, les respostes previstes de les presentades, les dates de justificació de les concedides (o la pròrroga) i les dates límit dels requeriments sense resposta; a sota, totes les dates a partir d'avui. Des de la #1084 (ENC-085), també les convocatòries sense data de tancament («Oberta tot l'any») i les sol·licituds «Sense responsable». Cap dada personal. Des del dashboard (#1199, ENC-129) s'obre només amb les dates que cauen dins dels dies d'avís (`?tram=avis`), amb un enllaç per veure-les totes.
 - **Estats:** — (només lectura)
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** des de la #1090 (ENC-090), un intent d'obrir la pantalla sense permís (`grants.access_denied`).
 - **Estat:** funciona.
-- **Depèn de:** D-25; D-30; D-31; D-32; D-33; D-24.
+- **Depèn de:** D-25; D-30; D-31; D-32; D-33; D-24; F-01 (l'enllaç de «Ajuts que tanquen aviat»).
 - **Alimenta:** D-36 (enllaç a la justificació); D-41; F (Dashboard: panell de tancaments d'ajuts).
 
 <a id="d-43"></a>

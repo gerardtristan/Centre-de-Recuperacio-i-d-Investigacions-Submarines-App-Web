@@ -9,6 +9,8 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 **Funcions noves**
 - «Calendari del club», a Ajustos: la secretaria i l'administrador hi apunten els festius i els dies que el club tanca, un a un o enganxant-hi una llista. D'entrada és buit (#1189, [ENC-170](../diari-de-construccio/ENC-170.md)).
 - En posar una data a una activitat o a una sessió, a sota s'hi llegeix quin dia de la setmana és i si és festiu, i es pot obrir un calendari amb el que ja hi ha programat. Si es desa un dia festiu o tancat, l'app avisa, però no ho impedeix (#1191 i #1192, [ENC-170 (camp)](../diari-de-construccio/ENC-170-camp.md) i [ENC-170 (avís)](../diari-de-construccio/ENC-170-avis.md)).
+- «Afegeix sessions que es repeteixen»: per a un curs de cada dimarts, l'app proposa totes les dates, se salta els festius i els dies que el club tanca, i les desa de cop. Els inscrits reben un sol avís (#1197, [ENC-170 (sèries)](../diari-de-construccio/ENC-170-series.md)).
+- «Mode consulta»: si una pantalla només la pots mirar, ho diu a dalt, amb els rols que hi poden fer canvis (#1195, [ENC-132 (c)](../diari-de-construccio/ENC-132c.md)).
 
 **Millores de la interfície**
 - La conciliació del banc explica com es fa, en tres passos: el que diu el banc, el que proposa la plataforma i el que confirmes tu. I la fitxa del soci diu quin mètode de pagament té i porta al seu mandat (#1193, [ENC-132](../diari-de-construccio/ENC-132.md)).
@@ -16,6 +18,12 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 - El nom d'un soci porta a la seva fitxa també des de les remeses, els retornats, les devolucions, la conciliació i el pagament a mà, a qui la pot obrir (#1190, [P-1293](../diari-de-construccio/P-1293.md)).
 - Al mòbil, la barra de l'àrea del soci recorda on eres: cada botó torna a la pantalla i al punt on l'havies deixat, hi ha una fletxa per tornar enrere, i avisa abans de perdre un formulari a mitges (#1194, [ENC-174](../diari-de-construccio/ENC-174.md)).
 - A l'editor de la web, el botó de negreta, cursiva o llista que és posat es veu marcat, i la vista prèvia comença amb la mida del mòbil (#1198, [ENC-159d](../diari-de-construccio/ENC-159d.md)).
+- Cada xifra del dashboard obre el seu llistat ja filtrat, amb el mateix nombre: els impagats, les llicències per renovar, les places lliures, els ajuts que tanquen, les despeses sense factura… (#1196 i #1199, [ENC-129 (a)](../diari-de-construccio/ENC-129a.md) i [ENC-129 (b)](../diari-de-construccio/ENC-129b.md)).
+- El calendari per triar una data ensenya cada dia en una casella, amb els festius, els dies tancats i el nom de l'activitat (#1201, [ENC-170 (estil)](../diari-de-construccio/ENC-170-estil.md)).
+- Als llistats, un avís diu si hi ha filtres triats que encara no s'han aplicat. A la fitxa d'un pagament, l'hora de cada pas surt en una columna (#1200, [ENC-120 (d)](../diari-de-construccio/ENC-120d.md)).
+
+**Canvis de com funciona**
+- Les «llicències per renovar» del dashboard ja no compten les que encara no han començat, i el nombre pot baixar (#1196, [ENC-129 (a)](../diari-de-construccio/ENC-129a.md)).
 
 ## 27/12/2026
 
