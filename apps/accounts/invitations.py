@@ -249,8 +249,11 @@ def account_status(person) -> AccountStatus:
     if has_personal_account(person):
         return AccountStatus(has_account=True)
     reason = _why_not(person)
-    if not reason and _email_taken(person):  # sense dir per què ni de qui és
-        reason = _("Aquest correu no serveix per crear el compte: cal un altre.")
+    if not reason and _email_taken(person):  # què cal fer, sense dir quin cas és ni de qui
+        reason = _(
+            "Aquest correu no serveix per crear el compte. Si també és en una altra fitxa, "
+            "canvia'l en una de les dues; si no, cal un altre correu."
+        )
     last = AccountInvitation.objects.filter(person=person).order_by("-created_at", "-pk").first()
     if last is None:
         return AccountStatus(has_account=False, reason=reason)

@@ -203,6 +203,54 @@ def test_a_second_join_is_never_created(secretary, guest, texts):
     assert "Té una alta de soci pendent." in page and "Fes-lo soci" not in page
 
 
+def test_a_second_join_neither_fills_the_file_nor_sends_another_receipt(secretary, texts):
+    who = person("Pau", "Roca", contact_email="pau@example.org")
+    client, target = client_for(secretary), f"{JOIN}?persona={who.pk}"
+    data = join_data(who, texts, phone="622222223", id_document="12345678Z")
+    client.post(target, data)
+    sent = OutgoingEmail.objects.count()
+    client.post(target, data | {"address": "Carrer Nou 1"})
+    who.refresh_from_db()
+    assert who.address == "" and OutgoingEmail.objects.count() == sent == 1
+
+
+def test_what_the_file_lacks_is_filled_also_the_last_name(secretary, texts):
+    who = person("Pau", "", contact_email="pau@example.org", phone="622222223")
+    data = join_data(who, texts, last_name="Roca", id_document="12345678Z", address="Carrer U 1")
+    assert client_for(secretary).post(f"{JOIN}?persona={who.pk}", data).status_code == 303
+    who.refresh_from_db()
+    assert (who.last_name, who.id_document_number) == ("Roca", "12345678Z")
+
+
+def test_someone_else_with_the_same_email_is_a_warning(secretary, guest, texts):
+    other = person("Pere", "Coll", contact_email=guest.contact_email)
+    client_for(secretary).post(f"{JOIN}?persona={guest.pk}", join_data(guest, texts))
+    warning = MemberRequest.objects.get(kind="join").duplicate_warning
+    assert warning == [{"match": "email", "person_id": other.pk}]
+
+
+@pytest.mark.parametrize("bad", ["9" * 18, "9" * 5000, "²", "-1", ""])
+def test_a_strange_identifier_is_not_found(secretary, texts, bad):
+    assert client_for(secretary).get(JOIN, {"persona": bad}).status_code == 404
+
+
+def test_editing_is_undone_if_the_join_was_approved_meanwhile(secretary, guest, monkeypatch):
+    save = non_members.member_edit.save_person
+
+    def approved_meanwhile(who, **kwargs):
+        Member.objects.create(
+            person=who, member_number=1954, joined_on=datetime.date(2026, 12, 9),
+            type=MembershipType.objects.get(code="supporter"), status=Member.Status.ACTIVE,
+        )  # fmt: skip
+        return save(who, **kwargs)
+
+    monkeypatch.setattr(non_members.member_edit, "save_person", approved_meanwhile)
+    with pytest.raises(Http404):
+        non_members.edit(guest, by=secretary, fields={"phone": "633333333"})
+    guest.refresh_from_db()
+    assert guest.phone == "622222222"
+
+
 def test_what_the_file_already_says_is_not_changed_from_the_join(secretary, guest, texts):
     client = client_for(secretary)
     data = join_data(guest, texts, first_name="Una altra", id_document="12345678Z")
@@ -255,6 +303,28 @@ def test_the_join_does_not_open_who_the_account_cannot_see(make_admin, guest, te
 
 
 # --- Llicències i titulacions ---------------------------------------------------------------------
+
+
+def test_the_contact_permission_alone_opens_only_the_own_activities(make_admin, guest, texts):
+    """P25 sense P24, encara que tingui l'abast «tot» i els altres permisos."""
+    admin = make_admin(R.ADMINISTRATOR)
+    activity = enrol(guest, admin, "Curs inventat", admin.person).activity
+    RolePermission.objects.all().delete()
+    give(R.BOARD, P25, M2, "members.create_in_person", LC4, AC29, C2, "payments.view",
+         "activities.manage", "activities.participants.view")  # fmt: skip
+    account = make_admin(R.BOARD)
+    client = client_for(account)
+    assert client.get(url(guest)).status_code == 404
+    activity.responsible = account.person
+    activity.save()
+    page = html(client, guest)
+    assert "622222222" in page
+    for hidden in ("00000000T", "Pagaments", "Consentiments", "Edita les dades", "Fes-lo soci"):
+        assert hidden not in page, hidden
+    for key in ("pagaments", "consentiments", "llicencies", "titulacions"):
+        assert client.get(rows(guest, key)).status_code == 404, key
+    assert client.post(edit_url(guest), data_of(guest, phone="633333333")).status_code == 404
+    assert client.get(JOIN, {"persona": guest.pk}).status_code == 404
 
 
 def test_licences_and_certifications_need_their_own_permission(make_admin, guest):

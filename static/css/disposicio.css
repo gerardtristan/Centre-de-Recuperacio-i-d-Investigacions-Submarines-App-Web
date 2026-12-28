@@ -328,6 +328,10 @@ button.calendari-dia { cursor: pointer; }
 .sessio-data > .camp { flex: 0 1 11rem; }  /* la nota del dia es parteix aquí, sense eixamplar la columna */
 .sessio-data > .camp + div { margin-block-start: calc(var(--t-s) * var(--a-text) + var(--e-1)); }  /* salta l'etiqueta: la casella, a l'altura del camp */
 
+/* Fila d'un document (ENC-134, d2): la icona i, al costat, el nom amb qui l'ha pujat a sota */
+.fila-document { display: flex; align-items: center; gap: var(--e-3); }
+.fila-document-icona { display: grid; place-items: center; flex: none; inline-size: var(--e-7); block-size: var(--e-7); border-radius: 50%; background: var(--c-pindola); }
+
 /* Camp d'import (ENC-163; sistema de disseny §6.38): el «€» a la vista, dins i a la dreta, i les
    xifres tabulars alineades a la dreta */
 .camp-import { display: flex; align-items: center; position: relative; }

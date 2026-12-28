@@ -110,8 +110,10 @@ def test_the_email_of_another_person_or_a_former_member(login_as, secretary, gue
     client = login_as(secretary, AREA_ADMIN)
     other = make_person("Berta", "Titular", contact_email=EMAIL)
     said = invite(client, guest)[1]
-    assert "Aquest correu no serveix per crear el compte: cal un altre." in said
+    assert "canvia'l en una de les dues; si no, cal un altre correu." in said
     assert not any(word in said for word in ("Berta", "Titular", EMAIL, "persona"))
+    assert "canvia&#x27;l en una de les dues" in file_of(client, guest)
+    assert "Berta" not in file_of(client, guest)
     assert not OutgoingEmail.objects.exists()
     Person.objects.filter(pk=other.pk).update(contact_email="")
     assert "Invitació enviada" in invite(client, guest)[1]

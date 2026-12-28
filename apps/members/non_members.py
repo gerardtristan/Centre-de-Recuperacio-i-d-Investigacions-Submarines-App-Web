@@ -9,6 +9,7 @@
 
 from dataclasses import dataclass
 
+from django.db import transaction
 from django.http import Http404
 
 from apps.accounts.models import Account
@@ -85,7 +86,12 @@ def edit(person, *, by, fields, request=None) -> list[str]:
     allowed = editable_fields(by, vis, perms) if vis else ()
     if not allowed or set(fields) - set(allowed) or not people().filter(pk=person.pk).exists():
         raise Http404
-    return member_edit.save_person(person, by=by, fields=fields, request=request)
+    with transaction.atomic():
+        changed = member_edit.save_person(person, by=by, fields=fields, request=request)
+        # Si l'alta s'ha aprovat mentrestant, el canvi es desfà: ja és la fitxa d'un soci (P5).
+        if not people().filter(pk=person.pk).exists():
+            raise Http404
+    return changed
 
 
 def join_initial(person, vis) -> dict:
