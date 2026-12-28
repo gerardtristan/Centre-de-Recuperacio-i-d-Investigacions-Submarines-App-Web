@@ -1231,6 +1231,12 @@ MAP = {
         "templates/members/_vigencia.html",
         "static/css/vigencia.css",
     ),
+    # ENC-174: la memòria de la barra del soci (Retorno).
+    "test_retorn_enc174.py": (
+        "static/js/ramillete.js",
+        "static/css/ramillete.css",
+        "templates/members/_ramillete.html",
+    ),
     "test_ramillete.py": (
         "static/js/ramillete.js",
         "static/css/ramillete.css",

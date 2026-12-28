@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static %}
+{% load i18n static icones %}
 {% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block estils %}<link rel="stylesheet" href="{% static 'css/solapas.css' %}"><link rel="stylesheet" href="{% static 'css/teletipo.css' %}">{% endblock %}
@@ -8,7 +8,7 @@
   <section class="en-construccio-bloc disposicio-pagina" aria-describedby="ec-comparacio">
     {% include "_en_construccio.html" with id="ec-comparacio" %}
     <h1>{{ screen_title }}</h1>
-    <p class="text-2">{% translate "Els tres recursos, adaptats i funcionant. Amb el moviment reduït fan el mateix sense moure's." %}</p>
+    <p class="text-2">{% translate "Els recursos, adaptats i funcionant. Amb el moviment reduït fan el mateix sense moure's." %}</p>
     {% for recurs in recursos %}
       <h2>{{ recurs.nom }}</h2>
       <p>{{ recurs.gest }}</p>
@@ -27,6 +27,9 @@
             <li class="tramite-pas es-actual" aria-current="step"><span class="tramite-marca" aria-hidden="true">3</span>{% translate "Resolta" %}</li>
           </ol>
           <p class="enllacos"><a href="">{% translate "Torna-ho a veure" %}</a></p>
+        {% elif recurs.codi == "retorno" %}
+          <p><a class="retorn" href="">{% icona "chevron-right" %}<span class="visualment-amagat">{% translate "Enrere:" %} </span>{% translate "Cursos i sortides" %}</a></p>
+          <p class="text-2">{% translate "Per provar-ho sencer, entra al mòbil amb un compte de soci, obre una sortida, ves al carnet i torna a Activitats." %}</p>
         {% else %}
           <fieldset class="gest-llisca">
             <legend class="visualment-amagat">{% translate "Resultats d'exemple" %}</legend>

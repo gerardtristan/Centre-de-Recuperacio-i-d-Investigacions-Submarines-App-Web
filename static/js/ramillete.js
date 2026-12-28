@@ -101,17 +101,17 @@
    telèfon i la fletxa vagin al mateix lloc. Les pantalles de pagament no es recorden. */
 (function () {
   'use strict';
-  var KEY = 'cris-retorn';
+  var CLAU = 'cris-retorn';
   function read() {
-    try { return JSON.parse(sessionStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
+    try { return JSON.parse(sessionStorage.getItem(CLAU)) || {}; } catch (e) { return {}; }
   }
   function write(all) {
-    try { sessionStorage.setItem(KEY, JSON.stringify(all)); } catch (e) { /* sense memòria */ }
+    try { sessionStorage.setItem(CLAU, JSON.stringify(all)); } catch (e) { /* sense memòria */ }
   }
 
   document.addEventListener('DOMContentLoaded', function () {
     var nav = document.querySelector('[data-ramillete]');
-    if (!nav) { try { sessionStorage.removeItem(KEY); } catch (e) { /* res a esborrar */ } return; }
+    if (!nav) { try { sessionStorage.removeItem(CLAU); } catch (e) { /* res a esborrar */ } return; }
 
     var here = location.pathname;
     var from = document.referrer.indexOf(location.origin + '/') === 0

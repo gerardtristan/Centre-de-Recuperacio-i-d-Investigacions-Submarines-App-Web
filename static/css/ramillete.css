@@ -141,4 +141,4 @@
 .retorn { display: inline-flex; align-items: center; gap: var(--e-1); min-height: var(--tactil); max-width: 100%; color: var(--c-text-2); font-weight: var(--p-semi); overflow-wrap: anywhere; }
 .retorn .icona { flex: none; rotate: 180deg; }
 .ramillete-pestanya[aria-busy="true"] { cursor: progress; }
-@media (min-width: 1024px) { .retorn { display: none; } }
+@media (min-width: 1024px) { main > .retorn { display: none; } }
