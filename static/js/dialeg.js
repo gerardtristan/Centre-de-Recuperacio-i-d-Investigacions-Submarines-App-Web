@@ -99,7 +99,7 @@
     });
   }
 
-  function fromLink(dialog, link) {
+  function fromLink(link) {
     if (loading) return;
     loading = true;
     link.setAttribute('aria-busy', 'true');
@@ -112,6 +112,8 @@
       .then(function (html) {
         var part = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-dialeg-contingut]');
         if (!part) throw new Error('part');
+        var dialog = freeLayer();  // mentre es carregava se n'ha pogut obrir una altra
+        if (!dialog) throw new Error('layer');
         var body = dialog.firstElementChild;
         body.appendChild(document.adoptNode(part));
         part.querySelectorAll('form').forEach(function (form) {
@@ -143,15 +145,15 @@
     if (!dialog) return;
     event.preventDefault();
     if (summary) fromDetails(dialog, summary);
-    else fromLink(dialog, link);
+    else fromLink(link);
   });
 
   // Una pregunta des d'un altre guió (per exemple, tancar una pestanya amb canvis sense desar):
   // retorna fals si no hi pot haver finestra, i qui la crida decideix.
   window.crisPregunta = function (question, text, yes, no, confirmed) {
+    var opener = document.activeElement;  // abans de la neteja de freeLayer, que mou el focus
     var dialog = freeLayer();
     if (!dialog) return false;
-    var opener = document.activeElement;
     var body = dialog.firstElementChild;
     function add(parent, tag, content, className) {
       var node = document.createElement(tag);
