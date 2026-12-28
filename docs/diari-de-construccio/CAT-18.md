@@ -2,9 +2,9 @@
 
 | Data i hora (Europa/Madrid) | Commit | Proves | CI |
 |---|---|---|---|
-| 28/12/2026 19:27 | d8efb716 | document | [A comprovar] |
+| 28/12/2026 19:27 | d8efb716 i 4c55d308 | document | [A comprovar] |
 
-**En tres línies:** passada d'«actualitza» amb les instruccions de [COM-ACTUALITZAR.md](../funcionalitats/COM-ACTUALITZAR.md). S'han revisat les PR #1203 a #1216, tota l'onada 3 de la decisió 134, fins a `9a83c980`. El catàleg passa de 388 a 393 funcions.
+**En tres línies:** passada d'«actualitza» amb les instruccions de [COM-ACTUALITZAR.md](../funcionalitats/COM-ACTUALITZAR.md). S'han revisat les PR #1203 a #1216, tota l'onada 3 de la decisió 134, fins a `3ca70a6f`. El catàleg passa de 388 a 393 funcions.
 
 ## Què s'ha fet
 - **Cinc fitxes noves:** la fitxa d'un no soci (A-93), editar-ne les dades (A-94), convidar-lo a crear el compte (A-95), els documents d'una llicència (C-100) i la còpia del DNI (C-101, apagada).
@@ -21,9 +21,6 @@
 
 ## Com se sap que funciona
 - Cap número repetit; el recompte surt de les línies «Estat» de cada fitxer d'àrea; cap connexió nova d'un sol costat; els enllaços existeixen; gitleaks no troba res. Llegit del codi: no s'ha obert cap pantalla.
-
-## Què queda
-- Quan la branca porti `master`, es posa el commit de fusió a les capçaleres i a la línia «Revisat fins a» de l'historial.
 
 ## Evidències
 - Document: `docs/funcionalitats/ · 28/12/2026`
