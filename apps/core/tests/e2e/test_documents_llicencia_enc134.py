@@ -87,6 +87,10 @@ def test_the_identity_copy_from_the_catalogue_to_its_erasure(
     dialog = page.get_by_role("dialog", name="Vols retirar aquest document?")
     expect(dialog).to_be_visible()
     review("documents-soci-retira")
+    label = dialog.locator("label")  # «obligatori» no es llegeix com a part del nom del camp
+    tag = label.locator(".etiqueta-obligatori")
+    color = "element => getComputedStyle(element).color"
+    assert tag.evaluate(color) != label.evaluate(color)
     dialog.get_by_label("Motiu de la retirada").fill("Borrosa (inventat)")
     dialog.get_by_role("button", name="Sí, retira'l").click()
     expect(page.get_by_text("Document retirat: el fitxer s'ha esborrat.")).to_be_visible()
@@ -101,6 +105,10 @@ def test_the_identity_copy_from_the_catalogue_to_its_erasure(
     section.get_by_role("link", name="Puja o retira documents").click()
     expect(page.get_by_text("Borrosa (inventat)")).to_be_visible()
     review("documents-administracio")
+    identity = page.get_by_role("row", name="Document d'identitat")  # com el dibuix d2
+    expect(identity.get_by_role("rowheader")).to_contain_text("la persona titular")
+    boxes = [identity.locator(css).bounding_box() for css in ("a.boto", "summary")]
+    assert abs(boxes[0]["y"] - boxes[1]["y"]) < 4  # «Obre» i «Retira», de costat
     copy = page.get_by_role("row", name="Document d'identitat").get_by_role("link", name="Obre")
     address = copy.get_attribute("href")
     copy.click()
