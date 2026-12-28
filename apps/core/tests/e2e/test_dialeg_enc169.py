@@ -60,11 +60,8 @@ def test_a_slow_link_takes_the_layer_that_is_free_when_it_arrives(
     page.goto(f"{live_server.url}/en-construccio/peces-llistat/")
     held = []
     page.route("**/tarda/", lambda route: held.append(route))
-    page.evaluate(
-        """() => {
-          document.querySelector('main').insertAdjacentHTML('beforeend', '<a href="/tarda/" data-dialeg>Tarda</a>');
-        }"""
-    )
+    link = '<a href="/tarda/" data-dialeg>Tarda</a>'
+    page.locator("main").evaluate("(m, html) => m.insertAdjacentHTML('beforeend', html)", link)
     page.get_by_role("link", name="Tarda").click()
     opener = page.locator("summary", has_text="Treu el document")
     opener.click()
