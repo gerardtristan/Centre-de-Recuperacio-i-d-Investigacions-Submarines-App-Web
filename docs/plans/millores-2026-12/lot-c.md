@@ -71,8 +71,8 @@
 - **Com s'ha fet la (b) (28/12/2026):** les adreces, els permisos i els noms de codi no canvien (`administration:guest_links`, M5). Canvia també el nom que la gent llegeix al catàleg de permisos, al registre d'activitat i a «Reenvia un enllaç de pagament».
   - **L'acció principal és el compte:** a la llista, el nom porta a la fitxa, on hi ha la invitació; l'enllaç de pagament és un botó petit.
   - **Després de pagar,** la pàgina del pagament i la de l'enllaç conviden a crear el compte només quan el servidor té el càrrec pagat. El text és el mateix per a tothom i porta a «Crea el compte», que tampoc no diu si el correu ja en té. No surt a un menor de 14 anys, a qui no té correu a la fitxa ni a qui ja ha entrat amb un compte.
-  - **A la fitxa,** la data de l'última invitació la veu qui té P24. El motiu pel qual no se'n pot enviar cap, només qui la podria enviar (M2 i P24): «Té menys de 14 anys» diria més que la franja d'edat a qui no té C1 (RN-M01-48). Sense P24, la fitxa no diu res del compte.
-  - **Criteri 6:** una sola condició, `guest_links.without_account()`, per a les dues pantalles. La de pagaments porta, a més, els socis que encara no tenen compte.
+  - **A la fitxa,** la data de l'última invitació la veu qui té P24. El motiu pel qual no se'n pot enviar cap, només qui la podria enviar (M2 i P24): i sense C1 no diu que és per l'edat (RN-M01-48). Dos clics seguits envien un sol correu. Sense P24, la fitxa no diu res del compte.
+  - **Criteri 6:** una sola condició, `guest_links.without_account()`, per a les dues pantalles. La de pagaments porta, a més, els socis i els administradors que encara no tenen compte personal.
 
 <a id="enc-141"></a>
 ## ENC-141 · CLAUDE.md, la frase dels comptes · PILOT · S · `risc:alt` (CLAUDE.md) · **espera el «fusiona la #N» del propietari**

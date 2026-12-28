@@ -61,6 +61,8 @@ NOTICE_TEMPLATE = "alta-aprovada"
 SWITCH = "accounts.invite_new_users"
 MANAGE = "core.people.manage"  # M2, com el reenviament de la fitxa del soci
 NON_MEMBERS = "members.non_members.view"  # P24: la fitxa de no soci
+BIRTH_DATE = "members.field.birth_date"  # C1: sense, no es diu que té menys de 14 anys
+QUICK = timedelta(minutes=1)  # dos clics seguits: un sol correu
 NEW_ACTOR = audit.system(SWITCH)
 LEFT = "left"  # `members.Member.Status.LEFT`: un exsoci compta com a no soci
 CREATED = "accounts.invitation.created"
@@ -245,10 +247,13 @@ class AccountStatus:
     reason: str = ""  # per què no en pot rebre cap; buit si en pot rebre
 
 
-def account_status(person) -> AccountStatus:
+def account_status(person, *, birth_date=True) -> AccountStatus:
+    """`birth_date`: si qui ho mira té C1; sense, el motiu no diu l'edat (RN-M01-48)."""
     if has_personal_account(person):
         return AccountStatus(has_account=True)
     reason = _why_not(person)
+    if not birth_date and _under_min_age(person):
+        reason = _("No pot rebre la invitació del compte.")
     if not reason and _email_taken(person):  # què cal fer, sense dir quin cas és ni de qui
         reason = _(
             "Aquest correu no serveix per crear el compte. Si també és en una altra fitxa, "
@@ -276,12 +281,15 @@ def resend(person, *, by, request=None) -> str:
         raise Http404
     with transaction.atomic():
         person = _locked(person)
-        status = account_status(person)
+        status = account_status(person, birth_date=has_perm(by, BIRTH_DATE))
         if status.has_account:
             return _("Ja té compte.")
         if status.reason:
             return status.reason
         now, sent = timezone.now(), AccountInvitation.objects.filter(person=person)
+        recent = sent.filter(created_at__gt=now - QUICK, created_by=by)
+        if recent.filter(invalidated_at__isnull=True).exists():
+            return ""  # el segon clic: l'enllaç del primer continua servint
         if any(
             sent.filter(created_at__gt=now - window.period).count() >= window.max_count
             for window in limits.RECIPIENT_WINDOWS
