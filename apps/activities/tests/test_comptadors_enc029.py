@@ -26,7 +26,7 @@ SESSIONS = reverse("administration:attendance_sessions")
 
 def listed(client, query):
     """Quantes activitats diu la llista que hi ha amb el filtre."""
-    return client.get(ACTIVITIES + query).context["page"].paginator.count
+    return client.get(ACTIVITIES + query).context["listing"].page.paginator.count
 
 
 # --- Activitats fetes i no tancades ---------------------------------------------------------------
@@ -79,7 +79,10 @@ def test_without_ac11_the_filter_is_not_offered_and_the_count_is_zero(
         role__code=R.COURSES_MANAGER, permission_code=permissions.REINFORCEMENT_DECIDE
     ).delete()
     page = login_as(manager, AREA_ADMIN).get(ACTIVITIES + "?estat=reforc")
-    assert page.context["state"] == "" and "Amb reforç per resoldre" not in page.content.decode()
+    assert (
+        page.context["by_reinforcement"] is False
+        and "Amb reforç per resoldre" not in page.content.decode()
+    )
     assert reinforcement.to_decide_count(manager) == 0
 
 

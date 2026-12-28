@@ -101,7 +101,7 @@ def test_the_list_is_paged(three, admin):  # noqa: F811
         for n in range(60)
     )  # fmt: skip
     client = admin_client(admin)
-    html = main_of(client.get(URL).content.decode())
+    html = main_of(client.get(URL + "?ordre=correu").content.decode())
     assert "61 subscripcions" in html and "Pàgina 1 de 2" in html and "s058@" not in html
-    assert "s058@example.org" in client.get(URL + "?pagina=2").content.decode()
+    assert "s058@example.org" in client.get(URL + "?ordre=correu&pagina=2").content.decode()
     assert len(client.post(URL).content.splitlines()) == 62  # el fitxer, sencer

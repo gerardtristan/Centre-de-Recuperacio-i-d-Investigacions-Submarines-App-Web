@@ -107,7 +107,7 @@ def test_without_the_list_permission_or_the_section_not_found(make_admin, member
         fragment(member, "historial")
     ).status_code == 404  # fmt: skip
     client = client_for(make_admin(R.ADMINISTRATOR))
-    assert client.get(fragment(member, "pagaments")).status_code == 404
+    assert client.get(fragment(member, "inventada")).status_code == 404
     gone = reverse("administration:member_section", args=[987654, "historial"])
     assert client.get(gone).status_code == 404
 

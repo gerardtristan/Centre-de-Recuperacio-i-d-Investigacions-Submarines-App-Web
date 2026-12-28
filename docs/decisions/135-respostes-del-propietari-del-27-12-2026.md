@@ -15,6 +15,7 @@ En construir la primera onada de la 134 van sortir sis preguntes. El propietari 
 | Pregunta | Resposta | Què vol dir | Codi | Confirma |
 |---|---|---|---|---|
 | P-1274 | **A** | Ningú no resol la devolució d'un càrrec seu: la fa, la descarta o anul·la el càrrec un altre compte amb el permís | Ja construït (#1151) | junta i tresorer |
+| P-1275 | **B** | Les activitats i els pagaments surten a la fitxa del soci, cada secció només per a qui en té permís. Vegeu el punt 5 | Fet a l'ENC-123 | — |
 | P-1290 | **Una altra: surt el nom** | Una sol·licitud d'alta ja resolta ensenya el nom de la persona, a més de l'estat, qui l'ha resolta i quan, el motiu, el tipus i, amb P4, el número de soci. Vegeu el punt 4 | Complement de l'ENC-136 | secretaria |
 | P-1291 | **A** | «Corregeix» es queda per als registres antics de llicència fins que passin a «Llicències» | Ja construït (ENC-133) | secretaria |
 | P-1292 | **A** | A la fitxa només s'hi apunten llicències vigents i amb número. No afecta la tramitació d'una llicència nova: vegeu el punt 1 | Ja construït (ENC-133) | secretaria |
@@ -29,10 +30,11 @@ En construir la primera onada de la 134 van sortir sis preguntes. El propietari 
 2. **La P-1292 només parla de «Ja en té una»**, el formulari per apuntar una llicència que la persona ja té (RN-M06-14).
 3. **Qui no és soci** només pot demanar una llicència de pagament si la junta activa la llicència per a no socis (RN-M06-03). Això no canvia. La inclosa en un curs no en depèn.
 4. **El nom d'una alta resolta (P-1290)** surt perquè l'historial digui de qui era cada alta. Avui cap llista no ensenya les altes resoltes (MAN-87), així que «Altes pendents» tindrà també un «Historial», la més recent primer. La resta de dades de la persona (naixement, document, adreça, contacte i textos acceptats) continuen sense sortir-hi. Ho veu qui ja podia veure les altes (P3a). Si les dades de la persona s'han anonimitzat, hi surt la referència i no el nom.
+5. **Activitats i pagaments a la fitxa (P-1275)** demanen el permís de la pantalla on la dada ja es veia. Les activitats, el de la fitxa d'una activitat (AC7) i, a més, el de la llista de participants (AC8), que és qui diu quines persones hi van inscrites, amb el seu abast. Els pagaments, el del llistat de pagaments (B6). Cap permís ni rol no canvia: amb la configuració inicial les veuen el tresorer i l'administrador, i la secretaria no.
 
 ## Conseqüències
 
-- [`pendents.md`](pendents.md): les sis passen a «Resolts». El [tauler](tauler-preguntes.yml) només conserva les obertes.
+- [`pendents.md`](pendents.md): les sis i la P-1275 passen a «Resolts». El [tauler](tauler-preguntes.yml) només conserva les obertes.
 - Comença l'onada 2 de la [134](../plans/millores-2026-12/README.md).
 
 ## Font
@@ -44,3 +46,7 @@ Missatges escrits del propietari del 27/12/2026:
 I, més tard, sobre la P-1290:
 
 > perdó, ha de sortir el nom ja que així es veu un historial ordenat en el que pots saber de qui era aquella alta.
+
+I, sobre la P-1275, a l'opció «B: hi surten totes dues coses, cadascuna només per a qui en té permís»:
+
+> si, aquesta

@@ -64,6 +64,11 @@ def _with_role(account, code):
     return account
 
 
+def ask(client, params):
+    """El text buscat va per POST (ENC-121); els filtres, també a l'adreça."""
+    return client.post(URL, params) if "q" in params else client.get(URL, params)
+
+
 def actions_in(response):
     return [row["entry"].action for row in response.context["rows"]]
 
@@ -199,9 +204,9 @@ def test_admin_home_link_only_with_permission(people):
         {"action": "auth.login_succeeded"},
         {"action": "roles.assigned"},
         {"target_type": "accounts.account"},
-        {"account": "marta.m6"},
-        {"date_from": "2026-11-01", "date_to": "2026-11-01"},
-        {"date_from": "2026-11-05"},
+        {"q": "marta.m6"},
+        {"des_de": "2026-11-01", "fins_a": "2026-11-01"},
+        {"des_de": "2026-11-05"},
         {"pagina": "999"},
         {"pagina": "-1"},
         {"pagina": "res"},
@@ -210,7 +215,7 @@ def test_admin_home_link_only_with_permission(people):
     ],
 )
 def test_p20_never_sees_other_entries_whatever_the_query(people, log, params):
-    response = client_for(people["p20"]).get(URL, params)
+    response = ask(client_for(people["p20"]), params)
     assert response.status_code == 200
     assert all(a.startswith("members.") for a in actions_in(response))
     # El text pot repetir el valor manipulat a l'error del filtre; les dades, mai.
@@ -220,7 +225,7 @@ def test_p20_never_sees_other_entries_whatever_the_query(people, log, params):
 
 
 def test_p20_filter_choices_only_offer_member_values(people, log):
-    form = client_for(people["p20"]).get(URL).context["form"]
+    form = client_for(people["p20"]).get(URL).context["listing"].form
     actions = [value for value, _ in form.fields["action"].choices if value]
     # Per ordre del nom que es llegeix («Estat…», la que no en té i «Tipus…»), no de la clau.
     assert actions == ["members.status_changed", "members.profile_changed", "members.type_changed"]
@@ -229,7 +234,7 @@ def test_p20_filter_choices_only_offer_member_values(people, log):
 
 def test_manipulated_choice_is_an_error_and_does_not_filter(people, log):
     response = client_for(people["p20"]).get(URL, {"action": "auth.login_succeeded"})
-    assert "action" in response.context["form"].errors
+    assert "action" in response.context["listing"].form.errors
     assert len(actions_in(response)) == 3
 
 
@@ -371,11 +376,11 @@ def test_lists_and_amounts_are_readable(people, target, field, stored, expected)
 @pytest.mark.parametrize(
     ("params", "expected"),
     [
-        ({"date_from": "2026-11-04"}, ["roles.assigned", "members.profile_changed"]),
-        ({"date_to": "2026-11-02"}, ["members.status_changed", "auth.login_succeeded"]),
-        ({"date_from": "2026-11-03", "date_to": "2026-11-03"}, ["members.type_changed"]),
-        ({"account": "PAU.P20"}, ["members.type_changed"]),
-        ({"account": "ningu.existeix"}, []),
+        ({"des_de": "2026-11-04"}, ["roles.assigned", "members.profile_changed"]),
+        ({"fins_a": "2026-11-02"}, ["members.status_changed", "auth.login_succeeded"]),
+        ({"des_de": "2026-11-03", "fins_a": "2026-11-03"}, ["members.type_changed"]),
+        ({"q": "PAU.P20"}, ["members.type_changed"]),
+        ({"q": "ningu.existeix"}, []),
         ({"action": "members.status_changed"}, ["members.status_changed"]),
         ({"target_type": "accounts.account"}, ["roles.assigned", "auth.login_succeeded"]),
         (
@@ -384,9 +389,9 @@ def test_lists_and_amounts_are_readable(people, target, field, stored, expected)
         ),
         (
             {
-                "date_from": "2026-11-02",
-                "date_to": "2026-11-04",
-                "account": "marta.m6",
+                "des_de": "2026-11-02",
+                "fins_a": "2026-11-04",
+                "q": "marta.m6",
                 "action": "members.status_changed",
                 "target_type": "members.member",
                 "target_id": "7",
@@ -396,15 +401,15 @@ def test_lists_and_amounts_are_readable(people, target, field, stored, expected)
     ],
 )
 def test_filters(people, log, params, expected):
-    response = client_for(people["m6"]).get(URL, params)
-    assert response.context["form"].errors == {}
+    response = ask(client_for(people["m6"]), params)
+    assert response.context["listing"].form.errors == {}
     assert actions_in(response) == expected
 
 
 def test_date_range_backwards_is_an_error(people, log):
-    params = {"date_from": "2026-11-05", "date_to": "2026-11-01"}
-    response = client_for(people["m6"]).get(URL, params)
-    assert "date_to" in response.context["form"].errors
+    params = {"des_de": "2026-11-05", "fins_a": "2026-11-01"}
+    response = ask(client_for(people["m6"]), params)
+    assert "fins_a" in response.context["listing"].form.errors
 
 
 def test_pagination_keeps_filters_and_order(people):
@@ -420,8 +425,8 @@ def test_pagination_keeps_filters_and_order(people):
     assert len(first.context["rows"]) == 50
     assert first.context["rows"][0]["entry"].target_id == "50"
     content = first.content.decode()
-    assert "action=members.status_changed" in content
-    assert "pagina=2" in content
+    assert 'value="members.status_changed" selected' in content
+    assert 'name="pagina" value="2"' in content
     second = client.get(URL, {"action": "members.status_changed", "pagina": "2"})
     assert [r["entry"].target_id for r in second.context["rows"]] == ["0"]
 
@@ -429,7 +434,7 @@ def test_pagination_keeps_filters_and_order(people):
 # --- Només lectura (CA-14.3) --------------------------------------------------------------
 
 
-@pytest.mark.parametrize("method", ["post", "put", "patch", "delete"])
+@pytest.mark.parametrize("method", ["put", "patch", "delete"])
 @pytest.mark.parametrize("who", ["m6", "p20"])
 def test_no_write_methods(people, log, method, who):
     before = list(AuditEntry.objects.values_list("id", "action", "old_value", "new_value"))
@@ -439,18 +444,23 @@ def test_no_write_methods(people, log, method, who):
     assert after == before
 
 
+def test_a_post_only_searches(people, log):
+    before = list(AuditEntry.objects.order_by("pk").values())
+    data = {"q": "estat", "id": log["status"].pk, "reason": "x", "old_value": "x"}
+    assert client_for(people["m6"]).post(URL, data).status_code == 200
+    assert list(AuditEntry.objects.order_by("pk").values()) == before
+
+
 def test_screen_offers_no_way_to_modify_or_delete(people, log):
     content = main_of(client_for(people["m6"]).get(URL).content.decode())
     forms = re.findall(r"<form\b[^>]*>", content)
-    assert len(forms) == 1  # només el dels filtres
-    assert 'method="get"' in forms[0]
-    assert "csrfmiddlewaretoken" not in content
+    assert len(forms) == 1  # només la barra, que busca i filtra aquest mateix llistat
+    assert f'action="{URL}"' in forms[0] and f'hx-post="{URL}"' in forms[0]
+    assert content.count("hx-post") == 1
     for marker in (
-        "hx-post",
         "hx-put",
         "hx-patch",
         "hx-delete",
-        'method="post"',
         "Esborra",
         "Edita",
         "Modifica",
@@ -538,26 +548,26 @@ def grants_log(people, log, make_admin):  # noqa: F811
         {"target_type": "core.setting"},
         {"target_type": "members.member", "target_id": "7"},
         {"target_id": "7"},
-        {"account": "marta.m6"},
-        {"date_from": "2026-11-01", "date_to": "2026-11-30"},
+        {"q": "marta.m6"},
+        {"des_de": "2026-11-01", "fins_a": "2026-11-30"},
         {"pagina": "999"},
         {"abast": "all", "permis": "core.audit.view", "show_ip": "1"},
     ],
 )
 def test_aj11_sees_only_grants_entries_whatever_the_query(grants_log, params):
-    response = client_for(grants_log).get(URL, params)
+    response = ask(client_for(grants_log), params)
     assert response.status_code == 200
     assert actions_in(response) == ["grants.application_transitioned"]
     content = response.content.decode()
     assert "192.0.2." not in content and "Adreça IP" not in content
     assert "Només hi surten les entrades dels ajuts." in content
-    form = response.context["form"]
+    form = response.context["listing"].form
     assert [v for v, _ in form.fields["action"].choices if v] == ["grants.application_transitioned"]
     assert [v for v, _ in form.fields["target_type"].choices if v] == ["grants.grantapplication"]
 
 
 def test_aj11_other_accounts_of_the_log_are_not_revealed(grants_log):
-    page = client_for(grants_log).get(URL, {"account": "pau.p20"})
+    page = ask(client_for(grants_log), {"q": "pau.p20"})
     assert actions_in(page) == []  # en Pau té entrades, però cap d'ajuts
 
 
