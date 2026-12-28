@@ -17,6 +17,7 @@ from django.utils import timezone
 from apps.core import audit
 from apps.core.models import Charge
 
+from . import documents
 from . import events as licence_events
 from .models import Licence, ValidityRule
 from .services import propose_refund
@@ -46,6 +47,7 @@ def lapse_overdue(today: datetime.date | None = None) -> int:
             charge = Charge.objects.select_for_update().filter(pk=licence.charge_id).first()
             if charge is not None and charge.status == Charge.Status.PAID:
                 propose_refund(licence, charge, REASON)
+            documents.close_identity(licence)
             # CA-M06-23: també a qui tramita (LC5).
             licence_events.notify(
                 "licences.file", "avis-llicencia-no-tramitada",

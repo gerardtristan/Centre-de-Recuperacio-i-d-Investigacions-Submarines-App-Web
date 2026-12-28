@@ -251,6 +251,18 @@ opcions:
       des de l'editor de permisos, sense canviar res del programa.
     data: 2026-12-28
 
+  P-1285:
+    opcions:
+      A: "No: s'accepta qualsevol data futura, com ara."
+      B: "Sí: com a màxim, d'aquí a 10 anys. Més enllà, el formulari demana que es repassi la data."
+      C: "Sí: com a màxim, d'aquí a 2 anys."
+      D: "Una altra opció: la dius tu."
+    recomanada: B
+    perque: >-
+      Un any mal escrit (2999 en lloc de 2029) fa que la llicència sembli vigent sempre i que els seus documents
+      no s'esborrin mai. Amb 10 anys hi cap qualsevol llicència de debò.
+    data: 2026-12-28
+
   P-1287:
     opcions:
       A: "Sí, amb el filtre «Pendent de confirmar», a la pantalla i també al fitxer CSV."

@@ -3,7 +3,7 @@ de l'espai de noms `administration` (sessió d'administració i TOTP). Cap ruta 
 
 from django.urls import path
 
-from . import confirm_views, declare_views, views
+from . import confirm_views, declare_views, document_views, views
 
 urlpatterns = [
     # T-M06-24: pendents de confirmar (LC5).
@@ -22,6 +22,11 @@ urlpatterns = [
         "llicencies/ja-en-te/persona/",
         declare_views.person_search_view,
         name="licences_declare_person_search",
+    ),
+    path(  # ENC-134 (LC12 i, el d'identitat, també C2)
+        "llicencies/documents/<int:attachment_id>/",
+        document_views.document_view,
+        name="licence_document",
     ),
     path("llicencies/exporta/", views.export_view, name="licences_export"),
     path("llicencies/preus/", views.prices_view, name="licences_prices"),
