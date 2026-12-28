@@ -34,8 +34,8 @@ from apps.members import licences as record_licences
 from apps.members.services import is_member
 from apps.payments import refunds
 
+from . import documents, prices
 from . import events as licence_events
-from . import prices
 from .dates import expires_on
 from .models import (
     IN_PROGRESS,
@@ -527,6 +527,7 @@ def cancel(licence: Licence, reason: str, *, actor) -> Licence:
     elif charge is not None and charge.status == Charge.Status.PAID:
         propose_refund(licence, charge, reason)
     licence_events.emit(licence, events.LICENCE_CANCELLED)
+    documents.close_identity(licence, by=actor)
     audit.record(
         ACTION_CANCELLED, actor=actor, target=licence, field="status", old=previous,
         new=Licence.Status.CANCELLED, reason=reason,
