@@ -123,6 +123,11 @@ def test_what_is_typed_while_the_list_loads_is_kept(page, live_server, club):
     page.keyboard.type("!")
     expect(search).to_have_value("garXYZ!")
     expect(page.get_by_label("Estat del soci")).to_have_value("active")
+    notice = page.get_by_text("Hi ha filtres sense aplicar")
+    expect(notice).to_be_visible()
+    page.unroute(f"**{path}")
+    page.get_by_role("button", name="Filtra").click()
+    expect(notice).to_be_hidden()
 
 
 def test_the_keyboard_stays_in_the_pages(page, live_server, club):
