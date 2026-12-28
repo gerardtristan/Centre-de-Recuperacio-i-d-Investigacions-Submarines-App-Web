@@ -1162,3 +1162,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [P-1293](P-1293.md) | El nom d'un soci porta a la seva fitxa també a remeses, retornats, devolucions, conciliació i pagament a mà | 27/12/2026 21:55 | bb025fb9 | 1.521 unitàries i 33 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [ENC-132 (a, b)](ENC-132.md) | De la fitxa d'un soci es va al seu mandat, i la conciliació explica els tres passos | 27/12/2026 22:35 | 0712c121 | 2.108 unitàries i 21 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [ENC-126 (c)](ENC-126c.md) | Les finestres d'afegir i la fitxa d'un pagament marquen la seva entrada del menú | 27/12/2026 21:05 | b9104e42 | 20 de navegació | [A comprovar] |
+| [ENC-132 (c)](ENC-132c.md) | Una pantalla que només es pot mirar ho diu, i diu quins rols hi poden fer canvis | 28/12/2026 08:46 | 5bd4f2db | 2.550 unitàries i 36 de navegador (les dels fitxers tocats) | [A comprovar] |
