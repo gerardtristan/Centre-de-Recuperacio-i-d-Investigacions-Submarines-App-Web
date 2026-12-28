@@ -51,7 +51,7 @@ def test_the_titles_are_plain_and_the_detail_is_a_link_below(make_admin):  # noq
     page = main_of(admin_client(make_admin(R.SECRETARY)).get(URL).content.decode())
     assert '<h2 id="bloc-active_members">Socis actius</h2>' in page  # sense enllaç al títol
     members = reverse("administration:members_list")
-    assert f'<a href="{members}">Veure el detall' in page
+    assert f'<a href="{members}?estat=active">Veure els 0 socis<' in page  # filtrat (ENC-129)
 
 
 def activity_block(client, period="year"):
@@ -85,11 +85,13 @@ def test_pending_contact_messages_link_to_the_inbox_only_with_the_permission(
     monkeypatch.setattr(panels.website, "counts", lambda: counts)
     inbox = reverse("administration:website_contact")
     secretary = admin_client(make_admin(R.SECRETARY))  # WP5
-    assert f'href="{inbox}"' in main_of(secretary.get(panel_url("communication")).content.decode())
+    assert f'href="{inbox}?estat=new"' in main_of(
+        secretary.get(panel_url("communication")).content.decode()
+    )
     cache.clear()
     treasurer = admin_client(make_admin(R.TREASURER))  # DB1, sense WP5
     page = main_of(treasurer.get(panel_url("communication")).content.decode())
-    assert "Missatges de contacte pendents" in page and f'href="{inbox}"' not in page
+    assert "Missatges de contacte pendents" in page and f'href="{inbox}' not in page
 
 
 def test_a_negative_balance_says_so_in_text(make_admin, monkeypatch):  # noqa: F811

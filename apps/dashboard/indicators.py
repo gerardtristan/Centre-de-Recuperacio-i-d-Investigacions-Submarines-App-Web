@@ -8,15 +8,20 @@ sota la definició i mai la substitueix (RN-M08-03, opció B de P-488).
 
 `source` és el servei de lectura del mòdul que dona la xifra (M08-2); el dashboard no recalcula
 res (RN-M08-04). `detail_permission` i `detail_route` són l'enllaç al detall: el bloc només
-enllaça si el compte té aquell permís, i el mòdul el torna a comprovar (RN-M08-05).
+enllaça si el compte té aquell permís, i el mòdul el torna a comprovar (RN-M08-05). Amb
+`detail_filters`, el llistat s'obre ja filtrat i dona la mateixa xifra (ENC-129; `details.py`).
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 from django.utils.functional import Promise
 from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext_lazy
 
 from apps.core import business_settings
+
+from . import details
 
 HELP_TEXT = "dashboard.help_text"  # família d'ajustos: `dashboard.help_text.<codi>` (P-488)
 CODE_MAX_LENGTH = 60 - len(HELP_TEXT) - 1  # la clau d'un ajust té 60 caràcters com a màxim
@@ -49,6 +54,10 @@ class Indicator:
     kind: str
     detail_permission: str = ""
     detail_route: str = ""
+    detail_filters: Callable | None = None  # (`details.Look`) → filtres de l'adreça, o None
+    detail_label: str | Promise = details.DETAIL
+    # La xifra és l'estat d'un dia i el llistat només sap el d'avui: d'un altre dia, sense enllaç.
+    snapshot: bool = False
 
     def __post_init__(self):
         problems = []
@@ -92,12 +101,38 @@ FEES = ("members.fees.view", "administration:fees")  # P10
 LICENCES = ("licences.list", "administration:licences")  # LC4
 ACTIVITY_REPORTS = ("activities.reports.view", "administration:activity_reports")  # AC20
 EQUIPMENT_STOCK = ("equipment.stock.view", "administration:equipment_reports")  # MT4
-EQUIPMENT_REVIEWS = ("equipment.reviews.manage", "administration:equipment_reports")  # MT11
+EQUIPMENT_REVIEWS = ("equipment.reviews.manage", "administration:equipment_reviews")  # MT11
 GRANTS = ("grants.view", "administration:grants_calendar")  # AJ3
 TREASURY = ("treasury.view", "administration:treasury_accounts")  # T1
 WITHOUT_INVOICE = ("expenses.pay", "administration:expenses_without_invoice")  # MG2
 MANDATES = ("payments.mandates.view", "administration:payments_campaign")  # A4
 CONTACT = ("website.contact", "administration:website_contact")  # WP5, la safata de contacte
+
+# Cada llistat, ja filtrat (ENC-129), amb la xifra al text de l'enllaç: permís, ruta, filtres, text
+# i si la xifra és l'estat d'un dia (`Indicator.snapshot`).
+ACTIVE = (
+    *MEMBERS, details.fixed(estat="active"),
+    ngettext_lazy("Veure %(n)s soci", "Veure els %(n)s socis", "n"), True,
+)  # fmt: skip
+JOINED = (
+    *MEMBERS, details.joined, ngettext_lazy("Veure %(n)s alta", "Veure les %(n)s altes", "n"),
+)  # fmt: skip
+UNPAID = (
+    *FEES, details.fixed(estat="unpaid"),
+    ngettext_lazy("Veure %(n)s impagat", "Veure els %(n)s impagats", "n"), True,
+)  # fmt: skip
+TO_RENEW = (
+    *LICENCES, details.fixed(estat="to_renew"),
+    ngettext_lazy("Veure %(n)s llicència", "Veure les %(n)s llicències", "n"), True,
+)  # fmt: skip
+TO_REVIEW = (  # sense filtre: la pantalla ja només ensenya les que vencen
+    *EQUIPMENT_REVIEWS, details.fixed(),
+    ngettext_lazy("Veure %(n)s peça", "Veure les %(n)s peces", "n"), True,
+)  # fmt: skip
+PENDING = (
+    *CONTACT, details.pending,
+    ngettext_lazy("Veure %(n)s missatge", "Veure els %(n)s missatges", "n"),
+)  # fmt: skip
 
 
 def _i(code, panels, name, definition, source, unit, kind, detail=("", "")):
@@ -109,13 +144,13 @@ CATALOG = _catalog(
     # General
     _i("active_members", ("general",), _("Socis actius"),
        _("Socis amb l'estat «actiu» el darrer dia del període."),
-       "members.stats", "count", "people", MEMBERS),
+       "members.stats", "count", "people", ACTIVE),
     _i("new_members", ("general",), _("Altes del període"),
        _("Socis amb la data d'alta dins del període."),
-       "members.stats", "count", "people", MEMBERS),
+       "members.stats", "count", "people", JOINED),
     _i("unpaid_members", ("general", "members"), _("Socis impagats"),
        _("Socis amb l'estat «impagat» el darrer dia del període."),  # RN-M01-07
-       "members.stats", "count", "people", FEES),
+       "members.stats", "count", "people", UNPAID),
     # RN-M02-07: les places ocupades.
     _i("free_places", ("general",), _("Places lliures a les properes activitats"),
        _("Places totals menys places ocupades (inscripcions pendents de pagament, confirmades "
@@ -128,11 +163,11 @@ CATALOG = _catalog(
     _i("licences_to_renew", ("general", "members"), _("Llicències per renovar"),
        _("Llicències vigents que caduquen dins dels dies de «per renovar» de les "
          "llicències."),  # VC-41
-       "licences.expiring", "count", "people", LICENCES),
+       "licences.to_renew", "count", "people", TO_RENEW),
     _i("equipment_to_review", ("general",), _("Material per revisar"),
        _("Equips que no són de baixa amb la revisió vençuda o dins dels dies d'avís de les "
          "revisions del material."),  # RN-M03-15
-       "equipment.stock", "count", "other", EQUIPMENT_REVIEWS),
+       "equipment.stock", "count", "other", TO_REVIEW),
     _i("grants_closing", ("general",), _("Ajuts que tanquen aviat"),
        _("Dates del calendari dels ajuts (tancaments, respostes previstes, justificacions i "
          "requeriments) d'avui fins al tram d'avís més llarg dels ajuts."),  # VC-36
@@ -192,7 +227,7 @@ CATALOG = _catalog(
        "members.stats", "count", "people", MEMBERS),
     _i("active_by_type", ("members",), _("Socis actius per tipus"),
        _("Socis amb l'estat «actiu» el darrer dia del període, per tipus de soci."),
-       "members.stats", "count", "people", MEMBERS),
+       "members.stats", "count", "people", ACTIVE),
     _i("retention", ("members",), _("Retenció"),
        _("1 − baixes del període / socis actius el primer dia del període."),
        "members.stats", "percent", "people", MEMBERS),
@@ -206,7 +241,7 @@ CATALOG = _catalog(
        "website.counts", "count", "people"),
     _i("pending_contact_messages", ("communication",), _("Missatges de contacte pendents"),
        _("Missatges del formulari de contacte que encara no s'han respost."),
-       "website.counts", "count", "other", CONTACT),
+       "website.counts", "count", "other", PENDING),
     _i("conference_attendees", ("communication",), _("Assistents a conferències"),
        _("Assistents a les conferències fetes dins del període (encara no disponible)."),
        "history.attendees", "count", "people"),

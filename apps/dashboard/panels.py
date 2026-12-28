@@ -35,7 +35,7 @@ from apps.expenses import services as expenses
 from apps.grants import calendar as grants_calendar
 from apps.grants import totals as grants_totals
 from apps.grants.reminders import DEADLINE_DAYS
-from apps.licences.listing import TO_RENEW_DAYS, expiring
+from apps.licences.listing import to_renew
 from apps.margins.reports import department_report
 from apps.members import services as members
 from apps.members.models import Member
@@ -172,7 +172,7 @@ def low_occupancy(r):
 
 
 def licences_to_renew(r):
-    return expiring(business_settings.get(TO_RENEW_DAYS, r.today), r.today).count()
+    return to_renew(r.today).count()
 
 
 def equipment_to_review(r):
