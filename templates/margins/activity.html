@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n static gastos %}
+{% load i18n static gastos consulta %}
 {# P-M09-D (MG5, MG6 i MG7): el marge d'una activitat. Previst mentre no és tancada (i el real, si és feta o cancel·lada); congelat quan es tanca, amb els ajustos posteriors al costat (RN-M09-07) i, si el període s'ha reobert, els moviments tardans i «Recalcula el marge» (ENC-089; RN-M09-24). Cap dada personal, només imports i categories, tret del reforç sense pagar (P-1256): només surt amb B5, i el nom de l'alumne, amb P4. Els formularis només surten amb el permís, però el servidor el torna a comprovar. #}
 {% block title %}{% translate "Marge de l'activitat" %} · C.R.I.S.{% endblock %}
 {% block estils %}<link rel="stylesheet" href="{% static 'css/gastos.css' %}">{% endblock %}
@@ -9,6 +9,7 @@
     <h1>{{ activity.title }}</h1>
     <p class="text-2">{% blocktranslate with start=activity.starts_on|date:"d/m/Y" status=activity.get_status_display %}Comença el {{ start }} · {{ status }}{% endblocktranslate %}</p>
   </header>
+  {% mode_consulta activity %}
   {% for message in messages %}
     {% if message.level_tag == "error" %}<div class="avis avis-error" role="alert">{{ message }}</div>
     {% else %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endif %}

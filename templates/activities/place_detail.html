@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load consulta i18n %}
 {# T-M02-39: fitxa d'un lloc (AC21; amb AC22, els formularis). Dades, preu estàndard d'avui i historial de versions. Un preu nou és una versió amb data no anterior a avui i motiu, i avisa el tresorer (RN-M02-39, RN-AJ-04); no toca cap activitat ja creada (RN-M02-42). Sense AC22 no surt cap control, i el servidor rebutja i registra un intent directe (CA-M02-46). No hi ha cap opció d'esborrar (CA-M02-41). #}
 {% block title %}{{ place.name }} · {% translate "Llocs" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -9,6 +9,7 @@
     <h1>{{ place.name }}</h1>
     <p>{% include "activities/_place_status.html" %}</p>
   </header>
+  {% mode_consulta %}
   {% include "activities/_missatges.html" %}
   <dl class="dades-soci">
     <div><dt>{% translate "Preu estàndard d'avui" %}</dt><dd>{% if price %}<span class="import">{{ price.member }}</span> {% translate "(soci)" %} · <span class="import">{{ price.non_member }}</span> {% translate "(no soci)" %}{% else %}{% translate "Sense preu" %}{% endif %}</dd></div>

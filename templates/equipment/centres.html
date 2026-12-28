@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load consulta i18n %}
 {# ENC-022 (a): centres de busseig (T-M03-05 i T-M03-25; MT8). Sense MT8, «no trobat»; amb MT8 de consulta (el responsable de cursos i sortides) es veuen però no surt cap formulari, i el servidor i el servei ho tornen a comprovar. Un centre no s'esborra: es desactiva a la fitxa. Només dades del centre, cap de persones. #}
 {% block title %}{% translate "Centres i tarifes" %} · C.R.I.S.{% endblock %}
 {% block content %}
@@ -9,6 +9,7 @@
     <p class="text-2">{% translate "Els centres de busseig on el club lloga material i el que en cobren. Una tarifa nova no toca els lloguers ja assignats." %}</p>
   </header>
   {% include "accounts/_pestanyes_entrada.html" %}
+  {% mode_consulta %}
   {% include "activities/_missatges.html" %}
   <table class="taula">
     <caption>{% blocktranslate count total=rows|length %}{{ total }} centre{% plural %}{{ total }} centres{% endblocktranslate %}</caption>

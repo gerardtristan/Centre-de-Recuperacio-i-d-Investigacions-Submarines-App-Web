@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n static %}
+{% load consulta i18n static %}
 {# T-M02-20b (AC14; S-M02-14; RN-M02-23): resultats d'una sortida de medi ambient. Amb «Cons.» només es veuen; amb edició es registren quan la sortida ja s'ha fet i es corregeixen (cada canvi, al registre amb el valor anterior). Cap dada de salut. No es publica res. R18-15 (P-1111, RN-M02-68): el formulari té tres blocs (residus, espècies observades i observacions) i hi ha adjunts privats (PDF) de la sortida: es veuen amb AC14, s'obren per la vista de fitxers privats i es pugen amb edició, també abans de la sortida (ENC-078, P-1133 C); AC14 amb edició en retira un amb motiu, sense esborrar el fitxer. Fotos (CA-M02-22; P-41 oberta): només amb l'interruptor encès; amb el permís per a la web (P-845) el 07 les pot publicar; s'obren per la vista de fitxers privats (AC14, amb registre); pujar, retirar i registrar que l'autor ha autoritzat el text nou, amb AC14 (el servidor ho torna a comprovar). L'autor de la plataforma es tria amb el selector de persones (T-M02-61, decisió 112, §6.32): la cerca demana AC14 sobre la sortida, 3 lletres o el número i en torna 10 com a molt, només nom i número; en desar, el servidor torna a comprovar l'id, també el de la drecera «Soc jo». ENC-024 (P-1050 B, decisió 128): si hi surten menors, només AC14 amb edició veu i canvia quines persones hi surten i si tenen el consentiment d'imatges; la junta veu si en falta algun, sense noms; el servidor torna a comprovar AC14, la foto i la persona. #}
 {% block estils %}<script src="{% static 'js/selector-persones.js' %}" defer></script><script src="{% static 'js/zona-magnetica.js' %}" defer></script>{% endblock %}
 {% block title %}{% translate "Resultats ambientals" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
@@ -9,6 +9,7 @@
     <h1>{{ activity.title }}</h1>
     <p class="text-2">{% blocktranslate with start=activity.starts_on|date:"d/m/Y" %}Sortida del {{ start }}. Aquests resultats no es publiquen.{% endblocktranslate %}</p>
   </header>
+  {% mode_consulta activity %}
   {% include "activities/_missatges.html" %}
   {% if result %}
     <dl class="dades-soci">

@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n vigencia fitxes llistats %}
+{% load i18n vigencia fitxes llistats consulta %}
 {# T-M06-09 i T-M06-10 (vistes v1): llistat de llicències amb filtres i venciments (LC4), tramitar, deixar vigent i exportar per a la federació (LC5; RN-M06-11, CA-M06-10). Sense wireframe propi (T-M06-01): segueix les pantalles de la tresoreria. El número, la categoria i el venciment només amb el camp C6 (CA-M06-33); mai la data de naixement ni el document. Els botons només surten amb LC5, però no són el control: el servidor ho torna a comprovar. ENC-027: «Registra un pagament a mà», només amb M14, a una llicència amb el càrrec pendent. #}
 {% block title %}{% translate "Llicències" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -9,6 +9,7 @@
     <h1>{% translate "Llicències federatives" %}</h1>
   </header>
   {% include "accounts/_pestanyes_entrada.html" %}
+  {% mode_consulta %}
   <p class="text-2">{% translate "Totes les llicències, amb l'estat que tenen avui. Les pagades són les que falten per tramitar a la federació." %}</p>
   {% if can_import %}<p class="enllacos"><a href="{% url 'administration:licences_import_m01' %}">{% translate "Passa els registres de la fitxa a llicències" %}</a></p>{% endif %}{# ENC-012: només LC11 #}
   {% if can_declare %}<p class="enllacos"><a href="{% url 'administration:licences_declare' %}">{% translate "Registra la llicència que algú ja té" %}</a></p>{% endif %}{# ENC-045: només LC3 #}

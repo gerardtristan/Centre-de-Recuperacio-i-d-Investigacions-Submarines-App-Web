@@ -163,6 +163,12 @@ MAP = {
         "static/js/llistat.js",
         "static/js/conciliacio.js",
     ),
+    # ENC-132 (c): «Mode consulta»; les pantalles, totes, a test_mode_consulta_enc132 (unitària)
+    "test_mode_consulta_enc132.py": (
+        "templates/core/_mode_consulta.html",
+        "templates/licences/prices.html",
+        "templates/treasury/reconciliation.html",
+    ),
     # ENC-121 (c): inventari, revisions, missatges de contacte, subscriptors i registre d'activitat
     "test_llistats_enc121c.py": (
         "apps/core/views/audit.py",
