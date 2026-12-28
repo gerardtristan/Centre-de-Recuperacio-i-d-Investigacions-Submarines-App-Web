@@ -42,7 +42,12 @@ from apps.members.services import licence_records
 
 from . import events as licence_events
 from .models import Licence, LicenceType, ValidityRule
-from .services import ExpiryBeforeStart, LicenceRequestError, MissingReason
+from .services import (
+    ExpiryBeforeStart,
+    LicenceRequestError,
+    MissingReason,
+    check_not_too_far,
+)
 
 PERMISSION = "licences.import_m01"  # LC11
 CONFIRM_EXPIRY_PERMISSION = "licences.file"  # LC5 (P-447)
@@ -195,6 +200,7 @@ def confirm_expiry(licence: Licence, expires_on, *, actor) -> Licence:
         raise AlreadyConfirmed
     if expires_on < licence.starts_on:
         raise ExpiryBeforeStart
+    check_not_too_far(expires_on)
     previous = licence.expires_on
     licence.expires_on, licence.expiry_confirmed = expires_on, True
     licence.save(update_fields=["expires_on", "expiry_confirmed", "updated_at"])
