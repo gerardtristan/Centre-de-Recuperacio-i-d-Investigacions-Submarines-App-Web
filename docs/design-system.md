@@ -970,6 +970,16 @@ Recurs Reasigna. Peça: `core/calendari/_reassigna.html` amb `reassigna`; cal `r
 - **Error:** si algú ha canviat la sessió mentrestant, el servidor no la trepitja i ho diu a dalt (`avis avis-error`, `role="alert"`). **Carregant:** és un formulari normal.
 - **Permisos:** només qui gestiona activitats; l'instructor no reassigna. El servidor torna a comprovar cada tria en desar.
 
+### 6.45 La vista de mes i canviar una data (ENC-165 c, decisió 134)
+
+Recurs Cartelera. Peces: `core/calendari/_mes.html` (`mes`) i `core/calendari/_moure.html` (`moure`); calen `horario.css` i `calendari-moure.js`. Mostres, amb dades inventades: `/en-construccio/calendari-mes/` i `/en-construccio/moure-activitat/`.
+
+- **Què es veu:** quatre setmanes. Quan el cos fa 52rem o més, graella de dilluns a diumenge; si no, una agenda sense els dies buits. Cada activitat porta el tipus (`xip tipus-curs|activitat`) i l'estat amb signe i nom: «○ Esborrany», «● Oberta», «■ Plena», «✓ Feta».
+- **Moure:** arrossegar-la a un altre dia i «Canvia de data» obren el mateix a la finestra comuna (§6.39). El dia que la rep s'il·lumina. Amb el teclat o en pantalla tàctil, el botó.
+- **Abans de desar:** «Mira què passarà» diu a qui s'avisa, els xocs i el material reservat; amb inscrits, cal un motiu. Sense haver-ho vist no hi ha cap botó per desar.
+- **Buit:** «Aquestes setmanes no hi ha cap activitat.» **Carregant:** el de la finestra comuna. **Error:** si algú ha canviat l'activitat o la data no val, el servidor no la toca i ho diu a dalt (`avis avis-error`, `role="alert"`).
+- **Permisos:** la que no es pot moure (sense permís, feta o cancel·lada) no rep `moure_url`: ni botó ni arrossegament. El servidor ho torna a comprovar en desar.
+
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.
 - El **selector de tema** és un control segmentat de tres opcions, **Sistema / Clar / Fosc** (◐ ○ ●), fet amb botons de ràdio dins d'un `fieldset` amb la llegenda «Tema». Funciona amb el teclat (Tab i fletxes). Cada opció es veu de 32 px d'alt, però té una àrea tàctil de 44 × 44 px (§4). Als prototips, al mòbil només es veuen les icones (el text continua disponible per al lector de pantalla) i a partir de tauleta, la icona i el text. **A la plataforma (T-M01-45), la capçalera de comptes, socis i administració mostra la icona i el text a totes les mides**, com demana la revisió de pantalles; a 320 px el selector passa a la seva fila (`comptes.css`).
