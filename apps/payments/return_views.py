@@ -127,12 +127,14 @@ def _listing(request):
 def _page(request, form=None, *, file_preview=None, file_error=None, status=200):
     request.path = reverse("administration:payments_returns")  # on envia la barra
     found = _listing(request)
+    items = list(found.page)
+    again = returns.retryable(items)
     context = {
         "listing": found,
         "names": has_perm(request.user, NAMES),
         "total": pending_returns().count(),
         "form": form or ReturnForm(),
-        "pending": [(item, returns.can_retry(item)) for item in found.page],
+        "pending": [(item, item.pk in again) for item in items],
         "can_manage": has_perm(request.user, RETURNS, write=True),
         "file_preview": file_preview,
         "file_error": file_error,

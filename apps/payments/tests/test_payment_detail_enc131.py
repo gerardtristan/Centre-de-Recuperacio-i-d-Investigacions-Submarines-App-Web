@@ -476,3 +476,13 @@ def test_the_activity_of_the_charge(make_admin, treasurer):
     assert row.activity.title in html and link in html
     # Sense AC7, el títol sense enllaç.
     assert link not in page(make_admin(R.ADMINISTRATOR, without=["activities.manage"]), attempt)
+
+
+def test_enc_132_a_decision_is_not_said_to_be_the_treasurers(make_admin, to_review, transit):
+    """L'administrador també decideix (RN-RP-23). L'origen «Decisió del tresorer» no surt aquí: es
+    diu la decisió i, amb P4, qui l'ha pres."""
+    admin = make_admin(R.ADMINISTRATOR)
+    reviews.close(to_review, outcome=S.PAID, note=NOTE, by=admin)
+    assert to_review.charge.payments.get().origin == Payment.Origin.TREASURER_DECISION
+    html = page(admin, to_review)
+    assert "Decisió: Pagat" in html and str(admin.person) in html and "tresorer" not in html

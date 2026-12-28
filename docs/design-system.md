@@ -730,7 +730,7 @@ El catàleg tancat de l'[addenda de la 106](planning.md#M07-addenda-106) (RN-M07
 ### 6.28 Editor de la web: la pantalla partida (T-DX-160, decisió 106)
 Del wireframe de l'editor (`design/wireframes/editor-web.html`, T-M07-01) a la pantalla real del pilot (`administration:website_page_editor`, T-M07-06a).
 - **Peça:** `static/css/editor-web.css`. `editor-partit` fa dues columnes a partir de 1024 px: a l'esquerra (5/12), les targetes en l'ordre del document (blocs, bloc triat i patrons i blocs compartits); a la dreta (7/12), la vista prèvia (`editor-previa`), al llarg de totes i fixa en baixar. Al mòbil, una sota l'altra: blocs, bloc triat, vista prèvia i biblioteca. «En compartir» i «Revisar i publicar» van a sota, a tota l'amplada (T-DX-160 part 2).
-- **Vista prèvia amb Probador (T-DX-114):** el marc del recurs (`probador-marc` amb la `probador-barra` i l'adreça de l'esborrany) i, a sobre, el grup «Dispositiu» (`probador-grup` amb un `segmentat`: Mòbil 390, Tauleta 768 i Escriptori 1280, per defecte). `static/js/probador-previa.js` pinta la finestra a l'amplada triada i l'escala perquè càpiga a la columna (`--probador-amplada` i `--probador-escala`), amb l'alçada visible fixa (`editor-marc-vista`). Sense JavaScript, el grup no surt i la vista prèvia fa l'amplada del marc. El tema (clar o fosc) és l'enllaç del servidor que ja hi havia. Del recurs no s'hi fa: la galeria de plantilles com a miniatures vives, el FLIP fins al marc ni el lliscador de color (plantilles i colors són dades de la T-M07-20).
+- **Vista prèvia amb Probador (T-DX-114):** el marc del recurs (`probador-marc` amb la `probador-barra` i l'adreça de l'esborrany) i, a sobre, el grup «Dispositiu» (`probador-grup` amb un `segmentat`: Mòbil 390, per defecte, perquè a la columna de l'editor l'escriptori queda a menys de la meitat i no s'hi pot escriure; Tauleta 768 i Escriptori 1280). `static/js/probador-previa.js` pinta la finestra a l'amplada triada i l'escala perquè càpiga a la columna (`--probador-amplada` i `--probador-escala`), amb l'alçada visible fixa (`editor-marc-vista`). Sense JavaScript, el grup no surt i la vista prèvia fa l'amplada del marc. El tema (clar o fosc) és l'enllaç del servidor que ja hi havia. Del recurs no s'hi fa: la galeria de plantilles com a miniatures vives, el FLIP fins al marc ni el lliscador de color (plantilles i colors són dades de la T-M07-20).
 - **La llista de blocs:** `editor-blocs`, una fila per bloc amb el número (comptador CSS, xifres tabulars), el nom com a enllaç i, si cal, l'`estat` «Amagat». La nansa (`editor-nansa`, amb `data-nansa` per a SortableJS) té 44 × 44 px (B14) i el cursor d'agafar; és només per al ratolí i el dit, perquè «Amunt» i «Avall» fan el mateix amb el teclat. El bloc triat (`aria-current="true"`) porta la vora d'accent més gruixuda a l'esquerra i el fons del pou, i les seves accions a sota, dins de la mateixa fila.
 - **Seguretat:** és només presentació. Cada acció és un formulari amb CSRF que el servidor valida (esquema tancat i WP1); arrossegar només envia el nou ordre.
 
@@ -912,6 +912,17 @@ Una sola finestra (`<dialog>`, `templates/core/_dialeg.html` i `static/js/dialeg
 - Tots són només CSS: sense JavaScript hi són igual, i amb el moviment reduït `tokens.css` els atura.
 - **Els gestos, per mirar-los** (`/en-construccio/recursos-comparacio/`): els tres nostres, funcionant. No s'hi posa cap captura dels originals: el repositori és públic (el propietari, 27/12/2026). Cap recurs es dona per fet fins que el propietari l'hi ha vist i ha dit que sí.
 - **Buit, carregant i error:** els de la peça on el gest viu; el gest no n'afegeix cap.
+
+### 6.41 La barra del soci recorda on eres (Retorno, ENC-174)
+
+Adaptació del recurs Retorno damunt del Ramillete (§6.12), per a l'àrea del soci fins a 1023 px. L'administració al mòbil espera les pestanyes de l'ENC-155.
+
+- **Cada botó de la barra** (Inici, Activitats, Carnet i Quotes) guarda el camí del seu apartat: en tornar-hi, la mateixa pantalla i el mateix punt. Tocar el botó on ja ets torna al principi.
+- **La fletxa** (`.retorn`) surt a dalt del contingut amb el nom de la pantalla anterior («Enrere:» per als lectors). Va al mateix lloc que l'enrere del telèfon; no hi ha cap gest propi.
+- **Què es desa** (`sessionStorage`): adreça, nom i punt de cada pantalla. Mai el que s'escriu, ni les pantalles de pagament. En sortir o en caducar la sessió no en queda res.
+- **Estats.** Buit: al principi de l'apartat no hi ha fletxa. Carregant: el botó tocat diu `aria-busy` mentre es comprova que la pantalla desada encara s'obre. Error: si ja no s'obre, s'obre el principi de l'apartat.
+- **Formulari a mitges:** abans de marxar amb la barra o la fletxa, la finestra comuna (§6.39) ho pregunta.
+- **Sense JavaScript** no canvia res. No s'hi mou res, per tant el moviment reduït no hi afegeix cap cas.
 
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.

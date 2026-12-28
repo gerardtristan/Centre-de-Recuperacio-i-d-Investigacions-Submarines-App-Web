@@ -32,3 +32,8 @@
 @media (min-width: 1024px) {
   .editor-marc-vista { --alt: calc(100dvh - var(--e-8) * 4); }
 }
+
+/* ENC-159: la barra de format, flotant sobre la vista prèvia (escriu-web.js la col·loca). El botó
+   premut es veu pel fons i per la marca, no només pel color. */
+.barra-format { margin: 0; padding: var(--e-2); inset-inline-end: var(--e-2); }
+.barra-format .boto[aria-pressed="true"] { background: var(--c-sistema); color: var(--c-sistema-fons); }

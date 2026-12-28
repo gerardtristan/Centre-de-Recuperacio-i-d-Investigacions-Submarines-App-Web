@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load fitxes i18n llistats static %}
+{% load fitxes i18n icones llistats static %}
 {# T-DX-72 (PR 9b): el títol diu el que queda (D13) i, a sobre, els comptadors de Deposito. A l'escriptori, la taula a tota l'amplada i, amb una línia oberta, la taula (8/12, sense «Càrrecs» i amb el concepte retallat; T-DX-73) i el panell de la línia triada (4/12): els enllaços amb data-panell-enllac hi carreguen amb HTMX la mateixa vista (mateix permís, CSRF i comprovacions), J i K passen de línia i Esc o «Tanca» el tanquen (conciliacio.js). Al mòbil, a la tauleta i sense JavaScript, l'enllaç porta a la pàgina com abans. #}
 {# T-M04-15, segon tall (C5, C6; P-M04-E, passos 3 i 5): línies dels extractes vigents amb l'estat, el concepte (tapat per la importació: cap número de compte ni de targeta) i els càrrecs proposats o casats. Sense wireframe propi (M04-5, «Falten»): mateix patró que «A revisar». Veure-la: T1; «Confirma», «Desfés», «Casa a mà» (T-M04-12e), «Casa amb moviments» (T-M04-12f) i «Exclou»: T4 (P-190). Amagar els formularis no és cap control: les vistes i els serveis tornen a comprovar el permís i l'estat. Del càrrec, només el nom, el concepte i l'import (M04-4). Una línia amb una liquidació del proveïdor (T-M04-13b) en mostra el proveïdor, l'identificador i el net, i «Revisa i confirma…» porta al pas de revisió. #}
 {% block title %}{% translate "Conciliació" %} · C.R.I.S.{% endblock %}
@@ -9,13 +9,26 @@
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Tresoreria · Conciliació" %}</p>
     <h1>{% if open %}{% blocktranslate count n=open %}Queda {{ n }} línia per conciliar{% plural %}Queden {{ n }} línies per conciliar{% endblocktranslate %}{% else %}{% translate "No queda cap línia per conciliar" %}{% endif %}</h1>
-    <p class="text-2">{% translate "Les línies dels extractes importats. La plataforma proposa i una persona confirma. Confirmar posa els càrrecs en «pagat» i apunta l'ingrés al banc; desfer-ho torna els càrrecs a «pendent» i compensa l'ingrés, amb el motiu." %}</p>
+    {% if not can_reconcile %}<p class="text-2">{% translate "Les línies dels extractes importats. La plataforma proposa i una persona confirma. Confirmar posa els càrrecs en «pagat» i apunta l'ingrés al banc; desfer-ho torna els càrrecs a «pendent» i compensa l'ingrés, amb el motiu." %}</p>{% endif %}
     {# MIL-D: la importació de l'extracte demana el seu propi permís (M9); aquí només s'hi enllaça. #}
     {% if can_review or can_import %}<div class="accions">{% if can_review %}<a href="{% url 'administration:treasury_review' %}">{% translate "Mira les línies a revisar" %}</a>{% endif %}{% if can_import %}<a class="boto" href="{% url 'administration:bank_statement' %}">{% translate "Importa un extracte" %}</a>{% endif %}</div>{% endif %}
   </header>
   {% for message in messages %}
     <div class="avis {% if message.level_tag == 'error' %}avis-error{% else %}avis-ok{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>
   {% endfor %}
+  {# ENC-132 (proposta g3.png): els tres passos, per a qui concilia (T4). Es pleguen i el navegador ho recorda (conciliacio.js); sense JavaScript, oberts. #}
+  {% if can_reconcile %}
+    <details class="targeta seccio-plegable" data-passos open>
+      <summary><h2 class="seccio-titol">{% translate "Com es fa" %}</h2><span class="seccio-resum">{% translate "En tres passos" %}</span>{% icona "chevron-right" %}</summary>
+      <div class="seccio-cos">
+        <ol class="graella-targetes">
+          <li><strong>{% translate "El banc diu" %}</strong><p class="text-2">{% translate "Cada línia és un ingrés o una despesa de l'extracte." %}</p></li>
+          <li><strong>{% translate "La plataforma proposa" %}</strong><p class="text-2">{% translate "Busca el càrrec per la referència. Si només hi coincideix l'import, la línia queda a revisar." %}</p></li>
+          <li><strong>{% translate "Tu confirmes" %}</strong><p class="text-2">{% translate "El càrrec passa a «pagat» i l'ingrés queda apuntat al banc. Si t'equivoques, es desfà amb un motiu." %}</p></li>
+        </ol>
+      </div>
+    </details>
+  {% endif %}
   {# Deposito (§6.17): els comptadors, de la mateixa consulta que la llista, sempre del total. Cada fitxa filtra la llista per estat (P2, T-DX-220; el patró d'enllaç de payments/_safata.html); la vista només accepta els estats del model. #}
   <ul class="deposito-comptadors" aria-label="{% translate 'Filtra per estat' %}">
     <li{% if counts.pending %} class="es-pendent"{% endif %}><a href="?estat=pending"{% if status == "pending" %} aria-current="true"{% endif %}><b>{{ counts.pending }}</b> <span>{% blocktranslate count n=counts.pending %}pendent{% plural %}pendents{% endblocktranslate %}</span></a></li>
@@ -71,6 +84,7 @@
                 <ul>
                   {% for item in row.charges %}<li>{% persona item.charge.person %} · {{ item.charge.concept }} · <span class="import">{{ item.amount }}</span></li>{% endfor %}
                 </ul>
+              {% elif row.state.status == "pending" and not row.state.to_review %}<span class="text-2">{% translate "Cap coincidència" %}</span>
               {% else %}—{% endif %}
             </td>
             {% if can_reconcile or can_exclude %}

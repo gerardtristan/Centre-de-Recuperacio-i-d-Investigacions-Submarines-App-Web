@@ -205,3 +205,41 @@ def test_saving_and_sending_the_form_asks_nothing(outing_form):
         )
     expect(chosen(page.get_by_label("Lloc", exact=True))).to_have_text("Illa inventada")
     assert page.asked == []
+
+
+# El navegador pot avisar que la finestra s'ha tancat quan ja se n'obre una altra.
+LATE_CLOSE = """() => document.addEventListener('close', event => {
+  if (!event.isTrusted) return;
+  event.stopImmediatePropagation();
+  setTimeout(() => event.target.dispatchEvent(new Event('close')), 1500);
+}, true)"""
+
+
+def test_a_window_opened_right_after_closing_is_not_emptied(outing_form):
+    page = outing_form
+    page.evaluate(LATE_CLOSE)
+    place = page.get_by_label("Lloc", exact=True)
+    name = page.get_by_role("dialog", name="Lloc nou").get_by_label("Nom")
+    place.select_option(label=ADD)
+    expect(name).to_be_focused(timeout=HTMX)
+    page.keyboard.press("Escape")
+    place.select_option(label=ADD)
+    name.fill("Illa inventada", timeout=HTMX)
+    page.wait_for_timeout(1600)  # l'avís que arriba tard
+    expect(name).to_have_value("Illa inventada")
+    expect(page.locator("dialog[open] h1")).to_have_count(1)
+
+
+def test_sending_the_form_right_after_saving_asks_nothing(outing_form):
+    page = outing_form
+    page.evaluate(LATE_CLOSE)
+    page.get_by_label("Lloc", exact=True).select_option(label=ADD)
+    dialog = page.get_by_role("dialog", name="Lloc nou")
+    dialog.get_by_label("Nom").fill("Illa inventada")
+    dialog.get_by_role("button", name=SAVE).click()
+    expect(dialog).to_be_hidden(timeout=HTMX)
+    with page.expect_navigation(timeout=HTMX):
+        page.locator("form:has(#id_place)").evaluate(
+            "f => { f.noValidate = true; f.requestSubmit() }"
+        )
+    assert page.asked == []

@@ -11,8 +11,19 @@
   if (layers.length < 2 || typeof layers[0].showModal !== 'function') return;
   var loading = false;
 
+  // El navegador avisa que una finestra s'ha tancat una mica més tard; si abans se n'obre una altra,
+  // la neteja es fa llavors, i l'avís que arriba tard no la buida.
+  var pending = new Map();
+  function finish(dialog) {
+    var end = pending.get(dialog);
+    pending.delete(dialog);
+    if (end) end();
+  }
+
   function freeLayer() {
-    return !layers[0].open ? layers[0] : !layers[1].open ? layers[1] : null;
+    var dialog = !layers[0].open ? layers[0] : !layers[1].open ? layers[1] : null;
+    if (dialog) finish(dialog);
+    return dialog;
   }
 
   // Només es perd el que s'ha escrit en una finestra vinguda d'un enllaç: el d'un plegable torna a la pàgina.
@@ -29,6 +40,7 @@
   }
 
   Array.prototype.forEach.call(layers, function (dialog) {
+    dialog.addEventListener('close', function () { if (!dialog.open) finish(dialog); });
     dialog.addEventListener('cancel', function (event) {
       if (!event.cancelable || !hasTyped(dialog)) return;
       event.preventDefault();
@@ -56,12 +68,12 @@
     delete dialog.dataset.enviat;
     delete dialog.dataset.deEnllac;
     if (dialog === layers[1]) layers[0].classList.add('dialeg-enfonsat');
-    dialog.addEventListener('close', function () {
+    pending.set(dialog, function () {
       layers[0].classList.remove('dialeg-enfonsat');
       if (restore) restore();
       body.textContent = '';
       opener.focus();
-    }, { once: true });
+    });
     dialog.showModal();
     // Un formulari curt comença pel primer camp; amb una acció destructiva, pel botó que no fa res
     // (Retorn en un camp l'enviaria). L'acció destructiva mai no té el focus en obrir.
@@ -87,7 +99,7 @@
     });
   }
 
-  function fromLink(dialog, link) {
+  function fromLink(link) {
     if (loading) return;
     loading = true;
     link.setAttribute('aria-busy', 'true');
@@ -100,6 +112,8 @@
       .then(function (html) {
         var part = new DOMParser().parseFromString(html, 'text/html').querySelector('[data-dialeg-contingut]');
         if (!part) throw new Error('part');
+        var dialog = freeLayer();  // mentre es carregava se n'ha pogut obrir una altra
+        if (!dialog) throw new Error('layer');
         var body = dialog.firstElementChild;
         body.appendChild(document.adoptNode(part));
         part.querySelectorAll('form').forEach(function (form) {
@@ -131,15 +145,15 @@
     if (!dialog) return;
     event.preventDefault();
     if (summary) fromDetails(dialog, summary);
-    else fromLink(dialog, link);
+    else fromLink(link);
   });
 
   // Una pregunta des d'un altre guió (per exemple, tancar una pestanya amb canvis sense desar):
   // retorna fals si no hi pot haver finestra, i qui la crida decideix.
   window.crisPregunta = function (question, text, yes, no, confirmed) {
+    var opener = document.activeElement;  // abans de la neteja de freeLayer, que mou el focus
     var dialog = freeLayer();
     if (!dialog) return false;
-    var opener = document.activeElement;
     var body = dialog.firstElementChild;
     function add(parent, tag, content, className) {
       var node = document.createElement(tag);

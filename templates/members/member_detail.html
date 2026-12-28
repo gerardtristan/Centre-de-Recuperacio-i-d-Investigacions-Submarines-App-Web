@@ -28,6 +28,8 @@
       <div><dt>{% translate "Tipus" %}</dt><dd>{{ member.type.name }}</dd></div>
       <div><dt>{% translate "Estat del soci" %}</dt><dd>{% include "members/_member_status.html" %}</dd></div>
       {% if vis.fees %}<div><dt>{% translate "Quota" %}</dt><dd>{% include "members/_fee_state.html" %}</dd></div>{% endif %}
+      {# ENC-132: només amb A4; «Mètodes i mandats» el torna a demanar i mai no desxifra l'IBAN. #}
+      {% if payment_method %}<div><dt>{% translate "Mètode de pagament" %}</dt><dd><a href="{% url 'administration:payments_mandates' %}?soci={{ member.pk }}">{{ payment_method }}</a></dd></div>{% endif %}
       {% if age_band %}<div><dt>{% translate "Edat" %}</dt><dd>{{ age_band.label }}</dd></div>{% endif %}
       {% if vis.full %}
         <div><dt>{% translate "Data d'alta" %}</dt><dd>{{ member.joined_on|date:"d/m/Y" }}{% if member.joined_on_is_approximate %} ({% translate "aproximada" %}){% endif %}</dd></div>
