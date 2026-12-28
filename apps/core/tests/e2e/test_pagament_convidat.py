@@ -70,7 +70,13 @@ def test_ca_m05b_09_the_guest_pays_by_card_and_sees_the_receipt(page, live_serve
     run_queue()
     expect(page.get_by_text("El pagament s'ha confirmat.")).to_be_visible(timeout=POLL)
     expect(page.get_by_role("button", name="Paga amb targeta")).to_have_count(0)
+    expect(page.get_by_role("main").get_by_role("link", name="Crea el compte")).to_be_visible()
     capture("3-pagat")
+
+    # ENC-140 (b): la invitació porta a «Crea el compte», i en tornar l'enllaç encara hi és.
+    page.get_by_role("main").get_by_role("link", name="Crea el compte").click()
+    expect(page.get_by_role("heading", level=1, name="Crea el teu compte")).to_be_visible()
+    page.go_back()
 
     page.get_by_role("link", name="Veure el rebut").click()
     expect(page.get_by_role("heading", name="Rebut")).to_be_visible()

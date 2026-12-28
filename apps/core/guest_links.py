@@ -12,6 +12,7 @@ Contracte per als altres mòduls (05b, 06 i 02):
 - `for_request(request)`: l'enllaç obert en aquest navegador, si encara funciona. És el que han
   de fer servir les vistes del convidat: l'objecte surt sempre de l'enllaç, mai d'un
   identificador de l'adreça.
+- `invites_account(request, link)`: un cop pagat, la pàgina convida a crear el compte (ENC-140).
 - `can_pay(link)`: el càrrec encara es pot pagar (CA-02.4). `actor(link)`: l'actor «convidat»
   per al registre d'activitat (CA-14.6).
 
@@ -45,7 +46,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from apps.accounts import limits
+from apps.accounts import invitations, limits
 from apps.accounts.models import Account
 from apps.accounts.security import client_ip
 
@@ -194,6 +195,16 @@ def can_pay(link: GuestLink) -> bool:
     return pending and not charges.unpayable([link.charge_id])
 
 
+def invites_account(request, link: GuestLink) -> bool:
+    """ENC-140: només amb el càrrec pagat segons el servidor. No mira si la persona o el correu ja
+    tenen compte: qui té l'enllaç no ho ha de poder saber."""
+    return (
+        link.charge.status == Charge.Status.PAID
+        and not request.user.is_authenticated
+        and invitations.may_have_account(link.person)
+    )
+
+
 def actor(link: GuestLink) -> audit.Actor:
     """L'actor de les accions fetes amb l'enllaç: la persona i l'identificador intern de
     l'enllaç, mai el testimoni (CA-14.6)."""
@@ -279,20 +290,26 @@ def request_new(request, email: str) -> None:
             _issue(link.charge, by=REQUEST_ACTOR, request=request)
 
 
+def without_account():
+    """Les persones actives sense compte personal: «Sense compte» vol dir el mateix a la pantalla
+    de pagaments i al llistat de no socis (ENC-140, criteri 6)."""
+    personal = Account.objects.filter(person=OuterRef("pk"), kind=Account.Kind.PERSONAL)
+    return Person.objects.filter(~Exists(personal), status=Person.Status.ACTIVE)
+
+
 def manageable_charges():
     """Càrrecs de la pantalla d'administració (M5), amb l'enllaç actual a `current_links` (cap o
     un): els pendents d'una persona activa sense compte personal (CA-02.1) i els que tenen un
     enllaç que encara funciona, per poder-lo revocar."""
     current = GuestLink.objects.filter(replaced_by__isnull=True)
-    personal = Account.objects.filter(person=OuterRef("person"), kind=Account.Kind.PERSONAL)
     live = current.filter(
         charge=OuterRef("pk"), revoked_at__isnull=True, expires_at__gt=timezone.now()
     )
     return (
         Charge.objects.filter(person__status=Person.Status.ACTIVE)
         .exclude(status=Charge.Status.CANCELLED)
-        .filter(Q(Exists(live)) | (Q(status=Charge.Status.PENDING) & ~Exists(personal)))
-        .select_related("person")
+        .filter(Q(Exists(live)) | Q(status=Charge.Status.PENDING, person__in=without_account()))
+        .select_related("person__member")  # `persona` (ENC-122), sense cap consulta per fila
         .prefetch_related(Prefetch("guest_links", queryset=current, to_attr="current_links"))
         .order_by("-created_at", "-pk")
     )

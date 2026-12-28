@@ -6,7 +6,8 @@ Pàgina del convidat (rutes públiques declarades, RN-40):
   l'identificador intern (mai el testimoni) i redirigeix a `convidat/`, sense testimoni a
   l'adreça. La resposta és la mateixa redirecció tant si el testimoni funciona com si no. El
   camí no s'escriu al registre `django.request` (CA-02.8) i no surt cap «Referer».
-- `convidat/`: només el càrrec de l'enllaç obert en aquest navegador (concepte, import i estat);
+- `convidat/`: només el càrrec de l'enllaç obert en aquest navegador (concepte, import i estat)
+  i, un cop pagat, la invitació a crear el compte (ENC-140), igual per a tothom;
   cap dada personal i cap identificador a l'adreça. Si l'enllaç no funciona, cap dada i l'opció
   de demanar-ne un de nou (CA-02.3). El pagament és del 05b: aquí no n'hi ha cap.
 - `convidat/enllac-nou/`: demanar un enllaç nou amb el correu; sempre la mateixa resposta
@@ -77,6 +78,7 @@ def guest_view(request):
         "amount": euros(link.charge.amount_cents),
         "can_pay": guest_links.can_pay(link),
         "expires_at": link.expires_at,
+        "invite_account": guest_links.invites_account(request, link),
     }
     return _private(render(request, "core/guest.html", context))
 

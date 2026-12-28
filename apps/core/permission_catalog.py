@@ -133,7 +133,7 @@ PERMISSIONS: tuple[Permission, ...] = (
     _perm(
         "core.guest_links.manage",
         "M5",
-        _("Generar, reenviar i revocar enllaços de convidat"),
+        _("Pagaments de persones sense compte: enviar, reenviar i revocar l'enllaç de pagament"),
         initial={R.SECRETARY: _ALL, R.ADMINISTRATOR: _ALL},  # Secr.: P-1124 A (19/12/2026)
         touches_personal_data=True,
     ),
@@ -600,7 +600,7 @@ PERMISSIONS: tuple[Permission, ...] = (
     _perm(
         "payments.resend",
         "B7",
-        _("Reenviar l'alternativa de pagament o l'enllaç de convidat"),
+        _("Reenviar l'alternativa de pagament o l'enllaç de pagament de qui no té compte"),
         # La Secretaria, «Sí (quotes)» a la matriu, comença sense: cap abast no limita a les
         # quotes (P-244).
         initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load i18n payments_nav %}
-{# T-M00-02: pàgina del convidat (spec 00, HU-02; decisió 021). Seguretat i privacitat: ruta pública declarada; el testimoni no és a l'adreça d'aquesta pàgina ni a la sessió (la sessió només guarda l'identificador intern de l'enllaç) i l'enllaç es torna a comprovar al servidor a cada petició; només es mostra el càrrec de l'enllaç (concepte, import i estat), cap dada personal i cap dada d'una altra persona (CA-02.2); el mateix text per a un enllaç desconegut, caducat, revocat o substituït, sense cap dada (CA-02.3); un càrrec pagat només mostra l'estat (CA-02.4); la pantalla no diu el límit d'intents ni el temps d'espera (CA-02.7). «Paga ara» porta a la pantalla de pagament del 05b (T-M05b-08), que torna a comprovar l'enllaç al servidor; un càrrec pagat només ofereix el rebut. #}
+{# T-M00-02: pàgina del convidat (spec 00, HU-02; decisió 021). Seguretat i privacitat: ruta pública declarada; el testimoni no és a l'adreça d'aquesta pàgina ni a la sessió (la sessió només guarda l'identificador intern de l'enllaç) i l'enllaç es torna a comprovar al servidor a cada petició; només es mostra el càrrec de l'enllaç (concepte, import i estat), cap dada personal i cap dada d'una altra persona (CA-02.2); el mateix text per a un enllaç desconegut, caducat, revocat o substituït, sense cap dada (CA-02.3); un càrrec pagat només mostra l'estat (CA-02.4) i la invitació a crear el compte (ENC-140); la pantalla no diu el límit d'intents ni el temps d'espera (CA-02.7). «Paga ara» porta a la pantalla de pagament del 05b (T-M05b-08), que torna a comprovar l'enllaç al servidor; un càrrec pagat només ofereix el rebut. #}
 {% block title %}{% translate "El teu pagament" %} · C.R.I.S.{% endblock %}
 {% block titol_zona %}{% translate "Pagaments" %}{% endblock %}
 {% block inici %}{% url 'core:guest' %}{% endblock %}
@@ -27,6 +27,7 @@
     {% elif charge.status == "paid" %}
       <div class="avis avis-ok" role="status">{% translate "Aquest pagament ja està fet. No cal que facis res més." %}</div>
       <p class="enllacos"><a href="{% url 'payments:guest_receipt' %}">{% translate "Veure el rebut" %}</a></p>
+      {% include "accounts/_crea_compte.html" %}
     {% elif charge.status == "pending" %}{# P-1258 #}
       <div class="avis avis-sistema" role="status">{% translate "Aquest càrrec ja no s'ha de pagar: allò que pagava s'ha cancel·lat." %}</div>
     {% endif %}

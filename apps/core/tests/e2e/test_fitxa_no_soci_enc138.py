@@ -84,3 +84,18 @@ def test_the_manager_arrives_from_the_participants(page, live_server, world, rev
     for hidden in ("Neteja de fons", "Pagaments", "00000000T"):
         expect(main).not_to_contain_text(hidden)
     review("no-soci-responsable")
+
+
+def test_the_secretary_sends_the_account_invitation_again(page, live_server, world, review):
+    """ENC-140 (b): la fitxa diu quan es va enviar l'última i la torna a enviar."""
+    _manager, guest = world
+    login_admin(page, live_server.url, make_admin("secretaria.prova", "secretary").login)
+    url = reverse("administration:non_member_detail", args=[guest.pk])
+    page.goto(f"{live_server.url}{url}")
+    page.get_by_role("button", name="Envia la invitació del compte").focus()
+    page.keyboard.press("Enter")
+    expect(page.get_by_role("status")).to_contain_text("Invitació enviada")
+    expect(page.locator("main")).to_contain_text("Última invitació:")
+    expect(page).to_have_url(f"{live_server.url}{url}")
+    expect(page.get_by_role("button", name="Torna a enviar la invitació")).to_be_visible()
+    review("no-soci-invitacio")

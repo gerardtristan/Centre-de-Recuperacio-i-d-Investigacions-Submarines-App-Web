@@ -1,16 +1,16 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
-{# T-M00-02: enllaços de convidat a l'administració (spec 00, HU-02, M5). Seguretat i privacitat: M5 (`core.guest_links.manage`) al servidor per veure la pantalla i per a cada acció, i el servei el torna a comprovar; de la persona només surt el nom, mai el correu ni cap altra dada; el testimoni no es mostra mai (només existeix dins del correu); les accions són POST amb CSRF, queden al registre d'activitat i revocar demana un segon pas; només hi surten els càrrecs pendents de persones sense compte personal i els que tenen un enllaç que encara funciona. Amagar un botó no és cap control: el servei rebutja un càrrec que no és pendent o una persona sense correu. #}
-{% block title %}{% translate "Enllaços de convidat" %} · C.R.I.S.{% endblock %}
+{% load fitxes i18n %}
+{# T-M00-02 i ENC-140 (abans «Enllaços de convidat»): els càrrecs de qui no té compte (spec 00, HU-02, M5). La norma és el compte: el nom porta a la fitxa, on hi ha la invitació; l'enllaç de pagament és l'acció secundària. Seguretat i privacitat: M5 (`core.guest_links.manage`) al servidor per veure la pantalla i per a cada acció, i el servei el torna a comprovar; de la persona només surt el nom, mai el correu ni cap altra dada; el testimoni no es mostra mai (només existeix dins del correu); les accions són POST amb CSRF, queden al registre d'activitat i revocar demana un segon pas; només hi surten els càrrecs pendents de persones sense compte personal i els que tenen un enllaç que encara funciona. Amagar un botó no és cap control: el servei rebutja un càrrec que no és pendent o una persona sense correu. #}
+{% block title %}{% translate "Pagaments de persones sense compte" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
-    <h1>{% translate "Enllaços de convidat" %}</h1>
+    <h1>{% translate "Pagaments de persones sense compte" %}</h1>
   </header>
   {% for message in messages %}
     <div class="avis {% if message.level_tag == 'error' %}avis-error{% else %}avis-ok{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>
   {% endfor %}
-  <p class="text-2">{% blocktranslate count days=days %}Càrrecs pendents de persones sense compte. L'enllaç s'envia al correu de contacte de la persona i caduca al cap d'{{ days }} dia. Reenviar-lo en genera un de nou i l'anterior deixa de funcionar.{% plural %}Càrrecs pendents de persones sense compte. L'enllaç s'envia al correu de contacte de la persona i caduca al cap de {{ days }} dies. Reenviar-lo en genera un de nou i l'anterior deixa de funcionar.{% endblocktranslate %}</p>
+  <p class="text-2">{% blocktranslate count days=days %}Qui té compte paga des de l'àrea personal. A qui encara no en té, li pots enviar un enllaç per pagar un sol càrrec. L'enllaç s'envia al correu de contacte de la persona i caduca al cap d'{{ days }} dia. Reenviar-lo en genera un de nou i l'anterior deixa de funcionar.{% plural %}Qui té compte paga des de l'àrea personal. A qui encara no en té, li pots enviar un enllaç per pagar un sol càrrec. L'enllaç s'envia al correu de contacte de la persona i caduca al cap de {{ days }} dies. Reenviar-lo en genera un de nou i l'anterior deixa de funcionar.{% endblocktranslate %}</p>
 
   <table class="taula">
     <caption>{% blocktranslate count total=page.paginator.count %}{{ total }} càrrec{% plural %}{{ total }} càrrecs{% endblocktranslate %}</caption>
@@ -27,7 +27,7 @@
     <tbody>
       {% for charge, amount, link in rows %}
         <tr>
-          <th scope="row" class="cel-nom">{{ charge.person }}</th>
+          <th scope="row" class="cel-nom">{% persona charge.person %}</th>
           <td data-etiqueta="{% translate 'Concepte' %}">{{ charge.concept }}</td>
           <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ amount }}</span></td>
           <td data-etiqueta="{% translate 'Càrrec' %}">{% if charge.status == "paid" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Pagat" %}</span>{% elif charge.status == "pending" %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {% translate "Pendent" %}</span>{% else %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {% translate "Retornat" %}</span>{% endif %}</td>

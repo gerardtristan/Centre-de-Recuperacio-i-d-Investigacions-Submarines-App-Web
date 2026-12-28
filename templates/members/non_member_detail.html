@@ -9,10 +9,11 @@
     <p class="etiqueta-seccio">{% translate "No soci" %}</p>
     <h1>{{ person }}</h1>
     {% if vis.full %}<p class="text-2">{% blocktranslate with date=person.created_at|date:"d/m/Y" %}Alta com a no soci: {{ date }}{% endblocktranslate %}</p>{% endif %}
-    {% if can_join or can_edit %}
+    {% if can_join or can_edit or can_invite %}
       <div class="accions">
         {% if can_join %}<a class="boto boto-principal boto-petit" href="{% url 'administration:join_in_person' %}?persona={{ person.pk }}">{% translate "Fes-lo soci" %}</a>{% endif %}
         {% if can_edit %}<a class="boto boto-petit" href="{% url 'administration:non_member_edit' person.pk %}">{% translate "Edita les dades" %}</a>{% endif %}
+        {% if can_invite %}<form method="post" action="{% url 'administration:person_invite' person.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="boto boto-petit" type="submit">{% if account.sent_at %}{% translate "Torna a enviar la invitació del compte" %}{% else %}{% translate "Envia la invitació del compte" %}{% endif %}</button></form>{% endif %}
       </div>
     {% endif %}
   </header>
@@ -36,7 +37,7 @@
           {% if vis.birth_date %}<div><dt>{% translate "Data de naixement" %}</dt><dd>{{ birth_date|date:"d/m/Y"|default:"—" }}</dd></div>{% endif %}
           {% if age_band %}<div><dt>{% translate "Edat" %}</dt><dd>{{ age_band.label }}</dd></div>{% endif %}
         {% endif %}
-        {% if vis.full %}<div><dt>{% translate "Compte" %}</dt><dd>{% if account %}{% translate "Té compte" %}{% else %}{% translate "Encara no té compte" %}{% endif %}</dd></div>{% endif %}
+        {% if vis.full %}<div><dt>{% translate "Compte" %}</dt><dd>{% if account.has_account %}{% translate "Té compte" %}{% else %}{% translate "Encara no té compte" %}{% if active and account.sent_at %}<br><span class="text-2">{% if account.expired %}{% blocktranslate with date=account.sent_at|date:"d/m/Y" %}Última invitació: {{ date }}. Ja no serveix.{% endblocktranslate %}{% else %}{% blocktranslate with date=account.sent_at|date:"d/m/Y" %}Última invitació: {{ date }}.{% endblocktranslate %}{% endif %}</span>{% endif %}{% if active and why_not %}<br><span class="text-2">{{ why_not }}</span>{% endif %}{% endif %}</dd></div>{% endif %}
         {% if newsletter is not None %}<div><dt>{% translate "Butlletí" %}</dt><dd>{% if newsletter %}{% translate "El rep en aquest correu" %}{% else %}{% translate "No el rep" %}{% endif %}</dd></div>{% endif %}
       </dl>
     </section>

@@ -4,6 +4,7 @@
   {% if state == "paid" %}
     <div class="avis avis-ok"><strong><span aria-hidden="true">✓</span> {% translate "Pagat" %}</strong>{% translate "El pagament s'ha confirmat. No cal que facis res més." %}</div>
     {% if status.attempt.receipt %}<p class="enllacos"><a href="{{ urls.receipt }}">{% translate "Veure el rebut" %}</a></p>{% endif %}
+    {% include "accounts/_crea_compte.html" %}
   {% elif transfer %}
     <div class="avis avis-avis"><strong><span aria-hidden="true">◷</span> {% translate "Esperant la transferència" %}</strong>{% translate "Fes-la des del teu banc amb aquestes dades i escriu la referència al concepte. El pagament es confirma quan arriba a l'extracte del banc del club; llavors rebràs el rebut per correu." %}</div>
     <dl class="dades-soci">

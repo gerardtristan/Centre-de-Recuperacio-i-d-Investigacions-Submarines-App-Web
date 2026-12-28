@@ -68,7 +68,7 @@ def link(charge):
 def test_the_treasurer_resends_the_guest_link_and_the_old_one_stops(link, charge, treasurer):  # noqa: F811
     client = client_for(treasurer)
     html = main_of(client.get(URL).content.decode())
-    assert charge.concept in html and "120,00" in html and "Enllaç de convidat" in html
+    assert charge.concept in html and "120,00" in html and "Enllaç per a qui no té compte" in html
     assert EMAIL not in html  # l'adreça no surt enlloc ni es pot canviar
     response = client.post(URL, {"carrec": charge.pk, "correu": "altre@example.org"})
     assert (response.status_code, response["Location"]) == (303, URL)

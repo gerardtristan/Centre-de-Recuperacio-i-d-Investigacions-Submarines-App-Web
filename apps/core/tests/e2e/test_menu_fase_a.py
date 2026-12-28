@@ -83,6 +83,7 @@ def test_money_is_in_three_groups_without_prefixes(page, live_server, transactio
     assert menu["Cobraments"] == [
         "Quotes i impagats",
         "Pagaments",
+        "Pagaments de persones sense compte",  # ENC-140
         "Devolucions",  # ENC-002
         "Remeses i retornats",  # T-DX-332: dues pestanyes
         "Mandats i campanya",  # T-DX-332: dues pestanyes
@@ -109,13 +110,13 @@ def test_money_is_in_three_groups_without_prefixes(page, live_server, transactio
 
 
 def test_access_and_rgpd_and_guest_links(page, live_server, transactional_db, request):
-    """T-DX-325: «Accés i RGPD» i els enllaços de convidat amb «Persones»."""
+    """T-DX-325: «Accés i RGPD». ENC-140: els pagaments de qui no té compte, a «Cobraments»."""
     admin = make_admin("admin.fasea", "administrator", "treasurer")
     login_admin(page, live_server.url, admin.login)
     sidebar = shoot_menu(page, live_server, request, "menu-acces")
     menu = groups_and_entries(sidebar)
     assert "Seguretat i RGPD" not in menu
-    assert "Enllaços de convidat" in menu["Persones"]
+    assert "Pagaments de persones sense compte" in menu["Cobraments"]
     assert menu["Accés i RGPD"][0] == "Sol·licituds RGPD"
 
 

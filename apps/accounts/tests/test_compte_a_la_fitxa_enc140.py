@@ -13,7 +13,7 @@ from apps.accounts.models import Account, AccountInvitation
 from apps.accounts.security import AREA_ADMIN
 from apps.core import persons
 from apps.core.models import OutgoingEmail, Person, Role, Setting
-from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
+from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from conftest import PASSWORD
 
 pytestmark = pytest.mark.django_db
@@ -89,8 +89,22 @@ def test_resending_has_a_limit_per_address(login_as, secretary, guest):
     most = limits.RECIPIENT_WINDOWS[0].max_count
     for _n in range(most):
         assert "Invitació enviada" in invite(client, guest)[1]
+        before = timezone.now() - datetime.timedelta(minutes=2)
+        AccountInvitation.objects.update(created_at=before)
     assert "massa" in invite(client, guest)[1]
     assert OutgoingEmail.objects.count() == most
+
+
+def test_two_clicks_send_one_email_and_its_link_works(login_as, secretary, guest):
+    client = login_as(secretary, AREA_ADMIN)
+    for _n in range(2):
+        assert "Invitació enviada" in invite(client, guest)[1]
+    assert OutgoingEmail.objects.count() == 1
+    assert AccountInvitation.objects.get().invalidated_at is None
+    # Amb un altre correu, el primer enllaç ja no val: s'envia de seguida.
+    persons.update(guest, by=secretary, contact_email="nil.bo@example.org")
+    assert "Invitació enviada" in invite(client, guest)[1]
+    assert OutgoingEmail.objects.count() == 2
 
 
 def test_resending_to_someone_who_cannot_have_it_says_why(login_as, secretary, guest):
@@ -110,8 +124,10 @@ def test_the_email_of_another_person_or_a_former_member(login_as, secretary, gue
     client = login_as(secretary, AREA_ADMIN)
     other = make_person("Berta", "Titular", contact_email=EMAIL)
     said = invite(client, guest)[1]
-    assert "Aquest correu no serveix per crear el compte: cal un altre." in said
+    assert "canvia'l en una de les dues; si no, cal un altre correu." in said
     assert not any(word in said for word in ("Berta", "Titular", EMAIL, "persona"))
+    assert "canvia&#x27;l en una de les dues" in file_of(client, guest)
+    assert "Berta" not in file_of(client, guest)
     assert not OutgoingEmail.objects.exists()
     Person.objects.filter(pk=other.pk).update(contact_email="")
     assert "Invitació enviada" in invite(client, guest)[1]
@@ -139,3 +155,53 @@ def test_a_member_an_administrator_or_a_get_are_not_found(login_as, secretary, g
         assert invite(client, person)[0].status_code == 404
     url = reverse("administration:person_invite", args=[guest.pk])
     assert client.get(url).status_code == 405
+
+
+# --- La fitxa de qui no és soci (ENC-140 b) ------------------------------------------------------
+
+
+def file_of(client, person):
+    response = client.get(reverse("administration:non_member_detail", args=[person.pk]))
+    return main_of(response.content.decode())
+
+
+def test_the_file_says_when_it_was_sent_and_sends_it_again(login_as, secretary, guest):
+    client = login_as(secretary, AREA_ADMIN)
+    action = f'action="{reverse("administration:person_invite", args=[guest.pk])}"'
+    page = file_of(client, guest)
+    assert "Encara no té compte" in page and "Última invitació" not in page
+    assert action in page and "Envia la invitació del compte" in page
+    assert page.count("boto-principal") == 1  # «Fes-lo soci»
+    back = reverse("administration:non_member_detail", args=[guest.pk])
+    assert f'name="next" value="{back}"' in page
+    response, _said = invite(client, guest, next=back)
+    assert response["Location"] == back
+    page = file_of(client, guest)
+    today = timezone.localdate().strftime("%d/%m/%Y")
+    assert f"Última invitació: {today}." in page and "Ja no serveix" not in page
+    assert "Torna a enviar la invitació del compte" in page
+    AccountInvitation.objects.update(expires_at=timezone.now())
+    assert f"Última invitació: {today}. Ja no serveix." in file_of(client, guest)
+    Account.objects.create_personal(guest, EMAIL, PASSWORD)
+    page = file_of(client, guest)
+    assert "Té compte" in page and "Última invitació" not in page and action not in page
+
+
+def test_2_the_file_says_why_it_cannot_be_sent(login_as, secretary, make_admin, make_person):  # noqa: F811
+    born = timezone.localdate() - datetime.timedelta(days=365 * 10)
+    child = make_person("Ona", "Petita", contact_email="ona@example.org", birth_date=born)
+    client = login_as(secretary, AREA_ADMIN)
+    page = file_of(client, child)
+    assert "Té menys de 14 anys" in page and "invitació del compte" not in page
+    assert "No té cap correu a la fitxa." in file_of(client, make_person("Pol", "Mut"))
+    # Qui no la pot enviar (el tresorer) ni el botó ni el motiu, que diria més que «Menor d'edat».
+    page = file_of(login_as(make_admin(Role.Code.TREASURER), AREA_ADMIN), child)
+    assert "Encara no té compte" in page and "Menor d&#x27;edat" in page
+    assert "14 anys" not in page and "invitació del compte" not in page
+    # Qui la pot enviar però no té C1 sap que no es pot, i no que és per l'edat (RN-M01-48).
+    from apps.members.tests.test_fitxa_no_soci_enc138 import give
+
+    give(Role.Code.TREASURER, invitations.MANAGE)
+    client = login_as(make_admin(Role.Code.TREASURER), AREA_ADMIN)
+    assert "No pot rebre la invitació del compte." in file_of(client, child)
+    assert "14 anys" not in file_of(client, child) + invite(client, child)[1]

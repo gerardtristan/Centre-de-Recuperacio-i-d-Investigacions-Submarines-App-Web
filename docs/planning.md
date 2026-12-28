@@ -2973,7 +2973,7 @@ Llegenda com a [M01-4](#M01-4-rols).
 | B4 | Registrar retornats i decidir el reintent | — | — | — | — | — | — | — | Sí | — | — | — | — | — |
 | B5 | Fer devolucions | — | — | — | — | — | — | — | Sí | — | — | — | [A validar] | — |
 | B6 | Veure tots els pagaments, en curs, fallits i «a revisar» | — | — | — | — | — | Consulta de les seves activitats (fase 2) [A validar] | — | Sí | — | — | — | Sí | — |
-| B7 | Reenviar l'alternativa de pagament o l'enllaç de convidat | — | — | — | — | — ([095](decisions/095-respostes-del-propietari-a-les-preguntes-irreversibles-de-la-fase-1.md), P-244: l'administrador l'hi pot donar sencer) | Sí (inscripcions, fase 2) [A validar] | — | Sí | — | — | — | Sí | — |
+| B7 | Reenviar l'alternativa de pagament o l'enllaç de pagament de qui no té compte | — | — | — | — | — ([095](decisions/095-respostes-del-propietari-a-les-preguntes-irreversibles-de-la-fase-1.md), P-244: l'administrador l'hi pot donar sencer) | Sí (inscripcions, fase 2) [A validar] | — | Sí | — | — | — | Sí | — |
 | B8 | Passar al nivell 2 (configuració) | — | — | — | — | — | — | — | — | — | — | — | Sí, amb l'autorització escrita de la junta | — |
 
 **Per objecte.** Un soci o un convidat només pot pagar i veure els seus càrrecs; un enllaç de convidat només dona accés al càrrec o la inscripció que porta (V-02). **Un sol tresorer**: cap devolució ni remesa necessita una segona aprovació (P-48). El fitxer de la remesa (amb IBAN) només el pot descarregar el tresorer, i cada descàrrega queda al registre.
@@ -3192,7 +3192,7 @@ App `payments` (la mateixa del 05a).
 - **CA-M05b-06** Donat un Bizum sense confirmar durant 15 minuts, quan el soci mira la pantalla, llavors veu «No s'ha confirmat a temps» i pot tornar a provar; el càrrec continua pendent.
 - **CA-M05b-07** Donat una confirmació tardana d'un càrrec ja pagat per una altra via, quan es processa, llavors l'intent queda «a revisar» com a duplicat.
 - **CA-M05b-08** Donat un intent en curs, quan se'n vol començar un altre, llavors s'aplica RN-M05b-04.
-- **CA-M05b-09** Donat un enllaç de convidat vàlid, quan el convidat paga, llavors el pagament segueix les mateixes regles i el càrrec queda lligat al seu perfil (RN-33 de la 00); un càrrec pagat només mostra l'estat i el rebut (CA-02.4 de la 00).
+- **CA-M05b-09** Donat un enllaç de convidat vàlid, quan el convidat paga, llavors el pagament segueix les mateixes regles i el càrrec queda lligat al seu perfil (RN-33 de la 00); un càrrec pagat només mostra l'estat i el rebut (CA-02.4 de la 00) i convida a crear el compte: amb el mateix text per a tothom, sense dir si aquell correu ja en té, i mai a un menor de 14 anys ni a qui no té correu a la fitxa (decisió [134](decisions/134-millores-de-la-plataforma-lots-a-a-j.md), ENC-140).
 
 **Transferència**
 - **CA-M05b-10** Donat «Transferència», quan es mostra, llavors hi ha l'IBAN del club, l'import i la referència, cadascun copiable, i l'estat «esperant la transferència».
@@ -7494,7 +7494,7 @@ Per la RN-RP-23, l'administrador té «Sí» a 18 accions que no tenia: M9, M14,
 | M3 | Crear comptes d'administrador, assignar i retirar rols, desactivar comptes | — | — | — | — | — | — | Sí | — | — | **Protegit** |
 | M3b | Modificar els permisos dels rols (editor) | — | — | — | — | — | — | Sí | — | — | Nou; **Protegit** |
 | M4 | Restablir la contrasenya o el TOTP d'un altre compte d'administrador | — | — | — | — | — | — | Sí | — | — | **Protegit** |
-| M5 | Generar, reenviar i revocar enllaços de convidat | — | Sí | — | — | — | — | Sí | — | — | Les [A validar] passen a — (B7 continua); Secr. «Sí» per [P-1124](decisions/pendents.md) A (resposta del propietari del 19/12/2026), amb el registre de sempre |
+| M5 | Pagaments de persones sense compte: enviar, reenviar i revocar l'enllaç de pagament | — | Sí | — | — | — | — | Sí | — | — | Les [A validar] passen a — (B7 continua); Secr. «Sí» per [P-1124](decisions/pendents.md) A (resposta del propietari del 19/12/2026), amb el registre de sempre |
 | M6 | Consultar el registre d'activitat | — | — | — | — | — | — | Sí | — | — | Les [A validar] passen a — |
 | M7 | Mantenir la llista de departaments | — | — | — | — | — | — | Sí | — | — | S-M04-09 |
 | M8 | Importar les dades de Cluber i desfer-ho | — | — | — | — | — | — | Sí | — | — | — |
@@ -7565,7 +7565,7 @@ Per la RN-RP-23, l'administrador té «Sí» a 18 accions que no tenia: M9, M14,
 | B4 | Registrar retornats i decidir el reintent | — | — | — | — | Sí | — | Sí | — | — | + Admin. (decisió 134, RN-RP-23) |
 | B5 | Fer devolucions | — | — | — | — | Sí | — | Sí | — | — | + Admin. (decisió 134, RN-RP-23); abans, — (D-10) |
 | B6 | Veure tots els pagaments, en curs, fallits i «a revisar» | — | — | — | — | Sí | — | Sí | — | — | RCS [A validar] passa a — |
-| B7 | Reenviar l'alternativa de pagament o l'enllaç de convidat | — | — | — | — | Sí | — | Sí | — | — | S-M05b-13; Secr. passa a — ([095](decisions/095-respostes-del-propietari-a-les-preguntes-irreversibles-de-la-fase-1.md), P-244) |
+| B7 | Reenviar l'alternativa de pagament o l'enllaç de pagament de qui no té compte | — | — | — | — | Sí | — | Sí | — | — | S-M05b-13; Secr. passa a — ([095](decisions/095-respostes-del-propietari-a-les-preguntes-irreversibles-de-la-fase-1.md), P-244) |
 | B8 | Passar al nivell 2 | — | — | — | — | — | — | Sí, amb l'autorització escrita de la junta | — | — | **Protegit** (025) |
 | AJ5b-13 | Editar l'interruptor del pagament amb targeta que el banc no confirma (VC-70) | — | — | — | — | Sí | — | Sí | — | — | Nou ([117](decisions/117-respostes-del-propietari-del-15-12-2026.md), P-982) |
 | AJ5b-14 | Editar els minuts abans de passar a revisar un pagament amb targeta (VC-71) | — | — | — | — | Sí | — | Sí | — | — | Nou (117, P-982) |

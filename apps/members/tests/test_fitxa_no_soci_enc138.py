@@ -11,6 +11,7 @@ import pytest
 from django.urls import reverse
 from django.utils import timezone
 
+from apps.accounts import invitations
 from apps.accounts.models import Account
 from apps.activities.models import Activity, Enrolment
 from apps.activities.tests.helpers import a_place, outing_data
@@ -265,6 +266,16 @@ def test_the_account_and_the_joining_date(make_admin, guest):
     Account.objects.create_personal(guest, "nuria.coll@example.org")
     page = html(client, guest)
     assert "Encara no té compte" not in page and "Té compte" in page
+
+
+def test_without_p24_the_file_says_nothing_about_the_account(make_admin, manager, guest):
+    """ENC-140 (b): ni amb M2, el permís que envia la invitació."""
+    invitations.send(guest)
+    give(R.COURSES_MANAGER, invitations.MANAGE)
+    page = html(client_for(manager), guest)
+    assert "622222222" in page
+    for hidden in ("Compte", "té compte", "invitació", "Última"):
+        assert hidden not in page, hidden
 
 
 # --- Pagaments i «Carrega'n més» ------------------------------------------------------------------

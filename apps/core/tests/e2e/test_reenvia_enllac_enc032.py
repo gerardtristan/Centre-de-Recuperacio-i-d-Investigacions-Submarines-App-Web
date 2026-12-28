@@ -28,7 +28,7 @@ def test_the_treasurer_resends_a_payment_link(page, live_server, transactional_d
     review("pagaments-amb-reenvia")
     page.get_by_role("link", name="Reenvia un enllaç de pagament").click()
     row = page.get_by_role("row", name="Curs Open Water (inventat)")
-    expect(row).to_contain_text("Enllaç de convidat")
+    expect(row).to_contain_text("Enllaç per a qui no té compte")
     expect(row).to_contain_text("Mar Convidada")
     expect(page.locator("main")).not_to_contain_text(EMAIL)
     review("reenvia-enllac")

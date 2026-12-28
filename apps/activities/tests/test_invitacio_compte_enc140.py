@@ -190,7 +190,7 @@ def test_the_email_of_another_active_person_is_never_invited(manager, outing):
     row = guests.enrol_guest(outing, data(), by=manager)
     assert not sent().exists() and not AccountInvitation.objects.exists()
     reason = invitations.account_status(row.person).reason
-    assert reason == "Aquest correu no serveix per crear el compte: cal un altre."
+    assert reason.startswith("Aquest correu no serveix per crear el compte. Si també")
 
 
 @pytest.mark.django_db
