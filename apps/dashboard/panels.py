@@ -34,7 +34,6 @@ from apps.equipment import stock as equipment_stock
 from apps.expenses import services as expenses
 from apps.grants import calendar as grants_calendar
 from apps.grants import totals as grants_totals
-from apps.grants.reminders import DEADLINE_DAYS
 from apps.licences.listing import to_renew
 from apps.margins.reports import department_report
 from apps.members import services as members
@@ -47,7 +46,6 @@ from .indicators import CATALOG
 
 logger = logging.getLogger(__name__)
 M = Member.Status
-LOW_OCCUPANCY = "dashboard.low_occupancy_pct"  # RN-M08-07
 WEEKLY_MAX_WEEKS = "dashboard.weekly_max_weeks"  # T-M08-11b, P-833
 MONTHLY = "monthly"  # l'etiqueta del desglossament d'inscripcions quan va per mes
 NOT_AVAILABLE = object()  # el servei no hi és: el bloc no surt (RN-M08-11)
@@ -167,7 +165,7 @@ def free_places(r):
 
 
 def low_occupancy(r):
-    percent = business_settings.get(LOW_OCCUPANCY, r.today)
+    percent = business_settings.get(activity_stats.LOW_OCCUPANCY, r.today)
     return activity_stats.low_occupancy_count(percent, today=r.today)
 
 
@@ -180,8 +178,7 @@ def equipment_to_review(r):
 
 
 def grants_closing(r):
-    days = max(business_settings.get(DEADLINE_DAYS, r.today), default=0)
-    return len(grants_calendar.calendar(r.today, r.today + datetime.timedelta(days=days)))
+    return len(grants_calendar.closing(r.today))
 
 
 def joins_and_leaves(r):

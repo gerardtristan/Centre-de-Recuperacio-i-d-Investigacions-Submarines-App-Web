@@ -23,6 +23,7 @@
 
   <section class="targeta" aria-labelledby="titol-properes">
     <h2 id="titol-properes">{% translate "Properes dates" %}</h2>
+    {% if notice %}<p class="text-2">{% blocktranslate count total=upcoming|length %}{{ total }} data dins dels dies d'avís dels ajuts.{% plural %}{{ total }} dates dins dels dies d'avís dels ajuts.{% endblocktranslate %} <a href="{% url 'administration:grants_calendar' %}#titol-properes">{% translate "Mostra totes les dates" %}</a></p>{% endif %}
     {% translate "A partir d'avui, de la més propera a la més llunyana." as caption %}{% translate "Cap data a partir d'avui." as empty %}
     {% include "grants/_events.html" with events=upcoming caption=caption empty=empty %}
   </section>

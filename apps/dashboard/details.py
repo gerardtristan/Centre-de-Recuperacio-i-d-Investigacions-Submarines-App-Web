@@ -5,7 +5,7 @@
 - **Un altre dia:** una xifra que és l'estat d'un dia (`Indicator.snapshot`) només enllaça si el dia
   és avui, perquè el llistat només sap l'estat d'avui. Els períodes sempre contenen avui (P-641):
   passa amb una xifra desada a la memòria cau abans de mitjanit.
-- **Cap dada personal a l'adreça:** només estats i dates."""
+- **Cap dada personal a l'adreça:** només estats, dates i el número d'un departament."""
 
 import datetime
 from dataclasses import dataclass
@@ -15,6 +15,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from apps.core.models import Department
 from apps.core.permissions import has_perm
 from apps.members import roster
 from apps.website import contact
@@ -53,6 +54,14 @@ def joined(look):
     return {"des_de": look.starts_on, "fins_a": look.last_day}
 
 
+def period(look):
+    return {"des_de": look.starts_on, "fins_a": look.ends_on}
+
+
+def report(look):
+    return {**period(look), "agrupacio": "activity"}
+
+
 def pending(look):
     return {"estat": "new"} if contact.sees_all_pending(look.account) else None
 
@@ -72,6 +81,13 @@ def links(indicator, block, look) -> list[tuple[str, str]]:
     if filters is None:
         return []
     url = reverse(indicator.detail_route)
+    if indicator.detail_filters is report:  # un informe per departament del desglossament
+        numbers = dict(Department.objects.values_list("name", "pk"))
+        return [
+            (f"{url}?{urlencode({'departament': numbers[name], **filters})}",
+             indicator.detail_label % {"name": name})
+            for breakdown in block.breakdowns for name in breakdown.cells if name in numbers
+        ]  # fmt: skip
     total = block.breakdowns[0].total if block.breakdowns else block.value
     if filters:
         url += "?" + urlencode(filters)

@@ -99,12 +99,14 @@ def _catalog(*indicators: Indicator) -> dict[str, Indicator]:
 MEMBERS = ("members.list", "administration:members_list")  # P4
 FEES = ("members.fees.view", "administration:fees")  # P10
 LICENCES = ("licences.list", "administration:licences")  # LC4
+ACTIVITIES = ("activities.manage", "administration:activities")  # AC7
 ACTIVITY_REPORTS = ("activities.reports.view", "administration:activity_reports")  # AC20
 EQUIPMENT_STOCK = ("equipment.stock.view", "administration:equipment_reports")  # MT4
 EQUIPMENT_REVIEWS = ("equipment.reviews.manage", "administration:equipment_reviews")  # MT11
 GRANTS = ("grants.view", "administration:grants_calendar")  # AJ3
 TREASURY = ("treasury.view", "administration:treasury_accounts")  # T1
 WITHOUT_INVOICE = ("expenses.pay", "administration:expenses_without_invoice")  # MG2
+REPORT = ("expenses.reports", "administration:margin_report")  # MG8
 MANDATES = ("payments.mandates.view", "administration:payments_campaign")  # A4
 CONTACT = ("website.contact", "administration:website_contact")  # WP5, la safata de contacte
 
@@ -121,6 +123,14 @@ UNPAID = (
     *FEES, details.fixed(estat="unpaid"),
     ngettext_lazy("Veure %(n)s impagat", "Veure els %(n)s impagats", "n"), True,
 )  # fmt: skip
+FREE_PLACES = (
+    *ACTIVITIES, details.fixed(estat="open", places="lliures"),
+    _("Veure les activitats amb places"), True,
+)  # fmt: skip
+LOW = (
+    *ACTIVITIES, details.fixed(estat="open", places="poques"),
+    ngettext_lazy("Veure %(n)s activitat", "Veure les %(n)s activitats", "n"), True,
+)  # fmt: skip
 TO_RENEW = (
     *LICENCES, details.fixed(estat="to_renew"),
     ngettext_lazy("Veure %(n)s llicència", "Veure les %(n)s llicències", "n"), True,
@@ -129,6 +139,16 @@ TO_REVIEW = (  # sense filtre: la pantalla ja només ensenya les que vencen
     *EQUIPMENT_REVIEWS, details.fixed(),
     ngettext_lazy("Veure %(n)s peça", "Veure les %(n)s peces", "n"), True,
 )  # fmt: skip
+CLOSING = (
+    *GRANTS, details.fixed(tram="avis"),
+    ngettext_lazy("Veure %(n)s data", "Veure les %(n)s dates", "n"), True,
+)  # fmt: skip
+BY_DEPARTMENT = (*REPORT, details.report, _("Veure l'informe de %(name)s"))
+UNINVOICED = (
+    *WITHOUT_INVOICE, details.period,
+    ngettext_lazy("Veure %(n)s despesa", "Veure les %(n)s despeses", "n"),
+)  # fmt: skip
+UNINVOICED_AMOUNT = (*WITHOUT_INVOICE, details.period)
 PENDING = (
     *CONTACT, details.pending,
     ngettext_lazy("Veure %(n)s missatge", "Veure els %(n)s missatges", "n"),
@@ -155,11 +175,11 @@ CATALOG = _catalog(
     _i("free_places", ("general",), _("Places lliures a les properes activitats"),
        _("Places totals menys places ocupades (inscripcions pendents de pagament, confirmades "
          "i amb la plaça oferta) de les activitats obertes que comencen després d'avui."),
-       "activities.stats", "count", "other", ACTIVITY_REPORTS),
+       "activities.stats", "count", "other", FREE_PLACES),
     _i("low_occupancy", ("general",), _("Activitats obertes amb poca ocupació"),
        _("Activitats obertes amb l'ocupació (inscripcions confirmades / places) per sota de "
          "l'ajust d'ocupació baixa del dashboard."),  # RN-M08-07
-       "activities.low_occupancy_count", "count", "other", ACTIVITY_REPORTS),
+       "activities.low_occupancy_count", "count", "other", LOW),
     _i("licences_to_renew", ("general", "members"), _("Llicències per renovar"),
        _("Llicències vigents que caduquen dins dels dies de «per renovar» de les "
          "llicències."),  # VC-41
@@ -171,7 +191,7 @@ CATALOG = _catalog(
     _i("grants_closing", ("general",), _("Ajuts que tanquen aviat"),
        _("Dates del calendari dels ajuts (tancaments, respostes previstes, justificacions i "
          "requeriments) d'avui fins al tram d'avís més llarg dels ajuts."),  # VC-36
-       "grants.calendar", "count", "other", GRANTS),
+       "grants.closing", "count", "other", CLOSING),
     # Econòmic
     _i("activity_margin", ("economic",), _("Marge de les activitats realitzades"),
        _("Suma dels marges congelats (ingressos − despeses − cost de material) de les "
@@ -182,13 +202,13 @@ CATALOG = _catalog(
        _("Ajuts cobrats i altres ingressos sense activitat de cada departament dins del "
          "període, com a l'informe per departament (els de les activitats són dins del marge); "
          "la suma dels departaments és el total."),
-       "margins.department_report", "cents", "money"),
+       "margins.department_report", "cents", "money", BY_DEPARTMENT),
     _i("department_expenses", ("economic",), _("Despeses per departament"),
        _("Despeses pagades sense activitat de cada departament dins del període, menys les "
          "que s'hi han anul·lat o repartit més tard a una activitat, com a l'informe per "
          "departament (les repartides a activitats són dins del marge); la suma dels "
          "departaments és el total."),
-       "margins.department_report", "cents", "money"),
+       "margins.department_report", "cents", "money", BY_DEPARTMENT),
     _i("grants_granted", ("economic",), _("Ajuts concedits per departament"),
        _("Import concedit de les sol·licituds d'ajut resoltes dins del període (sense les "
          "denegades), per departament."),
@@ -196,11 +216,11 @@ CATALOG = _catalog(
     _i("expenses_without_invoice", ("economic",), _("Despeses sense factura"),
        _("Nombre de despeses sense factura (o amb la factura il·legible) amb la data de la "
          "factura dins del període."),
-       "expenses.without_invoice_totals", "count", "other", WITHOUT_INVOICE),
+       "expenses.without_invoice_totals", "count", "other", UNINVOICED),
     _i("expenses_without_invoice_amount", ("economic",), _("Import de les despeses sense factura"),
        _("Suma de les despeses sense factura (o amb la factura il·legible) amb la data de la "
          "factura dins del període."),
-       "expenses.without_invoice_totals", "cents", "money", WITHOUT_INVOICE),
+       "expenses.without_invoice_totals", "cents", "money", UNINVOICED_AMOUNT),
     _i("treasury_balances", ("economic",), _("Saldos de tresoreria"),
        _("Saldo de cada compte el darrer dia del període; un compte inactiu a zero no surt."),
        "treasury.balance", "cents", "money", TREASURY),

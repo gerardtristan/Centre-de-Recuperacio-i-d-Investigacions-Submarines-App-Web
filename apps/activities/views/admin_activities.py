@@ -23,7 +23,7 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
-from apps.core import money
+from apps.core import business_settings, money
 from apps.core.charges import euros
 from apps.core.listing import Listing, ListingForm, between, by_label, matches
 from apps.core.permissions import has_perm, permission_required
@@ -43,6 +43,7 @@ from .. import (
     services,
     sessions,
     states,
+    stats,
 )
 from ..forms import (
     ActivityForm,
@@ -92,6 +93,7 @@ FILTERS = (
 )
 REINFORCEMENT = "reforc"  # ENC-029: només s'ofereix a qui resol les propostes (AC11)
 REINFORCEMENT_FILTER = (REINFORCEMENT, _("Amb reforç per resoldre"))
+FREE, LOW = "lliures", "poques"  # ENC-129: les mateixes consultes que les xifres del dashboard
 
 
 class ActivityFilterForm(ListingForm):
@@ -99,6 +101,14 @@ class ActivityFilterForm(ListingForm):
         label=_("Classe"), required=False, choices=[("", _("Cursos i sortides")), *K.choices]
     )
     estat = forms.ChoiceField(label=_("Estat"), required=False)
+    places = forms.ChoiceField(
+        label=_("Places a les properes"), required=False,
+        choices=[
+            ("", _("Totes")),
+            (FREE, _("Amb places lliures")),
+            (LOW, _("Amb poca ocupació")),
+        ],
+    )  # fmt: skip
 
     def __init__(self, request, *, decides):
         super().__init__(request, search_label=_("Títol o lloc"), date_label=_("Inici"))
@@ -146,9 +156,17 @@ def activities_view(request):
     if data.get("q"):
         activities = activities.filter(matches(data["q"], "title", "place__name"))
     activities = activities.filter(between(data, "starts_on"))
+    free_places = None
+    if data.get("places") == FREE:
+        activities = activities.filter(pk__in=stats.with_free_places().values("pk"))
+        free_places = stats.free_places(stats.with_free_places().filter(pk__in=activities))
+    elif data.get("places") == LOW:
+        low = stats.low_occupancy(business_settings.get(stats.LOW_OCCUPANCY))
+        activities = activities.filter(pk__in=low.values("pk"))
     found = Listing(request, form, activities, orders=ORDERS, default="inici")
     context = {
         "by_reinforcement": state == REINFORCEMENT,
+        "free_places": free_places,
         "places_link": has_perm(request.user, PLACES_VIEW),
         "catalogue_link": has_perm(request.user, CATALOGUE, write=True),
         # ENC-125: «Duplica» a cada fila, amb el permís de la fitxa; el servei el torna a demanar.

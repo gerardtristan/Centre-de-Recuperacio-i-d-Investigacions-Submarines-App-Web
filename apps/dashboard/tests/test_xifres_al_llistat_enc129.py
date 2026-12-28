@@ -12,15 +12,22 @@ from django.core.cache import cache
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.activities.tests.helpers import a_person
+from apps.activities.models import Activity, Enrolment
+from apps.activities.tests.helpers import a_person, a_place, outing_data
+from apps.activities.tests.test_stats import enrol
 from apps.core import privacy
-from apps.core.models import Person, Role, RolePermission
+from apps.core.charges import euros
+from apps.core.models import Department, Person, Role, RolePermission
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_guest_links import admin_client
 from apps.dashboard import panels
 from apps.dashboard.indicators import CATALOG
 from apps.equipment import inventory
 from apps.equipment.models import EquipmentItem, EquipmentType
+from apps.expenses.models import Expense
+from apps.expenses.tests.test_expenses import data as expense_data
+from apps.expenses.tests.test_expenses import invoice
+from apps.grants.models import GrantCall
 from apps.licences.models import Licence, LicenceType
 from apps.members.models import Member, MembershipType
 from apps.website.models import ContactMessage, ContactReason
@@ -167,6 +174,41 @@ def test_licences_to_renew(make_admin):  # noqa: F811
         assert_same(admin_client(make_admin(role)), "licences_to_renew", 2)
 
 
+def outing(place, day=TODAY + DAY, places=10, **fields):
+    return Activity.objects.create(
+        **outing_data(place, starts_on=day, ends_on=day, max_places=places,
+                      **{"status": "open", **fields})
+    )  # fmt: skip
+
+
+def test_free_places_and_low_occupancy(make_admin):  # noqa: F811
+    manager = make_admin(R.COURSES_MANAGER)
+    place = a_place(manager, prices=None)
+    E = Enrolment.Status
+    half = outing(place, places=4)  # 50 % just: no és «per sota»
+    for status in (E.CONFIRMED, E.CONFIRMED, E.OFFERED, E.WAITLISTED):
+        enrol(half, status)
+    low = outing(place, places=10)
+    enrol(low, E.PENDING_PAYMENT)  # ocupa, però no és confirmada
+    full = outing(place, places=1)
+    enrol(full)
+    outing(place, day=TODAY)  # comença avui (a UTC, demà)
+    outing(place, day=TODAY - DAY)
+    outing(place, status="registration_closed")
+    outing(place, status="draft")
+    client = admin_client(manager)
+    section = card(client, "free_places")
+    ((url, _text),) = links(section)
+    page = main_of(client.get(url).content.decode())
+    assert figure(section) == "10"  # 1 + 9
+    assert "2 activitats · 10 places lliures</p>" in page
+    assert_same(client, "low_occupancy", 1)
+    # AC20 (informes, només recomptes) sense AC7: cap enllaç.
+    board = admin_client(make_admin(R.BOARD))
+    for code in ("free_places", "low_occupancy"):
+        assert links(card(board, code)) == []
+
+
 def test_equipment_to_review(make_admin):  # noqa: F811
     manager = make_admin(R.EQUIPMENT_MANAGER)
     notice = panels.business_settings.get("equipment.review_notice_days") * DAY
@@ -183,6 +225,104 @@ def test_equipment_to_review(make_admin):  # noqa: F811
         status="retired", retired_reason="Motiu inventat"
     )
     assert_same(admin_client(manager), "equipment_to_review", 2)
+
+
+def test_grants_closing(make_admin):  # noqa: F811
+    treasurer = make_admin(R.TREASURER)
+    notice = max(panels.business_settings.get("grants.deadline_reminder_days")) * DAY
+    for n, day in enumerate((TODAY, TODAY + notice, TODAY - DAY, TODAY + notice + DAY)):
+        GrantCall.objects.create(
+            body="Diputació Inventada", name=f"Ajut {n}", created_by=treasurer, closes_on=day,
+            max_resolution_days=90,
+        )  # fmt: skip
+    client = admin_client(treasurer)
+    url = assert_same(client, "grants_closing", 2)
+    page = main_of(client.get(url).content.decode())
+    rows = page.split('id="titol-properes"')[1].count('<th scope="row"')
+    assert rows == 2
+    assert main_of(client.get(url.split("?")[0]).content.decode()).count("Ajut 3") == 1
+
+
+def spend(treasurer, day, cents=1000, **fields):
+    from apps.expenses.models import Supplier
+
+    supplier, _created = Supplier.objects.get_or_create(name="Nàutica Inventada SL")
+    values = expense_data(supplier, invoice_date=day, amount_cents=cents)
+    values["invoice_number"] = f"F-{Expense.objects.count()}"
+    return Expense.objects.create(recorded_by=treasurer, **values, **fields)
+
+
+def test_expenses_without_invoice(make_admin):  # noqa: F811
+    treasurer = make_admin(R.TREASURER)
+    for day in (D(2027, 7, 1), D(2027, 7, 31), D(2027, 6, 30), D(2027, 8, 1)):
+        spend(treasurer, day)
+    spend(treasurer, TODAY, invoice_file=invoice(treasurer.person))
+    Expense.objects.filter(pk=spend(treasurer, TODAY).pk).update(status="annulled")
+    client = admin_client(treasurer)
+    url = assert_same(client, "expenses_without_invoice", 2, "month")
+    section = card(client, "expenses_without_invoice_amount", "month")
+    assert figure(section) == euros(2000)
+    assert links(section) == [(url, "Veure el detall")]
+    page = html.unescape(main_of(client.get(url).content.decode()))
+    assert f'Total: <span class="import">{euros(2000)}</span>' in page
+    wrong = client.get(url.split("?")[0], {"des_de": "2027-08-01", "fins_a": "2027-07-01"})
+    assert "anterior a la inicial" in wrong.content.decode()
+
+
+def test_each_department_opens_its_report(make_admin, monkeypatch):  # noqa: F811
+    from apps.expenses import income
+    from apps.treasury.models import TreasuryAccount
+
+    treasurer = make_admin(R.TREASURER)
+    Department.objects.create(name="Sense moviments")
+    for name, cents in (("Medi & Mar", 5000), ("Cursos inventats", 7000)):
+        department = Department.objects.create(name=name)
+        for kind, amount, day in (
+            ("sponsorship", cents, TODAY), ("sponsorship", 300, D(2027, 6, 30)),
+        ):  # fmt: skip
+            income.record_other_income(
+                kind=kind, payer="Empresa Inventada", amount_cents=amount, value_date=day,
+                account=TreasuryAccount.objects.get(name="Banc principal"),
+                department=department, by=treasurer,
+            )  # fmt: skip
+    board = admin_client(make_admin(R.BOARD))  # MG8 «Cons.»
+    section = card(board, "department_income", "month")
+    found = links(section)
+    assert [text for _url, text in found] == [
+        "Veure l'informe de Cursos inventats", "Veure l'informe de Medi & Mar",
+    ]  # fmt: skip
+    for (url, _text), cents in zip(found, (7000, 5000), strict=True):
+        assert "+" not in url and "Mar" not in url  # el número del departament, no el nom
+        page = html.unescape(main_of(board.get(url).content.decode()))
+        line = page.split("Altres ingressos sense activitat</th>")[1].split("</tr>")[0]
+        assert euros(cents) in line and euros(cents) in html.unescape(section)
+    assert links(card(admin_client(make_admin(R.SECRETARY)), "department_income", "month")) == []
+
+
+def test_department_expenses_are_the_line_of_the_report(make_admin, monkeypatch):  # noqa: F811
+    """La xifra i la línia de l'informe surten de `margins.department_report`, amb les mateixes
+    dates."""
+    from types import SimpleNamespace
+
+    from apps.margins import reports
+
+    real, seen = reports.department_report, []
+
+    def spent(department, starts_on, ends_on, *args):
+        seen.append((starts_on, ends_on))
+        found = real(department, starts_on, ends_on, *args)
+        fields = {**vars(found), "expenses_without_activity_cents": 4200}
+        return SimpleNamespace(**fields, margins_total_cents=0, total_cents=-4200)
+
+    monkeypatch.setattr(reports, "department_report", spent)
+    monkeypatch.setattr(panels, "department_report", spent)
+    client = admin_client(make_admin(R.TREASURER))
+    section = card(client, "department_expenses", "quarter")
+    url = links(section)[0][0]
+    page = html.unescape(main_of(client.get(url).content.decode()))
+    line = page.split("Despeses sense activitat</th>")[1].split("</tr>")[0]
+    assert euros(-4200) in line and euros(4200) in html.unescape(section)
+    assert set(seen) == {(D(2027, 7, 1), D(2027, 9, 30))}
 
 
 def test_pending_contact_messages(make_admin):  # noqa: F811
@@ -226,7 +366,7 @@ def test_criterion_3_a_figure_of_another_day_says_the_day_and_has_no_link(make_a
     assert_same(client, "active_members", 1)
     clock(datetime.datetime(2027, 7, 1, 22, 1, tzinfo=datetime.UTC))  # ja és dia 2
     snapshots = [code for code, i in CATALOG.items() if i.snapshot and "general" in i.panels]
-    assert len(snapshots) == 4
+    assert len(snapshots) == 7
     for code in snapshots:
         section = card(client, code)
         assert "Xifra del 01/07/2027" in section and links(section) == [], code
@@ -241,8 +381,9 @@ def test_criterion_4_the_links_carry_no_personal_data(make_admin):  # noqa: F811
         member(status, joined=D(2027, 2, 3), first="Nomsecret")
     client = admin_client(make_admin(R.ADMINISTRATOR, R.SECRETARY))
     allowed = {
-        "estat": r"active|unpaid|to_renew|new",
-        "des_de": r"2027-01-01", "fins_a": "2027-07-01",
+        "estat": r"active|unpaid|open|to_renew|new", "places": r"lliures|poques", "tram": "avis",
+        "des_de": r"2027-01-01", "fins_a": r"2027-07-01|2027-12-31", "agrupacio": "activity",
+        "departament": r"\d+",
     }  # fmt: skip
     seen = set()
     for code in panels.READS:
@@ -255,7 +396,7 @@ def test_criterion_4_the_links_carry_no_personal_data(make_admin):  # noqa: F811
             ):
                 assert re.fullmatch(allowed[name], value), url
                 seen.add(name)
-    assert seen == {"estat", "des_de", "fins_a"}
+    assert {"estat", "places", "tram", "des_de", "fins_a"} <= seen
     assert Person.objects.filter(first_name="Nomsecret").count() == 3
 
 

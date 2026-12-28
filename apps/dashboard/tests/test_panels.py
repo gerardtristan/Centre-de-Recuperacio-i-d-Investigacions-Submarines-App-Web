@@ -65,7 +65,8 @@ def services(monkeypatch):
     real_get = panels.business_settings.get
     monkeypatch.setattr(panels.activity_stats, "low_occupancy_count", lambda pct, today: pct // 10)
     values = {
-        panels.DEADLINE_DAYS: [30, 14, 7], panels.LOW_OCCUPANCY: 50, panels.WEEKLY_MAX_WEEKS: 14,
+        panels.grants_calendar.DEADLINE_DAYS: [30, 14, 7],
+        panels.activity_stats.LOW_OCCUPANCY: 50, panels.WEEKLY_MAX_WEEKS: 14,
     }  # fmt: skip
     monkeypatch.setattr(
         panels.business_settings, "get", lambda key, at=None: values.get(key) or real_get(key, at)
@@ -91,7 +92,7 @@ def test_ca_m08_04_general_panel_reads_each_service(services):
         "low_occupancy": 5,  # activities.low_occupancy_count amb el llindar de l'ajust
         "licences_to_renew": 30,  # licences.to_renew, amb els dies de VC-41
         "equipment_to_review": 4,  # equipment.reviews.due_items
-        "grants_closing": 30,  # grants.calendar d'avui al tram més llarg de VC-36
+        "grants_closing": 30,  # grants.closing: d'avui al tram més llarg de VC-36
     }
     assert not any(block.error for block in blocks.values())
 

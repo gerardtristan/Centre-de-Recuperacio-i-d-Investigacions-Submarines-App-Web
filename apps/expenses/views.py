@@ -30,6 +30,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from apps.core.charges import euros
+from apps.core.listing import ListingForm, between
 from apps.core.models import Department
 from apps.core.money import EuroDecimalField
 from apps.core.permission_catalog import SCOPE_ALL
@@ -141,13 +142,15 @@ def new_view(request):
     return render(request, "expenses/new.html", {"form": form})
 
 
-class DepartmentFilterForm(forms.Form):
-    """Filtre per departament de «Despeses sense factura» (T-DX-107): només els que hi surten."""
+class WithoutInvoiceFilterForm(ListingForm):
+    """Filtres de «Despeses sense factura»: el departament (T-DX-107), només els que hi surten, i
+    la data de la factura (ENC-129). Sense cerca."""
 
     departament = forms.ChoiceField(label=gettext_lazy("Departament"), required=False)
 
-    def __init__(self, data, departments):
-        super().__init__(data)
+    def __init__(self, request, departments):
+        super().__init__(request, date_label=_("Data de la factura"))
+        del self.fields["q"]
         self.fields["departament"].choices = [("", _("Tots"))] + [
             (str(d.pk), str(d)) for d in departments
         ]
@@ -157,7 +160,7 @@ class DepartmentFilterForm(forms.Form):
 @require_http_methods(["GET"])
 def without_invoice_view(request):
     require_perm(request, services.PAY)
-    expenses = list(
+    expenses = (
         services.without_invoice()
         .select_related("supplier", "department")
         .order_by("invoice_date", "pk")
@@ -165,9 +168,12 @@ def without_invoice_view(request):
     totals = {}  # departament → cèntims (Gastos, T-DX-107): l'anell mostra tota la llista
     for expense in expenses:
         totals[expense.department] = totals.get(expense.department, 0) + expense.amount_cents
-    form = DepartmentFilterForm(request.GET, sorted(totals, key=str))
-    chosen = form.cleaned_data["departament"] if form.is_valid() else ""
-    shown = [e for e in expenses if not chosen or str(e.department_id) == chosen]
+    form = WithoutInvoiceFilterForm(request, sorted(totals, key=str))
+    data = form.filters
+    chosen = data.get("departament")
+    shown = expenses.filter(between(data, "invoice_date"))
+    if chosen:
+        shown = shown.filter(department=chosen)
     rows = [
         {
             "expense": row,
@@ -179,7 +185,8 @@ def without_invoice_view(request):
     context = {
         "rows": rows,
         "form": form,
-        "filtered": bool(chosen),
+        "by_department": bool(chosen),
+        "filtered": bool(any(data.values()) or form.errors),
         "total": euros(sum(e.amount_cents for e in shown)),
         "segments": [(str(d), cents) for d, cents in totals.items()],
         "can_record": has_perm(request.user, services.RECORD, write=True),
