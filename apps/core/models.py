@@ -1536,3 +1536,35 @@ class Notice(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class ClubDay(models.Model):
+    """Un festiu o un dia que el club tanca (ENC-170, decisió 134). S'escriu amb els serveis de
+    `apps.core.club_calendar`. Cap altre model no hi apunta: treure'n un no mou res."""
+
+    class Kind(models.TextChoices):
+        HOLIDAY = "holiday", _("Festiu")
+        CLOSED = "closed", _("El club tanca")
+
+    date = models.DateField(_("data"), unique=True)
+    name = models.CharField(_("nom"), max_length=80)
+    kind = models.CharField(_("tipus"), max_length=10, choices=Kind.choices)
+    yearly = models.BooleanField(_("es repeteix cada any"), default=False)
+
+    class Meta:
+        verbose_name = _("dia del calendari del club")
+        verbose_name_plural = _("dies del calendari del club")
+        ordering = ["date"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(kind__in=["holiday", "closed"]), name="clubday_kind_valid"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.date:%d/%m/%Y} {self.name}"
+
+    @property
+    def reason(self) -> str:
+        """Per què no és un dia com els altres: «Festiu: Divendres Sant»."""
+        return f"{self.get_kind_display()}: {self.name}"

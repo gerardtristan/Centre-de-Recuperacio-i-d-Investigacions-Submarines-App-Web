@@ -7,7 +7,7 @@ from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from apps.core import business_settings, money, persons
+from apps.core import business_settings, dates, money, persons
 from apps.core.models import Department, Person
 from apps.core.money import EuroField
 from apps.core.permissions import accounts_with_perm
@@ -40,21 +40,23 @@ class PriceField(EuroField):
         super().__init__(**kwargs)
 
 
-def date_field(label, **kwargs):
+def date_field(label, *, calendar=False, **kwargs):
+    """Amb `calendar`, el camp comú amb el calendari del club (ENC-170)."""
+    plain = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
     return forms.DateField(
         label=label,
         input_formats=["%Y-%m-%d", "%d/%m/%Y"],
-        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+        widget=dates.DateInput(label, format="%Y-%m-%d") if calendar else plain,
         error_messages={"invalid": DATE_ERROR},
         **kwargs,
     )
 
 
-def moment_field(label, **kwargs):
+def moment_field(label, *, start="", **kwargs):
     return forms.DateTimeField(
         label=label,
         input_formats=["%Y-%m-%dT%H:%M", "%d/%m/%Y %H:%M"],
-        widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+        widget=dates.DateTimeInput(label, start, format="%Y-%m-%dT%H:%M"),
         error_messages={"invalid": MOMENT_ERROR},
         **kwargs,
     )
@@ -134,12 +136,14 @@ class ActivityForm(forms.Form):
         help_text=_("Si ho deixes buit, es farà amb el nivell i el lloc."),
     )  # fmt: skip
     description = forms.CharField(label=_("Descripció o objectiu"), required=False, widget=_text())
-    starts_on = date_field(_("Data d'inici"))
-    ends_on = date_field(_("Data de final"))
+    starts_on = date_field(_("Data d'inici"), calendar=True)
+    ends_on = date_field(_("Data de final"), calendar=True)
     place = _PlaceChoice(label=_("Lloc"), queryset=Place.objects.none(), required=False)
     meeting_point = forms.CharField(label=_("Punt de trobada"), max_length=140, required=False)
     registration_closes_at = moment_field(
-        _("Data límit d'inscripció"), help_text=_("Com a molt tard, el dia d'inici.")
+        _("Data límit d'inscripció"),
+        start="id_starts_on",  # ENC-170: la data exacta i quants dies abans de l'inici
+        help_text=_("Com a molt tard, el dia d'inici."),
     )
     max_places = forms.IntegerField(label=_("Places"), min_value=1, max_value=500)
     price_member_cents = PriceField(label=_("Preu de soci"))
@@ -207,6 +211,8 @@ class ActivityForm(forms.Form):
         elif user is not None:
             initial = {"responsible": user.person_id}
         super().__init__(data, initial=initial)
+        closes = self.fields["registration_closes_at"].widget
+        closes.start_day = dates.parse(self["starts_on"].value())
         for name in self.OUTING_ONLY if course else self.COURSE_ONLY:
             del self.fields[name]
         keep = activity.responsible_id if activity else None
