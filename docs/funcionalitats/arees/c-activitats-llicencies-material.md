@@ -1,6 +1,6 @@
 # C. Activitats, llicències i material
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 232d8543 (28/12/2026). Mòduls: 02 Activitats (cursos i sortides), 06 Llicències i 03 Material. Apps: `activities`, `licences`, `equipment`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 3ca70a6f (28/12/2026). Mòduls: 02 Activitats (cursos i sortides), 06 Llicències i 03 Material. Apps: `activities`, `licences`, `equipment`.
 
 Totes les rutes d'administració són sota `/gestio/` (sessió d'administració amb doble factor). «Responsables d'activitats» vol dir els quatre rols que la matriu inicial tracta igual al 02: Responsable de cursos i sortides, Tresorer, Administrador i President.
 
@@ -316,7 +316,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Registre d'activitat:** `activities.enrolment.created`.
 - **Estat:** funciona.
 - **Depèn de:** C-20; C-24; C-81; A (Soci actiu; un impagat no compta, A-70); A (Data de naixement); B (Càrrecs i pagaments); F-18 (text dels correus); C-12; C-09; B-13 (un pagament «a revisar» treu el botó).
-- **Alimenta:** C-26; C-27; C-34; B (Pagar un càrrec); D (Marge previst i real); C-29; C-57; A-89 (l'avís a la safata de l'alumne); C-81; C-97; E-41 (el «no»); C-56; C-16; B-01 (el càrrec); A-49 (l'apartat «Activitats»).
+- **Alimenta:** C-26; C-27; C-34; B (Pagar un càrrec); D (Marge previst i real); C-29; C-57; A-89 (l'avís a la safata de l'alumne); C-81; C-97; E-41 (el «no»); C-56; C-16; B-01 (el càrrec); A-49 (l'apartat «Activitats»); A-93 (l'apartat «Activitats i cursos»).
 
 <a id="c-22"></a>
 ### C-22 · Inscriure's com a no soci des del web
@@ -337,14 +337,14 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Responsables d'activitats (AC5, veure i editar).
 - **On:** Cursos i sortides → fitxa (`/gestio/activitats/<id>/`), amb les inscripcions obertes: des de la #914 (ENC-013), primer «Inscripció presencial d'una persona de la plataforma» (selector, A-39; cerca a `/gestio/activitats/<id>/inscripcio-presencial/persona/`), també a una activitat només per a socis; després, només si és «Oberta a no socis», «Inscripció presencial d'un convidat».
-- **Entra i surt:** **persona que ja existeix** (P-1203 = A): es busca pel nom (3 lletres) o el número de soci i s'inscriu amb el preu que li toca (de soci si ho és), sense crear cap persona nova; si queda pendent de pagament i no té compte personal actiu, rep l'enllaç de convidat. **Convidat nou:** nom, cognoms, correu, telèfon, data de naixement, política de privacitat acceptada, oposició a correus comercials; es crea una persona nova (mai es fusiona amb una altra) i la inscripció al preu de no soci. **Menor de 14 anys que no és soci**, nou o que ja existeix (des de la #959, P-1052 = B): cal també el representant i la seva autorització (C-94), i del menor no es desa ni correu ni telèfon. L'oposició a correus comercials també atura el butlletí d'aquella adreça (des de la #1032; amb un menor de 14 anys, la del representant: #1045).
+- **Entra i surt:** **persona que ja existeix** (P-1203 = A): es busca pel nom (3 lletres) o el número de soci i s'inscriu amb el preu que li toca (de soci si ho és), sense crear cap persona nova; si queda pendent de pagament i no té compte personal actiu, rep l'enllaç de convidat. **Convidat nou:** nom, cognoms, correu, telèfon, data de naixement, política de privacitat acceptada, oposició a correus comercials; es crea una persona nova (mai es fusiona amb una altra) i la inscripció al preu de no soci. **Menor de 14 anys que no és soci**, nou o que ja existeix (des de la #959, P-1052 = B): cal també el representant i la seva autorització (C-94), i del menor no es desa ni correu ni telèfon. Des de la #1213 (ENC-140), qui no és soci rep, a part, la invitació per crear el compte (A-95). L'oposició a correus comercials també atura el butlletí d'aquella adreça (des de la #1032; amb un menor de 14 anys, la del representant: #1045).
 - **Estats:** com C-21.
 - **Ajustos i interruptors:** —
-- **Avisos i correus:** `enllac-convidat` (enllaç segur per pagar), amb l'avís RGPD de tercers; si la persona té menys de 14 anys, va al representant (des de la #938; el d'un convidat, des de la #959).
+- **Avisos i correus:** `enllac-convidat` (enllaç segur per pagar), amb l'avís RGPD de tercers; si la persona té menys de 14 anys, va al representant (des de la #938; el d'un convidat, des de la #959). `invitacio-no-soci` (A-95).
 - **Registre d'activitat:** `activities.enrolment.created`; consentiment desat amb el compte que atén.
 - **Estat:** funciona.
-- **Depèn de:** C-24; A-39 (selector de persones); A (Enllaços de convidat); A (Consentiments); E (Excepció de client).
-- **Alimenta:** C-26; C-27; C-94; C-97; E-41 (el «no»); B (Pagar un càrrec com a convidat); C-16; B-01 (el càrrec); A-49 (l'apartat «Activitats»).
+- **Depèn de:** C-24; A-39 (selector de persones); A (Pagaments de persones sense compte); A (Consentiments); E (Excepció de client).
+- **Alimenta:** C-26; C-27; C-94; C-97; E-41 (el «no»); B (Pagar un càrrec com a convidat); C-16; B-01 (el càrrec); A-49 (l'apartat «Activitats»); A-93 (l'apartat «Activitats i cursos»); A-95 (la invitació al compte).
 
 <a id="c-94"></a>
 ### C-94 · Representant d'un convidat menor de 14 anys
@@ -663,13 +663,13 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** El soci o el no soci amb compte, a la seva àrea.
 - **On:** menú del soci → Les meves titulacions (`/socis/titulacions/`)
-- **Entra i surt:** surten les seves titulacions (agència, nivell, any, estat de verificació i d'homologació). Declarar-ne una: agència, nivell i any, sense foto; queda «pendent de verificar». Des de la #1063 (ENC-075, P-1117 = C), «Retira» esborra una declaració que encara ningú no ha verificat ni rebutjat (si no té cap homologació ni foto), i una de rebutjada hi surt amb el motiu: no compta i es pot tornar a declarar. Amb l'ajust apagat no se'n poden declarar de noves; les que hi ha es queden.
+- **Entra i surt:** surten les seves titulacions (agència, nivell, any, estat de verificació i d'homologació). Declarar-ne una: agència, nivell i any, sense foto; queda «pendent de verificar». Des de la #1063 (ENC-075, P-1117 = C), «Retira» esborra una declaració que encara ningú no ha verificat ni rebutjat (si no té cap homologació ni foto), i una de rebutjada hi surt amb el motiu: no compta i es pot tornar a declarar. Amb l'ajust apagat no se'n poden declarar de noves; les que hi ha es queden. Des de la #1212, amb l'ajust encès, un avís demana la còpia del DNI d'una homologació oberta (C-101).
 - **Estats:** titulació nova «declarada», sense verificar → verificada o rebutjada (C-49) o retirada (s'esborra).
 - **Ajustos i interruptors:** `activities.declared_certifications_enabled` (encès; Administrador, AJ02-29).
 - **Avisos i correus:** —
 - **Registre d'activitat:** `activities.certification.declared`, `activities.certification.withdrawn`.
 - **Estat:** funciona.
-- **Depèn de:** C-03; C-41; C-46; C-49 (el rebuig).
+- **Depèn de:** C-03; C-41; C-46; C-49 (el rebuig); C-101 (l'avís que falta la còpia del DNI).
 - **Alimenta:** C-44; C-45; C-49 (verificar o rebutjar); C-24; C-25.
 
 <a id="c-44"></a>
@@ -684,7 +684,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Registre d'activitat:** `activities.filing.requested`.
 - **Estat:** funciona.
 - **Depèn de:** C-43; C-45.
-- **Alimenta:** C-46.
+- **Alimenta:** C-46; C-101 (una homologació oberta).
 
 <a id="c-45"></a>
 ### C-45 · Fotos dels carnets de titulació
@@ -705,14 +705,14 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Secretaria, Administrador i President (AC26, veure i editar).
 - **On:** Activitats → Homologacions (`/gestio/homologacions/`, fitxa `/gestio/homologacions/<id>/`, CSV `/gestio/homologacions/csv/`). Des de la #1001, hi ha l'enllaç a C-47. Des de la #1154 (ENC-135), el filtre «A la federació des de fa més de N dies» (`?espera=1`).
-- **Entra i surt:** la llista de les demanades; el CSV per a la federació (sense fotos ni document; no es desa; des de la #938, la data de naixement només hi surt per a qui té C1: la Secretaria i l'Administrador, no el President); i, a la fitxa, des de la #1154, els tres passos (Demanada → Enviada a la federació → Resolta) amb qui i quan, i només els botons del pas on és: «He enviat la sol·licitud a la federació» o «Rebutja-la sense enviar-la»; després, «Registra la titulació nova», amb el nivell de destinació, el número i la data (crea la titulació de la federació verificada i verifica la d'origen), o «La federació l'ha rebutjada», amb motiu. Una que només és demanada no es pot donar per feta (RN-M02-51, #1148). El CSV només porta les demanades. El nom porta a la fitxa del soci, amb P4. Des de la #1177 (ENC-121), es busca per la persona o el número de la titulació, hi ha la data en què es va demanar i s'ordena; el filtre d'espera és ara un desplegable. També s'ha arreglat l'enllaç del nom, que quedava tapat.
+- **Entra i surt:** la llista de les demanades; el CSV per a la federació (sense fotos ni document; no es desa; des de la #938, la data de naixement només hi surt per a qui té C1: la Secretaria i l'Administrador, no el President); i, a la fitxa, des de la #1154, els tres passos (Demanada → Enviada a la federació → Resolta) amb qui i quan, i només els botons del pas on és: «He enviat la sol·licitud a la federació» o «Rebutja-la sense enviar-la»; després, «Registra la titulació nova», amb el nivell de destinació, el número i la data (crea la titulació de la federació verificada i verifica la d'origen), o «La federació l'ha rebutjada», amb motiu. Una que només és demanada no es pot donar per feta (RN-M02-51, #1148). El CSV només porta les demanades. El nom porta a la fitxa del soci, amb P4. Des de la #1177 (ENC-121), es busca per la persona o el número de la titulació, hi ha la data en què es va demanar i s'ordena; el filtre d'espera és ara un desplegable. També s'ha arreglat l'enllaç del nom, que quedava tapat. Des de la #1212 (ENC-134), amb l'ajust encès, la fitxa diu si falta la còpia del DNI i hi porta, amb LC12 i C2 (C-101).
 - **Estats:** demanada → tramitada («Enviada a la federació») → feta; demanada o tramitada → rebutjada.
 - **Ajustos i interruptors:** `activities.homologation_target_agency` (FECDAS); `activities.filing_waiting_days` (VC-79, 30, d'1 a 365: els dies del filtre d'espera).
 - **Avisos i correus:** cap correu. Des de la #951 (ENC-026), un avís a la safata del titular quan és tramitada («enviada», #1155), feta o rebutjada; el de rebuig no en diu el motiu i porta a «Les meves titulacions». Qui no té compte personal no el rep ([MAN-53](../mancances.md#millora)).
 - **Registre d'activitat:** `activities.filing.status_changed`, `activities.filing.exported`.
 - **Estat:** funciona.
-- **Depèn de:** C-44; C-45.
-- **Alimenta:** A-89 (l'avís a la safata del titular); C-43; C-24 (la titulació nova compta); F-29 (xifra «homologacions pendents» de la secretaria: les demanades o tramitades; des de la #887 i la #890); C-47 (l'enllaç).
+- **Depèn de:** C-44; C-45; C-101 (l'avís que falta la còpia del DNI).
+- **Alimenta:** A-89 (l'avís a la safata del titular); C-43; C-24 (la titulació nova compta); F-29 (xifra «homologacions pendents» de la secretaria: les demanades o tramitades; des de la #887 i la #890); C-47 (l'enllaç); C-101 (en resoldre-la, s'esborra la còpia).
 
 <a id="c-47"></a>
 ### C-47 · Titulacions i llicències per tramitar (primera estrella)
@@ -746,14 +746,14 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 ### C-49 · Titulacions d'una persona: carregar, verificar i rebutjar
 
 - **Qui:** Secretaria, Resp. cursos i Administrador (AC29, veure i editar); Junta (AC29, veure).
-- **On:** Persones → fitxa del soci → «Titulacions» (`/gestio/titulacions/persona/<id>/`). Des de la #1001 (ENC-045), també «Titulacions» a la fila d'un soci a Participants (C-57), amb AC29 d'edició: és el camí del Responsable de cursos i sortides, que no pot obrir la fitxa del soci. Un no soci no en té pantalla (P-572 = A).
+- **On:** Persones → fitxa del soci → «Titulacions» (`/gestio/titulacions/persona/<id>/`). Des de la #1001 (ENC-045), també «Titulacions» a la fila d'un soci a Participants (C-57), amb AC29 d'edició: és el camí del Responsable de cursos i sortides, que no pot obrir la fitxa del soci. Des de la #1211, també des de la fitxa d'un no soci (A-93), per a la Secretaria i l'Administrador; a Participants, «Titulacions» continua sortint només a la fila d'un soci (P-572 = A).
 - **Entra i surt:** carregar una titulació (nivell o especialitat, agència, data, número; declarada o importada), també verificada en el mateix pas (homologació a mà); verificar una de declarada o importada. Des de la #1063 (ENC-075, P-1117 = C), rebutjar amb motiu (500 caràcters) una que el soci ha declarat, si no té cap homologació oberta: ja no compta i el soci veu el motiu. Ningú no carrega, verifica ni rebutja les seves.
 - **Estats:** sense verificar → verificada o rebutjada.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** cap correu; si es rebutja, un avís a la safata del titular (A-89), sense el motiu.
 - **Registre d'activitat:** `activities.certification.loaded`, `activities.certification.verified`, `activities.certification.rejected`.
 - **Estat:** funciona.
-- **Depèn de:** C-03; C-43 (les que declara el soci); C-50 (les importades); C-57 (l'enllaç); A (Fitxa del soci); A-92 («Afegeix-ne un de nou»: nivell).
+- **Depèn de:** C-03; C-43 (les que declara el soci); C-50 (les importades); C-57 (l'enllaç); A (Fitxa del soci); A-92 («Afegeix-ne un de nou»: nivell); A-93 (la fitxa d'un no soci).
 - **Alimenta:** A-89 (l'avís); C-24; C-25; C-43; C-35 (titulacions a la llista); C-57; C-60.
 
 <a id="c-50"></a>
@@ -863,14 +863,14 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** des de la #1026 (ENC-055, P-1080 = B), qui té AC8: Instructor (només les seves sessions), Resp. material (veure) i Responsables d'activitats (veure i editar). La Junta ja no hi entra: veu l'ocupació i l'horari (C-56, C-58), sense cap nom. La fitxa resumida, des de la #1071 (ENC-077, P-1137 = C), té permís propi (AC32: Resp. cursos, a totes; Instructor, a les seves sessions; i, des de la #1139, l'Administrador), i qui ja veu el llistat de socis (P4) també l'obre; el preu, només amb AC19 (Tresorer i Administrador, veure i editar; Resp. cursos, veure).
 - **On:** Informes d'activitats → activitat → «Participants» (`/gestio/activitats/<id>/participants/`; fitxa resumida `/gestio/activitats/<id>/participants/<inscripció>/fitxa/`)
-- **Entra i surt:** l'instructor veu els confirmats amb nom, titulacions i llicència sí o no; la resta, també l'estat, la posició a la llista d'espera, el canal i els requisits per revisar. Des de la #976, la columna de la llicència (a la pantalla i al CSV) la decideix LC10 (C-77): Resp. cursos a les seves activitats, Administrador i President hi veuen l'estat; Tresorer i Resp. material no la tenen. Des de la #967, «Registra un pagament a mà» a la fila, si el càrrec és pendent, qui mira té M14 (el tresorer i, des de la #1139, l'administrador) i no és el seu (B-16). Des de la #1001, «Titulacions» a la fila d'un soci, només amb AC29 d'edició i mai a la pròpia (C-49). CSV amb noms (cada descàrrega al registre) i fitxa resumida en un diàleg (nom, tipus de soci, titulacions i requisits; l'enllaç a la fitxa del soci, només per a qui la pot obrir). Des de la #918, «Gestiona» a la fila, només si el compte hi pot fer alguna cosa (C-28, C-29, C-31, des de la #960, C-94 i, des de la #1030, C-97). Si s'anul·la un pagament a mà (B-56, apagada) o, des de la #1115, es desfà la conciliació d'una transferència (B-50), la inscripció no canvia sola i se n'avisa qui té AC5. «Falta el representant» només surt a qui el pot registrar (AC5); «Falta l'autorització», a tothom qui veu la llista (C-97, des de la #1030). Cap correu, telèfon ni document.
+- **Entra i surt:** l'instructor veu els confirmats amb nom, titulacions i llicència sí o no; la resta, també l'estat, la posició a la llista d'espera, el canal i els requisits per revisar. Des de la #976, la columna de la llicència (a la pantalla i al CSV) la decideix LC10 (C-77): Resp. cursos a les seves activitats, Administrador i President hi veuen l'estat; Tresorer i Resp. material no la tenen. Des de la #967, «Registra un pagament a mà» a la fila, si el càrrec és pendent, qui mira té M14 (el tresorer i, des de la #1139, l'administrador) i no és el seu (B-16). Des de la #1001, «Titulacions» a la fila d'un soci, només amb AC29 d'edició i mai a la pròpia (C-49). CSV amb noms (cada descàrrega al registre) i fitxa resumida en un diàleg (nom, tipus de soci, titulacions i requisits; l'enllaç a la fitxa del soci, només per a qui la pot obrir). Des de la #918, «Gestiona» a la fila, només si el compte hi pot fer alguna cosa (C-28, C-29, C-31, des de la #960, C-94 i, des de la #1030, C-97). Si s'anul·la un pagament a mà (B-56, apagada) o, des de la #1115, es desfà la conciliació d'una transferència (B-50), la inscripció no canvia sola i se n'avisa qui té AC5. «Falta el representant» només surt a qui el pot registrar (AC5); «Falta l'autorització», a tothom qui veu la llista (C-97, des de la #1030). Des de la #1211, el nom d'un no soci porta a la seva fitxa (A-93) a qui té P24, o al Responsable de cursos si l'activitat és seva. Cap correu, telèfon ni document.
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** `activities.participants.exported`; fora d'abast: `activities.out_of_scope`.
 - **Estat:** funciona.
 - **Depèn de:** B-50 i B-56 (l'avís); C-21; C-24; C-25; C-77; C-49; C-56 (l'enllaç).
-- **Alimenta:** B-16 (l'enllaç per pagar a mà); C-25; C-28; C-29; C-31; C-49 (l'enllaç a les titulacions); C-94; C-97; A (Fitxa del soci, enllaç).
+- **Alimenta:** B-16 (l'enllaç per pagar a mà); C-25; C-28; C-29; C-31; C-49 (l'enllaç a les titulacions); C-94; C-97; A (Fitxa del soci, enllaç); A-93 (el nom d'un no soci).
 
 <a id="c-58"></a>
 ### C-58 · Horari per imprimir
@@ -921,14 +921,14 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** El soci, a la seva àrea (LC1, acció pròpia); un no soci amb compte, només amb l'opció de no socis encesa.
 - **On:** El meu perfil → «La meva llicència» (`/socis/llicencia/`)
-- **Entra i surt:** surten les seves llicències amb l'estat (vigent, per renovar, caducada, en tràmit…) o, sense cap, el registre mínim del 01; i els tipus que pot demanar amb el preu (de soci, només si és soci actiu; un impagat, el general, des de la #904; o el general). Demanar-la (aquest any o, a partir del dia de l'ajust, l'any vinent) crea la llicència i el càrrec, i porta a pagar. Des de la #1032, marcar «No vull rebre informació d'activitats» també atura el butlletí (E-41). Des de la #1127, una llicència amb un pagament «a revisar» no té «Paga-la»: hi diu que no es torni a pagar.
+- **Entra i surt:** surten les seves llicències amb l'estat (vigent, per renovar, caducada, en tràmit…) o, sense cap, el registre mínim del 01; i els tipus que pot demanar amb el preu (de soci, només si és soci actiu; un impagat, el general, des de la #904; o el general). Demanar-la (aquest any o, a partir del dia de l'ajust, l'any vinent) crea la llicència i el càrrec, i porta a pagar. Des de la #1032, marcar «No vull rebre informació d'activitats» també atura el butlletí (E-41). Des de la #1127, una llicència amb un pagament «a revisar» no té «Paga-la»: hi diu que no es torni a pagar. Des de la #1210 (ENC-134), cada llicència té «Puja'ls o mira'ls» (C-100) i, si el tràmit la demana, un avís diu que hi falta la còpia del DNI (C-101).
 - **Estats:** llicència nova «sol·licitada»; càrrec pendent.
 - **Ajustos i interruptors:** `licences.non_members_enabled` (apagat); `licences.day_enabled` (apagat; amaga els tipus d'un dia); `licences.next_year_opens_on` (1 de desembre); `licences.to_renew_days` (60).
 - **Avisos i correus:** —
 - **Registre d'activitat:** `licences.requested`.
 - **Estat:** funciona.
-- **Depèn de:** C-47 (la primera llicència d'un curs); C-71; A (Soci actiu; un impagat no compta, A-70); A (Registre mínim de llicència de la fitxa); E (Excepció de client); B-13 (un pagament «a revisar» treu el botó).
-- **Alimenta:** C-66; C-67; B (Pagar un càrrec); C-65; E-41 (el «no»); B-01 (el càrrec).
+- **Depèn de:** C-47 (la primera llicència d'un curs); C-71; A (Soci actiu; un impagat no compta, A-70); A (Registre mínim de llicència de la fitxa); E (Excepció de client); B-13 (un pagament «a revisar» treu el botó); C-101 (l'avís que falta la còpia del DNI).
+- **Alimenta:** C-66; C-67; B (Pagar un càrrec); C-65; E-41 (el «no»); B-01 (el càrrec); C-100 (l'enllaç).
 
 <a id="c-62"></a>
 ### C-62 · «Ja en tinc una»: registrar una llicència que ja es té
@@ -942,7 +942,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Registre d'activitat:** `licences.declared_existing` (qui ho ha fet, sense el número); esdeveniment `licence.issued` o `licence.renewed`.
 - **Estat:** funciona.
 - **Depèn de:** C-67 (l'enllaç); C-71; A-39 (la cerca de la persona); A-49 (des de la fitxa); A-92 («Afegeix-ne un de nou»: tipus de llicència).
-- **Alimenta:** C-75 (esdeveniments cap al 01); C-77; A-55 i A-58 (la llicència a la fitxa); C-67.
+- **Alimenta:** C-75 (esdeveniments cap al 01); C-77; A-55 i A-58 (la llicència a la fitxa); C-67; C-100 (la caducitat declarada).
 
 <a id="c-63"></a>
 ### C-63 · Declarar la caducitat d'una llicència pendent de confirmar
@@ -963,14 +963,14 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Qualsevol persona (pública), major d'edat.
 - **On:** web → `/llicencies/` (comparació de preus i quota de soci) i `/llicencies/demana/`
-- **Entra i surt:** tipus, dia (si és d'un dia), nom, cognoms, correu, telèfon, data de naixement, política de privacitat; es crea la persona (convidat, mai fusionada) i la llicència sol·licitada al preu de no soci. La resposta no diu si el correu ja existia; límit de peticions per IP. La casella «No vull rebre informació d'activitats» també atura el butlletí d'aquella adreça (E-41, des de la #1032) i, des de la #1064, li ho diu per correu.
+- **Entra i surt:** tipus, dia (si és d'un dia), nom, cognoms, correu, telèfon, data de naixement, política de privacitat; es crea la persona (convidat, mai fusionada) i la llicència sol·licitada al preu de no soci. La resposta no diu si el correu ja existia; límit de peticions per IP. La casella «No vull rebre informació d'activitats» també atura el butlletí d'aquella adreça (E-41, des de la #1032) i, des de la #1064, li ho diu per correu. Des de la #1213, també rep la invitació per crear el compte (A-95).
 - **Estats:** llicència nova «sol·licitada».
 - **Ajustos i interruptors:** `licences.non_members_enabled` (apagat: les dues pàgines responen «no trobat»).
 - **Avisos i correus:** `enllac-convidat` (enllaç segur per pagar el càrrec); `butlleti-aturat`, si toca (E-41).
 - **Registre d'activitat:** `licences.requested`; consentiment desat.
 - **Estat:** apagada (interruptor `licences.non_members_enabled`, espera la decisió de la junta, S-M06-01).
-- **Depèn de:** C-71; A (Enllaços de convidat); A (Consentiments); A (Quotes, preu de soci); E (Excepció de client).
-- **Alimenta:** C-66; B (Pagar un càrrec com a convidat); C-65; E-41 (el «no»); B-01.
+- **Depèn de:** C-71; A (Pagaments de persones sense compte); A (Consentiments); A (Quotes, preu de soci); E (Excepció de client).
+- **Alimenta:** C-66; B (Pagar un càrrec com a convidat); C-65; E-41 (el «no»); B-01; A-95 (la invitació al compte).
 
 <a id="c-65"></a>
 ### C-65 · Llicència d'un dia
@@ -984,7 +984,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Registre d'activitat:** `licences.lapsed`.
 - **Estat:** apagada (interruptor `licences.day_enabled`; P-1201 = A, decisió 123: queda apagada a les dades inicials i l'encén qui té el permís quan el club ho decideixi).
 - **Depèn de:** C-61; C-64; C-68.
-- **Alimenta:** C-73.
+- **Alimenta:** C-73; C-101 (s'esborra la còpia).
 
 <a id="c-66"></a>
 ### C-66 · Llicència pagada
@@ -1005,14 +1005,14 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Secretaria, Resp. cursos, Tresorer, Administrador i President (LC4, veure i editar). Número federatiu, categoria i venciment: amb el camp C6 (els mateixos).
 - **On:** Persones → Llicències → pestanya «Llistat» (`/gestio/llicencies/`)
-- **Entra i surt:** filtres per tipus, estat, categoria i «caduca d'aquí a» (els trams de l'ajust); surt una fila per llicència amb l'estat que es veu i els recomptes de pagades i pendents de confirmar. Qui té LC11 hi troba «Passa els registres de la fitxa a llicències» (C-76, des de la #927), i qui té LC3, «Registra la llicència que algú ja té» (C-62, des de la #1001). Des de la #967, «Registra un pagament a mà» a la fila d'una llicència amb el càrrec pendent, si qui mira té M14 (el tresorer i, des de la #1139, l'administrador) i no és la seva (B-16). Si s'anul·la un pagament a mà (B-56, apagada) o, des de la #1115, es desfà la conciliació d'una transferència (B-50), la llicència no canvia sola i se n'avisa qui té LC5. Des de la #1145 (ENC-122), el nom porta a la fitxa del soci, amb P4. Des de la #1179 (ENC-121), es busca pel titular i, amb C6, pel número; també amb C6, hi ha dates de caducitat i s'ordena per caducitat. D'entrada surten primer les vigents que caduquen abans, i les tancades, al final (P-1303, opció per defecte).
+- **Entra i surt:** filtres per tipus, estat, categoria i «caduca d'aquí a» (els trams de l'ajust); surt una fila per llicència amb l'estat que es veu i els recomptes de pagades i pendents de confirmar. Qui té LC11 hi troba «Passa els registres de la fitxa a llicències» (C-76, des de la #927), i qui té LC3, «Registra la llicència que algú ja té» (C-62, des de la #1001). Des de la #967, «Registra un pagament a mà» a la fila d'una llicència amb el càrrec pendent, si qui mira té M14 (el tresorer i, des de la #1139, l'administrador) i no és la seva (B-16). Si s'anul·la un pagament a mà (B-56, apagada) o, des de la #1115, es desfà la conciliació d'una transferència (B-50), la llicència no canvia sola i se n'avisa qui té LC5. Des de la #1145 (ENC-122), el nom porta a la fitxa del soci, amb P4 (des de la #1211, a la d'un no soci, amb P24). Des de la #1210, «Documents» a cada fila, amb LC12 (C-100), i «Falta la còpia del DNI» a qui la podria obrir (C-101). Des de la #1179 (ENC-121), es busca pel titular i, amb C6, pel número; també amb C6, hi ha dates de caducitat i s'ordena per caducitat. D'entrada surten primer les vigents que caduquen abans, i les tancades, al final (P-1303, opció per defecte).
 - **Estats:** —
 - **Ajustos i interruptors:** `licences.reminder_days` (60, 30 i 7); `licences.to_renew_days` (60).
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
-- **Depèn de:** B-50 i B-56 (l'avís); C-61; C-62; C-66.
-- **Alimenta:** B-16 (l'enllaç per pagar a mà); C-62 (l'enllaç); C-68; C-69; C-70; C-72; C-76.
+- **Depèn de:** B-50 i B-56 (l'avís); C-61; C-62; C-66; C-101 (l'avís que falta la còpia del DNI).
+- **Alimenta:** B-16 (l'enllaç per pagar a mà); C-62 (l'enllaç); C-68; C-69; C-70; C-72; C-76; A-93 (l'apartat «Llicències» i el nom); C-100 (l'enllaç).
 
 <a id="c-68"></a>
 ### C-68 · Marcar una llicència tramitada o vigent
@@ -1026,7 +1026,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Registre d'activitat:** `licences.filed`, `licences.activated`; esdeveniment `licence.issued` o `licence.renewed`.
 - **Estat:** funciona.
 - **Depèn de:** C-47; C-48; C-66; C-69; C-67.
-- **Alimenta:** C-75; C-77; C-47 (desapareix «Cal llicència»); A (Registre mínim de llicència de la fitxa); C-65.
+- **Alimenta:** C-75; C-77; C-47 (desapareix «Cal llicència»); A (Registre mínim de llicència de la fitxa); C-65; C-101 (en ser vigent, s'esborra la còpia).
 
 <a id="c-69"></a>
 ### C-69 · Exportar per a la federació
@@ -1061,14 +1061,14 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Tresorer, Administrador i President (LC8, veure i editar); Junta (LC8, veure).
 - **On:** Configuració → Tipus i preus de llicència (`/gestio/llicencies/preus/`)
-- **Entra i surt:** tipus nou (nom, categoria, durada), activar o desactivar; versió de preu nova (preu de la federació = preu de soci, recàrrec de no soci, des de, fins a opcional, nota). Les llicències ja demanades no canvien. Des de la #911 (ENC-008, T-M06-21) una instal·lació nova ja porta els sis tipus inicials (Aficionat i Tècnic; d'un dia, d'any natural i de 365 dies), sense cap preu; els d'un dia, desactivats (C-65). El recàrrec de 20 € s'entra amb la primera versió de preu de cada tipus (P-1042, configurable: opció per defecte B). Des de la #1158 (ENC-163), els preus s'escriuen en euros, com a màxim 999.999,99 €.
+- **Entra i surt:** tipus nou (nom, categoria, durada), activar o desactivar; versió de preu nova (preu de la federació = preu de soci, recàrrec de no soci, des de, fins a opcional, nota). Les llicències ja demanades no canvien. Des de la #911 (ENC-008, T-M06-21) una instal·lació nova ja porta els sis tipus inicials (Aficionat i Tècnic; d'un dia, d'any natural i de 365 dies), sense cap preu; els d'un dia, desactivats (C-65). El recàrrec de 20 € s'entra amb la primera versió de preu de cada tipus (P-1042, configurable: opció per defecte B). Des de la #1158 (ENC-163), els preus s'escriuen en euros, com a màxim 999.999,99 €. Des de la #1212 (ENC-134), cada tipus té la casella «Demana còpia del DNI» (ara, cap marcat; si es desmarca, les còpies que hi havia s'esborren) i a sota hi ha els tipus de document que es poden pujar: crear-ne, canviar-ne el nom i desactivar-los (el d'identitat no es toca). D'inici n'hi ha quatre: foto de la llicència, carnet d'una altra agència, justificant de la federació i document d'identitat.
 - **Estats:** tipus actiu ↔ desactivat.
 - **Ajustos i interruptors:** `licences.day_enabled` (un tipus d'un dia no es crea ni s'activa apagat).
 - **Avisos i correus:** avís de canvi de diners al tresorer, la junta i la secretaria.
-- **Registre d'activitat:** `licences.type_created`, `licences.type_active_changed`, `licences.price_added`.
+- **Registre d'activitat:** `licences.type_created`, `licences.type_active_changed`, `licences.price_added`; `licences.type_identity_copy_changed`, `licences.document_type_created`, `licences.document_type_renamed`, `licences.document_type_active_changed`.
 - **Estat:** funciona.
 - **Depèn de:** F (Avís de canvi d'un valor de diners).
-- **Alimenta:** C-61; C-62; C-64; C-48 (cost de la federació); D (Costos previstos); C-76; A-92 (se'n pot crear un des del desplegable d'un formulari).
+- **Alimenta:** C-61; C-62; C-64; C-48 (cost de la federació); D (Costos previstos); C-76; A-92 (se'n pot crear un des del desplegable d'un formulari); C-100 (els tipus de document); C-101 (la casella «Demana còpia del DNI»).
 
 <a id="c-72"></a>
 ### C-72 · Cancel·lar una llicència
@@ -1082,7 +1082,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Registre d'activitat:** `licences.cancelled` (amb l'estat anterior i el motiu); esdeveniment `licence.cancelled`.
 - **Estat:** funciona.
 - **Depèn de:** C-67; B (Anul·lar un càrrec).
-- **Alimenta:** C-73; C-75.
+- **Alimenta:** C-73; C-75; C-101 (s'esborra la còpia).
 
 <a id="c-73"></a>
 ### C-73 · Devolució d'una llicència: proposta i decisió
@@ -1159,14 +1159,42 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** El sistema (el nucli crida el 06; des de la #898, ENC-011).
 - **On:** —
-- **Entra i surt:** a l'exportació d'una persona (A-23), totes les seves llicències, també les sol·licitades (tipus, estat, origen, dates, número federatiu, preu i data de la sol·licitud), i les seves propostes de devolució (import, estat i dates); res d'una altra persona. Els motius de la cancel·lació i de la decisió de la devolució, que escriu l'administració, van a l'exportació amb notes (A-26). En anonimitzar (A-25), la llicència es conserva amb el mateix estat, lligada a la persona anonimitzada, sense el número federatiu i amb els motius «Esborrat RGPD de la persona.»; el càrrec i el cobrament no es toquen (la 00 en bloqueja la identitat, A-28) i el registre d'activitat de les llicències passa a la referència «A-NNNN»; des de la #1055, també el motiu al registre del càrrec. **Atura l'esborrat** (des de la #1055, ENC-063, P-1041 = A) mentre la persona té una llicència pagada o tramitada que la federació encara no ha emès: cal que s'emeti o es cancel·li abans. Val també per a l'esborrat automàtic d'exsocis (A-30).
+- **Entra i surt:** a l'exportació d'una persona (A-23), totes les seves llicències, també les sol·licitades (tipus, estat, origen, dates, número federatiu, preu i data de la sol·licitud), i les seves propostes de devolució (import, estat i dates); res d'una altra persona. Els motius de la cancel·lació i de la decisió de la devolució, que escriu l'administració, van a l'exportació amb notes (A-26). En anonimitzar (A-25), la llicència es conserva amb el mateix estat, lligada a la persona anonimitzada, sense el número federatiu i amb els motius «Esborrat RGPD de la persona.»; el càrrec i el cobrament no es toquen (la 00 en bloqueja la identitat, A-28) i el registre d'activitat de les llicències passa a la referència «A-NNNN»; des de la #1055, també el motiu al registre del càrrec. **Atura l'esborrat** (des de la #1055, ENC-063, P-1041 = A) mentre la persona té una llicència pagada o tramitada que la federació encara no ha emès: cal que s'emeti o es cancel·li abans. Val també per a l'esborrat automàtic d'exsocis (A-30). Des de la #1207 (ENC-134), l'exportació porta la llista dels documents de cada llicència i de la còpia del DNI (quin, quan, si el va pujar el club, i quan i per què es va esborrar), també dels que ja no hi són; en anonimitzar, tots els fitxers s'esborren i el motiu escrit de la retirada passa a un text neutre.
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** — (els esdeveniments de l'esborrat són de la 00).
 - **Estat:** funciona.
-- **Depèn de:** A-25 (l'esborrat el crida).
+- **Depèn de:** A-25 (l'esborrat el crida); C-100 (els documents); C-101 (la còpia del DNI).
 - **Alimenta:** A-25 i A-30 (l'atura si hi ha una llicència sense emetre); A-23 (la part del 06 de l'exportació); A-26 (els motius de l'administració).
+
+<a id="c-100"></a>
+### C-100 · Documents d'una llicència
+
+- **Qui:** El titular, a la seva àrea (acció pròpia); Secretaria i Administrador (LC12, veure i editar). El representant d'un menor no hi té accés: els puja la secretaria. L'esborrat, el sistema (tasca diària de matinada, `licences.purge_documents`).
+- **On:** des de la #1210 (ENC-134). Soci: «La meva llicència» → «Puja'ls o mira'ls» (`/socis/llicencia/<llicència>/documents/`). Administració: Persones → Llicències → Llistat → «Documents» a la fila (`/gestio/llicencies/<llicència>/documents/`), i, des de la #1212, la fitxa del soci → «Documents de les llicències» (A-49).
+- **Entra i surt:** es tria el tipus de document i un fitxer (JPG, PNG, WebP o PDF; una foto HEIC es rebutja i diu què fer) → queda desat xifrat, amb qui i quan el va pujar. Una foto es desa sense les dades ocultes (lloc, aparell); un PDF, tal com és. Fins a 10 per llicència (P-1284, opció per defecte). «Obre» i «Retira», amb motiu: el titular només retira els que ha pujat ell. Cada fitxer s'esborra sol 12 mesos després que caduqui la llicència (o de la pujada, si no té data o ja era caducada); queda apuntat que hi era, i quan i per què es va esborrar. Una caducitat declarada massa lluny l'allarga ([MAN-88](../mancances.md#important)). A l'administració, la data en què caduca la llicència demana C6.
+- **Estats:** document pujat → retirat o esborrat pel termini.
+- **Ajustos i interruptors:** `licences.document_retention_months` (12, d'1 a 72; VC-82; Administrador, AJ06-6).
+- **Avisos i correus:** —
+- **Registre d'activitat:** `licences.document_uploaded`, `licences.document_removed`, `files.opened` (cada obertura), `files.deleted`.
+- **Estat:** funciona.
+- **Depèn de:** C-71 (els tipus de document); C-61 (l'enllaç); C-67 (l'enllaç); C-62 (la caducitat declarada).
+- **Alimenta:** A-49 (l'apartat «Documents de les llicències»); C-92 (els documents); C-101 (la mateixa pàgina).
+
+<a id="c-101"></a>
+### C-101 · Còpia del DNI per a un tràmit de la federació
+
+- **Qui:** El titular, a la seva àrea (acció pròpia); Secretaria i Administrador (LC12, veure i editar, i C2). Qui té LC8 (Tresorer, President i Administrador) diu quins tipus de llicència la demanen (C-71); l'Administrador, si la demanen les homologacions. L'esborrat, el sistema.
+- **On:** des de les #1210 i #1212 (ENC-134). D'una llicència: a la pàgina dels seus documents (C-100). D'una homologació: «Les meves titulacions» → «Puja la còpia del DNI» (`/socis/llicencia/homologacions/<id>/dni/`) i, a l'administració, la fitxa de l'homologació (`/gestio/llicencies/homologacions/<id>/dni/`).
+- **Entra i surt:** una o dues fotos (el davant i el darrere), mai un PDF, i només mentre el tràmit és obert i la demana → desada xifrada. La pantalla diu que falta, per a què serveix i quan s'esborra. S'obre sempre amb una marca d'aigua («Només per a la tramitació de la llicència» o «…de l'homologació»). S'esborra sola en acabar, cancel·lar o rebutjar el tràmit, o si es deixa de demanar; i, en tot cas, passats els dies de l'ajust. «Falta la còpia del DNI» deixa de sortir quan el tràmit ja és a la federació, i a l'administració només ho veu qui la podria obrir.
+- **Estats:** còpia pujada → esborrada (tràmit acabat, termini passat o retirada).
+- **Ajustos i interruptors:** la casella «Demana còpia del DNI» de cada tipus de llicència (cap marcat); `activities.filing_identity_copy` (homologacions; apagat; VC-84; Administrador, AJ02-32); `licences.identity_copy_days` (30, d'1 a 90; VC-83; Administrador, AJ06-7).
+- **Avisos i correus:** —
+- **Registre d'activitat:** els de C-100; `licences.type_identity_copy_changed`.
+- **Estat:** apagada (cap tipus de llicència marcat i interruptor `activities.filing_identity_copy`, espera la P-1272).
+- **Depèn de:** C-71 (la casella de cada tipus); C-100 (la mateixa pàgina); C-44 (una homologació oberta); C-68 (en ser vigent, s'esborra); C-72 (en cancel·lar-la, s'esborra); C-65 (si no es tramita a temps, s'esborra); C-46 (en resoldre-la, s'esborra).
+- **Alimenta:** C-43 (l'avís que falta); C-46 (l'avís que falta); C-61 (l'avís que falta); C-67 (l'avís que falta); A-49 (l'avís que falta); C-92 (la còpia).
 
 ## Material
 
@@ -1307,7 +1335,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Avisos i correus:** `avis-carrec-lloguer` (amb compte) o `enllac-convidat` (sense compte); si la persona té menys de 14 anys, al representant (des de la #975).
 - **Registre d'activitat:** `equipment.rental_charged`.
 - **Estat:** apagada (interruptor `equipment.rental_charges_enabled`, espera la MAN-70, que és l'H10 de la checklist, i la confirmació de la junta i el tresorer; la P-531 = B i la P-1262 = A ja són fetes).
-- **Depèn de:** C-82; C-91 i C-83 (l'assignació que es cancel·la); B (Càrrecs i pagaments); A (Enllaços de convidat); F-18 (text dels correus).
+- **Depèn de:** C-82; C-91 i C-83 (l'assignació que es cancel·la); B (Càrrecs i pagaments); A (Pagaments de persones sense compte); F-18 (text dels correus).
 - **Alimenta:** B (Pagar un càrrec); B-33 (la proposta de devolució); B-60 (el càrrec que ja no s'ha de pagar); C-91 (càrrec sense pagar impedeix tancar); B-01 (el càrrec).
 
 <a id="c-86"></a>
@@ -1427,6 +1455,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
   - Una homologació avisa el titular des de la #951 (C-46), però només a la safata: qui no té compte personal no ho sap ([MAN-53](../mancances.md#millora)).
 - **Permisos de la matriu sense cap ús al codi:** cap del 02, el 03 ni el 06. Des de la #1026 (ENC-055), AC8 governa la llista de participants i el CSV (C-57; la fitxa resumida, AC32 des de la #1071), i la Junta ja no hi veu cap nom (P-1080 = B); AC17 (proposar una devolució, que és automàtica) ha sortit de la matriu (P-1081 = B). LC10 i MT6b ja s'hi fan servir des de la #976 (C-77, C-82), i MT13 (`equipment.import.run`), des de la #982 (C-95). El nom de l'MT8 a la matriu només parla de centres i tarifes, però des de la #990 governa també els tipus de material (C-96). Les agències de titulació es creen i es desactiven a C-03 des de la #1001.
 - **Paraules a pantalla:** des de la #1185 (decisió 136), qui no té fitxa de soci és un «no soci», i el seu preu, el «preu no soci»; «usuari» vol dir qualsevol persona amb compte. La #1159, del mateix dia, havia fet el contrari («usuari» i «preu general»). Els noms dels camps i dels permisos no han canviat.
-- **Interruptors apagats:** `licences.non_members_enabled` (C-64), `licences.day_enabled` (C-65, P-1201 = A: apagat a les dades inicials), `activities.card_photos_enabled` (C-45), `activities.filing_fees_enabled` (C-44, P-427), `activities.environment_photos_enabled` (C-52), `equipment.rental_charges_enabled` (C-85, MAN-70), `CLUBER_CERTIFICATIONS_IMPORT_ALLOWED` (C-50). L'ajust `licences.first_licence_type` és buit (C-48, P-530).
+- **Interruptors apagats:** `licences.non_members_enabled` (C-64), `activities.filing_identity_copy` (C-101, P-1272), `licences.day_enabled` (C-65, P-1201 = A: apagat a les dades inicials), `activities.card_photos_enabled` (C-45), `activities.filing_fees_enabled` (C-44, P-427), `activities.environment_photos_enabled` (C-52), `equipment.rental_charges_enabled` (C-85, MAN-70), `CLUBER_CERTIFICATIONS_IMPORT_ALLOWED` (C-50). L'ajust `licences.first_licence_type` és buit (C-48, P-530).
 - **Inscripció de no socis des del web (C-22):** cal compte personal; qui no en té no s'hi pot inscriure fins al compte ràpid (P-692). Un convidat de menys de 14 anys només s'inscriu al taulell, amb el representant (C-94, #959). Els de 14 a 17 anys i els socis de menys de 14 s'inscriuen com sempre, i el club registra l'autorització del representant abans que puguin assistir (C-97, #1030).
+- **Còpia del DNI i documents (ENC-134):** la còpia del DNI està a punt però ningú no la demana: cap tipus de llicència la té marcada i l'ajust de les homologacions és apagat, fins que se sàpiga si la federació l'exigeix (P-1272). Pujar els altres documents sí que funciona; abans que ho puguin fer els socis a producció, cal respondre la P-1285 ([MAN-88](../mancances.md#important)).
 - **Textos dels correus:** des de les #954 i #955 (ENC-018), els d'activitats, el de venciment d'una llicència i el del càrrec d'un lloguer es canvien a Ajustos (F-18). Continuen al codi `sollicitud-baixa-activitat`, `avis-llicencia-pagada`, `avis-devolucio-llicencia`, `avis-llicencia-no-tramitada`, `resum-venciments-llicencies` i `avis-revisio-material`, que van a les persones que gestionen.
