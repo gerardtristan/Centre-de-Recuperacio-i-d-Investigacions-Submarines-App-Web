@@ -41,7 +41,7 @@
   // Si la finestra no es pot carregar o la sessió caduca en desar, la pàgina marxaria i es perdria
   // el que s'ha escrit al formulari: el navegador ho pregunta abans.
   window.addEventListener('beforeunload', function (event) {
-    if (document.querySelector('a[data-afegeix][aria-busy], dialog #dialeg-afegeix-titol')) event.preventDefault();
+    if (document.querySelector('a[data-afegeix][aria-busy], dialog[open] #dialeg-afegeix-titol')) event.preventDefault();
   });
 
   function choose(item, from) {
