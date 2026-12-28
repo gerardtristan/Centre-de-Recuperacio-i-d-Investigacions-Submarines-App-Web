@@ -11,9 +11,10 @@
   {% endfor %}
   {% if licences %}
     {% with current=licences.0 %}{% if current.status == "valid" or current.status == "to_renew" %}{% vigencia current.licence.expires_on "llicencia" %}{% endif %}{% endwith %}
+    {% for row in licences %}{% if row.identity_missing %}{% url 'licences:documents' row.licence.pk as adreca %}{% include "licences/_identity_notice.html" with de=row.licence.licence_type.name %}{% endif %}{% endfor %}
     <table class="taula">
       <caption class="visualment-amagat">{% translate "Les teves llicències, de la que caduca més tard a la que caduca abans" %}</caption>
-      <thead><tr><th scope="col">{% translate "Tipus" %}</th><th scope="col">{% translate "Estat" %}</th><th scope="col">{% translate "Caduca" %}</th><th scope="col">{% translate "Número" %}</th></tr></thead>
+      <thead><tr><th scope="col">{% translate "Tipus" %}</th><th scope="col">{% translate "Estat" %}</th><th scope="col">{% translate "Caduca" %}</th><th scope="col">{% translate "Número" %}</th><th scope="col">{% translate "Documents" %}</th></tr></thead>
       <tbody>
         {% for row in licences %}{% with licence=row.licence %}
           <tr>
@@ -38,6 +39,7 @@
             </td>
             <td data-etiqueta="{% translate 'Caduca' %}">{% if licence.expiry_confirmed %}<time datetime="{{ licence.expires_on|date:'Y-m-d' }}">{{ licence.expires_on|date:"d/m/Y" }}</time>{% else %}{% translate "Per confirmar" %}{% endif %}</td>
             <td data-etiqueta="{% translate 'Número' %}">{% if licence.federation_number %}<span class="codi">{{ licence.federation_number }}</span>{% else %}—{% endif %}</td>
+            <td data-etiqueta="{% translate 'Documents' %}"><a href="{% url 'licences:documents' licence.pk %}">{% translate "Puja'ls o mira'ls" %}<span class="visualment-amagat">: {{ licence.licence_type.name }}</span></a></td>{# ENC-134 #}
           </tr>
         {% endwith %}{% endfor %}
       </tbody>

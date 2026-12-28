@@ -23,6 +23,16 @@ urlpatterns = [
         declare_views.person_search_view,
         name="licences_declare_person_search",
     ),
+    path(  # ENC-134 (LC12)
+        "llicencies/<int:licence_id>/documents/",
+        document_views.documents_view,
+        name="licence_documents",
+    ),
+    path(  # ENC-134 (LC12 i C2)
+        "llicencies/homologacions/<int:filing_id>/dni/",
+        document_views.documents_view,
+        name="filing_identity",
+    ),
     path(  # ENC-134 (LC12 i, el d'identitat, també C2)
         "llicencies/documents/<int:attachment_id>/",
         document_views.document_view,

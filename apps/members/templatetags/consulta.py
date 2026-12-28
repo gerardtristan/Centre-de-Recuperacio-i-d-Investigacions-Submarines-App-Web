@@ -140,6 +140,7 @@ SCREENS = {
             "core.charges.record_manual",
         ),
     ),
+    "licence_documents": ("licences.documents", ("licences.documents",)),
     "licences_prices": ("licences.prices", ("licences.prices",)),
     "activity_margin": (
         "expenses.margin.view",

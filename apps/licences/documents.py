@@ -47,6 +47,9 @@ SYSTEM = audit.system("licences.purge_documents")
 Removal = LicenceAttachment.Removal
 
 MAX_SIDE = 2000  # px del costat llarg: prou per llegir el document (mida tècnica)
+# Quants documents desats alhora, com a màxim (P-1284): per llicència i, a part, del d'identitat.
+MAX_FILES = 10
+MAX_IDENTITY = 2  # el davant i el darrere
 JPEG = "image/jpeg"
 _PIL_FORMAT = {JPEG: "JPEG", "image/png": "PNG", "image/webp": "WEBP"}
 _FONT = settings.BASE_DIR / "static/fonts/source-sans-3/SourceSans3-Semibold.ttf.woff2"
@@ -54,7 +57,7 @@ _FONT = settings.BASE_DIR / "static/fonts/source-sans-3/SourceSans3-Semibold.ttf
 logger = logging.getLogger(__name__)
 
 
-def _may(account, person, *, identity: bool, write: bool = False) -> bool:
+def may(account, person, *, identity: bool, write: bool = False) -> bool:
     if not isinstance(account, Account) or not account.is_active:
         return False
     if account.kind == Account.Kind.PERSONAL:
@@ -86,11 +89,55 @@ def identity_requested(target) -> bool:
     )
 
 
+def missing_identity(targets) -> set[int]:
+    """«Falta la còpia del DNI»: de quins tràmits, tots llicències o tots homologacions."""
+    asked = [target for target in targets if identity_requested(target)]
+    if not asked:
+        return set()
+    (name,) = _of(asked[0])
+    copies = live().filter(document_type__is_identity=True, **{f"{name}__in": asked})
+    return {target.pk for target in asked} - set(copies.values_list(name, flat=True))
+
+
 def identity_missing(target) -> bool:
-    """«Falta la còpia del DNI»."""
-    return identity_requested(target) and not (
-        live().filter(**_of(target), document_type__is_identity=True).exists()
+    return bool(missing_identity([target]))
+
+
+def uploadable_types(account, target):
+    """Els tipus de document que el compte pot pujar ara en aquest tràmit."""
+    person, wanted = target.person, []
+    if person.status == Person.Status.ACTIVE:
+        if isinstance(target, Licence) and may(account, person, identity=False, write=True):
+            wanted.append(False)
+        if identity_requested(target) and may(account, person, identity=True, write=True):
+            wanted.append(True)
+    return LicenceDocumentType.objects.filter(active=True, is_identity__in=wanted).order_by(
+        "-is_identity", "pk"
     )
+
+
+def shown(account, person, **where) -> list[dict]:
+    """Els documents de la persona que el compte pot veure (`where`: d'una llicència o d'una
+    homologació), també els que ja no tenen fitxer: diuen quan i per què es va esborrar."""
+    allowed = [identity for identity in (False, True) if may(account, person, identity=identity)]
+    found = (
+        LicenceAttachment.objects.filter(document_type__is_identity__in=allowed, **where)
+        .select_related(
+            "document_type", "file", "licence__person", "licence__licence_type",
+            "filing__person", "uploaded_by__person",
+        )
+        .order_by("-uploaded_at", "-pk")
+    )  # fmt: skip
+    today = timezone.localdate()
+    return [
+        {
+            "attachment": row,
+            "by_holder": row.uploaded_by.kind == Account.Kind.PERSONAL,
+            "can_open": row.file_id and not (row.document_type.is_identity and _due(row, today)),
+            "can_withdraw": row.file_id and _may_withdraw(account, row),
+        }
+        for row in found
+    ]
 
 
 def _clean_photo(data: bytes, content_type: str) -> bytes:
@@ -160,12 +207,17 @@ def upload(target, document_type, uploaded, *, by, request=None) -> LicenceAttac
     target = type(target)._base_manager.select_for_update().get(pk=target.pk)
     document_type = LicenceDocumentType.objects.get(pk=document_type.pk)
     person, identity = target.person, document_type.is_identity
-    if person.status != Person.Status.ACTIVE or not _may(by, person, identity=identity, write=True):
+    if person.status != Person.Status.ACTIVE or not may(by, person, identity=identity, write=True):
         raise Http404
     if identity and not identity_requested(target):
         raise ValidationError(_("Aquest tràmit no demana cap còpia del document d'identitat."))
     if not document_type.active or not (identity or isinstance(target, Licence)):
         raise ValidationError(_("Aquest tipus de document no es pot pujar aquí."))
+    limit = MAX_IDENTITY if identity else MAX_FILES
+    if live().filter(**_of(target), document_type__is_identity=identity).count() >= limit:
+        raise ValidationError(
+            _("Ja n'hi ha %(n)s, el màxim: retira'n un abans de pujar-ne cap més.") % {"n": limit}
+        )
     content, content_type = _read(uploaded, identity=identity)
     extension = "jpg" if content_type == JPEG else "pdf"
     file = files.store(
@@ -200,7 +252,7 @@ def open_document(account, attachment, *, request=None) -> tuple[bytes, PrivateF
     if attachment is None:
         raise Http404
     identity, file = attachment.document_type.is_identity, attachment.file
-    if not _may(account, attachment.target.person, identity=identity):
+    if not may(account, attachment.target.person, identity=identity):
         raise Http404
     # Una còpia que ja s'hauria d'haver esborrat no s'obre, encara que la tasca no hagi corregut.
     if identity and _due(attachment, timezone.localdate()):
@@ -219,13 +271,18 @@ def open_document(account, attachment, *, request=None) -> tuple[bytes, PrivateF
     return content, file
 
 
+def _may_withdraw(account, attachment) -> bool:
+    identity = attachment.document_type.is_identity
+    if not may(account, attachment.target.person, identity=identity, write=True):
+        return False
+    personal = account.kind == Account.Kind.PERSONAL
+    return not personal or identity or attachment.uploaded_by_id == account.pk
+
+
 def withdraw(attachment, *, reason: str, by, request=None) -> None:
     """Retira un document, amb motiu, i n'esborra el fitxer: qui té LC12, o el titular si el va
     pujar amb el seu compte o és el seu document d'identitat."""
-    person, identity = attachment.target.person, attachment.document_type.is_identity
-    if not _may(by, person, identity=identity, write=True):
-        raise Http404
-    if by.kind == Account.Kind.PERSONAL and not identity and attachment.uploaded_by_id != by.pk:
+    if not _may_withdraw(by, attachment):
         raise Http404
     reason = (reason or "").strip()
     if not reason:

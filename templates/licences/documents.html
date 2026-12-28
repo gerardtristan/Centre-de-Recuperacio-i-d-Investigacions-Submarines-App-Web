@@ -1,0 +1,71 @@
+{% extends base %}
+{% load consulta fitxes i18n static %}
+{# ENC-134 (RN-M06-29; LC12 i, per al DNI, C2): els documents d'una llicència, o la còpia del DNI d'una homologació, a l'administració (`admin`) i a l'àrea del soci. Els fitxers només s'obren per la vista que hi posa la marca d'aigua i ho apunta al registre. Cap nom de fitxer: el posa la plataforma. Els botons no són el control: el servidor torna a comprovar qui pot què, el tipus, el contingut i el màxim. #}
+{% block title %}{% if licence %}{% translate "Documents de la llicència" %}{% else %}{% translate "Còpia del DNI" %}{% endif %} · C.R.I.S.{% endblock %}
+{% block estils %}<script src="{% static 'js/zona-magnetica.js' %}" defer></script>{% endblock %}
+{% block cos_classe %}{% if admin %}cos-ample{% endif %}{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% if licence %}{% translate "Llicència" %}{% else %}{% translate "Homologació" %}{% endif %}</p>
+    <h1>{% if licence %}{% translate "Documents de la llicència" %}{% else %}{% translate "Còpia del DNI" %}{% endif %}</h1>
+    <p class="text-2">{% if admin %}{% persona target.person %} · {% endif %}{% if licence %}{{ licence.licence_type }} · {{ status }}{% else %}{{ target.source_certification }} · {{ target.get_status_display }}{% endif %}</p>
+  </header>
+  {% if admin %}{% mode_consulta %}{% endif %}
+  {% include "activities/_missatges.html" %}
+  {% if identity_missing %}{% include "licences/_identity_notice.html" with homologacio=target.source_certification_id %}{% endif %}
+
+  <div class="graella-2 graella-7-5">
+    <section class="targeta" aria-labelledby="documents-titol">
+      <h2 id="documents-titol">{% translate "Documents" %}</h2>
+      {% if rows %}
+      <table class="taula">
+        <caption class="visualment-amagat">{% translate "Els documents, del més recent al més antic" %}</caption>
+        <thead><tr><th scope="col">{% translate "Document" %}</th><th scope="col">{% translate "Pujat" %}</th><th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th></tr></thead>
+        <tbody>
+          {% for row in rows %}{% with document=row.attachment %}
+          <tr>
+            <th scope="row" class="cel-nom">{{ document.document_type }}</th>
+            <td data-etiqueta="{% translate 'Pujat' %}"><div>{% include "licences/_document_origin.html" %}</div></td>
+            <td class="cel-accions">{% if row.can_open or row.can_withdraw %}<div class="accions">
+              {% if row.can_open %}<a class="boto boto-petit" href="{% if admin %}{% url 'administration:licence_document' document.pk %}{% else %}{% url 'licences:document' document.pk %}{% endif %}">{% translate "Obre" %}<span class="visualment-amagat">: {{ document }}</span></a>{% endif %}
+              {% if row.can_withdraw %}
+              <details data-dialeg="{% translate 'Vols retirar aquest document?' %}">
+                <summary class="boto boto-petit boto-text">{% translate "Retira" %}<span class="visualment-amagat">: {{ document }}</span></summary>
+                <form class="formulari" method="post">
+                  {% csrf_token %}
+                  <p>{% translate "El fitxer s'esborra i no es pot recuperar. Queda apuntat que hi era, qui l'ha retirat i per què." %}</p>
+                  <div class="camp">
+                    <label for="motiu-{{ document.pk }}">{% translate "Motiu de la retirada" %} <span class="etiqueta-obligatori">{% translate "obligatori" %}</span></label>
+                    <textarea id="motiu-{{ document.pk }}" name="motiu" rows="2" maxlength="500" required></textarea>
+                  </div>
+                  <div class="accions">
+                    <button class="boto" type="button" data-tanca hidden>{% translate "Encara no" %}</button>
+                    <button class="boto boto-perill" type="submit" name="retira" value="{{ document.pk }}">{% translate "Sí, retira'l" %}</button>
+                  </div>
+                </form>
+              </details>
+              {% endif %}
+            </div>{% endif %}</td>
+          </tr>
+          {% endwith %}{% endfor %}
+        </tbody>
+      </table>
+      {% else %}<p>{% translate "Encara no hi ha cap document." %}</p>{% endif %}
+      {% if licence %}<p class="text-2">{% blocktranslate count months=months %}Els fitxers s'esborren sols {{ months }} mes després que caduqui la llicència.{% plural %}Els fitxers s'esborren sols {{ months }} mesos després que caduqui la llicència.{% endblocktranslate %}</p>{% endif %}
+    </section>
+
+    {% if form %}
+    <section class="targeta" aria-labelledby="puja-titol">
+      <h2 id="puja-titol">{% translate "Puja un document" %}</h2>
+      <form class="formulari" method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        {% include "_errata.html" %}
+        {% with field=form.tipus %}{% include "accounts/_camp.html" %}{% endwith %}
+        <div class="zona-magnetica" data-zona-magnetica data-tria="{% translate 'Tria un fitxer' %}" data-error-tipus="{% translate 'Aquest fitxer no serveix. Tria un dels formats que diu aquí sota.' %}">{% with field=form.fitxer %}{% include "accounts/_camp.html" %}{% endwith %}</div>
+        <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Puja el document" %}</button></div>
+      </form>
+    </section>
+    {% endif %}
+  </div>
+  <p class="enllacos">{% if admin and licence %}<a href="{% url 'administration:licences' %}">{% translate "Torna a les llicències" %}</a>{% elif admin %}<a href="{% url 'administration:filing_detail' target.pk %}">{% translate "Torna a l'homologació" %}</a>{% elif licence %}<a href="{% url 'licences:mine' %}">{% translate "Torna a «La meva llicència»" %}</a>{% else %}<a href="{% url 'activities:my_certifications' %}">{% translate "Torna a «Les meves titulacions»" %}</a>{% endif %}</p>
+{% endblock %}

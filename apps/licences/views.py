@@ -22,7 +22,7 @@ from apps.core.permissions import has_perm, request_permissions, require_perm
 from apps.core.quick_add import Catalogue
 from apps.members.services import membership_fees
 
-from . import filing, imports, listing, prices, reminders, services, types
+from . import documents, filing, imports, listing, prices, reminders, services, types
 from .models import Licence, LicencePrice, LicenceType, ValidityRule
 from .services import NON_MEMBERS_ENABLED, LicenceRequestError
 
@@ -103,6 +103,7 @@ def list_view(request):
             request.user, services.CANCEL_PERMISSION, write=True, permissions=perms
         ),
         "can_pay": has_perm(request.user, MANUAL_PAYMENT, write=True, permissions=perms),
+        "can_documents": has_perm(request.user, documents.PERMISSION, permissions=perms),
         "paid_count": Licence.objects.filter(status=Licence.Status.PAID).count(),
         "unconfirmed_count": imports.to_confirm_count(request.user),
     }

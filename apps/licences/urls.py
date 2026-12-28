@@ -10,6 +10,17 @@ app_name = "licences"
 
 urlpatterns = [
     path("socis/llicencia/", personal_views.mine_view, name="mine"),
+    # ENC-134: els documents d'una llicència seva i la còpia del DNI d'una homologació seva.
+    path(
+        "socis/llicencia/<int:licence_id>/documents/",
+        document_views.documents_view,
+        name="documents",
+    ),
+    path(
+        "socis/llicencia/homologacions/<int:filing_id>/dni/",
+        document_views.documents_view,
+        name="filing_identity",
+    ),
     path(  # ENC-134: el titular obre un document seu
         "socis/llicencia/documents/<int:attachment_id>/",
         document_views.document_view,

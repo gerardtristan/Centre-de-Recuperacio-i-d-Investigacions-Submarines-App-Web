@@ -941,6 +941,13 @@ MAP = {
         "apps/invoicing/urls.py",
         "templates/invoicing/*",
     ),
+    "test_documents_llicencia_enc134.py": (
+        "apps/licences/documents.py",
+        "apps/licences/document_views.py",
+        "templates/licences/documents.html",
+        "templates/licences/_document_origin.html",
+        "templates/licences/_identity_notice.html",
+    ),
     "test_llicencies.py": (
         "apps/licences/views.py",
         "apps/licences/personal_views.py",

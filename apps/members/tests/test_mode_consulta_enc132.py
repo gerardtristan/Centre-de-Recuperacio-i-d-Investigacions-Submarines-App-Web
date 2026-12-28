@@ -3,6 +3,7 @@
 mirar però no tocar, diu quins rols hi poden fer canvis i no surt quan sí que pot. Es recorren
 totes les de `SCREENS`, obertes de debò. Només dades inventades."""
 
+import datetime
 import re
 
 import pytest
@@ -25,6 +26,7 @@ from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.equipment.models import DiveCentre
 from apps.grants.models import GrantApplication, GrantCall
 from apps.grants.tests.test_models import new_application, new_call
+from apps.licences.models import Licence, LicenceType
 from apps.members.models import Member, MemberRequest, MembershipType
 from apps.members.templatetags.consulta import SCREENS, _codes, mode_consulta
 from apps.members.tests.test_cards import make_member
@@ -43,7 +45,6 @@ ONLY_TO_LOOK = {
     "activities.card_photos.view",
     "equipment.stock.view",
     "equipment.costs.view",
-    "licences.documents",  # fins a la part (b) de ENC-134, cap pantalla
 }
 
 
@@ -56,6 +57,17 @@ def give(role, code, scope="all"):
 def outing(by, **fields):
     place, _new = Place.objects.get_or_create(name="Port inventat", created_by=by)
     return Activity.objects.create(**outing_data(place, **fields))
+
+
+def an_active_licence(member):
+    kind = LicenceType.objects.create(
+        name="Anual inventada", category="amateur", validity_rule="calendar_year"
+    )
+    return Licence.objects.create(
+        person=member.person, licence_type=kind, validity_rule=kind.validity_rule,
+        status="active", origin="external", federation_number="F-1",
+        starts_on=datetime.date(2026, 1, 1), expires_on=datetime.date(2026, 12, 31),
+    ).pk  # fmt: skip
 
 
 def address(name, by):
@@ -92,6 +104,7 @@ def address(name, by):
         ],
         "activity_participants": lambda: [outing(by).pk],
         "activity_margin": lambda: [outing(by).pk],
+        "licence_documents": lambda: [an_active_licence(make_member())],
         "equipment_activity_assignments": lambda: [outing(by).pk],
     }
     return reverse(f"administration:{name}", args=args[name]() if name in args else [])
