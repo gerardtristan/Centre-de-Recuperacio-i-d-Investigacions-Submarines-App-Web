@@ -159,6 +159,11 @@
   width: var(--v-plena); background: var(--c-linia-forta);
 }
 .historial-estats-text { display: grid; gap: var(--e-1); overflow-wrap: anywhere; min-width: 0; }
+/* amb-hora (ENC-131): l'hora de cada pas en una columna a l'esquerra, i la línia verda entre passos fets */
+.tramite.historial-estats.amb-hora .tramite-pas { grid-template-columns: 8ch var(--e-5) minmax(0, 1fr); }
+.tramite.historial-estats.amb-hora .tramite-pas::after { left: calc(8ch + var(--e-3) + (var(--e-5) - var(--v-plena)) / 2); }
+.tramite.historial-estats.amb-hora .tramite-pas.es-fet::after { background: var(--c-ok); }
+.pas-hora { display: grid; font-size: var(--t-s); }
 
 /* conciliacio (T-DX-72, PR 9b; T-DX-73): la taula de la conciliació i el panell de la línia triada. El
    panell només existeix amb JavaScript (conciliacio.js li treu «hidden»), quan el cos fa 56rem o més
@@ -253,7 +258,7 @@
 }
 
 /* (c) Secció plegable amb càrrega (`details`): el títol, el resum a la línia plegada i la fletxa */
-.seccio-plegable.targeta { padding: 0; }
+.seccio-plegable.targeta { padding: 0; container: seccio / inline-size; }  /* en columna estreta, el resum va a sota */
 .seccio-plegable > summary {
   display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "titol fletxa" "resum fletxa";
   align-items: center; column-gap: var(--e-4); min-height: var(--tactil-gran); padding: var(--e-3) var(--e-5);
@@ -266,7 +271,7 @@
 .seccio-resum { grid-area: resum; color: var(--c-text-2); overflow-wrap: anywhere; }
 .seccio-plegable > summary > .icona { grid-area: fletxa; transition: rotate var(--m-rapid) var(--m-corba); }
 .seccio-plegable[open] > summary > .icona { rotate: 90deg; }
-@container cos (min-width: 37.5rem) {
+@container seccio (min-width: 37.5rem) {
   .seccio-plegable > summary { grid-template-columns: 12rem minmax(0, 1fr) auto; grid-template-areas: "titol resum fletxa"; }
 }
 .seccio-cos { display: grid; gap: var(--e-3); padding: 0 var(--e-5) var(--e-5); }

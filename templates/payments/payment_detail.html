@@ -51,13 +51,15 @@
     </div>
     <section class="targeta" aria-labelledby="titol-passos">
       <h2 id="titol-passos">{% translate "Què ha passat" %}</h2>
-      <ol class="tramite historial-estats">
+      <ol class="tramite historial-estats amb-hora">
         {% for step in steps %}
           <li class="tramite-pas {% if step.stopped %}es-avis{% else %}es-fet{% endif %}">
+            {# La columna de l'hora (g1.png): el dia només hi surt si no és el de la capçalera. #}
+            <span class="pas-hora text-2"><time class="codi" datetime="{{ step.at|date:'c' }}">{{ step.at|date:"H:i:s" }}</time>{% if step.at|date:"Ymd" != attempt.created_at|date:"Ymd" %}<span>{{ step.at|date:"d/m/y" }}</span>{% endif %}</span>
             <span class="tramite-marca" aria-hidden="true">{% if step.stopped %}!{% else %}✓{% endif %}</span>
             <span class="historial-estats-text">
               <strong>{{ step.title }}</strong>
-              <span class="text-2"><time datetime="{{ step.at|date:'c' }}">{{ step.at|date:"d/m/Y H:i:s" }}</time>{% if step.by %} · {{ step.by }}{% endif %}</span>
+              {% if step.by %}<span class="text-2">{{ step.by }}</span>{% endif %}
               {% if step.detail %}<span>{{ step.detail }}</span>{% endif %}
               {% if step.note %}<span>{% blocktranslate with note=step.note %}Nota: {{ note }}{% endblocktranslate %}</span>{% endif %}
             </span>

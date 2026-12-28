@@ -586,6 +586,7 @@ Del recurs Tramite ([pla dels recursos externs](plans/recursos-disseny-extern.md
 - **Encara no:** el rebut que surt per la ranura i la impressió en blanc i negre (T-DX-11).
 - **Al costat del pagament (T-DX-65):** a la pantalla de pagament (`pagament-amb-passos`), quan el cos fa 56rem o més, els passos van en vertical a la dreta del pagament, que es queda a `--amplada-formulari`; la línia va del centre d'una marca a la següent. Només CSS a `tramite.css`: `_status.html` no canvia, perquè HTMX el torna a demanar sencer. Al mòbil i a la tauleta, a dalt i en horitzontal, com abans.
 - **Historial d'estats (`tramite historial-estats`, T-DX-67):** la mateixa línia, en vertical i només de lectura, a l'historial d'estats i tipus de la fitxa del soci: cada canvi és un `tramite-pas` amb la `tramite-marca` buida (decorativa) i el text al costat, del més recent al més antic. És neutra: el primer (l'estat d'ara) porta `es-actual` (la marca del color del text) i la línia és `--c-linia-forta`; cap verd, perquè un estat antic no és cap pas fet (pot ser una baixa o un impagat). Sense moviment.
+- **Amb l'hora al costat (`amb-hora`, ENC-131):** a la fitxa d'un pagament, l'hora de cada pas va en una columna a l'esquerra de la marca (`pas-hora`), amb el dia a sota només si no és el de la capçalera, i la línia entre passos fets és `--c-ok`.
 - **Homologacions i titulacions per tramitar (ENC-135):** la mateixa línia amb «Demanada», «Enviada a la federació» i «Resolta», amb la data i qui ho ha fet sota cada etapa (`small`); si es rebutja, l'última queda en `es-avis` amb ✕. `es-nou` (§6.40) només just després de fer el pas. A sota, només el botó del pas següent; registrar i rebutjar, a la finestra comuna (§6.39).
 
 ### 6.14 El rebut: la ranura i el segell (T-DX-11)
@@ -846,6 +847,7 @@ El resum va fora del fragment que es canvia, amb `role="status"`, perquè el lec
 - **Buit:** «Cap resultat amb aquests filtres.» i «Treu els filtres». Sense filtres, què s'hi veurà i com s'hi afegeix.
 - **Carregant:** l'esquelet (`esquelet-bloc`) al lloc dels resultats a partir de `--m-llindar`, i «Carregant els resultats…» per al lector de pantalla.
 - **Error:** `avis avis-error` amb `role="alert"`, «No hem pogut carregar la llista.» i «Torna-ho a provar»; la barra es queda amb el que s'havia triat.
+- **Triat mentre carregava:** el que es canvia mentre arriba la llista es queda als camps i surt `avis avis-avis` dins d'una regió `role="status"`, «Hi ha filtres sense aplicar: prem «Filtra».», fins a la cerca següent.
 
 **(b) Capçalera que ordena (`taula taula-ordenable`, `a.ordena`).** La capçalera és un enllaç. La que mana porta `aria-sort` a la `th`, fons d'accent, negreta i la fletxa del sentit; les altres, la fletxa doble. El servidor ordena i només accepta les columnes de la seva llista.
 ```html
@@ -856,7 +858,7 @@ El resum va fora del fragment que es canvia, amb `role="status"`, perquè el lec
 `ascending` amb `chevron-up` i `descending` amb `chevron-down`. A partir de 600 px, un import va a la dreta (`cel-import`). Al mòbil la taula s'apila i només les capçaleres que ordenen surten, com una fila de botons.
 - **Buit:** les capçaleres es queden i la fila de `{% empty %}` ho diu. **Carregant** i **error:** els de la barra; la taula anterior no s'esborra mentre no arriba la nova.
 
-**(c) Secció plegable (`details.targeta.seccio-plegable`).** El títol, el resum a la línia plegada (el que cal saber sense obrir-la) i la fletxa. Plegada d'entrada; l'ha d'obrir qui la vol.
+**(c) Secció plegable (`details.targeta.seccio-plegable`).** El títol, el resum a la línia plegada (el que cal saber sense obrir-la) i la fletxa. Plegada d'entrada; l'ha d'obrir qui la vol. El resum va al costat del títol quan la secció mateixa fa 37,5rem o més; si no, a sota.
 ```html
 <details class="targeta seccio-plegable">
   <summary><h2 class="seccio-titol">Quotes</h2><span class="seccio-resum">2 pendents · 90,00 €</span>{% icona "chevron-right" %}</summary>
