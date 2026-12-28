@@ -59,6 +59,9 @@
 .recorregut-accio { border-inline-start: var(--v-activa) solid var(--c-accent); }
 .tramite.recorregut-etapes .tramite-pas { font-size: var(--t-m); }
 .recorregut-etapes .historial-estats-text { justify-self: stretch; }  /* la data, a la vora dreta */
+/* Com al dibuix: l'etapa d'ara, plena amb l'accent (els colors de `boto-principal`); la línia que encara no s'ha fet, clara */
+.recorregut-etapes .tramite-pas.es-actual .tramite-marca { background: var(--c-accent); color: var(--c-accent-text); border-color: var(--c-accent-vora); }
+.tramite.historial-estats.recorregut-etapes .tramite-pas::after { background: var(--c-linia); }
 .tramite.historial-estats.recorregut-etapes .tramite-pas.es-fet::after { background: var(--c-ok); }
 .tramite-pas.es-rebutjat .tramite-marca { border-color: var(--c-error); background: var(--c-error-fons); color: var(--c-error-text); }
 .recorregut-cap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--e-3); }
