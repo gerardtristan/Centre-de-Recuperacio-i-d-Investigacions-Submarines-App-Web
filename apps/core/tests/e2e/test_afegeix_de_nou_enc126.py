@@ -169,6 +169,17 @@ def test_the_arrows_on_a_closed_dropdown_open_nothing(outing_form):
     assert len(page.windows) == 1
 
 
+def test_choosing_right_after_an_arrow_opens_even_if_the_clock_is_late(outing_form):
+    page = outing_form
+    page.evaluate("() => { window.setTimeout = () => 0; }")  # un ordinador molt carregat
+    place = page.get_by_label("Lloc", exact=True)
+    place.focus()
+    page.keyboard.press("End")
+    assert page.windows == []
+    place.select_option(label=ADD)
+    expect(page.get_by_role("dialog", name="Lloc nou")).to_be_visible(timeout=5_000)
+
+
 def test_a_window_that_cannot_load_does_not_lose_the_form(outing_form, page_checks):
     page = outing_form
     page_checks.ignore("net::ERR_FAILED")

@@ -28,6 +28,7 @@
       moving = /^(Arrow|Page|End)/.test(event.key);
       setTimeout(function () { moving = false; });
     });
+    select.addEventListener('keyup', function () { moving = false; });  // el rellotge pot anar tard
     select.addEventListener('change', function () {
       if (select.value !== ADD) {
         chosen = select.value;
