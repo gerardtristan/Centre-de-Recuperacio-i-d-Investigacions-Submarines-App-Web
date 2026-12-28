@@ -296,7 +296,7 @@ def test_a_known_person_without_account_gets_the_invitation(fake, texts):
     Person.objects.create(first_name="Nura", origin=Person.Origin.IN_PERSON, contact_email=EMAIL)
     response = _google(Client(), fake)
     assert "Revisa el correu" in response.content.decode()
-    assert OutgoingEmail.objects.filter(template="invitacio-compte", to_address=EMAIL).exists()
+    assert OutgoingEmail.objects.filter(template="invitacio-no-soci", to_address=EMAIL).exists()
     assert not Account.objects.filter(login=EMAIL).exists()
 
 

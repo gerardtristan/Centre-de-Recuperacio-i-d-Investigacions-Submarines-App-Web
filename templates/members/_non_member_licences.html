@@ -1,0 +1,23 @@
+{% load i18n %}
+{# ENC-138: les llicències del 06, amb LC4; la caducitat i el número federatiu, només amb C6 (`licences.listing`). #}
+{% if s.rows %}
+  <table class="taula">
+    <caption class="visualment-amagat">{% translate "Llicències, de la més recent a la més antiga" %}</caption>
+    <thead><tr><th scope="col">{% translate "Tipus" %}</th><th scope="col">{% translate "Estat" %}</th>{% if s.details %}<th scope="col">{% translate "Caduca" %}</th><th scope="col">{% translate "Número federatiu" %}</th>{% endif %}</tr></thead>
+    <tbody>
+      {% for row in s.rows %}
+        <tr>
+          <th scope="row" class="cel-nom">{{ row.licence_type }}</th>
+          <td data-etiqueta="{% translate 'Estat' %}">{% include "licences/_status.html" %}</td>
+          {% if s.details %}
+            <td data-etiqueta="{% translate 'Caduca' %}">{% if row.expires_on %}<time datetime="{{ row.expires_on|date:'Y-m-d' }}">{{ row.expires_on|date:"d/m/Y" }}</time>{% else %}{% translate "Per confirmar" %}{% endif %}</td>
+            <td data-etiqueta="{% translate 'Número federatiu' %}">{% if row.federation_number %}<span class="codi">{{ row.federation_number }}</span>{% else %}—{% endif %}</td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "members/_section_more.html" %}
+{% else %}
+  <p>{% translate "No hi ha cap llicència." %}</p>
+{% endif %}

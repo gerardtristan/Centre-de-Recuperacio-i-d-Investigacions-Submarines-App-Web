@@ -151,7 +151,7 @@ figure { margin: 0; }
 .representant { padding-top: var(--e-4); border-top: var(--v-fina) solid var(--c-linia); }
 .formulari .representant legend { font-family: var(--f-titol); font-feature-settings: "locl" 0; font-size: var(--t-xl); font-weight: var(--p-negreta); color: var(--c-text); }
 /* Marca dels textos legals obligatoris */
-.etiqueta-obligatori { font-size: var(--t-s); font-weight: var(--p-semi); white-space: nowrap; }
+.etiqueta-obligatori { margin-inline-start: var(--e-2); font-size: var(--t-s); font-weight: var(--p-normal); color: var(--c-text-2); white-space: nowrap; }  /* separada del nom del camp */
 
 /* Fitxa del soci (T-M01-15): parells etiqueta-valor i historial, sense desbordar a 320 px */
 .dades-soci { margin: 0; display: grid; gap: var(--e-2); }

@@ -4,7 +4,7 @@ crida."""
 from procrastinate import RetryStrategy
 from procrastinate.contrib.django import app
 
-from . import email_links, limits, signup
+from . import email_links, invitations, limits, signup
 
 
 # T-M01-39b: «He oblidat la contrasenya». 3 reintents en menys d'un minut (als 7, 9 i 13 s);
@@ -26,6 +26,16 @@ def send_password_reset(request_id: int) -> None:
 )
 def send_email_login(request_id: int) -> None:
     email_links.process_email_login(request_id)
+
+
+# ENC-140: la invitació automàtica de qui no és soci; només porta l'identificador de la persona.
+@app.task(
+    name="accounts.invite_new",
+    queue="email",
+    retry=RetryStrategy(max_attempts=3, wait=5, exponential_wait=2),
+)
+def invite_new(person_id: int) -> None:
+    invitations.send_new(person_id)
 
 
 # Cada 5 minuts (T-M01-39b; abans, cada dia): les peticions de més de 24 hores ja no compten per

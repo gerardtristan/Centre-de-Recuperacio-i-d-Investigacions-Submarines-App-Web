@@ -131,6 +131,19 @@ def test_the_member_record_shows_what_each_account_may_open(
     assert client.post(both, sent()).status_code == 200 and documents.live().count() == 2
 
 
+def test_the_expiry_needs_the_permission_of_the_licence_details(
+    licence, holder, secretary, login_as
+):
+    """El venciment (C6), també aquí: qui només té els documents (LC12) no el veu."""
+    Licence.objects.filter(pk=licence.pk).update(expires_on="2031-12-28")
+    url = reverse("administration:licence_documents", args=[licence.pk])
+    assert "Caduca el 28/12/2031" in page(login_as(secretary, AREA_ADMIN), url)
+    RolePermission.objects.filter(permission_code="licences.field.details").delete()
+    assert "Caduca el" not in page(login_as(secretary, AREA_ADMIN), url)
+    mine = reverse("licences:documents", args=[licence.pk])
+    assert "Caduca el 28/12/2031" in page(login_as(holder, AREA_PERSONAL), mine)
+
+
 def test_another_member_never_reaches_them(licence, homologation, login_as):
     client = login_as(a_member("Pau"), AREA_PERSONAL)
     for name, target in (("documents", licence), ("filing_identity", homologation)):

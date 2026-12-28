@@ -220,17 +220,20 @@ class JoinForm(forms.Form):
 
     # --- Estat que depèn de la data (també per a la vista prèvia del formulari) -------------
     def _peek_birth_date(self):
-        """Data de naixement vàlida de la petició, o None. No valida la resta del formulari."""
-        if not self.is_bound:
-            return None
+        """Data de naixement vàlida de la petició o, en obrir-lo, la que ja se sap (ENC-138); si no,
+        None. No valida la resta del formulari."""
         field = self.fields["birth_date"]
         try:
-            value = field.clean(
-                field.widget.value_from_datadict(self.data, self.files, "birth_date")
+            value = (
+                field.clean(field.widget.value_from_datadict(self.data, self.files, "birth_date"))
+                if self.is_bound
+                else self.initial.get("birth_date")
             )
         except ValidationError:
             return None
-        if value > self.today or fee_rules.age_today(value, self.today) > fee_rules.MAX_AGE:
+        if value is None or value > self.today:
+            return None
+        if fee_rules.age_today(value, self.today) > fee_rules.MAX_AGE:
             return None
         return value
 

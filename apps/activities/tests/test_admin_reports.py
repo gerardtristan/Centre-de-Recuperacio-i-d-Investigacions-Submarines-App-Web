@@ -135,9 +135,11 @@ def test_millores_c2_the_name_links_the_member_sheet_only_with_the_members_permi
     for account in (world.manager, world.teacher):  # sense «Socis: llista», amb AC32 (P-1137 C)
         body = page(login_as(account, AREA_ADMIN), participants)
         assert "Alumna Prova" in body and card in body and sheet not in body
-    Member.objects.filter(person=world.waiting.person).delete()  # un convidat: cap fitxa de soci
+    # Un no soci: l'altra fitxa (ENC-138), sense diàleg.
+    Member.objects.filter(person=world.waiting.person).delete()
+    file = reverse("administration:non_member_detail", args=[world.waiting.person_id])
     treasurer = page(login_as(make_admin(Role.Code.TREASURER), AREA_ADMIN), participants)
-    assert "Espera Prova" in treasurer and ">Espera Prova</a>" not in treasurer
+    assert f'<a href="{file}">Espera Prova</a>' in treasurer
     csv = login_as(world.manager, AREA_ADMIN).post(participants).content.decode("utf-8-sig")
     assert "Alumna Prova" in csv and "<a" not in csv
 

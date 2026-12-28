@@ -1,0 +1,18 @@
+{% load i18n %}
+{# ENC-138, amb B6: el que té per pagar i, a sota, els intents de pagament, com a la fitxa del soci. «Registra un pagament a mà», només amb M14 (la ruta i el servei ho tornen a comprovar). #}
+{% if s.owed %}
+  <table class="taula">
+    <caption>{% translate "Per pagar" %}</caption>
+    <thead><tr><th scope="col">{% translate "Concepte" %}</th><th scope="col">{% translate "Estat" %}</th><th scope="col" class="cel-import">{% translate "Import" %}</th></tr></thead>
+    <tbody>
+      {% for row in s.owed %}
+        <tr>
+          <th scope="row" class="cel-nom">{{ row.charge.concept }}{% if row.can_pay %}<br><a class="boto boto-petit" href="{% url 'administration:treasury_manual_payment' row.charge.pk %}">{% translate "Registra un pagament a mà" %}<span class="visualment-amagat"> · {{ row.charge.concept }}</span></a>{% endif %}</th>
+          <td data-etiqueta="{% translate 'Estat' %}">{% include "members/_charge_status.html" with charge=row.charge %}</td>
+          <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ row.amount }}</span></td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+{% include "members/_member_payments.html" %}

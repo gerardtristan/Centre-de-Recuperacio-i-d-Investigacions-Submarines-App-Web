@@ -2,7 +2,7 @@
 {# ENC-123 (P-1275 B): els intents de pagament de la persona, amb B6 (`payments.attempts.of_person`), com al llistat de pagaments. Cap IBAN, targeta, motiu ni nota: el detall és a la fitxa del pagament. #}
 {% if s.rows %}
   <table class="taula">
-    <caption class="visualment-amagat">{% translate "Pagaments del soci, del més recent al més antic" %}</caption>
+    <caption class="visualment-amagat">{% translate "Pagaments, del més recent al més antic" %}</caption>
     <thead><tr><th scope="col">{% translate "Data" %}</th><th scope="col">{% translate "Concepte" %}</th><th scope="col">{% translate "Mètode" %}</th><th scope="col">{% translate "Estat" %}</th><th scope="col" class="cel-import">{% translate "Import" %}</th></tr></thead>
     <tbody>
       {% for row in s.rows %}{% with attempt=row.attempt %}

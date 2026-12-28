@@ -82,6 +82,18 @@ def _integer_pk_tables():
     return sorted(set(tables))
 
 
+def send_new_invitations():
+    """ENC-140: fa la feina de la cua que convida qui no és soci a crear el compte."""
+    from procrastinate.contrib.django.models import ProcrastinateJob
+
+    from apps.accounts import tasks
+
+    for job in ProcrastinateJob.objects.filter(task_name="accounts.invite_new").order_by("pk"):
+        if set(job.args) != {"person_id"}:  # cap dada personal a la cua
+            raise RuntimeError(job.args)
+        tasks.invite_new(**job.args)
+
+
 class CommittedDataTestCase(TransactionTestCase):
     """Proves de concurrència amb PostgreSQL real: les dades es confirmen de debò perquè els
     fils, cadascun amb la seva connexió, les vegin.
