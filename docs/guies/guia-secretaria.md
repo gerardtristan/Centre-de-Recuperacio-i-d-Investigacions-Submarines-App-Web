@@ -38,6 +38,8 @@ Des de la fitxa pots:
 - **Crea una baixa** (vegeu el punt 5).
 - **Afegeix una llicència** que el soci ja té: s'obre el formulari de les llicències amb el soci ja posat. Tria el tipus de la llista i posa-hi el número i la data de caducitat. Els registres antics de la fitxa es poden corregir amb «Corregeix» mentre no passin a llicències.
 
+**No socis** (menú «Persones»): qui fa servir el club sense ser-ne soci, amb el correu, la data d'alta i el que té per pagar. Hi pots cercar pel nom o el correu i filtrar per pagaments, per data o només els que no tenen compte.
+
 Tot el que canvies queda al **registre d'activitat**, amb qui ho ha fet i quan.
 
 ## 5. Sol·licituds de socis: canvi de tipus, pas a simpatitzant i baixa
