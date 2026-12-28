@@ -45,9 +45,11 @@
     if (event.target.id === 'llistat') aLaLlista = event.target.contains(document.activeElement);
   });
   // No a l'`afterSwap`: la barra nova encara no la porta l'HTMX, i un Retorn ràpid en sortiria.
-  document.addEventListener('htmx:afterSettle', function () {
+  document.addEventListener('htmx:afterSettle', function (event) {
+    // Només les càrregues de la llista: a la mateixa pàgina n'hi ha d'altres (un panell, una finestra).
+    var demanat = event.detail.requestConfig;
     var pendent = document.getElementById('llistat-pendent');
-    if (pendent) pendent.hidden = triat() === enviat;
+    if (pendent && demanat && demanat.elt.id === 'llistat-form') pendent.hidden = triat() === enviat;
     if (!aLaLlista || document.activeElement !== document.body) return;
     var resum = document.getElementById('llistat-resum');
     resum.tabIndex = -1;
