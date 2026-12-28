@@ -1,6 +1,6 @@
 # D. Despeses, marge, ajuts i facturació
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 32449345 (27/12/2026). Mòduls: 09 (marge, despeses i facturació) i el seu apartat d'ajuts (09A). Apps: `expenses`, `margins`, `grants`, `invoicing`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 04c959e3 (28/12/2026). Mòduls: 09 (marge, despeses i facturació) i el seu apartat d'ajuts (09A). Apps: `expenses`, `margins`, `grants`, `invoicing`.
 
 Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Despeses i ajuts** (Despeses, que des de la #965 és una sola entrada amb les pestanyes «Llistat», «Nova» i «Sense factura»; Altres ingressos, Factura manual —només amb la facturació encesa—, Hores de voluntariat, Informe per departament, Proveïdors i categories, Tancament de períodes, Convocatòries d'ajut, Calendari d'ajuts), excepte el marge d'una activitat, que s'obre des de la fitxa de l'activitat. Sense el permís, totes responen «no trobat». Els serveis tornen a comprovar el permís encara que la pantalla l'hagi comprovat.
 
@@ -17,7 +17,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Avisos i correus:** `avis-despesa-sense-factura` a l'adreça de notificació de qui té MG2 amb edició (d'inici Tresorer i Administrador; P-473), només amb la referència interna.
 - **Registre d'activitat:** `expenses.expense_recorded` (tots els camps).
 - **Estat:** funciona.
-- **Depèn de:** D-09 (cal almenys un proveïdor actiu; des de la #889 es crea des de l'app); D-50 (la còpia d'una anul·lada); B (Estructura: departaments i centres de cost); F-18 (text dels correus).
+- **Depèn de:** D-09 (cal almenys un proveïdor actiu; des de la #889 es crea des de l'app); D-50 (la còpia d'una anul·lada); B (Estructura: departaments i centres de cost); F-18 (text dels correus); A-92 («Afegeix-ne un de nou»: departament).
 - **Alimenta:** D-53 (la data de l'última despesa); D-02; D-03; D-06; D-07; D-16; D-18 (llista de control); D-35; D-50.
 
 <a id="d-02"></a>
@@ -87,7 +87,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Avisos i correus:** —
 - **Registre d'activitat:** `expenses.expense_changed`.
 - **Estat:** funciona.
-- **Depèn de:** D-01; D-50.
+- **Depèn de:** D-01; D-50; A-92 («Afegeix-ne un de nou»: departament).
 - **Alimenta:** D-07.
 
 <a id="d-07"></a>
@@ -317,7 +317,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Avisos i correus:** —
 - **Registre d'activitat:** `expenses.other_income_recorded`.
 - **Estat:** funciona.
-- **Depèn de:** D-20; D-19 (un període reobert); C (Activitats); B (Moviments: el servei que crea l'ingrés).
+- **Depèn de:** D-20; D-19 (un període reobert); C (Activitats); B (Moviments: el servei que crea l'ingrés); A-92 («Afegeix-ne un de nou»: departament).
 - **Alimenta:** B (Moviments); D-10 (el d'una activitat); D-18; D-23; D-53 (el pagador i el document, passat el termini).
 
 <a id="d-22"></a>
@@ -331,7 +331,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Avisos i correus:** —
 - **Registre d'activitat:** `expenses.volunteer_hours_recorded`.
 - **Estat:** funciona.
-- **Depèn de:** B (Estructura: departaments).
+- **Depèn de:** B (Estructura: departaments); A-92 («Afegeix-ne un de nou»: departament).
 - **Alimenta:** — (cap informe les llegeix; només en surt el total a la mateixa pantalla).
 
 <a id="d-23"></a>
@@ -419,7 +419,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Avisos i correus:** —
 - **Registre d'activitat:** `grants.application_created`; un intent sense permís de crear-ne una o d'obrir-ne la fitxa, `grants.access_denied` (#1090).
 - **Estat:** funciona.
-- **Depèn de:** D-25; B (Estructura: departaments i centres de cost); A (Rols d'un compte); D-24.
+- **Depèn de:** D-25; B (Estructura: departaments i centres de cost); A (Rols d'un compte); D-24; A-92 («Afegeix-ne un de nou»: departament).
 - **Alimenta:** D-29; D-41; D-43.
 
 <a id="d-29"></a>
@@ -503,7 +503,7 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Avisos i correus:** —
 - **Registre d'activitat:** `expenses.other_income_recorded`; un intent sense permís, `grants.access_denied` (#1101).
 - **Estat:** funciona.
-- **Depèn de:** D-31; D-20; B (Comptes; Moviments).
+- **Depèn de:** D-31; D-20; B (Comptes; Moviments); A-92 («Afegeix-ne un de nou»: departament).
 - **Alimenta:** B (Moviments i conciliació); D-35 (de quins departaments s'hi poden lligar despeses); D-23; D-39; D-53 (el document de l'ingrés, passat el termini).
 
 <a id="d-35"></a>
