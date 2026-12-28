@@ -93,6 +93,12 @@ MAP = {
         "static/css/tramite.css",
         "static/css/teletipo.css",
     ),
+    # ENC-165 (a): el calendari de l'administració
+    "test_calendari_peces_enc165.py": (
+        "templates/core/calendari/*.html",
+        "templates/previews/calendari_administracio.html",
+        "static/css/horario.css",
+    ),
     "test_altes_079.py": (
         "apps/members/admissions.py",
         "apps/accounts/invitations.py",

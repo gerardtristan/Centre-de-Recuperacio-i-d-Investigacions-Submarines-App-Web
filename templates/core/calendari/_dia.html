@@ -1,0 +1,35 @@
+{% load i18n %}{# ENC-165 (a), Asueto (§6.43). `dia`: {data (date), abans_url, setmana_url, despres_url, tancat (motiu o buit), sessions: [{titol, url, tipus: curs|sortida, tipus_nom, hores, lloc, instructors (text), inscrits (nombre), inscrits_url, xocs (textos), reassigna_url}], material: {surt: [{nom, per}], torna: [...]} (només amb permís de material)}. Els noms dels inscrits no hi surten: es veuen a l'activitat. Cal horario.css. #}
+<section class="horario" aria-labelledby="dia-titol">
+  <header class="horario-cap">
+    <h2 id="dia-titol">{{ dia.data|date:"l d/m/Y"|capfirst }}</h2>
+    <nav class="horario-navega" aria-label="{% translate 'Canvia de dia' %}">
+      <a class="boto boto-petit" href="{{ dia.abans_url }}"><span aria-hidden="true">←</span> {% translate "Dia anterior" %}</a>
+      <a class="boto boto-petit" href="{{ dia.setmana_url }}">{% translate "La setmana" %}</a>
+      <a class="boto boto-petit" href="{{ dia.despres_url }}">{% translate "Dia següent" %} <span aria-hidden="true">→</span></a>
+    </nav>
+  </header>
+  {% if dia.tancat %}<p class="avis avis-avis">{% blocktranslate with reason=dia.tancat %}El club està tancat: {{ reason }}.{% endblocktranslate %}</p>{% endif %}
+  <ul class="horario-actes dia-sessions">
+    {% for s in dia.sessions %}
+      <li class="horario-acte{% if s.xocs %} es-xoc{% endif %}">
+        <span class="xip tipus-{{ s.tipus }}">{{ s.tipus_nom }}</span>
+        <strong><a href="{{ s.url }}">{{ s.titol }}</a></strong>
+        <span class="horario-dades">{{ s.hores }}{% if s.lloc %} · {{ s.lloc }}{% endif %}</span>
+        {% if s.instructors %}<span class="horario-dades">{% blocktranslate with names=s.instructors %}Hi ha: {{ names }}{% endblocktranslate %}</span>{% endif %}
+        {% if s.inscrits_url %}<a class="horario-dades" href="{{ s.inscrits_url }}">{% blocktranslate count n=s.inscrits %}{{ n }} inscrit{% plural %}{{ n }} inscrits{% endblocktranslate %}</a>{% endif %}
+        {% for x in s.xocs %}<span class="dia-xoc"><span aria-hidden="true">!</span> {{ x }}</span>{% endfor %}
+        {% if s.reassigna_url %}<a class="boto boto-petit" href="{{ s.reassigna_url }}">{% translate "Canvia qui la dona" %}<span class="visualment-amagat">: {{ s.titol }}</span></a>{% endif %}
+      </li>
+    {% empty %}
+      <li class="horario-buit">{% translate "Aquest dia no hi ha cap sessió." %}</li>
+    {% endfor %}
+  </ul>
+  {% if dia.material %}
+    <div class="dia-material">
+      <section aria-labelledby="surt-titol"><h3 id="surt-titol">{% translate "Surt" %}</h3>
+        <ul>{% for m in dia.material.surt %}<li>{{ m.nom }} <span class="text-2">· {{ m.per }}</span></li>{% empty %}<li class="text-2">{% translate "Res" %}</li>{% endfor %}</ul></section>
+      <section aria-labelledby="torna-titol"><h3 id="torna-titol">{% translate "Torna" %}</h3>
+        <ul>{% for m in dia.material.torna %}<li>{{ m.nom }} <span class="text-2">· {{ m.per }}</span></li>{% empty %}<li class="text-2">{% translate "Res" %}</li>{% endfor %}</ul></section>
+    </div>
+  {% endif %}
+</section>

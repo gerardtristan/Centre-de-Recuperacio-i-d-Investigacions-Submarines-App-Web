@@ -936,6 +936,20 @@ Adaptació del recurs Retorno damunt del Ramillete (§6.12), per a l'àrea del s
 - **Formulari a mitges:** abans de marxar amb la barra o la fletxa, la finestra comuna (§6.39) ho pregunta.
 - **Sense JavaScript** no canvia res. No s'hi mou res, per tant el moviment reduït no hi afegeix cap cas.
 
+### 6.43 El calendari de l'administració: setmana, xocs i dia (ENC-165 a, decisió 134)
+
+Recursos Horario, Solape i Asueto. Mostra, amb dades inventades: `/en-construccio/calendari-administracio/`. Cal `horario.css` al bloc `estils`.
+
+| Peça | Què és | Buit |
+|---|---|---|
+| `core/calendari/_setmana.html` (`setmana`) | una entrada per dia, que porta al dia; al mòbil, agenda; a l'escriptori, en columnes. El dia tancat porta el motiu | «Cap sessió» a cada dia sense |
+| `core/calendari/_xocs.html` (`xocs`) | un `avis avis-avis` amb quants n'hi ha i, per a cadascun, qui o què, quan i les sessions | no surt |
+| `core/calendari/_dia.html` (`dia`) | les sessions del dia amb qui hi ha, quants inscrits (els noms, a l'activitat), els xocs i «Canvia qui la dona»; a sota, el material que surt i torna | «Aquest dia no hi ha cap sessió.» i «Res» |
+
+- **Tipus:** `xip tipus-curs` o `xip tipus-sortida`, sempre amb el nom: el color no és l'únic senyal. Els xocs es diuen amb «! Xoc», a més de la vora.
+- **Carregant** i **error:** les pinta el servidor; no hi ha cap estat propi.
+- **Permisos:** la peça només pinta el que rep. Qui no en pot canviar l'instructor no rep `reassigna_url`, i sense permís de material no rep `material`.
+
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.
 - El **selector de tema** és un control segmentat de tres opcions, **Sistema / Clar / Fosc** (◐ ○ ●), fet amb botons de ràdio dins d'un `fieldset` amb la llegenda «Tema». Funciona amb el teclat (Tab i fletxes). Cada opció es veu de 32 px d'alt, però té una àrea tàctil de 44 × 44 px (§4). Als prototips, al mòbil només es veuen les icones (el text continua disponible per al lector de pantalla) i a partir de tauleta, la icona i el text. **A la plataforma (T-M01-45), la capçalera de comptes, socis i administració mostra la icona i el text a totes les mides**, com demana la revisió de pantalles; a 320 px el selector passa a la seva fila (`comptes.css`).
