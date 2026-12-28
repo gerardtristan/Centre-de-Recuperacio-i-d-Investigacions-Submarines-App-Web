@@ -42,3 +42,29 @@
 @media (min-width: 1024px) {
   .horario-graella .horario-dies { grid-template-columns: repeat(auto-fill, minmax(calc(var(--e-8) * 4), 1fr)); align-items: start; }
 }
+
+/* ENC-165 (a), el calendari de l'administració (§6.43): el tipus (curs o activitat) amb
+   el color i sempre amb el nom; els xocs, i el material que surt i torna en dues columnes */
+.xip.tipus-curs { background: var(--c-info-fons); color: var(--c-info-text); }
+.xip.tipus-activitat { background: var(--c-publica-fons); color: var(--c-publica-text); }  /* mai el daurat: és de l'acció principal */
+.dia-xoc { font-size: var(--t-s); font-weight: var(--p-semi); color: var(--c-avis-text); }
+.calendari-administracio .horario + .horario { margin-top: var(--e-5); }
+/* La setmana, en graella de dilluns a diumenge quan hi cap, amb la targeta compacta (els
+   instructors, al dia); si no hi cap, un dia sota l'altre: mai tres columnes, que no es llegeixen com
+   una setmana */
+.horario.setmana .horario-dies { grid-template-columns: minmax(0, 1fr); }
+.setmana .horario-dia, .setmana .horario-acte { min-width: 0; }
+@container cos (min-width: 52rem) {
+  .horario.setmana { padding: var(--e-4) var(--e-3); }
+  .horario.setmana .horario-dies { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--e-2); align-items: start; }
+  .setmana .horario-dia h3 { font-size: var(--t-s); }
+  .setmana .horario-acte { padding: var(--e-1) var(--e-2); overflow-wrap: break-word; hyphens: auto; }
+  .setmana .horario-acte :is(.horario-dades, .xip, .estat), .setmana .horario-buit { font-size: var(--t-xs); }
+  .setmana .horario-instructors { display: none; }
+}
+.xocs h2 { margin: 0 0 var(--e-2); font-size: var(--t-l); }
+.xocs ul { margin: 0; padding-left: var(--e-5); display: grid; gap: var(--e-1); }
+.dia-sessions { grid-template-columns: repeat(auto-fill, minmax(calc(var(--e-8) * 4), 1fr)); align-items: start; }
+.dia-material { display: grid; gap: var(--e-4); margin-top: var(--e-4); grid-template-columns: repeat(auto-fit, minmax(calc(var(--e-8) * 3), 1fr)); }
+.dia-material h3 { margin: 0 0 var(--e-2); font-size: var(--t-m); }
+.dia-material ul { margin: 0; padding: 0; list-style: none; }

@@ -1,0 +1,25 @@
+{% load i18n %}{# ENC-172: «Com va», el recorregut (design-system §6.42). `recorregut`: `etapes`, llista de {titol, estat: feta|ara|pendent|rebutjada, data (una data), detall}; si s'espera res de la persona, `accio_text`, `accio_url` i, opcional, `accio_detall`. `recorregut.titol` i `id` són opcionals (`id` diferent si la peça surt dues vegades). El servidor decideix els estats: aquí només es pinten. Sense etapes ni acció, no surt res. #}{% with id=id|default:"recorregut" %}
+{% if recorregut.accio_url %}
+  <section class="targeta recorregut-accio" aria-labelledby="{{ id }}-accio">
+    <h2 id="{{ id }}-accio">{% translate "Esperem una cosa teva" %}</h2>
+    {% if recorregut.accio_detall %}<p>{{ recorregut.accio_detall }}</p>{% endif %}
+    <p><a class="boto boto-principal" href="{{ recorregut.accio_url }}">{{ recorregut.accio_text }}</a></p>
+  </section>
+{% endif %}
+{% if recorregut.etapes %}
+  <section class="targeta recorregut" aria-labelledby="{{ id }}-titol">
+    <h2 id="{{ id }}-titol">{% if recorregut.titol %}{{ recorregut.titol }}{% else %}{% translate "Com va" %}{% endif %}</h2>
+    <ol class="tramite historial-estats recorregut-etapes">
+      {% for e in recorregut.etapes %}
+        <li class="tramite-pas{% if e.estat == 'feta' %} es-fet{% elif e.estat == 'ara' %} es-actual{% elif e.estat == 'rebutjada' %} es-rebutjat{% endif %}"{% if e.estat == 'ara' %} aria-current="step"{% endif %}>
+          <span class="tramite-marca" aria-hidden="true">{% if e.estat == 'feta' %}✓{% elif e.estat == 'rebutjada' %}✕{% else %}{{ forloop.counter }}{% endif %}</span>
+          <span class="historial-estats-text">
+            <span class="visualment-amagat">{% blocktranslate with n=forloop.counter total=recorregut.etapes|length %}Etapa {{ n }} de {{ total }}{% endblocktranslate %}, {% if e.estat == 'feta' %}{% translate "feta" %}{% elif e.estat == 'ara' %}{% translate "ara" %}{% elif e.estat == 'rebutjada' %}{% translate "rebutjada" %}{% else %}{% translate "pendent" %}{% endif %}: </span>
+            <span class="recorregut-cap"><strong>{{ e.titol }}</strong>{% if e.estat == 'ara' %}<span class="recorregut-quan" aria-hidden="true">{% translate "Ara" %}</span>{% elif e.estat == 'rebutjada' %}<span class="recorregut-quan"><span class="estat estat-error" aria-hidden="true">{% translate "Rebutjada" %}</span> {{ e.data|date:"d/m/Y" }}</span>{% elif e.data %}<span class="recorregut-quan">{{ e.data|date:"d/m/Y" }}</span>{% endif %}</span>
+            {% if e.detall %}<span class="text-2">{{ e.detall }}</span>{% endif %}
+          </span>
+        </li>
+      {% endfor %}
+    </ol>
+  </section>
+{% endif %}{% endwith %}
