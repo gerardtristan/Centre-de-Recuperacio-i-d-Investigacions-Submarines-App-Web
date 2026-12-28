@@ -236,7 +236,7 @@ def test_to_revoke_a_mandate_one_must_see_it_whole(make_admin):
 def test_a_permission_that_shows_nothing_alone_does_not_hide_the_badge(make_admin, alone):
     # Amb dades mínimes i sense les quotes, cap dels dos no fa sortir cap botó a la fitxa.
     RolePermission.objects.filter(role__code=R.PRESIDENT).delete()
-    give(R.PRESIDENT, "members.list", "minimal")
+    give(R.PRESIDENT, "members.list", "read_minimal")
     give(R.PRESIDENT, alone)
     page = badge_for(make_admin(R.PRESIDENT), address("member_detail", None))
     assert BADGE in page
