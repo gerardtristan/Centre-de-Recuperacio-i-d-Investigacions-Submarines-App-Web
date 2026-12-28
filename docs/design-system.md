@@ -899,6 +899,8 @@ Una sola finestra (`<dialog>`, `templates/core/_dialeg.html` i `static/js/dialeg
 - **Sense JavaScript:** l'enllaç porta a la pàgina de confirmació i el plegable es desplega.
 - **No és cap control:** les regles, els motius obligatoris, el doble factor i els imports els comprova el servidor; si l'import pagat ha canviat mentre es llegia, avisa i no fa res.
 
+**Calendari del mes (ENC-170, `calendari_mes.html`).** La finestra del camp de data i la pàgina sense JavaScript fan servir la mateixa graella (`calendari-graella`): una casella per dia, el cap de setmana ratllat, el festiu i el dia tancat amb el fons d'avís, avui amb vora i el dia triat amb l'accent. El festiu porta F i el dia tancat T, al costat del número. Amb 28rem o més, la casella diu el nom de l'activitat o, si no n'hi ha, el del dia (fins a dues línies); en estret, quantes activitats hi ha. La llista de sota i el nom accessible del botó ho diuen tot: el color no és mai l'únic senyal. **Buit:** «Aquest mes no hi ha cap festiu, cap dia tancat ni cap activitat.». **Carregant** i **error:** el mes que hi havia es queda.
+
 ### 6.40 Els gestos dels recursos i la comparació (ENC-157, decisió 134)
 
 **D20.** Oleaje és l'única animació contínua. Un recurs pot tenir el seu **gest**: un moviment curt (fins a 600 ms), una sola vegada, que respon a una acció o ensenya un canvi. Amb `prefers-reduced-motion` no n'hi ha. Cap gest retarda una acció (decisió 134).

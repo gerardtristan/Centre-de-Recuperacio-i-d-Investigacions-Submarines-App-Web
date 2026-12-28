@@ -186,11 +186,11 @@ def test_criterion_5_only_what_the_account_can_see(client_of, make_admin, manage
     for hidden in ("Aliè", "Sortida", "Desfeta"):
         assert hidden not in html
     # Ni pel nombre: el dia 16 en diu una i el 14, cap.
-    assert re.findall(r'aria-hidden="true">(\d+)</span>', html) == ["1"]
+    assert re.findall(r'class="calendari-quants"[^>]*>(\d+)<', html) == ["1"]
 
     html = month(client_of(make_admin(R.SECRETARY)), tria="1")  # ni AC7 ni AC8
     assert "Curs" not in html and "Sortida" not in html
-    assert not re.findall(r'aria-hidden="true">(\d+)</span>', html)
+    assert not re.findall(r'class="calendari-quants"[^>]*>(\d+)<', html)
 
 
 def test_criterion_5_no_drafts_without_ac7_and_no_cancelled_sessions(

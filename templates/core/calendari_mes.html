@@ -9,16 +9,29 @@
       <a class="boto boto-petit" id="calendari-abans" data-mes href="{% url 'administration:calendar_month' %}?data={{ previous|date:'Y-m-d' }}{% if pick %}&amp;tria=1{% endif %}">{% translate "Abans" %}<span class="visualment-amagat">: {{ previous|date:"F Y" }}</span></a>
       <a class="boto boto-petit" id="calendari-despres" data-mes href="{% url 'administration:calendar_month' %}?data={{ next|date:'Y-m-d' }}{% if pick %}&amp;tria=1{% endif %}">{% translate "Després" %}<span class="visualment-amagat">: {{ next|date:"F Y" }}</span></a>
     </nav>
-    <table class="taula taula-graella"{% if pick %} role="grid"{% endif %} aria-labelledby="calendari-titol">
-      <thead><tr>{% for day in weekdays %}<th scope="col" abbr="{{ day|date:'l' }}">{{ day|date:"D"|lower }}</th>{% endfor %}</tr></thead>
-      <tbody>
-        {% for week in weeks %}
-          <tr>{% for cell in week %}<td>{% if cell %}{% if pick %}<button type="button" class="boto boto-petit{% if cell.weekend %} boto-text{% endif %}{% if cell.active %} boto-principal{% endif %}" data-dia="{{ cell.day|date:'Y-m-d' }}" tabindex="{% if cell.active %}0{% else %}-1{% endif %}"{% if cell.today %} aria-current="date"{% endif %} aria-label="{{ cell.label }}">{{ cell.day.day }}</button>{% else %}{{ cell.day.day }}{% endif %}{% if cell.club_day %} <span class="estat estat-error" aria-hidden="true">{% if cell.club_day.kind == "closed" %}{% translate "T" context "dia tancat" %}{% else %}{% translate "F" context "dia festiu" %}{% endif %}</span>{% endif %}{% if cell.titles %} <span class="estat estat-info" aria-hidden="true">{{ cell.titles|length }}</span>{% endif %}{% endif %}</td>{% endfor %}</tr>
-        {% endfor %}
-      </tbody>
-    </table>
+    {# Una casella per dia (e_dates.png). El nom hi surt quan la graella és ampla; en estret, les marques. Tot el que hi ha es torna a dir a la llista de sota i a l'`aria-label` del botó. #}
+    <div class="calendari-mes">
+      <table class="calendari-graella"{% if pick %} role="grid"{% endif %} aria-labelledby="calendari-titol">
+        <thead><tr>{% for day in weekdays %}<th scope="col" abbr="{{ day|date:'l' }}">{{ day|date:"D"|lower }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for week in weeks %}
+            <tr>{% for cell in week %}<td{% if cell.club_day %} class="es-club"{% elif cell.weekend %} class="es-cap-de-setmana"{% endif %}>{% if cell %}
+              {% if pick %}<button type="button" class="calendari-dia{% if cell.active %} boto-principal{% endif %}" data-dia="{{ cell.day|date:'Y-m-d' }}" tabindex="{% if cell.active %}0{% else %}-1{% endif %}"{% if cell.today %} aria-current="date"{% endif %} aria-label="{{ cell.label }}">{% else %}<span class="calendari-dia"{% if cell.today %} aria-current="date"{% endif %}>{% endif %}
+                <span>{{ cell.day.day }}{% if cell.club_day %} <b aria-hidden="true">{% if cell.club_day.kind == "closed" %}{% translate "T" context "dia tancat" %}{% else %}{% translate "F" context "dia festiu" %}{% endif %}</b>{% endif %}</span>
+                {% if cell.titles %}
+                  <span class="calendari-nom" aria-hidden="true">{{ cell.titles.0 }}{% if cell.titles|length > 1 %} +{{ cell.titles|length|add:"-1" }}{% endif %}</span>
+                  <b class="calendari-quants" aria-hidden="true">{{ cell.titles|length }}</b>
+                {% elif cell.club_day %}
+                  <span class="calendari-nom" aria-hidden="true">{{ cell.club_day.name }}</span>
+                {% endif %}
+              {% if pick %}</button>{% else %}</span>{% endif %}
+            {% endif %}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
     {% if listed %}
-      <ul>{% for cell in listed %}<li><strong>{{ cell.day|date:"D d/m"|lower }}</strong> {% if cell.club_day %}{{ cell.club_day.reason }}{% if cell.titles %} · {% endif %}{% endif %}{{ cell.titles|join:" · " }}</li>{% endfor %}</ul>
+      <ul class="calendari-llista">{% for cell in listed %}<li><strong>{{ cell.day|date:"D d/m"|lower }}</strong> {% if cell.club_day %}{{ cell.club_day.reason }}{% if cell.titles %} · {% endif %}{% endif %}{{ cell.titles|join:" · " }}</li>{% endfor %}</ul>
       <p class="ajuda">{% translate "F: festiu. T: el club tanca. El número: quantes activitats hi ha aquell dia. Es pot triar qualsevol dia." %}</p>
     {% else %}
       <p class="ajuda">{% translate "Aquest mes no hi ha cap festiu, cap dia tancat ni cap activitat." %}</p>
