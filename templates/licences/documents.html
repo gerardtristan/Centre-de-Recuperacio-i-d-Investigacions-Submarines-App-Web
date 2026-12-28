@@ -8,7 +8,7 @@
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% if licence %}{% translate "Llicència" %}{% else %}{% translate "Homologació" %}{% endif %}</p>
     <h1>{% if licence %}{% translate "Documents de la llicència" %}{% else %}{% translate "Còpia del DNI" %}{% endif %}</h1>
-    <p class="text-2">{% if admin %}{% persona target.person %} · {% endif %}{% if licence %}{{ licence.licence_type }} · {{ status }}{% if licence.expires_on %} · {% blocktranslate with date=licence.expires_on|date:"d/m/Y" %}Caduca el {{ date }}{% endblocktranslate %}{% endif %}{% else %}{{ target.source_certification }} · {{ target.get_status_display }}{% endif %}</p>
+    <p class="text-2">{% if admin %}{% persona target.person %} · {% endif %}{% if licence %}{{ licence.licence_type }} · {{ status }}{% if expires_on %} · {% blocktranslate with date=expires_on|date:"d/m/Y" %}Caduca el {{ date }}{% endblocktranslate %}{% endif %}{% else %}{{ target.source_certification }} · {{ target.get_status_display }}{% endif %}</p>
   </header>
   {% if admin %}{% mode_consulta %}{% endif %}
   {% include "activities/_missatges.html" %}

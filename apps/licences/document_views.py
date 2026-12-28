@@ -21,9 +21,10 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.core import business_settings
+from apps.core.permissions import has_perm
 
 from . import documents
-from .listing import TO_RENEW_DAYS
+from .listing import DETAILS_FIELD, TO_RENEW_DAYS
 from .models import Licence, LicenceAttachment, LicenceDocumentType
 
 # Sense HEIC: l'iPhone, si el camp no l'accepta, acostuma a passar la foto a JPG tot sol.
@@ -115,7 +116,10 @@ def documents_view(request, licence_id=None, filing_id=None):
         days = business_settings.get(TO_RENEW_DAYS)
         status = Licence.Display(target.display_status(timezone.localdate(), days)).label
     admin = request.resolver_match.namespace == "administration"
+    # El venciment demana C6, com al llistat; a l'àrea del soci, el veu qui en pot obrir la pàgina.
+    dated = name == "licence" and (not admin or has_perm(request.user, DETAILS_FIELD))
     context = {
+        "expires_on": target.expires_on if dated else None,
         "base": "base_admin.html" if admin else "base.html",
         "admin": admin,
         "target": target,
