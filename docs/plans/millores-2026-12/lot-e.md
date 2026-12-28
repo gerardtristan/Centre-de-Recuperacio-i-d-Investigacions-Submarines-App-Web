@@ -90,7 +90,7 @@
 ![Proposta: triar els dies d'un curs](../../../design/wireframes/millores-2026-12/e_dates.png)
 
 - **Què cal fer:** un sol camp de data, a tota la plataforma, amb un calendari que ensenya els caps de setmana, els festius, els dies que el club tanca i el que ja hi ha programat.
-  1. **Sessions que es repeteixen:** «cada dimarts, 6 sessions» les proposa totes, se salta els festius i els dies tancats, i diu quins dies s'ha saltat i per què. Cada data es pot canviar abans de desar.
+  1. **Sessions que es repeteixen:** «cada dimarts, 6 sessions» les proposa totes, se salta els festius i els dies tancats, i diu quins dies s'ha saltat i per què. Cada data es pot canviar o treure abans de desar. És a la fitxa d'un curs o d'una sortida («Afegeix sessions que es repeteixen», AC7 amb edició): fins a 52 en un sol cop, totes o cap, i els inscrits reben un sol avís.
   2. **Terminis:** sota la data límit d'inscripció surt la data en paraules i quants dies són abans de l'inici («dimarts 9 de març de 2027, 5 dies abans de l'inici»). El camp és una data, no un nombre de dies: si n'hi ha d'haver un, és la [P-1277](../../decisions/pendents.md).
 - **Dades (00):** `core.ClubDay` (data, nom, tipus: festiu o tancat, si es repeteix cada any). S'edita a «Ajustos › Calendari del club». Neix buit: els festius de cada any els hi posa la secretaria, d'un en un o amb una llista enganxada.
 - **El que no canvia:** la 070 i els altres terminis del pla continuen comptant com ara. Aquí només s'ensenya la data que en surt; cap termini no passa a dies hàbils.
