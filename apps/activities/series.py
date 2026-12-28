@@ -10,6 +10,7 @@ import datetime
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.forms.utils import from_current_timezone
+from django.utils.timezone import localtime
 from django.utils.translation import gettext as _
 
 from apps.core import club_calendar
@@ -53,28 +54,36 @@ def moment(day: datetime.date, hour: datetime.time) -> datetime.datetime:
 
 
 @transaction.atomic
-def add(activity, moments, *, by, kind, place, request=None, **session) -> list[Session]:
-    """Desa una sessió per a cada `(comença, acaba)`. Si ja hi són totes (dos clics seguits), no fa
-    res i torna una llista buida; si només n'hi ha alguna, ho diu i no en desa cap."""
+def add(
+    activity, moments, *, by, kind, place, is_practice=False, instructors=(), request=None
+) -> list[Session]:  # fmt: skip
+    """Desa una sessió per a cada `(comença, acaba)`. Si ja hi són totes, idèntiques (dos clics
+    seguits), no fa res i torna una llista buida; si només n'hi ha alguna, ho diu i no en desa cap.
+    Una que canvia en res (l'hora final, un altre instructor) és una altra sessió, i s'afegeix."""
     permissions.require(by, permissions.MANAGE)
     if not 0 < len(moments) <= MAX:
         raise ValidationError(_("Una sèrie té d'1 a %(max)s sessions.") % {"max": MAX})
     locked = sessions.lock_editable(activity)
-    starts = {start for start, _end in moments}
+    wanted, people = {tuple(pair) for pair in moments}, {person.pk for person in instructors}
     same = locked.sessions.filter(
-        kind=kind, place=place, cancelled=False, reinforcement_for=None, starts_at__in=starts
-    )
-    there = set(same.values_list("starts_at", flat=True))
-    if there == starts:
+        kind=kind, place=place, is_practice=is_practice, cancelled=False, reinforcement_for=None,
+        starts_at__in=[start for start, _end in wanted],
+    ).prefetch_related("instructors")  # fmt: skip
+    there = wanted & {
+        (session.starts_at, session.ends_at)
+        for session in same
+        if {person.pk for person in session.instructors.all()} == people
+    }
+    if there == wanted:
         return []
     if there:
-        days = ", ".join(f"{day:%d/%m/%Y}" for day in sorted(there))
+        days = ", ".join(f"{localtime(start):%d/%m/%Y}" for start, _end in sorted(there))
         text = _("Ja hi ha una sessió igual aquests dies: %(days)s. No se n'ha desat cap.")
         raise ValidationError(text % {"days": days})
     added = [
         sessions.add_session(
-            locked, starts_at=start, ends_at=end, kind=kind, place=place, by=by, request=request,
-            notify=False, **session,
+            locked, starts_at=start, ends_at=end, kind=kind, place=place, is_practice=is_practice,
+            instructors=instructors, by=by, request=request, notify=False,
         )
         for start, end in moments
     ]  # fmt: skip

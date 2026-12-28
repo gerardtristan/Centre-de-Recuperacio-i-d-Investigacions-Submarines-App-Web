@@ -139,6 +139,7 @@
 
   document.addEventListener('htmx:beforeOnLoad', function (event) {
     if (!event.target.matches('[data-nota], #calendari-mes') || !event.detail.xhr.getResponseHeader('HX-Redirect')) return;
+    if (event.target.matches('[data-nota]')) event.target.textContent = '';  // deia el dia d'abans
     if (stayed) event.preventDefault();
     else leaving = true;
   });

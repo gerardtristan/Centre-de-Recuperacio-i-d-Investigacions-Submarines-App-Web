@@ -234,6 +234,7 @@ def test_an_expired_session_asks_before_leaving_the_form(page, live_server, form
     start.fill("2027-04-01")  # el text de sota: ja ho ha preguntat, i s'hi queda
     page.wait_for_timeout(500)
     expect(start).to_have_value("2027-04-01")
+    expect(page.locator("#id_starts_on_nota")).to_be_empty()  # no el dia d'abans
     page.unroute(re.compile("/calendari/"))
     page.get_by_role("link", name="Tornar a les activitats").click()  # no ho torna a preguntar
     expect(page).to_have_url(re.compile("/activitats/$"))

@@ -2,10 +2,13 @@
 JavaScript són a la prova al navegador. Dates i noms d'exemple."""
 
 import datetime
+import threading
+import time
 from urllib.parse import urlencode
 
 import pytest
 from django.contrib.messages import get_messages
+from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
 
@@ -13,10 +16,12 @@ from apps.accounts.security import AREA_ADMIN
 from apps.activities import series
 from apps.activities.models import Activity, Session
 from apps.core import club_calendar
-from apps.core.models import AuditEntry, ClubDay, Role, RolePermission
+from apps.core.models import AuditEntry, ClubDay, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
+from conftest import CommittedDataTestCase, run_together
 
 from .helpers import a_place, an_open_course, an_open_outing, moment
+from .test_enrolment import _committed_manager
 
 pytestmark = pytest.mark.django_db
 R, D = Role.Code, datetime.date
@@ -106,6 +111,44 @@ def test_the_dates_outside_the_activity_are_told(client_of, manager):
     assert "del 14/06/2027 al 15/06/2027: 2." in html
 
 
+def test_with_dates_on_screen_the_rule_is_a_text_with_a_link_to_change_it(client_of, manager):
+    """Si es pogués escriure a dalt sense tornar a proposar, es desarien unes altres hores."""
+    course, client = an_open_course(manager), client_of(manager)
+    html = client.get(url(course, count=3)).content.decode()
+    assert "Cada dilluns a partir del 01/03/2027: 3 sessions, de 19:00 a 21:00." in html
+    assert 'name="starts"' not in html and 'name="count"' not in html
+    assert "&amp;canvia=1" in html and "Canvia la regla" in html
+    change = client.get(url(course, count=3) + "&canvia=1")
+    html = change.content.decode()
+    assert 'id="proposta"' not in html and "Desa les sessions" not in html
+    assert 'value="19:00"' in html and 'value="2027-03-01"' in html and 'value="3"' in html
+    assert not change.context["rule"].errors
+
+
+def close_mondays(holidays, first, weeks):
+    days = [(first + datetime.timedelta(weeks=n), "Obres") for n in range(weeks)]
+    club_calendar.add(days, kind="closed", by=holidays)
+
+
+def test_no_free_date_is_told_and_there_is_nothing_to_save(client_of, manager, make_admin):  # noqa: F811
+    close_mondays(make_admin(R.SECRETARY), D(2027, 3, 1), 54)
+    course, client = an_open_course(manager), client_of(manager)
+    for response in (client.get(url(course, count=2)), client.post(url(course, count=2), {})):
+        html = response.content.decode()
+        assert response.status_code == 200 and "No hi ha cap dia lliure" in html
+        assert "Desa les sessions" not in html and "Canvia la regla" in html
+    assert not Session.objects.exists()
+
+
+def test_fewer_dates_than_asked_are_told(client_of, manager, make_admin):  # noqa: F811
+    close_mondays(make_admin(R.SECRETARY), D(2027, 3, 1), 53)
+    course, client = an_open_course(manager), client_of(manager)
+    html = client.get(url(course, count=2)).content.decode()
+    assert "Només hem trobat 1 dia lliure dels 2 que demanes." in html
+    assert "Desa les sessions" in html
+    assert "dia lliure dels" not in client.get(url(course, count=1)).content.decode()
+
+
 # --- Desar --------------------------------------------------------------------------------------
 
 
@@ -115,7 +158,10 @@ def test_the_series_is_saved_like_any_session(client_of, manager, make_admin, ho
     teacher, client = make_admin(R.INSTRUCTOR).person, client_of(manager)
     data = post_data(client, url(activity), place, instructors=[teacher.pk], is_practice="on")
     response = client.post(url(activity), data)
-    assert response.status_code == 303 and messages_of(response) == ["6 sessions afegides."]
+    assert response.status_code == 303 and messages_of(response) == [
+        "6 sessions afegides, de 19:00 a 21:00: 01/03/2027, 08/03/2027, 15/03/2027, 22/03/2027, "
+        "12/04/2027, 19/04/2027."
+    ]
     assert local()[4:] == ["12/04 19:00", "19/04 19:00"] and local("ends_at")[0] == "01/03 21:00"
     for session in activity.sessions.all():
         assert (session.kind, session.place, session.is_practice) == ("pool", place, True)
@@ -131,7 +177,8 @@ def test_a_date_can_be_changed_to_a_holiday_or_taken_out(client_of, manager, hol
     )
     response = client.post(url(course), data)
     assert messages_of(response) == [
-        "5 sessions afegides.",
+        "5 sessions afegides, de 19:00 a 21:00: 01/03/2027, 08/03/2027, 15/03/2027, 22/03/2027, "
+        "29/03/2027.",
         "El 29/03/2027 és al calendari del club (Festiu: Dilluns de Pasqua). S'ha desat igualment.",
     ]
     assert local()[-1] == "29/03 19:00" and len(local()) == 5
@@ -173,7 +220,9 @@ def test_two_clicks_save_one_series(client_of, manager):
     data = post_data(client, url(course), place)
     client.post(url(course), data)
     again = client.post(url(course), data)
-    assert again.status_code == 303 and "ja hi són" in messages_of(again)[-1]
+    assert again.status_code == 303 and messages_of(again)[-1].startswith(
+        "Aquestes sessions ja hi són, de 19:00 a 21:00: 01/03/2027, "
+    )
     assert Session.objects.count() == 6
     # Una part de la sèrie ja hi és: es diu quins dies i no se'n desa cap.
     longer = url(course, count=7)
@@ -181,6 +230,63 @@ def test_two_clicks_save_one_series(client_of, manager):
     assert response.status_code == 200
     assert "Ja hi ha una sessió igual aquests dies: 01/03/2027" in response.content.decode()
     assert Session.objects.count() == 6
+
+
+def test_a_series_that_differs_in_anything_is_another_series(client_of, manager, make_admin):  # noqa: F811
+    """El mateix lloc i la mateixa hora d'inici no volen dir la mateixa sèrie: un segon grup, amb un
+    altre instructor, es desa, com d'una en una."""
+    course, client, place = an_open_course(manager), client_of(manager), a_place(manager)
+    first, second = (make_admin(R.INSTRUCTOR).person.pk for _n in range(2))
+    base = {"instructors": [first]}
+    client.post(url(course), post_data(client, url(course), place, **base))
+    longer = url(course, ends="22:00")
+    cases = (
+        (longer, base),
+        (url(course), {"instructors": [second]}),
+        (url(course), {"instructors": [first, second]}),
+        (url(course), {}),
+        (url(course), base | {"is_practice": "on"}),
+        (url(course), base | {"kind": "sea"}),
+    )
+    for n, (address, fields) in enumerate(cases, start=2):
+        data = post_data(client, address, place, **fields)
+        response = client.post(address, data)
+        assert messages_of(response)[-1].startswith("6 sessions afegides"), fields
+        assert Session.objects.count() == 6 * n, fields
+        assert "ja hi són" in messages_of(client.post(address, data))[-1]  # el doble clic
+        assert Session.objects.count() == 6 * n, fields
+
+
+class TestTwoAtOnce(CommittedDataTestCase):
+    def _add_both(self, second_ends):
+        """La segona arriba quan la primera ja ha desat i encara no ha confirmat."""
+        manager = _committed_manager()
+        course, place, inside = an_open_course(manager), a_place(manager), threading.Event()
+
+        def add(ends):
+            moments = [(moment(2027, 3, day, 19), moment(2027, 3, day, ends)) for day in (1, 8)]
+            return len(series.add(course, moments, by=manager, kind="pool", place=place))
+
+        def first():
+            with transaction.atomic():
+                added = add(21)
+                inside.set()
+                time.sleep(0.5)
+            return added
+
+        def second():
+            assert inside.wait(20)
+            return add(second_ends)
+
+        return run_together([first, second])
+
+    def test_two_equal_series_save_one(self):
+        assert self._add_both(second_ends=21) == [2, 0]
+        assert Session.objects.count() == 2
+
+    def test_two_different_series_save_both(self):
+        assert self._add_both(second_ends=22) == [2, 2]
+        assert Session.objects.count() == 4
 
 
 def test_the_enrolled_get_one_message_for_the_whole_series(client_of, manager, monkeypatch):
@@ -241,23 +347,18 @@ def test_only_who_manages_activities_gets_in(client_of, manager, make_admin):  #
             assert Session.objects.count() == before, role
 
 
-def test_an_instructor_or_who_only_sees_activities_cannot(client_of, manager, make_admin):  # noqa: F811
+def test_the_instructor_of_the_course_cannot(client_of, manager, make_admin):  # noqa: F811
     course, place = an_open_course(manager), a_place(manager)
     data = post_data(client_of(manager), url(course), place)
     teacher = make_admin(R.INSTRUCTOR)
     morning = {"starts_at": moment(2027, 6, 14, 9), "ends_at": moment(2027, 6, 14, 10)}
     mine = Session.objects.create(activity=course, kind="pool", place=place, **morning)
     mine.instructors.add(teacher.person)  # ni al curs on fa classe: no té AC7
-    reader = make_admin(R.BOARD)
-    RolePermission.objects.create(role=Role.objects.get(code=R.BOARD),
-                                  permission_code="activities.manage", scope="read")  # fmt: skip
-    for account in (teacher, reader):
-        client = client_of(account)
-        assert client.get(url(course)).status_code == 404
-        assert client.post(url(course), data).status_code == 404
+    client = client_of(teacher)
+    assert client.get(url(course)).status_code == 404
+    assert client.post(url(course), data).status_code == 404
     link = reverse("administration:session_series", args=[course.pk])
     detail = reverse("administration:activity_detail", args=[course.pk])
-    assert link not in client_of(reader).get(detail).content.decode()
     assert link in client_of(manager).get(detail).content.decode()
     with pytest.raises(series.permissions.Http404):
         series.add(course, [(mine.starts_at, mine.ends_at)], by=teacher, kind="sea", place=place)

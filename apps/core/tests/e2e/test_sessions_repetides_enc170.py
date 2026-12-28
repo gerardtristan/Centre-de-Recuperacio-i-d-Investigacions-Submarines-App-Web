@@ -63,7 +63,7 @@ def test_a_series_is_proposed_changed_and_saved_with_the_keyboard(
     page.get_by_role("checkbox", name="Treu la sessió 2").press("Space")
     days.last.fill("2027-03-29")  # el festiu, triat a mà
     page.get_by_role("button", name="Desa les sessions").press("Enter")
-    expect(page.get_by_text("5 sessions afegides.")).to_be_visible()
+    expect(page.get_by_text("5 sessions afegides, de 19:00 a 21:00: 01/03/2027, ")).to_be_visible()
     expect(page.get_by_text("(Festiu: Dilluns de Pasqua). S'ha desat igualment.")).to_be_visible()
     assert saved() == ["01/03 19:00", "15/03 19:00", "22/03 19:00", "29/03 19:00", "05/04 19:00"]
 
@@ -82,12 +82,19 @@ def test_without_javascript_it_does_the_same(browser, live_server, course):
     plain = browser.new_page(java_script_enabled=False)
     ask(plain, live_server, course)
     plain.get_by_role("button", name="Proposa les dates").click()
+    expect(plain.get_by_label("Comencen")).to_have_count(0)  # la regla ja no es pot escriure
+    plain.get_by_role("link", name="Canvia la regla").click()
+    expect(plain.get_by_role("button", name="Desa les sessions")).to_have_count(0)
+    expect(plain.get_by_label("Quantes sessions")).to_have_value("6")
+    for label, value in (("Quantes sessions", "3"), ("Comencen", "18:00"), ("Acaben", "20:00")):
+        plain.get_by_label(label).fill(value)
+    plain.get_by_role("button", name="Proposa les dates").click()
     plain.get_by_label("Classe").select_option(label="Piscina")
     plain.get_by_role("button", name="Desa les sessions").click()  # sense lloc
     expect(plain.get_by_text("Hi ha 1 error")).to_be_visible()
     expect(plain.get_by_label("Classe")).to_have_value("pool")
     plain.get_by_role("combobox", name="Lloc").select_option(index=1)
     plain.get_by_role("button", name="Desa les sessions").click()
-    expect(plain.get_by_text("6 sessions afegides.")).to_be_visible()
-    assert len(saved()) == 6
+    expect(plain.get_by_text("3 sessions afegides, de 18:00 a 20:00: ")).to_be_visible()
+    assert saved() == ["01/03 18:00", "08/03 18:00", "15/03 18:00"]
     plain.context.close()
