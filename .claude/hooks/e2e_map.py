@@ -175,6 +175,7 @@ MAP = {
         "apps/equipment/views_inventory.py",
         "apps/equipment/views_reviews.py",
         "apps/website/admin_views.py",
+        "apps/website/newsletter.py",  # ENC-139: els subscriptors per estat i el fitxer filtrat
         "templates/core/audit_log.html",
         "templates/equipment/inventory.html",
         "templates/equipment/reviews.html",
@@ -664,6 +665,7 @@ MAP = {
         "apps/website/admin_urls.py",
         "apps/website/newsletter.py",
         "templates/website/admin/newsletter*.html",
+        "templates/website/admin/subscribers.html",
     ),
     "test_contacte_bloquejats.py": (  # T-M07-48 (decisió 115)
         "apps/website/contact.py",
