@@ -1186,3 +1186,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-138 (c)](ENC-138c.md) | Editar qui no és soci i fer-lo soci, sense crear cap persona nova | 28/12/2026 17:53 | 77e9cbf7 | 4.108 unitàries i 52 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [ENC-134 (retocs)](ENC-134-retocs.md) | Documents de llicència com al dibuix, i «obligatori» separat del nom del camp | 28/12/2026 19:01 | ebdd6fa9 | 318 | [A comprovar] |
 | [ENC-140 (b)](ENC-140b.md) | Els pagaments de qui no té compte són a «Cobraments», i la pàgina de pagament i la fitxa porten a crear el compte | 28/12/2026 19:08 | 09d0cddd | 9.607 unitàries i 29 de navegador (les dels fitxers tocats) | [A comprovar] |
+| [ENC-138 (retocs)](ENC-138-retocs.md) | La fitxa de no soci, com al dibuix; les pantalles de documents al menú, i el nom llarg en dues línies | 28/12/2026 20:25 | a928c445 | 3.777 unitàries i 70 de navegador (les dels fitxers tocats) | [A comprovar] |
