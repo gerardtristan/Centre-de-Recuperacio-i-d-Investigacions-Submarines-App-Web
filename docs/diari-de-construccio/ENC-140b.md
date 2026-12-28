@@ -46,7 +46,10 @@ Detall: [lot C](../plans/millores-2026-12/lot-c.md#enc-140), decisió [134](../d
   $ pytest -m e2e (accessibilitat, «Fes-lo soci» i pagament a revisar)
   12 passed
   Després de portar-hi els retocs de l'ENC-138 i de canviar el text del correu repetit:
-  FINALS
+  $ pytest (els fitxers de la tasca, els de l'ENC-138 i les previsualitzacions)
+  328 passed
+  $ pytest -m e2e (fitxa, «Fes-lo soci», enllaç i documents d'una llicència)
+  9 passed
   ```
 
 ## Termes nous
