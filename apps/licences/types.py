@@ -70,12 +70,19 @@ def set_requires_identity_copy(licence_type: LicenceType, required: bool, *, act
     return licence_type
 
 
+def _check_document_type(document_type) -> None:
+    same = LicenceDocumentType.objects.filter(name__iexact=document_type.name)
+    if same.exclude(pk=document_type.pk).exists():
+        raise ValidationError(_("Ja hi ha un document amb aquest nom."))
+    document_type.full_clean()
+
+
 @transaction.atomic
 def create_document_type(*, name, actor) -> LicenceDocumentType:
     """Mai d'identitat: només ho és el de les dades inicials."""
     require(actor)
     document_type = LicenceDocumentType(name=(name or "").strip())
-    document_type.full_clean()
+    _check_document_type(document_type)
     document_type.save()
     audit.record(ACTION_DOCUMENT_CREATED, actor=actor, target=document_type,
                  new={"name": document_type.name})  # fmt: skip
@@ -97,7 +104,7 @@ def rename_document_type(document_type, name, *, actor) -> LicenceDocumentType:
     """El nom nou surt també als documents que ja hi ha."""
     document_type = _editable_document_type(document_type, actor)
     previous, document_type.name = document_type.name, (name or "").strip()
-    document_type.full_clean()
+    _check_document_type(document_type)
     document_type.save(update_fields=["name"])
     audit.record(ACTION_DOCUMENT_RENAMED, actor=actor, target=document_type, field="name",
                  old=previous, new=document_type.name)  # fmt: skip

@@ -132,7 +132,7 @@ def mine_view(request):
     to_renew_days = business_settings.get(TO_RENEW_DAYS, today)
     found = list(
         Licence.objects.filter(person=person)
-        .select_related("licence_type")
+        .select_related("licence_type", "person")
         .order_by("-expires_on", "-pk")
     )
     reviews = checkout.under_review([row.charge_id for row in found if row.charge_id])  # MAN-65

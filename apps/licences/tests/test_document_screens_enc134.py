@@ -6,17 +6,20 @@ import html
 import re
 
 import pytest
+from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
 from apps.accounts.security import AREA_ADMIN, AREA_PERSONAL
 from apps.activities.tests.helpers import a_member
 from apps.activities.tests.test_card_photos import jpeg
 from apps.activities.tests.test_filings import levels, padi_cert, secretary  # noqa: F401
-from apps.core.models import AuditEntry, Role, RolePermission
+from apps.core.models import AuditEntry, Person, Role, RolePermission
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.licences import documents, types
-from apps.licences.models import LicenceAttachment, LicenceDocumentType, LicenceType
+from apps.licences.models import Licence, LicenceAttachment, LicenceDocumentType, LicenceType
 
 from .test_documents_enc134 import asks, holder, homologation, licence, upload  # noqa: F401
 
@@ -211,3 +214,121 @@ def test_ca_8_no_text_talks_about_health(asks, licence, homologation, holder, se
         client = login_as(*who)
         for url in mine:
             assert not re.search(r"salut|mèdic|metge|malalt", page(client, url), re.I), url
+
+
+# --- Retocs de la revisió ------------------------------------------------------------------------
+
+
+def test_without_c2_nobody_learns_that_the_copy_is_missing(
+    asks, licence, homologation, holder, secretary, login_as
+):
+    urls = [
+        reverse("administration:licences"),
+        reverse("administration:member_detail", args=[holder.person.member.pk]),
+        reverse("administration:licence_documents", args=[licence.pk]),
+        reverse("administration:filing_detail", args=[homologation.pk]),
+    ]
+    client = login_as(secretary, AREA_ADMIN)
+    assert all(MISSING in page(client, url) for url in urls)
+    RolePermission.objects.filter(permission_code=documents.IDENTITY_FIELD).delete()
+    assert not any("DNI" in page(client, url) for url in urls)
+
+
+def test_once_sent_it_is_not_asked_for_but_can_still_be_uploaded(
+    asks, licence, homologation, holder, secretary, login_as
+):
+    from apps.activities import filings
+    from apps.licences import filing
+
+    copy = upload(licence, holder, identity=True)
+    Licence.objects.filter(pk=licence.pk).update(status="paid")
+    licence.refresh_from_db()
+    filing.mark_filed(licence, actor=secretary)
+    filings.mark_filed(homologation, by=secretary)
+    assert (
+        documents.purge_expired() == 0 and documents.live().get() == copy
+    )  # la que hi ha, es queda
+    documents.withdraw(copy, reason="Borrosa", by=holder)
+    client = login_as(holder, AREA_PERSONAL)
+    for screen, name, target in (
+        ("licences:mine", "documents", licence),
+        ("activities:my_certifications", "filing_identity", homologation),
+    ):
+        own = reverse(f"licences:{name}", args=[target.pk])
+        text = page(client, reverse(screen))
+        assert MISSING not in text and own in text
+        assert MISSING not in page(client, own)
+        assert "Document desat" in page(client, own, sent(identity=True))
+
+
+def test_an_anonymised_person_is_asked_for_nothing(asks, licence, homologation):
+    Person.objects.filter(pk=licence.person_id).update(
+        status=Person.Status.ANONYMISED, anonymous_ref="A-0001"
+    )
+    for target in (licence, homologation):
+        target.person.refresh_from_db()
+        assert not documents.identity_requested(target)
+
+
+@pytest.mark.parametrize("bad", ["²", "abc", "", "9" * 5000])
+def test_a_made_up_code_is_not_an_error(licence, holder, annual, make_admin, login_as, bad):
+    client, url = login_as(holder, AREA_PERSONAL), reverse("licences:documents", args=[licence.pk])
+    assert client.post(url, {"retira": bad, "motiu": "Cap"}).status_code == 404
+    assert "opció vàlida" in page(client, url, {**sent(), "tipus": bad or "x"})
+    client = login_as(make_admin(Role.Code.TREASURER), AREA_ADMIN)
+    for data in ({"tipus": bad, "copia_dni": "1"}, {"tipus": bad, "actiu": "1"},
+                 {"document": bad, "document_nom": "Cap"}):  # fmt: skip
+        assert client.post(PRICES, data).status_code == 404
+
+
+def test_withdrawing_what_is_already_gone_says_so(licence, holder, login_as):
+    mine = upload(licence, holder)
+    documents.withdraw(mine, reason="Repetida", by=holder)
+    url, data = (
+        reverse("licences:documents", args=[licence.pk]),
+        {"retira": mine.pk, "motiu": "Una"},
+    )
+    assert "Aquest document ja no hi és." in page(login_as(holder, AREA_PERSONAL), url, data)
+    other = login_as(a_member("Pau"), AREA_PERSONAL)
+    assert other.post(url, data).status_code == 404
+
+
+def test_the_same_kind_is_not_repeated_in_capitals(annual, make_admin, login_as):
+    client = login_as(make_admin(Role.Code.TREASURER), AREA_ADMIN)
+    text = page(client, PRICES, {"nou_document": "1", "d-nom": "FOTO de la llicència"})
+    assert "Ja hi ha un document amb aquest nom." in text
+    other = types.create_document_type(name="Certificat", actor=make_admin(Role.Code.PRESIDENT))
+    text = page(client, PRICES, {"document": other.pk, "document_nom": "foto de la LLICÈNCIA"})
+    assert "Ja hi ha un document amb aquest nom." in text
+    page(client, PRICES, {"document": other.pk, "document_nom": "CERTIFICAT"})  # el seu mateix nom
+    other.refresh_from_db()
+    assert other.name == "CERTIFICAT" and LicenceDocumentType.objects.count() == 5
+
+
+def test_before_unticking_it_says_what_happens_to_the_copies(asks, annual, make_admin, login_as):
+    client = login_as(make_admin(Role.Code.TREASURER), AREA_ADMIN)
+    warning = "les còpies que hi hagi s'esborraran"
+    text = page(client, PRICES)
+    assert text.count(warning) == 1 and text.index(warning) < text.index("No la demanis")
+    page(client, PRICES, {"tipus": annual.pk, "copia_dni": "0"})
+    assert warning not in page(client, PRICES)
+
+
+def test_at_the_maximum_who_cannot_withdraw_any_is_told_whom_to_ask(licence, holder, secretary):
+    for _n in range(documents.MAX_FILES):
+        upload(licence, secretary)
+    with pytest.raises(ValidationError, match="demana a la secretaria"):
+        upload(licence, holder)
+    with pytest.raises(ValidationError, match="retira'n un"):
+        upload(licence, secretary)
+
+
+def test_more_documents_do_not_mean_more_queries(asks, licence, holder, secretary):
+    counts = []
+    upload(licence, holder, identity=True)
+    for _n in range(2):
+        upload(licence, holder)
+        with CaptureQueriesContext(connection) as captured:
+            assert documents.shown(secretary, holder.person, licence=licence)
+        counts.append(len(captured))
+    assert counts[0] == counts[1]

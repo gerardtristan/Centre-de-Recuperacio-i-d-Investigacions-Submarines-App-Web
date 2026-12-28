@@ -244,10 +244,10 @@ def _detail(request, filing, *, done_form=None, reject_form=None):
         "can_photo": card_photos.enabled()
         and has_perm(request.user, CARD_PHOTOS_MANAGE, write=True),
         # ENC-134 (VC-84): la còpia del DNI, només si l'ajust la demana.
-        "identity": documents.identity_requested(filing),
+        "identity": documents.may(request.user, filing.person, identity=True)
+        and documents.identity_requested(filing),
         "identity_missing": documents.identity_missing(filing),
         "identity_days": business_settings.get(documents.IDENTITY_DAYS_KEY),
-        "can_identity": documents.may(request.user, filing.person, identity=True),
     }
     return render(request, "activities/filing_detail.html", context)
 

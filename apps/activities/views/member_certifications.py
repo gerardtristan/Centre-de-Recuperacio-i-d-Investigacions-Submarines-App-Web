@@ -76,9 +76,8 @@ def _person(request):
 def _rows(person):
     target, photos = catalogue.target_agency(), business_settings.get(filings.PHOTOS_KEY)
     latest = {}
-    for filing in F.objects.filter(person=person, kind=F.Kind.HOMOLOGATION).order_by(
-        "requested_at", "pk"
-    ):
+    homologations = F.objects.filter(person=person, kind=F.Kind.HOMOLOGATION)
+    for filing in homologations.select_related("person").order_by("requested_at", "pk"):
         latest[filing.source_certification_id] = filing  # l'última de cada titulació
     missing = documents.missing_identity(latest.values())  # ENC-134
     rows = []

@@ -46,7 +46,7 @@ class LicenceRow:
     expires_on: datetime.date | None  # només amb C6
     federation_number: str | None  # només amb C6
     payable_charge_id: int | None  # ENC-027: el càrrec pendent, només a qui el pot registrar a mà
-    identity_missing: bool = False  # «Falta la còpia del DNI» (ENC-134), només amb LC12
+    identity_missing: bool = False  # «Falta la còpia del DNI» (ENC-134), amb LC12 i C2
 
 
 def expiring(days: int, today: datetime.date | None = None):
@@ -139,8 +139,10 @@ def rows(actor, licences, *, today=None) -> list[LicenceRow]:
     today = today or timezone.localdate()
     to_renew_days = business_settings.get(TO_RENEW_DAYS, today)
     licences, shown = list(licences), []
-    can_documents = has_perm(actor, documents.PERMISSION, permissions=perms)
-    missing = documents.missing_identity(licences) if can_documents else ()
+    missing = documents.missing_identity(
+        [row for row in licences
+         if documents.may(actor, row.person, identity=True, permissions=perms)]
+    )  # fmt: skip
     for licence in licences:
         shown.append(
             LicenceRow(

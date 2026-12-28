@@ -13,9 +13,8 @@
   {% if can_file %}{% with form=done_form %}{% include "_errata.html" %}{% endwith %}{% endif %}
 
   {% if identity %}{% url 'administration:filing_identity' filing.pk as adreca %}{# ENC-134: el DNI, amb LC12 i C2 #}
-    {% if identity_missing and can_identity %}{% include "licences/_identity_notice.html" with homologacio=True %}
-    {% elif identity_missing %}{% include "licences/_identity_notice.html" with homologacio=True adreca="" %}
-    {% elif can_identity %}<p class="enllacos"><a href="{{ adreca }}">{% translate "Còpia del DNI" %}</a></p>{% endif %}
+    {% if identity_missing %}{% include "licences/_identity_notice.html" with homologacio=True %}
+    {% else %}<p class="enllacos"><a href="{{ adreca }}">{% translate "Còpia del DNI" %}</a></p>{% endif %}
   {% endif %}
 
   <section class="targeta" aria-labelledby="titol-passos">

@@ -31,7 +31,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 from apps.accounts.models import Account
 from apps.core import audit, business_settings, files
 from apps.core.models import Person, PrivateFile
-from apps.core.permissions import has_perm
+from apps.core.permissions import effective_permissions, has_perm
 
 from .dates import add_months
 from .models import IN_PROGRESS, Licence, LicenceAttachment, LicenceDocumentType
@@ -60,13 +60,15 @@ _FONT = settings.BASE_DIR / "static/fonts/source-sans-3/SourceSans3-Semibold.ttf
 logger = logging.getLogger(__name__)
 
 
-def may(account, person, *, identity: bool, write: bool = False) -> bool:
+def may(account, person, *, identity: bool, write: bool = False, permissions=None) -> bool:
     if not isinstance(account, Account) or not account.is_active:
         return False
     if account.kind == Account.Kind.PERSONAL:
         return account.person_id == person.pk
-    return has_perm(account, PERMISSION, person, write=write) and (
-        not identity or has_perm(account, IDENTITY_FIELD, person)
+    if permissions is None:
+        permissions = effective_permissions(account)
+    return has_perm(account, PERMISSION, person, write=write, permissions=permissions) and (
+        not identity or has_perm(account, IDENTITY_FIELD, person, permissions=permissions)
     )
 
 
@@ -84,17 +86,23 @@ def _of(target):
 def identity_requested(target) -> bool:
     """El tràmit demana ara la còpia del DNI? `target`: una llicència o una tramitació del 02."""
     if isinstance(target, Licence):
-        return target.status in IN_PROGRESS and target.licence_type.requires_identity_copy
-    return (
-        target.kind == target.Kind.HOMOLOGATION
-        and target.status in target.OPEN
-        and bool(business_settings.get(FILING_KEY))
-    )
+        asked = target.status in IN_PROGRESS and target.licence_type.requires_identity_copy
+    else:
+        asked = (
+            target.kind == target.Kind.HOMOLOGATION
+            and target.status in target.OPEN
+            and bool(business_settings.get(FILING_KEY))
+        )
+    return asked and target.person.status == Person.Status.ACTIVE
 
 
 def missing_identity(targets) -> set[int]:
-    """«Falta la còpia del DNI»: de quins tràmits, tots llicències o tots homologacions."""
-    asked = [target for target in targets if identity_requested(target)]
+    """«Falta la còpia del DNI»: de quins tràmits, tots llicències o tots homologacions. Un cop
+    enviat a la federació ja no falta, però encara s'hi pot pujar, per si la torna a demanar."""
+    asked = [
+        target for target in targets
+        if target.status != target.Status.FILED and identity_requested(target)
+    ]  # fmt: skip
     if not asked:
         return set()
     (name,) = _of(asked[0])
@@ -123,7 +131,11 @@ def uploadable_types(account, target):
 def shown(account, person, **where) -> list[dict]:
     """Els documents de la persona que el compte pot veure (`where`: d'una llicència o d'una
     homologació), també els que ja no tenen fitxer: diuen quan i per què es va esborrar."""
-    allowed = [identity for identity in (False, True) if may(account, person, identity=identity)]
+    personal = account.kind == Account.Kind.PERSONAL
+    perms = {} if personal else effective_permissions(account)  # un cop, no per document
+    allowed = [
+        kind for kind in (False, True) if may(account, person, identity=kind, permissions=perms)
+    ]
     found = (
         LicenceAttachment.objects.filter(document_type__is_identity__in=allowed, **where)
         .select_related(
@@ -138,7 +150,7 @@ def shown(account, person, **where) -> list[dict]:
             "attachment": row,
             "by_holder": row.uploaded_by.kind == Account.Kind.PERSONAL,
             "can_open": row.file_id and not (row.document_type.is_identity and _due(row, today)),
-            "can_withdraw": row.file_id and _may_withdraw(account, row),
+            "can_withdraw": row.file_id and _may_withdraw(account, row, permissions=perms),
         }
         for row in found
     ]
@@ -230,10 +242,13 @@ def upload(target, document_type, uploaded, *, by, request=None) -> LicenceAttac
     if not identity and not (document_type.active and isinstance(target, Licence)):
         raise ValidationError(_("Aquest tipus de document no es pot pujar aquí."))
     limit = MAX_IDENTITY if identity else MAX_FILES
-    if live().filter(**_of(target), document_type__is_identity=identity).count() >= limit:
-        raise ValidationError(
-            _("Ja n'hi ha %(n)s, el màxim: retira'n un abans de pujar-ne cap més.") % {"n": limit}
-        )
+    saved = live().filter(**_of(target), document_type__is_identity=identity)
+    if len(saved) >= limit:
+        if any(_may_withdraw(by, row) for row in saved):
+            message = _("Ja n'hi ha %(n)s, el màxim: retira'n un abans de pujar-ne cap més.")
+        else:
+            message = _("Ja n'hi ha %(n)s, el màxim: demana a la secretaria que en retiri un.")
+        raise ValidationError(message % {"n": limit})
     content, content_type = _read(uploaded, identity=identity)
     extension = "jpg" if content_type == JPEG else "pdf"
     file = files.store(
@@ -287,9 +302,9 @@ def open_document(account, attachment, *, request=None) -> tuple[bytes, PrivateF
     return content, file
 
 
-def _may_withdraw(account, attachment) -> bool:
-    identity = attachment.document_type.is_identity
-    if not may(account, attachment.target.person, identity=identity, write=True):
+def _may_withdraw(account, attachment, *, permissions=None) -> bool:
+    identity, person = attachment.document_type.is_identity, attachment.target.person
+    if not may(account, person, identity=identity, write=True, permissions=permissions):
         return False
     personal = account.kind == Account.Kind.PERSONAL
     return not personal or identity or attachment.uploaded_by_id == account.pk

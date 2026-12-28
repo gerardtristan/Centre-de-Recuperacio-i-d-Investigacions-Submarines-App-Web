@@ -167,7 +167,7 @@ def _documents(request, member, vis, perms, shown):
     from apps.licences import documents  # el 06 importa el 01
 
     user, person = request.user, member.person
-    if not documents.may(user, person, identity=False):
+    if not documents.may(user, person, identity=False, permissions=perms):
         return None
     found = list(person.licences.select_related("licence_type").order_by("-expires_on", "-pk"))
     if not found:
@@ -176,7 +176,8 @@ def _documents(request, member, vis, perms, shown):
     for row in documents.shown(user, person, licence__person=person):
         if row["can_open"]:
             saved.setdefault(row["attachment"].licence_id, []).append(row["attachment"])
-    missing = documents.missing_identity(found)
+    sees_identity = documents.may(user, person, identity=True, permissions=perms)
+    missing = documents.missing_identity(found) if sees_identity else ()
     rows = [
         {"licence": row, "documents": saved.get(row.pk, []), "missing": row.pk in missing}
         for row in found[:shown]
@@ -186,7 +187,7 @@ def _documents(request, member, vis, perms, shown):
         "total": len(found),
         "saved": sum(map(len, saved.values())),
         "missing": bool(missing),
-        "can_upload": documents.may(user, person, identity=False, write=True),
+        "can_upload": documents.may(user, person, identity=False, write=True, permissions=perms),
     }
 
 

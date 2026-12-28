@@ -24,7 +24,7 @@ from apps.core import business_settings
 
 from . import documents
 from .listing import TO_RENEW_DAYS
-from .models import Licence, LicenceDocumentType
+from .models import Licence, LicenceAttachment, LicenceDocumentType
 
 # Sense HEIC: l'iPhone, si el camp no l'accepta, acostuma a passar la foto a JPG tot sol.
 PHOTOS = "image/jpeg,image/png,image/webp"
@@ -52,6 +52,14 @@ class UploadForm(forms.Form):
             file.help_text += " " + _("El document d'identitat, només en foto.")
 
 
+def row_or_404(rows, pk):
+    """Una fila pel codi que envia un formulari: si no és cap número, tampoc no hi és."""
+    try:
+        return get_object_or_404(rows, pk=pk)
+    except ValueError:
+        raise Http404 from None
+
+
 @never_cache
 @require_http_methods(["GET", "POST"])
 def documents_view(request, licence_id=None, filing_id=None):
@@ -69,13 +77,16 @@ def documents_view(request, licence_id=None, filing_id=None):
     rows = documents.shown(request.user, person, **{name: target})
     if name == "filing" and not rows and not documents.identity_requested(target):
         raise Http404
-    missing = documents.identity_missing(target)
+    # Que falta el DNI només ho sap qui el podria obrir (LC12 i C2).
+    missing = documents.may(request.user, person, identity=True) and documents.identity_missing(
+        target
+    )
     # El DNI surt triat només si falta.
     form = UploadForm(types=types, initial={"tipus": types.filter(is_identity=missing).first()})
     if "retira" in request.POST:
-        pk = request.POST["retira"]
-        attachment = get_object_or_404(
-            documents.live(), pk=pk if pk.isdigit() else None, **{name: target}
+        # També els que ja no tenen fitxer: si algú l'acaba de retirar, `withdraw` ho diu.
+        attachment = row_or_404(
+            LicenceAttachment.objects.filter(**{name: target}), request.POST["retira"]
         )
         try:
             documents.withdraw(

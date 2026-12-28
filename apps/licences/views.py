@@ -23,6 +23,7 @@ from apps.core.quick_add import Catalogue
 from apps.members.services import membership_fees
 
 from . import documents, filing, imports, listing, prices, reminders, services, types
+from .document_views import row_or_404
 from .models import Licence, LicenceDocumentType, LicencePrice, LicenceType, ValidityRule
 from .services import NON_MEMBERS_ENABLED, LicenceRequestError
 
@@ -256,13 +257,13 @@ def _change_documents(request) -> str:
     l'estat d'un tipus de document. Torna el missatge."""
     data, actor = request.POST, request.user
     if "copia_dni" in data:
-        licence_type = get_object_or_404(LicenceType, pk=data.get("tipus"))
+        licence_type = row_or_404(LicenceType, data.get("tipus"))
         required = data["copia_dni"] == "1"
         types.set_requires_identity_copy(licence_type, required, actor=actor)
         if required:
             return _("Desat: aquest tipus demana la còpia del DNI.")
         return _("Desat: ja no la demana. Les còpies que hi havia s'esborraran soles.")
-    document_type = get_object_or_404(LicenceDocumentType, pk=data.get("document"))
+    document_type = row_or_404(LicenceDocumentType, data.get("document"))
     if "document_nom" in data:
         types.rename_document_type(document_type, data["document_nom"], actor=actor)
     else:
@@ -306,7 +307,7 @@ def prices_view(request):
                 messages.success(request, _("Tipus de llicència creat."))
                 return redirect(PRICES_URL)
             if "actiu" in request.POST:
-                licence_type = get_object_or_404(LicenceType, pk=request.POST.get("tipus"))
+                licence_type = row_or_404(LicenceType, request.POST.get("tipus"))
                 types.set_active(licence_type, request.POST["actiu"] == "1", actor=request.user)
                 messages.success(request, _("Tipus de llicència actualitzat."))
                 return redirect(PRICES_URL)
