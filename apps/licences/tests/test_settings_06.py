@@ -24,6 +24,9 @@ VALUES = {
     "licences.reminder_days": (R.SECRETARY, [45, 15, 3], [[0], [121], [60, 0]]),
     "licences.to_renew_days": (R.SECRETARY, 45, [0, 121]),
     "licences.next_year_opens_on": (R.SECRETARY, "11-15", ["09-30", "02-01"]),
+    # ENC-134 (RN-M06-29)
+    "licences.document_retention_months": (R.ADMINISTRATOR, 72, [0, 73]),
+    "licences.identity_copy_days": (R.ADMINISTRATOR, 90, [0, 91]),
 }
 
 
@@ -36,6 +39,8 @@ def test_the_section_has_its_values_with_their_initial_value():
         "licences.to_renew_days": 60,
         "licences.next_year_opens_on": "12-01",
         "licences.first_licence_type": "",  # P-530 (T-M02-51a): buit fins que es triï
+        "licences.document_retention_months": 12,  # ENC-134
+        "licences.identity_copy_days": 30,
     }
     assert not any(s.affects_money for s in settings)  # cap data d'entrada en vigor
 
@@ -102,11 +107,14 @@ def test_each_role_can_edit_only_its_values_on_the_screen(make_admin):  # noqa: 
     for role, mine in (
         (R.SECRETARY, secretary),
         # L'administrador, tots (RN-RP-23).
-        (R.ADMINISTRATOR, secretary | {"licences.non_members_enabled", "licences.day_enabled"}),
+        (R.ADMINISTRATOR, secretary | {
+            "licences.non_members_enabled", "licences.day_enabled",
+            "licences.document_retention_months", "licences.identity_copy_days",
+        }),
         (R.TREASURER, {"licences.first_licence_type"}),  # P-530
     ):  # fmt: skip
         rows = admin_client(make_admin(role)).get(url).context["rows"]
-        assert len(rows) == 6
+        assert len(rows) == 8
         assert {row["setting"].key for row in rows if row["editable"]} == mine
 
 
