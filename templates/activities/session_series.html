@@ -1,0 +1,35 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-170 (decisió 134): sessions que es repeteixen, a un curs o a una sortida (AC7 amb edició). A dalt, la regla, amb un GET que només proposa; a baix, les dates, que es poden canviar o treure, i el POST que les desa totes o cap. Sense JavaScript fa el mateix. Seguretat i privacitat: cap inscrit; dels instructors, el nom, com a «Afegeix una sessió». Els controls són al servidor (`series.add`). #}
+{% block title %}{% translate "Sessions que es repeteixen" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{{ activity.title }}</p>
+  <h1>{% translate "Sessions que es repeteixen" %}</h1>
+  {% include "activities/_missatges.html" %}
+  <form class="formulari" method="get" action="#proposta" novalidate>
+    {% if rule.errors %}{% include "_errata.html" with form=rule %}{% endif %}
+    {% for field in rule %}{% include "accounts/_camp.html" %}{% endfor %}
+    <div class="accions"><button class="boto{% if not form %} boto-principal{% endif %}" type="submit">{% if form %}{% translate "Torna a proposar les dates" %}{% else %}{% translate "Proposa les dates" %}{% endif %}</button></div>
+  </form>
+  {% if form %}
+    <section aria-labelledby="proposta">
+      <h2 id="proposta" tabindex="-1">{% blocktranslate with starts=hours.starts|time:"H:i" ends=hours.ends|time:"H:i" %}Dates proposades, de {{ starts }} a {{ ends }}{% endblocktranslate %}</h2>
+      {% if skipped %}
+        <div class="avis avis-avis">
+          <p>{% translate "Ens hem saltat aquests dies. Si hi vols una sessió igualment, canvia una de les dates:" %}</p>
+          {% for day, reason in skipped %}<p>{{ day|date:"D d/m/Y"|lower }} · {{ reason }}</p>{% endfor %}
+        </div>
+      {% endif %}
+      {% if outside %}<div class="avis avis-avis">{% blocktranslate with first=activity.starts_on|date:"d/m/Y" last=activity.ends_on|date:"d/m/Y" days=outside|length %}Dates proposades fora de les de l'activitat, que va del {{ first }} al {{ last }}: {{ days }}. Es poden desar igualment.{% endblocktranslate %}</div>{% endif %}
+      <form class="formulari" method="post" novalidate>
+        {% csrf_token %}
+        {% include "activities/_session_fields.html" %}
+        <div class="accions">
+          <button class="boto boto-principal" type="submit">{% translate "Desa les sessions" %}</button>
+          <a class="boto boto-text" href="{% url 'administration:activity_detail' activity.pk %}">{% translate "Cancel·la" %}</a>
+        </div>
+      </form>
+    </section>
+  {% endif %}
+  <p class="enllacos"><a href="{% url 'administration:activity_detail' activity.pk %}">{% translate "Tornar a l'activitat" %}</a></p>
+{% endblock %}

@@ -2,9 +2,14 @@
 desats en cèntims); els serveis tornen a comprovar totes les regles. Els desplegables només
 ofereixen el que es pot triar, mai tot el cens."""
 
+import datetime
+
 from django import forms
+from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.dates import WEEKDAYS
 from django.utils.translation import gettext_lazy as _
 
 from apps.core import business_settings, dates, money, persons
@@ -13,7 +18,7 @@ from apps.core.money import EuroField
 from apps.core.permissions import accounts_with_perm
 from apps.website import clients
 
-from . import catalogue, extensions, guardians, guests, permissions, sessions
+from . import catalogue, extensions, guardians, guests, permissions, series, sessions
 from .models import (
     Activity,
     CertificationAgency,
@@ -653,6 +658,79 @@ class SessionForm(forms.Form):
         self.fields["instructors"].queryset = Person.objects.filter(people).order_by(
             "first_name", "last_name"
         )
+
+
+# Un any mal escrit (0207, 20277) no és cap data del club.
+SERIES_DAYS = [
+    MinValueValidator(datetime.date(2000, 1, 1), DATE_ERROR),
+    MaxValueValidator(datetime.date(2100, 1, 1), DATE_ERROR),
+]
+
+
+def _hour(label):
+    return forms.TimeField(label=label, widget=forms.TimeInput({"type": "time"}, format="%H:%M"))
+
+
+class SeriesRuleForm(forms.Form):
+    """«Cada dimarts, 6 sessions» (ENC-170). Només serveix per proposar les dates."""
+
+    weekday = forms.TypedChoiceField(label=_("Cada"), coerce=int, choices=list(WEEKDAYS.items()))
+    first = date_field(_("A partir del"), calendar=True, validators=SERIES_DAYS)
+    count = forms.IntegerField(label=_("Quantes sessions"), min_value=1, max_value=series.MAX)
+    starts = _hour(_("Comencen"))
+    ends = _hour(_("Acaben"))
+
+    def clean(self):
+        data = super().clean()
+        if "starts" in data and "ends" in data and data["ends"] <= data["starts"]:
+            text = _(
+                "Han d'acabar després de començar. Una que passi de mitjanit s'afegeix a part."
+            )
+            self.add_error("ends", text)
+        return data
+
+
+class SeriesForm(SessionForm):
+    """Les sessions proposades (ENC-170): una data per a cada una, que es pot canviar o treure, i la
+    resta com a `SessionForm`, igual per a totes. `moments` són els horaris per desar."""
+
+    def __init__(self, data=None, *, days, starts, ends):
+        super().__init__(data)
+        del self.fields["starts_at"], self.fields["ends_at"]
+        self.hours, self.numbers = (starts, ends), range(1, len(days) + 1)
+        for n, day in zip(self.numbers, days, strict=True):
+            self.fields[f"day_{n}"] = date_field(
+                _("Sessió %(n)s, a les %(hour)s") % {"n": n, "hour": f"{starts:%H:%M}"},
+                calendar=True, required=False, initial=day, validators=SERIES_DAYS,
+            )  # fmt: skip
+            self.fields[f"out_{n}"] = forms.BooleanField(
+                label=_("Treu la sessió %(n)s") % {"n": n}, required=False
+            )
+        self.order_fields([f"{name}_{n}" for n in self.numbers for name in ("day", "out")])
+
+    def clean(self):
+        data, self.moments, seen = super().clean(), [], set()
+        for n in self.numbers:
+            name = f"day_{n}"
+            if data.get(f"out_{n}"):
+                self.errors.pop(name, None)
+            elif name not in self.errors:
+                try:
+                    if data[name] is None:
+                        raise ValidationError(_("Escriu la data, o treu la sessió."))
+                    if data[name] in seen:
+                        raise ValidationError(_("Aquest dia ja el té una altra sessió."))
+                    seen.add(data[name])
+                    self.moments.append([series.moment(data[name], hour) for hour in self.hours])
+                except ValidationError as error:
+                    self.add_error(name, error)
+        if not self.errors and not self.moments:
+            raise ValidationError(_("Deixa-hi almenys una sessió."))
+        return data
+
+    def session_data(self) -> dict:
+        names = ("kind", "place", "is_practice", "instructors")
+        return {name: self.cleaned_data[name] for name in names}
 
 
 class BlockForm(forms.Form):

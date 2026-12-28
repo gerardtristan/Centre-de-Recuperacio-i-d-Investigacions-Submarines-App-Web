@@ -1233,6 +1233,13 @@ MAP = {
         "apps/core/views/club_calendar.py",
         "templates/core/club_calendar.html",
     ),
+    "test_sessions_repetides_enc170.py": (
+        "apps/activities/series.py",
+        "apps/activities/views/admin_series.py",
+        "templates/activities/session_series.html",
+        "templates/activities/_session_fields.html",
+        "apps/activities/forms.py",
+    ),
     "test_camp_de_data_enc170.py": (
         "apps/core/dates.py",
         "apps/core/views/dates.py",
