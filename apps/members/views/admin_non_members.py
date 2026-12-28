@@ -192,7 +192,8 @@ def open_file(request, pk):
     perms = request_permissions(request)
     if not any(has_perm(request.user, code, permissions=perms) for code in (P24, P25)):
         raise Http404
-    if not str(pk).isdecimal():  # a `?persona=` hi pot haver qualsevol text
+    # A `?persona=` hi pot haver qualsevol text, i un número que no cap a la base de dades.
+    if not str(pk).isdecimal() or len(str(pk)) > 18:
         raise Http404
     member = Member.objects.filter(person_id=pk).first()
     if member is not None:

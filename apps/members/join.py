@@ -177,10 +177,11 @@ def _check_existing(person, fields: dict) -> Person:
 
 
 def _complete(person, fields: dict, by, request) -> list[dict]:
-    """Només omple les dades que una persona que ja hi és encara no té (telèfon, adreça i
+    """Només omple les dades que una persona que ja hi és encara no té (cognoms, telèfon, adreça i
     document); cap no se sobreescriu. Un document que ja és d'una altra persona no s'hi posa i
     queda l'avís per a la secretaria: els perfils no es fusionen sols (RN-07)."""
-    blank = {n: fields[n] for n in ("phone", "address") if fields[n] and not getattr(person, n)}
+    names = ("last_name", "phone", "address")
+    blank = {n: fields[n] for n in names if fields[n] and not getattr(person, n)}
     warning = []
     number = fields["id_document_number"]
     if number and not person.id_document_number:
@@ -262,7 +263,15 @@ def submit(
             _subscribe(account, request)
     elif person is not None:
         person = _check_existing(person, fields)
-        created, warning = False, _complete(person, fields, by, request)
+        created, warning = False, []
+        if pending(person):  # no s'omple cap dada ni surt cap altre rebut
+            send_receipt = False
+        else:
+            # Els mateixos avisos que l'alta presencial de sempre, sense la mateixa persona.
+            check = persons.find_duplicates(**{n: fields[n] for n in persons.DUPLICATE_FIELDS})
+            others = _warnings(check, person, fields["contact_email"])
+            warning = _complete(person, fields, by, request)
+            warning += [found for found in others if found["person_id"] != person.pk]
     else:
         person, created, check = create_or_get(origin=origin, **fields)
         warning = _warnings(check, person, fields["contact_email"])

@@ -129,8 +129,8 @@ def participants_view(request, pk):
         else None
         for e in enrolments
     ]
-    # ENC-045: «Titulacions…», només amb AC29 d'edició i d'un soci (P-572, opció A: un no soci no
-    # hi té pantalla), mai de qui ho mira; la pantalla ho torna a comprovar.
+    # ENC-045: «Titulacions…», només amb AC29 d'edició i d'un soci (P-572, opció A; les d'un no soci
+    # s'obren des de la seva fitxa, ENC-138), mai de qui ho mira; la pantalla ho torna a comprovar.
     certify = has_perm(request.user, CERTIFICATIONS, write=True, permissions=perms)
     cert_urls = [
         reverse("administration:person_certifications", args=[e.person_id])

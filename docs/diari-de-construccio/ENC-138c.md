@@ -18,7 +18,8 @@
 - **La línia del butlletí demana el permís dels subscriptors.** És l'opció més prudent, i la pregunta queda oberta ([P-1279](../decisions/pendents.md)).
 
 ## Problemes trobats
-- Entre obrir la fitxa i desar, la persona pot passar a ser sòcia o tenir una alta pendent. El servei ho torna a mirar amb la fila bloquejada: porta a la fitxa de soci, o diu que ja n'hi ha una, i mai no en crea una segona.
+- Entre obrir la fitxa i desar, la persona pot passar a ser sòcia o tenir una alta pendent. El servei ho torna a mirar amb la fila bloquejada: porta a la fitxa de soci, o diu que ja n'hi ha una, i mai no en crea una segona. En editar, si l'alta s'aprova just mentre es desa, el canvi es desfà.
+- La revisió independent va trobar que uns cognoms escrits a l'alta es perdien si la fitxa no en tenia, i que una segona alta, tot i no crear-se, omplia dades i enviava un altre rebut. Arreglat, amb una prova de cada cosa.
 
 ## Com se sap que funciona
 - Criteri 3: el nombre de persones no canvia, i la inscripció i el càrrec d'abans són de la mateixa persona quan l'alta s'aprova.
