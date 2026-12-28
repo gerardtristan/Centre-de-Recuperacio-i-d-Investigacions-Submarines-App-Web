@@ -872,7 +872,7 @@ El resum va fora del fragment que es canvia, amb `role="status"`, perquè el lec
 ```
 - **Buit:** el resum diu «Cap quota» i el cos, «Encara no hi ha cap quota.». **Carregant:** `seccio-carrega`, només mentre l'HTMX demana. **Error:** `avis avis-error` dins del cos amb «Torna-ho a provar»; el que ja es veia no es perd. **Sense permís:** la secció no surt (ho decideix el servidor) i tampoc no en surt el resum.
 
-**(d) Mode consulta (`core/_mode_consulta.html`).** Sota la capçalera d'una pantalla que el compte mira però no toca: icona, «Mode consulta» i una frase. `{% include "core/_mode_consulta.html" %}`, amb `text="…"` si cal dir qui ho pot canviar. No és cap control: sense permís el servidor no accepta res i els botons no surten. No té estats propis: o surt amb la pàgina o no surt.
+**(d) Mode consulta (`core/_mode_consulta.html`).** Sota la capçalera d'una pantalla que el compte mira però no toca: icona, «Mode consulta» i una frase. Es posa amb `{% load consulta %}` i `{% mode_consulta %}` (o `{% mode_consulta objecte %}`, quan el permís és per objecte): el programa la treu només si el compte no pot escriure res a la pantalla, i diu quins rols sí. El mostrari l'inclou a mà. No és cap control: sense permís el servidor no accepta res i els botons no surten. No té estats propis: o surt amb la pàgina o no surt.
 
 **(e) Dades en columnes.** La llista `dades-soci` passa a dues o tres columnes quan el cos és ample (cada parella fa com a mínim 18rem). Els paràgrafs continuen a `--amplada-text`. **Buit:** «—». **Carregant** i **error:** els de la secció o la pàgina on és.
 

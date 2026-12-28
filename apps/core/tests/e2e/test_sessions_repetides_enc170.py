@@ -56,6 +56,14 @@ def test_a_series_is_proposed_changed_and_saved_with_the_keyboard(
     days = page.get_by_label(re.compile("^Sessió [0-9], a les 19:00$"))
     expect(days).to_have_count(6)
     expect(days.last).to_have_value("2027-04-12")
+    date = days.first.bounding_box()  # cada data i el seu «Treu la sessió», a la mateixa fila
+    remove = page.get_by_role("checkbox", name="Treu la sessió 1").bounding_box()
+    assert remove["x"] > date["x"] + date["width"]
+    assert date["y"] < remove["y"] + remove["height"] / 2 < date["y"] + date["height"]
+    page.set_viewport_size({"width": 390, "height": 844})
+    narrow = page.get_by_role("checkbox", name="Treu la sessió 1").bounding_box()
+    assert narrow["y"] < days.first.bounding_box()["y"] + date["height"]
+    page.set_viewport_size({"width": 1280, "height": 720})
     page.get_by_label("Classe").select_option(label="Piscina")
     page.get_by_role("combobox", name="Lloc").select_option(index=1)
     review("dates-proposades")

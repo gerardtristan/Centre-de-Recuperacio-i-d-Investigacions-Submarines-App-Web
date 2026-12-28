@@ -1,6 +1,7 @@
 {% load i18n %}
 {# T-M02-06c2 i 06c4: els camps d'una sessió (nova o existent). `form` és un SessionForm. #}
 {% include "_errata.html" %}
-{% for field in form %}{% if field.name == "instructors" %}
+{# A les sessions que es repeteixen (ENC-170), cada data (`day_N`) va en una fila amb el seu «Treu la sessió» (`out_N`), que la segueix. #}
+{% for field in form %}{% with start=field.name|slice:":4" %}{% if start == "day_" %}<div class="sessio-data">{% endif %}{% if field.name == "instructors" %}
   <fieldset><legend>{{ field.label }}</legend>{% for box in field %}<label class="casella" for="{{ box.id_for_label }}">{{ box.tag }} <span>{{ box.choice_label }}</span></label>{% empty %}<p class="text-2">{% translate "Encara no hi ha cap instructor." %}</p>{% endfor %}{{ field.errors }}</fieldset>
-{% else %}{% include "accounts/_camp.html" %}{% endif %}{% endfor %}
+{% else %}{% include "accounts/_camp.html" %}{% endif %}{% if start == "out_" %}</div>{% endif %}{% endwith %}{% endfor %}

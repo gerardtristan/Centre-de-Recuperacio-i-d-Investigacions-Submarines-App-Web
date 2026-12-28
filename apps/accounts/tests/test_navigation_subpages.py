@@ -47,7 +47,6 @@ STANDALONE = {
     "administration:account_create_person_search",  # R18-11 (P-1107): el selector, només POST
     "administration:activity_desk_person_search",  # ENC-013: el selector, només POST
     "administration:licences_declare_person_search",  # ENC-045: el selector, només POST
-    "administration:session_series",  # ENC-170, des de la fitxa d'una activitat
     # ENC-170: el calendari d'un camp de data, en una finestra; i el text de sota, un fragment.
     "administration:calendar_month",
     "administration:calendar_day",
