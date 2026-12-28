@@ -18,7 +18,6 @@
 import datetime
 import io
 import logging
-import warnings
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -47,6 +46,7 @@ SYSTEM = audit.system("licences.purge_documents")
 Removal = LicenceAttachment.Removal
 
 MAX_SIDE = 2000  # px del costat llarg: prou per llegir el document (mida tècnica)
+MAX_PIXELS = 20_000_000  # imatge descodificada: més, i unes quantes alhora esgoten la memòria
 JPEG = "image/jpeg"
 _PIL_FORMAT = {JPEG: "JPEG", "image/png": "PNG", "image/webp": "WEBP"}
 _FONT = settings.BASE_DIR / "static/fonts/source-sans-3/SourceSans3-Semibold.ttf.woff2"
@@ -96,12 +96,16 @@ def identity_missing(target) -> bool:
 def _clean_photo(data: bytes, content_type: str) -> bytes:
     """La imatge sobre un full nou: cap metadada (EXIF, GPS, XMP, comentaris) no hi passa."""
     try:
-        with warnings.catch_warnings():
-            warnings.simplefilter("error", Image.DecompressionBombWarning)
-            with Image.open(io.BytesIO(data), formats=[_PIL_FORMAT[content_type]]) as source:
-                image = ImageOps.exif_transpose(source).convert("RGBA")
-    except (OSError, ValueError, SyntaxError, Image.DecompressionBombError,
-            Image.DecompressionBombWarning):  # fmt: skip
+        with Image.open(io.BytesIO(data), formats=[_PIL_FORMAT[content_type]]) as source:
+            source.draft(None, (MAX_SIDE, MAX_SIDE))  # un JPEG gran es descodifica ja reduït
+            if source.width * source.height > MAX_PIXELS:
+                raise Image.DecompressionBombError
+            image = ImageOps.exif_transpose(source).convert("RGBA")
+    except Image.DecompressionBombError:
+        raise ValidationError(
+            _("La imatge és massa gran. Torna-la a fer amb menys resolució."), code="big"
+        ) from None
+    except Exception:  # un fitxer malmès fa fallar Pillow de moltes maneres (TypeError, struct…)
         raise ValidationError(_("No s'ha pogut llegir la imatge."), code="broken") from None
     image.thumbnail((MAX_SIDE, MAX_SIDE), Image.Resampling.LANCZOS)
     page = Image.new("RGB", image.size, "white")
@@ -156,15 +160,18 @@ def _read(uploaded, *, identity: bool) -> tuple[bytes, str]:
 @transaction.atomic
 def upload(target, document_type, uploaded, *, by, request=None) -> LicenceAttachment:
     """Desa un document d'una llicència o, si és el d'identitat, també d'una homologació."""
-    # Bloquejat: si el tràmit acaba alhora, el DNI no hi entra tard.
+    # Bloquejats: si s'esborren les dades de la persona o acaba el tràmit alhora, res no hi entra
+    # tard. La persona, primer: el mateix ordre que `anonymise_person`.
+    person = Person.objects.select_for_update(no_key=True).get(pk=target.person_id)
     target = type(target)._base_manager.select_for_update().get(pk=target.pk)
     document_type = LicenceDocumentType.objects.get(pk=document_type.pk)
-    person, identity = target.person, document_type.is_identity
+    identity = document_type.is_identity
     if person.status != Person.Status.ACTIVE or not _may(by, person, identity=identity, write=True):
         raise Http404
     if identity and not identity_requested(target):
         raise ValidationError(_("Aquest tràmit no demana cap còpia del document d'identitat."))
-    if not document_type.active or not (identity or isinstance(target, Licence)):
+    # El d'identitat, encara que el tipus sigui inactiu: si el tràmit el demana, s'ha de poder dur.
+    if not identity and not (document_type.active and isinstance(target, Licence)):
         raise ValidationError(_("Aquest tipus de document no es pot pujar aquí."))
     content, content_type = _read(uploaded, identity=identity)
     extension = "jpg" if content_type == JPEG else "pdf"
@@ -234,15 +241,17 @@ def withdraw(attachment, *, reason: str, by, request=None) -> None:
         raise ValidationError(_("Aquest document ja no hi és."))
 
 
-@transaction.atomic
+@transaction.atomic(durable=True)  # el fitxer no torna si una transacció de fora es desfà
 def _remove(attachment, cause, *, by=None, reason="", request=None) -> bool:
-    """Esborra el fitxer i deixa la fila amb qui, quan i per què. `by` buit: la tasca diària."""
+    """Esborra el fitxer i deixa la fila amb qui, quan i per què. `by`: un compte, un actor del
+    registre (una tasca) o buit, la tasca diària."""
     row = live().select_for_update(of=("self",)).filter(pk=attachment.pk).first()
     if row is None:
         return False
     file, row.file = row.file, None
     row.removal, row.removal_reason = cause, reason
-    row.removed_by, row.removed_at = by, timezone.now()
+    row.removed_by = by if isinstance(by, Account) else None
+    row.removed_at = timezone.now()
     row.save()
     audit.record(ACTION_REMOVED, actor=by or SYSTEM, target=row, reason=reason,
                  details={**_details(row), "cause": str(cause)}, request=request)  # fmt: skip
@@ -267,8 +276,8 @@ def _due(attachment, today: datetime.date) -> str | None:
 def _purge(attachments, today, *, by=None) -> int:
     count = 0
     for attachment in attachments:
-        cause = _due(attachment, today)
         try:
+            cause = _due(attachment, today)
             count += bool(cause) and _remove(attachment, cause, by=by)
         except Exception:  # una que falla no atura les altres: es torna a provar l'endemà
             logger.exception("No s'ha pogut esborrar el document de llicència %s.", attachment.pk)

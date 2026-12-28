@@ -12,7 +12,7 @@ from apps.activities.models import Activity
 from apps.activities.tests.helpers import an_outing, moment
 from apps.core import club_calendar
 
-from .conftest import login_admin, make_admin
+from .conftest import login_admin, make_admin, settle
 
 pytestmark = pytest.mark.e2e
 HTMX = 30_000
@@ -70,6 +70,7 @@ def test_a_day_is_picked_with_the_mouse_and_the_deadline_is_told(
     assert page.evaluate(SPLIT_WORDS_JS) == []
     expect(dialog.get_by_text("quantes activitats hi ha")).to_be_hidden()
     page.set_viewport_size({"width": 390, "height": 844})  # estrènyer amb el calendari obert
+    settle(page)  # la finestra encara pot estar entrant, una mica més petita
     assert page.evaluate(GRID_OVERFLOW_JS) <= 0
     assert round(dialog.bounding_box()["width"]) == 390  # de banda a banda
     expect(dialog.get_by_text("quantes activitats hi ha")).to_be_visible()
