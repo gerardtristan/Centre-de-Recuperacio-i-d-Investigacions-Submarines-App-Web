@@ -88,6 +88,10 @@ def _visible_reasons(account):
 
 class InboxFilterForm(ListingForm):
     motiu = forms.ChoiceField(label=gettext_lazy("Motiu"), required=False)
+    estat = forms.ChoiceField(
+        label=gettext_lazy("Estat"), required=False,
+        choices=[("", gettext_lazy("Tots")), *ContactMessage.Status.choices],
+    )  # fmt: skip
 
     def __init__(self, request, reasons):
         super().__init__(
@@ -119,6 +123,8 @@ def inbox_view(request):
     found = found.filter(between(data, "created_at__date"))
     if data.get("motiu"):
         found = found.filter(reason=data["motiu"])
+    if data.get("estat"):
+        found = found.filter(status=data["estat"])
     if data.get("q"):  # el correu és a la fitxa, que obre qui veu la safata
         found = found.filter(matches(data["q"], "reason__name", "name", "email"))
     listing = Listing(request, form, found, orders=INBOX_ORDERS, default="-data")

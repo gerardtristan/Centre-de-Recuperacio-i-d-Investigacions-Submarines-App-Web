@@ -55,7 +55,7 @@ def services(monkeypatch):
 
     monkeypatch.setattr(panels.members, "stats", stats)
     monkeypatch.setattr(panels.activity_stats, "stats", lambda s, e, now: ACTIVITY)
-    monkeypatch.setattr(panels, "expiring", lambda days, today: Counted(days))
+    monkeypatch.setattr(panels, "to_renew", lambda today: Counted(30))
     monkeypatch.setattr(panels.equipment_reviews, "due_items", lambda today: Counted(4))
     monkeypatch.setattr(panels.equipment_stock, "in_use_count", lambda on: 11)
     monkeypatch.setattr(
@@ -65,8 +65,8 @@ def services(monkeypatch):
     real_get = panels.business_settings.get
     monkeypatch.setattr(panels.activity_stats, "low_occupancy_count", lambda pct, today: pct // 10)
     values = {
-        panels.TO_RENEW_DAYS: 30, panels.DEADLINE_DAYS: [30, 14, 7], panels.LOW_OCCUPANCY: 50,
-        panels.WEEKLY_MAX_WEEKS: 14,
+        panels.grants_calendar.DEADLINE_DAYS: [30, 14, 7],
+        panels.activity_stats.LOW_OCCUPANCY: 50, panels.WEEKLY_MAX_WEEKS: 14,
     }  # fmt: skip
     monkeypatch.setattr(
         panels.business_settings, "get", lambda key, at=None: values.get(key) or real_get(key, at)
@@ -90,9 +90,9 @@ def test_ca_m08_04_general_panel_reads_each_service(services):
         "unpaid_members": 6,
         "free_places": 7,  # activities.stats
         "low_occupancy": 5,  # activities.low_occupancy_count amb el llindar de l'ajust
-        "licences_to_renew": 30,  # licences.expiring amb els dies de VC-41
+        "licences_to_renew": 30,  # licences.to_renew, amb els dies de VC-41
         "equipment_to_review": 4,  # equipment.reviews.due_items
-        "grants_closing": 30,  # grants.calendar d'avui al tram més llarg de VC-36
+        "grants_closing": 30,  # grants.closing: d'avui al tram més llarg de VC-36
     }
     assert not any(block.error for block in blocks.values())
 

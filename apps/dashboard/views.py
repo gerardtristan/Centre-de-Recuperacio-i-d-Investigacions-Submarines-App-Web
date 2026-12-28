@@ -8,8 +8,9 @@ i 14).
   avui i de mesos sencers (P-641); un valor no vàlid a l'adreça torna al per defecte, sense error.
 - **Memòria cau** (RN-M08-09): les xifres d'un panell i un període, compartides per a tots els
   comptes durant `DASHBOARD_CACHE_SECONDS` (tècnic, entorn; M08-6). Només xifres, mai dades
-  personals. Els enllaços es calculen per a cada compte: un bloc enllaça al detall només si el
-  compte té el permís del mòdul, que el torna a comprovar (RN-M08-05, CA-M08-06).
+  personals. Els enllaços es calculen per a cada compte (`details.links`): un bloc enllaça al seu
+  llistat, ja filtrat, només si el compte té el permís del mòdul, que el torna a comprovar
+  (RN-M08-05, CA-M08-06), i hi trobaria la mateixa xifra (ENC-129).
 - **Ordre i blocs amagats** del compte (T-M08-12, `layout.arrange`), sobre les xifres compartides.
 - **Gràfics** (T-M08-11, CA-M08-11): cada desglossament és un gràfic de barres amb la taula
   alternativa (`_grafic_barres.html`, §6.30); el percentatge de cada barra, `percents`.
@@ -29,10 +30,10 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from apps.core import business_settings
-from apps.core.permissions import has_perm, request_permissions, require_perm
+from apps.core.permissions import request_permissions, require_perm
 from apps.members.models import MembershipType
 
-from . import layout, panels
+from . import details, layout, panels
 from .indicators import CATALOG, PANELS
 
 VIEW = "dashboard.view"  # DB1
@@ -131,13 +132,8 @@ def _panel_url(code) -> str:
     return reverse("administration:dashboard_panel", args=[code])
 
 
-def _row(request, perms, block, type_names):
+def _row(look, block, type_names):
     indicator = CATALOG[block.code]
-    link = ""
-    if indicator.detail_permission and has_perm(
-        request.user, indicator.detail_permission, permissions=perms
-    ):
-        link = reverse(indicator.detail_route)
     # Els gràfics d'una targeta (altes i baixes) comparteixen l'escala: la xifra més gran.
     top = max((v for b in block.breakdowns for v in b.cells.values()), default=0)
     monthly = any(b.label == panels.MONTHLY for b in block.breakdowns)
@@ -163,7 +159,8 @@ def _row(request, perms, block, type_names):
         "column": _("Mes") if monthly else COLUMNS.get(block.code, ""),
         # El títol del gràfic repetiria el de la targeta (també per mes, que ja el diu, P-833).
         "hide_title": len(breakdowns) == 1,
-        "link": link,
+        "links": details.links(indicator, block, look),
+        "as_of": look.last_day if indicator.snapshot and not look.is_today else None,
     }
 
 
@@ -182,7 +179,13 @@ def dashboard_view(request, panel=None):
         period = default_period()
     starts_on, ends_on = bounds(period, timezone.localdate())
     blocks, computed_at = _figures(panel, starts_on, ends_on)
-    perms = request_permissions(request)
+    look = details.Look(
+        account=request.user,
+        perms=request_permissions(request),
+        starts_on=starts_on,
+        ends_on=ends_on,
+        last_day=min(ends_on, timezone.localdate(computed_at)),
+    )
     type_names = dict(MembershipType.objects.values_list("code", "name"))
     context = {
         "tabs": [(code, name, _panel_url(code)) for code, name in PANELS.items()],
@@ -195,8 +198,7 @@ def dashboard_view(request, panel=None):
         "ends_on": ends_on,
         "computed_at": computed_at,
         "blocks": [
-            _row(request, perms, block, type_names)
-            for block in layout.arrange(request.user, blocks).values()
+            _row(look, block, type_names) for block in layout.arrange(request.user, blocks).values()
         ],
     }
     return render(request, "dashboard/dashboard.html", context)

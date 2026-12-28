@@ -125,6 +125,17 @@ def visible_to(account):
     return found.exclude(finished_at__lt=_blocked_since()).distinct()
 
 
+def pending():
+    """Els que encara no s'han respost ni tancat: la xifra del dashboard (`website.counts`)."""
+    return ContactMessage.objects.filter(status=ContactMessage.Status.NEW)
+
+
+def sees_all_pending(account) -> bool:
+    """ENC-129: si algun pendent és d'un motiu que no arriba al compte, la seva safata en té menys
+    que els que diu el dashboard."""
+    return not pending().exclude(pk__in=visible_to(account).values("pk")).exists()
+
+
 def _lock_new(message, actor):
     """El missatge bloquejat, si el compte el pot gestionar i encara és nou; fora de l'abast,
     «no trobat» com la resta de la plataforma."""

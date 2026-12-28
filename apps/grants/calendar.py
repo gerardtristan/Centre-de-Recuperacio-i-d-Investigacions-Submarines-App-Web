@@ -12,7 +12,10 @@ from django.db.models import F
 from django.db.models.functions import Coalesce
 from django.utils.translation import gettext_lazy as _
 
+from apps.core import business_settings
+
 from .models import GrantApplication, GrantCall, GrantRequirement
+from .reminders import DEADLINE_DAYS
 
 S = GrantApplication.Status
 KINDS = {
@@ -69,3 +72,10 @@ def calendar(start: datetime.date, end: datetime.date) -> list[Event]:
         )  # fmt: skip
     order = list(KINDS)
     return sorted(events, key=lambda e: (e.day, order.index(e.kind), e.call))
+
+
+def closing(today: datetime.date) -> list[Event]:
+    """Les dates d'avui fins al tram d'avís més llarg (VC-36): la xifra del dashboard i les que
+    ensenya el calendari amb `?tram=avis` (ENC-129)."""
+    days = max(business_settings.get(DEADLINE_DAYS, today), default=0)
+    return calendar(today, today + datetime.timedelta(days=days))

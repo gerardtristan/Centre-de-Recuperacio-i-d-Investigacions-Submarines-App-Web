@@ -1666,6 +1666,16 @@ MAP = {
         "apps/payments/remittance_views.py",
         "apps/payments/providers/__init__.py",
     ),
+    # ENC-129: cada xifra del dashboard obre el seu llistat, ja filtrat, amb el mateix nombre.
+    "test_xifres_al_llistat_enc129.py": (
+        "apps/dashboard/details.py",
+        "apps/dashboard/indicators.py",
+        "templates/dashboard/dashboard.html",
+        "apps/activities/stats.py",
+        "templates/activities/activity_list.html",
+        "templates/grants/calendar.html",
+        "templates/expenses/without_invoice.html",
+    ),
     # P2 dashboard (T-DX-220): una adreça, títols sense enllaç, inscripcions per mes, saldos.
     "test_dashboard_p2.py": (
         "apps/dashboard/views.py",
