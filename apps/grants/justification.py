@@ -90,6 +90,34 @@ def income_term(incomes) -> tuple:
     return _term(GrantApplication.objects.filter(incomes__in=incomes))
 
 
+def check_amount(expense) -> None:
+    """L'import d'una despesa no baixa de la suma que ja té imputada als ajuts (RN-M09A-10; MAN-82,
+    decisió 137). El crida el 09 en corregir-la, amb la fila bloquejada: `link_expense` alhora
+    s'espera."""
+    links = list(
+        GrantExpenseLink.objects.filter(expense=expense, removed_at__isnull=True)
+        .select_related("application__call")
+        .order_by("pk")
+    )
+    imputed = sum(link.amount_cents for link in links)
+    if expense.amount_cents >= imputed:
+        return
+    grants = "; ".join(
+        _("«%(call)s» (%(body)s), sol·licitud núm. %(ref)s: %(amount)s")
+        % {
+            "call": link.application.call.name,
+            "body": link.application.call.body,
+            "ref": link.application_id,
+            "amount": euros(link.amount_cents),
+        }
+        for link in links
+    )
+    raise OverImputed(
+        _("L'import no pot baixar de %(imputed)s, que és el que té imputat als ajuts: %(grants)s.")
+        % {"imputed": euros(imputed), "grants": grants}
+    )
+
+
 def sees_document(account, file) -> bool:
     """C5 (ENC-032): el fitxer és un document vigent d'una despesa lligada ara a una sol·licitud
     d'ajut, i el compte en veu les despeses (AJ7, també en consulta)."""

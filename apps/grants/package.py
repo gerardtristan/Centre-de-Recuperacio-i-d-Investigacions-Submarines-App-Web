@@ -17,9 +17,10 @@ sol·licitud a «justificada» i en queda el paquet congelat (`submitted_package
 només amb un requeriment obert, que en queda respost. En enviar-lo es torna a mirar cada despesa
 que porta: si alguna ja no hi pot anar, o hi aniria amb un altre document o unes altres dades, no
 s'envia i se n'ha de generar un de nou (decisió 133).
-Una despesa nova que el paquet no porta no l'atura. Si s'anul·la una despesa d'una versió
-enviada o se'n marca il·legible un document, el responsable i el tresorer en reben l'avís i cap
-paquet no canvia (CA-M09A-16 i 24).
+Una despesa nova que el paquet no porta no l'atura. Mentre no s'ha enviat, un paquet que ja no és
+vàlid tampoc no es pot descarregar (`can_download`; MAN-77, decisió 137); un d'enviat, sempre.
+Si s'anul·la una despesa d'una versió enviada o se'n marca il·legible un document, el responsable i
+el tresorer en reben l'avís i cap paquet no canvia (CA-M09A-16 i 24).
 
 Un paquet sense cap despesa (ENC-037, MAN-49): el pla no el prohibeix, però generar-lo i enviar-lo
 demanen `confirmed_empty`, i la confirmació queda al registre d'activitat."""
@@ -254,33 +255,56 @@ class PackageOutdated(GrantError):
     """Una despesa del paquet ha canviat: se n'ha de generar un de nou (ENC-117)."""
 
 
-def _check_current(application, package) -> None:
-    # El pany, per ordre: una anul·lació o un document nou alhora esperen que s'hagi enviat.
-    expenses = Expense.objects.filter(pk__in=[item["expense"] for item in package.items])
-    list(expenses.select_for_update().order_by("pk"))
+def current_state(application) -> dict:
+    """Com aniria ara cada despesa lligada a un paquet nou: {despesa: (import imputat, motiu per
+    quedar-ne fora, contingut)}."""
     masked, allowed = _masked(application), departments(application)
-    links = {link.expense_id: link for link in _links(application)}
+    state = {}
+    for link in _links(application):
+        reason = _exclusion(link.expense, masked, allowed)
+        content = None if reason else _content(link, masked)
+        state[link.expense_id] = (link.amount_cents, reason, content)
+    return state
+
+
+def changes_since(package, state) -> list[str]:
+    """Què ha canviat, segons `current_state`, a les despeses que porta; buida, encara és vàlid."""
     changes = []
     for item in package.items:
-        link = links.get(item["expense"])
-        if link is None:
+        amount, reason, now = state.get(item["expense"], (None, None, None))
+        if amount is None:
             reason = _("ja no és lligada a l'ajut")
-        elif link.amount_cents != item["amount_cents"]:
+        elif amount != item["amount_cents"]:
             reason = _("l'import imputat ha canviat")
-        else:
-            reason = _exclusion(link.expense, masked, allowed)
-            if not reason:
-                now = _content(link, masked)
-                # Un paquet d'abans d'aquesta comprovació no ho porta: també se'n genera un de nou.
-                if item.get("files") != now["files"]:
-                    reason = _("un document ha canviat")
-                elif item.get("listing") != now["listing"]:
-                    reason = _("les dades de la factura han canviat")
+        elif not reason:
+            # Un paquet d'abans d'aquesta comprovació no ho porta: també se'n genera un de nou.
+            if item.get("files") != now["files"]:
+                reason = _("un document ha canviat")
+            elif item.get("listing") != now["listing"]:
+                reason = _("les dades de la factura han canviat")
         if reason:
             changes.append(
                 _("Despesa núm. %(ref)s (%(reason)s).") % {"ref": item["expense"], "reason": reason}
             )
-    if changes:
+    return changes
+
+
+def can_download(file) -> bool:
+    """Condició del ZIP (`files.register_access_guard`): enviat, és un document històric i s'obre
+    sempre; sense enviar, només si encara és vàlid."""
+    package = (
+        JustificationPackage.objects.filter(file=file, submission__isnull=True)
+        .select_related("application__call")
+        .first()
+    )
+    return package is None or not changes_since(package, current_state(package.application))
+
+
+def _check_current(application, package) -> None:
+    # El pany, per ordre: una anul·lació o un document nou alhora esperen que s'hagi enviat.
+    expenses = Expense.objects.filter(pk__in=[item["expense"] for item in package.items])
+    list(expenses.select_for_update().order_by("pk"))
+    if changes := changes_since(package, current_state(application)):
         raise PackageOutdated(
             _("Aquest paquet ja no és vàlid. Genera'n un de nou. Què ha canviat: %(changes)s")
             % {"changes": " ".join(changes)}
