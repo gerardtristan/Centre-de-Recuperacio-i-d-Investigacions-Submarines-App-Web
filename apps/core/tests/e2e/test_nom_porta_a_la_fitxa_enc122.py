@@ -40,7 +40,7 @@ def _open(page, live_server, username, role):
 def test_the_name_opens_the_member_file(page, live_server, transactional_db, review):
     member = _open(page, live_server, "secretaria.prova", "secretary")
     review("llicencies-amb-enllac")
-    page.get_by_role("table").get_by_role("link", name=NAME).click()
+    page.get_by_role("table").get_by_role("link", name=NAME, exact=True).click()
     detail = reverse("administration:member_detail", args=[member.pk])
     expect(page).to_have_url(f"{live_server.url}{detail}")
     expect(page.get_by_role("heading", name="Pere Soci Inventat", level=1)).to_be_visible()
@@ -50,5 +50,5 @@ def test_without_the_members_permission_the_name_is_plain_text(
     page, live_server, transactional_db, review
 ):
     _open(page, live_server, "presidencia.prova", "president")
-    expect(page.get_by_role("link", name=NAME)).to_have_count(0)
+    expect(page.get_by_role("link", name=NAME, exact=True)).to_have_count(0)
     review("llicencies-sense-enllac")
