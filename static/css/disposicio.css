@@ -160,10 +160,11 @@
 }
 .historial-estats-text { display: grid; gap: var(--e-1); overflow-wrap: anywhere; min-width: 0; }
 /* amb-hora (ENC-131): l'hora de cada pas en una columna a l'esquerra, i la línia verda entre passos fets */
-.tramite.historial-estats.amb-hora .tramite-pas { grid-template-columns: 8ch var(--e-5) minmax(0, 1fr); }
-.tramite.historial-estats.amb-hora .tramite-pas::after { left: calc(8ch + var(--e-3) + (var(--e-5) - var(--v-plena)) / 2); }
+.tramite.historial-estats.amb-hora .tramite-pas { grid-template-columns: max-content var(--e-5) minmax(0, 1fr); }
+/* La línia, col·locada a la columna de la marca: així no depèn de l'amplada de l'hora. */
+.tramite.historial-estats.amb-hora .tramite-pas::after { grid-column: 2; grid-row: 1; bottom: calc(-1 * var(--e-4)); }
 .tramite.historial-estats.amb-hora .tramite-pas.es-fet::after { background: var(--c-ok); }
-.pas-hora { display: grid; font-size: var(--t-s); }
+.pas-hora { display: grid; font-size: var(--t-s); white-space: nowrap; }
 
 /* conciliacio (T-DX-72, PR 9b; T-DX-73): la taula de la conciliació i el panell de la línia triada. El
    panell només existeix amb JavaScript (conciliacio.js li treu «hidden»), quan el cos fa 56rem o més
