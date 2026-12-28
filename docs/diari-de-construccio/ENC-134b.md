@@ -21,6 +21,7 @@
 - Una foto molt gran podia ocupar 1 GB de memòria encara que es desés reduïda. Ara la mida es mira abans de llegir-la.
 - Una foto apaïsada normal de mòbil es rebutjava per massa gran. Ara es redueix i hi entra. Les dues tenen una prova que abans fallava.
 - La pàgina deia que els fitxers s'esborren 12 mesos després de caducar la llicència, i per a la còpia del DNI no és cert: ara diu les dues coses.
+- La revisió hi va trobar retocs (commit 93f0ea6e): qui no pot obrir el DNI ja no sap si falta; un cop enviat el tràmit a la federació, l'avís desapareix; i un codi inventat a l'adreça ja no fa caure la pàgina.
 
 ## Com se sap que funciona
 - Al navegador, el camí sencer: es marca el tipus, el soci puja el DNI, la secretaria l'obre amb la marca d'aigua, la llicència queda vigent i el fitxer ja no hi és.
@@ -30,8 +31,10 @@
 
 ## Evidències
 - El soci: [falta la còpia del DNI](captures/2026-12-28_1730_ENC-134b_falta-dni-390.png) i [una homologació, amb l'ajust encès](captures/2026-12-28_1730_ENC-134b_titulacions-390.png), a 390 px.
-- L'administració, a 1280 px: [els documents d'una llicència](captures/2026-12-28_1730_ENC-134b_documents-administracio-1280.png), [la fitxa del soci](captures/2026-12-28_1730_ENC-134b_fitxa-soci-1280.png) i [el catàleg](captures/2026-12-28_1730_ENC-134b_cataleg-1280.png).
+- L'administració, a 1280 px: [els documents d'una llicència](captures/2026-12-28_1730_ENC-134b_documents-administracio-1280.png) i [la fitxa del soci](captures/2026-12-28_1730_ENC-134b_fitxa-soci-1280.png).
   *28/12/2026 17:30 (Europa/Madrid) · local, dades inventades de les proves al navegador · commit a5f4fc56*
+- [El catàleg](captures/2026-12-28_1750_ENC-134b_cataleg-1280.png), a 1280 px, amb l'avís de les còpies que s'esborraran.
+  *28/12/2026 17:50 (Europa/Madrid) · local, dades inventades de les proves al navegador · commit 93f0ea6e*
 - Sortida de proves · executada el 28/12/2026 en local (PostgreSQL 16), sobre b0b998fa; les de documents, repetides a a5f4fc56:
   ```
   $ pytest -q -n 2 (llicències, homologacions, registre, vistes prèvies i pantalles tocades)
@@ -39,6 +42,7 @@
   $ pytest -m e2e (documents, llicències i homologacions)
   18 passed
   ```
+  Després dels retocs (commit 93f0ea6e): 1.696 unitàries i 20 de navegador, en verd.
 - Fragment de codi: `apps/licences/documents.py · commit a5f4fc56 · 28/12/2026`
   ```python
   if source.width * source.height > MAX_SOURCE_PIXELS:
