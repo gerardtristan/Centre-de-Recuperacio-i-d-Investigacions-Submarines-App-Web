@@ -1161,3 +1161,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-121 (a3)](ENC-121a3.md) | Els retornats i les devolucions es busquen, es filtren i s'ordenen; les devolucions, en una sola taula | 27/12/2026 21:32 | 44834f63 | 1.229 unitàries i 30 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [P-1293](P-1293.md) | El nom d'un soci porta a la seva fitxa també a remeses, retornats, devolucions, conciliació i pagament a mà | 27/12/2026 21:55 | bb025fb9 | 1.521 unitàries i 33 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [ENC-126 (c)](ENC-126c.md) | Les finestres d'afegir i la fitxa d'un pagament marquen la seva entrada del menú | 27/12/2026 21:05 | b9104e42 | 20 de navegació | [A comprovar] |
+| [ENC-120 (d)](ENC-120d.md) | Retocs: avís de filtres sense aplicar, resum de les seccions de la fitxa del soci i columna de l'hora al pagament | 28/12/2026 09:25 | 2f639f49 | 89 i 21 de navegador | [A comprovar] |
