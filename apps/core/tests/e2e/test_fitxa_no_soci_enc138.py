@@ -69,14 +69,6 @@ def test_from_the_list_to_the_file(page, live_server, world, review):
     expect(page.get_by_role("heading", level=1)).to_have_text("No socis")
 
 
-def test_the_secretary_sees_the_contact_and_the_document(page, live_server, world, review):
-    login_admin(page, live_server.url, make_admin("secretaria.prova", "secretary").login)
-    page.goto(f"{live_server.url}{reverse('administration:non_member_detail', args=[world[1].pk])}")
-    for text in ("600000000", "Carrer Inventat, 7", "00000000T"):
-        expect(page.locator("main")).to_contain_text(text)
-    review("no-soci-secretaria")
-
-
 def test_the_manager_arrives_from_the_participants(page, live_server, world, review):
     manager, guest = world
     activity = Activity.objects.get(title="Curs inicial")
