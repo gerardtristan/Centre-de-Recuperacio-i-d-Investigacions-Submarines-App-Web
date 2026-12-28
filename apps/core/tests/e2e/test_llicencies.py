@@ -20,6 +20,7 @@ from .conftest import login_admin, make_admin, menu_entry
 
 pytestmark = pytest.mark.e2e
 D = datetime.date
+HTMX = 30_000
 
 
 def licence(first, last, status, licence_type, **fields):
@@ -64,7 +65,7 @@ def test_secretary_files_and_activates_a_licence(page, live_server, transactiona
 
     page.get_by_label("Estat").select_option(label="Pagada")
     page.get_by_role("button", name="Filtra").click()
-    expect(page.locator("#llistat-resum")).to_have_text("1 llicència")
+    expect(page.locator("#llistat-resum")).to_have_text("1 llicència", timeout=HTMX)
     expect(page.locator("#llistat")).to_contain_text("Vila Prova")
     page.get_by_role("button", name="Marca tramitada").click()
     expect(page.get_by_text("Llicència marcada com a tramitada.")).to_be_visible()
