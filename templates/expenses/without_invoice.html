@@ -29,6 +29,7 @@
         <button class="boto" type="submit">{% translate "Filtra" %}</button>
         {% if filtered %}<a class="boto boto-text" href="{% url 'administration:expenses_without_invoice' %}">{% translate "Treu els filtres" %}</a>{% endif %}
       </div>
+      {% if filtered %}<p class="ajuda">{% translate "L'import per departament és de tota la llista: els filtres només trien les files de sota." %}</p>{% endif %}
     </form>
   </section>
   {% endif %}

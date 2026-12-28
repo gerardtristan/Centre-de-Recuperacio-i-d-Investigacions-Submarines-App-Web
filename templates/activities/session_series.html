@@ -7,7 +7,7 @@
   <h1>{% translate "Sessions que es repeteixen" %}</h1>
   {% include "activities/_missatges.html" %}
   {% if asked %}
-  <p>{% blocktranslate count n=asked.count with first=asked.first|date:"d/m/Y" starts=asked.starts|time:"H:i" ends=asked.ends|time:"H:i" %}Cada {{ weekday }} a partir del {{ first }}: {{ n }} sessió, de {{ starts }} a {{ ends }}.{% plural %}Cada {{ weekday }} a partir del {{ first }}: {{ n }} sessions, de {{ starts }} a {{ ends }}.{% endblocktranslate %} <a href="?{{ request.GET.urlencode }}&amp;canvia=1">{% translate "Canvia la regla" %}</a></p>
+  <p>{% blocktranslate count n=asked.count with first=asked.first|date:"d/m/Y" starts=asked.starts|time:"H:i" ends=asked.ends|time:"H:i" %}Cada {{ weekday }} a partir del {{ first }}: {{ n }} sessió, de {{ starts }} a {{ ends }}.{% plural %}Cada {{ weekday }} a partir del {{ first }}: {{ n }} sessions, de {{ starts }} a {{ ends }}.{% endblocktranslate %} <a href="?{{ request.GET.urlencode }}&amp;canvia=1">{% translate "Canvia la regla" %}</a>. {% translate "Es tornen a proposar les dates." %}</p>
   {% else %}
   <form class="formulari" method="get" action="#proposta" novalidate>
     {% if rule.errors %}{% include "_errata.html" with form=rule %}{% endif %}
