@@ -326,4 +326,4 @@ Mapa, ordre i detall de cada tasca: [`plans/recursos-disseny-extern.md` §7](../
 | ENC-169 (retocs) Pregunta abans de perdre text, focus al primer camp, confirmar treure avisos i rols, barra del soci amagada en escriure | feta | 27/12/2026 | #1156 | `static/js/dialeg.js`, `templates/core/_dialeg.html`, `static/css/ramillete.css` |
 | ENC-163 (b) El camp d'euros a tresoreria, despeses, ingressos, factures, material, marges, comissions del banc i de retorn | feta | 27/12/2026 | #1158 | `apps/*/views*.py`, `apps/core/tests/test_money_enc163.py` |
 | ENC-126 (c) Les finestres d'afegir i la fitxa d'un pagament marquen la seva entrada del menú | feta | 27/12/2026 | #1187 | `apps/accounts/navigation.py` |
-| ENC-120 (d), ENC-123 i ENC-131 (retocs) Filtres sense aplicar, resum de secció a la fitxa del soci, columna de l'hora al pagament | feta | 28/12/2026 | #PR | `llistat.js`, `disposicio.css`, `payment_detail.html` |
+| ENC-120 (d), ENC-123 i ENC-131 (retocs) Filtres sense aplicar, resum de secció a la fitxa del soci, columna de l'hora al pagament | feta | 28/12/2026 | #1200 | `llistat.js`, `disposicio.css`, `payment_detail.html` |
