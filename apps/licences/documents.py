@@ -47,6 +47,8 @@ SYSTEM = audit.system("licences.purge_documents")
 Removal = LicenceAttachment.Removal
 
 MAX_SIDE = 2000  # px del costat llarg: prou per llegir el document (mida tècnica)
+# Mida original: un JPEG progressiu guarda tots els coeficients, encara que en surti reduït.
+MAX_SOURCE_PIXELS = 60_000_000
 MAX_PIXELS = 20_000_000  # imatge descodificada: més, i unes quantes alhora esgoten la memòria
 # Quants documents desats alhora, com a màxim (P-1284): per llicència i, a part, del d'identitat.
 MAX_FILES = 10
@@ -146,7 +148,12 @@ def _clean_photo(data: bytes, content_type: str) -> bytes:
     """La imatge sobre un full nou: cap metadada (EXIF, GPS, XMP, comentaris) no hi passa."""
     try:
         with Image.open(io.BytesIO(data), formats=[_PIL_FORMAT[content_type]]) as source:
-            source.draft(None, (MAX_SIDE, MAX_SIDE))  # un JPEG gran es descodifica ja reduït
+            if source.width * source.height > MAX_SOURCE_PIXELS:
+                raise Image.DecompressionBombError
+            # Un JPEG gran es descodifica ja reduït. La mida, proporcional: amb un quadrat, una foto
+            # apaïsada no es reduiria.
+            side = max(source.size)
+            source.draft(None, tuple(max(1, n * MAX_SIDE // side) for n in source.size))
             if source.width * source.height > MAX_PIXELS:
                 raise Image.DecompressionBombError
             image = ImageOps.exif_transpose(source).convert("RGBA")
