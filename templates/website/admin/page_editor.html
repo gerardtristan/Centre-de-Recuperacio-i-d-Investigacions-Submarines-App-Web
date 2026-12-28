@@ -45,9 +45,9 @@
     <p class="ajuda">{% translate "L'esborrany tal com es veurà. Clica un text, un títol o un botó i escriu-hi al damunt. Amb el teclat, Alt+F10 porta del text a la barra de format, i Esc hi torna; un altre Esc l'amaga. Només la veus tu, amb la sessió oberta." %}</p>
     <div class="probador-controls">
       <fieldset class="probador-grup" data-probador-dispositius hidden><legend>{% translate "Dispositiu" %}</legend><div class="segmentat">
-        <label><input class="visualment-amagat" type="radio" name="probador-dispositiu" value="390"><span class="opcio"><span class="marca-activa" aria-hidden="true">✓</span>{% translate "Mòbil" %}</span></label>
+        <label><input class="visualment-amagat" type="radio" name="probador-dispositiu" value="390" checked><span class="opcio"><span class="marca-activa" aria-hidden="true">✓</span>{% translate "Mòbil" %}</span></label>
         <label><input class="visualment-amagat" type="radio" name="probador-dispositiu" value="768"><span class="opcio"><span class="marca-activa" aria-hidden="true">✓</span>{% translate "Tauleta" %}</span></label>
-        <label><input class="visualment-amagat" type="radio" name="probador-dispositiu" value="1280" checked><span class="opcio"><span class="marca-activa" aria-hidden="true">✓</span>{% translate "Escriptori" %}</span></label>
+        <label><input class="visualment-amagat" type="radio" name="probador-dispositiu" value="1280"><span class="opcio"><span class="marca-activa" aria-hidden="true">✓</span>{% translate "Escriptori" %}</span></label>
       </div></fieldset>
       <p class="accions">{% if theme == "fosc" %}<a class="boto boto-petit" data-tema="clar" href="?{% if selected is not None %}bloc={{ selected }}&amp;{% endif %}tema=clar">{% translate "Mostra-la en clar" %}</a>{% else %}<a class="boto boto-petit" data-tema="fosc" href="?{% if selected is not None %}bloc={{ selected }}&amp;{% endif %}tema=fosc">{% translate "Mostra-la en fosc" %}</a>{% endif %}</p>
     </div>
@@ -58,7 +58,7 @@
     </div>
   </section>
   {# ENC-159: la barra de format dels textos. La mostra escriu-web.js, flotant sobre la vista prèvia, quan el cursor és en un text; el que fa surt del format permès (RN-M07-10) i ho torna a decidir el servidor. #}
-  <div class="targeta" data-barra-text role="group" aria-label="{% translate "Format del text" %}" popover="manual" hidden>
+  <div class="targeta barra-format" data-barra-text role="group" aria-label="{% translate "Format del text" %}" popover="manual" hidden>
     <div class="accions">
       <button class="boto boto-petit" type="button" data-format="strong" aria-pressed="false" aria-keyshortcuts="Control+B"><span data-activa aria-hidden="true" hidden>✓</span>{% translate "Negreta" %}</button>
       <button class="boto boto-petit" type="button" data-format="em" aria-pressed="false" aria-keyshortcuts="Control+I"><span data-activa aria-hidden="true" hidden>✓</span>{% translate "Cursiva" %}</button>
