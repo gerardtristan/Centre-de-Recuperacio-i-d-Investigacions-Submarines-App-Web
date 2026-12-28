@@ -1184,3 +1184,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-120 (filtres)](ENC-120-filtres.md) | La barra de filtres: «Filtra» a la fila i cap opció tallada | 28/12/2026 16:52 | f2d26d2a | 82 de navegador | [A comprovar] |
 | [ENC-138 (b)](ENC-138b.md) | La fitxa de qui no és soci: cada compte hi veu el que els seus permisos ja li deixaven veure | 28/12/2026 17:15 | 351cafd8 | 4.201 unitàries i 45 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [ENC-138 (c)](ENC-138c.md) | Editar qui no és soci i fer-lo soci, sense crear cap persona nova | 28/12/2026 17:53 | 77e9cbf7 | 4.108 unitàries i 52 de navegador (les dels fitxers tocats) | [A comprovar] |
+| [ENC-134 (retocs)](ENC-134-retocs.md) | Documents de llicència com al dibuix, i «obligatori» separat del nom del camp | 28/12/2026 19:01 | ebdd6fa9 | 318 | [A comprovar] |

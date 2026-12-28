@@ -1,5 +1,5 @@
 {% extends base %}
-{% load consulta fitxes i18n static %}
+{% load consulta fitxes i18n icones static %}
 {# ENC-134 (RN-M06-29; LC12 i, per al DNI, C2): els documents d'una llicència, o la còpia del DNI d'una homologació, a l'administració (`admin`) i a l'àrea del soci. Els fitxers només s'obren per la vista que hi posa la marca d'aigua i ho apunta al registre. Cap nom de fitxer: el posa la plataforma. Els botons no són el control: el servidor torna a comprovar qui pot què, el tipus, el contingut i el màxim. #}
 {% block title %}{% if licence %}{% translate "Documents de la llicència" %}{% else %}{% translate "Còpia del DNI" %}{% endif %} · C.R.I.S.{% endblock %}
 {% block estils %}<script src="{% static 'js/zona-magnetica.js' %}" defer></script>{% endblock %}
@@ -8,7 +8,7 @@
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% if licence %}{% translate "Llicència" %}{% else %}{% translate "Homologació" %}{% endif %}</p>
     <h1>{% if licence %}{% translate "Documents de la llicència" %}{% else %}{% translate "Còpia del DNI" %}{% endif %}</h1>
-    <p class="text-2">{% if admin %}{% persona target.person %} · {% endif %}{% if licence %}{{ licence.licence_type }} · {{ status }}{% else %}{{ target.source_certification }} · {{ target.get_status_display }}{% endif %}</p>
+    <p class="text-2">{% if admin %}{% persona target.person %} · {% endif %}{% if licence %}{{ licence.licence_type }} · {{ status }}{% if licence.expires_on %} · {% blocktranslate with date=licence.expires_on|date:"d/m/Y" %}Caduca el {{ date }}{% endblocktranslate %}{% endif %}{% else %}{{ target.source_certification }} · {{ target.get_status_display }}{% endif %}</p>
   </header>
   {% if admin %}{% mode_consulta %}{% endif %}
   {% include "activities/_missatges.html" %}
@@ -20,12 +20,11 @@
       {% if rows %}
       <table class="taula">
         <caption class="visualment-amagat">{% translate "Els documents, del més recent al més antic" %}</caption>
-        <thead><tr><th scope="col">{% translate "Document" %}</th><th scope="col">{% translate "Pujat" %}</th><th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th></tr></thead>
+        <thead><tr><th scope="col">{% translate "Document" %}</th><th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th></tr></thead>
         <tbody>
           {% for row in rows %}{% with document=row.attachment %}
           <tr>
-            <th scope="row" class="cel-nom">{{ document.document_type }}</th>
-            <td data-etiqueta="{% translate 'Pujat' %}"><div>{% include "licences/_document_origin.html" %}</div></td>
+            <th scope="row" class="cel-nom"><div class="fila-document"><span class="fila-document-icona">{% if document.file.content_type == "application/pdf" %}{% icona "scroll" %}{% else %}{% icona "id-card" %}{% endif %}</span><div>{{ document.document_type }}<div class="text-2">{% include "licences/_document_origin.html" %}</div></div></div></th>
             <td class="cel-accions">{% if row.can_open or row.can_withdraw %}<div class="accions">
               {% if row.can_open %}<a class="boto boto-petit" href="{% if admin %}{% url 'administration:licence_document' document.pk %}{% else %}{% url 'licences:document' document.pk %}{% endif %}">{% translate "Obre" %}<span class="visualment-amagat">: {{ document }}</span></a>{% endif %}
               {% if row.can_withdraw %}
