@@ -922,7 +922,7 @@ Una sola finestra (`<dialog>`, `templates/core/_dialeg.html` i `static/js/dialeg
 | Hojaldre: la finestra de sota s'enfonsa | `dialeg-enfonsat` (§6.39) | en obrir la segona finestra (`--m-rapid`) |
 
 - Tots són només CSS: sense JavaScript hi són igual, i amb el moviment reduït `tokens.css` els atura.
-- **Els gestos, per mirar-los** (`/en-construccio/recursos-comparacio/`): els nostres, funcionant. No s'hi posa cap captura dels originals: el repositori és públic (el propietari, 27/12/2026). Cap recurs es dona per fet fins que el propietari l'hi ha vist i ha dit que sí.
+- **Els gestos, per mirar-los** (`/en-construccio/recursos-comparacio/`): els nostres, funcionant. No s'hi posa cap captura dels originals: el repositori és públic (el propietari, 27/12/2026). Cap recurs es dona per fet fins que el propietari l'hi ha vist i ha dit que sí. Acceptats: Solapas, Trámite i Teletipo (decisió 135); Retorno (28/12/2026); Recoveco i Hojaldre (decisió 137).
 - **Buit, carregant i error:** els de la peça on el gest viu; el gest no n'afegeix cap.
 
 ### 6.41 La barra del soci recorda on eres (Retorno, ENC-174)
