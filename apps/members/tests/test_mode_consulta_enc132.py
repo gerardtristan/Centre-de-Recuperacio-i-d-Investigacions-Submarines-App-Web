@@ -43,6 +43,7 @@ ONLY_TO_LOOK = {
     "activities.card_photos.view",
     "equipment.stock.view",
     "equipment.costs.view",
+    "licences.documents",  # fins a la part (b) de ENC-134, cap pantalla
 }
 
 
