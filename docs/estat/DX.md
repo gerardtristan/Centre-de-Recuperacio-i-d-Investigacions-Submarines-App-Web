@@ -331,3 +331,4 @@ Mapa, ordre i detall de cada tasca: [`plans/recursos-disseny-extern.md` §7](../
 | ENC-120 (d), ENC-123 i ENC-131 (retocs) Filtres sense aplicar, resum de secció a la fitxa del soci, columna de l'hora al pagament | feta | 28/12/2026 | #1200 | `llistat.js`, `disposicio.css`, `payment_detail.html` |
 | ENC-170 (estil) El mes del calendari en caselles (e_dates.png) i la llista sense tallar a 390 px | feta | 28/12/2026 | #1201 | `calendari_mes.html`, `disposicio.css` |
 | ENC-170 i ENC-132 (retocs) Mes del calendari més ample, sessions repetides en una fila, menú i «Mode consulta» al sistema de disseny | feta | 28/12/2026 | [A comprovar] | `calendari_mes.html`, `disposicio.css`, `_session_fields.html`, `navigation.py` |
+| ENC-157 (gestos) Recoveco a les seccions plegables i Hojaldre a les finestres, a la comparació; esperen el sí del propietari | feta en part | 28/12/2026 | [A comprovar] | `disposicio.css`, `recursos_comparacio.html`, `design-system.md` §6.40 |
