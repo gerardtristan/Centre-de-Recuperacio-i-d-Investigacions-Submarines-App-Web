@@ -328,3 +328,5 @@ Mapa, ordre i detall de cada tasca: [`plans/recursos-disseny-extern.md` §7](../
 | ENC-126 (c) Les finestres d'afegir i la fitxa d'un pagament marquen la seva entrada del menú | feta | 27/12/2026 | #1187 | `apps/accounts/navigation.py` |
 | ENC-174 La barra del soci recorda on eres (Retorno); falten l'administració al mòbil (ENC-155) i el sí del propietari a l'adaptació | feta en part | 28/12/2026 | #1194 | `static/js/ramillete.js`, `apps/core/tests/e2e/test_retorn_enc174.py` |
 | ENC-159 (d) Barra de format de l'editor: el botó posat es veu; la vista prèvia comença al mòbil | feta | 28/12/2026 | #1198 | `page_editor.html`, `editor-web.css`, `probador-previa.js`, `escriu-web.js` |
+| ENC-120 (d), ENC-123 i ENC-131 (retocs) Filtres sense aplicar, resum de secció a la fitxa del soci, columna de l'hora al pagament | feta | 28/12/2026 | #1200 | `llistat.js`, `disposicio.css`, `payment_detail.html` |
+| ENC-170 (estil) El mes del calendari en caselles (e_dates.png) i la llista sense tallar a 390 px | feta | 28/12/2026 | #1201 | `calendari_mes.html`, `disposicio.css` |

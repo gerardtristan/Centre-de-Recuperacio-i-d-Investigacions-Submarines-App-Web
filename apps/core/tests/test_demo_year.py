@@ -11,6 +11,7 @@ from django.utils import timezone
 from apps.core import audit, demo_year, mail
 from apps.core.management.commands import seed_demo_data
 from apps.core.models import AuditEntry, OutgoingEmail, Person
+from apps.members.tests.test_mode_consulta_enc132 import screens_that_lie
 
 TODAY = datetime.date(2026, 12, 22)
 
@@ -119,10 +120,13 @@ def test_una_referencia_es_llegeix_sempre_de_nou(year):
 
 @pytest.mark.django_db
 @override_settings(SETTINGS_MODULE="config.settings.dev", DEBUG=True)
-def test_l_opcio_carrega_nomes_el_conjunt_nou(capsys):
+def test_l_opcio_carrega_nomes_el_conjunt_nou(capsys, make_admin):
     call_command("seed_demo_data", conjunt="any")
     assert "Conjunt «any»" in capsys.readouterr().out
     assert not Person.objects.filter(first_name="Administració").exists()  # el conjunt de proves
+    # ENC-132 (c): aprofita la càrrega, que tarda uns minuts. «Mode consulta» no surt mai al costat
+    # d'un botó que canvia res, amb cap rol ni si a la taula de permisos li'n falta un.
+    assert screens_that_lie(make_admin) == {}
 
 
 def test_la_contrasenya_curta_nomes_surt_de_la_variable():

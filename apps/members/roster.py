@@ -131,6 +131,13 @@ def filtered_members(data, *, can_search_document, can_see_birth_date=False):
     return members.order_by("member_number", "person__last_name", "person__first_name", "pk")
 
 
+def all_joins_listed(starts_on, ends_on) -> bool:
+    """ENC-129: una persona anonimitzada continua sent una alta del període (`services.stats`), però
+    no surt en cap llistat: llavors el llistat en té menys que la xifra."""
+    joined = Member.objects.filter(joined_on__range=(starts_on, ends_on))
+    return not joined.exclude(person__status=Person.Status.ACTIVE).exists()
+
+
 def unpaid_count(account) -> int:
     """Cua de feina de l'Inici: quants socis surten al llistat filtrat per «Impagat». Sense P4, 0:
     el comptador no diu res que la llista no digui."""

@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load consulta i18n %}
 {# T-M09A-18 (AJ3; CA1, CA4): les convocatòries d'ajut amb les seves sol·licituds i l'estat de cadascuna. Sense wireframe propi; només components existents. Seguretat: AJ3 al servidor (sense, «no trobat»); el botó «Convocatòria nova» només amb AJ1 i el «Registre d'activitat» només amb AJ11, que les vistes tornen a comprovar. Cap dada personal: les sol·licituds surten pel número i l'estat. #}
 {% block title %}{% translate "Ajuts" %} · C.R.I.S.{% endblock %}
 {% block content %}
@@ -8,6 +8,7 @@
     <h1>{% translate "Convocatòries d'ajut" %}</h1>
     <p class="text-2">{% translate "Les convocatòries que vigila el club i l'estat de cada sol·licitud." %}</p>
   </header>
+  {% mode_consulta %}
   {% include "grants/_missatges.html" %}
   <div class="accions">
     {% if can_edit %}<a class="boto boto-principal" href="{% url 'administration:grant_call_new' %}">{% translate "Convocatòria nova" %}</a>{% endif %}

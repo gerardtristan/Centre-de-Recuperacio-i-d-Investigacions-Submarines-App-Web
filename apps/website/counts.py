@@ -2,7 +2,8 @@
 persona. Consulta agregada sense permís: el permís DB1 el comprova la vista del dashboard
 (T-M08-09)."""
 
-from .models import ContactMessage, NewsletterSubscription
+from . import contact
+from .models import NewsletterSubscription
 
 
 def counts() -> dict[str, int]:
@@ -12,7 +13,5 @@ def counts() -> dict[str, int]:
         "confirmed_subscribers": NewsletterSubscription.objects.filter(
             status=NewsletterSubscription.Status.CONFIRMED
         ).count(),
-        "pending_contact_messages": ContactMessage.objects.filter(
-            status=ContactMessage.Status.NEW
-        ).count(),
+        "pending_contact_messages": contact.pending().count(),
     }

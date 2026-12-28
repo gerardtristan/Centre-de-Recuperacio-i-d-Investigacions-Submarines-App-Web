@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load consulta i18n %}
 {# T-M09A-18 (AJ3; CA1; P-M09A-A, pas 1; RN-M09A-14): la fitxa d'una convocatòria amb les dades, els documents que demana i les seves sol·licituds. Sense wireframe propi; només components existents. Seguretat: AJ3 al servidor (sense, «no trobat»); editar i copiar a l'edició següent només amb AJ1, revisar l'elegibilitat amb AJ2 i crear una sol·licitud amb AJ4 (T-M09A-19), per POST amb CSRF, i els serveis ho tornen a comprovar. L'enllaç a les bases és extern: la plataforma no el visita i s'obre sense passar-hi la pàgina d'origen. Cap dada personal. #}
 {% block title %}{{ call.name }} · {% translate "Ajuts" %} · C.R.I.S.{% endblock %}
 {% block content %}
@@ -8,6 +8,7 @@
     <h1>{{ call.name }}{% if call.edition_label %} {{ call.edition_label }}{% endif %}</h1>
     <p class="text-2">{{ call.body }}</p>
   </header>
+  {% mode_consulta %}
   {% include "grants/_missatges.html" %}
   {% if can_edit %}
     <div class="accions">

@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n fitxes %}
+{% load i18n fitxes consulta %}
 {# T-M01-18: quotes i impagats (P10 per veure-ho, P9 per marcar i desmarcar). Amagar els botons no és cap control: el servei torna a comprovar P9 i el conflicte d'interès. L'estat de la quota surt del mateix «vàlid fins al» del carnet (079, RN-M01-86). La quota de renovació i els recordatoris els fa la tasca diària, no aquesta pantalla. Seguretat: P10 al servidor per veure-la; P9 per marcar; conflicte d'interès registrat; data futura rebutjada pel servei. #}
 {% block title %}{% translate "Quotes i impagats" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -8,6 +8,7 @@
     <p class="etiqueta-seccio">{% translate "Cobraments" %}</p>
     <h1>{% translate "Quotes i impagats" %}</h1>
   </header>
+  {% mode_consulta %}
   {% for message in messages %}
     <div class="avis {% if message.level_tag == 'error' %}avis-error{% else %}avis-ok{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>
   {% endfor %}

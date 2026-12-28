@@ -589,6 +589,8 @@ def test_reconciliation_with_the_panel_of_the_chosen_line(
     link.click()
     expect(panel.get_by_role("heading", name="Casa la línia a mà")).to_be_focused()
     expect(panel).to_contain_text("TRANSF SENSE REFERENCIA INVENTADA")
+    page.wait_for_timeout(500)  # l'HTMX ja ha acabat d'assentar el panell
+    expect(page.get_by_text("Hi ha filtres sense aplicar")).to_be_hidden()  # no s'ha filtrat res
     expect(page).to_have_url(f"{base}{reverse('administration:treasury_reconciliation')}")
     expect(rows[3]).to_have_attribute("aria-current", "true")
     (table, side) = page.evaluate(PANEL_COLUMNS_JS)

@@ -13,4 +13,6 @@
   {% if listing.filtered %}<a class="treu-filtres" href="{{ request.path }}">{% translate "Treu els filtres" %}</a>{% endif %}
 </div>
 <div class="avis avis-error" id="llistat-error" role="alert" hidden><strong>{% translate "No hem pogut carregar la llista." %}</strong> <button class="boto boto-petit" type="submit" form="llistat-form">{% translate "Torna-ho a provar" %}</button></div>
+{# La regió viva hi és sempre, encara buida: així el lector de pantalla diu l'avís quan surt. #}
+<div role="status"><p class="avis avis-avis" id="llistat-pendent" hidden>{% translate "Hi ha filtres sense aplicar: prem «Filtra»." %}</p></div>
 <script src="{% static 'js/llistat.js' %}" defer></script>

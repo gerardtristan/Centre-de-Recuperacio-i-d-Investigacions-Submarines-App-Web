@@ -90,9 +90,9 @@ def test_ca_m08_06_a_block_links_to_the_detail_only_with_the_module_permission(m
     licences = reverse("administration:licences")
     secretary = admin_client(make_admin(R.SECRETARY))  # DB1 i LC4
     history = admin_client(make_admin(R.HISTORY_DEPARTMENT))  # DB1 sense LC4
-    assert f'href="{licences}"' in main_of(secretary.get(URL).content.decode())
+    assert f'href="{licences}?estat=to_renew"' in main_of(secretary.get(URL).content.decode())
     page = main_of(history.get(URL).content.decode())
-    assert "Llicències per renovar" in page and f'href="{licences}"' not in page
+    assert "Llicències per renovar" in page and f'href="{licences}' not in page
     assert history.get(licences).status_code == 404
 
 

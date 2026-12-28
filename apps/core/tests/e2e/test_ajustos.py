@@ -68,7 +68,7 @@ def test_administrator_changes_a_value_and_treasurer_only_sees_it(page, live_ser
     menu_entry(page, "Ajustos").click()
     page.get_by_role("link", name="Ajustos de pagaments").click()
     page.get_by_role("link", name=f"Historial: {LABEL}").click()
-    expect(page.get_by_text("Pots veure aquest valor, però no canviar-lo.")).to_be_visible()
+    expect(page.locator(".mode-consulta")).to_be_visible()
     expect(page.get_by_role("button", name="Desa el valor")).to_have_count(0)
     review("nomes-consulta")
 
@@ -109,7 +109,7 @@ def test_treasurer_schedules_a_member_price_and_edits_the_reminders(page, live_s
 
     page.get_by_role("link", name="Ajustos de socis").click()
     page.get_by_role("link", name="Historial: Text del darrere del carnet").click()
-    expect(page.get_by_text("Pots veure aquest valor, però no canviar-lo.")).to_be_visible()
+    expect(page.locator(".mode-consulta")).to_be_visible()
 
 
 def test_treasurer_moves_a_return_code_to_another_action(page, live_server, review):

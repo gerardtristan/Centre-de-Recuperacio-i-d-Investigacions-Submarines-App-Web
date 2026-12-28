@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n payments_money %}
+{% load consulta i18n payments_money %}
 {# ENC-022 (a): fitxa d'un centre de busseig amb les tarifes de lloguer per tipus de material (T-M03-05 i T-M03-25; RN-M03-06 i 26; MT8). Sense MT8, «no trobat»; amb MT8 de consulta es veu sense formularis, i el servidor i el servei ho tornen a comprovar. Una tarifa nova és una versió amb data no anterior a avui i motiu: la vella no es toca, va al registre i avisa el tresorer i la junta (RN-AJ-04). Retirar una línia no en crea cap versió. Un centre desactivat no surt en assignacions noves. Cap preu escrit al codi. #}
 {% block title %}{{ centre.name }} · {% translate "Centres i tarifes" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -9,6 +9,7 @@
     <h1>{{ centre.name }}</h1>
     <p>{% if centre.active %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Actiu" %}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {% translate "Desactivat" %}</span>{% endif %}</p>
   </header>
+  {% mode_consulta %}
   {% include "activities/_missatges.html" %}
   <dl class="dades-soci">
     <div><dt>{% translate "Adreça" %}</dt><dd>{{ centre.address|default:"—" }}</dd></div>

@@ -51,9 +51,10 @@ def in_words(day: datetime.date) -> str:
                    "year": day.year}  # fmt: skip
 
 
-def note(value, start: datetime.date | None = None) -> str:
+def note(value, start: datetime.date | None = None, hour_unset=False) -> str:
     """El valor del camp en paraules; amb `start`, quants dies falten d'aquell termini a l'inici.
-    Són dies naturals i només s'ensenyen: cap termini no es calcula aquí."""
+    Són dies naturals i només s'ensenyen: cap termini no es calcula aquí. Amb `hour_unset`, el dia
+    l'ha triat el calendari i l'hora no l'ha triada ningú: si encara és les 00:00, es diu."""
     day = parse(value)
     if day is None:
         return ""
@@ -62,7 +63,7 @@ def note(value, start: datetime.date | None = None) -> str:
         n = (start - day).days
         before = ngettext("%(n)s dia abans de l'inici", "%(n)s dies abans de l'inici", n) % {"n": n}
         text = f"{text}, {before if n else _('el mateix dia que comença')}"
-    if str(value)[10:] == "T00:00":  # el calendari tria el dia, però no l'hora
+    if hour_unset and str(value)[10:] == "T00:00":
         return f"{text}. " + _("Comprova l'hora: ara són les 00:00.")
     return f"{text}."
 
@@ -73,7 +74,7 @@ def midnights(form, *names) -> list[str]:
     return [
         text % {"field": form.fields[name].label}
         for name in names
-        if name in form.changed_data
+        if form.fields[name].widget.hour_unset
         and timezone.localtime(form.cleaned_data[name]).time() == datetime.time()
     ]
 
@@ -101,6 +102,7 @@ class _Calendar:
     aquest és un termini que hi compta enrere."""
 
     template_name = "core/_camp_data.html"
+    hour_unset = False
 
     def __init__(self, label="", start="", attrs=None, format=None):
         self.label, self.start, self.start_day = label, start, None
@@ -113,11 +115,12 @@ class _Calendar:
         described = widget["attrs"].get("aria-describedby", "")
         widget["attrs"]["aria-describedby"] = f"{described} {note_id}".strip()
         return context | {
-            "note": note(widget["value"], self.start_day),
+            "note": note(widget["value"], self.start_day, self.hour_unset),
             "note_id": note_id,
             "day": parse(widget["value"]),
             "label": self.label,
             "start": self.start,
+            "hour_unset": self.hour_unset,
         }
 
 
@@ -127,3 +130,7 @@ class DateInput(_Calendar, forms.DateInput):
 
 class DateTimeInput(_Calendar, forms.DateTimeInput):
     input_type = "datetime-local"
+
+    def value_from_datadict(self, data, files, name):
+        self.hour_unset = bool(data.get(f"{name}_sense_hora"))  # l'escriu camp-data.js
+        return super().value_from_datadict(data, files, name)

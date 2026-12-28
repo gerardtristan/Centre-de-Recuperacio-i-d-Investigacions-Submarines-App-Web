@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load consulta i18n %}
 {# ENC-039: tipus de material (T-M03-02; VC-27; MT8), amb les peces de «Centres i tarifes». Sense MT8, «no trobat»; amb MT8 de consulta es veu la llista sense formularis ni enllaços, i el servidor i el servei ho tornen a comprovar. Un tipus no s'esborra: es desactiva a la fitxa. Cap dada personal. #}
 {% block title %}{% translate "Tipus de material" %} · C.R.I.S.{% endblock %}
 {% block content %}
@@ -8,6 +8,7 @@
     <h1>{% translate "Tipus de material" %}</h1>
     <p class="text-2">{% translate "La llista que surt a l'inventari, a les tarifes dels centres i al material de les activitats." %}</p>
   </header>
+  {% mode_consulta %}
   {% include "activities/_missatges.html" %}
   <table class="taula">
     <caption>{% blocktranslate with total=types|length %}{{ total }} tipus{% endblocktranslate %}</caption>

@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load consulta i18n %}
 {# T-M09A-10c (P-M09A-F, pas 3; RN-M09A-11, 18 i 21; CA-M09A-08, 15, 16 i 20): la justificació d'una sol·licitud. Sense wireframe propi; només components existents. Seguretat: AJ7 per veure-la (sense, «no trobat»); generar demana AJ7 amb «Sí» i AJ12; descarregar és la vista `private_file` (AJ12, desxifrat i amb registre); enviar demana AJ7 i, a partir de la versió 2, un requeriment obert. Amagar un botó no és cap control: els serveis ho tornen a comprovar. Cap dada personal: les despeses surten pel número i el motiu. #}
 {% block title %}{% translate "Justificació de l'ajut" %} · C.R.I.S.{% endblock %}
 {% block content %}
@@ -8,6 +8,7 @@
     <h1>{% translate "Justificació de l'ajut" %}</h1>
     <p class="text-2">{% blocktranslate with call=application.call.name body=application.call.body ref=application.pk status=application.get_status_display %}{{ call }} ({{ body }}) · Sol·licitud núm. {{ ref }} · {{ status }}{% endblocktranslate %}</p>
   </header>
+  {% mode_consulta application %}
   {% for message in messages %}
     {% if message.level_tag == "error" %}<div class="avis avis-error" role="alert">{{ message }}</div>
     {% else %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endif %}
