@@ -99,6 +99,7 @@ def test_the_missing_copy_says_what_it_is_for_and_when_it_goes(
         client = login_as(account, area)
         for url in urls:
             assert MISSING not in page(client, url), url
+        assert "La còpia del DNI s'esborra sola quan s'acaba el tràmit" in page(client, urls[-1])
 
 
 def test_the_member_record_shows_what_each_account_may_open(

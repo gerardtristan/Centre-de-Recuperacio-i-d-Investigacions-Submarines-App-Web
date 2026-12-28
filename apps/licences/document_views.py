@@ -113,6 +113,10 @@ def documents_view(request, licence_id=None, filing_id=None):
         "rows": rows,
         "form": form if types else None,
         "identity_missing": missing,
+        "identity_kept": any(
+            row["attachment"].file_id and row["attachment"].document_type.is_identity
+            for row in rows
+        ),
         "identity_days": business_settings.get(documents.IDENTITY_DAYS_KEY),
         "months": business_settings.get(documents.RETENTION_KEY),
     }

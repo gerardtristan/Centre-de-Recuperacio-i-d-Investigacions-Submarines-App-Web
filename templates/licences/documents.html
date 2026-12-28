@@ -52,6 +52,7 @@
       </table>
       {% else %}<p>{% translate "Encara no hi ha cap document." %}</p>{% endif %}
       {% if licence %}<p class="text-2">{% blocktranslate count months=months %}Els fitxers s'esborren sols {{ months }} mes després que caduqui la llicència.{% plural %}Els fitxers s'esborren sols {{ months }} mesos després que caduqui la llicència.{% endblocktranslate %}</p>{% endif %}
+      {% if identity_kept %}<p class="text-2">{% blocktranslate count days=identity_days %}La còpia del DNI s'esborra sola quan s'acaba el tràmit i, com a màxim, al cap d'{{ days }} dia.{% plural %}La còpia del DNI s'esborra sola quan s'acaba el tràmit i, com a màxim, al cap de {{ days }} dies.{% endblocktranslate %}</p>{% endif %}
     </section>
 
     {% if form %}
