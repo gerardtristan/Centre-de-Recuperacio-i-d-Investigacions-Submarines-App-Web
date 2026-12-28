@@ -311,6 +311,7 @@ def every_address():
         "activity_environment": one_of_each(green, "status"),
         "activity_participants": activities,
         "activity_margin": activities,
+        "licence_documents": one_of_each(Licence.objects.all(), "status"),
         "equipment_activity_assignments": activities,
     }
     for name in SCREENS:
