@@ -31,6 +31,8 @@ PAGES = [
     (("members:erase",), "members:profile"),
     (("members:export_data",), "members:profile"),
     (("members:card_renew",), "members:card"),
+    (("licences:documents", 1), "members:profile"),  # ENC-134
+    (("licences:filing_identity", 1), "activities:my_certifications"),  # ENC-134
     (("accounts:totp_enrol",), "accounts:security"),
     (("activities:my_certification_photo", 1), "activities:my_certifications"),  # T-DX-117
 ]

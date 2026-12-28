@@ -60,6 +60,9 @@ def test_from_the_list_to_the_file(page, live_server, world, review):
     expect(main).to_contain_text("Encara no té compte")
     expect(main).not_to_contain_text("600000000")  # el tresorer no té P25
     expect(page.locator("#pagaments .seccio-resum")).to_contain_text("60,00 € pendents")
+    owed = page.locator("#pendent")  # com el dibuix c2b: a la vista, sense obrir cap secció
+    expect(owed).to_contain_text("60,00 € pendents")
+    expect(owed).to_contain_text("Curs inicial (prova)")
     for key in ("activitats", "pagaments"):
         page.locator(f"#{key} > summary").focus()
         page.keyboard.press("Enter")
@@ -80,6 +83,7 @@ def test_the_manager_arrives_from_the_participants(page, live_server, world, rev
     expect(main).to_contain_text("600000000")
     page.locator("#activitats > summary").click()
     expect(page.locator("#activitats tbody tr")).to_have_count(1)
+    expect(page.locator("#pendent")).to_have_count(0)  # sense B6, cap import
     expect(main).to_contain_text("Curs inicial")
     for hidden in ("Neteja de fons", "Pagaments", "00000000T"):
         expect(main).not_to_contain_text(hidden)
@@ -92,7 +96,9 @@ def test_the_secretary_sends_the_account_invitation_again(page, live_server, wor
     login_admin(page, live_server.url, make_admin("secretaria.prova", "secretary").login)
     url = reverse("administration:non_member_detail", args=[guest.pk])
     page.goto(f"{live_server.url}{url}")
-    page.get_by_role("button", name="Envia la invitació del compte").focus()
+    banner = page.locator("#sense-compte")
+    expect(banner).to_contain_text("Encara no té compte.")
+    banner.get_by_role("button", name="Envia la invitació del compte").focus()
     page.keyboard.press("Enter")
     expect(page.get_by_role("status")).to_contain_text("Invitació enviada")
     expect(page.locator("main")).to_contain_text("Última invitació:")

@@ -25,9 +25,6 @@ STANDALONE = {
     "administration:totp_enrol",
     "administration:private_file",
     "administration:licence_document",  # ENC-134: un fitxer, no una pantalla
-    # ENC-134: s'obren des del llistat i des de la fitxa; l'entrada que marquen, per a DISSENY.
-    "administration:licence_documents",
-    "administration:filing_identity",
     # T-M07-06b: la vista prèvia (dins de l'editor) i les accions de l'editor, només POST.
     "administration:website_page_preview",
     "administration:website_page_autosave",
@@ -104,6 +101,18 @@ def test_the_parent_entry_is_current_on_its_sub_page(login_as, make_admin, page,
     response = login_as(make_admin(role), AREA_ADMIN).get(reverse(page))
     assert response.status_code == 200
     assert f'<a href="{reverse(parent)}" aria-current="page">' in response.content.decode()
+
+
+@pytest.mark.parametrize(
+    ("page", "parent"),
+    [
+        ("administration:licence_documents", "administration:licences"),
+        ("administration:filing_identity", "administration:filings"),
+    ],
+)
+def test_the_document_screens_mark_their_list(page, parent):
+    """ENC-134: s'obren des del llistat i marquen la seva entrada."""
+    assert page in {name: kids for name, _label, kids in ENTRIES}[parent]
 
 
 @pytest.mark.django_db

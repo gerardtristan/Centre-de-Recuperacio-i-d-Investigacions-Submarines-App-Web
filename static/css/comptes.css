@@ -237,6 +237,7 @@ figure { margin: 0; }
 .lateral-fletxa { margin-left: auto; transition: transform var(--m-rapid) var(--m-corba); }
 .lateral-grup details[open] > summary .lateral-fletxa { transform: rotate(180deg); }
 .lateral-grup details > ul { padding: 0 0 var(--e-2) calc(var(--icona) + var(--e-3)); }
+.lateral-grup details > ul a { padding-inline-end: var(--e-1); }  /* ENC-138: els noms llargs, en dues línies com a molt; el text continua alineat amb el nom del grup */
 /* Carril de la tauleta (§5.1): amb JavaScript (menu-admin.js), de 600 a 1023 px la barra és un carril de
    --lateral-carril amb la icona de cada grup; tocar-ne un n'obre les entrades al costat. «Menú» obre la
    barra sencera amb els noms. Sense JavaScript, la barra sencera, com fins ara. */
