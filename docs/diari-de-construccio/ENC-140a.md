@@ -2,7 +2,7 @@
 
 | Data i hora (Europa/Madrid) | Commit | Proves | CI |
 |---|---|---|---|
-| 28/12/2026 17:26 | 13fadf5a | Més de 9.000 unitàries i 32 de navegador (les dels fitxers tocats) | [A comprovar] |
+| 28/12/2026 17:25 | 13fadf5a | Més de 9.000 unitàries i 32 de navegador (les dels fitxers tocats) | [A comprovar] |
 
 **En tres línies:** quan algú que no és soci s'inscriu al taulell o demana una llicència, ara rep un correu per crear el seu compte. En entrar-hi troba les seves inscripcions i el que li queda per pagar. L'enllaç per pagar sense entrar continua arribant com fins ara.
 
