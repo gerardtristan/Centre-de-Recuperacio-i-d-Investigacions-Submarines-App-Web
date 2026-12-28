@@ -3,14 +3,13 @@
 {# ENC-170: un mes del calendari, per triar un dia d'un camp de data (dins de la finestra comuna, static/js/camp-data.js) o, sense JavaScript, per consultar-lo. Graella de dates amb un sol dia al recorregut del tabulador (patró «date picker dialog» de l'ARIA APG). Seguretat i privacitat: només lectura; el que hi ha programat ja ve filtrat pel servidor amb els permisos del compte, i no es diu que n'hi hagi més. #}
 {% block title %}{% translate "Calendari" %} · C.R.I.S.{% endblock %}
 {% block content %}
-  <section id="calendari-mes" data-dialeg-contingut aria-labelledby="calendari-titol">
+  <section id="calendari-mes" class="calendari-mes" data-dialeg-contingut aria-labelledby="calendari-titol">
     <h1 id="calendari-titol">{% if pick %}<span data-camp></span>{% endif %}{{ first|date:"F Y"|capfirst }}</h1>
     <nav class="accions" aria-label="{% translate 'Canvia de mes' %}">
       <a class="boto boto-petit" id="calendari-abans" data-mes href="{% url 'administration:calendar_month' %}?data={{ previous|date:'Y-m-d' }}{% if pick %}&amp;tria=1{% endif %}">{% translate "Abans" %}<span class="visualment-amagat">: {{ previous|date:"F Y" }}</span></a>
       <a class="boto boto-petit" id="calendari-despres" data-mes href="{% url 'administration:calendar_month' %}?data={{ next|date:'Y-m-d' }}{% if pick %}&amp;tria=1{% endif %}">{% translate "Després" %}<span class="visualment-amagat">: {{ next|date:"F Y" }}</span></a>
     </nav>
     {# Una casella per dia (e_dates.png). El nom hi surt quan la graella és ampla; en estret, les marques. Tot el que hi ha es torna a dir a la llista de sota i a l'`aria-label` del botó. #}
-    <div class="calendari-mes">
       <table class="calendari-graella"{% if pick %} role="grid"{% endif %} aria-labelledby="calendari-titol">
         <thead><tr>{% for day in weekdays %}<th scope="col" abbr="{{ day|date:'l' }}">{{ day|date:"D"|lower }}</th>{% endfor %}</tr></thead>
         <tbody>
@@ -29,10 +28,9 @@
           {% endfor %}
         </tbody>
       </table>
-    </div>
     {% if listed %}
       <ul class="calendari-llista">{% for cell in listed %}<li><strong>{{ cell.day|date:"D d/m"|lower }}</strong> {% if cell.club_day %}{{ cell.club_day.reason }}{% if cell.titles %} · {% endif %}{% endif %}{{ cell.titles|join:" · " }}</li>{% endfor %}</ul>
-      <p class="ajuda">{% translate "F: festiu. T: el club tanca. El número: quantes activitats hi ha aquell dia. Es pot triar qualsevol dia." %}</p>
+      <p class="ajuda">{% translate "F: festiu. T: el club tanca." %} <span class="calendari-peu-numero">{% translate "El número: quantes activitats hi ha aquell dia." %}</span> {% translate "Es pot triar qualsevol dia." %}</p>
     {% else %}
       <p class="ajuda">{% translate "Aquest mes no hi ha cap festiu, cap dia tancat ni cap activitat." %}</p>
     {% endif %}

@@ -298,6 +298,7 @@ ENTRIES = (
             "administration:activity_outing_add",
             "administration:activity_detail",
             "administration:activity_edit",
+            "administration:session_series",  # ENC-170: s'obre des de la fitxa
             "administration:activity_environment",  # T-M02-20b: s'obre des de la fitxa
             "administration:activity_message",  # T-M02-21c: s'obre des de la fitxa
             # T-DX-236 (P1-10): els participants, l'horari i el marge també s'obren des de la fitxa

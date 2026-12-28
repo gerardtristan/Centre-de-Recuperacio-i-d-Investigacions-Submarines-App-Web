@@ -293,6 +293,8 @@
    dia tancat, amb el fons d'avís i F o T. El nom (de l'activitat o del dia), quan la graella és ampla; si
    no, el número d'activitats. */
 .calendari-mes { container: mes / inline-size; }
+/* La finestra del calendari, prou ampla perquè un mot com «Manteniment» càpiga en una casella */
+@media (min-width: 600px) { .dialeg-comu:has(.calendari-mes) { width: min(42rem, calc(100vw - 2 * var(--e-4))); } }
 .calendari-graella { inline-size: 100%; table-layout: fixed; border-collapse: separate; border-spacing: var(--e-1); }
 .calendari-graella th { padding: 0; color: var(--c-text-2); font-size: var(--t-xs); text-align: center; }
 .calendari-graella td { padding: 0; block-size: 1px; vertical-align: top; }  /* 1px: el fill pot fer tota l'alçada de la fila */
@@ -313,8 +315,13 @@ button.calendari-dia { cursor: pointer; }
 @container mes (min-width: 28rem) {
   .calendari-dia { min-block-size: calc(var(--tactil) + var(--e-5)); }
   .calendari-nom { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; font-size: var(--t-xs); overflow-wrap: anywhere; hyphens: auto; }
-  .calendari-quants { display: none; }
+  .calendari-quants, .calendari-peu-numero { display: none; }
 }
+
+/* Sessions que es repeteixen (ENC-170): la data i el seu «Treu la sessió», a la mateixa fila */
+.sessio-data { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--e-2) var(--e-3); }
+.sessio-data > .camp { flex: 0 1 11rem; }  /* la nota del dia es parteix aquí, sense eixamplar la columna */
+.sessio-data > .camp + div { margin-block-start: calc(var(--t-s) * var(--a-text) + var(--e-1)); }  /* salta l'etiqueta: la casella, a l'altura del camp */
 
 /* Camp d'import (ENC-163; sistema de disseny §6.38): el «€» a la vista, dins i a la dreta, i les
    xifres tabulars alineades a la dreta */

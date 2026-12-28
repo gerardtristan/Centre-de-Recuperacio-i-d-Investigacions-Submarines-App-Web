@@ -17,6 +17,19 @@ from .conftest import login_admin, make_admin
 pytestmark = pytest.mark.e2e
 HTMX = 30_000
 OPEN_START = re.compile("Obre el calendari ?: Data d'inici")
+SPLIT_WORDS_JS = """() => [...document.querySelectorAll('dialog[open] .calendari-nom')]
+  .flatMap(cell => {
+  const range = document.createRange();
+  return [...cell.textContent.matchAll(/\\S+/g)].filter(word => {
+    range.setStart(cell.firstChild, word.index);
+    range.setEnd(cell.firstChild, word.index + word[0].length);
+    return range.getClientRects().length > 1;
+  }).map(word => word[0]);
+})"""
+GRID_OVERFLOW_JS = """() => {
+  const grid = document.querySelector('dialog[open] table').getBoundingClientRect();
+  return grid.right - document.documentElement.clientWidth;
+}"""
 
 
 @pytest.fixture
@@ -53,6 +66,14 @@ def test_a_day_is_picked_with_the_mouse_and_the_deadline_is_told(
         timeout=HTMX
     )
     expect(dialog.get_by_text("Illes d'exemple").first).to_be_visible()
+    # A l'escriptori, cap nom de casella no es parteix a mig mot, i el peu no explica cap número.
+    assert page.evaluate(SPLIT_WORDS_JS) == []
+    expect(dialog.get_by_text("quantes activitats hi ha")).to_be_hidden()
+    page.set_viewport_size({"width": 390, "height": 844})  # estrènyer amb el calendari obert
+    assert page.evaluate(GRID_OVERFLOW_JS) <= 0
+    assert round(dialog.bounding_box()["width"]) == 390  # de banda a banda
+    expect(dialog.get_by_text("quantes activitats hi ha")).to_be_visible()
+    page.set_viewport_size({"width": 1280, "height": 720})
     review("calendari-obert")
     dialog.get_by_role(
         "button", name="divendres 26 de març de 2027. Festiu: Divendres Sant"
