@@ -1,5 +1,5 @@
-{% load i18n %}{# ENC-165 (a), Horario de l'administració (design-system §6.43). `setmana`: {titol, abans_url, avui_url, despres_url, dies: [{data (date), url, avui, tancat (motiu o buit), sessions: [{titol, url, tipus: curs|sortida, tipus_nom, hores, lloc, instructors (text), xoc}]}]}. Només pinta el que el servidor hi passa, ja filtrat pels permisos del compte. Cal horario.css. #}
-<section class="horario" aria-labelledby="setmana-titol">
+{% load i18n %}{# ENC-165 (a), Horario de l'administració (design-system §6.43). `setmana`: {titol, abans_url, avui_url, despres_url, dies: [{data (date), url, avui, tancat (motiu o buit), sessions: [{titol, url, tipus: curs|activitat, tipus_nom, hores, lloc, instructors (text), xoc}]}]}. Només pinta el que el servidor hi passa, ja filtrat pels permisos del compte. Cal horario.css. #}
+<section class="horario setmana" aria-labelledby="setmana-titol">
   <header class="horario-cap">
     <h2 id="setmana-titol">{{ setmana.titol }}</h2>
     <nav class="horario-navega" aria-label="{% translate 'Canvia de setmana' %}">
@@ -20,7 +20,7 @@
                 <span class="xip tipus-{{ s.tipus }}">{{ s.tipus_nom }}</span>
                 <strong><a href="{{ s.url }}">{{ s.titol }}</a></strong>
                 <span class="horario-dades">{{ s.hores }}{% if s.lloc %} · {{ s.lloc }}{% endif %}</span>
-                {% if s.instructors %}<span class="horario-dades">{{ s.instructors }}</span>{% endif %}
+                {% if s.instructors %}<span class="horario-dades horario-instructors">{{ s.instructors }}</span>{% endif %}
                 {% if s.xoc %}<span class="estat estat-avis"><span aria-hidden="true">!</span> {% translate "Xoc" %}</span>{% endif %}
               </li>
             {% empty %}

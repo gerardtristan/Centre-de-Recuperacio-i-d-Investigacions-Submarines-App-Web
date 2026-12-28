@@ -1,5 +1,5 @@
-"""ENC-165 (a) (§6.43): el calendari de l'administració. A l'escriptori, els dies en columnes; al
-mòbil, una agenda."""
+"""ENC-165 (a) (§6.43): el calendari de l'administració. A l'escriptori, la setmana en set
+columnes; al mòbil, una agenda."""
 
 import pytest
 from playwright.sync_api import expect
@@ -20,7 +20,12 @@ def test_the_week_the_clashes_and_the_day(page, live_server, builder, member, se
     days = page.locator(".horario-dia")
     page.set_viewport_size({"width": 1280, "height": 900})
     settle(page)
-    assert days.nth(1).bounding_box()["x"] > days.nth(0).bounding_box()["x"]
+    # La setmana és una graella: els set dies en una sola fila, i cap targeta no desborda.
+    assert len({round(days.nth(i).bounding_box()["y"]) for i in range(7)}) == 1
+    cards = page.locator(".setmana .horario-acte")
+    assert all(
+        cards.nth(i).evaluate("c => c.scrollWidth <= c.clientWidth") for i in range(cards.count())
+    )
     page.set_viewport_size({"width": 390, "height": 844})
     settle(page)
     assert days.nth(1).bounding_box()["y"] > days.nth(0).bounding_box()["y"]

@@ -7,7 +7,7 @@ from django.utils.translation import gettext_lazy as _
 
 TITLE = _("Calendari de l'administració")
 
-COURSE, OUTING = ("curs", _("Curs")), ("sortida", _("Sortida"))
+COURSE, OUTING = ("curs", _("Curs")), ("activitat", _("Sortida"))
 
 
 def _session(titol, kind, hores, lloc, instructors, **extra):

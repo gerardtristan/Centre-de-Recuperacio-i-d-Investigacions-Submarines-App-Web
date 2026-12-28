@@ -1,4 +1,4 @@
-{% load i18n %}{# ENC-165 (a), Asueto (§6.43). `dia`: {data (date), abans_url, setmana_url, despres_url, tancat (motiu o buit), sessions: [{titol, url, tipus: curs|sortida, tipus_nom, hores, lloc, instructors (text), inscrits (nombre), inscrits_url, xocs (textos), reassigna_url}], material: {surt: [{nom, per}], torna: [...]} (només amb permís de material)}. Els noms dels inscrits no hi surten: es veuen a l'activitat. Cal horario.css. #}
+{% load i18n %}{# ENC-165 (a), Asueto (§6.43). `dia`: {data (date), abans_url, setmana_url, despres_url, tancat (motiu o buit), sessions: [{titol, url, tipus: curs|activitat, tipus_nom, hores, lloc, instructors (text), inscrits (nombre), inscrits_url, xocs (textos), reassigna_url}], material: {surt: [{nom, per}], torna: [...]} (només amb permís de material)}. Els noms dels inscrits no hi surten: es veuen a l'activitat. Cal horario.css. #}
 <section class="horario" aria-labelledby="dia-titol">
   <header class="horario-cap">
     <h2 id="dia-titol">{{ dia.data|date:"l d/m/Y"|capfirst }}</h2>

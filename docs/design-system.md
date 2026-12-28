@@ -942,11 +942,11 @@ Recursos Horario, Solape i Asueto. Mostra, amb dades inventades: `/en-construcci
 
 | Peça | Què és | Buit |
 |---|---|---|
-| `core/calendari/_setmana.html` (`setmana`) | una entrada per dia, que porta al dia; al mòbil, agenda; a l'escriptori, en columnes. El dia tancat porta el motiu | «Cap sessió» a cada dia sense |
+| `core/calendari/_setmana.html` (`setmana`) | una entrada per dia, que porta al dia. Quan el cos fa 52rem o més, graella de dilluns a diumenge amb la targeta compacta (sense instructors, que són al dia); si no, un dia sota l'altre. El dia tancat porta el motiu | «Cap sessió» a cada dia sense |
 | `core/calendari/_xocs.html` (`xocs`) | un `avis avis-avis` amb quants n'hi ha i, per a cadascun, qui o què, quan i les sessions | no surt |
 | `core/calendari/_dia.html` (`dia`) | les sessions del dia amb qui hi ha, quants inscrits (els noms, a l'activitat), els xocs i «Canvia qui la dona»; a sota, el material que surt i torna | «Aquest dia no hi ha cap sessió.» i «Res» |
 
-- **Tipus:** `xip tipus-curs` o `xip tipus-sortida`, sempre amb el nom: el color no és l'únic senyal. Els xocs es diuen amb «! Xoc», a més de la vora.
+- **Tipus:** `xip tipus-curs` o `xip tipus-activitat`, sempre amb el nom: el color no és l'únic senyal. Els xocs es diuen amb «! Xoc», a més de la vora.
 - **Carregant** i **error:** les pinta el servidor; no hi ha cap estat propi.
 - **Permisos:** la peça només pinta el que rep. Qui no en pot canviar l'instructor no rep `reassigna_url`, i sense permís de material no rep `material`.
 
