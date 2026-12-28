@@ -9,6 +9,7 @@ from .views import admin_certification_import as certification_import
 from .views import admin_certifications as certifications
 from .views import admin_filings as filings
 from .views import admin_places as places
+from .views import admin_series as series
 from .views import (
     assessment,
     attendance,
@@ -36,6 +37,9 @@ urlpatterns = [
         name="activity_desk_person_search",
     ),
     path("activitats/<int:pk>/edita/", activities.activity_edit_view, name="activity_edit"),
+    path(
+        "activitats/<int:pk>/sessions/serie/", series.session_series_view, name="session_series"
+    ),  # ENC-170
     path("activitats/llocs/", places.places_view, name="places"),
     path("activitats/llocs/nou/", places.place_add_view, name="place_add"),
     path("activitats/llocs/afegeix/", places.place_quick_add_view, name="place_quick_add"),

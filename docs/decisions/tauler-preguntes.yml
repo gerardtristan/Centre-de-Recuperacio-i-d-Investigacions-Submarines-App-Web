@@ -191,6 +191,18 @@ opcions:
       publicat, i caldria avisar els inscrits.
     data: 2026-12-27
 
+  P-1278:
+    opcions:
+      A: "Sí, amb un avís abans de desar."
+      B: "Sí, i en desar es mou sola la data de final de l'activitat."
+      C: "No: primer cal canviar les dates de l'activitat."
+      D: "Una altra opció: la dius tu."
+    recomanada: A
+    perque: >-
+      Un curs s'allarga sovint per una sessió de recuperació. Amb B, la data de final canviaria sense que
+      ningú l'hagués decidit, i s'avisaria els inscrits.
+    data: 2026-12-28
+
   P-1294:
     opcions:
       A: "Com és ara: la fitxa del pagament diu el número del rebut i si és anul·lat; el document només l'obre qui paga."

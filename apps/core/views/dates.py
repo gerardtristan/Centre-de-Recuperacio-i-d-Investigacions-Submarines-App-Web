@@ -74,7 +74,8 @@ def calendar_day_view(request):
     day = dates.parse(value)
     if day is None:
         return HttpResponse("")
-    said = [dates.note(value, dates.parse(request.GET.get("inici")))]
+    start, unset = dates.parse(request.GET.get("inici")), request.GET.get("sense_hora")
+    said = [dates.note(value, start, bool(unset))]
     if club_day := club_calendar.on(day):
         said.append(f"{club_day.reason}.")
     return HttpResponse(escape(" ".join(said)))
