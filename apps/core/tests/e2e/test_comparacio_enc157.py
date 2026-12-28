@@ -8,6 +8,9 @@ from .test_carnet_079 import login_personal
 
 pytestmark = pytest.mark.e2e
 
+ANIMATIONS_JS = "e => e.getAnimations({subtree: true}).length"
+DURATION_JS = "e => getComputedStyle(e, '::details-content').transitionDuration"
+
 
 def test_comparison_gestures_work_by_keyboard(page, live_server, builder, member, settings, review):
     settings.SHOW_UNDER_CONSTRUCTION = True
@@ -26,7 +29,23 @@ def test_comparison_gestures_work_by_keyboard(page, live_server, builder, member
     )
     review("comparacio")
 
+    # Recoveco: en carregar no es mou res; en obrir la secció, el contingut baixa.
+    section = page.locator("details.seccio-plegable")
+    assert section.evaluate(ANIMATIONS_JS) == 0
+    section.locator("summary").press("Enter")
+    assert section.evaluate(ANIMATIONS_JS) > 0
+
+    # Hojaldre: en obrir la segona finestra, la primera s'enfonsa.
+    page.get_by_text("Obre una finestra").press("Enter")
+    page.get_by_text("Obre'n una altra a sobre").press("Enter")
+    sunk = page.locator("dialog.dialeg-enfonsat")
+    expect(sunk).to_have_count(1)
+    review("hojaldre")
+    page.keyboard.press("Escape")
+    expect(sunk).to_have_count(0)
+
     page.emulate_media(reduced_motion="reduce")
     assert mark.evaluate("e => getComputedStyle(e).transitionDuration") == "0s"
+    assert set(section.evaluate(DURATION_JS).split(", ")) == {"0s"}
     step = page.locator(".tramite-pas.es-nou")
     assert step.evaluate("e => getComputedStyle(e, '::before').animationName") == "none"

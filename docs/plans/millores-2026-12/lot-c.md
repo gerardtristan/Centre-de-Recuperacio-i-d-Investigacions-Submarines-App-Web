@@ -45,7 +45,10 @@
 
 - **Què cal fer:** «Subscriptors» es queda com a pantalla a part, al grup de la web (resposta 3 = B, 26/12/2026). S'hi posa el patró del lot A: cercador per correu, estat, dates i ordre. Si el correu és el d'una persona, la fila enllaça a la seva fitxa; i la fitxa de l'usuari diu si rep el butlletí.
 - **On:** `website_subscribers` i `apps/website/newsletter.py`. Cap model nou.
-- **Criteris d'acceptació:** (1) la pantalla continua demanant WP7; (2) una subscripció no crea cap persona ni s'hi ajunta (P-492; RGPD art. 5.1.b); (3) sense permís per a la fitxa, no es diu que hi ha coincidència; (4) només s'hi veu el correu, l'estat i la data; (5) l'exportació CSV porta les files filtrades, i queda al registre.
+- **Criteris d'acceptació:** (1) la pantalla continua demanant WP7; (2) una subscripció no crea cap persona ni s'hi ajunta (P-492; RGPD art. 5.1.b); (3) sense permís per a la fitxa, no es diu que hi ha coincidència; (4) només s'hi veu el correu, l'estat i la data; (5) l'exportació CSV porta les files filtrades, només confirmades, i queda al registre.
+- **Què ja hi era (ENC-030 i ENC-121):** la pantalla amb WP7, la cerca pel correu, el filtre de dates, l'ordre, les pàgines i el CSV amb registre, que portava sempre tots els subscriptors.
+- **Com s'ha fet (28/12/2026):** el filtre «Estat» té «Confirmada» (d'inici, com fins ara) i «Pendent de confirmar» ([P-1287](../../decisions/pendents.md)); mai surten barrejades. Els pendents no surten mai al CSV: ningú no hi ha consentit. Una baixa no surt: ja no en queda el correu (M07-12). La data és la de confirmació o, si és pendent, la de la petició. La preferència deixa de sortir a la pantalla i es queda al CSV; els recomptes per preferència continuen a la pantalla d'enviar el butlletí.
+- **L'enllaç a la fitxa:** va sobre el correu, amb l'etiqueta `{% persona %}` de l'[ENC-122](lot-a.md#enc-122), sense el nom. Si més d'una persona fa servir el correu, no n'hi ha. Amb «dades mínimes» tampoc, perquè aquella fitxa no ensenya el correu. Que la fitxa digui si es rep el butlletí es fa a l'[ENC-138](#enc-138), amb `newsletter.receives_newsletter(email)`.
 
 <a id="enc-140"></a>
 ## ENC-140 · El compte és la norma · PILOT · L, en dues PR · `risc:alt` (autenticació i dades personals)

@@ -19,21 +19,24 @@ no s'encén a producció sense la P-42).
 
 import hashlib
 import secrets
+from collections import defaultdict
 from datetime import timedelta
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.db.models import Count, Max, Q
+from django.db.models import Count, Exists, F, Max, OuterRef, Q
+from django.db.models.functions import Lower
 from django.http import Http404
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from apps.core import audit, business_settings, consents, mail
-from apps.core.models import Consent, OutgoingEmail
+from apps.core import audit, business_settings, consents, listing, mail
+from apps.core.models import Consent, OutgoingEmail, Person
 from apps.core.permissions import has_perm
 from apps.core.persons import ANONYMOUS_EMAIL_DOMAIN
+from apps.members.models import MemberRequest
 from apps.members.roster import to_csv
 
 from . import clients
@@ -438,24 +441,92 @@ SUBSCRIBERS = "website.subscribers"  # WP7
 ACTION_EXPORTED = "website.subscribers_exported"
 
 
-def subscribers(actor):
-    """WP7 (ENC-030): qui rep el butlletí ara, per correu. Una baixa o un correu sense confirmar no
-    hi surten."""
+def subscribers(actor, data=None):
+    """WP7 (ENC-030 i 139): qui rep el butlletí ara o, amb el filtre «Pendent de confirmar», qui
+    l'ha demanat i encara no el rep; mai barrejats. Una baixa no hi surt: ja no té correu
+    (`forget`). `data`: els filtres vàlids de la barra. `date`: la de confirmació o, si és pendent,
+    la de la petició."""
     if not business_settings.get(ENABLED) or not has_perm(actor, SUBSCRIBERS):
         raise Http404
-    return recipients().order_by("email")
+    data = data or {}
+    if data.get("estat") == Status.PENDING:
+        rows = NewsletterSubscription.objects.filter(status=Status.PENDING)
+        rows = rows.annotate(date=F("requested_at"))
+    else:
+        rows = recipients().annotate(date=F("confirmed_at"))
+    rows = rows.filter(listing.between(data, "date__date"))
+    if text := data.get("q"):
+        rows = rows.filter(listing.matches(text, "email"))
+    return rows.order_by("email")
 
 
-def export_subscribers(*, actor, request=None) -> bytes:
-    """El CSV, protegit contra fórmules: només el correu i la preferència, que és el que cal per
-    enviar el butlletí. Mai l'enllaç de baixa. Queda al registre, sense cap correu (RN-M07-14)."""
-    rows = list(subscribers(actor).values_list("email", "preference"))
+def export_subscribers(*, actor, data=None, request=None) -> bytes:
+    """El CSV de les files filtrades, protegit contra fórmules: només el correu i la preferència,
+    que és el que cal per enviar el butlletí. Mai l'enllaç de baixa. Només confirmats, encara que
+    `data` demani els pendents: un correu sense confirmar no ha consentit res (P-1287). Queda al
+    registre amb els filtres, sense cap correu ni el text buscat (RN-M07-14)."""
+    data = {**(data or {}), "estat": ""}
+    rows = list(subscribers(actor, data).values_list("email", "preference"))
     content = to_csv([_("Correu"), _("Preferència")], rows)
+    filters = {
+        "search": bool(data.get("q")),
+        "from": str(data.get("des_de") or ""),
+        "to": str(data.get("fins_a") or ""),
+    }
     audit.record(
         ACTION_EXPORTED, actor=actor, request=request,
-        details={"rows": len(rows), "sha256": hashlib.sha256(content).hexdigest()},
+        details={
+            "rows": len(rows), "sha256": hashlib.sha256(content).hexdigest(), "filters": filters,
+        },
     )  # fmt: skip
     return content
+
+
+def receives_newsletter(email: str) -> bool:
+    """Si aquest correu rep ara el butlletí, per a la fitxa d'una persona (ENC-138 i 139). Només ho
+    mira: no crea ni ajunta cap persona (P-492). Amb el butlletí apagat no el rep ningú."""
+    return bool(business_settings.get(ENABLED)) and (
+        recipients().filter(email=normalise(email)).exists()
+    )
+
+
+def persons_by_email(emails) -> dict[str, Person]:
+    """La persona activa que fa servir cada correu, per enllaçar-ne la fitxa (ENC-139), amb una sola
+    consulta. Només es mira: no es desa enlloc (P-492). És seu el correu de contacte i el d'entrada
+    d'un compte personal actiu, que és verificat. Si també el té algú altre (una família, els avisos
+    d'un compte d'administrador o el representant d'un menor), no se sap de qui és i no hi surt."""
+    emails = {normalise(email) for email in emails}
+    guardian = MemberRequest.objects.filter(
+        person=OuterRef("pk"), guardian_email__iexact=OuterRef("contact_email")
+    ).exclude(guardian_email="")
+    rows = (
+        Person.objects.filter(status=Person.Status.ACTIVE)
+        .annotate(
+            contact=Lower("contact_email"),
+            login=F("accounts__login"),
+            notices=Lower("accounts__notification_email"),
+            verified=Q(accounts__kind="personal", accounts__status="active"),
+            of_guardian=Exists(guardian),
+        )
+        .filter(Q(contact__in=emails) | Q(login__in=emails) | Q(notices__in=emails))
+        .select_related("member")
+    )
+    holders, own = defaultdict(dict), set()
+    for person in rows:
+        for email, is_own in (
+            (person.contact, not person.of_guardian),
+            (person.login, person.verified),
+            (person.notices, False),
+        ):
+            holders[email][person.pk] = person
+            if is_own:
+                own.add((email, person.pk))
+    return {
+        email: person
+        for email in emails
+        for pk, person in holders[email].items()
+        if len(holders[email]) == 1 and (email, pk) in own
+    }
 
 
 def _require(actor, *, write=True):
