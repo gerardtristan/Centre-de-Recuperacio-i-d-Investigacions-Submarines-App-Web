@@ -2,7 +2,7 @@
 
 | Data i hora (Europa/Madrid) | Commit | Proves | CI |
 |---|---|---|---|
-| 28/12/2026 17:35 | 351cafd8 | 4.201 unitàries i 45 de navegador (les dels fitxers tocats) | [A comprovar] |
+| 28/12/2026 17:15 | 351cafd8 | 4.201 unitàries i 45 de navegador (les dels fitxers tocats) | [A comprovar] |
 
 **En tres línies:** cada persona del llistat de no socis té ara una fitxa, com la dels socis: dades, compte, activitats, pagaments i consentiments. Cada compte hi veu només el que els seus permisos ja li deixaven veure. El responsable de cursos hi arriba des dels participants i només hi troba el contacte i les inscripcions a les seves activitats.
 
