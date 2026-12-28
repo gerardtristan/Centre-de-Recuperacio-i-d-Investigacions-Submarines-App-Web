@@ -28,6 +28,7 @@
 - `apps/members/tests/test_mode_consulta_enc132.py` obre de debò les 36 pantalles amb el permís de mirar (surt, i diu qui) i, un per un, amb cada permís que hi fa canvis (no surt). També: dos rols, la matriu canviada, l'abast i que cap permís nou de consulta no quedi sense pantalla. I cada ajust, amb cada rol, contra el servei que decideix si es pot canviar.
 - `apps/core/tests/test_demo_year.py`: amb les dades de demostració carregades, obre cada pantalla amb cada rol i amb tots els permisos menys els de la taula. Falla si l'etiqueta surt al costat d'un enllaç o d'un formulari que canvia res. Comprovat: si es treu un permís de la taula, falla i diu quin botó hi sobra.
 - Al navegador, `test_mode_consulta_enc132.py`: la conciliació i els preus de les llicències.
+- Després de la segona revisió: l'etiqueta surt també a la fitxa del soci amb un permís que allà no ensenya cap botó, i la guàrdia mira cada pantalla també amb la vista sencera. 75 proves en verd, amb les de les dades de demostració.
 
 ## Evidències
 - Conciliació, [1280 px](captures/2026-12-28_0846_ENC-132c_conciliacio-consulta-1280.png) i [390 px](captures/2026-12-28_0846_ENC-132c_conciliacio-consulta-390.png); preus de llicència, [1280 px](captures/2026-12-28_0846_ENC-132c_preus-consulta-1280.png) i [390 px](captures/2026-12-28_0846_ENC-132c_preus-consulta-390.png).

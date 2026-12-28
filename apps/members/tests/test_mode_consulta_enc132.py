@@ -232,6 +232,16 @@ def test_to_revoke_a_mandate_one_must_see_it_whole(make_admin):
     assert "Administrador, Tresorer." in badge_for(make_admin(R.SECRETARY), url)
 
 
+@pytest.mark.parametrize("alone", ["members.edit_join_date", "core.charges.record_manual"])
+def test_a_permission_that_shows_nothing_alone_does_not_hide_the_badge(make_admin, alone):
+    # Amb dades mínimes i sense les quotes, cap dels dos no fa sortir cap botó a la fitxa.
+    RolePermission.objects.filter(role__code=R.PRESIDENT).delete()
+    give(R.PRESIDENT, "members.list", "minimal")
+    give(R.PRESIDENT, alone)
+    page = badge_for(make_admin(R.PRESIDENT), address("member_detail", None))
+    assert BADGE in page
+
+
 # --- La taula no pot quedar enrere ----------------------------------------------------------------
 
 # On porten els enllaços que només fan mirar. Qualsevol altre enllaç, botó o formulari al costat de
@@ -252,9 +262,9 @@ ONLY_TO_LOOK_AT = set(SCREENS) | {
     "payments_list",
     "treasury_settlements",
 }
-# Formularis que no canvien res: la cerca dels llistats, un CSV i la vista prèvia d'un text legal.
-SEARCHES = {"payments_mandates", "treasury_movements", "treasury_reconciliation", "licences"}
-HARMLESS_FORMS = SEARCHES | {"treasury_export", "activity_participants", "legal_text_detail"}
+# Formularis que no canvien res: un CSV i la vista prèvia d'un text legal. (La cerca dels llistats
+# es coneix per `llistat-form`.)
+HARMLESS_FORMS = {"treasury_export", "activity_participants", "legal_text_detail"}
 
 
 def one_of_each(rows, *fields):
@@ -307,6 +317,8 @@ def changes_beside_the_badge(client, url) -> set[str]:
         to = re.search(r'\b(?:href|action|formaction|hx-post)="([^"?#]*)', attributes)
         if "pestanya" in attributes:  # el menú: una altra pantalla, amb la seva etiqueta
             continue
+        if 'id="llistat-form"' in attributes:
+            continue
         if (tag == "form" and "post" not in attributes) or (tag == "button" and not to):
             continue
         name = resolve((to and to[1]) or url).url_name
@@ -334,15 +346,17 @@ def screens_that_lie(make_admin) -> dict[str, set[str]]:
                 give(role, code, permission.allowed_scopes[0])
     for name, url in addresses:
         view, groups = _codes(resolve(url))
-        look = next((s for s in CATALOG[view].allowed_scopes if s in READ_ONLY_SCOPES), "all")
-        with transaction.atomic():
-            RolePermission.objects.filter(
-                permission_code__in={c for g in groups for c in g}
-            ).delete()
-            for role in all_roles:
-                give(role, view, look)
-            assert BADGE in main(client, url), url
-            if found := changes_beside_the_badge(client, url):
-                lies.setdefault(f"{name} (falta a la taula)", set()).update(found)
-            transaction.set_rollback(True)
+        scopes = {s for s in CATALOG[view].allowed_scopes if s in READ_ONLY_SCOPES} or {"all"}
+        last = {group[-1] for group in groups}  # d'un parell, n'hi ha prou de treure'n un
+        if view not in last and not any(CATALOG[code].protected for code in last):
+            scopes.add("all")  # la vista sencera ensenya més coses que la de consulta
+        for look in sorted(scopes):
+            with transaction.atomic():
+                RolePermission.objects.filter(permission_code__in=last).delete()
+                for role in all_roles:
+                    give(role, view, look)
+                assert BADGE in main(client, url), url
+                if found := changes_beside_the_badge(client, url):
+                    lies.setdefault(f"{name} (falta a la taula)", set()).update(found)
+                transaction.set_rollback(True)
     return lies

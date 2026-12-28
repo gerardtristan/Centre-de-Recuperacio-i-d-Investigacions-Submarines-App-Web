@@ -42,7 +42,7 @@ SCREENS = {
         "members.list",
         (
             "members.edit",
-            "members.edit_join_date",
+            ("members.list", "members.edit_join_date"),  # P4 sencer: amb dades mínimes, no surt
             "members.requests.resolve_change",
             "members.licence_record.manage",
             "members.card.revoke",
@@ -52,8 +52,11 @@ SCREENS = {
             "core.people.manage",
             "core.gdpr.handle",
             "core.gdpr.register_in_person",
-            "core.charges.record_manual",
-            "payments.resend",
+            (
+                "members.fees.view",
+                "core.charges.record_manual",
+            ),  # sense P10, la fitxa no diu quotes
+            ("members.fees.view", "payments.resend"),
             "activities.certifications.manage",
         ),
     ),
