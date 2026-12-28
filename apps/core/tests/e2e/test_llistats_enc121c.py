@@ -9,9 +9,10 @@ from django.utils import timezone
 from playwright.sync_api import expect
 
 from apps.core import audit
-from apps.core.models import AuditEntry, Setting
+from apps.core.models import AuditEntry, Person, Setting
 from apps.equipment import inventory, reviews
 from apps.equipment.models import EquipmentItem, EquipmentType
+from apps.members.models import Member, MembershipType
 from apps.website import newsletter
 from apps.website.models import NewsletterSubscription
 
@@ -114,9 +115,45 @@ def test_the_messages_and_the_subscribers(page, live_server, transactional_db, r
     sort(page, "Correu")
     review("subscriptors-cerca")
     page_checks.expect_download(path)
-    with page.expect_download() as download:  # el botó del costat encara baixa el fitxer sencer
+    with page.expect_download() as download:  # ENC-139: el fitxer porta les files de la llista
         page.get_by_role("button", name="Descarrega el CSV").click()
-    assert "laia@example.org" in download.value.path().read_text(encoding="utf-8-sig")
+    file = download.value.path().read_text(encoding="utf-8-sig")
+    assert "biel@example.org" in file and "laia@example.org" not in file
+
+
+def test_enc_139_the_subscribers_by_state_and_their_file(
+    page, live_server, transactional_db, review
+):
+    Setting.objects.filter(key=newsletter.ENABLED).update(initial_value=True)
+    now = timezone.now()
+    for name, status in (("laia", "confirmed"), ("biel", "confirmed"), ("ona", "pending")):
+        NewsletterSubscription.objects.create(
+            email=f"{name}.un.correu.inventat.llarg@example.org", token=name, status=status,
+            requested_at=now, confirmed_at=now if status == "confirmed" else None,
+        )  # fmt: skip
+    person = Person.objects.create(
+        first_name="Laia", last_name="Inventada", origin="in_person",
+        contact_email="laia.un.correu.inventat.llarg@example.org",
+    )  # fmt: skip
+    Member.objects.create(
+        person=person, member_number=1954, type=MembershipType.objects.get(code="full"),
+        status="active", joined_on=now.date(),
+    )  # fmt: skip
+    admin = make_admin("administracio.subscriptors", "administrator")
+    login_admin(page, live_server.url, admin.login)
+    page.goto(f"{live_server.url}{reverse('administration:website_subscribers')}")
+    rows = page.locator("#llistat tbody")
+    expect(rows.get_by_role("link")).to_have_count(1)
+    review("subscriptors-estat")
+    page.get_by_label("Estat", exact=True).select_option(label="Pendent de confirmar")
+    page.get_by_role("button", name="Filtra").click()
+    expect(page.locator("#llistat-resum")).to_have_text("1 subscripció")
+    expect(rows).to_contain_text("ona.un.correu")
+    assert page.url.endswith("?estat=pending")
+    review("subscriptors-pendents")
+    page.goto(f"{live_server.url}{reverse('administration:website_subscribers')}")
+    rows.get_by_role("link").click()
+    expect(page.get_by_role("heading", name="Laia Inventada")).to_be_visible()
 
 
 def test_the_activity_log(page, live_server, transactional_db, review):

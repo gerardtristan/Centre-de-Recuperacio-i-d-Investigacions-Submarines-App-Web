@@ -36,14 +36,14 @@ def test_the_list_shows_who_receives_it_and_only_how_many_are_pending(three, adm
     assert not exported().exists()  # mirar-la no és exportar-la
 
 
-def test_the_file_has_the_address_and_the_preference_and_nothing_else(three, admin):  # noqa: F811
+def test_the_file_has_the_address_the_state_and_the_preference_and_nothing_else(three, admin):  # noqa: F811
     NewsletterSubscription.objects.filter(pk=three.pk).update(preference="Un resum al mes")
     response = admin_client(admin).post(URL)
     assert response["Content-Type"].startswith("text/csv")
     assert response["Content-Disposition"].startswith("attachment")
     assert response.content.decode("utf-8-sig").splitlines() == [
-        "Correu;Preferència",
-        "confirmada@example.org;Un resum al mes",
+        "Correu;Estat;Preferència",
+        "confirmada@example.org;Confirmada;Un resum al mes",
     ]
 
 
@@ -63,7 +63,7 @@ def test_an_address_is_never_read_as_a_formula(three, admin):  # noqa: F811
         email="+suma@example.org", preference="=1+1"
     )
     lines = newsletter.export_subscribers(actor=admin).decode("utf-8-sig").splitlines()
-    assert lines[1] == "'+suma@example.org;'=1+1"
+    assert lines[1] == "'+suma@example.org;Confirmada;'=1+1"
 
 
 def test_who_no_longer_enters_as_a_client_is_not_listed(three, admin):  # noqa: F811

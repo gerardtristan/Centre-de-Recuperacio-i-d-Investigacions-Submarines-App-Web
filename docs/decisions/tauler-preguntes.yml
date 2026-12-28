@@ -239,6 +239,18 @@ opcions:
       algú podria pensar que una llicència s'ha perdut.
     data: 2026-12-27
 
+  P-1287:
+    opcions:
+      A: "Sí, però només si es tria el filtre «Pendent de confirmar»: mai barrejats amb qui rep el butlletí."
+      B: "No: només quants són, com fins ara. El filtre «Estat» desapareix."
+      C: "Sí a la pantalla, però no al fitxer CSV."
+      D: "Una altra opció: la dius tu."
+    recomanada: A
+    perque: >-
+      Serveix per ajudar qui diu que s'ha subscrit i no rep res. Només ho veu qui té el permís dels subscriptors
+      (d'inici, l'administrador), i el fitxer diu l'estat de cada correu i queda al registre.
+    data: 2026-12-28
+
 noves:
   P-444:
     opcions:

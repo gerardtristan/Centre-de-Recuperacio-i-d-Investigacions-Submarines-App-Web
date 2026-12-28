@@ -14,7 +14,8 @@
 - Butlletí (WP6, `website.newsletter`; P-M07-F, CA-M07-08 i 10): la llista, redactar un esborrany
   amb vista prèvia i el nombre de destinataris, enviar-lo amb confirmació i els recomptes. Mai cap
   correu de subscriptor. Amb `website.newsletter_enabled` apagat, «no trobat».
-- Subscriptors (WP7, `website.subscribers`; ENC-030): qui rep el butlletí i el CSV, amb registre.
+- Subscriptors (WP7, `website.subscribers`; ENC-030 i 139): qui rep el butlletí o encara no ha
+  confirmat, amb l'enllaç a la fitxa de qui fa servir el correu, i el CSV, amb registre.
 """
 
 from django import forms
@@ -39,9 +40,11 @@ from apps.core.permissions import (
     require_perm,
 )
 from apps.core.views.locked_data import ConsultForm
+from apps.members import roster
 
 from . import contact, newsletter
-from .models import ContactMessage, ContactReason, Newsletter, NewsletterSubscription
+from .models import ContactMessage, ContactReason, Newsletter
+from .models import NewsletterSubscription as Subscription
 
 REASONS = "website.contact_reasons"  # WP8
 ACTION_REASON = "website.contact_reason_changed"
@@ -259,9 +262,8 @@ def reason_edit_view(request, pk=None):
 
 NEWSLETTERS = "administration:website_newsletters"
 SUBSCRIBER_ORDERS = {
-    "data": ["confirmed_at"],
+    "data": ["date"],
     "correu": ["email"],
-    "preferencia": ["preference", "email"],
 }
 
 
@@ -320,28 +322,46 @@ def newsletters_view(request):
     return render(request, "website/admin/newsletters.html", context)
 
 
+class SubscriberFilterForm(ListingForm):
+    estat = forms.ChoiceField(
+        label=gettext_lazy("Estat"), required=False,
+        choices=[("", Subscription.Status.CONFIRMED.label),
+                 (Subscription.Status.PENDING.value, Subscription.Status.PENDING.label)],
+    )  # fmt: skip
+
+
 @never_cache
 @require_http_methods(["GET", "POST"])
 def subscribers_view(request):
-    """WP7 (ENC-030): el llistat i, amb el botó, el fitxer sencer. El servei torna a mirar el
-    permís. Hi arriben dos formularis: la barra (ENC-121), que sempre envia l'ordre, i el botó."""
-    rows = newsletter.subscribers(request.user)
-    if request.method == "POST" and "ordre" not in request.POST:
-        content = newsletter.export_subscribers(actor=request.user, request=request)
+    """WP7 (ENC-030 i 139): el llistat i, amb el botó, el fitxer amb les files filtrades. El servei
+    torna a mirar el permís. Hi arriben dos formularis: la barra (ENC-121), que sempre envia
+    l'ordre, i el botó. Un filtre no vàlid no dona cap fitxer: surt el llistat amb l'error."""
+    everyone = newsletter.subscribers(request.user)
+    form = SubscriberFilterForm(
+        request, search_label=gettext_lazy("Correu"), date_label=gettext_lazy("Data")
+    )
+    filters = form.filters
+    if request.method == "POST" and "ordre" not in request.POST and not form.errors:
+        content = newsletter.export_subscribers(actor=request.user, data=filters, request=request)
         response = HttpResponse(content, content_type="text/csv; charset=utf-8")
         response["Content-Disposition"] = 'attachment; filename="subscriptors-butlleti.csv"'
         return response
-    pending = NewsletterSubscription.objects.filter(
-        status=NewsletterSubscription.Status.PENDING
-    ).count()
-    form = ListingForm(
-        request, search_label=gettext_lazy("Correu"), date_label=gettext_lazy("Confirmada")
-    )
-    found = rows.filter(between(form.filters, "confirmed_at__date"))
-    if text := form.filters.get("q"):
-        found = found.filter(matches(text, "email"))
-    listing = Listing(request, form, found, orders=SUBSCRIBER_ORDERS, default="-data")
-    context = {"pending": pending, "any": rows.exists()}
+    pending = Subscription.objects.filter(status=Subscription.Status.PENDING).count()
+    listing = Listing(
+        request, form, newsletter.subscribers(request.user, filters),
+        orders=SUBSCRIBER_ORDERS, default="-data",
+    )  # fmt: skip
+    persons = newsletter.persons_by_email(row.email for row in listing.page)
+    # Amb «dades mínimes», la fitxa del soci no ensenya el correu: l'enllaç diria de qui és.
+    member_email = roster.visibility_for(request.user, request_permissions(request)).full
+    for row in listing.page:
+        person = persons.get(row.email)
+        row.person = person if member_email or not hasattr(person, "member") else None
+    context = {
+        "pending": pending,
+        "any": pending or everyone.exists(),
+        "shows_pending": filters.get("estat") == Subscription.Status.PENDING,
+    }
     return listing.render("website/admin/subscribers.html", context)
 
 

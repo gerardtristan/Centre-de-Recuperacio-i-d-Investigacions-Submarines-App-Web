@@ -144,7 +144,7 @@ def test_1_subscribers_dates_in_local_time(subscribers):
 @pytest.mark.parametrize(
     ("order", "expected"),
     [("", ["anna", "biel", "laia"]), ("data", ["laia", "biel", "anna"]),
-     ("-correu", ["laia", "biel", "anna"]), ("preferencia", ["laia", "anna", "biel"]),
+     ("-correu", ["laia", "biel", "anna"]), ("preferencia", ["anna", "biel", "laia"]),
      ("token", ["anna", "biel", "laia"])],
 )  # fmt: skip
 def test_1_subscribers_order(subscribers, order, expected):
@@ -160,7 +160,7 @@ def test_4_who_left_or_has_not_confirmed_is_never_found(subscribers):
     assert "Cap subscripció amb aquests filtres." in main_of(nothing.content.decode())
 
 
-def test_2_a_search_is_not_an_export_and_the_file_has_everyone(subscribers):
+def test_2_a_search_is_not_an_export(subscribers):
     exported = AuditEntry.objects.filter(action="website.subscribers_exported")
     response = subscribers.post(
         SUBSCRIBERS, {"ordre": "correu", "q": "biel"}, headers={"HX-Request": "true"}
@@ -168,8 +168,8 @@ def test_2_a_search_is_not_an_export_and_the_file_has_everyone(subscribers):
     assert response["Content-Type"].startswith("text/html") and not exported.exists()
     assert response["HX-Replace-Url"] == f"{SUBSCRIBERS}?ordre=correu"
     assert "biel" not in str(response.headers)
-    file = subscribers.post(f"{SUBSCRIBERS}?des_de=2026-05-10")  # el botó, amb la llista filtrada
-    assert len(file.content.splitlines()) == 4 and exported.count() == 1
+    assert len(subscribers.post(SUBSCRIBERS).content.splitlines()) == 4  # el botó
+    assert exported.count() == 1
 
 
 @pytest.mark.parametrize("which", ["inbox", "subscribers"])
