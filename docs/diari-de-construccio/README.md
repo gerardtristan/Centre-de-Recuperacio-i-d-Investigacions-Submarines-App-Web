@@ -1179,3 +1179,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-157 (gestos)](ENC-157-gestos.md) | Els gestos Recoveco (seccions) i Hojaldre (finestres), a la comparació | 28/12/2026 15:13 | 6647f3dd | 132 de navegador | [A comprovar] |
 | [ENC-138 (a)](ENC-138a.md) | El llistat de no socis es busca, es filtra i s'ordena, i la secretaria també hi entra | 28/12/2026 15:27 | 7ee43e1f | 5.174 unitàries i 17 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [ENC-138 (b)](ENC-138b.md) | La fitxa de qui no és soci: cada compte hi veu el que els seus permisos ja li deixaven veure | 28/12/2026 17:15 | 351cafd8 | 4.201 unitàries i 45 de navegador (les dels fitxers tocats) | [A comprovar] |
+| [ENC-138 (c)](ENC-138c.md) | Editar qui no és soci i fer-lo soci, sense crear cap persona nova | 28/12/2026 17:53 | 77e9cbf7 | 4.108 unitàries i 52 de navegador (les dels fitxers tocats) | [A comprovar] |
