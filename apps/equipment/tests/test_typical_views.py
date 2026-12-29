@@ -153,7 +153,7 @@ def test_with_an_error_nothing_is_saved_and_the_writing_stays(client_, base, min
     assert f'<option value="{minka.pk}" selected>' in html and 'value="4"' in html
     base.refresh_from_db()
     assert base.based_on is None and own(base)[0] == ("Jaquet", "1", 1) and len(own(base)) == 2
-    for value in ("", "0", "100"):
+    for value in ("", "0", "101"):
         data = shown(base) | {f"quantitat_{kind('Jaquet').pk}": value}
         assert client_.post(page(base), data).status_code == 200
     assert own(base)[0] == ("Jaquet", "1", 1)

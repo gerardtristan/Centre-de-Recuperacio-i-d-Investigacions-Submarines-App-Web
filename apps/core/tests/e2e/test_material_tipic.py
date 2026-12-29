@@ -11,7 +11,7 @@ from apps.activities import states
 from apps.activities.tests.helpers import a_personal_account, an_outing, own_type
 from apps.core.models import LegalText
 from apps.equipment import lists
-from apps.equipment.models import EquipmentType
+from apps.equipment.models import EquipmentList, EquipmentType
 from apps.equipment.tests.helpers import default_line
 from conftest import PASSWORD
 
@@ -43,7 +43,8 @@ def test_a_list_makes_the_enrolment_ask_for_material(page, live_server, transact
     expect(page.get_by_role("heading", name="Llistes de material", level=1)).to_be_visible()
     review("llistes-material")
     page.get_by_role("link", name="Llista nova").click()
-    expect(page.get_by_role("dialog").get_by_role("heading", name="Llista nova")).to_be_visible()
+    # La finestra s'obre després d'un `fetch`: `expect` només espera 5 s.
+    page.get_by_role("dialog").get_by_role("heading", name="Llista nova").wait_for()
     review("llista-nova")
     page.get_by_label("Nom de la llista").fill("MINKA (inventada)")
     page.get_by_label("Parteix de").select_option(label="Base (inventada)")
@@ -56,6 +57,13 @@ def test_a_list_makes_the_enrolment_ask_for_material(page, live_server, transact
     expect(table.get_by_role("row", name="Jaquet").get_by_role("button")).to_have_count(0)
     expect(table.get_by_role("row", name="Ampolla")).to_contain_text("Pròpia de MINKA (inventada)")
     review("llista-minka")
+    # Una altra persona canvia la mateixa línia mentrestant: no es desa res i es diu què hi ha ara.
+    bottle = EquipmentType.objects.get(name="Ampolla")
+    lists.set_line(EquipmentList.objects.get(name="MINKA (inventada)"), bottle, 3, by=keeper)
+    page.get_by_label("Quantitat: Ampolla").fill("2")
+    page.get_by_role("button", name="Desa la llista").click()
+    expect(page.get_by_text("Una altra persona ha canviat això")).to_contain_text("(ara, 3)")
+    review("llista-canviada-per-dues")
     table.get_by_role("row", name="Boia").get_by_role("button").click()
     expect(table.get_by_role("row", name="Boia")).to_have_count(0)
 
