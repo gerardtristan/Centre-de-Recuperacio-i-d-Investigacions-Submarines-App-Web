@@ -13,6 +13,9 @@ CHANGED = gettext_lazy(
 )
 
 
+MISSING = gettext_lazy("Falta dir si el portes o el necessites.")
+
+
 def posted(fields, post) -> dict:
     """El que ha enviat la peça, amb els noms de `fields`. També el que ja no es demana, perquè
     `is_stale` ho vegi: qui ha demanat una peça ha de saber que ja no hi és."""
@@ -46,14 +49,18 @@ def _row(form, name, field) -> dict:
     return row | {"error": errors[0] if errors and form.data else ""}
 
 
-def rows(form) -> dict:
-    """El context de la peça. Sense preu: inscriure's només crea el càrrec de la inscripció, i el
-    d'un lloguer neix quan es confirma (RN-M03-11)."""
+def rows(form, *, speaking=False) -> dict:
+    """El context de la peça. `speaking`: s'inscriu la mateixa persona, i se li parla de tu.
+    Sense preu: inscriure's només crea el càrrec de la inscripció, i el d'un lloguer neix quan es
+    confirma (RN-M03-11)."""
     found = {"obligatori": [], "opcional": [], "sense_preu": True}
     for name, field in form.fields.items():
         for prefix, key in (("need_", "obligatori"), ("want_", "opcional")):
             if name.startswith(PREFIX + prefix):
-                found[key].append(_row(form, name, field))
+                row = _row(form, name, field)
+                if speaking and key == "obligatori" and row["error"] and not row["tria"]:
+                    row["error"] = MISSING
+                found[key].append(row)
     return found
 
 

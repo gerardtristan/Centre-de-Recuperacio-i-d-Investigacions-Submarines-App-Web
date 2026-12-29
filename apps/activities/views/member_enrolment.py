@@ -94,7 +94,7 @@ def member_enrol_view(request, pk):
         raw = material_choice.posted(form.fields, request.POST)
         stale = material_choice.is_stale(form.fields, raw)
         form = _form(activity, person, {**request.POST.dict(), **raw}, ask_birth_date=ask)
-    material = material_choice.rows(form)
+    material = material_choice.rows(form, speaking=True)
     if (
         request.method == "POST"
         and current is None

@@ -5,7 +5,6 @@ comprovar i deixen el registre amb el valor anterior."""
 
 from django import forms
 from django.contrib import messages
-from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
@@ -20,7 +19,8 @@ from apps.core.permissions import has_perm, permission_required
 
 from . import lists
 from .access import TYPICAL
-from .line_form import LinesForm
+from .inventory import lock_codes
+from .line_form import LinesForm, SeenForm, saved
 from .models import EquipmentList, EquipmentListDefault
 from .views_kinds import TYPE
 from .views_typical import activity_rows
@@ -60,7 +60,7 @@ def _chosen(pk):
     return EquipmentList.objects.get(pk=pk) if pk else None
 
 
-class NameForm(forms.Form):
+class NameForm(SeenForm):
     nom = forms.CharField(label=gettext_lazy("Nom de la llista"), max_length=150)
 
 
@@ -77,6 +77,7 @@ class ListForm(LinesForm):
         super().__init__(*args, **kwargs)
         self.fields["parteix"] = _base_field(keep=target.based_on_id, exclude=target.pk)
         self.initial["parteix"] = target.based_on_id or ""
+        self.watch("parteix")
 
 
 def _owners(kind):
@@ -95,7 +96,7 @@ def _defaults() -> dict:
     }
 
 
-class DefaultsForm(forms.Form):
+class DefaultsForm(SeenForm):
     """La llista per defecte de cada fitxa i de cada tipus actius. Només toca els que arriben."""
 
     def __init__(self, *args, **kwargs):
@@ -111,6 +112,7 @@ class DefaultsForm(forms.Form):
                 )  # fmt: skip
                 field.owner, field.kind = owner, kind
                 self.fields[f"{kind}_{owner.pk}"] = field
+        self.watch(*self.fields)
 
     def groups(self) -> list[tuple]:
         return [(kind, [field for field in self if field.field.kind == kind]) for kind in OWNERS]
@@ -123,19 +125,6 @@ class DefaultsForm(forms.Form):
             field = self.fields[name]
             owner = {OWNERS[field.kind]: field.owner}
             lists.set_default(by_pk.get(self.cleaned_data[name]), by=by, **owner)
-
-
-def _saved(form, save) -> bool:
-    """Tot o res; l'error, al formulari, amb el que s'havia escrit."""
-    if not form.is_valid():
-        return False
-    try:
-        with transaction.atomic():
-            save()
-    except ValidationError as error:
-        form.add_error(None, error)
-        return False
-    return True
 
 
 def _used_by(equipment_list) -> dict:
@@ -171,7 +160,12 @@ def _lines(target, form, effective) -> list[dict]:
         names = ", ".join(source.name for source in others)
         notes = [] if kind.active else [_("desactivat")]
         if row and others:
-            notes.append(_("també ve de «%(names)s»") % {"names": names})
+            also = _("també ve de «%(names)s»") % {"names": names}
+            if lists.describe(line) != lists.describe(row["line"]):  # el que val de debò
+                also = _("%(also)s: compta com a %(worth)s") % {
+                    "also": also, "worth": lists.describe(line),
+                }  # fmt: skip
+            notes.append(also)
         found.append({
             "id": kind.pk,
             "material": f"{kind.name} ({'; '.join(notes)})" if notes else kind.name,
@@ -187,14 +181,17 @@ def _lines(target, form, effective) -> list[dict]:
 @never_cache
 @permission_required(TYPICAL, write=True)
 @require_http_methods(["GET", "POST"])
+@transaction.atomic
 def lists_view(request):
     post = request.POST if request.method == "POST" else None
+    if post is not None:
+        lock_codes()  # abans de llegir res: el que es compara és el que es desa
     defaults = DefaultsForm(post if post and "per_defecte" in post else None, prefix="defecte")
     form = NewListForm(post if post and "per_defecte" not in post else None)
-    if defaults.is_bound and _saved(defaults, lambda: defaults.save(request.user)):
+    if defaults.is_bound and saved(defaults, lambda: defaults.save(request.user)):
         return done(request, _("Llistes per defecte desades. Les activitats creades no canvien."))
     created = []
-    if form.is_bound and _saved(
+    if form.is_bound and saved(
         form,
         lambda: created.append(
             lists.create_list(
@@ -217,7 +214,10 @@ def lists_view(request):
 @never_cache
 @permission_required(TYPICAL, write=True)
 @require_http_methods(["GET", "POST"])
+@transaction.atomic
 def list_view(request, list_id):
+    if request.method == "POST":
+        lock_codes()  # abans de llegir res: el que es compara és el que es desa
     target = get_object_or_404(EquipmentList.objects.select_related("based_on"), pk=list_id)
     post, by = request.POST if request.method == "POST" else None, request.user
     if post and "activa" in post:
@@ -227,7 +227,8 @@ def list_view(request, list_id):
         return done(request, message, target.pk)
     renaming = post is not None and "nom" in post
     names = NameForm(post if renaming else None, initial={"nom": target.name})
-    if renaming and _saved(
+    names.watch("nom")
+    if renaming and saved(
         names,
         lambda: lists.update_list(
             target, by=by, name=names.cleaned_data["nom"], based_on=target.based_on
@@ -245,10 +246,10 @@ def list_view(request, list_id):
         for equipment_type, (amount, is_required) in form.changes().items():
             lists.set_line(target, equipment_type, amount, by=by, is_required=is_required)
 
-    if form.is_bound and not adding and _saved(form, save):
+    if form.is_bound and not adding and saved(form, save):
         return done(request, _("Llista desada. Les activitats creades no canvien."), target.pk)
     effective, used_by = lists.effective_lines(target), _used_by(target)
-    new_row = adding or not effective or (post and post.get("nou_tipus"))
+    new_row = adding or not effective or (post is not None and "nou_tipus" in post)
     chosen = str(form["parteix"].value() or "")
     owners = ", ".join(used_by["owners"])
     context = {
@@ -258,7 +259,8 @@ def list_view(request, list_id):
         "can_add_kinds": new_row and has_perm(by, TYPE.permission, write=True),
         "llista": _side(target) | {
             "accio_url": reverse(LISTS, args=[target.pk]),
-            "error": "" if adding else form.first_error(),
+            "error": form.conflict() if adding else form.first_error(),
+            "vistos": form.seen(),
             "nom": target.name,
             "descripcio": _("Es posa sola a les activitats noves de: %(owners)s.")
             % {"owners": owners} if owners else _("No es posa sola a cap activitat."),
@@ -272,9 +274,12 @@ def list_view(request, list_id):
             "linies": _lines(target, form, effective),
             "fila_nova": {
                 "tipus": [
-                    {"valor": kind.pk, "nom": kind.name}
+                    {"valor": str(kind.pk), "nom": kind.name}
                     for kind in form.fields["nou_tipus"].queryset
-                ]
+                ],
+                "triat": str(form["nou_tipus"].value() or ""),
+                "obligatori": form["nou_obligatori"].value() != "0",
+                "quantitat": form["nova_quantitat"].value(),
             } if new_row else None,
         },
     }  # fmt: skip

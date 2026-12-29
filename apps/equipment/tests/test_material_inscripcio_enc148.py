@@ -193,7 +193,7 @@ def test_the_list_that_changes_before_confirming_at_the_desk_asks_again(
     desk_post(client, outing, "material", own | {"opcional": [kind("Llanterna").pk]})
     desk_post(client, outing, "opcions")
     page = client.get(desk_url(outing, "resum"))
-    assert "El vol" in text(page) and "El porta" in text(page)
+    assert "En vol" in text(page) and "El porta" in text(page)
     typical.set_activity_lines(outing, {kind("Llanterna"): 0}, by=keeper)
     last = {"id": page.context["id"], "vist": page.context["seen"]}
     client.post(desk_url(outing, "resum"), last)
