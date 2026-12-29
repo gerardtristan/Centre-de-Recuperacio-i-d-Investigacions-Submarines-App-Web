@@ -207,7 +207,7 @@ def test_one_assignment_says_its_charge_before_making_it(login_as, keeper, activ
     with_email(who)
     RolePermission.objects.filter(permission_code="equipment.field.participant_price").delete()
     html = ask()
-    assert "Es crearà un càrrec a nom de" in html and "18,00" not in html
+    assert "Es crearà un càrrec per a" in html and "18,00" not in html
     assert "En rebrà l'avís" in html and "1800" not in html
     said = re.search(r'name="carrec" value="(\w+)"', html).group(1)
     assert client.post(cell, {**data, "carrec": said}).status_code == 303

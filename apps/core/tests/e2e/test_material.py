@@ -599,6 +599,7 @@ def test_enc_151_a_club_piece_says_what_it_charges(
         EquipmentNeed.objects.create(
             enrolment=enrolled(activity, name), equipment_type=jacket, brings_own=False, size="M"
         )
+    spare = inventory.create_item(equipment_type=jacket, by=keeper, size="L")
     login_admin(page, live_server.url, keeper.login)
 
     url = reverse("administration:equipment_activity_assignments", args=[activity.pk])
@@ -613,6 +614,13 @@ def test_enc_151_a_club_piece_says_what_it_charges(
     page.get_by_role("link", name=of("Club", "Jaquet", "Alumna")).click()
     expect(window).to_contain_text("preu per al participant:")
     review("material-carrec-casella")
+    # Una sola cosa: el càrrec també es diu abans.
+    window.get_by_label("Peça del club").select_option(label=f"{spare.code} · Jaquet L")
+    window.get_by_role("button", name="Assigna", exact=True).click()
+    expect(page.get_by_role("alert")).to_contain_text("Encara no s'ha assignat")
+    review("material-carrec-abans")
+    page.get_by_role("button", name="Assigna i crea el càrrec").click()
+    expect(page.get_by_text("Material assignat.")).to_be_visible()
 
 
 def test_enc_150_who_no_longer_wants_it_is_not_given_another(

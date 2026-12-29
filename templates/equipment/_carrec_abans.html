@@ -2,7 +2,7 @@
 {% if form.charge %}
   <div class="avis avis-avis" role="alert">
     <strong>{% translate "Encara no s'ha assignat" %}</strong>
-    {% if can_see_price %}{% blocktranslate with amount=form.charge.cents|euros who=form.charge.person %}Es crearà un càrrec de {{ amount }} a nom de {{ who }}.{% endblocktranslate %}{% else %}{% blocktranslate with who=form.charge.person %}Es crearà un càrrec a nom de {{ who }}.{% endblocktranslate %}{% endif %}
+    {% if can_see_price %}{% blocktranslate with amount=form.charge.cents|euros who=form.charge.person %}Es crearà un càrrec de {{ amount }} per a {{ who }}.{% endblocktranslate %}{% else %}{% blocktranslate with who=form.charge.person %}Es crearà un càrrec per a {{ who }}.{% endblocktranslate %}{% endif %}
     {% if form.charge.told %}{% translate "En rebrà l'avís." %}{% else %}{% translate "No té correu: no en rebrà cap avís." %}{% endif %}
   </div>
   <input type="hidden" name="carrec" value="{{ form.charge.token }}">
