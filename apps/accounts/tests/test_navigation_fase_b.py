@@ -175,7 +175,8 @@ def test_expenses_are_one_entry_and_material_has_one_per_screen(login_as, make_a
         assert kept in material, kept
 
     instructor = login_as(make_admin(Role.Code.INSTRUCTOR), AREA_ADMIN)
-    assert entries_of(instructor, "Material") == ["Informes", "Material dels participants"]  # P-1380
+    kept = ["Informes", "Material dels participants"]  # P-1380
+    assert entries_of(instructor, "Material") == kept
     assert "Despeses" not in entries_of(instructor, "Despeses i ajuts")
 
 
