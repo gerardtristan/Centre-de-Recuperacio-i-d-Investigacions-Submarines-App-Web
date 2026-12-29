@@ -102,7 +102,10 @@ def test_a_type_with_a_price_and_no_diving_asks_for_both_prices(manager):
     assert (activity.price_member_cents, activity.price_non_member_cents) == (1000, 1250)
 
 
-@pytest.mark.parametrize("values", itertools.product((False, True), repeat=len(traits.NAMES)))
+COMBINATIONS = list(itertools.product((False, True), repeat=len(traits.NAMES)))
+
+
+@pytest.mark.parametrize("values", COMBINATIONS)
 def test_every_type_the_catalogue_allows_can_be_used(desk, manager, values):
     """Les 32 combinacions, en un lloc sense preu estàndard: ni un error del servidor."""
     has = dict(zip(traits.NAMES, values, strict=True))
