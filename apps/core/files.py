@@ -227,9 +227,12 @@ def validate_upload(uploaded, *, allowed=UPLOAD_TYPES) -> str:
         else:
             detected = "text/plain" if extension in _EXTENSIONS["text/plain"] else "text/csv"
 
-    if detected not in allowed or extension not in _EXTENSIONS[detected]:
+    names = {name for kind in allowed for name in _EXTENSIONS[kind]}
+    if allowed != BANK_STATEMENT_TYPES:
+        names.discard(".n43")  # és text, però només del banc
+    if detected not in allowed or extension not in _EXTENSIONS[detected] & names:
         message = gettext("Aquest tipus de fitxer no és permès.")
-        if office_allowed and extension in {e for kind in allowed for e in _EXTENSIONS[kind]}:
+        if office_allowed and extension in names:
             if detected is None and extension in {".csv", ".txt"}:
                 message = gettext(
                     "No es pot llegir el text d'aquest fitxer. Torna'l a desar amb la codificació "
