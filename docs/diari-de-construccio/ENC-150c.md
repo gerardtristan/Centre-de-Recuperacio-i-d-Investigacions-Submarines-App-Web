@@ -19,6 +19,7 @@ Encàrrec: [ENC-150](../plans/millores-2026-12/lot-f.md#enc-150), criteri 3 (dec
 - **Un convidat sense compte, o el representant d'un menor, ho demanen al club** ([P-1360](../decisions/pendents.md)). Avui no tenen cap pantalla de la inscripció.
 - **Dues persones alhora:** si algú ho ha canviat mentre l'altre mirava la pàgina, no es desa res i es torna a ensenyar.
 - **«Ja no el vol» deixa de valer si la persona ho torna a demanar.** Llavors les accions en bloc la tornen a comptar.
+- **Canviar el que es demana mou el cost previst de l'activitat, i mai el real** ([ENC-149](ENC-149.md)). Una peça ja assignada costa el mateix, digui el que digui la persona.
 - **Una acció en bloc oberta caduca** si mentrestant algú canvia el que demana.
 
 ## Seguretat i privacitat

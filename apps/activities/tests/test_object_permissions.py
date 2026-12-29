@@ -78,13 +78,11 @@ def responsible_and_activities(make_admin):  # noqa: F811
 
 def test_the_responsible_acts_only_on_their_activities(make_admin):  # noqa: F811
     responsible, own, other = responsible_and_activities(make_admin)
-    for code in (permissions.MATERIAL_COST, permissions.MATERIAL_COST_FIELD):  # AC23 i C7
-        assert has_perm(responsible, code, own, write=True), code
-        assert not has_perm(responsible, code, other, write=True), code
-    assert has_perm(responsible, permissions.MATERIAL_COST, a_session(responsible, own), write=True)
-    assert has_perm(
-        responsible, permissions.MATERIAL_COST, SimpleNamespace(activity=own), write=True
-    )
+    code = permissions.MATERIAL_COST_FIELD  # C7
+    assert has_perm(responsible, code, own, write=True)
+    assert not has_perm(responsible, code, other, write=True)
+    assert has_perm(responsible, code, a_session(responsible, own), write=True)
+    assert has_perm(responsible, code, SimpleNamespace(activity=own), write=True)
 
 
 @pytest.mark.skipif(

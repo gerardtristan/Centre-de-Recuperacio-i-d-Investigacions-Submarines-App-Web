@@ -49,6 +49,6 @@ def unload(apps, schema_editor):
 
 
 class Migration(migrations.Migration):
-    dependencies = [("core", "0145_activity_journey_texts")]
+    dependencies = [("core", "0146_remove_material_cost_permission")]
 
     operations = [migrations.RunPython(load, unload)]

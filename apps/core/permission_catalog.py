@@ -1594,7 +1594,8 @@ PERMISSIONS: tuple[Permission, ...] = (
         touches_personal_data=True,
     ),
     # T-M02-38 (addenda de llocs del 02): AC21 i AC22 són els dos nivells de RN-RP-22 per a
-    # l'apartat «Llocs» dels ajustos del 02 (P-75); AC23 i C7, el cost de material previst.
+    # l'apartat «Llocs» dels ajustos del 02 (P-75); C7, el cost de material previst.
+    # L'AC23 (canviar-lo a mà) es va retirar: surt sol (decisions 134 i 138; ENC-149).
     _perm(
         "activities.places.view",
         "AC21",
@@ -1610,18 +1611,6 @@ PERMISSIONS: tuple[Permission, ...] = (
         _("Llocs i preus estàndard: veure i editar"),
         requires=("activities.places.view",),
         initial=dict.fromkeys(_ACTIVITY_MANAGERS, _ALL),
-        touches_money=True,
-    ),
-    _perm(
-        "activities.material_cost.edit",
-        "AC23",
-        _("Canviar el cost de material previst d'una activitat, amb nota"),
-        allowed_scopes=(SCOPE_ALL, SCOPE_OWN_ACTIVITIES),
-        initial={
-            R.COURSES_MANAGER: SCOPE_OWN_ACTIVITIES,
-            R.TREASURER: _ALL,
-            R.ADMINISTRATOR: _ALL,
-        },
         touches_money=True,
     ),
     # Addenda de la 104 (T-M02-48): fotos de titulacions i tramitacions a la federació.

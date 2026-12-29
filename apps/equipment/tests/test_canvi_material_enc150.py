@@ -19,7 +19,7 @@ from apps.activities.tests.test_attendance import a_session, enrolled
 from apps.core import business_settings
 from apps.core.models import AuditEntry, PermissionMatrixVersion, Role, RolePermission, Setting
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
-from apps.equipment import assignments, bulk, handover, need_changes, needs
+from apps.equipment import assignments, bulk, costs, handover, need_changes, needs
 from apps.equipment.models import (
     ActivityTypicalEquipment,
     DiveCentre,
@@ -36,6 +36,7 @@ from .test_assignments import (  # noqa: F401 (fixtures)
     outing,
     rented_jacket,
 )
+from .test_cost_previst_enc149 import usage
 from .test_graella_enc150 import asks, key, page, says
 
 pytestmark = pytest.mark.django_db
@@ -385,6 +386,42 @@ def test_who_asks_for_it_again_is_given_it_again(row, account, keeper):  # noqa:
     own(row, account, answers(**{f"size_{pk('Jaquet')}": "L"}))
     (line,) = bulk.plan(row.activity, bulk.CLUB).lines
     assert line.item.size == "L"
+
+
+def spent(activity):
+    """El cost de material previst i el real, en cèntims."""
+    real = costs.activity_material_cost(activity)
+    forecast = costs.forecast_material_cost(activity).total_cents
+    return forecast, real.club_use_cents + real.rental_cost_estimated_cents
+
+
+def test_a_change_moves_the_forecast_and_never_the_real_cost(row, account, keeper):  # noqa: F811
+    """ENC-149 (RN-M09-06): dos dies a 5,00 €. La Bea ja té el jaquet lliurat; l'Ana, demanat."""
+    usage("Jaquet", 500)
+    usage("Llanterna", 100)
+    bea = enrolled(row.activity, "Bea")
+    says(bea, size="M")
+    says(bea, "Ploms", own=True)
+    handover.deliver(assignments.assign_club(bea, jacket(keeper), by=keeper), by=keeper)
+    assert spent(row.activity) == (2000, 1000)
+    own(row, account, answers(**{f"want_{pk('Llanterna')}": True}))
+    assert spent(row.activity) == (2200, 1000)
+    own(row, account, answers(**{f"need_{pk('Jaquet')}": "own", f"size_{pk('Jaquet')}": ""}))
+    assert spent(row.activity) == (1000, 1000)
+
+
+def test_what_is_assigned_costs_the_same_whatever_the_keeper_writes(row, keeper):  # noqa: F811
+    """Amb la peça ja lliurada, el previst i el real la compten un cop, digui el que digui."""
+    usage("Jaquet", 500)
+    handover.deliver(assignments.assign_club(row, jacket(keeper), by=keeper), by=keeper)
+    one = need_changes.state(
+        {pk("Jaquet"): EquipmentNeed.objects.get(enrolment=row, equipment_type=pk("Jaquet"))}
+    )
+    assert spent(row.activity) == (1000, 1000)
+    need_changes.change_for(
+        row, kind("Jaquet"), {f"need_{pk('Jaquet')}": "own"}, by=keeper, seen=one
+    )
+    assert spent(row.activity) == (1000, 1000)
 
 
 def test_the_migration_can_be_undone_and_keeps_an_edited_value(keeper):  # noqa: F811

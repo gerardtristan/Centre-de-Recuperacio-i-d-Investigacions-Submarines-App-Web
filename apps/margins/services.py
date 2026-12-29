@@ -1,7 +1,8 @@
-"""Marge d'una activitat amb les dades dels mòduls (T-M09-11; RN-M09-01 a 06; RN-M02-43).
+"""Marge d'una activitat amb les dades dels mòduls (T-M09-11; RN-M09-01 a 06).
 
 - **Previst:** inscripcions vives del 02, costos previstos, repartiments de despeses (T-M09-07)
-  com a costos reals i cost de material previst.
+  com a costos reals i el material previst del 03 (ENC-149): el que cadascú té assignat, el que ha
+  dit que necessita o, sense cap inscripció, els obligatoris per les places.
 - **Real** (RN-M09-02 a 04): ingressos de la 04 dels càrrecs de les inscripcions i de les classes de
   reforç menys les seves devolucions i retorns (un moviment anul·lat no compta, RN-T25), altres
   ingressos directes, comissions d'aquests cobraments, repartiments i participants del 02
@@ -19,7 +20,7 @@ from django.db.models import Count, Q, Sum
 from apps.activities import attendance
 from apps.activities.models import Activity, Enrolment, ReinforcementRequest
 from apps.core.models import Charge
-from apps.equipment.costs import activity_material_cost
+from apps.equipment.costs import ALIVE, activity_material_cost, forecast_material_cost
 from apps.equipment.models import EquipmentAssignment
 from apps.expenses.allocation import allocated_costs, rental_invoiced
 from apps.expenses.models import OtherIncome
@@ -44,12 +45,11 @@ def _live_enrolments(activity) -> tuple[int, int]:
     """(Preus de les inscripcions vives en cèntims, nombre d'inscripcions vives), RN-M09-06: les
     pendents de pagament i les confirmades (pagades o gratuïtes), i els seus reforços confirmats,
     que són un càrrec «inscripció» més (RN-M02-15), pendents o pagats."""
-    alive = (Enrolment.Status.PENDING_PAYMENT, Enrolment.Status.CONFIRMED)
-    live = Enrolment.objects.filter(activity=activity, status__in=alive).aggregate(
+    live = Enrolment.objects.filter(activity=activity, status__in=ALIVE).aggregate(
         cents=Sum("price_cents"), n=Count("id")
     )
     reinforcement = Charge.objects.filter(
-        pk__in=_reinforcement_charges(activity).filter(enrolment__status__in=alive),
+        pk__in=_reinforcement_charges(activity).filter(enrolment__status__in=ALIVE),
         status__in=(Charge.Status.PENDING, Charge.Status.PAID),
     ).aggregate(cents=Sum("amount_cents"))
     return (live["cents"] or 0) + (reinforcement["cents"] or 0), live["n"]
@@ -57,15 +57,15 @@ def _live_enrolments(activity) -> tuple[int, int]:
 
 def activity_margin(activity: Activity, kind: str = calc.FORECAST) -> calc.Margin:
     """`margins.activity_margin` (M09-8). Al previst: inscripcions vives, costos previstos per
-    categoria, cost de material previst del 02 per participant (RN-M02-43) i, quan n'hi hagi,
-    els altres ingressos directes, els costos i les comissions reals."""
+    categoria, material previst del 03 i, quan n'hi hagi, els altres ingressos directes, els costos
+    i les comissions reals. `breakdown["material"]` porta d'on surt el del material i què hi falta
+    (`MaterialForecast`)."""
     if kind == calc.REAL:
         return calc.compute(real_inputs(activity), calc.REAL)
     income, participants = _live_enrolments(activity)
     _, other_income, commissions = _incomes(activity, activity_movements(activity))
-    per_participant = activity.material_cost_cents
-    material = activity_material_cost(activity)
-    return calc.compute(
+    material = forecast_material_cost(activity)
+    margin = calc.compute(
         calc.MarginInputs(
             enrolments_cents=income,
             other_direct_income_cents=other_income,
@@ -73,16 +73,14 @@ def activity_margin(activity: Activity, kind: str = calc.FORECAST) -> calc.Margi
             real_costs_cents=allocated_costs(activity),
             planned_costs_cents=planned_costs(activity),
             rental_invoiced_cents=rental_invoiced(activity),
-            rental_estimated_cents=material.rental_cost_estimated_cents,
-            # RN-M02-43: el previst del 02 només mentre no hi ha cost real del material del club.
-            material_real_cents=material.club_use_cents or None,
-            material_planned_cents=(
-                None if per_participant is None else per_participant * participants
-            ),
+            rental_estimated_cents=material.rental_cents,
+            material_planned_cents=material.club_cents,
             participants=participants,
         ),
         calc.FORECAST,
     )
+    margin.breakdown["material"] = material
+    return margin
 
 
 def _of_charges(activity, sources) -> Q:

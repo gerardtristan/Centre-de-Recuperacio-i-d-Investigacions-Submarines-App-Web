@@ -56,7 +56,7 @@ class PlannedCostForm(forms.Form):
 
 def _lines(margin) -> dict:
     """Els imports de RN-M09-01, ja en euros, per a la plantilla."""
-    pct = margin.margin_pct_tenths
+    pct, rental = margin.margin_pct_tenths, margin.breakdown["rental"]["cents"]
     return {
         "income": euros(margin.income_enrolments_cents),
         "other_income": euros(margin.other_direct_income_cents),
@@ -69,10 +69,12 @@ def _lines(margin) -> dict:
         "categories": [
             (name, euros(c)) for name, c in margin.breakdown["costs_by_category"].items()
         ],
-        "rental": margin.breakdown["rental"]["cents"],
+        "rental": euros(rental) if rental else None,
+        "material_notes": margin.breakdown.get("material"),  # només al previst (RN-M09-06)
         # Gastos (T-DX-106): on van els costos, en cèntims; l'anell el calcula `anell_gastos`
         "segments": [
             *margin.breakdown["costs_by_category"].items(),
+            (_("Lloguer de material"), rental),
             (_("Cost de material"), margin.material_cost_cents),
         ],
     }
