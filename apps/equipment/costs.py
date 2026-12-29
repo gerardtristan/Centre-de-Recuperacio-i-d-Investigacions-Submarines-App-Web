@@ -55,6 +55,7 @@ class MaterialForecast:
     club_cents: int  # material del club
     rental_cents: int  # lloguers, assignats o demanats: fora amb la factura (RN-M03-10)
     missing: tuple[str, ...] = ()  # tipus sense cap cost posat: mai un zero en silenci
+    unpriced: tuple[str, ...] = ()  # peces assignades quan el tipus encara no tenia cost
     unanswered: int = 0  # participants que no han dit si porten algun material obligatori
     places: int = 0  # encara no hi ha cap inscripció: per quantes places s'ha multiplicat
 
@@ -64,14 +65,18 @@ class MaterialForecast:
 
 
 def forecast_material_cost(activity) -> MaterialForecast:
-    """RN-M09-06. Per a cada participant i tipus, una sola font: el que té assignat; si no té res
-    assignat, el que ha dit que necessita, i si no ha contestat un obligatori, una línia com si el
-    necessités. Sense cap inscripció, els obligatoris per les places, si encara s'ha de fer."""
+    """RN-M09-06. Per a cada unitat, una sola font: la que ja té assignada o, si no, el que ha dit
+    que necessita. Un obligatori sense resposta compta com si el necessités (P-1365). Sense cap
+    inscripció, els obligatoris per les places, si encara s'ha de fer."""
     A = EquipmentAssignment
     club = rental = places = 0
-    settled, free, open_lines = set(), set(), []
+    settled, assigned, free, open_lines = set(), Counter(), set(), []
     for row in A.objects.filter(activity=activity).exclude(status=A.Status.CANCELLED):
-        settled.add((row.enrolment_id, row.equipment_type_id))
+        key = (row.enrolment_id, row.equipment_type_id)
+        # Porta el seu, o és d'una sessió (P-1368): ja no li falta cap unitat.
+        if row.origin == A.Origin.OWN or row.session_id:
+            settled.add(key)
+        assigned[key] += 1
         if row.status == A.Status.NOT_USED:  # ja se sap que no costa res (RN-M03-09)
             continue
         if row.origin == A.Origin.RENTED:
@@ -83,7 +88,8 @@ def forecast_material_cost(activity) -> MaterialForecast:
     lines = {line.equipment_type.pk: line for line in activity_lines(activity)}
     unanswered = []
     if traits.has(activity, "is_diving"):
-        # Un tipus desactivat no es demana ni es pot assignar (P-1085).
+        # Un tipus desactivat no es demana a ningú més; qui ja l'havia demanat encara l'espera, i
+        # compta (P-1085).
         required = [pk for pk, x in lines.items() if x.is_required and x.equipment_type.active]
         alive = Enrolment.objects.filter(activity=activity, status__in=ALIVE)
         people = list(alive.values_list("pk", flat=True))
@@ -92,16 +98,20 @@ def forecast_material_cost(activity) -> MaterialForecast:
             for need in EquipmentNeed.objects.filter(enrolment__in=people)
         }
         unanswered = [
-            (who, pk) for who in people for pk in required if (who, pk) not in settled | said.keys()
-        ]
-        open_lines = [key for key, own in said.items() if not own and key not in settled]
-        open_lines += unanswered
+            (who, pk) for who in people for pk in required
+            if (who, pk) not in said.keys() | assigned.keys()
+        ]  # fmt: skip
+        wanted = {key for key, own in said.items() if not own}
+        wanted |= {(who, pk) for who in people for pk in required if (who, pk) not in said}
+        open_lines = wanted - settled
         if required and not people and states.is_editable(activity):
             places = activity.max_places
             open_lines = [(None, pk) for pk in required] * places
     units = Counter()
-    for _who, pk in open_lines:
-        units[pk] += lines[pk].quantity_per_participant if pk in lines else 1
+    for who, pk in open_lines:
+        quantity = lines[pk].quantity_per_participant if pk in lines else 1
+        units[pk] += max(0, quantity - assigned[who, pk])
+    units = +units  # sense els tipus que ja tenen totes les unitats assignades
     centre_costs, club_costs = unit_costs(activity, {*units, *free})
     for pk, quantity in units.items():
         if pk in centre_costs:
@@ -109,9 +119,13 @@ def forecast_material_cost(activity) -> MaterialForecast:
         else:
             club += quantity * club_costs.get(pk, 0)
     missing = (units.keys() - centre_costs.keys() | free) - club_costs.keys()
-    names = EquipmentType.objects.filter(pk__in=missing).order_by("name")
+    unpriced = {pk for pk in free if club_costs.get(pk)}
+    names = EquipmentType.objects.filter(pk__in=missing | unpriced).order_by("name")
+    names = list(names.values_list("pk", "name"))
     return MaterialForecast(
-        club, rental, tuple(names.values_list("name", flat=True)),
+        club, rental,
+        missing=tuple(name for pk, name in names if pk in missing),
+        unpriced=tuple(name for pk, name in names if pk in unpriced),
         unanswered=len({who for who, _pk in unanswered}), places=places,
     )  # fmt: skip
 

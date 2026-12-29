@@ -30,7 +30,8 @@ ALERT_SENT = "margins.low_margin_alert_sent"
 def check_forecast(activity) -> bool:
     """A la transacció de qui desa la previsió. Torna si s'ha enviat l'avís."""
     forecast = services.activity_margin(activity)
-    margin, missing = forecast.margin_cents, forecast.breakdown["material"].missing
+    margin, material = forecast.margin_cents, forecast.breakdown["material"]
+    missing = sorted({*material.missing, *material.unpriced})
     threshold = business_settings.get(THRESHOLD)
     if margin >= threshold:
         return False

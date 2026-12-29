@@ -4,6 +4,7 @@ Les xifres són les de l'exemple de M09-7 del pla. Només dades inventades."""
 
 import pytest
 from django.db import connection
+from django.template.loader import render_to_string
 from django.test.utils import CaptureQueriesContext
 
 from apps.activities.models import Activity, Enrolment
@@ -84,13 +85,13 @@ def activity(manager, keeper, centre):  # noqa: F811
 
 
 @pytest.fixture
-def four(activity):
-    """A ho necessita tot; B porta el seu; C, el jaquet i una llanterna; D no ha contestat."""
-    a, b, c, d = (enrolled(activity, name) for name in "ABCD")
+def three(activity):
+    """A ho necessita tot; B porta el seu; C necessita el jaquet i vol una llanterna."""
+    a, b, c = (enrolled(activity, name) for name in "ABC")
     says(a, Jaquet="need", Ampolla="need")
     says(b, Jaquet="own", Ampolla="own")
     says(c, Jaquet="need", Ampolla="own", Llanterna="need")
-    return a, b, c, d
+    return a, b, c
 
 
 def club_jacket(who, keeper):  # noqa: F811
@@ -109,39 +110,38 @@ def test_nobody_enrolled_the_required_lines_for_every_place(activity):
     assert (margin.income_enrolments_cents, margin.margin_cents) == (0, -32000)
 
 
-def test_what_each_one_needs(activity, four):
+def test_what_each_one_needs(activity, three):
     got = costs.forecast_material_cost(activity)
-    # A: 2500 + 700; B: 0; C: 2500 + 100; D, sense resposta, com si ho necessités: 2500 + 700.
-    assert (got.club_cents, got.rental_cents) == (1500, 7500)
-    assert (got.places, got.unanswered) == (0, 1)
+    assert (got.club_cents, got.rental_cents) == (800, 5000)  # A: 2500 + 700; C: 2500 + 100
+    assert (got.places, got.unanswered) == (0, 0)
     margin = margins.activity_margin(activity)
-    assert margin.material_cost_cents == 1500
-    assert margin.breakdown["rental"] == {"source": "estimated", "cents": 7500}
-    assert margin.margin_cents == 4 * 4500 - 9000 == 9000
+    assert margin.material_cost_cents == 800
+    assert margin.breakdown["rental"] == {"source": "estimated", "cents": 5000}
+    assert margin.margin_cents == 3 * 4500 - 5800 == 7700
 
 
-def test_from_needed_to_assigned_it_is_counted_once(activity, four, keeper):  # noqa: F811
+def test_from_needed_to_assigned_it_is_counted_once(activity, three, keeper):  # noqa: F811
     """Criteri 2: el jaquet de l'A passa de demanat (25,00 €) a assignat del club (5,00 €)."""
-    row = club_jacket(four[0], keeper)
-    assert found(activity) == (2000, 5000)
+    row = club_jacket(three[0], keeper)
+    assert found(activity) == (1300, 2500)
     handover.give_back(handover.deliver(row, by=keeper), by=keeper)
-    assert found(activity) == (2000, 5000)  # lliurat o retornat, costa el mateix
+    assert found(activity) == (1300, 2500)  # lliurat o retornat, costa el mateix
 
 
 def test_the_invoice_of_the_centre_replaces_every_estimated_rental(
-    activity, four, keeper, make_admin  # noqa: F811
+    activity, three, keeper, make_admin  # noqa: F811
 ):  # fmt: skip
     """RN-M03-10: tampoc no compta el lloguer només demanat."""
-    club_jacket(four[0], keeper)
+    club_jacket(three[0], keeper)
     spend(make_admin("treasurer"), "Lloguer", 4800, activity)
     margin = margins.activity_margin(activity)
     assert margin.breakdown["rental"] == {
-        "source": "invoiced", "cents": 4800, "deviation_cents": -200,
+        "source": "invoiced", "cents": 4800, "deviation_cents": 2300,
     }  # fmt: skip
-    assert (margin.material_cost_cents, margin.margin_cents) == (2000, 18000 - 2000 - 4800)
+    assert (margin.material_cost_cents, margin.margin_cents) == (1300, 13500 - 1300 - 4800)
 
 
-# --- Una sola font per a cada participant i tipus -------------------------------------------------
+# --- Una sola font per a cada unitat --------------------------------------------------------------
 
 
 def test_an_optional_line_counts_only_for_who_wants_it(activity):
@@ -151,6 +151,29 @@ def test_an_optional_line_counts_only_for_who_wants_it(activity):
     got = costs.forecast_material_cost(activity)
     assert (got.total_cents, got.unanswered) == (0, 0)  # no dir res d'un opcional no és una falta
     says(who, Llanterna="need")
+    assert found(activity) == (100, 0)
+
+
+def test_a_required_line_without_answer_counts_and_is_said(activity):
+    """P-1365, opció per defecte: com si el necessités. No és a la regla del pla."""
+    enrolled(activity)
+    got = costs.forecast_material_cost(activity)
+    assert (got.club_cents, got.rental_cents, got.unanswered) == (700, 2500, 1)
+
+
+def test_the_units_not_assigned_yet_still_count(activity, keeper):  # noqa: F811
+    """En vol dues: la segona no desapareix quan s'assigna la primera, ni cap no compta dos cops."""
+    ActivityTypicalEquipment.objects.filter(equipment_type=kind("Llanterna")).update(
+        quantity_per_participant=2
+    )
+    who, rows = enrolled(activity), []
+    says(who, Jaquet="own", Ampolla="own", Llanterna="need")
+    assert found(activity) == (200, 0)
+    for _i in range(2):
+        item = inventory.create_item(equipment_type=kind("Llanterna"), by=keeper)
+        rows.append(assignments.assign_club(who, item, by=keeper))
+        assert found(activity) == (200, 0)
+    handover.mark_not_used(rows[0], by=keeper)
     assert found(activity) == (100, 0)
 
 
@@ -213,12 +236,14 @@ def test_a_need_of_a_line_that_was_removed_still_counts_once(activity):
 
 
 def test_a_deactivated_type_is_not_asked(activity):
-    """P-1085: no es demana ni es pot assignar."""
+    """P-1085: no es demana a ningú més; qui ja l'havia demanat l'espera, i compta."""
     EquipmentType.objects.filter(name="Ampolla").update(active=False)
     assert found(activity) == (0, 25000)
     says(enrolled(activity), Jaquet="own")
     got = costs.forecast_material_cost(activity)
     assert (got.total_cents, got.unanswered) == (0, 0)
+    says(enrolled(activity, "Ja l'havia demanat"), Jaquet="own", Ampolla="need")
+    assert found(activity) == (700, 0)
 
 
 def test_more_days_cost_more_use_but_the_same_rate(activity):
@@ -234,7 +259,7 @@ def missing(activity):
     return costs.forecast_material_cost(activity).missing
 
 
-def test_a_missing_cost_is_named_and_a_cost_of_zero_is_not_missing(activity, four):
+def test_a_missing_cost_is_named_and_a_cost_of_zero_is_not_missing(activity, three):
     UsageRate.objects.filter(equipment_type=kind("Llanterna")).delete()
     assert missing(activity) == ("Llanterna",)
     CentreRate.objects.all().delete()
@@ -243,7 +268,7 @@ def test_a_missing_cost_is_named_and_a_cost_of_zero_is_not_missing(activity, fou
     usage("Llanterna", 0)
     usage("Jaquet", 0)
     got = costs.forecast_material_cost(activity)
-    assert (got.missing, got.total_cents) == ((), 1400)  # les ampolles de l'A i de la D
+    assert (got.missing, got.total_cents) == ((), 700)  # les ampolles de l'A
 
 
 def test_an_assigned_piece_without_a_cost_is_named_too(activity, keeper):  # noqa: F811
@@ -255,6 +280,12 @@ def test_an_assigned_piece_without_a_cost_is_named_too(activity, keeper):  # noq
     assert missing(activity) == ("Jaquet",)
     usage("Jaquet", 0)
     assert missing(activity) == ()
+    # El cost arriba després d'assignar-la: la peça continua valent zero, i es diu.
+    UsageRate.objects.filter(equipment_type=kind("Jaquet")).update(cost_per_day_cents=500)
+    got = costs.forecast_material_cost(activity)
+    assert (got.total_cents, got.missing, got.unpriced) == (0, (), ("Jaquet",))
+    html = render_to_string("equipment/_material_previst.html", {"material": got})
+    assert "Assignat sense cost: Jaquet." in html and "tornar-lo a assignar" in html
 
 
 def test_what_nobody_needs_is_not_missing(activity):
@@ -268,8 +299,8 @@ def test_what_nobody_needs_is_not_missing(activity):
 # --- El marge real no canvia de càlcul (criteri 4) ------------------------------------------------
 
 
-def test_the_real_margin_never_uses_the_forecast(activity, four, keeper):  # noqa: F811
-    club_jacket(four[0], keeper)
+def test_the_real_margin_never_uses_the_forecast(activity, three, keeper):  # noqa: F811
+    club_jacket(three[0], keeper)
     real = margins.activity_margin(activity, calc.REAL)
     assert (real.material_cost_cents, real.breakdown["rental"]["cents"]) == (0, 0)
     assert "material" not in real.breakdown  # el que es congela, com sempre
@@ -278,7 +309,7 @@ def test_the_real_margin_never_uses_the_forecast(activity, four, keeper):  # noq
 # --- Sense consultes per línia ni per participant -------------------------------------------------
 
 
-def test_the_queries_do_not_grow(activity, four):
+def test_the_queries_do_not_grow(activity, three):
     def queries():
         fresh = Activity.objects.get(pk=activity.pk)
         with CaptureQueriesContext(connection) as seen:
