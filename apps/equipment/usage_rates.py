@@ -1,6 +1,6 @@
 """Cost d'ús del material del club per tipus (T-M03-22b; VC-28; RN-M03-08 i RN-AJ-04) i preu d'ús
-per al participant (`UsagePrice`; ENC-151; RN-M03-11): de soci i general, per dia (P-1370), amb els
-mateixos permisos i versions. No tenir preu no és el mateix que un preu de 0 €.
+per al participant (`UsagePrice`; ENC-151; RN-M03-11): de soci i de no soci, per dia (P-1370), amb
+els mateixos permisos i versions. No tenir preu no és el mateix que un preu de 0 €.
 
 - Qui el canvia: `settings.edit.equipment.usage_rates` (el tresorer, `core/0071`); qui el veu:
   l'apartat «Material» dels ajustos (`settings.section.equipment`). Sense permís, «no trobat».
@@ -98,7 +98,7 @@ def set_rate(equipment_type, *, cost_per_day_cents, valid_from, note, by, today=
 def _show(price) -> str:
     if price is None or price.member_price_cents is None:
         return _("sense preu")
-    return _("%(member)s soci / %(general)s general, per dia") % {
+    return _("%(member)s de soci / %(general)s de no soci, per dia") % {
         "member": euros(price.member_price_cents), "general": euros(price.non_member_price_cents),
     }  # fmt: skip
 
@@ -116,7 +116,7 @@ def set_price(
         "non_member_price_cents": _cents(non_member_price_cents, optional=True),
     }
     if (new["member_price_cents"] is None) != (new["non_member_price_cents"] is None):
-        raise ValidationError(_("Calen els dos preus: el de soci i el general."))
+        raise ValidationError(_("Calen els dos preus: el de soci i el de no soci."))
     previous = price_on(equipment_type, valid_from)
     try:
         with transaction.atomic():

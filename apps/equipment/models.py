@@ -308,7 +308,7 @@ class UsagePrice(models.Model):
         _("preu de soci per dia (cèntims)"), null=True, blank=True
     )
     non_member_price_cents = models.PositiveIntegerField(
-        _("preu general per dia (cèntims)"), null=True, blank=True
+        _("preu de no soci per dia (cèntims)"), null=True, blank=True
     )
     valid_from = models.DateField(_("vigent des de"))
 

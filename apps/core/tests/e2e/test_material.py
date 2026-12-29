@@ -53,7 +53,7 @@ def test_the_treasurer_changes_the_usage_cost(page, live_server, transactional_d
     page.get_by_label("Tipus de material").select_option(label="Jaquet")
     page.get_by_label("Cost per dia").fill("1,25")
     page.get_by_label("Preu per dia per a un soci").fill("3")
-    page.get_by_label("Preu per dia general").fill("4,50")
+    page.get_by_label("Preu per dia per a un no soci").fill("4,50")
     page.get_by_label("Motiu del canvi").fill("Cost i preu revisats (inventats).")
     review("material-cost-us-formulari")
     page.get_by_role("button", name="Desa el canvi").click()

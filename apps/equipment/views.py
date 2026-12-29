@@ -66,7 +66,7 @@ class UsageRateForm(forms.Form):
         max_cents=9_999_999, help_text=gettext_lazy("En blanc, no canvia. 0,00 € vol dir gratuït."),
     )  # fmt: skip
     preu_general = EuroField(
-        label=gettext_lazy("Preu per dia general"), required=False, min_cents=0,
+        label=gettext_lazy("Preu per dia per a un no soci"), required=False, min_cents=0,
         max_cents=9_999_999, help_text=gettext_lazy("El de qui s'inscriu amb el preu de no soci."),
     )  # fmt: skip
     sense_preu = forms.BooleanField(
@@ -88,7 +88,7 @@ class UsageRateForm(forms.Form):
             self.add_error("sense_preu", _("O li treus el preu, o n'hi poses un."))
         elif any(written) and not all(written):
             name = "preu_general" if written[0] else "preu_soci"
-            self.add_error(name, _("Calen els dos preus: el de soci i el general."))
+            self.add_error(name, _("Calen els dos preus: el de soci i el de no soci."))
         elif data["cost"] is None and not any(written) and not data["sense_preu"]:
             self.add_error(None, _("Escriu el cost, els preus o tot alhora."))
         return data

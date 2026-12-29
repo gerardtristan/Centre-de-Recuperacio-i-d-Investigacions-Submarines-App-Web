@@ -17,17 +17,17 @@
   {% if not charged %}<p class="avis">{% translate "Els càrrecs al participant estan apagats: aquests preus no es cobren ni els veu cap participant." %}</p>{% endif %}
   <table class="taula">
     <caption>{% translate "Cost i preu d'ús per dia de cada tipus de material, avui i el proper canvi" %}</caption>
-    <thead><tr><th scope="col">{% translate "Tipus" %}</th><th scope="col" class="cel-import">{% translate "Cost" %}</th><th scope="col" class="cel-import">{% translate "Preu soci" %}</th><th scope="col" class="cel-import">{% translate "Preu general" %}</th><th scope="col">{% translate "Proper canvi" %}</th></tr></thead>
+    <thead><tr><th scope="col">{% translate "Tipus" %}</th><th scope="col" class="cel-import">{% translate "Cost" %}</th><th scope="col" class="cel-import">{% translate "Preu soci" %}</th><th scope="col" class="cel-import">{% translate "Preu no soci" %}</th><th scope="col">{% translate "Proper canvi" %}</th></tr></thead>
     <tbody>
       {% for row in rows %}
         <tr>
           <th scope="row" class="cel-nom">{{ row.type.name }}</th>
           <td data-etiqueta="{% translate 'Cost' %}" class="cel-import"><span class="import">{{ row.cents|euros }}</span></td>
           <td data-etiqueta="{% translate 'Preu soci' %}" class="cel-import">{% if row.price %}<span class="import">{{ row.price.member_price_cents|preu }}</span>{% else %}{% translate "Sense preu" %}{% endif %}</td>
-          <td data-etiqueta="{% translate 'Preu general' %}" class="cel-import">{% if row.price %}<span class="import">{{ row.price.non_member_price_cents|preu }}</span>{% else %}{% translate "Sense preu" %}{% endif %}</td>
+          <td data-etiqueta="{% translate 'Preu no soci' %}" class="cel-import">{% if row.price %}<span class="import">{{ row.price.non_member_price_cents|preu }}</span>{% else %}{% translate "Sense preu" %}{% endif %}</td>
           <td data-etiqueta="{% translate 'Proper canvi' %}">
             {% if row.upcoming %}<p>{% blocktranslate with amount=row.upcoming.cost_per_day_cents|euros date=row.upcoming.valid_from|date:"d/m/Y" %}Cost: {{ amount }} des del {{ date }}{% endblocktranslate %}</p>{% endif %}
-            {% with next=row.upcoming_price %}{% if next.member_price_cents is not None %}<p>{% blocktranslate with member=next.member_price_cents|preu general=next.non_member_price_cents|preu date=next.valid_from|date:"d/m/Y" %}Preu: {{ member }} soci i {{ general }} general des del {{ date }}{% endblocktranslate %}</p>{% elif next %}<p>{% blocktranslate with date=next.valid_from|date:"d/m/Y" %}Sense preu des del {{ date }}{% endblocktranslate %}</p>{% endif %}{% endwith %}
+            {% with next=row.upcoming_price %}{% if next.member_price_cents is not None %}<p>{% blocktranslate with member=next.member_price_cents|preu other=next.non_member_price_cents|preu date=next.valid_from|date:"d/m/Y" %}Preu: {{ member }} de soci i {{ other }} de no soci des del {{ date }}{% endblocktranslate %}</p>{% elif next %}<p>{% blocktranslate with date=next.valid_from|date:"d/m/Y" %}Sense preu des del {{ date }}{% endblocktranslate %}</p>{% endif %}{% endwith %}
             {% if not row.upcoming and not row.upcoming_price %}—{% endif %}
           </td>
         </tr>
