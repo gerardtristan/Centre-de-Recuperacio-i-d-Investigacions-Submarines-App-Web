@@ -97,6 +97,21 @@ def held(charge_ids) -> set[int]:
     return {pk for check in _HOLDS for pk in check(charge_ids)}
 
 
+_PAGE_BLOCKS = []
+
+
+def register_page_block(render):
+    """ENC-151 (b): un mòdul hi posa un bloc a la pàgina del convidat. `render(request, link)` torna
+    l'HTML, només del càrrec de l'enllaç, o res. El 03 hi posa un preu que espera resposta."""
+    if render not in _PAGE_BLOCKS:
+        _PAGE_BLOCKS.append(render)
+    return render
+
+
+def page_blocks(request, link) -> list[str]:
+    return [html for render in _PAGE_BLOCKS if (html := render(request, link))]
+
+
 def _ensure_can_manage(by) -> None:
     if isinstance(by, audit.Actor) and by.kind == AuditEntry.ActorKind.SYSTEM:
         return

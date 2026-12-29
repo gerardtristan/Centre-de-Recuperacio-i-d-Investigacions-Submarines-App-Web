@@ -100,13 +100,12 @@ SCREENS = {
             "core.charges.record_manual",
         ),
     ),
-    "equipment_types": _CENTRES,
+    "equipment_types": (  # ENC-152: tipus (MT8) i cost i preu d'ús (VC-28)
+        "equipment.centres.manage",
+        ("equipment.centres.manage", "settings.edit.equipment.usage_rates"),
+    ),
     "equipment_centres": _CENTRES,
     "equipment_centre": _CENTRES,
-    "equipment_usage_rates": (
-        "settings.section.equipment",
-        ("settings.edit.equipment.usage_rates",),
-    ),
     "equipment_activity_assignments": (
         "equipment.participants.view",
         (
@@ -114,6 +113,8 @@ SCREENS = {
             "equipment.rentals.adhoc",
             "equipment.rental_lists.manage",
             "equipment.actual_quantities",
+            "equipment.centres.manage",  # «Costos i preus» (ENC-151 b)
+            "settings.edit.equipment.usage_rates",
         ),
     ),
     "treasury_accounts": ("treasury.view", ("treasury.transfer", "treasury.cash_count")),

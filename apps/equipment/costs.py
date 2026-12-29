@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 
 from apps.activities import states, traits
 from apps.activities.models import Enrolment
+from apps.core.models import AuditEntry
 
 from .centres import rates_on
 from .models import EquipmentAssignment, EquipmentNeed, EquipmentType, UsageRate
@@ -17,6 +18,21 @@ from .typical import activity_lines
 
 # Les inscripcions que compten al marge previst: les pendents de pagament i les confirmades.
 ALIVE = (Enrolment.Status.PENDING_PAYMENT, Enrolment.Status.CONFIRMED)
+
+
+MONEY_CHANGED = "equipment.assignment_money_changed"  # ENC-151 (b): `prices`
+
+
+def by_hand(pks) -> set[int]:
+    """De les assignacions `pks`, les que tenen un cost posat a mà i no el predeterminat. Ho diu el
+    registre d'activitat, com a `handover.refused`."""
+    last = dict(
+        AuditEntry.objects.filter(
+            target_type=EquipmentAssignment._meta.label_lower, target_id__in=map(str, pks),
+            action=MONEY_CHANGED, field="cost_cents",
+        ).order_by("created_at", "pk").values_list("target_id", "details__by_hand")
+    )  # fmt: skip
+    return {int(pk) for pk, changed in last.items() if changed}
 
 
 def usage_cost_on(equipment_type, on) -> int:
@@ -70,7 +86,7 @@ def forecast_material_cost(activity) -> MaterialForecast:
     inscripció, els obligatoris per les places, si encara s'ha de fer."""
     A = EquipmentAssignment
     club = rental = places = 0
-    settled, assigned, free, open_lines = set(), Counter(), set(), []
+    settled, assigned, without_cost, open_lines = set(), Counter(), {}, []
     for row in A.objects.filter(activity=activity).exclude(status=A.Status.CANCELLED):
         key = (row.enrolment_id, row.equipment_type_id)
         # Porta el seu, o és d'una sessió (P-1368): ja no li falta cap unitat.
@@ -84,7 +100,10 @@ def forecast_material_cost(activity) -> MaterialForecast:
         elif row.origin == A.Origin.CLUB:
             club += row.cost_cents
             if not row.cost_cents:
-                free.add(row.equipment_type_id)
+                without_cost[row.pk] = row.equipment_type_id
+    # Un cost de 0 € que algú ha posat a mà no és un cost que falta (ENC-151 b).
+    chosen = by_hand(without_cost) if without_cost else set()
+    free = {kind for pk, kind in without_cost.items() if pk not in chosen}
     lines = {line.equipment_type.pk: line for line in activity_lines(activity)}
     unanswered = []
     if traits.has(activity, "is_diving"):

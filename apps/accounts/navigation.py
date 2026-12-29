@@ -122,7 +122,10 @@ BASE_ROUTES = {
         (("equipment.reviews.manage", READ),),
         (("equipment.costs.view", READ),),
     ),
-    "administration:equipment_usage_rates": ((("settings.section.equipment", READ),),),  # VC-28
+    "administration:equipment_types": (  # ENC-152: MT8 o l'apartat «Material» (VC-28)
+        (("equipment.centres.manage", READ),),
+        (("settings.section.equipment", READ),),
+    ),
     "administration:equipment_centres": ((("equipment.centres.manage", READ),),),  # MT8 (ENC-022)
     "administration:equipment_typical": ((("equipment.typical.manage", READ),),),  # MT5 (ENC-022)
     # T-M02-16b: AC9; l'instructor només hi veu les seves sessions (ho filtra la vista).
@@ -430,9 +433,6 @@ ENTRIES = (
             "administration:equipment_load_confirm",
             "administration:equipment_load_template",
             "administration:equipment_load_undo",
-            "administration:equipment_types",  # ENC-039 (MT8)
-            "administration:equipment_type",
-            "administration:equipment_type_quick_add",  # ENC-126
         ),
     ),  # ENC-006 (a); text i lloc provisionals per a DISSENY
     (
@@ -454,7 +454,15 @@ ENTRIES = (
         _("Informes"),
         ("administration:equipment_activity_cost",),
     ),  # T-M03-19; text i lloc provisionals per a DISSENY
-    ("administration:equipment_usage_rates", _("Cost d'ús"), ()),  # T-M03-22; DISSENY
+    (
+        "administration:equipment_types",
+        _("Catàleg de material"),
+        (
+            "administration:equipment_type",
+            "administration:equipment_type_quick_add",  # ENC-126
+            "administration:equipment_usage_rates",  # l'adreça antiga
+        ),
+    ),  # ENC-039, T-M03-22 i ENC-152
     (
         "administration:equipment_centres",
         _("Centres de busseig"),
@@ -777,7 +785,7 @@ GROUPS = (
         "sliders-horizontal",
         (
             "administration:equipment_inventory",  # ENC-152: l'ordre del grup Material
-            "administration:equipment_usage_rates",  # passarà a «Catàleg de material»
+            "administration:equipment_types",
             "administration:equipment_typical",
             "administration:equipment_centres",
             "administration:equipment_reviews",

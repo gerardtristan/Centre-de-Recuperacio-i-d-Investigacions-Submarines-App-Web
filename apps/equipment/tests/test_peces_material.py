@@ -75,7 +75,9 @@ def test_an_optional_piece_with_a_size_asks_for_it_and_no_price_is_shown_when_of
 def test_a_price_below_the_cost_is_said_before_saving():
     html = _render("_costos_material", costos=material_costos.CONTEXT["costos"])
     assert "El club hi perd 2,00" in html and "El club hi guanya 5,00" in html
-    assert "Desa igualment" in html and "no es cobren ni els veu cap participant" in html
+    assert (
+        "Desa igualment" in html and "no es cobren ni surten a cap pantalla del participant" in html
+    )
 
 
 def test_a_locked_line_cannot_be_typed_in():

@@ -163,7 +163,7 @@ PAGES = [
     (reverse("administration:catalogue_entry_add"), "nivell", 2),
     (reverse("administration:catalogue_entry_add"), "departament", 1),
     (reverse("administration:equipment_inventory"), "material", 1),
-    (reverse("administration:equipment_usage_rates"), "material", 1),
+    (reverse("administration:equipment_types"), "material", 1),
     (reverse("administration:equipment_centre_prices"), "centre", 1),
     (reverse("administration:licences_declare"), "llicencia", 1),
     (reverse("administration:expense_new"), "departament", 1),

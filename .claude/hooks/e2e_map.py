@@ -462,7 +462,6 @@ MAP = {
         "templates/expenses/list.html",
         "templates/expenses/new.html",
         "templates/expenses/without_invoice.html",
-        "templates/equipment/usage_rates.html",
         "templates/equipment/centres.html",
         "templates/equipment/lists.html",
     ),
@@ -708,6 +707,16 @@ MAP = {
         "apps/equipment/admin_urls.py",
         "apps/equipment/urls.py",
         "templates/equipment/*",
+    ),
+    # ENC-151 (b): «Costos i preus»
+    "test_material_preus.py": (
+        "apps/equipment/prices.py",
+        "apps/equipment/views_prices.py",
+        "templates/equipment/activity_prices.html",
+        "templates/equipment/_costos_material.html",
+        "apps/equipment/price_rises.py",
+        "apps/equipment/views_price_rises.py",
+        "templates/equipment/_canvi_preu.html",
     ),
     "test_material_centres.py": (
         "apps/equipment/views_centres.py",

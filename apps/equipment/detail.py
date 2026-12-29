@@ -5,7 +5,8 @@ Es registra al 02 amb `extensions.register_detail_section`; les pantalles que el
 
 - A «Les meves activitats», el participant veu només el seu material: tipus, peça i talla o litres,
   d'on surt i l'estat; i el que va demanar, amb l'enllaç per canviar-ho mentre és a temps
-  (`need_changes`) o a qui ha d'escriure. Cap cost ni preu.
+  (`need_changes`) o a qui ha d'escriure. Cap cost ni preu, tret d'un que ha pujat i espera la seva
+  resposta (`price_rises`; ENC-151 b).
 - A la fitxa d'administració, qui té MT7 per a aquesta activitat (l'instructor, les seves sessions)
   veu el material de tots els participants, amb el nom. Tampoc cap cost: és de MT12.
 - Sense res a mostrar o sense permís, el bloc no surt (`None`).
@@ -14,6 +15,7 @@ Es registra al 02 amb `extensions.register_detail_section`; les pantalles que el
 
 from collections import defaultdict
 
+from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 from apps.activities import states
@@ -21,7 +23,7 @@ from apps.activities.extensions import PLACE_PERSONAL, DetailSection
 from apps.activities.models import Enrolment
 from apps.core.permissions import has_perm
 
-from . import need_changes, needs
+from . import need_changes, needs, price_rises
 from .models import EquipmentAssignment, EquipmentNeed
 
 SECTION_KEY = "equipment.assigned"
@@ -70,7 +72,13 @@ def section_context(activity, *, place, viewer=None, person=None):
     asked = _asked_of(activity, person) if personal else None
     if not rows and not asked:
         return None
-    return {"activity": activity, "rows": rows, "with_people": not personal, "asked": asked}
+    context = {"activity": activity, "rows": rows, "with_people": not personal, "asked": asked}
+    if personal:  # ENC-151 (b): els seus preus que han pujat; apagat, cap
+        rises = price_rises.waiting().filter(activity=activity, enrolment__person=person)
+        context["price_rises"] = price_rises.cards(
+            rises, lambda row: reverse("equipment:price_answer", args=[row.pk])
+        )
+    return context
 
 
 SECTION = DetailSection(

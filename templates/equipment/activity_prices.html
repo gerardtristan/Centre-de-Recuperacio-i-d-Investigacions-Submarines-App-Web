@@ -1,0 +1,16 @@
+{% extends "base_admin.html" %}
+{% load i18n static %}
+{# ENC-151 (b): «Costos i preus» del material d'una activitat (`costos`, peça §6.50), a la pestanya «Material». Tots els d'un tipus i origen alhora o, amb `one_by_one`, un per participant, en una pàgina a part: a la finestra comuna no hi cap la taula. Veure: MT7, MT12 i C4 per a l'activitat; canviar: MT8 el llogat, AJ03-3 el del club; sense, «no trobat». `accio_url` porta l'empremta del que s'ensenya: si mentrestant ha canviat, no es desa res. Una fila amb el càrrec pagat surt bloquejada. El servei ho torna a comprovar tot. #}
+{% block title %}{% translate "Costos i preus" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/material.css' %}">{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% if one_by_one %}{{ activity.title }}{% else %}{{ type_label }}{% endif %}</p>
+    <h1>{% if one_by_one %}{% blocktranslate with name=one_by_one.name %}{{ name }}, un a un{% endblocktranslate %}{% else %}{{ activity.title }}{% endif %}</h1>
+  </header>
+  {% if not one_by_one %}{% include "activities/_pestanyes_activitat.html" %}{% endif %}
+  {% include "activities/_missatges.html" %}
+  {% include "equipment/_costos_material.html" %}
+  <p class="enllacos"><a href="{{ back }}">{% if one_by_one %}{% translate "Torna sense canviar res" %}{% else %}{% translate "Torna al material dels participants" %}{% endif %}</a></p>
+{% endblock %}

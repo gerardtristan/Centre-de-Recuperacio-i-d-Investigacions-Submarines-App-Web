@@ -1,7 +1,7 @@
-{% load i18n payments_money %}{# ENC-151 (design-system §6.50), «Costos i preus» del material d'una activitat. `costos`: {accio_url (buit: no es pot desar), error, apagat (els càrrecs al participant no s'envien), linies: [{id, material, origen, unitats, cost, preu (el text del camp), guany_centims o perdua_centims (positius), error_cost, error_preu, bloqueig (text: la fila no es canvia en bloc), un_a_un_url}], motiu, error_motiu, confirmar (s'ha vist que algun preu queda per sota del cost)}. Envia `cost_<id>`, `preu_<id>` i `motiu`; el servidor els llegeix amb `money.parse_amount`, calcula el guany i demana el motiu. La peça no calcula res. Cal material.css. #}
+{% load i18n payments_money %}{# ENC-151 (design-system §6.50), «Costos i preus» del material d'una activitat. `costos`: {accio_url (buit: no es pot desar), error, apagat (els càrrecs al participant no s'envien), linies: [{id, material, origen, unitats, cost, preu (el text del camp), guany_centims o perdua_centims (positius), error_cost, error_preu, bloqueig (text: la fila no es canvia en bloc), nota, preu_bloquejat, un_a_un_url}], motiu, error_motiu, confirmar (s'ha vist que algun preu queda per sota del cost), per_participant}. Envia `cost_<id>`, `preu_<id>` i `motiu`; el servidor els llegeix amb `money.parse_amount`, calcula el guany i demana el motiu. La peça no calcula res. Cal material.css. #}
 <section class="targeta costos-material" aria-labelledby="costos-titol">
   <h2 id="costos-titol">{% translate "Costos i preus" %}</h2>
-  {% if costos.apagat %}<p class="avis">{% translate "Els càrrecs al participant estan apagats: aquests preus no es cobren ni els veu cap participant." %}</p>{% endif %}
+  {% if costos.apagat %}<p class="avis">{% translate "Els càrrecs al participant estan apagats: aquests preus no es cobren ni surten a cap pantalla del participant." %}</p>{% endif %}
   {% if costos.error %}<p class="avis avis-error" role="alert">{{ costos.error }}</p>{% endif %}
   {% if costos.confirmar %}<p class="avis avis-avis" role="alert">{% translate "Algun preu és més baix que el cost. Mira-ho abans de desar." %}</p>{% endif %}
   {% if not costos.linies %}
@@ -11,11 +11,11 @@
       {% csrf_token %}
       <table class="taula">
         <caption class="visualment-amagat">{% translate "Cost per al club i preu per al participant, per material i origen" %}</caption>
-        <thead><tr><th scope="col">{% translate "Material" %}</th><th scope="col">{% translate "D'on surt" %}</th><th scope="col">{% translate "Unitats" %}</th><th scope="col">{% translate "Cost per al club" %}</th><th scope="col">{% translate "Preu per al participant" %}</th><th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th></tr></thead>
+        <thead><tr><th scope="col">{% if costos.per_participant %}{% translate "Participant" %}{% else %}{% translate "Material" %}{% endif %}</th><th scope="col">{% translate "D'on surt" %}</th><th scope="col">{% translate "Unitats" %}</th><th scope="col">{% translate "Cost per al club" %}</th><th scope="col">{% translate "Preu per al participant" %}</th><th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th></tr></thead>
         <tbody>
           {% for l in costos.linies %}
             <tr>
-              <th scope="row" class="cel-nom">{{ l.material }}{% if l.bloqueig %} <span class="text-2">{{ l.bloqueig }}</span>{% endif %}</th>
+              <th scope="row" class="cel-nom">{{ l.material }}{% if l.bloqueig %} <span class="text-2">{{ l.bloqueig }}</span>{% endif %}{% if l.nota %} <span class="text-2">{{ l.nota }}</span>{% endif %}</th>
               <td data-etiqueta="{% translate "D'on surt" %}">{{ l.origen }}</td>
               <td data-etiqueta="{% translate 'Unitats' %}">{{ l.unitats }}</td>
               <td data-etiqueta="{% translate 'Cost per al club' %}" class="text-llarg">
@@ -26,13 +26,13 @@
               </td>
               <td data-etiqueta="{% translate 'Preu per al participant' %}" class="text-llarg">
                 <div class="camp">
-                  <span class="camp-import"><input type="text" name="preu_{{ l.id }}" value="{{ l.preu }}" inputmode="decimal" autocomplete="off" data-import aria-label="{% blocktranslate with name=l.material origin=l.origen %}Preu per unitat en euros: {{ name }}, {{ origin }}{% endblocktranslate %}"{% if l.error_preu %} aria-invalid="true" aria-describedby="preu-error-{{ l.id }}"{% elif l.perdua_centims or l.guany_centims != None %} aria-describedby="preu-guany-{{ l.id }}"{% endif %}{% if l.bloqueig %} disabled{% endif %}><span class="camp-import-simbol" aria-hidden="true">€</span></span>
+                  <span class="camp-import"><input type="text" name="preu_{{ l.id }}" value="{{ l.preu }}" inputmode="decimal" autocomplete="off" data-import aria-label="{% blocktranslate with name=l.material origin=l.origen %}Preu per unitat en euros: {{ name }}, {{ origin }}{% endblocktranslate %}"{% if l.error_preu %} aria-invalid="true" aria-describedby="preu-error-{{ l.id }}"{% elif l.perdua_centims or l.guany_centims != None %} aria-describedby="preu-guany-{{ l.id }}"{% endif %}{% if l.bloqueig or l.preu_bloquejat %} disabled{% endif %}><span class="camp-import-simbol" aria-hidden="true">€</span></span>
                   {% if l.error_preu %}<ul class="errorlist" id="preu-error-{{ l.id }}"><li>{{ l.error_preu }}</li></ul>
                   {% elif l.perdua_centims %}<p class="costos-guany es-perdua" id="preu-guany-{{ l.id }}"><span aria-hidden="true">!</span> {% blocktranslate with amount=l.perdua_centims|euros %}El club hi perd {{ amount }} per unitat{% endblocktranslate %}</p>
                   {% elif l.guany_centims != None %}<p class="costos-guany" id="preu-guany-{{ l.id }}">{% blocktranslate with amount=l.guany_centims|euros %}El club hi guanya {{ amount }} per unitat{% endblocktranslate %}</p>{% endif %}
                 </div>
               </td>
-              <td class="cel-accions">{% if l.un_a_un_url %}<a class="boto boto-petit" href="{{ l.un_a_un_url }}" data-dialeg>{% translate "Un a un" %}<span class="visualment-amagat">: {{ l.material }}, {{ l.origen }}</span></a>{% endif %}</td>
+              <td class="cel-accions">{% if l.un_a_un_url %}<a class="boto boto-petit" href="{{ l.un_a_un_url }}">{% translate "Un a un" %}<span class="visualment-amagat">: {{ l.material }}, {{ l.origen }}</span></a>{% endif %}</td>
             </tr>
           {% endfor %}
         </tbody>

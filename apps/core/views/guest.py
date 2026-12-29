@@ -79,6 +79,7 @@ def guest_view(request):
         "can_pay": guest_links.can_pay(link),
         "expires_at": link.expires_at,
         "invite_account": guest_links.invites_account(request, link),
+        "blocks": guest_links.page_blocks(request, link),
     }
     return _private(render(request, "core/guest.html", context))
 

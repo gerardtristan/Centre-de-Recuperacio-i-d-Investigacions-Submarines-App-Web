@@ -4,7 +4,7 @@ hi escriu mai. Cap dada personal."""
 from django.contrib.postgres.constraints import ExclusionConstraint
 from django.contrib.postgres.fields import DateRangeField, RangeOperators
 from django.db import models
-from django.db.models import Q
+from django.db.models import F, Q
 from django.utils.translation import gettext_lazy as _
 
 from apps.core.models import AppendOnlyModel
@@ -572,6 +572,11 @@ class EquipmentAssignment(models.Model):
     period = DateRangeField(_("dies"))
     cost_cents = models.PositiveIntegerField(_("cost per al club (cèntims)"))
     participant_price_cents = models.PositiveIntegerField(_("preu per al participant (cèntims)"))
+    # RN-M03-11 (ENC-151 b): un preu més alt que espera que el participant l'accepti
+    # (`price_rises`). Fins llavors val el d'abans.
+    proposed_price_cents = models.PositiveIntegerField(
+        _("preu nou per acceptar (cèntims)"), null=True, blank=True
+    )
     status = models.CharField(
         _("estat"), max_length=9, choices=Status.choices, default=Status.PLANNED
     )
@@ -611,6 +616,11 @@ class EquipmentAssignment(models.Model):
                 condition=Q(origin="rented", centre__isnull=False, rate__isnull=False)
                 | (~Q(origin="rented") & Q(centre__isnull=True, rate__isnull=True)),
                 name="assignment_rate_iff_rented",
+            ),
+            models.CheckConstraint(
+                condition=Q(proposed_price_cents__isnull=True)
+                | Q(proposed_price_cents__gt=F("participant_price_cents")),
+                name="assignment_proposal_rises",
             ),
             # RN-M03-02: la garantia és a la base de dades (extensió `btree_gist`).
             ExclusionConstraint(

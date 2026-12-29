@@ -15,6 +15,7 @@ from django.utils.translation import gettext as _
 
 from apps.core.privacy import note
 
+from . import rental_charges
 from .models import EquipmentAssignment, EquipmentNeed
 
 
@@ -49,6 +50,10 @@ def export_personal_data(person) -> dict:
                 "origen": row.get_origin_display(),
                 "estat": row.get_status_display(),
                 "preu_per_al_participant_centims": row.participant_price_cents,
+                # Amb els càrrecs apagats no en surt cap (ENC-151 b).
+                "preu_nou_per_acceptar_centims": (
+                    row.proposed_price_cents if rental_charges.enabled() else None
+                ),
                 "lliurada_el": row.delivered_at,
                 "retornada_el": row.returned_at,
             }

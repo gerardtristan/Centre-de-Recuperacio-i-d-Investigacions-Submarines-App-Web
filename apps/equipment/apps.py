@@ -10,7 +10,7 @@ class EquipmentConfig(AppConfig):
         from django.db.models.signals import post_save, pre_save
 
         from apps.activities import extensions
-        from apps.core import charges, events
+        from apps.core import charges, events, guest_links
 
         from . import (
             assignments,
@@ -23,11 +23,14 @@ class EquipmentConfig(AppConfig):
             places,
             rental_charges,
             typical,
+            views_price_rises,
         )
 
         # P-531 B (RN-M03-20): un lloguer que es paga quan ja és cancel·lat.
         events.subscribe(events.CHARGE_PAID, rental_charges.on_charge_paid)
         charges.register_unpayable_check(rental_charges.unpayable)  # P-1258
+        # ENC-151 (b): un preu que puja, a la pàgina del convidat.
+        guest_links.register_page_block(views_price_rises.guest_block)
 
         # RN-M09-06 (ENC-149): la fitxa de l'activitat ensenya el cost de material previst.
         extensions.register_material_forecast(costs.forecast_material_cost)

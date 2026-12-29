@@ -4,8 +4,7 @@ permisos; sense permís, «no trobat».
 - Informes de material: material més usat (MT4), revisions properes (MT11) i les activitats amb
   material per veure'n el cost (MT12, per objecte). CSV i impressió del navegador.
 - Cost de material d'una activitat (MT12): per número d'inscripció, sense noms (RN-M03-09).
-- Cost d'ús i preu d'ús per tipus (VC-28; ENC-151): els veu qui veu l'apartat «Material» dels
-  ajustos i els canvia qui té `settings.edit.equipment.usage_rates`, amb data, nota i avís.
+- L'adreça antiga de «Cost d'ús» porta al catàleg de material (`views_kinds`; ENC-152).
 - Preu base per sortida dels centres (R18-06; RN-M02-61): el veu qui té AC21 i el canvia qui té
   AC22, amb data d'entrada en vigor, nota i avís. Un intent d'edició sense AC22 queda al registre.
 """
@@ -15,7 +14,6 @@ import datetime
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.db import transaction
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -26,16 +24,15 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.activities.forms import PlacePriceForm
 from apps.activities.models import Activity
-from apps.core import audit
-from apps.core.money import EuroField, euros, plain_euros
+from apps.core import audit, business_settings
+from apps.core.money import euros, plain_euros
 from apps.core.permissions import has_perm, request_permissions
 from apps.core.quick_add import offer
 from apps.members.roster import to_csv
 
-from . import centre_prices, rental_charges, reports, usage_rates
-from .models import DiveCentre, EquipmentAssignment, EquipmentType
+from . import centre_prices, reports, usage_rates
+from .models import DiveCentre, EquipmentAssignment
 from .views_centres import CENTRE
-from .views_kinds import TYPE
 
 DATE = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
 
@@ -49,61 +46,6 @@ class PeriodForm(forms.Form):
         if data.get("des_de") and data.get("fins_a") and data["des_de"] > data["fins_a"]:
             raise ValidationError(_("La data d'inici no pot ser posterior a la de final."))
         return data
-
-
-class UsageRateForm(forms.Form):
-    tipus = forms.ModelChoiceField(
-        label=gettext_lazy("Tipus de material"),
-        queryset=EquipmentType.objects.filter(active=True).order_by("name"),
-        empty_label=gettext_lazy("Tria…"),
-    )
-    cost = EuroField(
-        label=gettext_lazy("Cost per dia"), required=False, min_cents=0, max_cents=9_999_999,
-        help_text=gettext_lazy("El que costa al club. En blanc, no canvia."),
-    )  # fmt: skip
-    preu_soci = EuroField(
-        label=gettext_lazy("Preu per dia per a un soci"), required=False, min_cents=0,
-        max_cents=9_999_999, help_text=gettext_lazy("En blanc, no canvia. 0,00 € vol dir gratuït."),
-    )  # fmt: skip
-    preu_general = EuroField(
-        label=gettext_lazy("Preu per dia per a un no soci"), required=False, min_cents=0,
-        max_cents=9_999_999, help_text=gettext_lazy("El de qui s'inscriu amb el preu de no soci."),
-    )  # fmt: skip
-    sense_preu = forms.BooleanField(
-        label=gettext_lazy("Treu-li el preu"), required=False,
-        help_text=gettext_lazy("Sense preu, no es cobra."),
-    )  # fmt: skip
-    des_de = forms.DateField(label=gettext_lazy("Vigent des del"), widget=DATE)
-    nota = forms.CharField(
-        label=gettext_lazy("Motiu del canvi"), widget=forms.Textarea(attrs={"rows": 2})
-    )
-
-    def clean(self):
-        data = super().clean()
-        if self.errors:
-            return data
-        prices = [data["preu_soci"], data["preu_general"]]
-        written = [price is not None for price in prices]
-        if data["sense_preu"] and any(written):
-            self.add_error("sense_preu", _("O li treus el preu, o n'hi poses un."))
-        elif any(written) and not all(written):
-            name = "preu_general" if written[0] else "preu_soci"
-            self.add_error(name, _("Calen els dos preus: el de soci i el de no soci."))
-        elif data["cost"] is None and not any(written) and not data["sense_preu"]:
-            self.add_error(None, _("Escriu el cost, els preus o tot alhora."))
-        return data
-
-    @transaction.atomic
-    def save(self, by):
-        data = self.cleaned_data
-        version = {"valid_from": data["des_de"], "note": data["nota"], "by": by}
-        if data["cost"] is not None:
-            usage_rates.set_rate(data["tipus"], cost_per_day_cents=data["cost"], **version)
-        if data["sense_preu"] or data["preu_soci"] is not None:
-            usage_rates.set_price(
-                data["tipus"], member_price_cents=data["preu_soci"],
-                non_member_price_cents=data["preu_general"], **version,
-            )  # fmt: skip
 
 
 def _csv(name, headers, rows) -> HttpResponse:
@@ -232,28 +174,9 @@ def centre_prices_view(request):
 
 
 @never_cache
-@require_http_methods(["GET", "POST"])
+@require_GET
 def usage_rates_view(request):
-    rows = usage_rates.rates(viewer=request.user)  # «no trobat» sense l'apartat
-    can_edit = has_perm(
-        request.user, usage_rates.EDIT, write=True, permissions=request_permissions(request)
-    )
-    form = UsageRateForm(
-        request.POST or None, initial={"des_de": timezone.localdate()} if can_edit else None
-    )
-    offer(request, form, tipus=TYPE)
-    if request.method == "POST":
-        if not can_edit:
-            raise Http404
-        if form.is_valid():
-            try:
-                form.save(request.user)
-            except ValidationError as error:
-                form.add_error(None, error.messages)
-            else:
-                messages.success(request, _("Canvi desat. S'ha avisat el tresorer i la junta."))
-                return redirect("administration:equipment_usage_rates")
-    context = {
-        "rows": rows, "can_edit": can_edit, "form": form, "charged": rental_charges.enabled(),
-    }  # fmt: skip
-    return render(request, "equipment/usage_rates.html", context)
+    """L'adreça antiga de «Cost d'ús» porta al catàleg de material (ENC-152)."""
+    if not business_settings.can_view(request.user, usage_rates.SECTION):
+        raise Http404
+    return redirect("administration:equipment_types")
