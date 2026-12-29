@@ -26,6 +26,11 @@ from .test_carnet_079 import login_personal
 pytestmark = pytest.mark.e2e
 
 
+def go_on(page, step):
+    page.get_by_role("button", name="Continua").click()
+    expect(page.locator(".tramite-columnes [aria-current=step]")).to_contain_text(step)
+
+
 def test_a_guest_online_and_another_at_the_desk(page, live_server, transactional_db, review):
     LegalText.objects.create(kind="privacy", version=1, content="Política inventada.")
     manager = make_admin("cursos.prova", "courses_manager")
@@ -187,11 +192,17 @@ def test_enc_025_a_child_goes_to_the_desk_with_the_representative(
 
 
 def test_enc_013_the_desk_finds_an_existing_member(page, live_server, transactional_db, review):
-    """ENC-013 (P-1203 = A): a la fitxa, primer es busca la persona; una sòcia que ja existeix
-    s'inscriu amb el preu de soci i no se'n crea cap persona nova."""
+    """ENC-013 (P-1203 = A) i ENC-144: primer es busca la persona; una sòcia que ja existeix
+    s'inscriu amb el preu de soci i no se'n crea cap de nova. Pas a pas, amb el material."""
     from apps.activities.tests.helpers import a_member
     from apps.core.models import Person
+    from apps.equipment.models import EquipmentNeed, EquipmentType, TypicalEquipmentTemplate
 
+    for kind in ("Jaquet", "Ampolla", "Ploms"):
+        TypicalEquipmentTemplate.objects.create(
+            outing_type=OutingType.objects.get(name="Immersió"), quantity_per_participant=1,
+            equipment_type=EquipmentType.objects.get(name=kind),
+        )  # fmt: skip
     manager = make_admin("cursos.prova", "courses_manager")
     outing = services.create_outing(
         by=manager, outing_type=OutingType.objects.get(name="Immersió"),
@@ -207,7 +218,8 @@ def test_enc_013_the_desk_finds_an_existing_member(page, live_server, transactio
 
     login_admin(page, live_server.url, manager.login)
     page.goto(f"{live_server.url}{reverse('administration:activity_detail', args=[outing.pk])}")
-    expect(page.get_by_role("heading", name="Inscripció presencial d'un convidat")).to_have_count(0)
+    page.get_by_role("link", name="Inscripció presencial").click()
+    expect(page.get_by_role("heading", name="Qui s'inscriu?")).to_be_visible()
     sp = page.get_by_role("group", name="Persona")
     expect(sp.locator(".selector-persones-opcio")).to_have_count(0)  # cap llista abans d'escriure
     sp.get_by_label("Nom o número de soci").fill("mart")
@@ -216,15 +228,34 @@ def test_enc_013_the_desk_finds_an_existing_member(page, live_server, transactio
     review("inscripcio-persona-cerca")
     option.click()
     expect(sp.get_by_role("button", name=re.compile("^Treu"))).to_be_focused()
-    page.get_by_role("button", name="Inscriu la persona").click()
+    review("inscripcio-pas-persona")
+    go_on(page, "Material")
+    for kind, choice in (("Jaquet", "need"), ("Ampolla", "need"), ("Ploms", "own")):
+        label = {"need": "El necessito", "own": "El porto"}[choice]
+        page.get_by_role("group", name=kind).get_by_text(label).click()
+    page.get_by_role("button", name="Continua").click()
+    expect(page.get_by_text("Escriu la talla.")).to_be_visible()
+    review("inscripcio-pas-material-error")
+    page.get_by_label("Talla: Jaquet").fill("M")
+    page.get_by_label("Litres: Ampolla").fill("12")
+    review("inscripcio-pas-material")
+    go_on(page, "Opcions")
+    review("inscripcio-pas-opcions")
+    page.get_by_role("link", name="Enrere").click()  # no perd res
+    expect(page.get_by_label("Talla: Jaquet")).to_have_value("M")
+    go_on(page, "Opcions")
+    go_on(page, "Resum")
+    review("inscripcio-pas-resum")
+    assert not Enrolment.objects.exists() and "artina" not in page.url + page.title()
+    page.get_by_role("button", name="Confirma la inscripció").click()
     expect(page.get_by_text("Inscripció feta.")).to_be_visible()
     review("inscripcio-persona-feta")
     row = Enrolment.objects.get(activity=outing)
     assert row.person == member and row.price_kind == Enrolment.PriceKind.MEMBER
-    assert Person.objects.count() == people
+    assert Person.objects.count() == people and EquipmentNeed.objects.count() == 3
 
-    # Sense triar ningú, el missatge i cap inscripció de més.
-    page.get_by_role("button", name="Inscriu la persona").click()
+    # Sense triar ningú, el missatge; i si es torna a triar, que ja hi és.
+    page.get_by_role("button", name="Continua").click()
     expect(page.get_by_text("Tria la persona de la llista de la cerca.")).to_be_visible()
     review("inscripcio-persona-sense-triar")
     assert Enrolment.objects.filter(activity=outing).count() == 1

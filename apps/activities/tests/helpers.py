@@ -4,6 +4,7 @@ pels serveis (`a_course`, `an_outing`, `a_place`…)."""
 import datetime
 import itertools
 
+from django.urls import reverse
 from django.utils import timezone
 
 from apps.activities import catalogue, services
@@ -215,6 +216,24 @@ def opened(manager, activity):
 def an_open_outing(manager, **fields):
     """Sortida publicada, amb les inscripcions obertes fins a `CLOSES`."""
     return opened(manager, an_outing(manager, **fields))
+
+
+def desk_url(activity, step=""):
+    args = [activity.pk, step] if step else [activity.pk]
+    return reverse("administration:activity_desk_enrolment", args=args)
+
+
+def at_the_desk(client, activity, person, *, material=None, options=None):
+    """La inscripció presencial, pas a pas (ENC-144), d'una persona que ja té fitxa. Torna la
+    primera resposta amb errors o la de «Confirma la inscripció»."""
+    response = client.post(desk_url(activity), {"persona": person})
+    if response.status_code != 303:
+        return response
+    client.post(desk_url(activity, "material"), material or {})
+    client.post(desk_url(activity, "opcions"), options or {})
+    page = client.get(desk_url(activity, "resum")).context
+    seen = {"id": page["id"], "vist": page["seen"]}
+    return client.post(desk_url(activity, "resum"), seen)
 
 
 def an_open_course(manager, entry=None, **fields):

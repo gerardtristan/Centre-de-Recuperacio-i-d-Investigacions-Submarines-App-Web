@@ -14,6 +14,7 @@ from .views import (
     assessment,
     attendance,
     card_photos,
+    desk_enrolment,
     environment,
     leave_requests,
     message,
@@ -35,6 +36,17 @@ urlpatterns = [
         "activitats/<int:pk>/inscripcio-presencial/persona/",
         activities.desk_person_search_view,
         name="activity_desk_person_search",
+    ),
+    # ENC-144: la inscripció presencial, per passos (AC5 sobre l'activitat)
+    path(
+        "activitats/<int:pk>/inscripcio-presencial/",
+        desk_enrolment.desk_enrolment_view,
+        name="activity_desk_enrolment",
+    ),
+    path(
+        "activitats/<int:pk>/inscripcio-presencial/<slug:step>/",
+        desk_enrolment.desk_enrolment_view,
+        name="activity_desk_enrolment",
     ),
     path("activitats/<int:pk>/edita/", activities.activity_edit_view, name="activity_edit"),
     path(

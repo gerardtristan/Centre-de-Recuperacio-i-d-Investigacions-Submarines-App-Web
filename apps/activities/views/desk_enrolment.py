@@ -1,0 +1,307 @@
+"""Inscripció presencial per passos (ENC-144, decisió 134; RN-M02-11 i RN-M02-35).
+
+- **Permís:** AC5 sobre l'activitat («les seves activitats» inclòs), a cada pas; sense, «no trobat».
+- **Res no es desa fins a «Confirma la inscripció».** El que s'ha escrit viatja a la sessió del
+  servidor, mai a l'adreça ni al registre d'activitat, i se'n va en confirmar.
+- **Les regles són les del servei** (`guests`): cada pas fa la inscripció de debò i la desfà
+  (`_rehearse`). Així els errors, el preu i la llista d'espera són els que sortiran en confirmar.
+- **Confirmar** torna a calcular el preu i la plaça amb l'activitat bloquejada: si no són els que
+  s'ensenyaven, avisa i no desa. Dues pulsacions fan una sola inscripció (`id` i `done`).
+"""
+
+import uuid
+
+from django.contrib import messages
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.http import Http404
+from django.shortcuts import render
+from django.urls import reverse
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_http_methods
+
+from apps.core.permissions import has_perm, permission_required
+from apps.members import services as people
+from apps.website import clients
+
+from .. import enrolment, guests
+from ..models import Enrolment
+from ..permissions import ENROL_IN_PERSON, MANAGE, require
+from . import see_other
+from .admin_activities import _activity
+from .member_enrolment import _form
+
+URL = "administration:activity_desk_enrolment"
+KEY = "desk_enrolment"
+PERSON, MATERIAL, OPTIONS, SUMMARY = "persona", "material", "opcions", "resum"
+STEPS = {
+    PERSON: gettext_lazy("Persona"),
+    MATERIAL: gettext_lazy("Material"),
+    OPTIONS: gettext_lazy("Opcions"),
+    SUMMARY: gettext_lazy("Resum"),
+}
+EQUIPMENT = "equipment_needs__"  # els camps de la secció del 03 al formulari de `_form`
+DONE = gettext_lazy("Inscripció feta. Si es paga, la persona rebrà al correu l'enllaç per pagar.")
+WAITING = gettext_lazy("La persona és a la llista d'espera. Si s'allibera una plaça, l'avisarem.")
+LOST = gettext_lazy("Aquesta inscripció ja no és a mitges. Torna a començar.")
+CHANGED = gettext_lazy(
+    "El preu o les places han canviat mentre feies la inscripció, i no s'ha desat res. "
+    "Revisa el resum i torna a confirmar."
+)
+
+
+def _url(activity, step) -> str:
+    return reverse(URL, args=[activity.pk] if step == PERSON else [activity.pk, step])
+
+
+def _go(activity, step):
+    return see_other(_url(activity, step))
+
+
+def _missing(draft) -> str:
+    """El primer pas que falta fer."""
+    if "pk" not in draft:
+        return PERSON
+    return next((step for step in (MATERIAL, OPTIONS) if step not in draft), SUMMARY)
+
+
+def _name(draft) -> str:
+    return (people.person_choice(draft["pk"]) or {}).get("nom", "") if "pk" in draft else ""
+
+
+def _questions(activity, draft):
+    return _form(activity, None, {**draft.get(MATERIAL, {}), **draft.get(OPTIONS, {})})
+
+
+def _enrol(request, activity, draft) -> Enrolment:
+    """La inscripció de l'esborrany, amb les regles del servei. Als passos d'abans del resum,
+    amb el que ja s'ha respost."""
+    questions = _questions(activity, draft)
+    if questions.errors and _missing(draft) == SUMMARY:  # el material de l'activitat ha canviat
+        raise ValidationError(
+            _("Les preguntes d'aquesta activitat han canviat. Torna al pas «Material».")
+        )
+    answers = {
+        section.key: {name: questions.cleaned_data[key] for key, name in names.items()}
+        for section, names in questions.sections
+        if not set(names) & set(questions.errors)
+    }
+    row = guests.enrol_existing(
+        activity, draft["pk"], by=request.user, answers=answers, request=request
+    )
+    if draft.get(OPTIONS, {}).get(clients.FIELD):
+        clients.object_to_person(row.person, request=request)
+    return row
+
+
+def _outlook(row) -> dict:
+    return {
+        "cents": row.price_cents,
+        "waiting": row.status == Enrolment.Status.WAITLISTED,
+        "member": row.price_kind == Enrolment.PriceKind.MEMBER,
+    }
+
+
+def _seen(outlook) -> str:
+    return f"{outlook['cents']}:{outlook['waiting']}"
+
+
+def _rehearse(request, activity, draft) -> dict:
+    """Què passarà en confirmar: la inscripció es fa i es desfà sencera, amb els correus de la cua
+    i el registre. Llança el mateix error que donaria."""
+    with transaction.atomic():
+        outlook = _outlook(_enrol(request, activity, draft))
+        transaction.set_rollback(True)
+    return outlook
+
+
+def _advance(request, activity, draft, step):
+    """Desa el pas a la sessió i va al següent."""
+    outlook = _rehearse(request, activity, draft)
+    request.session[KEY] = {
+        **draft, "activity": activity.pk, "id": uuid.uuid4().hex, "outlook": outlook,
+    }  # fmt: skip
+    steps = list(STEPS)
+    return _go(activity, steps[steps.index(step) + 1])
+
+
+def _page(request, activity, draft, step, **context):
+    steps = list(STEPS)
+    details = {PERSON: _name(draft)}
+    if step == MATERIAL:
+        details[MATERIAL] = _("Què porta i què necessita")
+    context |= {
+        "activity": activity,
+        "step": step,
+        "etiqueta": _("Passos de la inscripció"),
+        "passos": [
+            {
+                "titol": title,
+                "estat": "ara" if name == step
+                else "fet" if steps.index(name) < steps.index(step) else "pendent",
+                "detall": details.get(name, ""),
+            }
+            for name, title in STEPS.items()
+        ],
+        "detail_link": has_perm(request.user, MANAGE),
+    }  # fmt: skip
+    return render(request, "activities/desk_enrolment.html", context)
+
+
+def _person_step(request, activity, draft):
+    chosen, error = draft.get("pk"), ""
+    if request.method == "POST":
+        chosen = request.POST.get("persona", "")
+        kept = str(draft.get("pk")) == chosen
+        rest = {step: draft[step] for step in (MATERIAL, OPTIONS) if kept and step in draft}
+        try:
+            return _advance(request, activity, {**rest, "pk": chosen}, PERSON)
+        except ValidationError as problem:
+            error = problem.messages[0]
+    chosen = people.person_choice(chosen) if str(chosen).isdecimal() else None
+    return _page(request, activity, draft, PERSON, error=error, chosen=chosen)
+
+
+def _material_rows(form) -> list[dict]:
+    """Les files de `core/inscripcio/_material.html`. Sense preu: inscriure's només crea el càrrec
+    de la inscripció, i el d'un lloguer neix quan es confirma (RN-M03-11)."""
+    rows = []
+    for name, field in form.fields.items():
+        if not name.startswith(f"{EQUIPMENT}need_"):
+            continue
+        pk = name.removeprefix(f"{EQUIPMENT}need_")
+        kind = next((k for k in ("size", "litres") if f"{EQUIPMENT}{k}_{pk}" in form.fields), "")
+        measure = f"{EQUIPMENT}{kind}_{pk}"
+        choice, size = form.data.get(name, ""), form.data.get(measure, "") if kind else ""
+        errors = [*form.errors.get(name, []), *form.errors.get(measure, [])]
+        if choice == "need" and kind and not size:
+            errors.append(_("Escriu la talla.") if kind == "size" else _("Escriu els litres."))
+        rows.append({
+            "id": pk, "nom": field.label, "tria": choice, "mida_tipus": kind, "mida": size,
+            "preu_centims": None, "error": errors[0] if errors and form.data else "",
+        })  # fmt: skip
+    return rows
+
+
+def _material_step(request, activity, draft):
+    raw, error = draft.get(MATERIAL, {}), ""
+    if request.method == "POST":
+        asked = _form(activity, None).fields
+        raw = {
+            name: request.POST.get(name.removeprefix(EQUIPMENT), "").strip()
+            for name in asked if name.startswith(EQUIPMENT)
+        }  # fmt: skip
+    form = _form(activity, None, raw)
+    rows = _material_rows(form)
+    if request.method == "POST" and not any(row["error"] for row in rows):
+        try:
+            return _advance(request, activity, {**draft, MATERIAL: raw}, MATERIAL)
+        except ValidationError as problem:
+            error = problem.messages[0]
+    outlook = draft["outlook"]
+    material = {
+        "accio_url": request.path,
+        "enrere_url": _url(activity, PERSON),
+        "error": error,
+        "obligatori": rows,
+        "resum": {"linies": _lines(outlook), "total_centims": outlook["cents"]},
+    }
+    return _page(request, activity, draft, MATERIAL, material=material)
+
+
+def _lines(outlook) -> list[dict]:
+    kind = _("preu de soci") if outlook["member"] else _("preu no soci")
+    return [{"concepte": _("Inscripció (%(kind)s)") % {"kind": kind}, "centims": outlook["cents"]}]
+
+
+def _options_step(request, activity, draft):
+    data = request.POST if request.method == "POST" else draft.get(OPTIONS)
+    form = _form(activity, None, data)
+    for name in [name for name in form.fields if name.startswith(EQUIPMENT)]:
+        del form.fields[name]  # ja és al pas «Material»
+    if request.method == "POST" and form.is_valid():
+        raw = {name: data[name] for name in form.fields if name in data}
+        try:
+            return _advance(request, activity, {**draft, OPTIONS: raw}, OPTIONS)
+        except ValidationError as problem:
+            form.add_error(None, problem.messages[0])
+    return _page(request, activity, draft, OPTIONS, form=form, back=_url(activity, MATERIAL))
+
+
+def _summary_step(request, activity, draft):
+    context = {"back": _url(activity, OPTIONS)}
+    try:
+        outlook = _rehearse(request, activity, draft)
+    except ValidationError as problem:
+        return _page(request, activity, draft, SUMMARY, error=problem.messages[0], **context)
+    context |= {
+        "id": draft["id"], "outlook": outlook, "seen": _seen(outlook), "lines": _lines(outlook),
+        "name": _name(draft), "material": _material_rows(_questions(activity, draft)),
+        "no_information": bool(draft[OPTIONS].get(clients.FIELD)),
+    }  # fmt: skip
+    return _page(request, activity, draft, SUMMARY, **context)
+
+
+class _Changed(Exception):
+    """El preu o la plaça ja no són els del resum."""
+
+
+def _confirm(request, activity):
+    asked = request.POST.get("id", "")
+    try:
+        with transaction.atomic():
+            enrolment.lock(activity)  # la segona pulsació espera aquí que la primera acabi
+            session = type(request.session)(request.session.session_key)
+            stored = session.get(KEY) or {}
+            if asked and asked == stored.get("done"):
+                waiting = stored["waiting"]
+            elif (
+                asked and asked == stored.get("id")
+                and stored["activity"] == activity.pk and _missing(stored) == SUMMARY
+            ):  # fmt: skip
+                outlook = _outlook(_enrol(request, activity, stored))
+                if _seen(outlook) != request.POST.get("vist"):
+                    raise _Changed
+                waiting = outlook["waiting"]
+            else:
+                messages.error(request, LOST)
+                return _go(activity, PERSON)
+            # A la mateixa transacció: o hi ha inscripció i l'esborrany ja no hi és, o res.
+            request.session[KEY] = {"done": asked, "waiting": waiting}
+            request.session.save()
+    except _Changed:
+        messages.warning(request, CHANGED)
+        return _go(activity, SUMMARY)
+    except ValidationError as problem:
+        messages.error(request, problem.messages[0])
+        return _go(activity, SUMMARY)
+    messages.success(request, WAITING if waiting else DONE)
+    return _go(activity, PERSON)
+
+
+VIEWS = {
+    PERSON: _person_step, MATERIAL: _material_step, OPTIONS: _options_step, SUMMARY: _summary_step,
+}  # fmt: skip
+
+
+@never_cache
+@permission_required(ENROL_IN_PERSON, write=True)
+@require_http_methods(["GET", "POST"])
+def desk_enrolment_view(request, pk, step=""):
+    activity = _activity(pk)
+    require(request.user, ENROL_IN_PERSON, activity, request=request)
+    if step not in ("", MATERIAL, OPTIONS, SUMMARY):
+        raise Http404
+    step = step or PERSON
+    if request.method == "POST" and step == SUMMARY:
+        return _confirm(request, activity)
+    stored = request.session.get(KEY) or {}
+    draft = stored if stored.get("activity") == activity.pk else {}
+    if not enrolment.is_open(activity):
+        return _page(request, activity, {}, PERSON, closed=True)
+    steps = list(STEPS)
+    if steps.index(step) > steps.index(_missing(draft)):
+        return _go(activity, _missing(draft))
+    return VIEWS[step](request, activity, draft)

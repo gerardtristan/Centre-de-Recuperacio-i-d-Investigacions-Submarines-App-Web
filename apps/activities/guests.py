@@ -145,7 +145,9 @@ def enrol_guest(activity, data, *, by=None, now=None, request=None) -> Enrolment
     return row
 
 
-def enrol_existing(activity, person_pk, *, by, guardian=None, request=None) -> Enrolment:
+def enrol_existing(
+    activity, person_pk, *, by, guardian=None, answers=None, request=None
+) -> Enrolment:
     """ENC-013: inscriu al taulell la persona `person_pk` del selector. No es refia de l'id del
     navegador: ha de ser una persona activa i no tècnica (`selectable_person`)."""
     permissions.require(by, permissions.ENROL_IN_PERSON, activity, request=request)
@@ -154,8 +156,8 @@ def enrol_existing(activity, person_pk, *, by, guardian=None, request=None) -> E
         raise ValidationError(_("Tria la persona de la llista de la cerca."))
     with transaction.atomic():
         row = enrolments.enrol(
-            activity, person, channel=Enrolment.Channel.DESK, actor=by, guardian=guardian,
-            request=request,
+            activity, person, channel=Enrolment.Channel.DESK, actor=by, answers=answers,
+            guardian=guardian, request=request,
         )  # fmt: skip
         if row.charge_id and mail.recipient_for(person) and not has_active_personal_account(person):
             guest_links.create(person, row.charge, by=LINK_ACTOR, request=request, third_party=True)
