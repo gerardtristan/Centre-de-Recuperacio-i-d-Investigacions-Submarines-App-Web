@@ -1,16 +1,18 @@
 """ENC-164 al navegador: la responsable de cursos i sortides crea un camp nou al catàleg; els
 resultats d'una activitat de medi ambient en demanen un de cada tipus, i la fitxa demana els del
-subtipus triat. Pantalles a 1280, 390 i 320 px (clar i fosc). Només dades inventades."""
+subtipus triat; i «Medi ambient» en fa les sumes. Pantalles a 1280, 390 i 320 px (clar i fosc).
+Només dades inventades."""
 
 import re
+from decimal import Decimal
 
 import pytest
 from django.urls import reverse
 from playwright.sync_api import expect
 
-from apps.activities.tests.helpers import cleaning
+from apps.activities.tests.helpers import a_project, cleaning
 from apps.activities.tests.test_environment import env_outing
-from apps.activities.tests.test_valors_propis_enc164 import CARD, a_field, one_of_each
+from apps.activities.tests.test_valors_propis_enc164 import CARD, a_field, one_of_each, record
 
 from .conftest import login_admin, make_admin, menu_entry
 
@@ -76,3 +78,25 @@ def test_the_subtype_brings_its_fields_without_losing_anything(
     page.get_by_label("Bosses previstes").fill("12")
     expect(page.get_by_label("Títol")).to_have_value("Neteja inventada")
     review("fitxa-formulari")
+
+
+def test_each_unit_has_its_own_sum(page, live_server, transactional_db, review):
+    manager = make_admin("cursos.prova", "courses_manager")
+    metres = a_field(manager)
+    hectares = a_field(manager, name="Praderia vista", unit="ha")
+    cost = a_field(manager, name="Cost de la barca", kind="euros", unit="")
+    for title, values in (
+        ("Neteja inventada del port", {metres: Decimal("1000.5"), cost: 123450}),
+        ("Neteja inventada de la platja", {metres: Decimal("20"), hectares: Decimal("2.5")}),
+    ):
+        outing = env_outing(manager, a_project(), title=title)
+        record(outing, manager, values, waste_grams=12500)
+    login_admin(page, live_server.url, manager.login)
+    page.goto(live_server.url + reverse("administration:environment_overview"))
+    for text in ("1.020,5 m²", "2,5 ha", "1.234,50 €"):
+        expect(page.locator("main dl")).to_contain_text(text)
+    review("sumes")
+    page.get_by_label("Mostra").select_option(label="Els totals per projecte")
+    page.get_by_role("button", name="Filtra").click()
+    expect(page.locator("tfoot")).to_contain_text("1.020,5 m²")
+    review("sumes-per-projecte")

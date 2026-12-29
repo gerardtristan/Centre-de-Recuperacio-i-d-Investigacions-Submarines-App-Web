@@ -17,7 +17,7 @@ from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Exists, F, OuterRef, Q, Sum, Value
 from django.utils.dateformat import format as format_date
 from django.utils.formats import number_format
 from django.utils.translation import gettext as _
@@ -114,7 +114,8 @@ def update(field, *, by, outing_types, subtypes, request=None, **data) -> list[s
 
 
 def asked(shown_in, outing_type=None, subtype=None):
-    """Els camps que es demanen a una activitat d'aquest tipus i subtipus (cap, si és un curs)."""
+    """Els camps que es demanen a una activitat d'aquest tipus i subtipus. Un curs no en té: només
+    els camps que surten a totes."""
     scope = Q(outing_types=None, subtypes=None)
     if outing_type:
         scope |= Q(outing_types=outing_type)
@@ -223,7 +224,59 @@ def shown(activity, shown_in) -> list[tuple]:
         value.field: display(value.field, raw(value)) for value in _values(activity, shown_in)
     }
     fields = {*asked_of(activity, shown_in), *values}
-    return [(f, values.get(f, "")) for f in sorted(fields, key=lambda f: (f.order, f.name))]
+    return [(f, values.get(f, "")) for f in _in_order(fields)]
+
+
+def _in_order(fields) -> list[CustomField]:
+    return sorted(fields, key=lambda f: (f.order, f.name))
+
+
+def sums(rows, group=None) -> dict:
+    """{grup: {camp: suma}} dels nombres i els imports dels resultats de les activitats de `rows`;
+    sense `group`, un sol grup (""). Cada suma és d'un sol camp: mai no barreja unitats."""
+    found = CustomFieldValue.objects.filter(
+        activity__in=rows, field__shown_in=RESULTS, field__kind__in=COLUMNS
+    ).annotate(group=F(f"activity__{group}") if group else Value(""))
+    found = found.values_list("group", "field").annotate(Sum("number"), Sum("cents"))
+    fields = CustomField.objects.in_bulk({pk for _group, pk, *_sums in found})
+    totals = {}
+    for name, pk, number, cents in found:
+        totals.setdefault(name, {})[fields[pk]] = cents if number is None else number
+    return totals
+
+
+def row(fields, held: dict) -> list[tuple]:
+    """(camp, valor, text) de cada camp de `fields`, tingui valor o no."""
+    return [(f, held.get(f), display(f, held.get(f))) for f in _in_order(fields)]
+
+
+def columns() -> list[CustomField]:
+    """Les columnes del CSV: els camps dels resultats que són actius o tenen algun valor."""
+    held = Exists(CustomFieldValue.objects.filter(field=OuterRef("pk")))
+    return list(CustomField.objects.filter(Q(active=True) | held, shown_in=RESULTS))
+
+
+def results_of(rows) -> dict:
+    """{id de l'activitat: {camp: valor}} dels resultats de les activitats de `rows`."""
+    found = {}
+    values = CustomFieldValue.objects.filter(activity__in=rows, field__shown_in=RESULTS)
+    for value in values.select_related("field"):
+        found.setdefault(value.activity_id, {})[value.field] = raw(value)
+    return found
+
+
+def header(field) -> str:
+    """El títol de la columna del CSV, amb la unitat; un import, en euros."""
+    return f"{field.name} ({money.CURRENCY})" if field.kind == K.EUROS else field.label
+
+
+def cell(field, value) -> str:
+    """Un nombre va al CSV sense unitat ni punt dels milers («1234,5»), per poder-lo sumar."""
+    if value is None or field.kind not in COLUMNS:
+        return display(field, value)
+    if field.kind == K.EUROS:
+        return number_format(Decimal(value) / 100, decimal_pos=2)
+    return number_format(Decimal(_logged(value)))
 
 
 def initial(activity, shown_in) -> dict:

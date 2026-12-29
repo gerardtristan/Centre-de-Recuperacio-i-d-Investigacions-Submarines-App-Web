@@ -597,6 +597,7 @@ MAP = {
         "apps/activities/views/custom_fields.py",
         "templates/activities/activity_form.html",
         "templates/activities/custom_fields.html",
+        "templates/activities/environment_overview.html",
         "templates/activities/environment_results.html",
     ),
     "test_activitats_cataleg.py": (

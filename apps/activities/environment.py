@@ -199,7 +199,9 @@ def totals(rows) -> dict:
     rows = rows.order_by()
     found = rows.aggregate(**_TOTALS)
     species = distinct_species(rows.values_list("environmental_result__species", flat=True))
-    return {**found, "kilos": kilos(found["grams"] or 0), "species": len(species)}
+    held = custom_fields.sums(rows).get("", {})
+    return {**found, "kilos": kilos(found["grams"] or 0), "species": len(species),
+            "custom": custom_fields.row(held, held)}  # fmt: skip
 
 
 def totals_by(rows, field) -> list[dict]:
@@ -207,8 +209,15 @@ def totals_by(rows, field) -> list[dict]:
     sense nom al final: així tots dos repartiments sumen el mateix."""
     name = f"{field}__name"
     groups = rows.order_by().values(name).annotate(**_TOTALS)
+    sums = custom_fields.sums(rows.order_by(), name)
+    fields = {f for held in sums.values() for f in held}  # els mateixos que `totals`
     return [
-        {**group, "name": group[name], "kilos": kilos(group["grams"] or 0)}
+        {
+            **group,
+            "name": group[name],
+            "kilos": kilos(group["grams"] or 0),
+            "custom": custom_fields.row(fields, sums.get(group[name], {})),
+        }
         for group in groups.order_by(F(name).asc(nulls_last=True))
     ]
 

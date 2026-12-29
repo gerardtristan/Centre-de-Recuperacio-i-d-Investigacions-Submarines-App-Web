@@ -516,23 +516,31 @@ def _results_csv(listing, shown, groups) -> HttpResponse:
         name = _("Projecte") if shown == "projecte" else _("Subtipus")
         none = _("Sense projecte") if shown == "projecte" else _("Sense subtipus")
         headers = [name, _("Activitats"), _("Amb resultats"), _("Residus (kg)")]
+        if groups:
+            headers += [custom_fields.header(field) for field, *_rest in groups[0]["custom"]]
         rows = [
             [group["name"] or none, group["total"], group["with_results"],
-             environment.kilos(group["grams"] or 0).removesuffix(" kg")]
+             environment.kilos(group["grams"] or 0).removesuffix(" kg"),
+             *(custom_fields.cell(field, value) for field, value, _text in group["custom"])]
             for group in groups
         ]  # fmt: skip
     else:
         headers = [_("Activitat"), _("Data"), _("Lloc"), _("Subtipus"), _("Projecte"),
                    _("Resultats"), _("Residus (kg)"), _("Espècies")]  # fmt: skip
+        listed = listing.page.paginator.object_list
+        columns, values = custom_fields.columns(), custom_fields.results_of(listed)
+        headers += [custom_fields.header(field) for field in columns]
         rows = []
-        for activity in listing.page.paginator.object_list.select_related("place"):
+        for activity in listed.select_related("place"):
+            held = values.get(activity.pk, {})
             result = getattr(activity, "environmental_result", None)
             rows.append(
                 [activity.title, activity.starts_on.strftime("%d/%m/%Y"), activity.place_name,
                  activity.subtype or "", activity.project or "",
                  _("Registrats") if result else _("Pendents"),
                  environment.kilos(result.waste_grams).removesuffix(" kg") if result else "",
-                 ", ".join(result.species.splitlines()) if result else ""]
+                 ", ".join(result.species.splitlines()) if result else "",
+                 *(custom_fields.cell(field, held.get(field)) for field in columns)]
             )  # fmt: skip
     response = HttpResponse(to_csv(headers, rows), content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = 'attachment; filename="resultats-ambientals.csv"'

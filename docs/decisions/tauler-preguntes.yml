@@ -431,6 +431,17 @@ opcions:
       exemple), la bona és la C: avisa sense aturar ningú.
     data: 2026-12-29
 
+  P-1345:
+    opcions:
+      A: "No: al fitxer i a les sumes només hi ha les dades pròpies dels resultats."
+      B: "Sí, però només si qui el baixa també pot obrir la fitxa de les activitats."
+      C: "Sí, a tothom que pot baixar el fitxer."
+    recomanada: A
+    perque: >-
+      Qui consulta el medi ambient no té per què veure la fitxa de les activitats. Si el responsable les necessita en
+      un full de càlcul, la B no ensenya res de nou a ningú.
+    data: 2026-12-29
+
   P-1346:
     opcions:
       A: "No: val el que desa l'última persona, i el que hi havia queda al registre d'activitat."
