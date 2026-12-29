@@ -20,7 +20,7 @@ from .test_assignments import JUNE, jacket, keeper, kind, manager, outing  # noq
 pytestmark = pytest.mark.django_db
 R = Role.Code
 REPORTS = reverse("administration:equipment_reports")
-RATES = reverse("administration:equipment_usage_rates")
+RATES = reverse("administration:equipment_types")
 
 
 def cost_page(activity):

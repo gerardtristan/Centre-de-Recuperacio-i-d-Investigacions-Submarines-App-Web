@@ -462,7 +462,6 @@ MAP = {
         "templates/expenses/list.html",
         "templates/expenses/new.html",
         "templates/expenses/without_invoice.html",
-        "templates/equipment/usage_rates.html",
         "templates/equipment/centres.html",
         "templates/equipment/lists.html",
     ),

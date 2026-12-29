@@ -25,7 +25,7 @@ pytestmark = pytest.mark.django_db
 R = Role.Code
 DAY = datetime.timedelta(days=1)
 TODAY = JUNE - 30 * DAY
-RATES = reverse("administration:equipment_usage_rates")
+RATES = reverse("administration:equipment_types")
 
 
 def price(by, member, general, valid_from=TODAY, note="Preu inventat."):

@@ -74,8 +74,8 @@ def test_the_treasurer_changes_the_usage_cost(page, live_server, transactional_d
     treasurer = make_admin("tresorer.prova", "treasurer")
     login_admin(page, live_server.url, treasurer.login)
 
-    page.goto(f"{live_server.url}{reverse('administration:equipment_usage_rates')}")
-    expect(page.get_by_role("heading", name="Cost i preu d'ús del material")).to_be_visible()
+    page.goto(f"{live_server.url}{reverse('administration:equipment_types')}")
+    expect(page.get_by_role("heading", name="Catàleg de material")).to_be_visible()
     page.get_by_label("Tipus de material").select_option(label="Jaquet")
     page.get_by_label("Cost per dia").fill("1,25")
     page.get_by_label("Preu per dia per a un soci").fill("3")

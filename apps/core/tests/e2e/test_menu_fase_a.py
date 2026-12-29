@@ -48,7 +48,7 @@ def test_the_material_group_has_its_entries(page, live_server, transactional_db,
     menu = groups_and_entries(sidebar)
     assert menu["Material"] == [
         "Inventari",  # ENC-006 (a); l'ordre és el de l'ENC-152
-        "Cost d'ús",
+        "Catàleg de material",
         "Llistes de material",
         "Centres de busseig",
         "Revisions",

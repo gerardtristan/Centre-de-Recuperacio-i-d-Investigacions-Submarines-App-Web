@@ -47,7 +47,7 @@ A la mateixa pàgina hi ha els **tipus d'activitat** («Crea el tipus»; amb «C
 
 El preu d'una sortida surt, per aquest ordre: del preu que hi escriguis tu, del preu del lloc o del preu base del centre habitual. Aquest últim és a «Llocs → Preu base per centre» («Desa el preu base»).
 
-El **material típic** de cada curs o tipus de sortida és a la [guia de material](guia-material.md).
+La **llista de material** de cada curs o tipus d'activitat és a la [guia de material](guia-material.md).
 
 ## 3. Crear i publicar una activitat
 **On és:** «Cursos → Cursos» i «Activitats → Activitats». Cada llista ensenya primer les activitats «En preparació o en marxa»; canvia el filtre «Estat» per veure les altres.

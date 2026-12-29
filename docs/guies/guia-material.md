@@ -1,6 +1,6 @@
 # Guia del responsable de material
 
-**Per a qui és:** el responsable de material (i qui l'ajuda: responsable de cursos i sortides, instructors). **Estat:** esborrany [A validar: responsable de material], posat al dia el 22/12/2026 amb els noms dels menús i dels botons tal com surten a la plataforma. Les regles són al [pla, secció M03](../planning.md#M03-5-processos) i a les [regles de negoci](../planning.md#M03-7-regles).
+**Per a qui és:** el responsable de material (i qui l'ajuda: responsable de cursos i sortides, instructors). **Estat:** esborrany [A validar: responsable de material], posat al dia el 29/12/2026 amb els noms dels menús i dels botons tal com surten a la plataforma. Les regles són al [pla, secció M03](../planning.md#M03-5-processos) i a les [regles de negoci](../planning.md#M03-7-regles).
 
 **Com es llegeix:** «Material → Inventari» vol dir el grup «Material» del menú de l'administració i, a dins, l'entrada «Inventari». El menú només t'ensenya el que el teu rol pot obrir. Els exemples són inventats.
 
@@ -16,7 +16,7 @@ Cap pantalla del material mostra dades de contacte dels participants.
 ### Qui ho fa (configuració inicial)
 | Què | Qui |
 |---|---|
-| Inventari, assignar, lliurar, recollir, revisions i material típic | Responsable de material, Responsable de cursos i sortides, Tresorer, Administrador i President |
+| Inventari, assignar, lliurar, recollir, revisions i llistes de material | Responsable de material, Responsable de cursos i sortides, Tresorer, Administrador i President |
 | Assignar, lliurar i recollir a les seves sessions | Instructor |
 | Centres, tarifes i tipus de material | Responsable de material, Tresorer, Administrador i President (el Responsable de cursos i sortides només ho veu) |
 | Carregar l'inventari des d'un fitxer | Responsable de material i Administrador |
@@ -25,7 +25,7 @@ Cap pantalla del material mostra dades de contacte dels participants.
 L'administrador pot canviar aquests permisos.
 
 ## 2. Tipus, inventari i estats
-**Tipus de material:** «Material → Inventari» i el botó «Tipus de material». N'hi ha 14 d'inicials (aletes, màscara, neoprè, jaquet, regulador, ampolla…).
+**Tipus de material:** «Material → Catàleg de material». N'hi ha 14 d'inicials (aletes, màscara, neoprè, jaquet, regulador, ampolla…).
 1. Per afegir-ne un, ves a «Un tipus nou»: nom, mida (talla, litres o cap) i si «Cal revisió periòdica». Prem «Afegeix el tipus».
 2. Per canviar-lo, prem «Canvia» i després «Desa els canvis». La mida no es pot canviar si el tipus ja es fa servir.
 3. Un tipus no s'esborra: treu la marca «Actiu». Deixa de demanar-se a les inscripcions noves i les peces que ja hi ha es conserven.
@@ -40,34 +40,41 @@ L'administrador pot canviar aquests permisos.
 **Estats:** «Disponible», «En ús» (algú la té i encara no l'ha tornat), «En revisió» i «Donada de baixa». Una peça donada de baixa no torna.
 
 ## 3. Centres i tarifes
-**On és:** «Material → Tarifes i plantilles», pestanya «Centres i tarifes».
+**On és:** «Material → Centres de busseig».
 1. Per afegir un centre, ves a «Un centre nou» i prem «Afegeix el centre».
-2. Obre la seva fitxa. A «Una tarifa nova», tria el tipus de material i posa-hi el preu de cost (el que cobra el centre), el preu per al soci i, si cal, el preu per al no soci. Si aquest últim és buit, el no soci paga el de soci [A validar: junta].
-3. Posa-hi «Vigent des del» (avui o més endavant) i el motiu, i prem «Desa la tarifa». S'avisa el tresorer.
+2. Obre la seva fitxa. A l'última fila de «Tarifes vigents», tria el tipus de material i posa-hi el preu de cost (el que cobra el centre), el preu per al soci i, si cal, el preu per al no soci. Si aquest últim és buit, el no soci paga el de soci [A validar: junta].
+3. Posa-hi «Vigent des del» (avui o més endavant) i el motiu, i prem «Desa la fila». S'avisa el tresorer i la junta.
 4. Si el centre ja no lloga aquell material, ves a «Retirar una línia» i prem «Retira la línia».
 5. Si ja no hi treballeu, prem «Desactiva el centre». No surt a les assignacions noves. Es pot desfer amb «Torna'l a activar».
 
 El **centre habitual** de cada lloc de sortida es tria a la fitxa del lloc («Activitats → Llocs»). És el que la plataforma proposa.
 
-## 4. Material típic
-És el que el formulari d'inscripció pregunta i el que serveix per calcular el cost de material previst.
+## 4. Llistes de material
+Són el que el formulari d'inscripció pregunta i el que serveix per calcular el cost de material previst. Cada material d'una llista és **obligatori** (la inscripció no acaba sense dir si es porta o es necessita) o **opcional** (només es demana si es vol).
 
-**On és:** «Material → Tarifes i plantilles», pestanya «Material típic».
-1. **Per curs o tipus de sortida:** prem «Obre», posa quantes peces de cada tipus calen per participant (per exemple, un jaquet, un regulador i una ampolla) i prem «Desa el material típic». Les activitats noves el copien; una que ja té «Llista pròpia» no canvia.
-2. **Per a una activitat concreta:** a «Properes activitats», prem «Obre», canvia les quantitats i prem «Desa el material de l'activitat». També s'hi arriba des de la fitxa de l'activitat, amb «Material típic».
+**On és:** «Material → Llistes de material».
+1. **Fer-ne una:** prem «Llista nova». Una llista pot partir d'una altra: en rep tots els materials i els canvis.
+2. **Omplir-la:** prem «Afegeix material», tria el tipus, la quantitat i si és obligatori, i prem «Desa la llista».
+3. **Dir a quines activitats es posa sola:** a «Quina llista té cada activitat nova», tria-la per a cada fitxa del catàleg o tipus d'activitat i prem «Desa les llistes per defecte». D'inici, «Busseig» es posa sola als tipus d'activitat de busseig [A validar: responsable de material].
+4. **Deixar-la de fer servir:** prem «Arxiva la llista». Qui ja la té la conserva, però no es pot tornar a triar.
+5. **Per a una activitat concreta:** des de la fitxa de l'activitat, amb «Llista de material», o a «Properes activitats». Si canvies el tipus d'una activitat, un avís diu si el material ha canviat o s'ha conservat.
+
+Una activitat copia la llista quan es crea: un canvi a la llista no toca les que ja hi són.
 
 El canvi només compta per a les inscripcions noves: qui ja s'havia inscrit conserva el que va respondre. Una activitat feta o cancel·lada no es pot canviar.
 
 ## 5. Abans de l'activitat: necessitats i assignació
-**Necessitats.** En inscriure's, cada participant diu per a cada peça si porta la seva o la necessita, i la talla o els litres. També ho diu qui va a la llista d'espera.
+**Necessitats.** En inscriure's, cada participant diu per a cada peça si porta la seva o la necessita, i la talla o els litres. També ho diu qui va a la llista d'espera. Ho pot canviar des de «Les meves activitats» fins a uns dies abans (d'inici, 2; es canvia als ajustos). Després ho canvies tu, a la mateixa casella on assignes, amb «Canvia el que va demanar».
 
 **Assignar.** Només a inscripcions confirmades.
-1. Ves a «Material → Material dels participants» i obre l'activitat. La columna «Va dir» ensenya què necessita cadascú.
-2. A «Assigna material», tria el participant i, a «D'on surt»:
+1. Ves a «Material → Material dels participants» i obre l'activitat, o obre la pestanya «Material» de l'activitat. Hi ha una graella: una fila per participant i una columna per material.
+2. Obre la casella d'un participant i, a «Assigna el material», tria d'on surt:
    - **Del club:** tria la peça. Només hi surten les disponibles aquells dies i amb la revisió vigent. Una peça no pot estar a dues activitats alhora, i una que ja has lliurat no és lliure fins que s'acaben els seus dies, encara que la lliuris abans d'hora.
    - **Llogat:** tria el tipus de material i el centre. Si el deixes buit, és el centre habitual. El centre ha de tenir una tarifa vigent d'aquell material.
    - **Propi:** queda apuntat que el porta.
 3. Prem «Assigna».
+
+**Tots alhora:** «Els que falten, del centre de l'activitat» i «Assigna peces del club per talla» diuen abans què faran. Si una línia falla, no se'n desa cap.
 
 **Si canvien les dates** de l'activitat o el dia d'una sessió, les peces del club assignades passen soles als dies nous, també les ja lliurades, amb el cost recalculat. Si una peça ja és en una altra activitat aquells dies (o abans, si ja l'havies lliurat), el canvi de dates es fa igual i, en desar, surt un avís. Si encara no s'havia lliurat, queda marcada en vermell: cal assignar-ne una altra. Si ja s'havia lliurat, conserva els dies vells i continua sortint a «Material no retornat a temps»: recull-la i assigna'n una altra. El material llogat també passa als dies nous, però el cost i el preu no canvien: l'avís diu quants lloguers has de revisar amb el centre.
 
@@ -80,7 +87,7 @@ El canvi només compta per a les inscripcions noves: qui ja s'havia inscrit cons
 
 Si l'activitat es cancel·la quan la llista ja s'havia enviat, hi surt la marca «Avisa el centre». Avisa'l tu: la plataforma no li escriu.
 
-**Costos i preus** (per canviar-los només en aquesta activitat): a la pestanya «Material», prem «Costos i preus». Hi ha una fila per tipus i origen, i «Un a un» per a cada participant.
+**Costos i preus** (per canviar-los només en aquesta activitat; cal poder veure els costos i els preus): a la pestanya «Material», prem «Costos i preus». Hi ha una fila per tipus i origen, i «Un a un» per a cada participant.
 1. Escriu el cost, el preu o tots dos. Un camp en blanc vol dir que no tots tenen el mateix import; si el deixes així, no canvia.
 2. Si l'import no és el de la tarifa o el del cost d'ús, escriu el motiu. Si el preu és més baix que el cost, la plataforma t'ho diu i has de prémer «Desa igualment».
 3. El que ja és pagat no es canvia aquí: ho porta el tresorer.
@@ -133,7 +140,7 @@ El cost de compra i les notes no van al fitxer: s'omplen a la fitxa de cada peç
 **Desfer una càrrega:** a la llista de càrregues de la mateixa pàgina, escriu el «Motiu per desfer-la» i prem «Desfés». Només es pot mentre cap de les seves peces no s'hagi assignat, revisat ni canviat.
 
 ## 10. Cost i preu d'ús del material del club
-**On és:** «Material → Tarifes i plantilles», pestanya «Cost d'ús». El cost és el que costa al club cada dia que es fa servir una peça seva (d'inici, 0). El preu és el que en pagaria el participant cada dia, de soci i de no soci.
+**On és:** «Material → Catàleg de material», a «Un cost o un preu nou». El cost és el que costa al club cada dia que es fa servir una peça seva (d'inici, 0). El preu és el que en pagaria el participant cada dia, de soci i de no soci.
 
 Els canvia el tresorer:
 1. Tria el tipus i escriu el «Cost per dia», els dos preus, o tot alhora. El que deixis en blanc no canvia.
