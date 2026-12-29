@@ -13,7 +13,14 @@ from apps.activities.models import Enrolment
 from apps.core.models import Consent, LegalText, Person, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 
-from .helpers import a_personal_account, an_open_outing, an_outing, at_the_desk, desk_url
+from .helpers import (
+    POLICY_PUBLISHED,
+    a_personal_account,
+    an_open_outing,
+    an_outing,
+    at_the_desk,
+    desk_url,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -28,7 +35,9 @@ def manager(make_admin):  # noqa: F811
 
 def publish(*kinds):
     for kind in kinds:
-        LegalText.objects.create(kind=kind, version=1, content="Política inventada.")
+        LegalText.objects.create(
+            kind=kind, version=1, content="Política inventada.", published_at=POLICY_PUBLISHED
+        )
 
 
 def url(activity):

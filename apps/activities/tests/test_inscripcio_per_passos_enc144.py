@@ -40,7 +40,15 @@ from apps.equipment.models import EquipmentNeed, EquipmentType, TypicalEquipment
 from apps.equipment.needs import SECTION_KEY
 from conftest import CommittedDataTestCase, run_together
 
-from .helpers import a_member, an_open_outing, at_the_desk, desk_url
+from .helpers import (
+    POLICY_PUBLISHED,
+    a_member,
+    an_open_outing,
+    at_the_desk,
+    desk_post,
+    desk_shows,
+    desk_url,
+)
 from .test_enrolment import _committed_manager
 
 pytestmark = pytest.mark.django_db
@@ -57,7 +65,9 @@ SAVED = (Person, Enrolment, EquipmentNeed, Charge, Consent, GuestLink, OutgoingE
 @pytest.fixture(autouse=True)
 def texts():
     LegalText.objects.get_or_create(
-        kind="privacy", version=1, defaults={"content": "Política inventada."}
+        kind="privacy",
+        version=1,
+        defaults={"content": "Política inventada.", "published_at": POLICY_PUBLISHED},
     )
 
 
@@ -101,10 +111,14 @@ def counts():
 
 def to_the_summary(client, activity, person=None, **data):
     """Tots els passos menys confirmar: el que ha d'enviar el botó."""
-    first = desk_url(activity) + ("" if person else "?nou=1")
-    assert client.post(first, {"persona": person} if person else {**NEW, **data}).status_code == 303
-    assert client.post(desk_url(activity, "material"), material()).status_code == 303
-    assert client.post(desk_url(activity, "opcions"), {}).status_code == 303
+    if person:
+        desk_shows(client, person)
+        done = desk_post(client, activity, "", {"persona": person}, "?nou=0")
+        assert done.status_code == 303, done.context["error"]
+    else:
+        assert desk_post(client, activity, "", {**NEW, **data}, "?nou=1").status_code == 303
+    assert desk_post(client, activity, "material", material()).status_code == 303
+    assert desk_post(client, activity, "opcions").status_code == 303
     page = client.get(desk_url(activity, "resum"))
     return {"id": page.context["id"], "vist": page.context["seen"]}
 
@@ -151,14 +165,16 @@ def test_2_going_back_keeps_everything_also_after_correcting_the_person(desk, ou
     assert {(r["nom"], r["tria"], r["mida"]) for r in rows} == {
         ("Jaquet", "need", "M"), ("Ampolla", "need", "12"), ("Ploms", "own", ""),
     }  # fmt: skip
-    desk.post(desk_url(outing) + "?nou=1", {**NEW, "first_name": "Berta Maria"})
+    desk_post(desk, outing, "", {**NEW, "first_name": "Berta Maria"})
     page = desk.get(desk_url(outing, "resum"))
     assert page.context["name"].startswith("Berta Maria") and len(page.context["material"]) == 3
 
 
 def test_another_person_does_not_keep_the_material_of_the_previous_one(desk, outing):
     to_the_summary(desk, outing, a_member("Primera", account=False).pk)
-    desk.post(desk_url(outing), {"persona": a_member("Segona", account=False).pk})
+    other = a_member("Segona", account=False).pk
+    desk_shows(desk, other)
+    desk_post(desk, outing, "", {"persona": other})
     assert desk.get(desk_url(outing, "resum"))["Location"] == desk_url(outing, "material")
     rows = desk.get(desk_url(outing, "material")).context["material"]["obligatori"]
     assert not any(row["tria"] for row in rows)
@@ -169,16 +185,16 @@ def test_another_person_does_not_keep_the_material_of_the_previous_one(desk, out
 
 def test_3_nothing_is_saved_before_confirming_and_no_data_is_in_an_address(desk, outing):
     before = counts()
-    first = desk.post(desk_url(outing) + "?nou=1", NEW)
+    first = desk_post(desk, outing, "", NEW, "?nou=1")
     assert first["Location"] == desk_url(outing, "material")
-    second = desk.post(desk_url(outing, "material"), material())
+    second = desk_post(desk, outing, "material", material())
     assert second["Location"] == desk_url(outing, "opcions")
-    assert desk.post(desk_url(outing, "opcions"), {})["Location"] == desk_url(outing, "resum")
+    assert desk_post(desk, outing, "opcions", {})["Location"] == desk_url(outing, "resum")
     page = text(desk.get(desk_url(outing, "resum")))
     assert "Confirma la inscripció" in page and "01/12/2026" in page
     assert "Berta" not in page[: page.index("</title>")]
     assert counts() == before
-    desk.post(desk_url(outing), {"descarta": "1"})
+    desk_post(desk, outing, "", {"descarta": "1"})
     assert "Berta" not in repr(dict(desk.session)) and counts() == before
 
 
@@ -201,11 +217,13 @@ def test_a_later_step_goes_to_the_first_one_missing(desk, outing):
 
 
 def test_the_material_says_which_row_is_wrong(desk, outing):
-    desk.post(desk_url(outing), {"persona": a_member(account=False).pk})
-    page = desk.post(desk_url(outing, "material"), material(**{"size_{Jaquet}": ""}))
+    member = a_member(account=False).pk
+    desk_shows(desk, member)
+    desk_post(desk, outing, "", {"persona": member})
+    page = desk_post(desk, outing, "material", material(**{"size_{Jaquet}": ""}))
     rows = {row["nom"]: row["error"] for row in page.context["material"]["obligatori"]}
     assert rows == {"Jaquet": "Escriu la talla.", "Ampolla": "", "Ploms": ""}
-    page = desk.post(desk_url(outing, "material"), {})
+    page = desk_post(desk, outing, "material", {})
     assert all(row["error"] for row in page.context["material"]["obligatori"])
 
 
@@ -246,6 +264,7 @@ def test_a_closed_activity_says_so(desk, outing):
     to_the_summary(desk, outing)
     Activity.objects.filter(pk=outing.pk).update(status=Activity.Status.CLOSED)
     assert "no té les inscripcions obertes" in text(desk.get(desk_url(outing, "resum")))
+    assert "Berta" not in repr(dict(desk.session))
 
 
 # --- 6. AC5 amb «les seves activitats» -----------------------------------------------------------
@@ -292,12 +311,122 @@ def test_the_privacy_policy_is_recorded_as_signed_on_paper(desk, manager, outing
 
 @pytest.mark.parametrize("day", ["", "2999-01-01"])
 def test_without_the_signed_paper_nobody_new_is_enrolled(desk, manager, outing, day):
-    page = desk.post(desk_url(outing) + "?nou=1", {**NEW, "privacy_signed_on": day})
+    page = desk_post(desk, outing, "", {**NEW, "privacy_signed_on": day}, "?nou=1")
     assert page.context["form"].errors["privacy_signed_on"]
     data = {**NEW, "birth_date": datetime.date(1990, 5, 1), "accept_privacy": True}
     data["privacy_signed_on"] = datetime.date.fromisoformat(day) if day else None
     with pytest.raises(ValidationError, match="signat en paper"):
         guests.enrol_guest(outing, data, by=manager)
+
+
+def test_a_paper_older_than_the_policy_is_not_valid(desk, manager, outing):
+    LegalText.objects.create(
+        kind="privacy", version=2, content="Política nova, inventada.",
+        published_at=POLICY_PUBLISHED + datetime.timedelta(days=40),
+    )  # fmt: skip
+    page = desk_post(desk, outing, "", NEW, "?nou=1")
+    assert "és del 11/12/2026; cal signar-la de nou" in text(page)
+    data = {**NEW, "birth_date": datetime.date(1990, 5, 1)}
+    with pytest.raises(ValidationError, match="cal signar-la de nou"):
+        guests.enrol_guest(
+            outing, {**data, "privacy_signed_on": datetime.date(2026, 12, 10)}, by=manager
+        )
+    guests.enrol_guest(
+        outing, {**data, "privacy_signed_on": datetime.date(2026, 12, 11)}, by=manager
+    )
+
+
+# --- Qui es tria, i el que no passa d'una persona a una altra ------------------------------------
+
+GUARDIAN = {
+    "guardian_name": "Montse Representant Inventada", "guardian_email": "montse@example.org",
+    "guardian_phone": "600000001", "guardian_authorised": "on",
+}  # fmt: skip
+
+
+def a_child(first):
+    return Person.objects.create(
+        first_name=first, last_name="Petit Inventat", origin="guest",
+        birth_date=datetime.date(2016, 5, 1),
+    )  # fmt: skip
+
+
+def test_an_id_written_by_hand_says_nothing_of_the_person(desk, outing):
+    child = a_child("Pol")
+    page = desk_post(desk, outing, "", {"persona": child.pk})
+    assert page.status_code == 200 and "Tria la persona de la llista" in text(page)
+    assert "Pol" not in text(page) and "guardian_name" not in text(page)
+    search = reverse("administration:activity_desk_person_search", args=[outing.pk])
+    assert "Pol" in text(desk.post(search, {"q": "Pol"}))
+    assert "guardian_name" in text(desk_post(desk, outing, "", {"persona": child.pk}))
+
+
+def test_another_child_never_gets_the_representative_of_the_previous_one(desk, outing):
+    first, second = a_child("Pol"), a_child("Nil")
+    desk_shows(desk, first.pk, second.pk)
+    sent = {"persona": first.pk, "representant_de": first.pk, **GUARDIAN}
+    for _with_a_draft in range(2):  # mentre es tria i, després, corregint l'esborrany
+        page = desk_post(desk, outing, "", {**sent, "persona": second.pk})
+        assert page.status_code == 200 and "Nil" in text(page)
+        assert 'name="guardian_name"' in text(page) and "montse" not in text(page).lower()
+        assert desk_post(desk, outing, "", sent).status_code == 303
+    other = {**GUARDIAN, "guardian_email": "joan@example.org"}
+    assert at_the_desk(desk, outing, second.pk, material=material(), **other).status_code == 303
+    row = Enrolment.objects.get()
+    assert (row.person, row.guardian.email) == (second, "joan@example.org")
+
+
+def test_another_new_person_starts_from_zero(desk, outing):
+    clara = {**NEW, "first_name": "Clara", "birth_date": "1985-02-03"}
+    for query in ("?nou=1", ""):  # «Crea un no soci», o escrivint-la al damunt de l'altra
+        to_the_summary(desk, outing)
+        assert "Berta" not in text(desk.get(desk_url(outing) + "?nou=1"))
+        desk_post(desk, outing, "", clara, query)
+        assert desk.get(desk_url(outing, "resum"))["Location"] == desk_url(outing, "material")
+        rows = desk.get(desk_url(outing, "material")).context["material"]["obligatori"]
+        assert not any(row["tria"] for row in rows)
+
+
+def test_a_tab_left_behind_saves_nothing(desk, outing):
+    to_the_summary(desk, outing)
+    old = desk.session["desk_enrolment"]["id"]
+    seen = to_the_summary(desk, outing, first_name="Clara", birth_date="1985-02-03")
+    for step, data in (("", NEW), ("material", material()), ("opcions", {}), ("", {"descarta": 1})):
+        done = desk.post(desk_url(outing, step), {**data, "id": old}, follow=True)
+        assert "en una altra pestanya" in text(done), step
+        assert desk.session["desk_enrolment"]["id"] == seen["id"]
+    page = desk.get(desk_url(outing, "material")).context["material"]
+    assert page["accio_url"].endswith(f"?id={seen['id']}")
+    assert f'name="id" value="{seen["id"]}"' in text(desk.get(desk_url(outing, "opcions")))
+
+
+def test_a_draft_that_comes_back_after_confirming_enrols_nobody_twice(desk, outing):
+    seen = to_the_summary(desk, outing)
+    draft = dict(desk.session["desk_enrolment"])
+    assert desk.post(desk_url(outing, "resum"), seen).status_code == 303
+    session = desk.session  # una altra petició de la mateixa sessió la desa tal com era
+    session["desk_enrolment"] = {**draft, "id": "un-altre-pas"}
+    session.save()
+    again = desk.post(desk_url(outing, "resum"), {**seen, "id": "un-altre-pas"}, follow=True)
+    assert "ja està feta" in text(again)
+    assert Person.objects.filter(contact_email=EMAIL).count() == Enrolment.objects.count() == 1
+    assert "Berta" not in repr(dict(desk.session))
+
+
+def test_the_summary_says_who_and_where_the_emails_go(desk, outing):
+    to_the_summary(desk, outing)
+    page = text(desk.get(desk_url(outing, "resum")))
+    assert "01/05/1990" in page and EMAIL in page
+    child = {**NEW, "first_name": "Pol", "birth_date": "2016-05-01", **GUARDIAN}
+    to_the_summary(desk, outing, **child)
+    page = text(desk.get(desk_url(outing, "resum")))
+    assert "Montse Representant Inventada" in page and "montse@example.org" in page
+    assert EMAIL not in page
+    known = a_member("Martina", account=False)  # AC5 no dona accés al seu correu sencer
+    Person.objects.filter(pk=known.pk).update(contact_email="martina@example.org")
+    to_the_summary(desk, outing, known.pk)
+    page = text(desk.get(desk_url(outing, "resum")))
+    assert "m***@example.org" in page and "martina@example.org" not in page
 
 
 # --- Dues pulsacions -----------------------------------------------------------------------------
@@ -323,9 +452,9 @@ class TestTwoPresses(CommittedDataTestCase):
         session = client.session
         session.update({AREA_SESSION_KEY: AREA_ADMIN, AUTH_AT_SESSION_KEY: time.time()})
         session.save()
-        client.post(desk_url(outing) + "?nou=1", NEW)
-        client.post(desk_url(outing, "material"), {})
-        client.post(desk_url(outing, "opcions"), {})
+        desk_post(client, outing, "", NEW, "?nou=1")
+        desk_post(client, outing, "material", {})
+        desk_post(client, outing, "opcions", {})
         page = client.get(desk_url(outing, "resum")).context
         seen = {"id": page["id"], "vist": page["seen"]}
 

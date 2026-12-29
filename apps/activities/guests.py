@@ -33,8 +33,8 @@ se'n desa ni correu ni telèfon: tots els correus van al representant (`members.
 qui accepta la política de privacitat. `record_guardian` el registra o el corregeix en una
 inscripció que ja hi és.
 
-`answers`: les respostes ja validades d'altres mòduls (el material del 03), com a
-`enrolment.enrol`.
+`answers` (les respostes ja validades d'altres mòduls, com el material del 03) i `draft`
+(l'esborrany del taulell), com a `enrolment.enrol`.
 
 **Fora d'aquesta peça:** les pantalles i el límit de
 peticions del formulari públic (vistes).
@@ -49,6 +49,7 @@ from django.utils.translation import gettext_lazy as _lazy
 from apps.accounts.invitations import has_active_personal_account, invite_new
 from apps.core import audit, consents, guest_links, mail, persons
 from apps.core.models import Consent, Person
+from apps.core.texts import short_date
 from apps.members import services as members
 
 from . import enrolment as enrolments
@@ -70,6 +71,20 @@ PRIVACY_SIGNED_REQUIRED = _lazy(
     "Escriu el dia que ha signat en paper la política de privacitat. No pot ser posterior a avui."
 )
 BIRTH_DATE_HELP = _lazy("Per comprovar l'edat mínima de l'activitat. No es mostra a ningú més.")
+
+
+def check_signed_on(signed_on, now=None) -> None:
+    """El paper ha de ser de la versió vigent de la política (P-1306): ni posterior a avui ni
+    anterior al dia que es va publicar."""
+    if signed_on is None or signed_on > timezone.localdate(now):
+        raise ValidationError(PRIVACY_SIGNED_REQUIRED)
+    text = consents.current_text(PRIVACY)
+    published = text and timezone.localdate(text.published_at)
+    if published and signed_on < published:
+        raise ValidationError(
+            _("Aquesta versió de la política de privacitat és del %(day)s; cal signar-la de nou.")
+            % {"day": short_date(published)}
+        )
 
 
 def too_young(activity, birth_date) -> str:
@@ -101,15 +116,15 @@ def _clean(activity, data, now=None, *, desk=False) -> dict:
     if message := too_young(activity, fields["birth_date"]):
         raise ValidationError(message)
     if desk:
-        signed_on = data.get("privacy_signed_on")
-        if signed_on is None or signed_on > timezone.localdate(now):
-            raise ValidationError(PRIVACY_SIGNED_REQUIRED)
+        check_signed_on(data.get("privacy_signed_on"), now)
     elif data.get("accept_privacy") is not True:
         raise ValidationError(_("Cal acceptar la política de privacitat."))
     return fields
 
 
-def enrol_guest(activity, data, *, by=None, answers=None, now=None, request=None) -> Enrolment:
+def enrol_guest(
+    activity, data, *, by=None, answers=None, draft="", now=None, request=None
+) -> Enrolment:
     """Crea la persona i la inscriu. `data`: els camps de `FIELDS` i `accept_privacy` (al
     taulell, `privacy_signed_on`); per a un menor de 14 anys, també `guardian_name`,
     `guardian_email`, `guardian_phone` i `guardian_authorised`."""
@@ -148,8 +163,8 @@ def enrol_guest(activity, data, *, by=None, answers=None, now=None, request=None
         )
         channel = Enrolment.Channel.DESK if desk else Enrolment.Channel.GUEST
         row = enrolments.enrol(
-            locked, person, channel=channel, actor=actor, answers=answers, guardian=data, now=now,
-            request=request,
+            locked, person, channel=channel, actor=actor, answers=answers, guardian=data,
+            draft=draft, now=now, request=request,
         )  # fmt: skip
         if row.charge_id:
             # T-DX-265 (P-944, B): qui omple el formulari o el taulell pot no ser la persona.
@@ -159,7 +174,7 @@ def enrol_guest(activity, data, *, by=None, answers=None, now=None, request=None
 
 
 def enrol_existing(
-    activity, person_pk, *, by, guardian=None, answers=None, request=None
+    activity, person_pk, *, by, guardian=None, answers=None, draft="", request=None
 ) -> Enrolment:
     """ENC-013: inscriu al taulell la persona `person_pk` del selector. No es refia de l'id del
     navegador: ha de ser una persona activa i no tècnica (`selectable_person`)."""
@@ -170,7 +185,7 @@ def enrol_existing(
     with transaction.atomic():
         row = enrolments.enrol(
             activity, person, channel=Enrolment.Channel.DESK, actor=by, answers=answers,
-            guardian=guardian, request=request,
+            guardian=guardian, draft=draft, request=request,
         )  # fmt: skip
         if row.charge_id and mail.recipient_for(person) and not has_active_personal_account(person):
             guest_links.create(person, row.charge, by=LINK_ACTOR, request=request, third_party=True)

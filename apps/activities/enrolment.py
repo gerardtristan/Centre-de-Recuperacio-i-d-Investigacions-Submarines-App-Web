@@ -180,12 +180,22 @@ def lock(activity) -> Activity:
 
 @transaction.atomic
 def enrol(
-    activity, person, *, channel, actor, answers=None, guardian=None, now=None, request=None
+    activity,
+    person,
+    *,
+    channel,
+    actor,
+    answers=None,
+    guardian=None,
+    draft="",
+    now=None,
+    request=None,
 ) -> Enrolment:
     """Inscriu `person` a `activity` (M02-8). Torna la inscripció: amb el càrrec pendent,
     confirmada si és gratuïta o a la llista d'espera. `answers`: respostes ja validades de les
     preguntes d'altres mòduls, per clau de secció (`extensions.register_enrolment_section`).
-    `guardian`: les dades del representant (`guardians.clean`); si no en cal, no es desen."""
+    `guardian`: les dades del representant (`guardians.clean`); si no en cal, no es desen.
+    `draft`: l'esborrany del taulell d'on surt, per no fer-ne dues (ENC-144); queda al registre."""
     _check_actor(channel, actor, person)
     now = now or timezone.now()
     locked = lock(activity)
@@ -246,6 +256,7 @@ def enrol(
             "charge": enrolment.charge_id,
             "waitlist_position": enrolment.waitlist_position,
             "requirements_warning": bool(enrolment.requirements_warning),
+            **({"draft": draft} if draft else {}),
         },
         request=request,
     )

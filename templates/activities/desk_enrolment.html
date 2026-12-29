@@ -23,6 +23,7 @@
     {% endif %}
     <form class="formulari" method="post" novalidate>
       {% csrf_token %}
+      <input type="hidden" name="id" value="{{ id }}">
       {% if creating %}
         {% include "_errata.html" %}
         {% for field in form.shown_fields %}{% include "accounts/_camp.html" %}{% endfor %}
@@ -30,7 +31,7 @@
       {% else %}
         {% url 'administration:activity_desk_person_search' activity.pk as person_search %}
         {% include "_selector_persones.html" with id="persona-presencial" nom="persona" etiqueta=_("Persona") url=person_search triada=chosen %}
-        {% if guardian %}{% include "activities/_representant.html" with fields=guardian %}{% endif %}
+        {% if guardian %}<input type="hidden" name="representant_de" value="{{ chosen.id }}">{% include "activities/_representant.html" with fields=guardian %}{% endif %}
       {% endif %}
       <div class="accions">
         <button class="boto boto-principal" type="submit">{% translate "Continua" %}</button>
@@ -42,6 +43,7 @@
   {% elif step == "opcions" %}
     <form class="formulari" method="post" novalidate>
       {% csrf_token %}
+      <input type="hidden" name="id" value="{{ id }}">
       {% include "_errata.html" %}
       {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
       <div class="accions">
@@ -62,7 +64,7 @@
         <h2>{% translate "Què es desarà" %}</h2>
         <dl>
           <div><dt>{% translate "Persona" %}</dt><dd>{{ name }}</dd></div>
-          {% if signed_on %}<div><dt>{% translate "Política de privacitat signada en paper" %}</dt><dd>{{ signed_on|date:"d/m/Y" }}</dd></div>{% endif %}
+          {% for label, value in facts %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
           {% for m in material %}<div><dt>{{ m.nom }}</dt><dd>{% if m.tria == "own" %}{% translate "El porta" %}{% else %}{% translate "El necessita" %}{% endif %}{% if m.mida %} · {% if m.mida_tipus == "litres" %}{% blocktranslate with n=m.mida %}{{ n }} litres{% endblocktranslate %}{% else %}{% blocktranslate with n=m.mida %}talla {{ n }}{% endblocktranslate %}{% endif %}{% endif %}</dd></div>{% empty %}<div><dt>{% translate "Material" %}</dt><dd>{% translate "No en cal" %}</dd></div>{% endfor %}
           <div><dt>{% translate "Informació d'activitats" %}</dt><dd>{% if no_information %}{% translate "No en vol rebre" %}{% else %}{% translate "Sense canvis" %}{% endif %}</dd></div>
         </dl>
@@ -81,7 +83,7 @@
       </div>
     </form>
   {% endif %}
-  {% if draft %}<form method="post"><p>{% csrf_token %}<button class="boto boto-text" type="submit" name="descarta" value="1">{% translate "Descarta-la i comença de nou" %}</button></p></form>{% endif %}
+  {% if draft %}<form method="post"><p>{% csrf_token %}<input type="hidden" name="id" value="{{ id }}"><button class="boto boto-text" type="submit" name="descarta" value="1">{% translate "Descarta-la i comença de nou" %}</button></p></form>{% endif %}
   {% endif %}
   {% if detail_link %}<p class="enllacos"><a href="{% url 'administration:activity_detail' activity.pk %}">{% translate "Tornar a l'activitat" %}</a></p>{% endif %}
 {% endblock %}

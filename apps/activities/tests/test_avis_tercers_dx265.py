@@ -11,7 +11,7 @@ from apps.core.models import LegalText, OutgoingEmail, Person, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from conftest import send_new_invitations
 
-from .helpers import BEFORE_DEADLINE, a_member, an_open_outing
+from .helpers import BEFORE_DEADLINE, POLICY_PUBLISHED, a_member, an_open_outing
 from .test_guests import data
 
 pytestmark = pytest.mark.django_db
@@ -22,7 +22,9 @@ OPENING = "Protecció de dades: el responsable de les teves dades és el C.R.I.S
 
 @pytest.fixture
 def manager(make_admin):  # noqa: F811
-    LegalText.objects.create(kind="privacy", version=1, content="Política inventada.")
+    LegalText.objects.create(
+        kind="privacy", version=1, content="Política inventada.", published_at=POLICY_PUBLISHED
+    )
     return make_admin(Role.Code.COURSES_MANAGER)
 
 

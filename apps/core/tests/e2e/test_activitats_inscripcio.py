@@ -16,7 +16,7 @@ from playwright.sync_api import expect
 
 from apps.activities import catalogue, services, states
 from apps.activities.models import Enrolment, OutingType, Place
-from apps.activities.tests.helpers import a_personal_account
+from apps.activities.tests.helpers import POLICY_PUBLISHED, a_personal_account
 from apps.core.models import LegalText, OutgoingEmail
 from conftest import PASSWORD, send_new_invitations
 
@@ -42,7 +42,9 @@ def go_on(page, step):
 
 
 def test_a_guest_online_and_another_at_the_desk(page, live_server, transactional_db, review):
-    LegalText.objects.create(kind="privacy", version=1, content="Política inventada.")
+    LegalText.objects.create(
+        kind="privacy", version=1, content="Política inventada.", published_at=POLICY_PUBLISHED
+    )
     manager = make_admin("cursos.prova", "courses_manager")
     outing = services.create_outing(
         by=manager, outing_type=OutingType.objects.get(name="Immersió"),
@@ -136,7 +138,9 @@ def test_enc_025_a_child_goes_to_the_desk_with_the_representative(
 ):
     """ENC-025 (P-1052 B, decisió 128): el web només diu que es contacti amb el club; el taulell
     l'inscriu amb el representant, i «Gestiona» en deixa corregir les dades."""
-    LegalText.objects.create(kind="privacy", version=1, content="Política inventada.")
+    LegalText.objects.create(
+        kind="privacy", version=1, content="Política inventada.", published_at=POLICY_PUBLISHED
+    )
     manager = make_admin("cursos.prova", "courses_manager")
     outing = services.create_outing(
         by=manager, outing_type=OutingType.objects.get(name="Immersió"),
@@ -275,7 +279,9 @@ def test_enc_144_a_full_activity_offers_the_waitlist(page, live_server, transact
     )  # fmt: skip
     states.publish(outing, by=manager)
     guests.enrol_existing(outing, a_member("Primera", account=False).pk, by=manager)
-    LegalText.objects.create(kind="privacy", version=1, content="Política inventada.")
+    LegalText.objects.create(
+        kind="privacy", version=1, content="Política inventada.", published_at=POLICY_PUBLISHED
+    )
 
     login_admin(page, live_server.url, manager.login)
     new_person(page, live_server, outing, "Berta", "Nova Inventada")

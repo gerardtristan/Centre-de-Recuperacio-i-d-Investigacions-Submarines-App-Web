@@ -24,7 +24,7 @@ from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.members.models import Member
 from conftest import PASSWORD, CommittedDataTestCase, run_together, send_new_invitations
 
-from .helpers import a_member, an_open_outing, at_the_desk, desk_url
+from .helpers import POLICY_PUBLISHED, a_member, an_open_outing, at_the_desk, desk_url
 from .test_enrolment import _committed_manager
 from .test_guests import EMAIL, data
 
@@ -33,7 +33,9 @@ TEMPLATE = invitations.NON_MEMBER_TEMPLATE
 
 @pytest.fixture
 def manager(make_admin):  # noqa: F811
-    LegalText.objects.create(kind="privacy", version=1, content="Política inventada.")
+    LegalText.objects.create(
+        kind="privacy", version=1, content="Política inventada.", published_at=POLICY_PUBLISHED
+    )
     return make_admin(Role.Code.COURSES_MANAGER)
 
 
@@ -120,7 +122,9 @@ def test_p_1288_the_exclusions_are_the_same_after_it_expires(manager, outing):
 
 class TestAtTheSameTime(CommittedDataTestCase):
     def test_1_two_requests_at_once_send_one_invitation(self):
-        LegalText.objects.create(kind="privacy", version=1, content="Política inventada.")
+        LegalText.objects.create(
+            kind="privacy", version=1, content="Política inventada.", published_at=POLICY_PUBLISHED
+        )
         manager = _committed_manager()
         outings = [
             an_open_outing(manager, title=f"Sortida {n}", open_to_non_members=True)

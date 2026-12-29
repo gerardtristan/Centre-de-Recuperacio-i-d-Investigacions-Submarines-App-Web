@@ -540,6 +540,12 @@ def activity_detail_view(request, pk):
     return _detail(request, activity, form)
 
 
+# Les persones que la cerca ha ensenyat a aquesta sessió: només aquestes es poden triar (ENC-144),
+# de manera que la cerca (3 lletres, límit per hora, registre) no s'esquiva amb un id escrit.
+SHOWN_PEOPLE = "desk_enrolment_people"
+SHOWN_LIMIT = 50
+
+
 @never_cache
 @require_POST
 def desk_person_search_view(request, pk):
@@ -551,6 +557,8 @@ def desk_person_search_view(request, pk):
     if not can(request.user, ENROL_IN_PERSON, _activity(pk)):
         return HttpResponseForbidden()
     context = people.search_people(request.POST.get("q", ""), account=request.user)
+    shown = [*request.session.get(SHOWN_PEOPLE, []), *(row["id"] for row in context["resultats"])]
+    request.session[SHOWN_PEOPLE] = shown[-SHOWN_LIMIT:]
     return render(request, "_selector_persones_resultats.html", context)
 
 

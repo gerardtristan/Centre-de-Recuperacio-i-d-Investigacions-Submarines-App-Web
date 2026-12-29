@@ -7,8 +7,11 @@ material, opcions i resum. Fa el que faria el participant, menys pagar.
   quan la sessió caduca (`accounts.tasks.forget_expired_sessions`).
 - **Les regles són les del servei** (`guests`): cada pas fa la inscripció de debò i la desfà
   (`_rehearse`). Així els errors, el preu i la llista d'espera són els que sortiran en confirmar.
+- **Una persona, només si la cerca l'ha ensenyat:** un id escrit a mà no diu res de ningú.
+- **`id`** canvia a cada pas i torna amb el formulari: el d'una altra pestanya no desa res.
 - **Confirmar** torna a calcular el preu i la plaça amb l'activitat bloquejada: si no són els que
-  s'ensenyaven, avisa i no desa. Dues pulsacions fan una sola inscripció (`id` i `done`).
+  s'ensenyaven, avisa i no desa. Dues pulsacions fan una sola inscripció (`done`), i un esborrany
+  que torna després de confirmar-lo tampoc no en fa cap altra (`key`, al registre d'activitat).
 - **Consentiments:** el club no els accepta per ningú; se'n registra el dia que es van signar en
   paper. Cap dada de salut.
 """
@@ -21,13 +24,16 @@ from django.db import transaction
 from django.http import Http404
 from django.shortcuts import render
 from django.urls import reverse
-from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
+from apps.accounts.email_login_views import mask_email
+from apps.core import mail
+from apps.core.models import AuditEntry
 from apps.core.permissions import has_perm, permission_required
+from apps.core.texts import short_date
 from apps.members import services as people
 from apps.website import clients
 
@@ -36,7 +42,7 @@ from ..forms import GuardianForm, GuestEnrolmentForm, date_field
 from ..models import Enrolment
 from ..permissions import ENROL_IN_PERSON, MANAGE, require
 from . import see_other
-from .admin_activities import _activity
+from .admin_activities import SHOWN_PEOPLE, _activity
 from .member_enrolment import _form
 
 URL = "administration:activity_desk_enrolment"
@@ -51,7 +57,11 @@ STEPS = {
 EQUIPMENT = "equipment_needs__"  # els camps de la secció del 03 al formulari de `_form`
 DONE = gettext_lazy("Inscripció feta. Si es paga, la persona rebrà al correu l'enllaç per pagar.")
 WAITING = gettext_lazy("La persona és a la llista d'espera. Si s'allibera una plaça, l'avisarem.")
-LOST = gettext_lazy("Aquesta inscripció ja no és a mitges. Torna a començar.")
+LOST = gettext_lazy(
+    "Aquesta inscripció ja no és a mitges o ha canviat en una altra pestanya, i no s'ha desat res. "
+    "Revisa-la abans de continuar."
+)
+ALREADY = gettext_lazy("Aquesta inscripció ja està feta.")
 CHANGED = gettext_lazy(
     "El preu o les places han canviat mentre feies la inscripció, i no s'ha desat res. "
     "Revisa el resum i torna a confirmar."
@@ -77,8 +87,7 @@ class NewPersonForm(GuestEnrolmentForm):
 
     def clean_privacy_signed_on(self):
         signed_on = self.cleaned_data["privacy_signed_on"]
-        if signed_on > timezone.localdate():
-            raise ValidationError(guests.PRIVACY_SIGNED_REQUIRED)
+        guests.check_signed_on(signed_on)
         return signed_on
 
     def raw(self):
@@ -126,10 +135,11 @@ def _enrol(request, activity, draft) -> Enrolment:
         if not set(names) & set(questions.errors)
     }
     how = {"by": request.user, "answers": answers, "request": request}
+    how["draft"] = draft.get("key", "")
     if "new" in draft:
         form = NewPersonForm(draft["new"], activity=activity)
         if not form.is_valid():
-            raise ValidationError(_("Les dades de la persona no són completes."))
+            raise ValidationError(next(iter(form.errors.values()))[0])
         row = guests.enrol_guest(activity, form.cleaned_data, **how)
     else:
         guardian = GuardianForm(draft["guardian"]) if draft.get("guardian") else None
@@ -169,7 +179,8 @@ def _advance(request, activity, draft, step):
     """Desa el pas a la sessió i va al següent."""
     outlook = _rehearse(request, activity, draft)
     request.session[KEY] = {
-        **draft, "activity": activity.pk, "id": uuid.uuid4().hex, "outlook": outlook,
+        "key": uuid.uuid4().hex, **draft,
+        "activity": activity.pk, "id": uuid.uuid4().hex, "outlook": outlook,
     }  # fmt: skip
     steps = list(STEPS)
     return _go(activity, steps[steps.index(step) + 1])
@@ -177,7 +188,7 @@ def _advance(request, activity, draft, step):
 
 def _page(request, activity, draft, step, **context):
     steps = list(STEPS)
-    details = {PERSON: _name(draft)}
+    details = {} if step == PERSON else {PERSON: _name(draft)}
     if step == MATERIAL:
         details[MATERIAL] = _("Què porta i què necessita")
     context |= {
@@ -194,33 +205,48 @@ def _page(request, activity, draft, step, **context):
             for name, title in STEPS.items()
         ],
         "draft": bool(draft),
+        "id": draft.get("id", ""),
         "detail_link": has_perm(request.user, MANAGE),
     }  # fmt: skip
     return render(request, "activities/desk_enrolment.html", context)
 
 
+def _same_person(old, new) -> bool:
+    """Corregir una dada no perd els altres passos. Si en canvien dues o més de les que diuen qui
+    és, és una altra persona i comença de zero."""
+    return sum(old[name] != new[name] for name in ("first_name", "last_name", "birth_date")) < 2
+
+
 def _person_step(request, activity, draft):
-    creating = activity.open_to_non_members and (
-        request.GET.get("nou", "1" if "new" in draft else "") == "1"
-    )
+    asked = request.GET.get("nou", "")
+    written = None if asked == "1" else draft.get("new")  # «Crea un no soci»: un altre, en blanc
+    creating = activity.open_to_non_members and (asked == "1" or bool(written and asked != "0"))
     data = request.POST if request.method == "POST" else None
-    form = guardian = None
-    chosen, error = draft.get("pk"), ""
+    form = guardian = given = None
+    chosen, error = draft.get("pk", ""), ""
     if creating:
-        form = NewPersonForm(data or draft.get("new"), activity=activity)
-        given = {"new": form.raw()} if data and form.is_valid() else None
-        kept = "new" in draft  # corregir-ne una dada no perd els altres passos
+        form = NewPersonForm(data or written, activity=activity)
+        if data and form.is_valid():
+            given = {"new": form.raw()}
+        kept = bool(written and given) and _same_person(written, given["new"])
     else:
-        asked = bool(data and "guardian_name" in data)
-        saved = draft.get("guardian")
-        guardian = GuardianForm(data if asked else saved) if asked or saved else None
         chosen = data.get("persona", "") if data else chosen
-        given = {"pk": chosen} if data else None
-        if asked:
-            given |= {"guardian": {name: data.get(name, "") for name in GuardianForm.base_fields}}
-        kept = str(draft.get("pk")) == str(chosen)
+        kept = bool(chosen) and chosen == draft.get("pk")
+        shown = request.session.get(SHOWN_PEOPLE, [])
+        if not kept and not (chosen.isdecimal() and int(chosen) in shown):
+            chosen, error = "", _("Tria la persona de la llista de la cerca.") if data else ""
+        # El representant és el d'aquesta persona, mai el que s'havia escrit per a una altra.
+        if chosen and data and "guardian_name" in data and data.get("representant_de") == chosen:
+            guardian = GuardianForm(data)
+        elif kept and draft.get("guardian"):
+            guardian = GuardianForm(draft["guardian"])
+        if chosen and data:
+            given = {"pk": chosen}
+            if guardian:
+                names = GuardianForm.base_fields
+                given |= {"guardian": {name: guardian.data.get(name, "") for name in names}}
     if given:
-        rest = {step: draft[step] for step in (MATERIAL, OPTIONS) if kept and step in draft}
+        rest = {name: draft[name] for name in (MATERIAL, OPTIONS, "key") if kept and name in draft}
         try:
             return _advance(request, activity, {**rest, **given}, PERSON)
         except enrolment.GuardianNeeded as problem:
@@ -231,7 +257,7 @@ def _person_step(request, activity, draft):
             form.add_error(None, error)
     return _page(
         request, activity, draft, PERSON, creating=creating, form=form, error=error,
-        guardian=guardian, chosen=people.person_choice(chosen) if str(chosen).isdecimal() else None,
+        guardian=guardian, chosen=people.person_choice(chosen) if chosen else None,
     )  # fmt: skip
 
 
@@ -273,7 +299,7 @@ def _material_step(request, activity, draft):
             error = problem.messages[0]
     outlook = draft["outlook"]
     material = {
-        "accio_url": request.path,
+        "accio_url": f"{request.path}?id={draft['id']}",  # la peça no té cap camp per dur-lo
         "enrere_url": _url(activity, PERSON),
         "error": error,
         "obligatori": rows,
@@ -301,18 +327,40 @@ def _options_step(request, activity, draft):
     return _page(request, activity, draft, OPTIONS, form=form, back=_url(activity, MATERIAL))
 
 
+def _facts(activity, draft) -> list[tuple]:
+    """Qui és i on aniran els correus. El d'algú que ja té fitxa surt emmascarat: AC5 no dona
+    accés a les seves dades de contacte."""
+    facts, guardian = [], draft.get("guardian")
+    if "new" in draft:
+        form = NewPersonForm(draft["new"], activity=activity)
+        form.is_valid()
+        data = form.cleaned_data
+        guardian, email = data if form.child else None, data.get("contact_email", "")
+        facts = [
+            (_("Data de naixement"), short_date(data["birth_date"])),
+            (_("Política de privacitat signada en paper"), short_date(data["privacy_signed_on"])),
+        ]
+    else:
+        email = mail.recipient_for(people.selectable_person(draft["pk"]))
+        email = email and mask_email(email)
+    if guardian:
+        email = guardian["guardian_email"]
+        facts.append((_("Representant"), guardian["guardian_name"]))
+        facts.append((_("Telèfon del representant"), guardian["guardian_phone"]))
+    return [*facts, (_("Correu per als avisos i per pagar"), email or _("No en té"))]
+
+
 def _summary_step(request, activity, draft):
     context = {"back": _url(activity, OPTIONS)}
     try:
         outlook = _rehearse(request, activity, draft)
     except ValidationError as problem:
         return _page(request, activity, draft, SUMMARY, error=problem.messages[0], **context)
-    signed = draft.get("new", {}).get("privacy_signed_on")
     context |= {
-        "id": draft["id"], "outlook": outlook, "seen": _seen(outlook), "lines": _lines(outlook),
-        "name": _name(draft), "material": _material_rows(_questions(activity, draft)),
+        "facts": _facts(activity, draft), "outlook": outlook, "seen": _seen(outlook),
+        "lines": _lines(outlook), "name": _name(draft),
+        "material": _material_rows(_questions(activity, draft)),
         "no_information": bool(draft[OPTIONS].get(clients.FIELD)),
-        "signed_on": signed and NewPersonForm.base_fields["privacy_signed_on"].to_python(signed),
     }  # fmt: skip
     return _page(request, activity, draft, SUMMARY, **context)
 
@@ -334,6 +382,14 @@ def _confirm(request, activity):
                 asked and asked == stored.get("id")
                 and stored["activity"] == activity.pk and _missing(stored) == SUMMARY
             ):  # fmt: skip
+                # Una altra petició de la mateixa sessió l'ha pogut tornar a desar.
+                if AuditEntry.objects.filter(
+                    action=enrolment.CREATED, actor_account=request.user,
+                    details__draft=stored["key"],
+                ).exists():  # fmt: skip
+                    del request.session[KEY]
+                    messages.warning(request, ALREADY)
+                    return _go(activity, PERSON)
                 outlook = _outlook(_enrol(request, activity, stored))
                 if _seen(outlook) != request.POST.get("vist"):
                     raise _Changed
@@ -368,15 +424,22 @@ def desk_enrolment_view(request, pk, step=""):
     if step not in ("", MATERIAL, OPTIONS, SUMMARY):
         raise Http404
     step = step or PERSON
-    if "descarta" in request.POST:
-        request.session.pop(KEY, None)
-        return _go(activity, PERSON)
-    if request.method == "POST" and step == SUMMARY:
+    discard = "descarta" in request.POST
+    if request.method == "POST" and step == SUMMARY and not discard:
         return _confirm(request, activity)
     stored = request.session.get(KEY) or {}
     draft = stored if stored.get("activity") == activity.pk else {}
     if not enrolment.is_open(activity):
+        if draft:
+            del request.session[KEY]
         return _page(request, activity, {}, PERSON, closed=True)
+    if request.method == "POST":
+        if request.POST.get("id", request.GET.get("id", "")) != draft.get("id", ""):
+            messages.error(request, LOST)
+            return _go(activity, _missing(draft))
+        if discard:
+            request.session.pop(KEY, None)
+            return _go(activity, PERSON)
     steps = list(STEPS)
     if steps.index(step) > steps.index(_missing(draft)):
         return _go(activity, _missing(draft))

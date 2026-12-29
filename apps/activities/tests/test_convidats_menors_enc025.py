@@ -27,7 +27,14 @@ from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.members.models import Member
 from apps.website import clients
 
-from .helpers import a_member, a_personal_account, an_open_outing, at_the_desk, desk_url
+from .helpers import (
+    POLICY_PUBLISHED,
+    a_member,
+    a_personal_account,
+    an_open_outing,
+    at_the_desk,
+    desk_url,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -47,7 +54,9 @@ OWN = "propi@example.org"
 @pytest.fixture(autouse=True)
 def texts():
     LegalText.objects.get_or_create(
-        kind="privacy", version=1, defaults={"content": "Política inventada."}
+        kind="privacy",
+        version=1,
+        defaults={"content": "Política inventada.", "published_at": POLICY_PUBLISHED},
     )
 
 

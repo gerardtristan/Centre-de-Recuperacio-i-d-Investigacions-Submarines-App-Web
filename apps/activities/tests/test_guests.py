@@ -30,7 +30,7 @@ from apps.payments.models import PaymentAttempt
 from apps.payments.providers import fake
 from apps.payments.tests.test_processing import notify, run_queue
 
-from .helpers import AFTER_DEADLINE, BEFORE_DEADLINE, a_member, an_open_outing
+from .helpers import AFTER_DEADLINE, BEFORE_DEADLINE, POLICY_PUBLISHED, a_member, an_open_outing
 
 pytestmark = pytest.mark.django_db
 
@@ -48,7 +48,9 @@ def manager(make_admin):  # noqa: F811
 def texts():
     """El text vigent que demana el formulari (el publica l'administrador amb M12)."""
     if not LegalText.objects.filter(kind="privacy").exists():
-        LegalText.objects.create(kind="privacy", version=1, content="Política inventada.")
+        LegalText.objects.create(
+            kind="privacy", version=1, content="Política inventada.", published_at=POLICY_PUBLISHED
+        )
 
 
 def data(**fields):
