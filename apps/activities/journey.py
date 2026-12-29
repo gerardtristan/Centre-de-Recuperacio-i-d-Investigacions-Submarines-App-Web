@@ -133,14 +133,18 @@ def _rows(enrolment, material, viewer, perms, now) -> tuple[list[tuple], dict] |
     return rows, {"dia": _day(activity)}
 
 
-def activity_journeys(person, *, payable=None, viewer=None, perms=None, now=None) -> list[dict]:
+def activity_journeys(
+    person, *, activity=None, payable=None, viewer=None, perms=None, now=None
+) -> list[dict]:
     """Un per inscripció, per la data de l'activitat. `payable`, com a `join_journey`. Sense
-    `viewer`, són els de la mateixa persona."""
+    `viewer`, són els de la mateixa persona. `activity`: només els d'aquesta (la seva clau)."""
     enrolments = Enrolment.objects.filter(person=person)
     if viewer is not None:
         enrolments = reports.enrolments_of(person, viewer=viewer, perms=perms)
         if enrolments is None:
             return []
+    if activity is not None:
+        enrolments = enrolments.filter(activity=activity)
     group = Session.objects.filter(cancelled=False, reinforcement_for=None).order_by("starts_at")
     enrolments = (
         enrolments.filter(status__in=(S.PENDING_PAYMENT, S.CONFIRMED))

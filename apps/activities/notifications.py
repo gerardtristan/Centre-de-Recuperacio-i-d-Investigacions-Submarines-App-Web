@@ -251,7 +251,8 @@ def notify_leave_request(enrolment, *, paid) -> int:
 
 def notify_payment_reverted(charge) -> int:
     """P-1087 A (decisió 131): s'ha anul·lat el pagament a mà d'una inscripció, o d'un reforç seu, i
-    el càrrec torna a ser pendent. La inscripció no canvia sola: l'avís va a qui la porta (AC5)."""
+    el càrrec torna a ser pendent. La inscripció no canvia sola: l'avís va a qui la porta (AC5 sobre
+    aquella activitat)."""
     own = Q(charge=charge) | Q(reinforcement_requests__charge=charge)
     enrolment = Enrolment.objects.filter(own).select_related("activity").first()
     if enrolment is None:
@@ -264,6 +265,7 @@ def notify_payment_reverted(charge) -> int:
         text=_("Inscripció a «%(title)s». No canvia sola: decideix si es manté.")
         % {"title": enrolment.activity.title},
         url=reverse("administration:activity_participants", args=[enrolment.activity_id]),
+        obj=enrolment.activity,
     )
 
 

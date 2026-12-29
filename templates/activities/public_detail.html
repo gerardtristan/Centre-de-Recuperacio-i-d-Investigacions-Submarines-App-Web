@@ -9,7 +9,8 @@
   <article class="convite convite-targeta" aria-labelledby="convite-titol">
     {% translate "Preu de soci" as price_label %}{% if activity.open_to_non_members %}{% blocktranslate asvar price_note with price=activity.price_non_member %}{{ price }} sense ser soci{% endblocktranslate %}{% endif %}
     {% include "activities/_convite_cap.html" with price=activity.price_member with_type=True with_description=True %}
-    {% if activity.registration_open %}
+    {% if journeys %}{# ENC-172: ja hi té plaça; «Com va» és a sota i no s'hi ha d'inscriure. #}
+    {% elif activity.registration_open %}
       {# P0-4 (P-987 A): a qui ha entrat, els requisits que li falten, abans del botó. És el mateix càlcul que la inscripció, que el torna a fer i rebutja la de qui no compleix en mode «bloqueja». #}
       {% if check and not check.met %}
         <div class="avis {% if check.allowed %}avis-avis{% else %}avis-error{% endif %}" role="status">
@@ -30,6 +31,7 @@
       <div class="avis avis-avis" role="status">{% translate "Les inscripcions d'aquesta activitat no són obertes." %}</div>
     {% endif %}
   </article>
+  {% include "members/_journeys.html" %}
   {% if activity.has_enrolment or activity.forecast_url %}{# RN-M02-70: sense inscripció (una fira), tot és a dalt. #}
   <h2>{% translate "Detalls" %}</h2>
   <dl class="dades-soci">

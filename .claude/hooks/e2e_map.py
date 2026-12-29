@@ -103,6 +103,8 @@ MAP = {
         "apps/members/journey.py",
         "apps/licences/journey.py",
         "apps/activities/journey.py",
+        "apps/activities/views/public_pages.py",
+        "templates/activities/public_detail.html",
         "apps/equipment/detail.py",
         "apps/members/templatetags/member_notices.py",
         "templates/members/_journeys.html",

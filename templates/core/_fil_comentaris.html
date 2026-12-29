@@ -25,7 +25,7 @@
                     <textarea id="fil-motiu-{{ c.id }}" name="motiu" rows="2" required aria-describedby="fil-motiu-ajuda-{{ c.id }}"></textarea>
                     <p class="ajuda" id="fil-motiu-ajuda-{{ c.id }}">{% translate "Queda al registre d'activitat." %}</p>
                   </div>
-                  <div class="accions"><button type="submit" class="boto boto-perill"{% if not c.retira_url %} disabled{% endif %}>{% translate "Retira'l" %}</button></div>
+                  <div class="accions"><button type="button" class="boto" data-tanca hidden>{% translate "Deixa'l" %}</button><button type="submit" class="boto boto-perill"{% if not c.retira_url %} disabled{% endif %}>{% translate "Retira'l" %}</button></div>
                 </form>
               </details>
             {% endif %}
