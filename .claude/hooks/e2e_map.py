@@ -151,6 +151,13 @@ MAP = {
         "templates/previews/calendari_administracio.html",
         "static/css/horario.css",
     ),
+    "test_calendari_administracio_enc165.py": (
+        "templates/activities/calendar.html",
+        "templates/core/calendari/*.html",
+        "apps/activities/calendar.py",
+        "apps/activities/views/calendar.py",
+        "static/css/horario.css",
+    ),
     "test_altes_079.py": (
         "apps/members/admissions.py",
         "apps/accounts/invitations.py",

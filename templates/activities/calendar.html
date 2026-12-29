@@ -1,0 +1,22 @@
+{% extends "base_admin.html" %}
+{% load i18n static %}
+{# ENC-165 (a): el calendari de l'administració, una setmana (`setmana` i `xocs`) o un dia (`dia`). El servidor ja ho ha filtrat: amb AC7, tot; l'instructor, només les seves sessions. Només lectura. #}
+{% block title %}{% translate "Calendari" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/horario.css' %}">{% endblock %}
+{% block content %}
+  <div class="calendari-administracio">
+    <header class="capcalera-pagina">
+      <p class="etiqueta-seccio">{% translate "Activitats" %}</p>
+      <h1>{% translate "Calendari" %}</h1>
+      <p class="text-2">{% if manages %}{% translate "Tots els cursos i activitats, amb els xocs d'instructor i de lloc." %}{% else %}{% translate "Les sessions on fas classe." %}{% endif %}</p>
+    </header>
+    {% if setmana %}
+      {% include "core/calendari/_xocs.html" %}
+      {% include "core/calendari/_setmana.html" %}
+    {% else %}
+      {% if holiday %}<p class="avis avis-avis">{{ holiday }}</p>{% endif %}
+      {% include "core/calendari/_dia.html" %}
+    {% endif %}
+  </div>
+{% endblock %}
