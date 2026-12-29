@@ -563,6 +563,17 @@ opcions:
       activitat feta s'acosta al real abans de tancar-la.
     data: 2026-12-29
 
+  P-1370:
+    opcions:
+      A: "Per dia, com el cost d'ús: el preu multiplicat pels dies de l'activitat."
+      B: "Per activitat: un sol preu, duri el que duri, com el lloguer al centre."
+      C: "Per dia, amb un màxim per activitat."
+    recomanada: A
+    perque: >-
+      Es pot comparar directament amb el que costa al club cada dia, i una sortida de tres dies gasta més el material
+      que una d'un.
+    data: 2026-12-29
+
 noves:
   P-444:
     opcions:
