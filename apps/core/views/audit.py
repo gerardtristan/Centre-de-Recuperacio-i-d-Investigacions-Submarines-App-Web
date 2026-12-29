@@ -71,6 +71,7 @@ _FIELD_LABELS = {
     "documents": _("Documents"),
     "editor": _("Compte que pot editar la pàgina"),
     "includes_first_licence": _("Inclou la primera llicència"),
+    "material_cost_cents": _("Cost de material previst"),  # fins a l'ENC-149
     "name": _("Nom"),
     "number": _("Número"),
     "permission": _("Permís"),

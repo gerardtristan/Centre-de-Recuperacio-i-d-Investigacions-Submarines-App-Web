@@ -9,7 +9,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 
-from apps.activities import material_cost, states, traits
+from apps.activities import states, traits
 from apps.activities.models import Activity, Enrolment
 
 from .access import TYPICAL, require
@@ -64,12 +64,9 @@ def on_activity_changing(sender, instance, raw=False, update_fields=None, **kwar
     if raw or "outing_type" not in (update_fields or ()):
         return
     old = Activity.objects.select_related("outing_type").get(pk=instance.pk)
-    before, own = activity_lines(old), _own(old)
-    if own == initial_lines(old) and not Enrolment.objects.filter(activity=old).exists():
+    if _own(old) == initial_lines(old) and not Enrolment.objects.filter(activity=old).exists():
         ActivityTypicalEquipment.objects.filter(activity=old).delete()
         _write(instance, initial_lines(instance))
-    if activity_lines(instance) != before:
-        material_cost.mark_outdated([instance.pk])
 
 
 def on_activity_duplicated(sender, original, copy, **kwargs) -> None:
@@ -83,8 +80,7 @@ def on_activity_duplicated(sender, original, copy, **kwargs) -> None:
 def set_activity_lines(activity, quantities, *, by) -> None:
     """MT5 sobre l'activitat: `{tipus: quantitat}` o `{tipus: (quantitat, obligatori)}`; amb 0, el
     tipus es treu, i un tipus que no hi surt es queda igual. Cada canvi va al registre amb el valor
-    anterior. No toca les necessitats de qui ja està inscrit, el cost de material previst ni cap
-    càrrec: si les línies han canviat, el 02 n'avisa a la fitxa (`mark_outdated`; P-1072 C)."""
+    anterior. No toca les necessitats de qui ja està inscrit ni cap càrrec."""
     require(by, TYPICAL, activity)
     locked = Activity.objects.select_for_update().get(pk=activity.pk)
     if not states.is_editable(locked):
@@ -101,8 +97,6 @@ def set_activity_lines(activity, quantities, *, by) -> None:
         )
         save_line(rows, *value, by=by, action=ACTIVITY_TYPICAL_CHANGED, target=locked,
                   activity=locked, equipment_type=equipment_type)  # fmt: skip
-    if _own(locked) != list(before.values()):
-        material_cost.mark_outdated([locked.pk])
 
 
 @transaction.atomic

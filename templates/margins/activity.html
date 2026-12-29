@@ -52,6 +52,7 @@
   {% else %}
     <section class="targeta" aria-labelledby="titol-previst">
       <h2 id="titol-previst">{% translate "Marge previst" %}</h2>
+      {% include "equipment/_material_previst.html" with material=forecast.material_notes %}
       <div class="gastos-cols">{% translate "Costos" as costs %}{% anell_gastos forecast.segments costs %}{% include "margins/_lines.html" with lines=forecast %}</div>
     </section>
     {% if real %}

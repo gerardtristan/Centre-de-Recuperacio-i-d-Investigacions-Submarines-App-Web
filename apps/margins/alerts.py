@@ -29,7 +29,9 @@ ALERT_SENT = "margins.low_margin_alert_sent"
 
 def check_forecast(activity) -> bool:
     """A la transacció de qui desa la previsió. Torna si s'ha enviat l'avís."""
-    margin = services.activity_margin(activity).margin_cents
+    forecast = services.activity_margin(activity)
+    margin, material = forecast.margin_cents, forecast.breakdown["material"]
+    missing = sorted({*material.missing, *material.unpriced})
     threshold = business_settings.get(THRESHOLD)
     if margin >= threshold:
         return False
@@ -38,6 +40,8 @@ def check_forecast(activity) -> bool:
         return False
     LowMarginAlert.objects.create(activity=activity, margin_cents=margin, threshold_cents=threshold)
     context = {"activity": activity.title, "margin": euros(margin), "threshold": euros(threshold)}
+    if missing:  # RN-M09-06: un cost que falta es diu, també al correu
+        context["margin"] += _(" (falta el cost de %(types)s)") % {"types": ", ".join(missing)}
     sent = set()
     responsible = recipients.email_for(activity.responsible)
     if responsible:

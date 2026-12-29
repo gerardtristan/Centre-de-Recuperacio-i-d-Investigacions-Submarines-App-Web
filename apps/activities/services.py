@@ -30,8 +30,8 @@ límit d'inscripció no passa del dia d'inici; el motiu es demana quan un canvi 
 de la còpia estàndard; el termini de pagament i el mode de requisits per defecte són ajustos (VC-21
 i VC-24), creats a `activities/0004`; la pantalla per editar-los és de la T-M02-28.
 
-**Fora d'aquesta peça:** el cost de material previst (AC23 i C7, T-M02-40), duplicar (T-M02-07), els
-camps de l'addenda de la 058 (T-M02-29 i T-M02-32) i les pantalles (T-M02-06).
+**Fora d'aquesta peça:** duplicar (T-M02-07), els camps de l'addenda de la 058 (T-M02-29 i T-M02-32)
+i les pantalles (T-M02-06). El cost de material previst el calcula el 03 (RN-M09-06; ENC-149).
 """
 
 import datetime
@@ -50,7 +50,6 @@ from . import (
     custom_fields,
     enrolment,
     extensions,
-    material_cost,
     notifications,
     permissions,
     states,
@@ -281,7 +280,7 @@ def notify_price_override(activity, *, by, previous=None) -> None:
 
 
 def _create(*, by, request, details: bool, **fields) -> Activity:
-    activity = material_cost.copy_standard(Activity.objects.create(**fields))  # RN-M02-43
+    activity = Activity.objects.create(**fields)
     audit.record(
         ACTIVITY_CREATED,
         actor=by,
@@ -542,16 +541,12 @@ def update_activity(
     price_changed = any(name in changes for name in (*PRICE_FIELDS, *STANDARD_FIELDS))
     if price_changed:
         _require_note(merged)
-    moved = bool({"starts_on", "ends_on", "place"} & set(changes))
-    cost_before = extensions.standard_material_cost(locked) if moved else None
     prices_before = {name: getattr(locked, name) for name in PRICE_FIELDS}
     for name in changes:
         setattr(locked, name, fields[name])
         setattr(activity, name, fields[name])
-    if moved and extensions.standard_material_cost(locked) != cost_before:  # RN-M02-43 (P-1231 B)
-        locked.material_cost_moved = activity.material_cost_moved = True
     if changes:
-        locked.save(update_fields=[*changes, "material_cost_moved", "updated_at"])
+        locked.save(update_fields=[*changes, "updated_at"])
         audit.record_changes(
             ACTIVITY_UPDATED,
             actor=by,
@@ -580,6 +575,6 @@ def update_activity(
         changes["custom"] = None
     if {"starts_on", "ends_on"} & set(changes):  # RN-M03-02 (ENC-095)
         activity.date_notices = extensions.follow_dates(locked, by=by, request=request)
-    if moved or {"meeting_point", "place_text"} & set(changes):
+    if {"starts_on", "ends_on", "place", "meeting_point", "place_text"} & set(changes):
         notifications.notify_activity_change(locked)  # RN-M02-18, L-M02-04
     return sorted(changes)
