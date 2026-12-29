@@ -77,7 +77,7 @@ def test_the_rich_demo_data(output):
     status = {a.status for a in Activity.objects.filter(title__contains="(prova)")}
     assert status == {s.value for s in Activity.Status} - {Activity.Status.CLOSED}
     kinds = {a.kind for a in Activity.objects.filter(status="done", title__contains="(prova)")}
-    assert kinds == {"course", "outing"}
+    assert kinds == {"course", "activity"}
     assert Enrolment.objects.filter(status="waitlisted").exists()
     assert Enrolment.objects.filter(status="pending_payment").exists()
     assert Enrolment.objects.filter(person__in=guests).exists()  # convidats inscrits

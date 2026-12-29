@@ -30,7 +30,7 @@ def days(account, start, end):
     )
     found = set(sessions.values_list("starts_at__date", "activity__title"))
     outings = activities.filter(
-        kind=Activity.Kind.OUTING, starts_on__lte=end, ends_on__gte=start
+        kind=Activity.Kind.ACTIVITY, starts_on__lte=end, ends_on__gte=start
     ).distinct()
     for title, first, last in outings.values_list("title", "starts_on", "ends_on"):
         day = max(first, start)

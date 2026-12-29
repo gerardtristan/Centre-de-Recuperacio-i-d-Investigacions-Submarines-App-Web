@@ -191,6 +191,17 @@ opcions:
       que el que encara pot demanar una inspecció.
     data: 2026-12-29
 
+  P-1281:
+    opcions:
+      A: "No: es rebutja, i per a les activitats noves es crea un altre tipus."
+      B: "Sí, avisant abans de quines activitats deixaran de comptar als totals."
+      C: "Sí, i les activitats que ja tenen dades continuen comptant als totals."
+    recomanada: A
+    perque: >-
+      Avui, treure la casella amagaria els resultats i restaria els residus recollits dels totals sense dir
+      res. Crear un tipus nou costa un minut i no perd cap dada.
+    data: 2026-12-29
+
   P-1289:
     opcions:
       A: "No: diu que no s'ha pogut aprovar i què pot fer. El motiu el sap si respon al correu, com ara."

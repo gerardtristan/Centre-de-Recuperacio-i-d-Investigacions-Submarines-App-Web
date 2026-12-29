@@ -6,7 +6,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils.translation import gettext_lazy as _
 
-from apps.activities import material_cost, states
+from apps.activities import material_cost, states, traits
 from apps.activities.models import Activity
 from apps.core import audit
 
@@ -16,6 +16,7 @@ from .models import ActivityTypicalEquipment, TypicalEquipmentTemplate
 TEMPLATE_CHANGED = "equipment.typical_template_changed"
 ACTIVITY_TYPICAL_CHANGED = "equipment.activity_typical_changed"
 NOT_EDITABLE = _("Una activitat feta o cancel·lada no es canvia.")
+NOT_DIVING = _("Aquest tipus no és de busseig: no porta material.")
 
 
 def _owner(activity) -> dict:
@@ -25,6 +26,8 @@ def _owner(activity) -> dict:
 
 
 def template_lines(activity):
+    if not traits.has(activity, "is_diving"):  # RN-M02-70: sense busseig, cap material
+        return TypicalEquipmentTemplate.objects.none()
     return (
         TypicalEquipmentTemplate.objects.filter(**_owner(activity))
         .select_related("equipment_type")
@@ -34,7 +37,9 @@ def template_lines(activity):
 
 def lines_for(activity) -> list[tuple]:
     """(tipus, quantitat per participant), per nom: el de l'activitat o, si encara no en té, la
-    plantilla."""
+    plantilla. Sense busseig, cap (RN-M02-70)."""
+    if not traits.has(activity, "is_diving"):
+        return []
     own = (
         ActivityTypicalEquipment.objects.filter(activity=activity)
         .select_related("equipment_type")
@@ -103,6 +108,8 @@ def set_template_line(equipment_type, quantity, *, by, catalogue_entry=None, out
     require(by, TYPICAL)
     if (catalogue_entry is None) == (outing_type is None):
         raise ValidationError(_("La plantilla és d'una fitxa o d'un tipus de sortida."))
+    if outing_type is not None and not outing_type.is_diving:
+        raise ValidationError(NOT_DIVING)
     quantity = _quantity(quantity)
     owner = {"catalogue_entry": catalogue_entry, "outing_type": outing_type}
     line = (
@@ -145,6 +152,8 @@ def set_activity_lines(activity, quantities, *, by) -> None:
     locked = Activity.objects.select_for_update().get(pk=activity.pk)
     if not states.is_editable(locked):
         raise ValidationError(NOT_EDITABLE)
+    if not traits.has(locked, "is_diving"):
+        raise ValidationError(NOT_DIVING)
     before = lines_for(locked)
     own = ActivityTypicalEquipment.objects.filter(activity=locked)
     template = [(t.equipment_type, t.quantity_per_participant) for t in template_lines(locked)]

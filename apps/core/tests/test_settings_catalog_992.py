@@ -122,7 +122,8 @@ def test_p_988_a_cancellation_text_per_activity_kind_with_one_permission():
     rows = Setting.objects.filter(key__startswith="activities.cancellation_text.").order_by("key")
     from apps.activities.models import Activity  # un tipus nou necessita el seu text
 
-    assert [s.key.rsplit(".", 1)[1] for s in rows] == sorted(Activity.Kind.values)
+    kinds = [Activity.Kind.read(s.key.rsplit(".", 1)[1]) for s in rows]  # la clau diu `outing`
+    assert sorted(kinds) == sorted(Activity.Kind.values)
     for setting in rows:
         assert (setting.module, setting.value_type, setting.initial_value) == (
             "activities", "text", "",

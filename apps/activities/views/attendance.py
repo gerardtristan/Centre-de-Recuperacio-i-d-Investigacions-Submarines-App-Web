@@ -21,7 +21,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
-from .. import attendance, guardians
+from .. import attendance, guardians, traits
 from ..models import Activity, Enrolment, Incident, Session
 from ..permissions import (
     ASSESSMENT,
@@ -68,7 +68,10 @@ def sessions_view(request):
         items.append({"day": timezone.localdate(session.starts_at), "activity": session.activity,
                       "session": session})  # fmt: skip
     outings = Activity.objects.filter(
-        kind=Activity.Kind.OUTING, starts_on__gte=since, status__in=attendance.ROLL_STATUSES
+        traits.having("has_enrolment"),
+        kind=Activity.Kind.ACTIVITY,
+        starts_on__gte=since,
+        status__in=attendance.ROLL_STATUSES,
     ).order_by("starts_on")[:LIST_LIMIT]
     for outing in outings:
         if can(user, ATTENDANCE, outing, write=False):

@@ -242,6 +242,8 @@ class BlockForm(forms.Form):
             if len(path) == 3:
                 field.label = f"{LABELS[path[0]]} {path[1] + 1}: {field.label}"
             field.initial = _get(block, path, catalog.CATALOG[kind].get(path[0]))
+            if path == ("filters", "type") and field.initial:  # un bloc desat amb `outing`
+                field.initial = Activity.Kind.read(field.initial)
             if spec.type == "choice" and not spec.required and field.initial is None:
                 field.initial = DEFAULTS.get((kind, path[0]), spec.choices[0])
             if hasattr(field, "choices"):

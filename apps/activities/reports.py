@@ -36,7 +36,7 @@ from apps.licences import services as licences
 from apps.members import roster
 from apps.members.roster import to_csv
 
-from . import certifications, permissions, requirements
+from . import certifications, permissions, requirements, traits
 from . import enrolment as enrolments
 from .models import Activity, Enrolment, Session
 
@@ -219,7 +219,7 @@ def occupancy(*, viewer) -> list[Occupancy]:
     pot veure. Només recomptes: cap dada de cap persona."""
     permissions.require(viewer, permissions.REPORTS, write=False)
     out = []
-    for activity in _visible_activities(viewer):
+    for activity in _visible_activities(viewer).filter(traits.having("has_enrolment")):
         taken = enrolments.occupied(activity)
         out.append(
             Occupancy(

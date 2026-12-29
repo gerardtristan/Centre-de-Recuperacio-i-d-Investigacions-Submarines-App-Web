@@ -77,7 +77,7 @@ MARGIN_VIEW = "expenses.margin.view"  # MG6: el marge és del 09; aquí només l
 TYPICAL_EQUIPMENT = "equipment.typical.manage"  # MT5: el material és del 03; només l'enllaç
 S = Activity.Status
 K = Activity.Kind
-ADD_TITLES = {K.COURSE: _("Curs nou"), K.OUTING: _("Sortida nova")}
+ADD_TITLES = {K.COURSE: _("Curs nou"), K.ACTIVITY: _("Sortida nova")}
 ADDED = _("Activitat creada en esborrany. Afegeix-hi les sessions o el programa i publica-la.")
 SAVED = _("Canvis desats. Queden al registre d'activitat amb el valor anterior.")
 UNCHANGED = _("No hi havia cap canvi per desar.")
@@ -115,6 +115,9 @@ class ActivityFilterForm(ListingForm):
         self.fields["estat"].choices = (*FILTERS, REINFORCEMENT_FILTER) if decides else FILTERS
         if request.method == "GET" and self.data.get("estat") == "vives":
             del self.data["estat"]  # una adreça desada d'abans de l'ENC-121: ara és el filtre buit
+        if self.data.get("classe") == "outing":  # i una d'abans de l'ENC-142
+            self.data = self.data.copy()
+            self.data["classe"] = K.read("outing")
 
 
 ORDERS = {
@@ -227,7 +230,7 @@ def activity_course_add_view(request):
 @permission_required(MANAGE, write=True)
 @require_http_methods(["GET", "POST"])
 def activity_outing_add_view(request):
-    return _create(request, K.OUTING)
+    return _create(request, K.ACTIVITY)
 
 
 def _standard(activity):

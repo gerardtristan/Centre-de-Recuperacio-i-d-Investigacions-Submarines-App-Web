@@ -38,7 +38,7 @@ pytestmark = pytest.mark.django_db
 S = Activity.Status
 DRAFT, OPEN, REG_CLOSED = S.DRAFT, S.OPEN, S.REGISTRATION_CLOSED
 IN_PROGRESS, DONE, CLOSED, CANCELLED = S.IN_PROGRESS, S.DONE, S.CLOSED, S.CANCELLED
-COURSE, OUTING = "course", "outing"
+COURSE, OUTING = "course", "activity"
 
 # RN-M02-02. Curs: draft → open → registration_closed → in_progress → done → closed. Sortida:
 # open → done i registration_closed → done, sense «en curs». Abans de `done`, sempre → cancelled.

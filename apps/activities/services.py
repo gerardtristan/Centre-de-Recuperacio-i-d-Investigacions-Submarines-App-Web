@@ -6,10 +6,11 @@ de CA-M02-43).
   Copia les places, si és oberta a no socis, el departament i el **preu vigent el dia que es crea**
   (RN-M02-05) a `price_*` i a la còpia estàndard `standard_price_*` (RN-M02-40). El lloc és
   opcional (és a cada sessió).
-- **Sortida** (`create_outing`): amb un tipus i, només si és de medi ambient, subtipus i projecte
-  (CA-M02-03), i un lloc actiu. Copia el preu estàndard vigent avui del lloc o, si el lloc no en
-  té, el preu base per sortida del seu centre habitual (RN-M02-61); si cap dels dos en té, la
-  còpia queda buida i el responsable escriu el preu sense nota (RN-M02-40).
+- **Sortida** (`create_outing`): amb un tipus, que diu què demana (`traits`; RN-M02-70), i només si
+  és de medi ambient, subtipus i projecte (CA-M02-03). De busseig, un lloc actiu; si no, un text.
+  Copia el preu estàndard vigent avui del lloc o, si el lloc no en té, el preu base per sortida del
+  seu centre habitual (RN-M02-61); si cap dels dos en té, la còpia queda buida i el responsable
+  escriu el preu sense nota (RN-M02-40).
 - **Preu diferent de l'estàndard** (RN-M02-41, CA-M02-02 i 43): si un preu difereix de la còpia
   estàndard de l'activitat, sense motiu es rebutja; amb motiu, es desa i el registre guarda la
   còpia i el preu. Es compara amb la còpia, mai amb el preu vigent avui (RN-M02-42). S'avisa el
@@ -52,6 +53,7 @@ from . import (
     notifications,
     permissions,
     states,
+    traits,
 )
 from .models import (
     Activity,
@@ -73,7 +75,7 @@ PAYMENT_WINDOW_KEY = "activities.default_payment_window_hours"  # VC-21
 REQUIREMENTS_MODE_KEY = "activities.default_requirements_mode"  # VC-24
 
 PRICE_FIELDS = ("price_member_cents", "price_non_member_cents")
-_TEXT_FIELDS = ("title", "description", "meeting_point", "required_level")
+_TEXT_FIELDS = ("title", "description", "meeting_point", "required_level", "place_text")
 STANDARD_FIELDS = ("standard_price_member_cents", "standard_price_non_member_cents")
 _COMMON_FIELDS = (
     *_TEXT_FIELDS,
@@ -98,8 +100,8 @@ _COMMON_FIELDS = (
 )
 # Camps que `update_activity` deixa canviar. La classe, la fitxa del catàleg i l'estat, mai.
 EDITABLE_FIELDS = {
-    Activity.Kind.COURSE: frozenset(_COMMON_FIELDS),
-    Activity.Kind.OUTING: frozenset((*_COMMON_FIELDS, "outing_type", "subtype", "project")),
+    Activity.Kind.COURSE: frozenset(_COMMON_FIELDS) - {"place_text"},
+    Activity.Kind.ACTIVITY: frozenset((*_COMMON_FIELDS, "outing_type", "subtype", "project")),
 }
 _FOREIGN_KEYS = {
     "department": Department,
@@ -115,15 +117,16 @@ _MAX_LENGTH = {name: Activity._meta.get_field(name).max_length for name in _TEXT
 _https = URLValidator(schemes=["https"])
 
 
-def _positive(value, message) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+def _positive(value, message, minimum=1) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
         raise ValidationError(message)
     return value
 
 
-def _clean(data: dict, *, department=None) -> dict:
+def _clean(data: dict, *, department=None, min_places=1) -> dict:
     """Valida i normalitza els camps comuns que hi hagi a `data` (crear i editar). `department`: el
-    que l'activitat ja té, que s'hi queda encara que ara estigui desactivat (MAN-85)."""
+    que l'activitat ja té, que s'hi queda encara que ara estigui desactivat (MAN-85). `min_places`:
+    0 si té un tipus, que és qui diu si en calen (`traits.check`)."""
     out = dict(data)
     for name in _TEXT_FIELDS:
         if name in out:
@@ -145,7 +148,9 @@ def _clean(data: dict, *, department=None) -> dict:
         if not isinstance(closes, datetime.datetime) or timezone.is_naive(closes):
             raise ValidationError(_("Escriu la data límit d'inscripció, amb dia i hora."))
     if "max_places" in out:
-        _positive(out["max_places"], _("Les places han de ser un enter més gran que zero."))
+        _positive(
+            out["max_places"], _("Les places han de ser un enter més gran que zero."), min_places
+        )
     if "payment_window_hours" in out:
         _positive(
             out["payment_window_hours"],
@@ -187,10 +192,8 @@ def _clean(data: dict, *, department=None) -> dict:
     return out
 
 
-def _check_place(place, *, required) -> None:
+def _check_place(place) -> None:
     if place is None:
-        if required:
-            raise ValidationError(_("Cal triar el lloc de la sortida."))
         return
     if not isinstance(place, Place):
         raise ValidationError(_("El lloc no és vàlid."))
@@ -213,6 +216,19 @@ def _standard(price) -> dict:
         "standard_price_member_cents": price.price_member_cents,
         "standard_price_non_member_cents": price.price_non_member_cents,
     }
+
+
+def _lock_type(outing_type):
+    """El tipus tal com és ara i bloquejat: ningú no el pot canviar fins que acabem (RN-M02-70).
+    Sempre després de l'activitat, com `catalogue.set_outing_type_traits`."""
+    return outing_type and OutingType.objects.select_for_update().get(pk=outing_type.pk)
+
+
+def _place_standard(outing_type, place, today) -> dict:
+    """La còpia estàndard d'una sortida: la del seu lloc; buida si no en té o si és gratuïta."""
+    if place is None or not outing_type.has_price:
+        return _standard(None)
+    return _standard(catalogue.standard_price_on(place, today or timezone.localdate()))
 
 
 def _check_dates(starts_on, ends_on, registration_closes_at) -> None:
@@ -358,7 +374,7 @@ def create_course(
     # RN-M02-57: la còpia de «Inclou la primera llicència» de la versió vigent (la fitxa sola, no)
     data["includes_first_licence"] = getattr(version, "includes_first_licence", False)
     _check_dates(data["starts_on"], data["ends_on"], data["registration_closes_at"])
-    _check_place(data.get("place"), required=False)
+    _check_place(data.get("place"))
     _check_cost_centre(data.get("cost_centre"), data["department"])
     _check_new_level(data.get("min_level"))
     _require_note(data)
@@ -381,29 +397,34 @@ def create_outing(
     required_specialities=(), **data,
 ) -> Activity:  # fmt: skip
     """Crea una sortida en esborrany. El subtipus i el projecte, només si el tipus és de medi
-    ambient (CA-M02-03). El departament, si no es dona, és el del tipus."""
+    ambient (CA-M02-03). El departament, si no es dona, és el del tipus. Sense inscripció no calen
+    places i sense preu és gratuïta (RN-M02-70)."""
     permissions.require(by, permissions.MANAGE)
     _reject_unknown(data, _COMMON_FIELDS)
+    outing_type = _lock_type(outing_type)
     catalogue.check_outing_classification(outing_type, subtype, project)
     catalogue.check_new_project(project)
-    place = data.get("place")
-    _check_place(place, required=True)
-    standard = _standard(catalogue.standard_price_on(place, today or timezone.localdate()))
+    _check_place(data.get("place"))
+    standard = _place_standard(outing_type, data.get("place"), today)
     data.setdefault("department", outing_type.default_department)
-    data.setdefault("price_member_cents", standard["standard_price_member_cents"])
-    data.setdefault("price_non_member_cents", standard["standard_price_non_member_cents"])
+    if not outing_type.has_enrolment:
+        data.setdefault("max_places", 0)
+    for price, copy in zip(PRICE_FIELDS, STANDARD_FIELDS, strict=True):
+        data.setdefault(price, standard[copy] if outing_type.has_price else 0)
+    traits.check_place(outing_type, data.get("place"), (data.get("place_text") or "").strip())
     _require_fields(data, (*_REQUIRED, "max_places", *PRICE_FIELDS))
-    data = _clean(_defaults(data, outing_type.default_requirements_mode)) | standard
+    data = _clean(_defaults(data, outing_type.default_requirements_mode), min_places=0) | standard
+    specialities = _specialities(required_specialities)
+    traits.check(outing_type, data, specialities)
     _check_dates(data["starts_on"], data["ends_on"], data["registration_closes_at"])
     _check_cost_centre(data.get("cost_centre"), data["department"])
     _check_new_level(data.get("min_level"))
     _require_note(data)
-    specialities = _specialities(required_specialities)
     activity = _create(
         by=by,
         request=request,
         details=_differs(data),
-        kind=Activity.Kind.OUTING,
+        kind=Activity.Kind.ACTIVITY,
         outing_type=outing_type,
         subtype=subtype,
         project=project,
@@ -437,7 +458,10 @@ def update_activity(
         value = fields.get(name)
         if value is not None and not isinstance(value, _FOREIGN_KEYS[name]):
             raise ValidationError(_("El subtipus o el projecte no és vàlid."))
-    fields = _clean(fields, department=locked.department)
+    typed = locked.kind == Activity.Kind.ACTIVITY
+    fields = _clean(fields, department=locked.department, min_places=0 if typed else 1)
+    if fields.get("outing_type"):
+        fields["outing_type"] = _lock_type(fields["outing_type"])
     places = fields.get("max_places", locked.max_places)
     if places < locked.max_places and places < (taken := enrolment.occupied(locked)):  # L-M02-03
         raise ValidationError(
@@ -453,20 +477,22 @@ def update_activity(
         catalogue.check_new_project(fields["project"])
     held = sorted(locked.required_specialities.values_list("pk", flat=True))
     wanted = held
+    new_type = fields.get("outing_type") or locked.outing_type
     if required_specialities is not None:
         wanted = sorted(e.pk for e in _specialities(required_specialities, keep=held))
     if "place" in fields and fields["place"] != locked.place:
-        _check_place(fields["place"], required=locked.kind == Activity.Kind.OUTING)
-        if locked.kind == Activity.Kind.OUTING and locked.status == Activity.Status.DRAFT:
+        _check_place(fields["place"])
+        if typed and locked.status == Activity.Status.DRAFT:
             # RN-M02-40: en esborrany, el lloc nou porta el seu preu estàndard.
-            on = today or timezone.localdate()
-            standard = _standard(catalogue.standard_price_on(fields["place"], on))
+            standard = _place_standard(new_type, fields["place"], today)
             fields |= standard
             if standard["standard_price_member_cents"] is not None:
                 fields.setdefault("price_member_cents", standard["standard_price_member_cents"])
                 fields.setdefault(
                     "price_non_member_cents", standard["standard_price_non_member_cents"]
                 )
+    if typed and not new_type.has_price:  # gratuïta: cap preu estàndard per comparar
+        fields |= _standard(None)
     merged = {
         name: fields.get(name, getattr(locked, name))
         for name in (*EDITABLE_FIELDS[locked.kind], *STANDARD_FIELDS)
@@ -474,7 +500,15 @@ def update_activity(
     _check_dates(merged["starts_on"], merged["ends_on"], merged["registration_closes_at"])
     if any(merged[name] != getattr(locked, name) for name in ("cost_centre", "department")):
         _check_cost_centre(merged["cost_centre"], merged["department"])
-    if locked.kind == Activity.Kind.OUTING and {"outing_type", "subtype", "project"} & set(fields):
+    if typed:  # RN-M02-70
+        place, text = merged["place"], merged["place_text"]
+        if (place, text) != (locked.place, locked.place_text) or (
+            new_type.is_diving != locked.outing_type.is_diving
+        ):
+            traits.check_place(new_type, place, text)
+        traits.check(new_type, merged, wanted)
+        traits.check_new_type(locked, new_type)
+    if typed and {"outing_type", "subtype", "project"} & set(fields):
         catalogue.check_outing_classification(
             merged["outing_type"], merged["subtype"], merged["project"],
             keep=(locked.outing_type, locked.subtype),
@@ -521,6 +555,6 @@ def update_activity(
         )
     if {"starts_on", "ends_on"} & set(changes):  # RN-M03-02 (ENC-095)
         activity.date_notices = extensions.follow_dates(locked, by=by, request=request)
-    if moved or "meeting_point" in changes:
+    if moved or {"meeting_point", "place_text"} & set(changes):
         notifications.notify_activity_change(locked)  # RN-M02-18, L-M02-04
     return sorted(changes)

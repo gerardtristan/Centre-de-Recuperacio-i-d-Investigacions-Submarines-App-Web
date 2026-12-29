@@ -23,7 +23,7 @@ _numbers = itertools.count(1)
 
 def outing_data(default_place, **fields):
     data = {
-        "kind": Activity.Kind.OUTING,
+        "kind": Activity.Kind.ACTIVITY,
         "title": "Sortida inventada",
         "outing_type": OutingType.objects.get(name="Immersió"),
         "department": Department.objects.get(name=Department.GENERAL),

@@ -289,7 +289,7 @@ class ActivityForm(forms.Form):
         blank = data.get("price_member_cents") is None or data.get("price_non_member_cents") is None
         if (
             self.activity is None
-            and self.kind == Activity.Kind.OUTING
+            and self.kind == Activity.Kind.ACTIVITY
             and place is not None
             and blank
             and catalogue.standard_price_on(place, timezone.localdate()) is None
