@@ -74,12 +74,13 @@ def _sizes(activity) -> dict:
 
 def generate(activity, centre, *, by, now=None) -> RentalContent:
     require(by, MANAGE, activity)
+    now = now or timezone.now()  # abans de llegir: el que es tregui entremig avisa (MAN-86)
     lines = _lines(activity, centre)
     fingerprint = hashlib.sha256(json.dumps(lines, ensure_ascii=False).encode()).hexdigest()
     with transaction.atomic():
         rental_list = RentalList.objects.create(
             activity=activity, centre=centre, generated_by=by,
-            generated_at=now or timezone.now(), fingerprint=fingerprint,
+            generated_at=now, fingerprint=fingerprint,
         )  # fmt: skip
         audit.record(
             GENERATED, actor=by, target=rental_list,

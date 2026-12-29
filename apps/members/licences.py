@@ -119,7 +119,9 @@ def too_far(expires_on, today=None) -> str:
     }
 
 
-def _clean(licence_type, issued_on, expires_on, *, expires_optional=False):
+def _clean(licence_type, issued_on, expires_on, *, expires_optional=False, kept=None):
+    """`kept`: la caducitat ja confirmada del registre; si no canvia, no se'n mira el màxim, que
+    pot haver baixat des d'aleshores (P-1285)."""
     licence_type = (licence_type or "").strip()
     if not licence_type:
         raise ValidationError(_("Cal el tipus de llicència."))
@@ -134,7 +136,7 @@ def _clean(licence_type, issued_on, expires_on, *, expires_optional=False):
         raise ValidationError(EXPIRES_REQUIRED)
     elif expires_on < issued_on:
         raise ValidationError(EXPIRES_BEFORE_ISSUE)
-    elif message := too_far(expires_on):
+    elif expires_on != kept and (message := too_far(expires_on)):
         raise ValidationError(message)
     return licence_type
 
@@ -187,7 +189,11 @@ def correct_record(record, *, by, licence_type, issued_on, expires_on, request=N
         if locked.licence_ref is not None:  # el 06 n'és la font (P-M06-H, pas 3)
             raise ValidationError(IN_LICENCES_ADMIN)
         licence_type = _clean(
-            licence_type, issued_on, expires_on, expires_optional=locked.expires_on is None
+            licence_type,
+            issued_on,
+            expires_on,
+            expires_optional=locked.expires_on is None,
+            kept=None if locked.expiry_declared else locked.expires_on,
         )
         changes = {
             "licence_type": (locked.licence_type, licence_type),
