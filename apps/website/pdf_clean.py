@@ -13,10 +13,12 @@ es queden. Es reescriu sencer: cap versió anterior no hi sobreviu.
 """
 
 import io
+import re
 import sys
 from pathlib import Path
 
 from pypdf import PdfReader, PdfWriter
+from pypdf.filters import decode_stream_data
 from pypdf.generic import (
     ArrayObject,
     DictionaryObject,
@@ -30,6 +32,7 @@ if __name__ == "__main__":  # amb `python -I`, l'arrel del projecte no és al ca
 from apps.core.jpeg import strip_jpeg  # noqa: E402
 
 ENCRYPTED_EXIT = 3
+INLINE_PHOTO_EXIT = 4
 MAX_MEMORY = 1024**3  # límit tècnic del procés, no un valor de negoci
 DROPPED_KEYS = frozenset(
     {
@@ -41,7 +44,16 @@ DROPPED_KEYS = frozenset(
 )  # fmt: skip
 
 
+_DCT = ("/DCTDecode", "/DCT")
+# Al contingut d'una pàgina, el nom d'aquest filtre només surt en una imatge escrita allà mateix.
+_INLINE_PHOTO = re.compile(rb"/DCT(?:Decode)?(?=[\x00\s/\[\]<>()%]|$)")
+
+
 class EncryptedPdf(Exception):
+    pass
+
+
+class InlinePhoto(Exception):
     pass
 
 
@@ -56,14 +68,23 @@ def _unwanted(value) -> bool:
     )
 
 
-def _clean_photo(stream: StreamObject) -> None:
+def _clean_stream(stream: StreamObject) -> None:
+    """Una foto JPEG, sense metadades. Una d'escrita dins del contingut de la pàgina (`BI … EI`) no
+    se sap on s'acaba amb seguretat: es rebutja el PDF."""
     filters = stream["/Filter"] if "/Filter" in stream else None
+    if isinstance(filters, ArrayObject):  # cada nom pot ser en un altre objecte
+        filters = ArrayObject(each.get_object() for each in filters)
+        stream[NameObject("/Filter")] = filters
     last = filters[-1] if isinstance(filters, ArrayObject) and filters else filters
-    if last == "/DCTDecode":
+    if last in _DCT:
         # `set_data` no accepta aquest filtre. Una foto que no s'entén rebutja el PDF.
         stream._data = strip_jpeg(stream.get_data())
         stream[NameObject("/Filter")] = NameObject("/DCTDecode")
         stream.pop("/DecodeParms", None)
+    elif not ("/Subtype" in stream and stream["/Subtype"] == "/Image") and _INLINE_PHOTO.search(
+        decode_stream_data(stream) if filters else stream._data
+    ):
+        raise InlinePhoto
 
 
 def clean(data: bytes) -> bytes:
@@ -87,7 +108,7 @@ def clean(data: bytes) -> bytes:
             if "/Subtype" in item and item["/Subtype"] != "/Widget" and "/Rect" in item:
                 item.pop("/T", None)  # l'autor d'un comentari; en un camp de formulari, el nom
             if isinstance(item, StreamObject):
-                _clean_photo(item)
+                _clean_stream(item)
             pending.extend(item.raw_get(key) for key in item)
         elif isinstance(item, ArrayObject):
             item[:] = [value for value in list(item) if not _unwanted(value)]
@@ -112,6 +133,8 @@ def main() -> int:
         cleaned = clean(sys.stdin.buffer.read())
     except EncryptedPdf:
         return ENCRYPTED_EXIT
+    except InlinePhoto:
+        return INLINE_PHOTO_EXIT
     sys.stdout.buffer.write(cleaned)
     return 0
 
