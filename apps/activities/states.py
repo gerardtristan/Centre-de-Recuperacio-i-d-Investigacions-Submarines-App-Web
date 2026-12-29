@@ -8,7 +8,8 @@ al registre d'activitat amb l'estat anterior, el nou, qui l'ha fet i el motiu.
 - `draft → open → registration_closed → in_progress → done → closed`.
 - Les altres activitats: `open → done` i `registration_closed → done`; no fan servir `in_progress`.
 - Qualsevol estat abans de `done` → `cancelled`, amb motiu.
-- Cap pas enrere, tret de `registration_closed → open` (reobrir inscripcions abans de l'inici).
+- Cap pas enrere, tret de `registration_closed → open` (reobrir inscripcions abans de l'inici, o
+  quan el tipus deixa de tenir-ne: `open_without_enrolment`).
 - `done → closed` és a la taula, però aquí no hi ha cap funció que el faci: és
   `closing.mark_closed`, que només crida el 09 (`margins.close_activity`), amb les comprovacions
   de tancament de la T-M02-22.
@@ -327,6 +328,13 @@ def cancel(activity, *, by, reason, now=None, request=None) -> Activity:
     locked = _lock(activity)
     _apply(locked, S.CANCELLED, actor=by, now=now or timezone.now(), reason=reason, request=request)
     return _refresh(activity, locked)
+
+
+def open_without_enrolment(locked, *, by, request=None) -> None:
+    """RN-M02-70: si el tipus ja no té inscripció, «tancada a inscripcions» no vol dir res i torna a
+    «oberta». `locked`: la fila bloquejada, amb el tipus nou ja posat."""
+    if locked.status == S.REGISTRATION_CLOSED and not traits.has(locked, "has_enrolment"):
+        _apply(locked, S.OPEN, actor=by, now=timezone.now(), request=request)
 
 
 # --- Passos del sistema ---------------------------------------------------------------------------

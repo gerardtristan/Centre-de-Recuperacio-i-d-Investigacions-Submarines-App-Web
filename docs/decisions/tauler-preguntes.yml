@@ -225,6 +225,18 @@ opcions:
       gent fora sense motiu.
     data: 2026-12-29
 
+  P-1283:
+    opcions:
+      A: "Es rebutja mentre n'hi hagi cap de publicada o feta, i diu quantes. Es pot crear un tipus nou."
+      B: "Es demana confirmació, amb la llista de les que sortirien a la web."
+      C: "Es permet sense cap avís."
+      D: "Una altra opció: la dius tu."
+    recomanada: A
+    perque: >-
+      Una reunió interna no ha de sortir a la web, amb el seu lloc, perquè algú marqui una casella del catàleg.
+      Crear un tipus nou costa un minut.
+    data: 2026-12-29
+
   P-1289:
     opcions:
       A: "No: diu que no s'ha pogut aprovar i què pot fer. El motiu el sap si respon al correu, com ara."
