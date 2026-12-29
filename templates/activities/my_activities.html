@@ -30,7 +30,7 @@
       <h2 id="inscripcio-{{ enrolment.pk }}">{{ activity.title }}</h2>
       <dl class="dades-soci">
         <div><dt>{% translate "Dates" %}</dt><dd><time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time>{% if activity.ends_on != activity.starts_on %} – <time datetime="{{ activity.ends_on|date:'Y-m-d' }}">{{ activity.ends_on|date:"d/m/Y" }}</time>{% endif %}</dd></div>
-        {% if activity.place %}<div><dt>{% translate "Lloc" %}</dt><dd>{{ activity.place.name }}</dd></div>{% endif %}
+        {% if activity.place_name %}<div><dt>{% translate "Lloc" %}</dt><dd>{{ activity.place_name }}</dd></div>{% endif %}
         <div><dt>{% translate "Inscripció" %}</dt><dd>{{ enrolment.get_status_display }}</dd></div>
         {% if enrolment.status == "offered" %}<div><dt>{% translate "Per acceptar-la, fins al" %}</dt><dd><time datetime="{{ enrolment.offer_expires_at|date:'c' }}">{{ enrolment.offer_expires_at|date:"d/m/Y H:i" }}</time></dd></div>{% endif %}
         {% if row.certificate %}<div><dt>{% translate "Certificat" %}</dt><dd><span class="codi">{{ row.certificate.number }}</span> · {{ row.certificate.grants }} · {{ row.certificate.issued_on|date:"d/m/Y" }}</dd></div>{% endif %}

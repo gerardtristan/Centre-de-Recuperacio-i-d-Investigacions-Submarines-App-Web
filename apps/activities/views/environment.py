@@ -31,7 +31,7 @@ from apps.core import business_settings
 from apps.core.permissions import permission_required
 from apps.members import services as people
 
-from .. import environment, environment_photos, research_documents
+from .. import environment, environment_photos, research_documents, traits
 from ..forms import EnvironmentalResultForm
 from ..models import Activity, EnvironmentalPhoto, EnvironmentalProject, ResearchDocument
 from ..permissions import ENVIRONMENT, MANAGE, can
@@ -410,7 +410,7 @@ def overview_view(request):
             "titol": activity.title,
             "url": reverse("administration:activity_environment", args=[activity.pk]),
             "data": activity.starts_on,
-            "tipus": activity.get_kind_display(),
+            "tipus": traits.label(activity),
             "projecte": activity.project.name if activity.project_id else "",
             "kilos": environment.kilos(result.waste_grams) if result else "",
             "especies": len(result.species.splitlines()) if result else 0,

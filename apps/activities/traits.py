@@ -23,6 +23,18 @@ def has(activity, name) -> bool:
     return getattr(activity.outing_type, name)
 
 
+def of(activity) -> dict[str, bool]:
+    """Totes alhora, per a una plantilla: `{% if has.has_price %}`."""
+    return {name: has(activity, name) for name in NAMES}
+
+
+def label(activity) -> str:
+    """Com se'n diu a qui la mira: «Curs», o el nom del seu tipus («Conferència»)."""
+    if activity.kind == Activity.Kind.COURSE:
+        return activity.get_kind_display()
+    return activity.outing_type.name
+
+
 def having(name) -> Q:
     """Les activitats que tenen la característica, per a un `filter` d'`Activity`."""
     rows = Q(kind=Activity.Kind.ACTIVITY, **{f"outing_type__{name}": True})

@@ -6,7 +6,7 @@
 {% block estils %}{% if desk_person %}<script src="{% static 'js/selector-persones.js' %}" defer></script>{% endif %}{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
-    <p class="etiqueta-seccio">{{ activity.get_kind_display }}</p>
+    <p class="etiqueta-seccio">{{ type_label }}</p>
     <h1>{{ activity.title }}</h1>
     <p>{% include "activities/_activity_status.html" %}</p>
   </header>
@@ -15,11 +15,11 @@
   <div class="accions">
     {% if editable %}<a class="boto boto-principal" href="{% url 'administration:activity_edit' activity.pk %}">{% translate "Edita" %}</a>{% endif %}
     {% if margin_link %}<a class="boto" href="{% url 'administration:activity_margin' activity.pk %}">{% translate "Marge de l'activitat" %}</a>{% endif %}
-    {% if participants_link %}<a class="boto" href="{% url 'administration:activity_participants' activity.pk %}">{% translate "Participants" %}</a>{% endif %}
+    {% if participants_link and has.has_enrolment %}<a class="boto" href="{% url 'administration:activity_participants' activity.pk %}">{% translate "Participants" %}</a>{% endif %}
     {% if schedule_link %}<a class="boto" href="{% url 'administration:activity_schedule' activity.pk %}">{% translate "Horari per imprimir" %}</a>{% endif %}
-    {% if typical_link %}<a class="boto" href="{% url 'administration:equipment_activity_typical' activity.pk %}">{% translate "Material típic" %}</a>{% endif %}
+    {% if typical_link and has.is_diving %}<a class="boto" href="{% url 'administration:equipment_activity_typical' activity.pk %}">{% translate "Material típic" %}</a>{% endif %}
     {% if environment_link %}<a class="boto" href="{% url 'administration:activity_environment' activity.pk %}">{% translate "Resultats ambientals" %}</a>{% endif %}
-    {% if can_message %}<a class="boto" href="{% url 'administration:activity_message' activity.pk %}">{% translate "Missatge als inscrits" %}</a>{% endif %}
+    {% if can_message and has.has_enrolment %}<a class="boto" href="{% url 'administration:activity_message' activity.pk %}">{% translate "Missatge als inscrits" %}</a>{% endif %}
   </div>
 
   {% if state_actions or can_cancel %}
@@ -87,20 +87,20 @@
       {% if activity.outing_type %}<div><dt>{% translate "Tipus" %}</dt><dd>{{ activity.outing_type.name }}{% if activity.subtype %} · {{ activity.subtype.name }}{% endif %}</dd></div>{% endif %}
       {% if activity.project %}<div><dt>{% translate "Projecte" %}</dt><dd>{{ activity.project.name }}</dd></div>{% endif %}
       <div><dt>{% translate "Dates" %}</dt><dd><time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time>{% if activity.ends_on != activity.starts_on %} – <time datetime="{{ activity.ends_on|date:'Y-m-d' }}">{{ activity.ends_on|date:"d/m/Y" }}</time>{% endif %}</dd></div>
-      <div><dt>{% translate "Data límit d'inscripció" %}</dt><dd><time datetime="{{ activity.registration_closes_at|date:'c' }}">{{ activity.registration_closes_at|date:"d/m/Y H:i" }}</time></dd></div>
-      <div><dt>{% translate "Lloc" %}</dt><dd>{{ activity.place.name|default:"—" }}{% if activity.place.map_url %} · {% include "activities/_place_map_link.html" with place=activity.place %}{% endif %}</dd></div>
+      {% if has.has_enrolment %}<div><dt>{% translate "Data límit d'inscripció" %}</dt><dd><time datetime="{{ activity.registration_closes_at|date:'c' }}">{{ activity.registration_closes_at|date:"d/m/Y H:i" }}</time></dd></div>{% endif %}
+      <div><dt>{% translate "Lloc" %}</dt><dd>{{ activity.place_name|default:"—" }}{% if activity.place.map_url %} · {% include "activities/_place_map_link.html" with place=activity.place %}{% endif %}</dd></div>
       {% if activity.meeting_point %}<div><dt>{% translate "Punt de trobada" %}</dt><dd>{{ activity.meeting_point }}</dd></div>{% endif %}
-      <div><dt>{% translate "Places" %}</dt><dd>{{ activity.max_places }}</dd></div>
-      <div><dt>{% translate "Preu de soci" %}</dt><dd class="import">{{ price_member }}</dd></div>
-      <div><dt>{% translate "Preu no soci" %}</dt><dd class="import">{{ price_non_member }}</dd></div>
-      <div><dt>{% translate "Oberta a no socis" %}</dt><dd>{% if activity.open_to_non_members %}{% translate "Sí" %}{% else %}{% translate "No" %}{% endif %}</dd></div>
-      <div><dt>{% translate "Termini de pagament" %}</dt><dd>{% blocktranslate count hours=activity.payment_window_hours %}{{ hours }} hora{% plural %}{{ hours }} hores{% endblocktranslate %}</dd></div>
+      {% if has.has_enrolment %}<div><dt>{% translate "Places" %}</dt><dd>{{ activity.max_places }}</dd></div>{% endif %}
+      {% if has.has_price %}<div><dt>{% translate "Preu de soci" %}</dt><dd class="import">{{ price_member }}</dd></div>{% endif %}
+      {% if has.has_price %}<div><dt>{% translate "Preu no soci" %}</dt><dd class="import">{{ price_non_member }}</dd></div>{% endif %}
+      {% if has.has_enrolment %}<div><dt>{% translate "Oberta a no socis" %}</dt><dd>{% if activity.open_to_non_members %}{% translate "Sí" %}{% else %}{% translate "No" %}{% endif %}</dd></div>{% endif %}
+      {% if has.has_price %}<div><dt>{% translate "Termini de pagament" %}</dt><dd>{% blocktranslate count hours=activity.payment_window_hours %}{{ hours }} hora{% plural %}{{ hours }} hores{% endblocktranslate %}</dd></div>{% endif %}
       {% if activity.required_level %}<div><dt>{% translate "Titulació mínima" %}</dt><dd>{{ activity.required_level }}</dd></div>{% endif %}
       {% if activity.min_level %}<div><dt>{% translate "Nivell mínim" %}</dt><dd>{{ activity.min_level }}</dd></div>{% endif %}
       {% if specialities %}<div><dt>{% if any_speciality %}{% translate "Cal alguna d'aquestes especialitats" %}{% else %}{% translate "Especialitats exigides" %}{% endif %}</dt><dd>{{ specialities|join:", " }}</dd></div>{% endif %}
       {% if activity.min_age %}<div><dt>{% translate "Edat mínima" %}</dt><dd>{% blocktranslate count years=activity.min_age %}{{ years }} any{% plural %}{{ years }} anys{% endblocktranslate %}</dd></div>{% endif %}
-      <div><dt>{% translate "Cal llicència vigent" %}</dt><dd>{% if activity.licence_required %}{% translate "Sí" %}{% else %}{% translate "No" %}{% endif %}</dd></div>
-      <div><dt>{% translate "Si algú no compleix els requisits" %}</dt><dd>{{ activity.get_requirements_mode_display }}</dd></div>
+      {% if has.is_diving %}<div><dt>{% translate "Cal llicència vigent" %}</dt><dd>{% if activity.licence_required %}{% translate "Sí" %}{% else %}{% translate "No" %}{% endif %}</dd></div>{% endif %}
+      {% if has.has_enrolment %}<div><dt>{% translate "Si algú no compleix els requisits" %}</dt><dd>{{ activity.get_requirements_mode_display }}</dd></div>{% endif %}
       <div><dt>{% translate "Persona responsable" %}</dt><dd>{{ activity.responsible }}</dd></div>
       <div><dt>{% translate "Departament" %}</dt><dd>{{ activity.department.name }}</dd></div>
       {% if activity.forecast_url %}<div><dt>{% translate "Previsió marítima" %}</dt><dd><a href="{{ activity.forecast_url }}" rel="noopener noreferrer">{% translate "Obre la previsió" %}</a></dd></div>{% endif %}
@@ -109,7 +109,7 @@
     {% if standard %}
       <div class="avis avis-avis"><strong>{% translate "Preu diferent de l'estàndard." %}</strong> {% blocktranslate with member=standard.member non_member=standard.non_member %}Estàndard en crear-la: {{ member }} (soci) i {{ non_member }} (no soci).{% endblocktranslate %}{% if activity.price_override_note %} {% translate "Motiu:" %} {{ activity.price_override_note }}{% endif %}</div>
     {% endif %}
-    {% if material %}
+    {% if material and has.is_diving %}
       <h3>{% translate "Cost de material previst" %}</h3>
       <p class="text-2">{% translate "Per participant. És una previsió per al marge: no crea cap càrrec ni canvia el que paga ningú." %}</p>
       {% if material.new_cost %}

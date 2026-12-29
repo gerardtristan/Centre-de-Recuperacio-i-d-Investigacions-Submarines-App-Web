@@ -42,8 +42,8 @@
           <th scope="row" class="cel-nom">{{ activity.title }}</th>
           <td data-etiqueta="{% translate 'Tipus' %}"><span class="xip">{% if courses %}{{ activity.catalogue_entry.name }}{% else %}{{ activity.outing_type.name }}{% endif %}</span></td>
           <td data-etiqueta="{% translate 'Dates' %}"><span><time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time>{% if activity.ends_on != activity.starts_on %} – <time datetime="{{ activity.ends_on|date:'Y-m-d' }}">{{ activity.ends_on|date:"d/m/Y" }}</time>{% endif %}</span></td>
-          <td data-etiqueta="{% translate 'Lloc' %}">{{ activity.place.name|default:"—" }}</td>
-          <td data-etiqueta="{% translate 'Places' %}">{{ activity.max_places }}</td>
+          <td data-etiqueta="{% translate 'Lloc' %}">{{ activity.place_name|default:"—" }}</td>
+          <td data-etiqueta="{% translate 'Places' %}">{% if courses or activity.outing_type.has_enrolment %}{{ activity.max_places }}{% else %}—{% endif %}</td>
           <td data-etiqueta="{% translate 'Estat' %}">{% include "activities/_activity_status.html" %}</td>
           <td class="cel-accions"><a class="boto boto-petit enllac-fila" href="{% url 'administration:activity_detail' activity.pk %}">{% translate "Fitxa" %}<span class="visualment-amagat">: {{ activity.title }}</span></a>{% if can_duplicate %} <a class="boto boto-petit boto-text" href="{% url 'administration:activity_detail' activity.pk %}?duplica=1#duplica" data-dialeg>{% translate "Duplica" %}<span class="visualment-amagat">: {{ activity.title }}</span></a>{% endif %}</td>
         </tr>

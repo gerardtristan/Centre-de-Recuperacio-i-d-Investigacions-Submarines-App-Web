@@ -26,14 +26,17 @@
       {% endif %}
       {# T-M02-54 (decisió 108, C.1): inscriure's, també sense ser soci, demana entrar amb el compte personal. #}
       {% if not user.is_authenticated %}<p class="text-2">{% translate "Per inscriure't cal entrar amb el teu compte personal. En acabar, tornaràs a aquesta activitat." %}</p>{% endif %}
-    {% else %}
+    {% elif activity.has_enrolment %}
       <div class="avis avis-avis" role="status">{% translate "Les inscripcions d'aquesta activitat no són obertes." %}</div>
     {% endif %}
   </article>
+  {% if activity.has_enrolment or activity.forecast_url %}{# RN-M02-70: sense inscripció (una fira), tot és a dalt. #}
   <h2>{% translate "Detalls" %}</h2>
   <dl class="dades-soci">
+    {% if activity.has_enrolment %}
     <div><dt>{% translate "Places" %}</dt><dd>{% if activity.free_places %}{% blocktranslate count n=activity.free_places with total=activity.max_places %}Queda {{ n }} de {{ total }} places{% plural %}Queden {{ n }} de {{ total }} places{% endblocktranslate %}{% else %}{% translate "Places exhaurides" %}{% endif %}</dd></div>
     <div><dt>{% translate "Inscripcions fins al" %}</dt><dd><time datetime="{{ activity.registration_closes_at|date:'c' }}">{{ activity.registration_closes_at|date:"d/m/Y H:i" }}</time></dd></div>
+    {% endif %}
     {% if activity.min_level or activity.required_level %}<div><dt>{% translate "Nivell mínim" %}</dt><dd>{{ activity.min_level|default:activity.required_level }}</dd></div>{% endif %}
     {% if activity.specialities %}<div><dt>{% if activity.any_speciality %}{% translate "Cal alguna d'aquestes especialitats" %}{% else %}{% translate "Especialitats exigides" %}{% endif %}</dt><dd>{{ activity.specialities|join:", " }}</dd></div>{% endif %}
     {% if activity.min_age %}<div><dt>{% translate "Edat mínima" %}</dt><dd>{% blocktranslate count years=activity.min_age %}{{ years }} any{% plural %}{{ years }} anys{% endblocktranslate %}</dd></div>{% endif %}
@@ -41,6 +44,7 @@
     {% if activity.cancellation_text %}<div><dt>{% translate "Cancel·lació" %}</dt><dd>{{ activity.cancellation_text|linebreaksbr }}</dd></div>{% endif %}
     {% if activity.forecast_url %}<div><dt>{% translate "Previsió marítima" %}</dt><dd><a href="{{ activity.forecast_url }}" rel="noopener noreferrer">{% translate "Obre la previsió" %}</a></dd></div>{% endif %}
   </dl>
+  {% endif %}
   {% if activity.sessions %}
     <h2>{% translate "Sessions" %}</h2>
     <table class="taula">

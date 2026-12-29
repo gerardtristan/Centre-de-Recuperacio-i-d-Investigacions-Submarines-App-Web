@@ -17,6 +17,7 @@ from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models.functions import Coalesce
 from django.http import Http404, HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -131,7 +132,7 @@ class ActivityFilterForm(ListingForm):
 ORDERS = {
     "inici": ["starts_on"],
     "titol": ["title"],
-    "lloc": ["place__name"],
+    "lloc": [Coalesce("place__name", "place_text")],
     "estat": [by_label("status", S.choices)],
 }
 
@@ -172,7 +173,7 @@ def _list(request, kind):
     if data.get("tipus"):
         activities = activities.filter(**{TYPE_FIELDS[kind]: data["tipus"]})
     if data.get("q"):
-        activities = activities.filter(matches(data["q"], "title", "place__name"))
+        activities = activities.filter(matches(data["q"], "title", "place__name", "place_text"))
     activities = activities.filter(between(data, "starts_on"))
     free_places = None
     if data.get("places") == FREE:
@@ -544,6 +545,8 @@ def _detail(
         offer(request, form, place=PLACE)
     context = {
         "activity": activity,
+        "type_label": traits.label(activity),
+        "has": traits.of(activity),  # RN-M02-70: el que no té no surt
         "price_member": money.price(activity.price_member_cents),
         "price_non_member": money.price(activity.price_non_member_cents),
         "standard": _standard(activity),
