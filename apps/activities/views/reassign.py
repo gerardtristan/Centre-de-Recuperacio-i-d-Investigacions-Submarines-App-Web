@@ -57,7 +57,7 @@ def _row(session, free, proposed, choices) -> dict:
         "hora": f"{start:%H:%M}",
         "data": start.date(),
         "titol": session_title(session),
-        "actual": ", ".join(person_name(p) for p in session.instructors.all()),
+        "actual": ", ".join(sorted(person_name(p) for p in session.instructors.all())),
         "versio": reassign.version(session),
         "propostes": [{"id": p.pk, "nom": person_name(p)} for p in free],
         "proposat": chosen,
