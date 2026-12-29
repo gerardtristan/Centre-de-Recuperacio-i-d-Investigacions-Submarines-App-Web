@@ -511,16 +511,6 @@ class ActivityForm(CustomFieldsMixin, forms.Form):
         return data
 
 
-class MaterialCostForm(forms.Form):
-    """Cost de material previst per participant (RN-M02-43; AC23): una previsió, sense càrrec."""
-
-    cost = EuroField(label=_("Cost de material previst per participant"))
-    note = forms.CharField(
-        label=_("Motiu si no és l'estàndard"), required=False, widget=_text(2),
-        help_text=_("Obligatori si el cost no és l'estàndard, el que surt del material típic."),
-    )  # fmt: skip
-
-
 def birth_date_field(**attrs):
     """Data de naixement d'un no soci (T-M02-63; RN-M02-35; P-458): obligatòria i mai futura."""
     field = date_field(

@@ -8,19 +8,21 @@ import pytest
 from django.core.exceptions import ValidationError
 
 from apps.activities import enrolment, states
-from apps.activities.models import Activity, Enrolment
+from apps.activities.models import Activity, Enrolment, OutingType
 from apps.activities.tests.helpers import (
     BEFORE_DEADLINE,
     PUBLISHED,
+    TODAY,
     a_member,
     a_place,
     an_outing,
     moment,
 )
-from apps.activities.tests.test_material_cost import with_typical_material
 from apps.core import audit, charges, events
 from apps.core.models import Event, Payment, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
+from apps.equipment.models import EquipmentType, UsageRate
+from apps.equipment.tests.helpers import default_line
 from apps.expenses import allocation
 from apps.expenses import services as expenses
 from apps.expenses.models import Expense, ExpenseCategory, Supplier
@@ -59,7 +61,12 @@ def paid_expense(treasurer, category, amount, document):
 
 def test_f2_3_from_the_place_price_to_the_frozen_margin(make_admin):  # noqa: F811
     manager, treasurer = make_admin(Role.Code.COURSES_MANAGER), make_admin(Role.Code.TREASURER)
-    with_typical_material(cost_per_day=175)  # sortida de dos dies: 350 per participant
+    # Sortida de dos dies: 350 de neoprè per participant.
+    default_line("Neoprè", outing_type=OutingType.objects.get(name="Sortida de busseig"))
+    UsageRate.objects.create(
+        equipment_type=EquipmentType.objects.get(name="Neoprè"), cost_per_day_cents=175,
+        valid_from=TODAY,
+    )  # fmt: skip
     place = a_place(manager, prices=(4500, 6000))
 
     # Preu propi diferent de l'estàndard del lloc: sense nota, es rebutja (CA-M02-43).
@@ -69,8 +76,6 @@ def test_f2_3_from_the_place_price_to_the_frozen_margin(make_admin):  # noqa: F8
     activity = an_outing(manager, price_override_note="Inclou el dinar (inventat).", **own_prices)
     activity.refresh_from_db()
     assert (activity.standard_price_member_cents, activity.price_member_cents) == (4500, PRICE)
-    # Cost de material previst copiat de l'estàndard del 03 (RN-M02-43).
-    assert (activity.standard_material_cost_cents, activity.material_cost_cents) == (350, 350)
 
     states.publish(activity, by=manager, now=PUBLISHED)
     for i in range(PARTICIPANTS):
@@ -95,6 +100,7 @@ def test_f2_3_from_the_place_price_to_the_frozen_margin(make_admin):  # noqa: F8
     forecast = margins.activity_margin(activity)
     assert forecast.income_enrolments_cents == PARTICIPANTS * PRICE == 60000
     assert forecast.breakdown["costs_by_category"] == {"Embarcació": 25000, "Aire": 12000}
+    # RN-M09-06: ningú no ha dit si el porta, i compta com si el necessitessin.
     assert forecast.material_cost_cents == PARTICIPANTS * 350
     fees = PARTICIPANTS * FEE  # RN-M09-06: també al previst, les comissions reals
     assert forecast.margin_cents == 60000 - 37000 - 3500 - fees == 19200

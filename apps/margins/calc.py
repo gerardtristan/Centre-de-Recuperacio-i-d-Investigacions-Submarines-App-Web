@@ -1,4 +1,4 @@
-"""Càlcul del marge d'una activitat (T-M09-10; RN-M09-01 a 06, 13 i 22; RN-M02-43): una funció
+"""Càlcul del marge d'una activitat (T-M09-10; RN-M09-01 a 06, 13 i 22): una funció
 pura, sense base de dades. Tot en cèntims (enters); el marge té signe i no hi ha cap coma
 flotant. Els serveis del 09 (T-M09-11) hi porten les dades del 02, el 03, la 04 i el 09.
 
@@ -31,7 +31,7 @@ class MarginInputs:
     rental_estimated_cents: int = 0
     # Cost d'ús del material del club del 03 (`club_use_cents`, RN-M09-05); None si no n'hi ha.
     material_real_cents: int | None = None
-    # Cost de material previst de l'activitat (02, RN-M02-43); None sense el 03.
+    # Cost previst del material del club (03, `forecast_material_cost`; RN-M09-06).
     material_planned_cents: int | None = None
     # Assistents o, si no hi ha llista, confirmats (RN-M09-13).
     participants: int = 0
@@ -94,7 +94,7 @@ def compute(inputs: MarginInputs, kind: str) -> Margin:
     else:
         rental = {"source": "estimated", "cents": inputs.rental_estimated_cents}
 
-    # RN-M02-43: el previst del 02 només al marge previst i mentre no hi ha cost real del 03.
+    # RN-M09-06: el previst, només al marge previst; amb un cost real, el real. Mai tots dos.
     if inputs.material_real_cents is not None:
         material, material_source = inputs.material_real_cents, "real"
     elif kind == FORECAST and inputs.material_planned_cents is not None:

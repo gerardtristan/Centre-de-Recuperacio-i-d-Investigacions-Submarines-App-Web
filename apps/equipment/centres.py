@@ -185,13 +185,17 @@ def retire_rate(rate, *, retired_on, note, by, today=None) -> CentreRate:
 def rate_on(centre, equipment_type, on) -> CentreRate | None:
     """La tarifa vigent d'un tipus de material en un centre actiu en una data (RN-M03-06): la
     versió amb la data d'inici més recent que no passa de `on`, si no és retirada aquell dia."""
+    return rates_on(centre, [equipment_type], on).get(equipment_type.pk)
+
+
+def rates_on(centre, types, on) -> dict[int, CentreRate]:
+    """El mateix per a uns quants tipus (objectes o identificadors), en una consulta: cada tipus que
+    té tarifa, amb la seva."""
     if not centre.active:
-        return None
-    rate = (
-        CentreRate.objects.filter(centre=centre, equipment_type=equipment_type, valid_from__lte=on)
-        .order_by("-valid_from", "-pk")
-        .first()
+        return {}
+    last = (
+        CentreRate.objects.filter(centre=centre, equipment_type__in=types, valid_from__lte=on)
+        .order_by("equipment_type_id", "-valid_from", "-pk")
+        .distinct("equipment_type_id")
     )
-    if rate is None or (rate.retired_on is not None and rate.retired_on <= on):
-        return None
-    return rate
+    return {r.equipment_type_id: r for r in last if r.retired_on is None or r.retired_on > on}

@@ -40,7 +40,7 @@ from .. import (
     custom_fields,
     duplicate,
     enrolment,
-    material_cost,
+    extensions,
     reinforcement,
     services,
     sessions,
@@ -51,7 +51,6 @@ from .. import (
 from ..forms import (
     ActivityForm,
     BlockForm,
-    MaterialCostForm,
     SessionForm,
 )
 from ..models import Activity, OutingType, SpecialitiesRule, TrainingCatalogueEntry
@@ -59,7 +58,6 @@ from ..permissions import (
     CATALOGUE,
     ENROL_IN_PERSON,
     MANAGE,
-    MATERIAL_COST,
     MATERIAL_COST_FIELD,
     MESSAGE,
     PARTICIPANTS,
@@ -291,25 +289,15 @@ def _standard(activity):
     return {"member": money.price(member), "non_member": money.price(non_member)}
 
 
-def _material_cost(request, activity, form=None):
-    """C7 per veure el cost previst; AC23 (per objecte) per canviar-lo (RN-M02-43, CA-M02-45)."""
-    if not has_perm(request.user, MATERIAL_COST_FIELD, activity):
+def _material_cost(request, activity):
+    """C7 per veure el cost de material previst (RN-M09-06; ENC-149), que surt sol. Tancada o
+    cancel·lada ja no hi ha res a preveure."""
+    if activity.status in (S.CLOSED, S.CANCELLED) or not has_perm(
+        request.user, MATERIAL_COST_FIELD, activity
+    ):
         return None
-    can_change = has_perm(request.user, MATERIAL_COST, activity, write=True)
-    if form is None and states.is_editable(activity) and can_change:
-        cost = activity.material_cost_cents
-        form = MaterialCostForm(initial={"cost": cost, "note": activity.material_cost_note})
-    cost, standard = activity.material_cost_cents, activity.standard_material_cost_cents
-    new = material_cost.new_cost(activity)  # ENC-056 (P-1072 C): el material ha canviat
-    return {
-        "new_cents": new,
-        "new_cost": None if new is None else euros(new),
-        "can_recalculate": can_change,
-        "cost": None if cost is None else euros(cost),
-        "standard": None if standard is None else euros(standard),
-        "differs": standard is not None and cost != standard,
-        "form": form,
-    }
+    forecast = extensions.material_forecast(activity)
+    return forecast and {"notes": forecast, "total": euros(forecast.total_cents)}
 
 
 def _duplicate(request, activity):
@@ -339,21 +327,6 @@ def _duplicate(request, activity):
     if htmx:
         return _detail(request, activity, duplicate_error=error)
     messages.error(request, error)
-    return _to_detail(activity)
-
-
-def _recalculate(request, activity):
-    """ENC-056 (P-1072 C; RN-M02-43): el cost previst amb les dades d'ara. El servei comprova AC23
-    i que la xifra sigui la que s'ha confirmat."""
-    shown = request.POST["recalcula"]
-    try:
-        material_cost.recalculate(
-            activity, int(shown) if shown.isdecimal() else None, by=request.user, request=request
-        )
-    except ValidationError as error:
-        messages.error(request, " ".join(error.messages))
-    else:
-        messages.success(request, _("Cost de material previst recalculat. No canvia cap càrrec."))
     return _to_detail(activity)
 
 
@@ -480,7 +453,6 @@ def _edit_schedule(request, activity):
 def _detail(
     request,
     activity,
-    material_form=None,
     session_form=None,
     block_form=None,
     duplicate_error="",
@@ -540,7 +512,7 @@ def _detail(
         "environment_link": comments.can_see(request.user, activity),
         # T-M02-21c: el missatge als inscrits (AC15)
         "can_message": has_perm(request.user, MESSAGE, activity, write=True),
-        "material": _material_cost(request, activity, material_form),
+        "material": _material_cost(request, activity),
         # ENC-144: l'enllaç a la inscripció presencial, que torna a comprovar AC5
         "desk_link": can(request.user, ENROL_IN_PERSON, activity) and enrolment.is_open(activity),
         "state_actions": _state_actions(request, activity),
@@ -561,8 +533,7 @@ def _detail(
 @permission_required(MANAGE)
 @require_http_methods(["GET", "POST"])
 def activity_detail_view(request, pk):
-    """GET: la fitxa. POST: el cost de material previst (AC23 per objecte; T-M02-40c, ENC-056),
-    l'estat, la còpia o l'horari."""
+    """GET: la fitxa. POST: l'estat, la còpia o l'horari."""
     activity = _activity(pk)
     if request.method == "GET":
         return _detail(request, activity)
@@ -570,26 +541,10 @@ def activity_detail_view(request, pk):
         return _change_state(request, activity)
     if "duplica" in request.POST:
         return _duplicate(request, activity)
-    if "recalcula" in request.POST:
-        return _recalculate(request, activity)
     if any(key in request.POST for key in SCHEDULE_KEYS):
         require(request.user, MANAGE, request=request)
         return _edit_schedule(request, activity)
-    # Fora del seu abast, «no trobat» i registre (el servei ho torna a mirar)
-    require(request.user, MATERIAL_COST, activity, request=request)
-    form = MaterialCostForm(request.POST)
-    if form.is_valid():
-        try:
-            material_cost.set_material_cost(
-                activity, form.cleaned_data["cost"], by=request.user, request=request,
-                note=form.cleaned_data["note"],
-            )  # fmt: skip
-        except ValidationError as error:
-            form.add_error(None, error)
-        else:
-            messages.success(request, _("Cost de material previst desat. No canvia cap càrrec."))
-            return _to_detail(activity)
-    return _detail(request, activity, form)
+    raise Http404
 
 
 # Les persones que la cerca ha ensenyat a aquesta sessió: només aquestes es poden triar (ENC-144),

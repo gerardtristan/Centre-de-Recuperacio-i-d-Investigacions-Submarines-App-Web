@@ -3,6 +3,7 @@ previst, veu el marge previst i tanca una activitat feta, amb el marge congelat.
 cancel·lació d'un centre, repartida a una sortida cancel·lada, que es tanca amb pèrdua (ENC-084).
 I el marge d'un període reobert, que es recalcula sense la comissió tardana del banc (ENC-089).
 I el càrrec d'un reforç que l'alumne no paga, que el tresorer anul·la per poder tancar (ENC-104).
+I el cost de material previst, que surt sol i diu quin cost hi falta (ENC-149).
 Pantalles a 1280, 390 i 320 px. Dades inventades."""
 
 import datetime
@@ -24,6 +25,9 @@ from apps.activities.tests.helpers import (
     moment,
 )
 from apps.activities.tests.test_reinforcement import confirmed
+from apps.core.charges import euros
+from apps.equipment import typical
+from apps.equipment.models import EquipmentType, UsageRate
 from apps.expenses.models import Expense, ExpenseCategory, Supplier
 from apps.expenses.services import record_expense
 from apps.expenses.tests.test_expenses import data, invoice
@@ -173,3 +177,29 @@ def test_an_unpaid_reinforcement_is_voided_and_the_course_closes(
     page.get_by_role("button", name="Tanca l'activitat").click()
     expect(page.get_by_role("heading", name="Marge congelat")).to_be_visible()
     review("reforc-curs-tancat")
+
+
+def test_the_forecast_material_says_which_cost_is_missing(
+    page, live_server, transactional_db, review
+):
+    """RN-M09-06: ningú inscrit, el jaquet per totes les places i cap cost posat a la llanterna."""
+    activity = an_outing(
+        make_admin("cursos.prova", "courses_manager"), title="Sortida inventada a Tossa"
+    )
+    jacket = EquipmentType.objects.get(name="Jaquet")
+    torch = EquipmentType.objects.get(name="Llanterna")
+    UsageRate.objects.create(
+        equipment_type=jacket, cost_per_day_cents=500, valid_from=datetime.date(2020, 1, 1)
+    )
+    keeper = make_admin("material.prova", "equipment_manager")
+    typical.set_activity_lines(activity, {jacket: 1, torch: 1}, by=keeper)
+    treasurer = make_admin("tresorer.prova", "treasurer")
+    login_admin(page, live_server.url, treasurer.login)
+
+    page.goto(f"{live_server.url}{reverse('administration:activity_margin', args=[activity.pk])}")
+    expect(page.get_by_text("Falta el cost de Llanterna.")).to_be_visible()
+    expect(page.get_by_text("Encara no hi ha ningú inscrit")).to_be_visible()
+    expect(page.locator("section", has=page.locator("#titol-previst"))).to_contain_text(
+        euros(500 * activity.max_places * 2)  # dos dies
+    )
+    review("marge-material-previst")
