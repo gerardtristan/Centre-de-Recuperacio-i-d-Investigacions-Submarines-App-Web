@@ -27,9 +27,11 @@ from apps.accounts.security import client_ip
 from apps.core import audit
 from apps.members import join
 from apps.members.forms import JoinForm
+from apps.members.journey import join_journey
 from apps.members.models import Member, MemberRequest
 
 SENT_KEY = "members_join_sent_to"
+FOR_SELF_KEY = "members_join_for_self"  # ENC-172
 # Vista prèvia (HTMX): en canviar la data de naixement, el servidor torna la part del formulari
 # que en depèn (tipus i quota, representant i acceptació). No desa res ni compta per al límit.
 PREVIEW = "vista_previa"
@@ -66,7 +68,11 @@ def join_view(request):
         return render(request, "members/join.html", {"unavailable": True}, status=503)
     if request.method == "GET" and SENT_KEY in request.session:
         sent_to = request.session.pop(SENT_KEY)
-        return render(request, "members/join.html", {"sent_to": sent_to})
+        # «Com va», només de l'alta «per a mi»: la d'una altra persona no en diu res (CA-M01-02).
+        for_self = request.session.pop(FOR_SELF_KEY, False)
+        journey = join_journey(request.user.person) if for_self else None
+        context = {"sent_to": sent_to, "journeys": [journey] if journey else []}
+        return render(request, "members/join.html", context)
 
     form = JoinForm(request.POST or None, texts=texts, account=request.user)
     if request.method == "POST" and request.POST.get(PREVIEW):
@@ -90,6 +96,7 @@ def join_view(request):
                 account=request.user,
             )
         request.session[SENT_KEY] = email
+        request.session[FOR_SELF_KEY] = form.cleaned_data.get("for_whom") == "self"
         response = redirect("members:join")
         response.status_code = 303
         return response

@@ -82,7 +82,7 @@ def member_home(context):
         and not loaded.joined_on_is_approximate
         and years >= classic,
         "licence": services.licence_record(loaded.person),
-        "todo": _todo(member.person, member, method, today),
+        "todo": _with_journeys(member.person, _todo(member.person, member, method, today)),
     }
 
 
@@ -104,9 +104,39 @@ def person_home(context, soci):
         return None
     paid = person.charges.filter(status=Charge.Status.PAID).order_by("-created_at", "-pk")
     return {
-        "todo": _todo(person, None, None, local_today()),
+        "todo": _with_journeys(person, _todo(person, None, None, local_today())),
         "paid": [{"charge": c, "amount": euros(c.amount_cents)} for c in paid],
     }
+
+
+def _payable(rows) -> list:
+    """Els càrrecs amb «Paga ara»: ni domiciliats, ni retornats, ni «a revisar»."""
+    return [r for r in rows if not (r["by_debit"] or r["returned"] or r["card_review"])]
+
+
+def _with_journeys(person, todo) -> dict:
+    """ENC-172: els recorreguts oberts («Com va»). Un sol botó principal a la pantalla (D19): el
+    primer que espera un pagament porta «Esperem una cosa teva», i aquell càrrec ja no surt a «Què
+    has de fer ara», que es queda la resta."""
+    from apps.licences.journey import licence_journeys  # el 06 importa el 01
+
+    from ..journey import join_journey
+
+    payable = {row["charge"].pk: row for row in _payable(todo["charges"])}
+    join = join_journey(person, payable=payable)
+    journeys = [*([join] if join else []), *licence_journeys(person, payable=payable)]
+    waiting = next((j for j in journeys if j.get("accio_url")), None)
+    if waiting:
+        for other in journeys:
+            if other is not waiting:
+                other.pop("accio_url", None)
+        todo["charges"] = [
+            row | {"primary": False}
+            for row in todo["charges"]
+            if row["charge"].pk != waiting["charge_id"]
+        ]
+    # Amb l'alta per revisar, no se'n demana cap altra.
+    return todo | {"journeys": journeys, "join_pending": bool(join) and join["status"] == "pending"}
 
 
 def _todo(person, member, method, today) -> dict:
@@ -157,7 +187,7 @@ def _todo(person, member, method, today) -> dict:
                 and fee.kind in recurring,
             }
         )
-    payable = [r for r in rows if not (r["by_debit"] or r["returned"] or r["card_review"])]
+    payable = _payable(rows)
     for row in rows:
         row["primary"] = bool(payable) and row is payable[0]
     if member is None:

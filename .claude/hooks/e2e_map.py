@@ -99,6 +99,13 @@ MAP = {
         "templates/previews/recorregut.html",
         "static/css/tramite.css",
     ),
+    "test_com_va_enc172.py": (
+        "apps/members/journey.py",
+        "apps/licences/journey.py",
+        "apps/members/templatetags/member_notices.py",
+        "templates/members/_journeys.html",
+        "templates/members/_recorregut.html",
+    ),
     # ENC-144: els passos i el material de la inscripció presencial
     "test_inscripcio_passos_enc144.py": (
         "templates/core/_passos.html",
