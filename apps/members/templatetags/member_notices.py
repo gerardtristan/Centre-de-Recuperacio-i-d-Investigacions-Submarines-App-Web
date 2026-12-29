@@ -114,6 +114,15 @@ def _payable(rows) -> list:
     return [r for r in rows if not (r["by_debit"] or r["returned"] or r["card_review"])]
 
 
+def payable_enrolments(person) -> dict:
+    """Els càrrecs de la persona que pot pagar ara, per clau, amb la mateixa regla que l'inici.
+    Per a la fitxa d'una activitat: no mira la domiciliació, que és només de quotes."""
+    from ..fee_rules import local_today
+
+    rows = _payable(_todo(person, None, None, local_today())["charges"])
+    return {row["charge"].pk: row for row in rows}
+
+
 def _with_journeys(person, todo) -> dict:
     """ENC-172: els recorreguts oberts («Com va»). Un sol botó principal a la pantalla (D19): el
     primer que espera un pagament porta «Esperem una cosa teva», i aquell càrrec ja no surt a «Què

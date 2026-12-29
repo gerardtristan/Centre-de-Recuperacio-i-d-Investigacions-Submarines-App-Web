@@ -19,7 +19,7 @@ from django.utils import timezone
 
 from . import mail
 from .models import Notice, Person
-from .permissions import accounts_with_perm
+from .permissions import accounts_with_perm, has_perm
 
 KEEP_READ_DAYS = "core.notices_keep_read_days"  # VC-78
 
@@ -34,11 +34,14 @@ def create(account, title, text="", url="") -> Notice | None:
     return Notice.objects.create(account=account, title=title, text=text, url=url)
 
 
-def send_to_editors(code, template, context, *, title, text="", url="") -> int:
+def send_to_editors(code, template, context, *, title, text="", url="", obj=None) -> int:
     """L'avís intern «a qui pot fer X» (079): la safata de cada compte d'administrador que ara té
-    el permís `code` amb edició i un correu per adreça. Cap dada personal. Torna els correus."""
+    el permís `code` amb edició i un correu per adreça. Cap dada personal. Torna els correus.
+    `obj`: només qui el té sobre aquest objecte («les seves activitats»); sense, tothom."""
     sent = set()
     for account in accounts_with_perm(code, write=True):
+        if obj is not None and not has_perm(account, code, obj, write=True):
+            continue
         create(account, title, text, url)
         address = account.notification_email
         if address and address not in sent:
