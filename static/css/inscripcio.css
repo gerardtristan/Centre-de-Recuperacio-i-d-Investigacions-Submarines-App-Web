@@ -16,3 +16,5 @@
 .inscripcio-resum .es-total { font-weight: var(--p-negreta); }
 .inscripcio-resum p { margin: 0; }
 @media (min-width: 1024px) { .inscripcio-cols { grid-template-columns: 2fr 1fr; } }
+/* Al mòbil la taula s'apila i els valors van a la dreta: el camp i el seu error, també */
+@media (max-width: 599.98px) { .inscripcio-cols td .camp { justify-items: end; } }

@@ -49,7 +49,6 @@ STANDALONE = {
     "administration:activity_desk_person_search",  # ENC-013: el selector, només POST
     # ENC-144: s'obre des de la fitxa de l'activitat. Fins que `navigation.py` la pengi de la seva
     # entrada, no en marca cap.
-    "administration:activity_desk_enrolment",
     "administration:licences_declare_person_search",  # ENC-045: el selector, només POST
     # ENC-170: el calendari d'un camp de data, en una finestra; i el text de sota, un fragment.
     "administration:calendar_month",
@@ -116,6 +115,7 @@ def test_the_parent_entry_is_current_on_its_sub_page(login_as, make_admin, page,
     [
         ("administration:licence_documents", "administration:licences"),
         ("administration:filing_identity", "administration:filings"),
+        ("administration:environmental_project", "administration:environment_overview"),
     ],
 )
 def test_the_document_screens_mark_their_list(page, parent):
