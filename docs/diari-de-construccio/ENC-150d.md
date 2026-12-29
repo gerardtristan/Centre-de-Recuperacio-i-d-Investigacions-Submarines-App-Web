@@ -27,3 +27,13 @@ Connectar-la a la pantalla de l'activitat (PILOT) i la pestanya «Material». No
 ![La graella, 390 px](captures/2026-12-29_1533_ENC-150d_graella-390.png)
 
 *29/12/2026 15:33 (Europa/Madrid) · local, dades inventades*
+
+## Retocs demanats en connectar la graella
+- Tres claus opcionals: `files[].id` (àncora `#participant-<id>`), `celles[].alerta` (icona, «No es pot lliurar» i barra d'avís) i `celles[].accio` (botó petit per a «Lliura» o «Retorna», per POST amb CSRF). Sense les claus, la graella surt com abans.
+- A 1280 px, amb cinc tipus i els botons, la graella hi cap sense desplaçar-se (ho comprova la prova de navegador).
+- Proves: 46 (les de la peça, la de navegador de la graella i el mapa de proves). CI: [A comprovar].
+
+![La graella amb botons i avís, 1280 px](captures/2026-12-29_1725_ENC-150d_accions-1280.png)
+![La graella amb botons i avís, 390 px](captures/2026-12-29_1725_ENC-150d_accions-390.png)
+
+*29/12/2026 17:25 (Europa/Madrid) · local, dades inventades*
