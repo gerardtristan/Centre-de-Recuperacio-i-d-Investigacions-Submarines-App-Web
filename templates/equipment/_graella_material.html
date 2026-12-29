@@ -1,0 +1,35 @@
+{% load i18n icones %}{# ENC-150 (design-system §6.48), la graella de material d'una activitat. `graella`: {error, accions: [{text, url, dialeg, icona}], tipus: [{nom}], files: [{nom, url, nota, celles: [{tipus, estat: propi|club|centre|per_assignar|sense_resposta|no_demanat, detall, nota, url}]}]}. Cada fila porta una cel·la per a cada tipus, en el mateix ordre. La peça no calcula ni comprova res: les accions i els `url` només hi són si el compte els pot fer, i el servidor ho torna a comprovar. Cal material.css. #}
+{% if graella.error %}<p class="avis avis-error" role="alert">{{ graella.error }}</p>{% endif %}
+{% if graella.accions %}
+  <div class="accions">
+    {% for a in graella.accions %}<a class="boto" href="{{ a.url }}"{% if a.dialeg %} data-dialeg{% endif %}>{% if a.icona %}{% icona a.icona %}{% endif %}{{ a.text }}</a>{% endfor %}
+  </div>
+{% endif %}
+{% if not graella.tipus %}
+  <p>{% translate "Aquesta activitat no demana cap material." %}</p>
+{% else %}
+  <div class="graella-material" role="region" aria-labelledby="graella-material-titol" tabindex="0">
+    <table class="taula">
+      <caption class="visualment-amagat" id="graella-material-titol">{% translate "Material de cada participant, per tipus" %}</caption>
+      <thead><tr><th scope="col">{% translate "Participant" %}</th>{% for t in graella.tipus %}<th scope="col">{{ t.nom }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for f in graella.files %}
+          <tr>
+            <th scope="row" class="cel-nom">{% if f.url %}<a href="{{ f.url }}">{{ f.nom }}</a>{% else %}{{ f.nom }}{% endif %}{% if f.nota %} <span class="text-2">{{ f.nota }}</span>{% endif %}</th>
+            {% for c in f.celles %}
+              <td data-etiqueta="{{ c.tipus }}" class="cella cella-{{ c.estat }}">
+                {% if c.url %}<a class="cella-enllac" href="{{ c.url }}" data-dialeg>{% endif %}
+                <span class="cella-estat">{% if c.estat == "propi" %}{% translate "Propi" %}{% elif c.estat == "club" %}{% translate "Club" context "material" %}{% elif c.estat == "centre" %}{% translate "Centre" %}{% elif c.estat == "per_assignar" %}<span aria-hidden="true">! </span>{% translate "Per assignar" %}{% elif c.estat == "sense_resposta" %}<span aria-hidden="true">? </span>{% translate "Sense resposta" %}{% else %}<span aria-hidden="true">—</span><span class="visualment-amagat">{% translate "No el demana" %}</span>{% endif %}</span>
+                {% if c.detall %}<span class="cella-detall">{{ c.detall }}</span>{% endif %}
+                {% if c.nota %}<span class="cella-detall">{{ c.nota }}</span>{% endif %}
+                {% if c.url %}<span class="visualment-amagat">: {{ c.tipus }}, {{ f.nom }}</span></a>{% endif %}
+              </td>
+            {% endfor %}
+          </tr>
+        {% empty %}
+          <tr><td colspan="{{ graella.tipus|length|add:1 }}">{% translate "Aquesta activitat encara no té cap participant confirmat." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
