@@ -45,7 +45,8 @@ USED = (S.DELIVERED, S.RETURNED)
 
 
 def _move(assignment, to, *, by, code, reason="", details=None, **fields) -> EquipmentAssignment:
-    require(by, code, assignment.session or assignment.activity)
+    if code is not None:
+        require(by, code, assignment.session or assignment.activity)
     with transaction.atomic():
         # La peça abans que l'assignació, com qui assigna: si no, s'esperarien l'un a l'altre.
         item = inventory.lock_item(assignment.item_id) if assignment.item_id else None
@@ -103,6 +104,17 @@ def cancel(assignment, *, by, reason="", refused=False) -> EquipmentAssignment:
     assignment = _move(assignment, S.CANCELLED, by=by, code=ASSIGN, reason=reason,
                        details={"refused": True} if refused else None)  # fmt: skip
     rental_charges.void_for(assignment, reason, by=by)  # T-M03-16
+    return assignment
+
+
+@transaction.atomic
+def give_up(assignment, *, by, reason) -> EquipmentAssignment:
+    """La mateixa persona no la vol pel preu nou (ENC-151 b): com `cancel` amb `refused`, sense cap
+    permís. Qui la crida ha comprovat que és seva."""
+    assignment = _move(
+        assignment, S.CANCELLED, by=by, code=None, reason=reason, details={"refused": True}
+    )
+    rental_charges.void_for(assignment, reason, by=by)
     return assignment
 
 

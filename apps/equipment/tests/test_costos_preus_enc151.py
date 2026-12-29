@@ -250,14 +250,6 @@ def test_a_lower_price_lowers_the_charge_and_zero_cancels_it(
     assert (charge.status, row.charge, row.participant_price_cents) == ("cancelled", None, 0)
 
 
-def test_with_the_charges_on_a_price_does_not_rise(activity, centre, treasurer, switch_on):  # noqa: F811
-    row = rent(activity, centre, treasurer, "Ana")
-    done, screen = save(activity, treasurer, row, price="13")
-    assert done == 0 and screen.lines[0].errors["price"] == str(prices.RISES)
-    row.charge.refresh_from_db()
-    assert (row.charge.amount_cents, amounts(row)) == (1200, [(1000, 1200)])
-
-
 def test_the_club_price_is_unknown_with_the_charges_off(activity, keeper, treasurer):  # noqa: F811
     UsagePrice.objects.create(
         equipment_type=kind("Jaquet"), member_price_cents=771, non_member_price_cents=993,

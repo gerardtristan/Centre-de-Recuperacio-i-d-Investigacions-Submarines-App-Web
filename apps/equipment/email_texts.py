@@ -1,8 +1,9 @@
 """Textos editables dels correus del material (ENC-018; T-M00-08, `apps/core/texts.py`).
 
-Només el del càrrec del material, llogat o del club, al participant: l'avís
+El del càrrec del material, llogat o del club, i el d'un preu que puja (ENC-151 b): l'avís
 intern de les revisions no s'edita (la P-383, decisió 130, no l'hi inclou). El text per defecte és
-PROVISIONAL [A validar: junta i tresorer, S-M03-03]. L'ajust buit el crea `equipment/0014`.
+PROVISIONAL [A validar: junta i tresorer, S-M03-03]. Els ajustos buits els creen `equipment/0014`
+i `0019`.
 """
 
 from django.utils.translation import gettext_lazy
@@ -37,5 +38,34 @@ EMAILS = {
             ),
         },
         required=("activitat", "material", "import", "enllac"),
+    ),
+    "texts-equipment.avis-preu-material": EmailText(
+        "avis-preu-material",
+        gettext_lazy("Preu del material que puja"),
+        gettext_lazy(
+            "Ha pujat el preu del material: {activitat}\n\nHola,\n\n"
+            "Ha pujat el preu del material que tens reservat per a «{activitat}»: {material}.\n"
+            "Digues si l'acceptes o si no el vols llogar: {enllac}\n"
+            "Mentre no responguis, val el preu d'abans.\n\n"
+            "Si tens cap dubte, respon aquest correu."
+        ),
+        {
+            "activitat": Var(
+                gettext_lazy("nom de l'activitat"),
+                "Sortida inventada a la costa",
+                lambda c: c["title"],
+            ),
+            "material": Var(
+                gettext_lazy("material, amb el preu d'abans i el d'ara"),
+                "Regulador: abans 12,00 €, ara 15,00 €",
+                lambda c: c["equipment"],
+            ),
+            "enllac": Var(
+                gettext_lazy("enllaç per respondre"),
+                "https://cris1954.cat/socis/activitats/",
+                lambda c: c["link"],
+            ),
+        },
+        required=("activitat", "material", "enllac"),
     ),
 }

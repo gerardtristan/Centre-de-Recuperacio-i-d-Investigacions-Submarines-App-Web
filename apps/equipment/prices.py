@@ -10,7 +10,8 @@ un. Una fila per tipus, origen i preu (de soci o de no soci: el predeterminat no
   porta el tresorer (`held`). Tampoc res d'una activitat cancel·lada o tancada econòmicament.
 - **El cost** és el de l'assignació, el mateix que llegeix `costs`: el nou substitueix l'estimat.
 - **El preu**, si baixa, canvia el càrrec pendent; amb 0 €, l'anul·la. Amb els càrrecs encesos no
-  puja: cal que el participant l'accepti. Apagats, el del club no se sap ni es desa enlloc.
+  puja sol: queda proposat i el participant l'accepta o no (`price_rises`); la fila ensenya el
+  proposat. Apagats, el del club no se sap ni es desa enlloc.
 - **Motiu** si un import no és el predeterminat. Cada import deixa una fila al registre, amb el
   valor d'abans.
 """
@@ -31,7 +32,7 @@ from apps.core.money import EuroField
 from apps.core.permissions import has_perm
 from apps.payments import checkout
 
-from . import rental_charges
+from . import price_rises, rental_charges
 from .access import TYPES, allowed
 from .assignments import defaults
 from .bulk import allowed as open_for_changes
@@ -50,7 +51,6 @@ CLOSED = gettext_lazy(
 )
 CHANGED = gettext_lazy("Mentrestant ha canviat alguna cosa i no s'ha desat res. Torna-ho a mirar.")
 NO_PRICE = gettext_lazy("El preu es pot canviar quan els càrrecs són encesos.")
-RISES = gettext_lazy("Amb els càrrecs encesos, el preu d'un material ja assignat no pot pujar.")
 
 
 @dataclass
@@ -82,6 +82,7 @@ class Screen:
     error: str = ""
     reason: str = ""
     reason_error: str = ""
+    asked: int = 0  # participants que han d'acceptar un preu nou
     confirm: str = ""  # l'empremta dels imports que fan perdre diners, per confirmar-los
 
 
@@ -99,6 +100,11 @@ def _rows(activity):
         )
         .order_by("equipment_type__name", "origin", "centre__name", "pk")
     )
+
+
+def target(row) -> int:
+    """El preu que es veu i es canvia: el que espera resposta o, si no, el que val."""
+    return row.participant_price_cents if row.waiting is None else row.waiting
 
 
 def held(row, charges_on) -> str:
@@ -130,12 +136,15 @@ def _line(key, rows, editable, charges_on) -> Line:
         line.lock = _("%(why)s: ho porta el tresorer.") % {"why": ", ".join(sorted(why))}
     shown = line.free or rows
     line.cost = _same(row.cost_cents for row in shown)
-    line.price = _same(row.participant_price_cents for row in shown)
+    line.price = _same(target(row) for row in shown)
     notes = []
     if why and not line.lock:
         count = sum(1 for row in rows if row.held)
         text = _("%(count)s de %(total)s no es canvien (%(why)s): ho porta el tresorer.")
         notes.append(text % {"count": count, "total": len(rows), "why": ", ".join(sorted(why))})
+    if asked := sum(1 for row in shown if row.waiting):
+        text = _("Encara han d'acceptar aquest preu: %(count)s de %(total)s. Val el d'abans.")
+        notes.append(text % {"count": asked, "total": len(rows)})
     if line.cost is None or line.price is None:
         notes.append(_("No tots tenen el mateix import: en blanc, no canvia."))
     line.note = " ".join(notes)
@@ -154,6 +163,7 @@ def screen(activity, *, by, group="") -> Screen:
     editable = {origin: allowed(by, code) for origin, code in EDIT.items()}
     for row in _rows(activity):
         row.activity, row.held = activity, held(row, charges_on)
+        row.waiting = row.proposed_price_cents if charges_on and not row.held else None
         kind = row.enrolment.price_kind
         key = f"{row.origin}-{row.equipment_type_id}-{row.centre_id or 0}-{kind}"
         groups.setdefault(key, []).append(row)
@@ -162,7 +172,15 @@ def screen(activity, *, by, group="") -> Screen:
     lines = [_line(key, rows, editable, charges_on) for key, rows in groups.items()]
     seen = [str(activity.starts_on), str(activity.ends_on), charges_on]
     seen += [
-        [line.key, line.lock, row.pk, row.cost_cents, row.participant_price_cents, row.held]
+        [
+            line.key,
+            line.lock,
+            row.pk,
+            row.cost_cents,
+            row.participant_price_cents,
+            row.proposed_price_cents,
+            row.held,
+        ]
         for line in lines
         for row in line.rows
     ]
@@ -196,25 +214,31 @@ def _changes(line) -> list[tuple]:
     """(Assignació, cost nou, preu nou) de les que canvien."""
     found = []
     for row in line.free:
-        cost, price = row.cost_cents, row.participant_price_cents
+        cost, price = row.cost_cents, target(row)
         # Un import que ningú no ha tocat no canvia res, encara que no tots siguin iguals.
         if line.amount("cost") not in (None, line.cost):
             cost = line.amount("cost")
         if line.amount("price") not in (None, line.price):
             price = line.amount("price")
-        if (cost, price) != (row.cost_cents, row.participant_price_cents):
+        if (cost, price) != (row.cost_cents, target(row)):
             found.append((row, cost, price))
     return found
 
 
 def _loses(row, cost, price) -> bool:
-    without_price = row.origin == ORIGIN.CLUB and not price and not row.participant_price_cents
+    without_price = row.origin == ORIGIN.CLUB and not price and not target(row)
     return price < cost and not without_price
 
 
 def _set(row, cost, price, *, by, reason) -> None:
     usual = dict(zip(("cost_cents", "participant_price_cents"), defaults(row), strict=True))
-    wanted = {"cost_cents": cost, "participant_price_cents": price}
+    usual["proposed_price_cents"] = usual["participant_price_cents"]
+    now, waits = price, None
+    if rental_charges.enabled() and price > row.participant_price_cents:
+        now, waits = row.participant_price_cents, price
+    wanted = {
+        "cost_cents": cost, "participant_price_cents": now, "proposed_price_cents": waits,
+    }  # fmt: skip
     for name, new in wanted.items():
         old = getattr(row, name)
         if new != old:
@@ -222,10 +246,15 @@ def _set(row, cost, price, *, by, reason) -> None:
                 MONEY_CHANGED, actor=by, target=row, field=name, old=old, new=new, reason=reason,
                 details={"by_hand": new != usual[name]},
             )  # fmt: skip
-    if price != row.participant_price_cents and row.charge_id:
-        rental_charges.set_amount(row, price, by=by)
-    row.cost_cents, row.participant_price_cents = cost, price
-    row.save(update_fields=["cost_cents", "participant_price_cents"])
+            setattr(row, name, new)
+            if name == "participant_price_cents" and row.charge_id:
+                rental_charges.set_amount(row, new, by=by)
+    row.save(update_fields=list(wanted))
+
+
+def _asks(screen, row, price) -> bool:
+    """Si aquest preu s'ha de preguntar al participant, i no li ha estat preguntat ja."""
+    return screen.charges and price > row.participant_price_cents and price != target(row)
 
 
 @transaction.atomic
@@ -249,8 +278,9 @@ def save(activity, data, *, by, group="", token="", confirmed="") -> tuple[int, 
     changes = []
     for line in now.lines:
         own = _changes(line)
-        if now.charges and any(price > row.participant_price_cents for row, _cost, price in own):
-            line.errors["price"] = str(RISES)
+        rising = [row for row, _cost, price in own if _asks(now, row, price)]
+        if why := next(filter(None, map(price_rises.problem, rising)), ""):
+            line.errors["price"] = why
         changes += own
     if any(line.errors for line in now.lines):
         now.error = _("No s'ha desat res: hi ha imports per corregir.")
@@ -262,7 +292,7 @@ def save(activity, data, *, by, group="", token="", confirmed="") -> tuple[int, 
         new != old and new != usual
         for row, *wanted in changes
         for new, old, usual in zip(
-            wanted, (row.cost_cents, row.participant_price_cents), defaults(row), strict=True
+            wanted, (row.cost_cents, target(row)), defaults(row), strict=True
         )
     )
     if by_hand and not now.reason:
@@ -275,6 +305,9 @@ def save(activity, data, *, by, group="", token="", confirmed="") -> tuple[int, 
     if losses and confirmed != (confirm := _digest(losses)):
         now.confirm = confirm
         return 0, now
+    rising = [row for row, _cost, price in changes if _asks(now, row, price)]
     for row, cost, price in changes:
         _set(row, cost, price, by=by, reason=now.reason)
+    price_rises.tell(rising)
+    now.asked = len({row.enrolment.person_id for row in rising})
     return len(changes), now

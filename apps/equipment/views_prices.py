@@ -75,6 +75,14 @@ def prices_view(request, activity, group):
                 done,
             )
             messages.success(request, text % {"count": done})
+            if screen.asked:
+                text = ngettext(
+                    "%(count)s participant ha d'acceptar el preu nou. Fins llavors val el d'abans.",
+                    "%(count)s participants han d'acceptar el preu nou. Fins llavors val el "
+                    "d'abans.",
+                    screen.asked,
+                )
+                messages.info(request, text % {"count": screen.asked})
             response = redirect(f"{url}?costos=")
             response.status_code = 303
             return response
