@@ -1229,3 +1229,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-150 (peça)](ENC-150d.md) | La graella de material d'una activitat | 29/12/2026 15:33 | (aquest mateix) | 124 unitàries i 1 de navegador (les de la peça) | [A comprovar] |
 | [ENC-148 (peces)](ENC-148d.md) | La llista de material i la tria en inscriure's | 29/12/2026 15:38 | (aquest mateix) | 168 (peça, mostres i inscripció presencial) | [A comprovar] |
 | [ENC-151 (peces)](ENC-151d.md) | Costos i preus del material i el preu que puja (mostra) | 29/12/2026 15:40 | (aquest mateix) | 135; després de l'últim retoc, 12 (les de la peça) | [A comprovar] |
+| [ENC-148](ENC-148.md) | Llistes de material, amb obligatoris i opcionals, i què porta cadascú en inscriure's | 29/12/2026 17:36 | 76d54818, dd7099e8, 76f60d3a | 2.594 unitàries i 24 de navegador (les dels fitxers tocats) | [A comprovar] |
