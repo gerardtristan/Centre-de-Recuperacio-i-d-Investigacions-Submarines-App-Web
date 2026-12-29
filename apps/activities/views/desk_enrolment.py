@@ -37,7 +37,7 @@ from apps.core.texts import short_date
 from apps.members import services as people
 from apps.website import clients
 
-from .. import enrolment, guests
+from .. import enrolment, guardians, guests
 from ..forms import BirthDateForm, GuardianForm, GuestEnrolmentForm, date_field
 from ..models import Enrolment
 from ..permissions import ENROL_IN_PERSON, MANAGE, require
@@ -170,18 +170,38 @@ def _seen(outlook) -> str:
     return f"{outlook['cents']}:{outlook['waiting']}"
 
 
-def _rehearse(request, activity, draft) -> dict:
-    """Què passarà en confirmar: la inscripció es fa i es desfà sencera, amb els correus de la cua
-    i el registre. Llança el mateix error que donaria."""
+def _facts(activity, draft, row) -> list[tuple]:
+    """Qui és i on aniran els correus, tal com quedaria: `row` és la inscripció assajada. El correu
+    d'algú que ja té fitxa surt emmascarat: AC5 no dona accés a les seves dades de contacte."""
+    facts, person, guardian = [], row.person, getattr(row, "guardian", None)
+    if "new" in draft or draft.get("birth_date"):
+        facts.append((_("Data de naixement"), short_date(person.birth_date)))
+    if "new" in draft:
+        form = NewPersonForm(draft["new"], activity=activity)
+        signed_on = form.is_valid() and form.cleaned_data["privacy_signed_on"]
+        facts.append((_("Política de privacitat signada en paper"), short_date(signed_on)))
+    if guardian:
+        facts.append((_("Representant"), guardian.name))
+        facts.append((_("Telèfon del representant"), guardian.phone))
+    email = mail.recipient_for(person)
+    if email and not guardian and "new" not in draft:
+        email = mask_email(email)
+    return [*facts, (_("Correu per als avisos i per pagar"), email or _("No en té"))]
+
+
+def _rehearse(request, activity, draft) -> tuple[dict, list]:
+    """Què passarà en confirmar i què en dirà el resum: la inscripció es fa i es desfà sencera, amb
+    els correus de la cua i el registre. Llança el mateix error que donaria."""
     with transaction.atomic():
-        outlook = _outlook(_enrol(request, activity, draft))
+        row = _enrol(request, activity, draft)
+        outlook, facts = _outlook(row), _facts(activity, draft, row)
         transaction.set_rollback(True)
-    return outlook
+    return outlook, facts
 
 
 def _advance(request, activity, draft, step):
     """Desa el pas a la sessió i va al següent."""
-    outlook = _rehearse(request, activity, draft)
+    outlook, _said = _rehearse(request, activity, draft)
     request.session[KEY] = {
         "key": uuid.uuid4().hex, **draft,
         "activity": activity.pk, "id": uuid.uuid4().hex, "outlook": outlook,
@@ -249,6 +269,11 @@ def _person_step(request, activity, draft):
             guardian = GuardianForm(theirs)
         elif kept and draft.get("guardian"):
             guardian = GuardianForm(draft["guardian"])
+        if guardian and (born is None or born.is_valid()):  # només per a un menor de 14 anys
+            person = people.selectable_person(chosen)
+            typed = born and born.cleaned_data["birth_date"]
+            if person is None or not guardians.under_14(person.birth_date or typed):
+                guardian = None
         if chosen and data and (born is None or born.is_valid()):
             given = {"pk": chosen}
             if born:
@@ -340,41 +365,14 @@ def _options_step(request, activity, draft):
     return _page(request, activity, draft, OPTIONS, form=form, back=_url(activity, MATERIAL))
 
 
-def _facts(activity, draft) -> list[tuple]:
-    """Qui és i on aniran els correus. El d'algú que ja té fitxa surt emmascarat: AC5 no dona
-    accés a les seves dades de contacte."""
-    facts, guardian = [], draft.get("guardian")
-    if "new" in draft:
-        form = NewPersonForm(draft["new"], activity=activity)
-        form.is_valid()
-        data = form.cleaned_data
-        guardian, email = data if form.child else None, data.get("contact_email", "")
-        facts = [
-            (_("Data de naixement"), short_date(data["birth_date"])),
-            (_("Política de privacitat signada en paper"), short_date(data["privacy_signed_on"])),
-        ]
-    else:
-        if draft.get("birth_date"):
-            born = BirthDateForm(draft)
-            born.is_valid()
-            facts = [(_("Data de naixement"), short_date(born.cleaned_data["birth_date"]))]
-        email = mail.recipient_for(people.selectable_person(draft["pk"]))
-        email = email and mask_email(email)
-    if guardian:
-        email = guardian["guardian_email"]
-        facts.append((_("Representant"), guardian["guardian_name"]))
-        facts.append((_("Telèfon del representant"), guardian["guardian_phone"]))
-    return [*facts, (_("Correu per als avisos i per pagar"), email or _("No en té"))]
-
-
 def _summary_step(request, activity, draft):
     context = {"back": _url(activity, OPTIONS)}
     try:
-        outlook = _rehearse(request, activity, draft)
+        outlook, facts = _rehearse(request, activity, draft)
     except ValidationError as problem:
         return _page(request, activity, draft, SUMMARY, error=problem.messages[0], **context)
     context |= {
-        "facts": _facts(activity, draft), "outlook": outlook, "seen": _seen(outlook),
+        "facts": facts, "outlook": outlook, "seen": _seen(outlook),
         "lines": _lines(outlook), "name": _name(draft),
         "material": _material_rows(_questions(activity, draft)),
         "no_information": bool(draft[OPTIONS].get(clients.FIELD)),

@@ -549,6 +549,8 @@ def update_activity(
             reason=merged["price_override_note"] if price_changed else reason,
             request=request,
         )
+    states.open_without_enrolment(locked, by=by, request=request)
+    activity.status = locked.status
     if price_changed:
         notify_price_override(locked, by=by, previous=prices_before)
     if wanted != held:

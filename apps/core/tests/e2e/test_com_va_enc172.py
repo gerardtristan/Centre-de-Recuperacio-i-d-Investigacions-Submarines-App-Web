@@ -154,6 +154,16 @@ def test_after_sending_my_request(page, live_server, texts, review):
     review("sollicitud-enviada")
 
 
+def a_paid(row):
+    with transaction.atomic():
+        payment = Payment.objects.create(
+            charge=row.charge, method=Payment.Method.CARD, amount_cents=row.charge.amount_cents,
+            paid_at=timezone.now(),
+        )  # fmt: skip
+        charges.mark_paid(row.charge, payment, origin="provider", by=audit.system("proves"))
+    Enrolment.objects.filter(pk=row.pk).update(status=Enrolment.Status.CONFIRMED)
+
+
 def a_course_halfway(manager, account):
     """Pagat, amb 3 classes fetes de 6 i titulació oficial."""
     course = an_open_course(manager, title="Bussejador inventat 1 estrella")
@@ -164,12 +174,7 @@ def a_course_halfway(manager, account):
         a_session(manager, course, timezone.localdate() + datetime.timedelta(days=days))
     with transaction.atomic():
         row = enrolment.enrol(course, account.person, channel="account", actor=account)
-        payment = Payment.objects.create(
-            charge=row.charge, method=Payment.Method.CARD, amount_cents=row.charge.amount_cents,
-            paid_at=timezone.now(),
-        )  # fmt: skip
-        charges.mark_paid(row.charge, payment, origin="provider", by=audit.system("proves"))
-    Enrolment.objects.filter(pk=row.pk).update(status=Enrolment.Status.CONFIRMED)
+    a_paid(row)
     opened(course)  # ja ha començat
 
 
@@ -209,3 +214,32 @@ def test_a_course_and_an_activity(page, live_server, transactional_db, review):
     page.goto(f"{base}/")
     page.get_by_role("link", name="Paga la inscripció").click()
     expect(page).to_have_url(base + reverse("payments:charge", args=[row.charge_id]))
+
+
+def test_the_page_of_an_activity(page, live_server, transactional_db, review):
+    """La fitxa pública: sense sessió, com sempre; amb plaça, «Com va» i cap botó d'inscriure's."""
+    manager, account = make_admin("cursos.prova", "courses_manager"), a_member("Alumna")
+    account.set_password(PASSWORD)
+    account.save()
+    outing = an_open_outing(manager, title="Immersió inventada", price_member_cents=4500)
+    with transaction.atomic():
+        row = enrolment.enrol(outing, account.person, channel="account", actor=account)
+    url = live_server.url + reverse("activities:public_detail", args=[outing.pk])
+    enrol = page.get_by_role("link", name="Inscriu-te com a soci")
+    page.goto(url)
+    expect(enrol).to_be_visible()
+    expect(page.locator(".recorregut")).to_have_count(0)
+    review("activitat-sense-sessio")
+
+    login_personal(page, live_server.url, account)
+    page.goto(url)
+    expect(now(page)).to_contain_text("Etapa 2 de 4, ara: Pagament")
+    expect(page.locator("main .boto-principal")).to_have_count(1)  # D19
+    expect(enrol).to_have_count(0)
+    review("activitat-per-pagar")
+
+    a_paid(row)
+    page.reload()
+    expect(now(page)).to_contain_text("Etapa 3 de 4, ara: El dia")
+    expect(page.locator(".recorregut-accio")).to_have_count(0)
+    review("activitat-pagada")

@@ -197,7 +197,10 @@ def enrol_existing(
     if person is None:
         raise ValidationError(_("Tria la persona de la llista de la cerca."))
     with transaction.atomic():
+        # Primer l'activitat i després la persona, com `reassign` i la inscripció des del web. Amb
+        # la persona bloquejada, no es trepitja la data que una altra petició acabi de desar.
         activity = enrolments.lock(activity)
+        person = Person.objects.select_for_update(no_key=True).get(pk=person.pk)
         # Si l'activitat és només per a socis, ho diu `enrol` sense demanar cap dada.
         if activity.open_to_non_members and not members.is_member(person):
             if person.birth_date is None:
@@ -218,21 +221,24 @@ def enrol_existing(
     return row
 
 
-@transaction.atomic
 def record_guardian(enrolment, data, *, by, request=None) -> None:
     """ENC-025: el taulell (AC5) registra o corregeix el representant d'una inscripció viva d'un
     convidat menor de 14 anys. Si encara s'ha de pagar i el correu és nou, li envia l'enllaç per
     pagar; l'enllaç anterior deixa de funcionar."""
+    # Fora de la transacció: si no, el 404 desfaria la fila de l'intent (CA-M02-16).
     permissions.require(by, permissions.ENROL_IN_PERSON, enrolment.activity, request=request)
-    row = Enrolment.objects.select_for_update(of=("self",)).get(pk=enrolment.pk)
-    if row.status not in Enrolment.LIVE or not guardians.needed(row.person):
-        raise ValidationError(_("Aquesta inscripció no necessita cap representant."))
-    before = "" if guardians.missing(row) else mail.recipient_for(row.person)
-    guardians.save(row, data, by=by, request=request)
-    if (
-        row.status == Enrolment.Status.PENDING_PAYMENT
-        and row.charge_id
-        and mail.recipient_for(row.person) != before
-        and not has_active_personal_account(row.person)
-    ):
-        guest_links.create(row.person, row.charge, by=LINK_ACTOR, request=request, third_party=True)
+    with transaction.atomic():
+        row = Enrolment.objects.select_for_update(of=("self",)).get(pk=enrolment.pk)
+        if row.status not in Enrolment.LIVE or not guardians.needed(row.person):
+            raise ValidationError(_("Aquesta inscripció no necessita cap representant."))
+        before = "" if guardians.missing(row) else mail.recipient_for(row.person)
+        guardians.save(row, data, by=by, request=request)
+        if (
+            row.status == Enrolment.Status.PENDING_PAYMENT
+            and row.charge_id
+            and mail.recipient_for(row.person) != before
+            and not has_active_personal_account(row.person)
+        ):
+            guest_links.create(
+                row.person, row.charge, by=LINK_ACTOR, request=request, third_party=True
+            )

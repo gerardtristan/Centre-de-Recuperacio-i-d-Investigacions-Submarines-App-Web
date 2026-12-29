@@ -201,7 +201,8 @@ def test_enc_013_the_desk_finds_an_existing_member(page, live_server, transactio
 
     for kind in ("Jaquet", "Ampolla", "Ploms"):
         TypicalEquipmentTemplate.objects.create(
-            outing_type=OutingType.objects.get(name="Immersió"), quantity_per_participant=1,
+            outing_type=OutingType.objects.get(name="Sortida de busseig"),
+            quantity_per_participant=1,
             equipment_type=EquipmentType.objects.get(name=kind),
         )  # fmt: skip
     manager = make_admin("cursos.prova", "courses_manager")
@@ -269,7 +270,7 @@ def test_enc_144_a_full_activity_offers_the_waitlist(page, live_server, transact
 
     manager = make_admin("cursos.prova", "courses_manager")
     outing = services.create_outing(
-        by=manager, outing_type=OutingType.objects.get(name="Immersió"),
+        by=manager, outing_type=OutingType.objects.get(name="Sortida de busseig"),
         title="Sortida inventada plena", starts_on=datetime.date(2027, 6, 14),
         ends_on=datetime.date(2027, 6, 14), max_places=1, responsible=manager.person,
         registration_closes_at=timezone.make_aware(datetime.datetime(2027, 6, 10, 20)),

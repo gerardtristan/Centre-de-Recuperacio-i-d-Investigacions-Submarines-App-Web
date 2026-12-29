@@ -499,6 +499,15 @@ class TestATypeAndAnActivityAtOnce(CommittedDataTestCase):
         why = self._refused(lambda: enrol(outing, account), lambda: self._change(on_web=False))
         assert "inscripcions" in why and OutingType.objects.get(pk=self.kind.pk).on_web
 
+    def test_the_type_waits_for_whoever_is_publishing(self):
+        self._change(on_web=False)
+        talk = an_outing(self.manager, outing_type=self.kind)
+        why = self._refused(
+            lambda: states.publish(talk, by=self.manager, now=BEFORE_DEADLINE),
+            lambda: self._change(on_web=True),
+        )
+        assert "hi ha 1 activitat" in why and not OutingType.objects.get(pk=self.kind.pk).on_web
+
     def test_whoever_edits_sees_the_type_as_it_is_now(self):
         outing = an_open_outing(self.manager)  # 45 €, i d'un altre tipus
         stale = OutingType.objects.get(pk=self.kind.pk)

@@ -99,6 +99,7 @@ def member_enrol_view(request, pk):
         try:
             with transaction.atomic():
                 if ask:
+                    enrolment.lock(activity)  # abans que la persona, com `guests.enrol_existing`
                     persons.set_birth_date(
                         person, form.cleaned_data["birth_date"], by=request.user,
                         request=request, source=guests.BIRTH_DATE_SOURCE,
