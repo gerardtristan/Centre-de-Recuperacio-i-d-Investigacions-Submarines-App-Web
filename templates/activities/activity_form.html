@@ -7,9 +7,10 @@
   <h1>{{ title }}</h1>
   {% if activity %}<p>{{ activity.title }}</p>{% endif %}
   {% include "activities/_missatges.html" %}
-  <form class="formulari" id="activitat-formulari" method="post" novalidate{% if form.kind == "activity" %} hx-post="{{ request.path }}" hx-trigger="change from:#id_outing_type" hx-target="this" hx-select="#activitat-formulari" hx-swap="outerHTML ignoreTitle:true" hx-sync="this:replace" hx-disinherit="*"{% endif %}>
+  <form class="formulari" id="activitat-formulari" method="post" novalidate{% if form.kind == "activity" %} hx-post="{{ request.path }}" hx-trigger="change from:#id_outing_type, change from:#id_subtype" hx-target="this" hx-select="#activitat-formulari" hx-swap="outerHTML ignoreTitle:true" hx-sync="this:replace" hx-disinherit="*"{% endif %}>
     {% csrf_token %}
     {% if form.kind == "activity" %}<input type="hidden" name="camps_de" value="{{ form.chosen_type.pk|default:'' }}">{% endif %}
+    {% for field in form.custom %}<input type="hidden" name="propis" value="{{ field.name }}">{% endfor %}
     {% if form.non_field_errors %}<div class="avis avis-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
     {% for field in form %}
       {% if field.name == "required_specialities" %}

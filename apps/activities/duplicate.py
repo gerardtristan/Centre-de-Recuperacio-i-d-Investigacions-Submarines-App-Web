@@ -5,7 +5,7 @@
 - **Copia:** títol, descripció, tipus, subtipus, projecte, fitxa del catàleg, departament, centre
   de cost, places, preus amb la seva còpia estàndard i el motiu, requisits, termini de pagament,
   lloc, punt de trobada, persona responsable, enllaç a la previsió, el programa del dia i les
-  sessions amb els seus instructors.
+  sessions amb els seus instructors; i les dades pròpies de la fitxa (RN-M02-71).
 - **Llocs (RN-M02-44):** si el lloc de l'activitat o d'un bloc està desactivat, el camp queda buit;
   una sessió conserva el seu (no pot quedar sense lloc, P-455). Publicar demana llocs actius
   (`states.publish`). El cost de material previst no es copia: es torna a calcular amb el material
@@ -43,7 +43,7 @@ from django.utils.translation import gettext as _
 
 from apps.core import audit
 
-from . import catalogue, extensions, material_cost, permissions, services, sessions
+from . import catalogue, custom_fields, extensions, material_cost, permissions, services, sessions
 from .models import Activity, ProgrammeBlock, Session
 
 ACTIVITY_DUPLICATED = "activities.activity.duplicated"
@@ -124,6 +124,7 @@ def duplicate(activity, new_start, *, by, request=None) -> Activity:
         duplicated_from=original,
     )
     copy.required_specialities.set(original.required_specialities.all())
+    custom_fields.copy(original, copy)  # RN-M02-71
     blocks = ProgrammeBlock.objects.bulk_create(
         ProgrammeBlock(
             activity=copy,

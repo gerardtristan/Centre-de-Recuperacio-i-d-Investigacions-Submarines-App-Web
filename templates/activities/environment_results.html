@@ -26,6 +26,8 @@
           <div><dt>{% translate "Residus recollits" %}</dt><dd>{{ kilos|default:"—" }}</dd></div>
           <div><dt>{% translate "Espècies observades" %}</dt><dd>{{ result.species|linebreaksbr|default:"—" }}</dd></div>
           <div><dt>{% translate "Observacions" %}</dt><dd>{{ result.observations|linebreaksbr|default:"—" }}</dd></div>
+          {% for field, text in custom %}<div><dt>{{ field.name }}</dt><dd>{{ text|linebreaksbr|default:"—" }}</dd></div>
+          {% endfor %}
         </dl>
         <p class="text-2">{% translate "Aquests resultats no es publiquen." %}</p>
       </section>
@@ -49,6 +51,13 @@
             <p class="text-2">{% translate "Una nota lliure sobre la sortida: què s'ha trobat i com ha anat. No es publica." %}</p>
             {% include "accounts/_camp.html" with field=form.observations %}
           </div>
+          {% if form.custom %}
+          <div class="targeta formulari">
+            <h3>{% translate "Dades pròpies del club" %}</h3>
+            <p class="text-2">{% translate "Els camps que hi ha afegit el club. No es publiquen. Cap dada de salut ni de persones concretes." %}</p>
+            {% for field in form.custom %}<input type="hidden" name="propis" value="{{ field.name }}">{% include "accounts/_camp.html" %}{% endfor %}
+          </div>
+          {% endif %}
           <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa els resultats" %}</button></div>
         </form>
       {% endif %}
