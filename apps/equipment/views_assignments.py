@@ -200,11 +200,20 @@ def assignments_view(request):
     return render(request, "equipment/assignments.html", context)
 
 
-def _assign(request, activity, form) -> bool:
+def _back(activity, enrolment_id):
+    """Torna a la fila del participant."""
+    url = reverse("administration:equipment_activity_assignments", args=[activity.pk])
+    response = redirect(f"{url}#participant-{enrolment_id}")
+    response.status_code = 303  # tornar enrere no torna a enviar el formulari
+    return response
+
+
+def _assign(request, activity, form) -> int | None:
+    """La inscripció, si s'ha assignat; si no, l'error és al formulari."""
     if form is None:  # ni MT6 ni MT6b
         raise Http404
     if not form.is_valid():
-        return False
+        return None
     data, by = form.cleaned_data, request.user
     try:
         if data["origen"] == ORIGIN.CLUB:
@@ -218,9 +227,9 @@ def _assign(request, activity, form) -> bool:
             assignments.assign_own(data["inscripcio"], data["tipus"], by=by)
     except ValidationError as error:
         form.add_error(None, error)
-        return False
+        return None
     messages.success(request, _("Material assignat."))
-    return True
+    return data["inscripcio"].pk
 
 
 ACTIONS = {
@@ -236,8 +245,9 @@ ACTIONS = {
 }
 
 
-def _act(request, activity) -> bool:
-    """Lliura, retorna o no fet servir una assignació d'aquesta activitat."""
+def _act(request, activity) -> int | None:
+    """Lliura, retorna o no fet servir una assignació d'aquesta activitat. En torna la inscripció,
+    si el POST en portava cap."""
     for key, (action, done) in ACTIONS.items():
         if key in request.POST:
             pk = request.POST[key]
@@ -250,8 +260,8 @@ def _act(request, activity) -> bool:
                 messages.error(request, " ".join(error.messages))
             else:
                 messages.success(request, done)
-            return True
-    return False
+            return row.enrolment_id
+    return None
 
 
 def _cell(request, material):
@@ -288,10 +298,8 @@ def activity_assignments_view(request, activity_id):
         offer(request, form, centre=CENTRE, **({} if cell else {"tipus": TYPE}))
     if post is not None:
         # Els serveis tornen a comprovar MT6, MT6b i MT10 per objecte: sense, «no trobat».
-        if _act(request, activity) or _assign(request, activity, form):
-            response = redirect("administration:equipment_activity_assignments", activity.pk)
-            response.status_code = 303  # tornar enrere no torna a enviar el formulari
-            return response
+        if done := _act(request, activity) or _assign(request, activity, form):
+            return _back(activity, done)
     context = {
         "activity": activity,
         "cell": cell,
@@ -317,7 +325,7 @@ def activity_assignments_view(request, activity_id):
             {"text": _("Llista de lloguer per al centre"), "url": url, "icona": "file-down"}
         )
     context["can_open"] = bool(material["types"] and material["people"] and (form or can_mark))
-    context["graella"] = {**grid.piece(material), "accions": actions}
+    context["graella"] = {**grid.piece(material, can_assign), "accions": actions}
     context["type_label"] = traits.label(activity)
     context["tabs"] = tabs.of(request.user, activity, "equipment_activity_assignments")
     return render(request, "equipment/activity_assignments.html", context)
@@ -343,8 +351,7 @@ def assignment_cancel_view(request, activity_id, pk):
         pk=pk, activity=activity,
     )  # fmt: skip
     require(request.user, assignments.ASSIGN, row.session or activity)  # MT6, com el servei
-    back = redirect("administration:equipment_activity_assignments", activity.pk)
-    back.status_code = 303
+    back = _back(activity, row.enrolment_id)
     if row.status != A.PLANNED:
         text = _("Ja no es pot treure: l'assignació és «%(status)s».")
         messages.error(request, text % {"status": row.get_status_display()})
