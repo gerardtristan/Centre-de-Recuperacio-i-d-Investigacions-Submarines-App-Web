@@ -133,8 +133,6 @@ BASE_ROUTES = {
     "administration:environment_overview": ((("activities.environment.manage", READ),),),
     # Importar titulacions de Cluber: AC29 amb edició (T-M02-31; T-DX-310).
     "administration:certification_import": ((("activities.certifications.manage", WRITE),),),
-    # Pujar un document de recerca, només AC14 amb edició (P-545, RN-M02-60; T-DX-306).
-    "administration:research_document_upload": ((("activities.environment.manage", WRITE),),),
     # Només amb el permís (DX1), encara que SHOW_UNDER_CONSTRUCTION ensenyi les pantalles a tothom.
     "administration:previews:index": (((UNDER_CONSTRUCTION, READ),),),  # T-DX-50
     # T-AJ-02: n'hi ha prou amb veure un apartat d'ajustos (RN-RP-22).
@@ -339,8 +337,12 @@ ENTRIES = (
             "administration:session_reassign",
         ),
     ),  # ENC-165
-    ("administration:environment_overview", _("Medi ambient"), ()),  # T-DX-213 (P-545)
-    ("administration:research_document_upload", _("Documents de recerca"), ()),  # T-DX-306
+    # ENC-147: els documents de recerca són una pestanya de «Medi ambient», i no una entrada a part.
+    (
+        "administration:environment_overview",
+        _("Medi ambient"),
+        ("administration:research_document_upload",),
+    ),  # T-DX-213 (P-545)
     (
         "administration:places",
         _("Llocs"),
@@ -770,7 +772,6 @@ GROUPS = (
             "administration:activities",
             "administration:activity_calendar",  # ENC-165
             "administration:environment_overview",  # T-DX-213 (P-545)
-            "administration:research_document_upload",  # T-DX-306 (P-545): AC14 amb edició
             "administration:places",
             "administration:leave_requests",  # ENC-076
             "administration:activity_reports",  # T-M02-24b: DISSENY

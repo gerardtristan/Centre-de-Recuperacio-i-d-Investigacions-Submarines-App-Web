@@ -9,18 +9,20 @@ import time
 import pytest
 from django.contrib.sessions.models import Session
 from django.core.exceptions import ValidationError
+from django.db import connection
 from django.http import Http404
 from django.test import Client
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 from procrastinate.contrib.django.models import ProcrastinateJob
 
-from apps.accounts.security import AREA_ADMIN
+from apps.accounts.security import AREA_ADMIN, AREA_PERSONAL
 from apps.accounts.sessions import AREA_SESSION_KEY, AUTH_AT_SESSION_KEY
 from apps.accounts.tasks import forget_expired_sessions
 from apps.activities import cancellation, deadlines, enrolment, guests
 from apps.activities.models import Activity, Enrolment, OutingType
-from apps.activities.permissions import AC5
+from apps.activities.permissions import AC5, OUT_OF_SCOPE
 from apps.core.models import (
     AuditEntry,
     Charge,
@@ -41,6 +43,7 @@ from conftest import CommittedDataTestCase, run_together
 from .helpers import (
     POLICY_PUBLISHED,
     a_member,
+    a_personal_account,
     an_open_outing,
     at_the_desk,
     desk_post,
@@ -296,17 +299,23 @@ def test_6_with_ac5_for_own_activities_only_those(
     assert at_the_desk(client, own, **NEW).status_code == 303
     assert Enrolment.objects.filter(activity=own).count() == 1
 
-    # Els altres serveis amb AC5 també miren l'activitat, no només la pantalla.
-    with pytest.raises(Http404):
-        cancellation.cancel_enrolment(row, by=helper, reason="Motiu inventat.")
-    with pytest.raises(Http404):
-        enrolment.enrol(other, a_member(account=False), channel="desk", actor=helper)
+    # Els altres serveis amb AC5 també miren l'activitat, no només la pantalla, i l'intent queda al
+    # registre: la transacció del servei no el desfà (CA-M02-16).
     Enrolment.objects.filter(pk=row.pk).update(
         status=S.OFFERED, offer_expires_at=timezone.now() + datetime.timedelta(days=1)
     )
-    for answer in (deadlines.accept_offer, deadlines.decline_offer):
+    member = a_member(account=False)
+    for attempt in (
+        lambda: cancellation.cancel_enrolment(row, by=helper, reason="Motiu inventat."),
+        lambda: enrolment.enrol(other, member, channel="desk", actor=helper),
+        lambda: deadlines.accept_offer(row, actor=helper),
+        lambda: deadlines.decline_offer(row, actor=helper),
+        lambda: guests.record_guardian(row, {}, by=helper),
+    ):
+        before = AuditEntry.objects.filter(action=OUT_OF_SCOPE).count()
         with pytest.raises(Http404):
-            answer(row, actor=helper)
+            attempt()
+        assert AuditEntry.objects.filter(action=OUT_OF_SCOPE).count() == before + 1
 
 
 # --- Consentiments: només signats en paper, amb la data ------------------------------------------
@@ -501,6 +510,57 @@ def test_the_new_birth_date_can_ask_for_the_representative(desk, outing):
     assert (
         done.status_code == 303 and Enrolment.objects.get().guardian.email == "montse@example.org"
     )
+
+
+def test_a_date_corrected_to_an_adult_drops_the_representative(desk, outing):
+    guest = a_guest()
+    to_the_summary(desk, outing, guest.pk, birth_date="2016-05-01", **GUARDIAN)
+    page = text(desk.get(desk_url(outing, "resum")))
+    assert "Montse Representant" in page and "montse@example.org" in page
+    to_the_summary(desk, outing, guest.pk, birth_date="1990-05-01", **GUARDIAN)
+    assert "montse" not in repr(dict(desk.session)).lower()
+    page = text(desk.get(desk_url(outing, "resum")))
+    assert "Representant" not in page and "n***@example.org" in page
+
+
+def test_the_summary_shows_the_birth_date_of_the_file(desk, outing):
+    guest = a_guest()
+    to_the_summary(desk, outing, guest.pk, birth_date="2016-05-01", **GUARDIAN)
+    # Mentrestant, una altra petició n'ha desat una, d'adult: és la que val.
+    Person.objects.filter(pk=guest.pk).update(birth_date=datetime.date(1985, 2, 3))
+    page = text(desk.get(desk_url(outing, "resum")))
+    assert "03/02/1985" in page and "01/05/2016" not in page
+    assert "Representant" not in page and "n***@example.org" in page
+
+
+def test_a_birth_date_saved_meanwhile_is_not_overwritten(outing, manager, monkeypatch):
+    guest = a_guest()  # la còpia llegida abans del bloqueig: encara sense data
+    Person.objects.filter(pk=guest.pk).update(birth_date=datetime.date(1985, 2, 3))
+    monkeypatch.setattr(guests.members, "selectable_person", lambda pk: guest)
+    guests.enrol_existing(outing, guest.pk, by=manager, birth_date=datetime.date(1990, 5, 1))
+    assert Person.objects.get(pk=guest.pk).birth_date == datetime.date(1985, 2, 3)
+
+
+def test_the_activity_is_always_locked_before_the_person(login_as, manager):
+    """Taulell i web, en el mateix ordre: si no, dues inscripcions alhora de la mateixa persona es
+    podrien esperar l'una a l'altra."""
+    outing = an_open_outing(manager, open_to_non_members=True)
+    date = datetime.date(1990, 5, 1)
+    client = login_as(a_personal_account(), AREA_PERSONAL)
+    web, data = reverse("activities:member_enrol", args=[outing.pk]), {"birth_date": "1990-05-01"}
+    guest = a_guest()
+    for enrols in (
+        lambda: guests.enrol_existing(outing, guest.pk, by=manager, birth_date=date),
+        lambda: client.post(web, data),
+    ):
+        with CaptureQueriesContext(connection) as queries:
+            enrols()
+        locks = [
+            q["sql"] for q in queries if " FOR UPDATE" in q["sql"] or " FOR NO KEY" in q["sql"]
+        ]
+        tables = [sql.split(' FROM "')[1].split('"')[0] for sql in locks]
+        assert tables.index("activities_activity") < tables.index("core_person")
+    assert Enrolment.objects.count() == 2
 
 
 def test_a_member_is_never_asked_for_the_birth_date(desk, outing):
