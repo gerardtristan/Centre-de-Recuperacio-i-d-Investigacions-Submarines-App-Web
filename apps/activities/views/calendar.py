@@ -13,9 +13,10 @@ from django.views.decorators.http import require_GET
 
 from apps.core import club_calendar, dates
 from apps.core.models import ClubDay
-from apps.core.permissions import request_permissions
+from apps.core.permissions import has_perm, request_permissions
 
-from .. import calendar, extensions
+from .. import calendar, extensions, reassign
+from ..permissions import MANAGE
 
 DAY, WEEK = datetime.timedelta(days=1), datetime.timedelta(days=7)
 
@@ -35,6 +36,13 @@ def _calendar(request, start, end):
 
 def _url(name, day) -> str:
     return f"{reverse(f'administration:{name}')}?data={day:%Y-%m-%d}"
+
+
+def _reassign_url(session) -> str:
+    """«Canvia qui la dona», si encara es pot canviar."""
+    if session is None or not reassign.can_change(session):
+        return ""
+    return reverse("administration:session_reassign", args=[session.pk])
 
 
 @never_cache
@@ -75,6 +83,7 @@ def day_view(request):
     counts = calendar.confirmed(found.entries)
     material, club_day = extensions.calendar_material(), club_calendar.on(day)
     closed = club_day is not None and club_day.kind == ClubDay.Kind.CLOSED
+    changes = has_perm(request.user, MANAGE, write=True, permissions=request_permissions(request))
     shown = {
         "data": day,
         "abans_url": _url("activity_calendar_day", day - DAY),
@@ -82,7 +91,10 @@ def day_view(request):
         "despres_url": _url("activity_calendar_day", day + DAY),
         "tancat": club_day.name if closed else "",
         "sessions": [
-            calendar.shown(found, e) | calendar.enrolled(found, e, counts) for e in found.entries
+            calendar.shown(found, e)
+            | calendar.enrolled(found, e, counts)
+            | {"reassigna_url": _reassign_url(e.session) if changes else ""}
+            for e in found.entries
         ],
         "material": material
         and material.day(request.user, day, permissions=request_permissions(request)),

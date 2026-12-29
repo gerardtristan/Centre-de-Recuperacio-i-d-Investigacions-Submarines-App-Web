@@ -50,7 +50,7 @@ class Entry:
     def title(self) -> str:
         if self.session is None:
             return self.activity.title
-        return f"{self.activity.title}: {self.session.get_kind_display().lower()}"
+        return session_title(self.session)
 
     @property
     def place(self) -> str:
@@ -58,11 +58,17 @@ class Entry:
 
     @property
     def teachers(self) -> dict[int, str]:
-        return {p.pk: _name(p) for p in self.session.instructors.all()} if self.session else {}
+        return (
+            {p.pk: person_name(p) for p in self.session.instructors.all()} if self.session else {}
+        )
 
 
-def _name(person) -> str:
+def person_name(person) -> str:
     return f"{person.first_name} {person.last_name}".strip()
+
+
+def session_title(session) -> str:
+    return f"{session.activity.title}: {session.get_kind_display().lower()}"
 
 
 def _moment(day, time=datetime.time.min) -> datetime.datetime:
@@ -240,7 +246,7 @@ def shown(calendar, entry) -> dict:
     if calendar.manages:
         people = ", ".join(entry.teachers.values())
         if entry.session is None:
-            people = _("%(name)s (responsable)") % {"name": _name(entry.activity.responsible)}
+            people = _("%(name)s (responsable)") % {"name": person_name(entry.activity.responsible)}
     return {
         "titol": entry.title,
         "url": calendar.url(entry.activity, entry.session),

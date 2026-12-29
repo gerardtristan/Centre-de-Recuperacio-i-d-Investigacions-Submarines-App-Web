@@ -20,6 +20,7 @@ from .views import (
     message,
     outcomes,
     participant_manage,
+    reassign,
     reinforcement,
     reports,
     requirement_acceptance,
@@ -30,6 +31,9 @@ urlpatterns = [
     # ENC-165: el calendari (AC7, tot; amb AC9, les sessions on fa classe)
     path("activitats/calendari/", calendar.week_view, name="activity_calendar"),
     path("activitats/calendari/dia/", calendar.day_view, name="activity_calendar_day"),
+    path(
+        "activitats/calendari/reassigna/<int:pk>/", reassign.reassign_view, name="session_reassign"
+    ),
     path("activitats/curs/nou/", activities.activity_course_add_view, name="activity_course_add"),
     path(
         "activitats/sortida/nova/", activities.activity_outing_add_view, name="activity_outing_add"

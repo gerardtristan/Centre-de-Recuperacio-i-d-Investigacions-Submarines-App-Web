@@ -1408,9 +1408,12 @@ MAP = {
         "static/css/teletipo.css",
         "apps/previews/screens/xats.py",
     ),
-    "test_reassignar_dx256.py": (
-        "templates/previews/reassignar.html",
+    # ENC-165 (b): canviar qui dona les sessions
+    "test_reassignar_enc165.py": (
+        "templates/activities/session_reassign.html",
         "templates/core/calendari/_reassigna.html",
+        "apps/activities/reassign.py",
+        "apps/activities/views/reassign.py",
         "static/css/reasigna.css",
     ),
     "test_fotos_dx257.py": (

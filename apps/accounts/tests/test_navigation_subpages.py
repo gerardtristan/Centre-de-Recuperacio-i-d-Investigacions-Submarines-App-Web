@@ -55,6 +55,8 @@ STANDALONE = {
     "administration:activity_calendar",
     "administration:activity_calendar_day",
     "administration:previews:calendari_administracio",  # ENC-165: només hi redirigeix
+    "administration:previews:reassignar",  # ENC-165: el mateix
+    "administration:session_reassign",  # ENC-165 (b), des d'un dia del calendari
     "administration:notice_read",  # ENC-004, només POST, des de la safata
     "administration:notices_read_all",  # ENC-059, només POST, des de la safata
     "administration:notice_remove",  # ENC-127, només POST, des de la safata

@@ -36,8 +36,8 @@ def index(request):
 
 @require_GET
 def calendar_moved(request):
-    """ENC-165: la mostra del calendari de l'administració porta al de debò. A la zona de socis, «no
-    trobat»: redirigir-hi diria on és l'administració."""
+    """ENC-165: les mostres del calendari de l'administració porten al de debò. A la zona de socis,
+    «no trobat»: redirigir-hi diria on és l'administració."""
     if not request.resolver_match.namespace.startswith("administration"):
         raise Http404
     return redirect("administration:activity_calendar")
