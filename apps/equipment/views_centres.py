@@ -19,7 +19,7 @@ from apps.core.money import EuroField
 from apps.core.permissions import require_perm
 from apps.core.quick_add import Catalogue, offer
 
-from . import centres
+from . import centre_prices, centres
 from .models import CentreRate, DiveCentre, EquipmentType
 from .views_kinds import TYPE
 
@@ -64,7 +64,7 @@ CENTRE = Catalogue(  # ENC-126: un centre nou des d'un desplegable, sense tarife
 
 class RateForm(forms.Form):
     tipus = forms.ModelChoiceField(
-        label=gettext_lazy("Tipus de material"),
+        label=gettext_lazy("Material"),
         queryset=EquipmentType.objects.filter(active=True),
         empty_label=gettext_lazy("Tria…"),
     )
@@ -72,12 +72,10 @@ class RateForm(forms.Form):
         label=gettext_lazy("Com en diu el centre"), max_length=80, required=False,
         help_text=gettext_lazy("Si el deixes buit, el nom del tipus."),
     )  # fmt: skip
-    cost = EuroField(label=gettext_lazy("Preu de cost (el que cobra el centre)"))
-    preu_soci = EuroField(label=gettext_lazy("Preu per al soci"))
-    preu_no_soci = EuroField(label=gettext_lazy("Preu no soci"), required=False)
-    des_de = date_field(
-        gettext_lazy("Vigent des del"), help_text=gettext_lazy("Avui o més endavant.")
-    )
+    cost = EuroField(label=gettext_lazy("Cost per al club"))
+    preu_soci = EuroField(label=gettext_lazy("Preu de soci"))
+    preu_no_soci = EuroField(label=gettext_lazy("Preu de no soci"), required=False)
+    des_de = date_field(gettext_lazy("Vigent des del"))
     motiu = forms.CharField(
         label=gettext_lazy("Motiu del canvi"), widget=forms.Textarea(attrs={"rows": 2})
     )
@@ -216,5 +214,9 @@ def centre_view(request, centre_id):
         "form": forms_["centre"],
         "rate_form": forms_["rate"],
         "retire_form": forms_["retire"],
+        "sees_base": centre_prices.can_view(request.user),  # AC21, com la pantalla del preu base
     }
+    if context["sees_base"]:
+        context["base"] = centre_prices.price_on(centre, timezone.localdate())
+        context["sets_base"] = centre_prices.can_edit(request.user)
     return render(request, "equipment/centre.html", context)

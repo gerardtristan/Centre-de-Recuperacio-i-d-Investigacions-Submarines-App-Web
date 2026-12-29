@@ -8,7 +8,6 @@
   {% include "activities/_missatges.html" %}
   {% if not list.active %}<p><span class="estat estat-neutre"><span aria-hidden="true">■</span> {% translate "Arxivada" %}</span></p>{% endif %}
   {% include "equipment/_llista_material.html" %}
-  {% if can_add_kinds %}<p class="enllacos">{% translate "El material nou no surt al desplegable?" %} <a href="{% url 'administration:equipment_types' %}">{% translate "Afegeix-lo als tipus de material" %}</a></p>{% endif %}
   <details{% if names.errors %} open{% endif %} data-dialeg="{% translate 'Canvia el nom' %}">
     <summary class="boto">{% translate "Canvia el nom" %}</summary>
     <form class="formulari" method="post" novalidate>

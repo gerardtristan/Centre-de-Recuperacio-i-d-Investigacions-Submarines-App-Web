@@ -5,7 +5,6 @@
 {% block cos_classe %}cos-ample{% endblock %}
 {% block estils %}<link rel="stylesheet" href="{% static 'css/material.css' %}">{% endblock %}
 {% block content %}
-  {% include "accounts/_pestanyes_entrada.html" %}
   {% include "activities/_missatges.html" %}
   {% include "equipment/_llista_material.html" %}
   <p class="text-2">{% translate "El material que fa servir cada participant. Una activitat nova copia la llista del seu tipus o de la seva fitxa, i la inscripció pregunta qui porta el seu i qui el necessita. Un canvi a la llista no toca les activitats ja creades." %}</p>
