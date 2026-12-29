@@ -39,10 +39,6 @@ def fold(line: str) -> str:
     return "\r\n ".join(parts)
 
 
-def _place_name(*places) -> str:
-    return next((place.name for place in places if place is not None), "")
-
-
 def _utc(moment: datetime.datetime) -> str:
     return moment.astimezone(datetime.UTC).strftime("%Y%m%dT%H%M%SZ")
 
@@ -67,7 +63,7 @@ def build(activity, sessions=(), *, now=None) -> str:
             f"activitat-{activity.pk}-sessio-{session.pk}",
             stamp,
             f"{activity.title} ({session.get_kind_display()})",
-            _place_name(session.place, activity.place),
+            session.place.name,
             f"DTSTART:{_utc(session.starts_at)}",
             f"DTEND:{_utc(session.ends_at)}",
         )
@@ -77,7 +73,7 @@ def build(activity, sessions=(), *, now=None) -> str:
             f"activitat-{activity.pk}",
             stamp,
             activity.title,
-            activity.meeting_point or _place_name(activity.place),
+            activity.meeting_point or activity.place_name,
             f"DTSTART;VALUE=DATE:{activity.starts_on:%Y%m%d}",
             f"DTEND;VALUE=DATE:{after:%Y%m%d}",
         )

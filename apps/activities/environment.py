@@ -31,7 +31,7 @@ from django.utils.translation import gettext as _
 
 from apps.core import audit
 
-from . import permissions
+from . import permissions, traits
 from .models import Activity, EnvironmentalResult
 
 RESULTS_RECORDED = "activities.environment.results_recorded"
@@ -43,11 +43,7 @@ FIELDS = ("waste_grams", "species", "observations")
 
 
 def is_environmental(activity) -> bool:
-    return (
-        activity.kind == Activity.Kind.OUTING
-        and activity.outing_type_id is not None
-        and activity.outing_type.is_environmental
-    )
+    return traits.has(activity, "is_environmental")
 
 
 def can_record(activity) -> bool:
@@ -184,9 +180,9 @@ def project_summary(project) -> ProjectSummary:
 
 
 def _overview_scope():
-    return Activity.objects.filter(
-        kind=Activity.Kind.OUTING, outing_type__is_environmental=True
-    ).exclude(status__in=(Activity.Status.DRAFT, Activity.Status.CANCELLED))
+    return Activity.objects.filter(traits.having("is_environmental")).exclude(
+        status__in=(Activity.Status.DRAFT, Activity.Status.CANCELLED)
+    )
 
 
 def overview(*, project=None, year=None, order="data") -> ProjectSummary:

@@ -51,7 +51,7 @@ from apps.core import audit, charges
 from apps.core.models import Charge, Person
 from apps.members import services as members
 
-from . import extensions, guardians, notifications, permissions, requirements
+from . import extensions, guardians, notifications, permissions, requirements, traits
 from .charges import CHARGE_ORIGIN
 from .models import Activity, Enrolment
 
@@ -91,6 +91,8 @@ def occupied(activity) -> int:
 
 
 def free_places(activity) -> int:
+    if not traits.has(activity, "has_enrolment"):
+        return 0
     return max(0, activity.max_places - occupied(activity))
 
 
@@ -102,14 +104,20 @@ def waitlist(activity):
 
 
 def is_open(activity, now=None) -> bool:
-    """S'hi pot inscriure gent ara mateix: oberta i amb la data límit per venir (103)."""
+    """S'hi pot inscriure gent ara mateix: té inscripció (RN-M02-70), és oberta i la data límit és
+    per venir (103)."""
     now = now or timezone.now()
-    return activity.status == Activity.Status.OPEN and activity.registration_closes_at > now
+    return (
+        activity.status == Activity.Status.OPEN
+        and activity.registration_closes_at > now
+        and traits.has(activity, "has_enrolment")
+    )
 
 
 def _price(activity, person, today) -> tuple[str, int]:
+    member, non_member = traits.prices(activity)
     if members.is_member(person, on=today):
-        return Enrolment.PriceKind.MEMBER, activity.price_member_cents
+        return Enrolment.PriceKind.MEMBER, member
     if not activity.open_to_non_members:
         raise NonMembersNotAllowed(
             _(
@@ -117,7 +125,7 @@ def _price(activity, person, today) -> tuple[str, int]:
                 "fer soci del club."
             )
         )
-    return Enrolment.PriceKind.NON_MEMBER, activity.price_non_member_cents
+    return Enrolment.PriceKind.NON_MEMBER, non_member
 
 
 def _check_actor(channel, actor, person) -> None:

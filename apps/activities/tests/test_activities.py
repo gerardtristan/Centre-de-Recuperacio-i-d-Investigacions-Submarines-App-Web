@@ -196,7 +196,7 @@ def test_the_comparison_is_with_the_copy_not_with_todays_catalogue(manager):
 def test_ca_m02_43_an_outing_copies_the_standard_price_of_its_place(manager):
     place = a_place(manager, (4500, 6000))
     outing = an_outing(manager, place=place)
-    assert (outing.kind, outing.status, outing.place) == ("outing", S.DRAFT, place)
+    assert (outing.kind, outing.status, outing.place) == ("activity", S.DRAFT, place)
     assert outing.department == outing_type().default_department
     assert (outing.price_member_cents, outing.price_non_member_cents) == (4500, 6000)
     assert (outing.standard_price_member_cents, outing.standard_price_non_member_cents) == (

@@ -6,7 +6,7 @@ al registre d'activitat amb l'estat anterior, el nou, qui l'ha fet i el motiu.
 **Taula (RN-M02-02)**
 
 - `draft → open → registration_closed → in_progress → done → closed`.
-- Sortides: `open → done` i `registration_closed → done`; no fan servir `in_progress`.
+- Les altres activitats: `open → done` i `registration_closed → done`; no fan servir `in_progress`.
 - Qualsevol estat abans de `done` → `cancelled`, amb motiu.
 - Cap pas enrere, tret de `registration_closed → open` (reobrir inscripcions abans de l'inici).
 - `done → closed` és a la taula, però aquí no hi ha cap funció que el faci: és
@@ -52,7 +52,7 @@ from django.utils.translation import gettext as _
 
 from apps.core import audit
 
-from . import extensions, permissions
+from . import extensions, permissions, traits
 from .models import Activity
 
 S = Activity.Status
@@ -71,7 +71,7 @@ _TRANSITIONS = {
         S.IN_PROGRESS: {S.DONE, S.CANCELLED},
         S.DONE: {S.CLOSED},
     },
-    K.OUTING: {
+    K.ACTIVITY: {
         S.DRAFT: {S.OPEN, S.CANCELLED},
         S.OPEN: {S.REGISTRATION_CLOSED, S.DONE, S.CANCELLED},
         S.REGISTRATION_CLOSED: {S.OPEN, S.DONE, S.CANCELLED},
@@ -183,8 +183,10 @@ def _catch_up(locked, now) -> list[str]:
 def _check_places(activity) -> None:
     """RN-M02-44 i CA-M02-47: no es publica sense lloc (sortides) ni amb un lloc desactivat a
     l'activitat, a les sessions vives o als blocs (el cas d'una còpia)."""
-    if activity.kind == K.OUTING and activity.place is None:
-        raise ValidationError(_("Tria el lloc de la sortida abans de publicar-la."))
+    if activity.kind == K.ACTIVITY:
+        if not activity.place_name:
+            raise ValidationError(_("Tria el lloc de la sortida abans de publicar-la."))
+        traits.check_activity(activity)  # RN-M02-70: també el que ha canviat al tipus
     places = [activity.place]
     places += [s.place for s in activity.sessions.filter(cancelled=False).select_related("place")]
     places += [b.place for b in activity.programme_blocks.select_related("place")]

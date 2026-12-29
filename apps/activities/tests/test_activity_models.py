@@ -52,7 +52,7 @@ def test_an_outing_keeps_its_place_prices_and_standard_copies(place):
         {"status": "lost"},
         {"outing_type": None},
         {"ends_on": START - datetime.timedelta(days=1)},
-        {"max_places": 0},
+        {"max_places": -1},  # 0, si el tipus no té inscripció (ENC-142)
         {"status": "cancelled"},  # sense motiu
         {"requirements_mode": "maybe"},
     ],

@@ -58,6 +58,7 @@ COPIED_FIELDS = (
     "project",
     "department",
     "cost_centre",
+    "place_text",
     "meeting_point",
     "max_places",
     "payment_window_hours",
