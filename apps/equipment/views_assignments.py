@@ -23,6 +23,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.crypto import salted_hmac
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
 from django.views.decorators.cache import never_cache
@@ -30,6 +31,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.activities import tabs, traits
 from apps.activities.models import Activity, Enrolment
+from apps.core import mail
 from apps.core.money import EuroField
 from apps.core.permissions import has_perm, request_permissions
 from apps.core.quick_add import offer
@@ -201,6 +203,26 @@ def _back(activity, enrolment_id):
     return response
 
 
+def _charge_ahead(data) -> dict | None:
+    """El càrrec que crearà l'assignació, per dir-lo abans (RN-M03-11). `token` és l'empremta del
+    que s'ha dit: no porta l'import, que només es veu amb C4."""
+    who, club = data["inscripcio"], data["origen"] == ORIGIN.CLUB
+    cents = 0
+    if data["origen"] != ORIGIN.OWN:
+        cents = assignments.charge_ahead(
+            who, item=data["peca"] if club else None, equipment_type=data["tipus"],
+            centre=data["centre"],
+        )  # fmt: skip
+    if not cents:
+        return None
+    return {
+        "person": who.person,
+        "cents": cents,
+        "told": bool(mail.recipient_for(who.person)),
+        "token": salted_hmac("equipment.charge_ahead", f"{who.pk}-{cents}").hexdigest(),
+    }
+
+
 def _assign(request, activity, form) -> int | None:
     """La inscripció, si s'ha assignat; si no, l'error és al formulari."""
     if form is None:  # ni MT6 ni MT6b
@@ -208,6 +230,10 @@ def _assign(request, activity, form) -> int | None:
     if not form.is_valid():
         return None
     data, by = form.cleaned_data, request.user
+    if ahead := _charge_ahead(data):
+        if request.POST.get("carrec") != ahead["token"]:  # primer es diu, com en bloc
+            form.charge = ahead
+            return None
     try:
         if data["origen"] == ORIGIN.CLUB:
             assignments.assign_club(data["inscripcio"], data["peca"], by=by, note=data["nota"])

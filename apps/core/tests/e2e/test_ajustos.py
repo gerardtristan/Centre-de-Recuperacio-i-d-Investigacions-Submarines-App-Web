@@ -217,7 +217,7 @@ def _open_settings_with_text(page, live_server, key):
             "texts-equipment.avis-carrec-lloguer",
             "material",
             "Càrrec del material",
-            "El lloguer té un càrrec de 12,00 €",
+            "Té un càrrec de 12,00 €",
         ),
         (
             "texts-website.butlleti",

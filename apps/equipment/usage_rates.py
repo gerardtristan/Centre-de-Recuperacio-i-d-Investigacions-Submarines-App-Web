@@ -21,7 +21,7 @@ from apps.core.charges import euros
 from apps.core.permissions import has_perm
 
 from .centres import _cents, _check_version
-from .costs import usage_cost_on
+from .costs import usage_cost_on, usage_costs_on
 from .models import EquipmentType, UsagePrice, UsageRate
 
 EDIT = "settings.edit.equipment.usage_rates"  # VC-28
@@ -54,11 +54,12 @@ def rates(*, viewer, today=None) -> list[dict]:
     if not business_settings.can_view(viewer, SECTION):
         raise Http404
     today = today or timezone.localdate()
-    rows = []
-    for kind in EquipmentType.objects.filter(active=True).order_by("name"):
+    rows, kinds = [], list(EquipmentType.objects.filter(active=True).order_by("name"))
+    costs = usage_costs_on(kinds, today)
+    for kind in kinds:
         rows.append({
             "type": kind,
-            "cents": usage_cost_on(kind, today),
+            "cents": costs.get(kind.pk),  # `None`: ningú no n'ha posat cap
             "upcoming": _upcoming(UsageRate, kind, today),
             "price": price_on(kind, today),
             "upcoming_price": _upcoming(UsagePrice, kind, today),
@@ -118,6 +119,8 @@ def set_price(
     if (new["member_price_cents"] is None) != (new["non_member_price_cents"] is None):
         raise ValidationError(_("Calen els dos preus: el de soci i el de no soci."))
     previous = price_on(equipment_type, valid_from)
+    if previous is None and new["member_price_cents"] is None:
+        raise ValidationError(_("Aquest tipus no té cap preu aquell dia: no hi ha res a treure."))
     try:
         with transaction.atomic():
             price = UsagePrice.objects.create(

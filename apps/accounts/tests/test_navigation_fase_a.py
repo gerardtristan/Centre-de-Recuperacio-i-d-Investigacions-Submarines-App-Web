@@ -25,11 +25,13 @@ def group_labels():
 def test_material_is_its_own_group_between_activities_and_money():
     """T-DX-322: «Informes» i «Cost d'ús» són a «Material», no a «Activitats» ni «Configuració»."""
     assert group("Material") == (
-        "administration:equipment_inventory",  # ENC-006 (a)
-        "administration:equipment_assignments",  # ENC-006 (b)
-        "administration:equipment_reviews",  # ENC-006 (c)
+        "administration:equipment_inventory",  # ENC-006 (a); l'ordre és el de l'ENC-152
+        "administration:equipment_usage_rates",
+        "administration:equipment_typical",
+        "administration:equipment_centres",
+        "administration:equipment_reviews",
         "administration:equipment_reports",
-        "administration:equipment_usage_rates",  # T-DX-342: «Tarifes i plantilles»
+        "administration:equipment_assignments",
     )
     assert "administration:equipment_reports" not in group("Activitats")
     assert "administration:equipment_usage_rates" not in group("Configuració")
@@ -58,11 +60,13 @@ def test_the_equipment_manager_finds_material_in_one_group(login_as, make_admin)
     response = client.get(reverse("administration:home"))
     menu = {g.label: [e.label for e in g.entries] for g in response.context["admin_nav"].groups}
     assert menu["Material"] == [
-        "Inventari",  # ENC-006 (a)
-        "Material dels participants",  # ENC-006 (b)
-        "Revisions",  # ENC-006 (c)
+        "Inventari",  # ENC-006 (a); l'ordre és el de l'ENC-152
+        "Cost d'ús",
+        "Llistes de material",
+        "Centres de busseig",
+        "Revisions",
         "Informes",
-        "Tarifes i plantilles",  # T-DX-342: Cost d'ús · Centres i tarifes · Material típic
+        "Material dels participants",
     ]
 
 

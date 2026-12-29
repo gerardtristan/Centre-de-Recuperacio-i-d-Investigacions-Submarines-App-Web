@@ -1740,7 +1740,7 @@ PERMISSIONS: tuple[Permission, ...] = (
     _perm(
         "equipment.typical.manage",
         "MT5",
-        _("Material típic dels cursos, les especialitats i els tipus de sortida"),
+        _("Llistes de material i la de cada activitat"),
         initial=dict.fromkeys(_EQUIPMENT_STAFF, _ALL),
     ),
     _perm(

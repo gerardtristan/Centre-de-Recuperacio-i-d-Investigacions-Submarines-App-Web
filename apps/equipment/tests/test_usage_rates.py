@@ -78,7 +78,7 @@ def test_a_change_does_not_touch_assignments_already_made(treasurer, manager, ke
 def test_who_sees_the_rates(treasurer, keeper, make_admin):  # noqa: F811
     change(treasurer, 100, valid_from=JUNE)
     rows = {r["type"].name: r for r in usage_rates.rates(viewer=treasurer, today=TODAY)}
-    assert rows["Jaquet"]["cents"] == 0 and rows["Jaquet"]["upcoming"].cost_per_day_cents == 100
+    assert rows["Jaquet"]["cents"] is None and rows["Jaquet"]["upcoming"].cost_per_day_cents == 100
     assert usage_rates.rates(viewer=keeper, today=TODAY)
     with pytest.raises(Http404):
         usage_rates.rates(viewer=make_admin(R.INSTRUCTOR), today=TODAY)

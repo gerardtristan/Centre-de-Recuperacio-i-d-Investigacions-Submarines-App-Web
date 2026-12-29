@@ -40,10 +40,10 @@
       {% if cell.rows %}<p class="text-2">{% translate "Per canviar la que té, treu-la o recull-la primer." %}</p>{% endif %}
       <form class="formulari" method="post" novalidate>
         {% csrf_token %}
-        {% include "_errata.html" %}
+        {% include "_errata.html" %}{% include "equipment/_carrec_abans.html" %}
         {% for field in form.hidden_fields %}{{ field }}{% endfor %}
         {% for field in form.visible_fields %}{% include "accounts/_camp.html" %}{% endfor %}
-        <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Assigna" %}</button><a class="boto" href="{% url 'administration:equipment_activity_assignments' activity.pk %}" data-tanca>{% translate "Torna al material de l'activitat" %}</a></div>
+        <div class="accions"><button class="boto boto-principal" type="submit">{% if form.charge %}{% translate "Assigna i crea el càrrec" %}{% else %}{% translate "Assigna" %}{% endif %}</button><a class="boto" href="{% url 'administration:equipment_activity_assignments' activity.pk %}" data-tanca>{% translate "Torna al material de l'activitat" %}</a></div>
       </form>
     {% else %}
       <div class="accions"><a class="boto" href="{% url 'administration:equipment_activity_assignments' activity.pk %}" data-tanca>{% translate "Torna al material de l'activitat" %}</a></div>

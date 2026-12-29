@@ -633,6 +633,18 @@ opcions:
       Només descriu el que ja fa la plataforma. No canvia cap càlcul ni cap permís.
     data: 2026-12-29
 
+  P-1396:
+    opcions:
+      A: "Es queda pendent, com ara: s'ha de pagar per poder tancar l'activitat."
+      B: "S'anul·la sol quan es cancel·la la inscripció, encara que el material no hagi tornat."
+      C: "S'anul·la sol quan el material torna."
+      D: "Es queda pendent i el tresorer pot anul·lar-lo, amb un motiu."
+    recomanada: D
+    perque: >-
+      La persona ja té el material i, si és del centre, el centre el cobra igualment. Però ara cap pantalla no deixa
+      anul·lar aquest càrrec, i l'activitat no es pot tancar mentre és pendent: caldria el botó del tresorer.
+    data: 2026-12-29
+
 noves:
   P-444:
     opcions:
@@ -675,3 +687,13 @@ noves:
       No es pot respondre des d'aquí (decisió 110, 06/12/2026): es fa la B (Range i 206, amb proves) i
       la prova en un iPhone real abans d'encendre la pujada de vídeos.
     data: 2026-11-30
+  P-1380:
+    opcions:
+      A: "Es queda al grup «Material», l'última entrada: l'instructor hi arriba com ara."
+      B: "Surt del menú i s'hi arriba només des de la pestanya «Material» de cada activitat."
+      C: "Surt del menú per a tothom menys per a qui no pot obrir l'activitat."
+    recomanada: A
+    perque: >-
+      És l'única entrada del menú de l'instructor cap al material de les seves sessions, i treure-la
+      no dona res mentre la pestanya de l'activitat no hi sigui per a ell.
+    data: 2026-12-29

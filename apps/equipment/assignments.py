@@ -213,7 +213,7 @@ def follow_dates(activity, *, by, session=None, request=None) -> list[str]:
     bloquejada. Torna els avisos de quantes cal tornar a assignar, quantes de lliurades no hi han
     cabut i quants lloguers cal revisar."""
     period, today = period_of(activity, session), timezone.localdate()
-    stuck = kept = rented = charged = 0
+    stuck = kept = rented = charged = owing = 0
     live = EquipmentAssignment.objects.filter(
         activity=activity, session=session, status__in=EquipmentAssignment.LIVE
     )
@@ -241,6 +241,7 @@ def follow_dates(activity, *, by, session=None, request=None) -> list[str]:
                 DAYS_CHANGED, actor=by, target=row, request=request,
                 changes={name: (old[name], new[name]) for name in old},
             )  # fmt: skip
+        owing += bool(row.charge_id) and row.period != period  # no s'anul·la cap càrrec sol
         if row.status == DELIVERED:
             kept += row.period != period
         else:
@@ -281,6 +282,15 @@ def follow_dates(activity, *, by, session=None, request=None) -> list[str]:
             charged,
         )
         notices.append(text % {"count": charged})
+    if owing:
+        text = ngettext(
+            "Cal revisar el càrrec de %(count)s peça del club que no pot tenir els dies nous: no "
+            "s'ha anul·lat i encara es cobra.",
+            "Cal revisar els càrrecs de %(count)s peces del club que no poden tenir els dies "
+            "nous: no s'han anul·lat i encara es cobren.",
+            owing,
+        )
+        notices.append(text % {"count": owing})
     return notices
 
 
@@ -339,6 +349,18 @@ def assign_rented(
     )  # fmt: skip
     rental_charges.charge_for(assignment, by=by, tell=tell)  # RN-M03-11, amb l'interruptor
     return assignment
+
+
+def charge_ahead(enrolment, *, item=None, equipment_type=None, centre=None) -> int:
+    """El càrrec que es crearia en assignar-l'hi, per dir-ho abans; 0, si no n'hi hauria cap."""
+    activity = enrolment.activity
+    if not rental_charges.enabled():
+        return 0
+    if item:
+        return club_price(enrolment, item.type) or 0
+    centre = centre or proposed_centre_for(activity)
+    rate = rate_on(centre, equipment_type, days_of(activity)[0]) if centre else None
+    return participant_price(enrolment, rate) if rate else 0
 
 
 @transaction.atomic
