@@ -4,7 +4,8 @@ Es registra al 02 amb `extensions.register_detail_section`; les pantalles que el
 (T-M02-06 i T-M02-22). Què es veu (M03-4, «Per objecte»; RN-M02-45):
 
 - A «Les meves activitats», el participant veu només el seu material: tipus, peça i talla o litres,
-  d'on surt i l'estat. Cap cost ni preu.
+  d'on surt i l'estat; i el que va demanar, amb l'enllaç per canviar-ho mentre és a temps
+  (`need_changes`) o a qui ho ha de demanar. Cap cost ni preu.
 - A la fitxa d'administració, qui té MT7 per a aquesta activitat (l'instructor, les seves sessions)
   veu el material de tots els participants, amb el nom. Tampoc cap cost: és de MT12.
 - Sense res a mostrar o sense permís, el bloc no surt (`None`).
@@ -16,12 +17,38 @@ from collections import defaultdict
 from django.utils.translation import gettext_lazy as _
 
 from apps.activities.extensions import PLACE_PERSONAL, DetailSection
+from apps.activities.models import Enrolment
 from apps.core.permissions import has_perm
 
+from . import need_changes, needs
 from .models import EquipmentAssignment, EquipmentNeed
 
 SECTION_KEY = "equipment.assigned"
 PARTICIPANTS = "equipment.participants.view"  # MT7
+
+
+def _asked_of(activity, person) -> dict | None:
+    """El que es demana a la persona i el que va respondre, si hi té una inscripció viva."""
+    lines = needs.asked(activity)
+    enrolment = Enrolment.objects.filter(
+        activity=activity, person=person, status__in=Enrolment.LIVE
+    ).first()
+    if not lines or enrolment is None:
+        return None
+    enrolment.activity = activity
+    found = need_changes.current(enrolment, lines)
+    return {
+        "enrolment": enrolment,
+        "lines": [
+            (line.equipment_type.name, found.get(line.equipment_type.pk))
+            for line in lines
+            if line.is_required or line.equipment_type.pk in found
+        ],
+        "can_change": need_changes.is_open(enrolment)
+        and enrolment.channel != Enrolment.Channel.GUEST,
+        "last_day": need_changes.last_day(activity),
+        "ask_the_club": need_changes.ask_the_club(),
+    }
 
 
 def section_context(activity, *, place, viewer=None, person=None):
@@ -37,10 +64,11 @@ def section_context(activity, *, place, viewer=None, person=None):
         rows = rows.filter(enrolment__person=person)
     elif viewer is None or not has_perm(viewer, PARTICIPANTS, activity):
         return None
-    rows = list(rows)
-    if not rows:
+    rows, personal = list(rows), place == PLACE_PERSONAL
+    asked = _asked_of(activity, person) if personal else None
+    if not rows and not asked:
         return None
-    return {"activity": activity, "rows": rows, "with_people": place != PLACE_PERSONAL}
+    return {"activity": activity, "rows": rows, "with_people": not personal, "asked": asked}
 
 
 SECTION = DetailSection(

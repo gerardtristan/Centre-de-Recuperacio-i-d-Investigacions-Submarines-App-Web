@@ -100,9 +100,10 @@ def _state(enrolment, need, complete, required) -> str:
 
 def build(activity, enrolments) -> dict:
     """`{"types": [tipus], "people": [{"enrolment", "cells": [cel·la]}]}`; cada cel·la, `{"key",
-    "enrolment", "type", "need", "answer", "rows", "have", "wanted", "state"}`, en l'ordre de
-    `types`. Cada fila porta si compta a `row.counts`, què és a `row.what` i, si no es pot fer
-    servir, el perquè a `row.blocked` (CA-M03-12)."""
+    "enrolment", "type", "line", "need", "answer", "rows", "have", "wanted", "state"}`, en l'ordre
+    de `types`; `line` és la línia de l'activitat, o `None` si ja no hi és. Cada fila porta si
+    compta a `row.counts`, què és a `row.what` i, si no es pot fer servir, el perquè a `row.blocked`
+    (CA-M03-12)."""
     today, enrolments = timezone.localdate(), list(enrolments)
     shown = {enrolment.pk for enrolment in enrolments}
     lines = {x.equipment_type.pk: x for x in activity_lines(activity) if x.equipment_type.active}
@@ -137,6 +138,7 @@ def build(activity, enrolments) -> dict:
             "key": f"{enrolment.pk}-{kind.pk}",
             "enrolment": enrolment,
             "type": kind,
+            "line": line,
             "need": need,
             "answer": answer(need, required),
             "rows": given,
@@ -185,6 +187,8 @@ def _piece_cell(cell, can_assign) -> dict:
             detail = f"{units} · {detail}"
     notes += [f"{row.what}: {row.get_status_display()}" for row in rows if row is not main]
     notes += [str(capfirst(row.blocked)) for row in rows if row.blocked]
+    # Qui porta el material també obre la d'un opcional que ningú no ha demanat: el pot demanar.
+    opens = rows or state != NONE or (can_assign and cell["line"])
     return {
         "tipus": cell["type"].name,
         "estat": FROM[main.origin] if main else WITHOUT[state],
@@ -192,7 +196,7 @@ def _piece_cell(cell, can_assign) -> dict:
         "nota": " · ".join(notes),
         "alerta": any(row.blocked for row in rows),
         "accio": _action([row for row in rows if row.session_id is None]) if can_assign else None,
-        "url": "" if state == NONE and not rows else f"?casella={cell['key']}",
+        "url": f"?casella={cell['key']}" if opens else "",
     }
 
 

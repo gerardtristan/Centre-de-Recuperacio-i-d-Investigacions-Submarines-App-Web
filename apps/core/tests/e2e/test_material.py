@@ -13,7 +13,7 @@ from playwright.sync_api import expect
 
 from apps.activities import cancellation
 from apps.activities.models import Activity
-from apps.activities.tests.helpers import an_outing
+from apps.activities.tests.helpers import a_personal_account, an_outing
 from apps.activities.tests.test_attendance import a_session, enrolled
 from apps.equipment import assignments, handover, inventory, places, rentals, reviews
 from apps.equipment.models import (
@@ -25,8 +25,10 @@ from apps.equipment.models import (
     EquipmentType,
     UsageRate,
 )
+from conftest import PASSWORD
 
 from .conftest import login_admin, make_admin, menu_entry
+from .test_carnet_079 import login_personal
 
 pytestmark = pytest.mark.e2e
 
@@ -609,3 +611,67 @@ def test_enc_150_who_no_longer_wants_it_is_not_given_another(
     expect(window).to_contain_text("ja no el volia")
     review("material-ja-no-el-vol-bloc")
     assert EquipmentAssignment.objects.filter(status="planned").count() == 1
+
+
+def test_enc_150_c_the_participant_and_then_the_keeper_change_it(
+    page, live_server, transactional_db, review
+):
+    """Criteri 3: el participant canvia el que va demanar des de «Les meves activitats»; el que ja
+    té assignat, només qui porta el material, i la peça es queda on era."""
+    keeper = make_admin("material.prova", "equipment_manager", "courses_manager")
+    activity = an_outing(keeper)
+    kinds = {
+        name: EquipmentType.objects.get(name=name) for name in ("Jaquet", "Ploms", "Llanterna")
+    }
+    for name, kind in kinds.items():
+        ActivityTypicalEquipment.objects.create(
+            activity=activity, equipment_type=kind, quantity_per_participant=1,
+            is_required=name != "Llanterna",
+        )  # fmt: skip
+    student = enrolled(activity, "Alumna")
+    for name, says in (("Jaquet", {"size": "M"}), ("Ploms", {})):
+        EquipmentNeed.objects.create(
+            enrolment=student, equipment_type=kinds[name], brings_own=name == "Ploms", **says
+        )
+    account = a_personal_account(student.person)
+    account.set_password(PASSWORD)
+    account.save()
+    login_personal(page, live_server.url, account)
+
+    page.goto(f"{live_server.url}{reverse('activities:mine')}")
+    review("material-canvi-les-meves")
+    page.get_by_role("link", name="Canvia el material").click()
+    group = page.get_by_role("group", name="Jaquet")
+    expect(group.get_by_role("radio", name="El necessito")).to_be_checked()
+    page.get_by_label("Talla: Jaquet").fill("")
+    page.get_by_role("button", name="Desa els canvis").click()
+    expect(page.get_by_text("Escriu la talla.")).to_be_visible()
+    review("material-canvi-error")
+    page.get_by_label("Talla: Jaquet").fill("L")
+    page.get_by_label("Llanterna").check()
+    review("material-canvi")
+    page.get_by_role("button", name="Desa els canvis").click()
+    expect(page.get_by_text("El material que demanes queda desat.")).to_be_visible()
+    expect(page.get_by_text("el necessites, talla L")).to_be_visible()
+
+    item = inventory.create_item(equipment_type=kinds["Jaquet"], by=keeper, size="L")
+    assignments.assign_club(student, item, by=keeper)
+    page.get_by_role("link", name="Canvia el material").click()
+    expect(page.get_by_text("Ja tens material assignat")).to_be_visible()
+    review("material-canvi-assignat")
+
+    page.context.clear_cookies()
+    login_admin(page, live_server.url, keeper.login)
+    url = reverse("administration:equipment_activity_assignments", args=[activity.pk])
+    page.goto(f"{live_server.url}{url}")
+    window = opens(page, "Club", "Jaquet", "Alumna")
+    window.get_by_text("Canvia el que va demanar").click()
+    window.get_by_label("Porta el seu").check()
+    window.get_by_label("Talla").fill("")
+    review("material-canvi-casella")
+    window.get_by_role("button", name="Desa el que demana").click()
+    expect(page.get_by_text("no s'ha tret ni s'ha tocat cap càrrec")).to_be_visible()
+    row = page.get_by_role("row", name="Alumna")
+    expect(row).to_contain_text(item.code)
+    expect(row).to_contain_text("porta el seu")
+    review("material-canvi-graella")

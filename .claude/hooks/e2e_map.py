@@ -700,7 +700,10 @@ MAP = {
         "apps/equipment/views*.py",
         "apps/equipment/grid.py",  # ENC-150
         "apps/equipment/bulk.py",
+        "apps/equipment/need_changes.py",
+        "apps/equipment/detail.py",
         "apps/equipment/admin_urls.py",
+        "apps/equipment/urls.py",
         "templates/equipment/*",
     ),
     "test_material_centres.py": (

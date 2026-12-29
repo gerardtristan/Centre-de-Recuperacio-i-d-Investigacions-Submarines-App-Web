@@ -8,8 +8,20 @@
       <p class="etiqueta-seccio">{{ activity.title }}</p>
       <h1 data-dialeg-titol>{{ cell.type.name }} · {{ cell.enrolment.person }}</h1>
     </header>
-    {# ENC-150 (canvi de necessitats): aquí hi va el formulari amb què qui porta el material (MT6) canvia el que la persona va demanar (`cell.need`). #}
     <p>{{ cell.answer }}.</p>
+    {% if need_form %}{# ENC-150 (criteri 3): MT6 canvia el que la persona va demanar; `vist`, el que s'ensenya. #}
+      <details class="alternatives"{% if need_form.errors %} open{% endif %}>
+        <summary>{% translate "Canvia el que va demanar" %}</summary>
+        <form class="formulari" method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="vist" value="{{ need_seen }}">
+          {% if need_form.non_field_errors %}<div class="avis avis-error" role="alert">{{ need_form.non_field_errors }}</div>{% endif %}
+          {% if cell.rows %}<p class="text-2">{% translate "Ja té material assignat: canviar el que va demanar no el treu ni toca cap càrrec." %}</p>{% endif %}
+          {% for field in need_form %}{% include "accounts/_camp.html" %}{% endfor %}
+          <div class="accions"><button class="boto" type="submit">{% translate "Desa el que demana" %}</button></div>
+        </form>
+      </details>
+    {% endif %}
     {% for row in cell.rows %}
       <section class="targeta">
         <h2>{% if row.origin == "rented" %}{% translate "Del centre" %}{% else %}{{ row.get_origin_display }}{% endif %}</h2>
