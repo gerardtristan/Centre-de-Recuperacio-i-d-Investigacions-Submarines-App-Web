@@ -3,6 +3,7 @@
 | Data i hora (Europa/Madrid) | Commit | Proves | CI |
 |---|---|---|---|
 | 29/12/2026 07:00 | c1406b1b | 7.872 unitàries i 4 de navegador (les dels fitxers tocats) | [A comprovar] |
+| 29/12/2026 08:15 | 5a1955d5 (segona revisió) | 6.346 unitàries i 4 de navegador (les dels fitxers tocats) | [A comprovar] |
 
 **En tres línies:** al taulell es podia inscriure un no soci que ja tenia fitxa sense mirar-ne l'edat. Ara es comprova com des del web i, si no en sabem la data de naixement, es demana. A més, el permís d'inscriure presencialment es pot donar només per a les activitats de què un és responsable.
 
@@ -25,6 +26,15 @@ Regla: [RN-M02-35](../planning.md#M02-7-regles). Encàrrec: [ENC-144](../plans/m
 - **Quatre proves de la invitació van fallar** perquè inscrivien al taulell algú sense data de naixement. Ara en porten una: és la regla nova.
 - **Queda un avís massa ampli.** Quan s'anul·la un pagament a mà d'una inscripció, l'avís va a tothom que té AC5, també a qui només el té per a les seves activitats. Diu el títol de l'activitat i cap nom.
 
+## Arreglos després de la segona revisió
+De cada un, primer la prova que fallava.
+
+- **El resum diu el que es desarà.** Surt de la inscripció assajada, no del que s'ha escrit. Si es corregeix la data i la persona ja no té menys de 14 anys, el representant desapareix de l'esborrany i del resum.
+- **La data de la fitxa mana.** Si una altra petició n'ha desat una mentrestant, no es trepitja i el resum ensenya aquella.
+- **L'activitat es bloqueja sempre abans que la persona**, també en la inscripció des del compte, que ho feia al revés. Així dues inscripcions alhora de la mateixa persona no s'encallen.
+- **Un intent fora de l'abast queda al registre.** Quatre serveis el desfeien amb la seva pròpia transacció: inscriure, acceptar i refusar una plaça, i registrar el representant.
+- **Queda pendent un enllaç.** Qui té AC5 només per a les seves activitats i no té AC7 no pot arribar al taulell: el botó és a la fitxa de l'activitat.
+
 ## Com se sap que funciona
 A `test_inscripcio_per_passos_enc144.py`: la data obligatòria, l'edat mínima, el representant amb la data nova, el soci que no la necessita i l'abast d'AC5 a la pantalla i als serveis. Cada comportament nou té una prova que va fallar abans de l'arreglo.
 
@@ -39,4 +49,10 @@ Sortida de proves · commit c1406b1b · executada el 29/12/2026 en local (Postgr
 7868 passed, 4 failed   (activitats, permisos i les que hi tenen a veure)
 62 passed     (les tres peces de la inscripció, ja amb les 4 arreglades)
 4 passed      (navegador, inscripció)
+```
+Després de la segona revisió · commit 5a1955d5 · executada el 29/12/2026 en local:
+```
+5 failed, 29 passed   (les proves noves, abans dels arreglos)
+6346 passed           (activitats i les que hi tenen a veure)
+4 passed              (navegador, inscripció)
 ```
