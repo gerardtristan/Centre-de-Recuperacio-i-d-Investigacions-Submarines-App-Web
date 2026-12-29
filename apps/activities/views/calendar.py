@@ -1,0 +1,93 @@
+"""El calendari de l'administració, per setmana i per dia (ENC-165; `calendar.py`). Només lectura:
+amb AC7, tot; amb AC9 i sense AC7, les sessions on el compte fa classe; si no, «no trobat»."""
+
+import datetime
+
+from django.http import Http404
+from django.shortcuts import render
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_GET
+
+from apps.core import club_calendar, dates
+from apps.core.models import ClubDay
+from apps.core.permissions import request_permissions
+
+from .. import calendar, extensions
+
+DAY, WEEK = datetime.timedelta(days=1), datetime.timedelta(days=7)
+
+
+def _asked(request) -> datetime.date:
+    """El dia de `data`; avui, si no se'n dona cap o l'any no té sentit."""
+    day = dates.parse(request.GET.get("data"))
+    return day if day and 1900 < day.year < 2200 else timezone.localdate()
+
+
+def _calendar(request, start, end):
+    found = calendar.Calendar(request.user, start, end, permissions=request_permissions(request))
+    if not found.allowed:
+        raise Http404
+    return found
+
+
+def _url(name, day) -> str:
+    return f"{reverse(f'administration:{name}')}?data={day:%Y-%m-%d}"
+
+
+@never_cache
+@require_GET
+def week_view(request):
+    asked, today = _asked(request), timezone.localdate()
+    monday = asked - asked.weekday() * DAY
+    days = [monday + n * DAY for n in range(7)]
+    found = _calendar(request, monday, days[-1])
+    marked = club_calendar.between(monday, days[-1])
+    bounds = {"start": f"{monday:%d/%m}", "end": f"{days[-1]:%d/%m/%Y}"}
+    week = {
+        "titol": _("Setmana del %(start)s al %(end)s") % bounds,
+        "abans_url": _url("activity_calendar", monday - WEEK),
+        "avui_url": reverse("administration:activity_calendar"),
+        "despres_url": _url("activity_calendar", monday + WEEK),
+        "dies": [
+            {
+                "data": day,
+                "url": _url("activity_calendar_day", day),
+                "avui": day == today,
+                # Sense el nom, que a la columna estreta se surt del dia: es llegeix en obrir-lo.
+                "tancat": marked[day].get_kind_display() if day in marked else "",
+                "sessions": [calendar.shown(found, e) for e in found.entries if e.day == day],
+            }
+            for day in days
+        ],
+    }
+    context = {"setmana": week, "xocs": found.clashes, "found": found}
+    return render(request, "activities/calendar.html", context)
+
+
+@never_cache
+@require_GET
+def day_view(request):
+    day = _asked(request)
+    found = _calendar(request, day, day)
+    counts = calendar.confirmed(found.entries)
+    material, club_day = extensions.calendar_material(), club_calendar.on(day)
+    closed = club_day is not None and club_day.kind == ClubDay.Kind.CLOSED
+    shown = {
+        "data": day,
+        "abans_url": _url("activity_calendar_day", day - DAY),
+        "setmana_url": _url("activity_calendar", day),
+        "despres_url": _url("activity_calendar_day", day + DAY),
+        "tancat": club_day.name if closed else "",
+        "sessions": [
+            calendar.shown(found, e) | calendar.enrolled(found, e, counts) for e in found.entries
+        ],
+        "material": material
+        and material.day(request.user, day, permissions=request_permissions(request)),
+    }
+    # Un festiu no vol dir que el club tanqui: es diu a part.
+    holiday = club_day.reason if club_day and not closed else ""
+    context = {"dia": shown, "holiday": holiday, "found": found}
+    return render(request, "activities/calendar.html", context)

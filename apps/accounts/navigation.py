@@ -74,7 +74,14 @@ BASE_ROUTES = {
     "administration:licences": ((("licences.list", READ),),),  # LC4 (T-M06-09)
     # LC5 (T-M06-24b; T-DX-331): pestanya de «Llicències»; la vista demana LC5 amb edició.
     "administration:licences_unconfirmed": ((("licences.file", WRITE),),),
+    # ENC-143: «Cursos» i «Activitats», el mateix permís (AC7)
+    "administration:courses": ((("activities.manage", READ),),),
     "administration:activities": ((("activities.manage", READ),),),  # AC7 (T-M02-06)
+    # ENC-143: com la pantalla de reforç d'un curs (AC11 o AC10b)
+    "administration:reinforcements": (
+        (("activities.reinforcement.decide", READ),),
+        (("activities.reinforcement.propose", READ),),
+    ),
     "administration:leave_requests": ((("activities.leave_requests.decide", READ),),),  # AC31
     "administration:places": ((("activities.places.view", READ),),),  # AC21 (T-M02-39)
     "administration:catalogue": ((("activities.catalogue.manage", WRITE),),),  # AC6 (T-M02-05b)
@@ -130,6 +137,26 @@ BASE_ROUTES = {
         ((code, READ),) for code in CATALOG if code.startswith(section_code(""))
     ),
 }
+
+# ENC-143: les pantalles que s'obren des de la fitxa d'una activitat. Marquen «Cursos» o
+# «Activitats» segons la classe, que la vista deixa a `request.nav_kind` (sense, «Activitats»).
+ACTIVITY_SCREENS = (
+    "administration:activity_detail",
+    "administration:activity_edit",
+    "administration:session_series",  # ENC-170: s'obre des de la fitxa
+    "administration:activity_environment",  # T-M02-20b: s'obre des de la fitxa
+    "administration:activity_message",  # T-M02-21c: s'obre des de la fitxa
+    # T-DX-236 (P1-10): els participants, l'horari i el marge també s'obren des de la fitxa
+    "administration:activity_participants",
+    "administration:activity_schedule",
+    "administration:activity_accept_requirements",  # R18-08 (P-1104): des de la fila
+    "administration:activity_participant_card",  # R18-03 (P-1114): el diàleg del nom
+    "administration:activity_participant_manage",  # ENC-005: «Gestiona», des de la fila
+    "administration:activity_margin",
+    "administration:activity_margin_planned",
+    "administration:activity_margin_close",
+    "administration:activity_margin_recompute",
+)
 
 # Ruta de l'entrada, text i les altres pantalles que en pengen (també la marquen com a actual).
 ENTRIES = (
@@ -295,30 +322,10 @@ ENTRIES = (
         _("Tipus i preus de llicència"),
         ("administration:licence_type_quick_add",),  # ENC-126
     ),  # T-M06-02 (v2)
-    (
-        "administration:activities",
-        _("Cursos i sortides"),
-        (
-            "administration:activity_course_add",
-            "administration:activity_outing_add",
-            "administration:activity_detail",
-            "administration:activity_edit",
-            "administration:session_series",  # ENC-170: s'obre des de la fitxa
-            "administration:activity_environment",  # T-M02-20b: s'obre des de la fitxa
-            "administration:activity_message",  # T-M02-21c: s'obre des de la fitxa
-            # T-DX-236 (P1-10): els participants, l'horari i el marge també s'obren des de la fitxa
-            "administration:activity_participants",
-            "administration:activity_schedule",
-            "administration:activity_accept_requirements",  # R18-08 (P-1104): des de la fila
-            "administration:activity_participant_card",  # R18-03 (P-1114): el diàleg del nom
-            "administration:activity_participant_manage",  # ENC-005: «Gestiona», des de la fila
-            "administration:activity_margin",
-            "administration:activity_margin_planned",
-            "administration:activity_margin_close",
-            "administration:activity_margin_recompute",
-        ),
-    ),  # T-M02-06; revisat amb DISSENY (23/11): fitxa, alta i edició són filles del llistat
-    ("administration:environment_overview", _("Resultats ambientals"), ()),  # T-DX-213 (P-545)
+    ("administration:courses", _("Cursos"), ("administration:activity_course_add",)),  # ENC-143
+    ("administration:activities", _("Activitats"), ("administration:activity_outing_add",)),
+    # ENC-165 (a) hi afegirà «Calendari» (`administration:activity_calendar`), al grup «Activitats»
+    ("administration:environment_overview", _("Medi ambient"), ()),  # T-DX-213 (P-545)
     ("administration:research_document_upload", _("Documents de recerca"), ()),  # T-DX-306
     (
         "administration:places",
@@ -368,13 +375,16 @@ ENTRIES = (
             "administration:assessment_sheet",  # T-M02-17b: s'obre des de la llista
             "administration:course_outcomes",  # T-M02-19b: també
             "administration:course_certificate",
-            "administration:reinforcement_list",  # T-M02-18b: també
-            "administration:reinforcement_propose",
         ),
     ),  # T-M02-16b; text i lloc provisionals per a DISSENY
     (
+        "administration:reinforcements",  # ENC-143
+        _("Reforços"),
+        ("administration:reinforcement_list", "administration:reinforcement_propose"),
+    ),
+    (
         "administration:activity_reports",
-        _("Informes d'activitats"),
+        _("Informes"),
         (),
     ),  # T-M02-24b; text i lloc provisionals per a DISSENY
     (
@@ -450,7 +460,7 @@ ENTRIES = (
     (
         "administration:expenses_without_invoice",
         _("Despeses sense factura"),
-        # El marge d'una activitat ja penja de «Cursos i sortides»: l'enllaça la fitxa (T-DX-236).
+        # El marge d'una activitat penja de «Cursos» o «Activitats»: l'enllaça la fitxa (T-DX-236).
         ("administration:expense_documents",),  # T-M09-04b: documents d'una despesa
     ),  # T-M09-15; text i lloc per revisar amb DISSENY
     (
@@ -728,19 +738,27 @@ GROUPS = (
         ),
     ),
     (
+        _("Cursos"),  # ENC-143
+        "graduation-cap",
+        (
+            "administration:courses",
+            "administration:catalogue",
+            "administration:attendance_sessions",
+            "administration:reinforcements",
+            "administration:filings",
+            "administration:certification_import",  # T-DX-310 (T-M02-31); T-DX-323: de Socis
+        ),
+    ),
+    (
         _("Activitats"),
         "calendar-days",
         (
             "administration:activities",
-            "administration:attendance_sessions",
-            "administration:leave_requests",  # ENC-076
-            "administration:filings",
-            "administration:certification_import",  # T-DX-310 (T-M02-31); T-DX-323: de Socis
-            "administration:places",
-            "administration:catalogue",
-            "administration:activity_reports",  # T-M02-24b: DISSENY
             "administration:environment_overview",  # T-DX-213 (P-545)
             "administration:research_document_upload",  # T-DX-306 (P-545): AC14 amb edició
+            "administration:places",
+            "administration:leave_requests",  # ENC-076
+            "administration:activity_reports",  # T-M02-24b: DISSENY
         ),
     ),
     (
@@ -990,9 +1008,12 @@ def _build(request) -> AdminNav | None:
     permissions = request_permissions(request)
     current = getattr(request.resolver_match, "view_name", None)
     if current == "administration:payments_refund_decision":
-        # MAN-74: el reforç sense pagar s'anul·la des del marge de l'activitat, no des de la llista
+        # MAN-74: el reforç sense pagar s'anul·la des del marge del curs, no des de la llista
         if request.resolver_match.kwargs["kind"] == "reforc":
-            current = "administration:activity_margin"
+            current = "administration:courses"
+    if current in ACTIVITY_SCREENS:
+        course = getattr(request, "nav_kind", None) == "course"
+        current = "administration:courses" if course else "administration:activities"
     unread = notices.unread_count(
         account
     )  # una sola consulta: aquest `_build` es fa un cop per petició

@@ -24,6 +24,9 @@ des del seu `AppConfig.ready()`; el 02 només llegeix el que hi ha registrat.
   proveïdor, el tercer nivell no hi és. Només n'hi pot haver un.
 - `register_journey_material(provider)`: l'etapa «Material» de «Com va» d'unes inscripcions (el
   03; ENC-172). Sense proveïdor, l'etapa no hi és. Només n'hi pot haver un.
+- `register_calendar_material(material)`: el material que surt i torna un dia i les peces que fan
+  falta a dos llocs alhora, per al calendari de l'administració (el 03, ENC-165). Només n'hi pot
+  haver un.
 
 **Senyals** (de Django, enviats dins la mateixa transacció que el canvi)
 
@@ -47,6 +50,7 @@ de la 049 amb registre de lliuraments (RN-M02-36; T-M02-35).
   qui mira (`viewer`) i el lloc (`place`), i pot tornar `None` per no mostrar res.
 """
 
+import datetime
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
@@ -106,6 +110,31 @@ class PlaceSection:
     save: Callable[..., None]
 
 
+@dataclass(frozen=True)
+class MaterialClash:
+    """Una peça que fa falta a dos llocs del `first` al `last`; cada costat, `(activitat, sessió)`,
+    amb la sessió buida si el material és de tota l'activitat."""
+
+    name: str
+    first: datetime.date
+    last: datetime.date
+    sides: tuple
+
+
+@dataclass(frozen=True)
+class CalendarMaterial:
+    """El material al calendari de l'administració (ENC-165).
+
+    - `day(account, day, permissions=…)`: `{"surt": […], "torna": […]}` amb el que el compte pot
+      veure, sense cap nom de persona, o `None` sense permís.
+    - `clashes(account, start, end, permissions=…)`: els xocs (`MaterialClash`) que el compte pot
+      veure, o `None` sense permís.
+    """
+
+    day: Callable[..., Mapping | None]
+    clashes: Callable[..., list]
+
+
 _enrolment_sections: dict[str, EnrolmentSection] = {}
 _detail_sections: dict[str, DetailSection] = {}
 _place_sections: dict[str, PlaceSection] = {}
@@ -114,6 +143,7 @@ _date_followers: list[Callable[..., list[str]]] = []
 _material_cost: list[Callable[..., int]] = []
 _base_price: list[Callable[..., object]] = []
 _journey_material: list[Callable[..., dict]] = []
+_calendar_material: list[CalendarMaterial] = []
 
 
 def _is_a(section, kind) -> None:
@@ -248,3 +278,14 @@ def journey_material(enrolments, *, viewer=None, permissions=None) -> dict:
     if not _journey_material:
         return {}
     return _journey_material[0](enrolments, viewer=viewer, permissions=permissions)
+
+
+def register_calendar_material(material: CalendarMaterial) -> None:
+    _is_a(material, CalendarMaterial)
+    if _calendar_material and _calendar_material[0] is not material:
+        raise ImproperlyConfigured("Ja hi ha qui dona el material del calendari.")
+    _calendar_material[:] = [material]
+
+
+def calendar_material() -> CalendarMaterial | None:
+    return _calendar_material[0] if _calendar_material else None

@@ -4,7 +4,7 @@ d'on s'obre. Les rutes noves han de penjar d'una entrada o ser a `STANDALONE`.""
 import pytest
 from django.urls import URLPattern, URLResolver, get_resolver, reverse
 
-from apps.accounts.navigation import ENTRIES
+from apps.accounts.navigation import ACTIVITY_SCREENS, ENTRIES
 from apps.accounts.security import AREA_ADMIN
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 
@@ -51,6 +51,10 @@ STANDALONE = {
     # ENC-170: el calendari d'un camp de data, en una finestra; i el text de sota, un fragment.
     "administration:calendar_month",
     "administration:calendar_day",
+    # ENC-165: el calendari, fins que tingui la seva entrada al menú (DISSENY); llavors, treure-les.
+    "administration:activity_calendar",
+    "administration:activity_calendar_day",
+    "administration:previews:calendari_administracio",  # ENC-165: només hi redirigeix
     "administration:notice_read",  # ENC-004, només POST, des de la safata
     "administration:notices_read_all",  # ENC-059, només POST, des de la safata
     "administration:notice_remove",  # ENC-127, només POST, des de la safata
@@ -76,6 +80,7 @@ def admin_route_names(resolver=None, namespace=""):
 
 def test_every_admin_route_belongs_to_an_entry_or_is_standalone():
     in_menu = {route for name, _label, kids in ENTRIES for route in (name, *kids)}
+    in_menu |= set(ACTIVITY_SCREENS)
     assert sorted(set(admin_route_names()) - in_menu - STANDALONE) == []
     assert not STANDALONE & in_menu
 
@@ -126,8 +131,8 @@ def test_the_blocked_contact_entry_needs_wp11(login_as, make_admin):  # noqa: F8
 
 @pytest.mark.django_db
 def test_screens_opened_from_an_activity_mark_its_list(login_as, make_admin):  # noqa: F811
-    """T-DX-236 (P1-10): els participants, l'horari i el marge s'obren des de la fitxa de
-    l'activitat i marquen «Cursos i sortides», no «Informes» ni «Despeses sense factura»."""
+    """T-DX-236 (P1-10) i ENC-143: els participants, l'horari i el marge s'obren des de la fitxa de
+    l'activitat i marquen «Activitats», no «Informes» ni «Despeses sense factura»."""
     from apps.activities.tests.helpers import an_outing
 
     admin = make_admin("administrator")
@@ -138,6 +143,50 @@ def test_screens_opened_from_an_activity_mark_its_list(login_as, make_admin):  #
         response = client.get(reverse(f"administration:{name}", args=[activity.pk]))
         assert response.status_code == 200, name
         assert current in response.content.decode(), name
+
+
+@pytest.mark.django_db
+def test_a_course_screen_marks_the_courses(login_as, make_admin):  # noqa: F811
+    """ENC-143: la classe la diu la vista (`request.nav_kind`); mai les dues entrades."""
+    from apps.activities.tests.helpers import a_course
+
+    admin = make_admin("administrator")
+    course = a_course(admin)
+    client = login_as(admin, AREA_ADMIN)
+    for name in ("activity_detail", "activity_participants", "activity_margin"):
+        response = client.get(reverse(f"administration:{name}", args=[course.pk]))
+        nav = response.context["admin_nav"]
+        assert [str(e.label) for e in nav.entries if e.current] == ["Cursos"], name
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("name", "label"),
+    [
+        ("courses", "Cursos"),
+        ("activities", "Activitats"),
+        ("reinforcements", "Reforços"),
+        ("activity_course_add", "Cursos"),
+        ("activity_outing_add", "Activitats"),
+    ],
+)
+def test_one_entry_is_current_for_each_screen(login_as, make_admin, name, label):  # noqa: F811
+    response = login_as(make_admin("administrator"), AREA_ADMIN).get(
+        reverse(f"administration:{name}")
+    )
+    nav = response.context["admin_nav"]
+    assert [str(e.label) for e in nav.entries if e.current] == [label]
+
+
+@pytest.mark.django_db
+def test_the_course_and_activity_entries_keep_their_permission(login_as, make_admin):  # noqa: F811
+    """ENC-143, criteri 1: qui veia el llistat veu les dues entrades; qui no, cap."""
+    home = reverse("administration:home")
+    both = {"administration:courses", "administration:activities"}
+    for role, seen in (("administrator", True), ("instructor", False)):
+        response = login_as(make_admin(role), AREA_ADMIN).get(home)
+        names = {e.name for e in response.context["admin_nav"].entries}
+        assert both <= names if seen else not both & names, role
 
 
 @pytest.mark.django_db

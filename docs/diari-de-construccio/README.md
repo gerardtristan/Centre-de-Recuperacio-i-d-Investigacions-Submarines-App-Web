@@ -1200,7 +1200,11 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-165 (b)](ENC-165b.md) | Canviar qui dona una sessió: la peça, amb dades inventades | 29/12/2026 00:35 | a431dc59 | 104 i 32 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [ENC-165 (c)](ENC-165c.md) | El calendari: la vista de mes i canviar una data, amb dades inventades | 29/12/2026 00:52 | e9581803 | 121 i 39 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [ENC-146](ENC-146.md) | Comentaris i fitxers: la peça del fil, amb dades inventades | 29/12/2026 01:01 | 94c19452 | 103 i 29 de navegador (les dels fitxers tocats) | [A comprovar] |
+| [ENC-143 (menú)](ENC-143.md) | El menú separa «Cursos» i «Activitats», amb «Reforços» propi | 29/12/2026 04:25 | 990dc756 | 1.564 i 107 de navegador del menú (amb rutes provisionals) | [A comprovar] |
+| [ENC-143 (servidor)](ENC-143-servidor.md) | «Cursos», «Activitats» i «Reforços», cadascun amb el seu llistat | 29/12/2026 05:11 | c2ccbd0a | 2.551 unitàries i 68 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [ENC-144](ENC-144.md) | Inscripció presencial: els passos i el material, amb dades inventades | 29/12/2026 01:12 | 38a4322d | 102 i 34 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [ENC-146 (nucli)](ENC-146n.md) | Els fitxers que es poden adjuntar a un comentari, comprovats per dins | 29/12/2026 02:40 | 0c99b041 | 524 unitàries i 12 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [ENC-146 (ajust)](ENC-146a.md) | Els formats dels comentaris es trien a «Ajustos» | 29/12/2026 03:30 | 2f7f7d3b, bbd6f21c | 4.545 unitàries i 26 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [ENC-142 (a)](ENC-142a.md) | Tipus d'activitat amb característiques: model, migració i serveis | 29/12/2026 02:43 | 9ba4c8bc | Unes 4.500 unitàries i 122 de navegador (les dels fitxers tocats) | [A comprovar] |
+| [ENC-165 (a, servidor)](ENC-165a1.md) | El calendari de l'administració, per setmana i per dia, amb els xocs d'instructor i de lloc | 29/12/2026 04:52 | 810c7385 | 507 unitàries i 7 de navegador (les dels fitxers tocats) | [A comprovar] |
+| [ENC-165 (a2)](ENC-165a2.md) | El calendari de l'administració: el material que surt i torna, i els xocs de peces | 29/12/2026 04:57 | b774a57b | 684 unitàries i 36 de navegador (les dels fitxers tocats) | [A comprovar] |

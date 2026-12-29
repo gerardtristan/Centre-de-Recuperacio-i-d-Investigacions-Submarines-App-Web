@@ -114,10 +114,10 @@ Els 20 principis d'animació i les 20 regles de disseny que acompanyen la llista
 ## ENC-165 · El calendari de l'administració · PILOT i DISSENY · L, en tres PR · `risc:mitja` · després de l'ENC-142 i l'ENC-169
 
 - **Què cal fer:** un calendari amb totes les activitats i sessions: setmana en graella (Horario), agenda al mòbil i, en obrir un dia, el detall del que s'hi ha de fer (Asueto): sessions, material que surt i torna, i qui hi és.
-- **Xocs (Solape):** un mateix instructor, una peça o un lloc a la mateixa hora surt marcat i en una llista. Els calcula el servidor amb les comprovacions que ja hi ha (`sessions.instructor_warnings` i RN-M03-02).
+- **Xocs (Solape):** un mateix instructor, una peça o un lloc a la mateixa hora surt marcat i en una llista. Els calcula el servidor (`apps/activities/calendar.py`) comparant les hores. Una peça no pot ser mai a dues activitats (RN-M03-02): el seu xoc és el de la que s'ha quedat sense dies en canviar una data. `sessions.instructor_warnings` no mira cap hora, només els requisits per fer classe, que ja surten a la fitxa. Què compta com a xoc de lloc: [P-1330](../../decisions/pendents.md).
 - **Canviar qui dona una sessió (Reasigna):** si algú falta, es proposen els instructors lliures que compleixen els requisits. Res no es desa fins a «Confirma», i s'avisa els afectats.
 - **Vista de mes (Cartelera):** quatre setmanes, amb cada activitat al seu dia, el color del tipus i l'estat (esborrany, oberta, plena, feta). Per canviar-la de data, s'arrossega a un altre dia. Si té inscrits, abans surt què passarà (a qui s'avisa, quins xocs hi ha, quin material està reservat) i es confirma amb un motiu (ENC-169). Una activitat feta o cancel·lada no es mou.
-- **Permís:** qui gestiona activitats, tot (AC7); l'instructor, les seves sessions i sense reassignar.
+- **Permís:** qui gestiona activitats, tot (AC7); l'instructor, les seves sessions (AC9) i sense reassignar, ni cap nom ni activitat d'altri, tampoc als xocs. El material del dia, amb MT7.
 - **PR:** (a) calendari, dia i xocs; (b) reassignar; (c) vista de mes i moure.
 - **Criteris d'acceptació:** (1) l'instructor no hi veu cap sessió d'altri; (2) un instructor amb una altra sessió a la mateixa hora no es proposa; (3) si mentrestant algú ha canviat la sessió, confirmar avisa i no trepitja res; (4) tot el que es fa arrossegant es pot fer amb botons; (5) la pantalla en construcció desapareix i la seva adreça porta a la nova; (6) moure un curs mou totes les sessions que encara no s'han fet, i cada xoc es veu abans de confirmar.
 

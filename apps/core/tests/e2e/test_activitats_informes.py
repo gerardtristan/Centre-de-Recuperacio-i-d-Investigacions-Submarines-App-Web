@@ -37,7 +37,7 @@ def test_the_manager_prints_the_reports(page, live_server, transactional_db, rev
                         now=BEFORE_DEADLINE)  # fmt: skip
 
     login_admin(page, live_server.url, manager.login)
-    menu_entry(page, "Informes d'activitats").click()
+    menu_entry(page, "Informes", group="Activitats").click()
     expect(page.get_by_role("heading", name="Informes d'activitats")).to_be_visible()
     review("informes-ocupacio")
     page.get_by_role("link", name=re.compile(r"^Participants")).click()
@@ -58,7 +58,7 @@ def test_the_board_sees_the_occupancy_but_no_participants(
         make_admin("cursos.prova", "courses_manager"), title="Curs inventat per a la junta"
     )
     login_admin(page, live_server.url, make_admin("junta.prova", "board").login)
-    menu_entry(page, "Informes d'activitats").click()
+    menu_entry(page, "Informes", group="Activitats").click()
     expect(page.get_by_role("link", name=re.compile(r"^Horari"))).to_be_visible()
     expect(page.get_by_role("link", name=re.compile(r"^Participants"))).to_have_count(0)
     review("informes-ocupacio-junta")

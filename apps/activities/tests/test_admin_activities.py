@@ -42,9 +42,7 @@ def test_list_filters_by_state_and_kind(client_of, manager):
     a_course(manager, title="Curs en esborrany")
     client = client_of(manager)
     html = main_of(client.get(LIST).content.decode())
-    assert "Sortida en esborrany" in html and "Curs en esborrany" in html
-    html = main_of(client.get(LIST, {"classe": "course"}).content.decode())
-    assert "Curs en esborrany" in html and "Sortida en esborrany" not in html
+    assert "Sortida en esborrany" in html and "Curs en esborrany" not in html  # ENC-143
     assert "Cap activitat coincideix" in main_of(
         client.get(LIST, {"estat": "open"}).content.decode()
     )
