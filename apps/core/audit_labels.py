@@ -358,6 +358,7 @@ ACTION_LABELS = {
     "equipment.activity_typical_changed": _("Material d'una activitat canviat"),
     "equipment.assignment_created": _("Material assignat"),
     "equipment.assignment_days_changed": _("Dies d'una assignació de material canviats"),
+    "equipment.assignment_money_changed": _("Cost o preu d'una assignació de material canviat"),
     "equipment.assignment_released": _("Assignació de material cancel·lada"),
     "equipment.assignment_status_changed": _("Estat d'una assignació de material canviat"),
     "equipment.centre_changed": _("Centre de busseig canviat"),

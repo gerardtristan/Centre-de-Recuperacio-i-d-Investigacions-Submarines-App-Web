@@ -78,6 +78,18 @@ def charge_for(assignment, *, by, tell=True) -> Charge | None:
     return charge
 
 
+def set_amount(assignment, cents, *, by) -> None:
+    """Un preu nou en un càrrec pendent (ENC-151 b); amb 0 €, el càrrec s'anul·la i l'assignació
+    es queda sense. El motiu escrit és al registre de l'assignació."""
+    if cents:
+        reason = _("Canvi del preu del material.")
+        assignment.charge = charges.change_amount(assignment.charge, cents, by=by, reason=reason)
+        return
+    charges.cancel(assignment.charge, _("El material passa a ser gratuït."), by=by)
+    assignment.charge = None
+    assignment.save(update_fields=["charge"])
+
+
 def notify_all(charged) -> None:
     """Unes quantes assignacions alhora (ENC-150 b): un sol avís per participant."""
     by_person: dict[int, list] = {}

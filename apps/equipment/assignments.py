@@ -46,7 +46,7 @@ from apps.core import audit
 from . import rental_charges
 from .access import require
 from .centres import rate_on
-from .costs import usage_cost_on
+from .costs import by_hand, usage_cost_on
 from .inventory import lock_item, unusable
 from .models import EquipmentAssignment, EquipmentItem
 from .places import proposed_centre_for
@@ -201,6 +201,16 @@ def club_price(enrolment, equipment_type, session=None) -> int | None:
     return ((last - first).days + 1) * per_day
 
 
+def defaults(row) -> tuple[int, int]:
+    """El cost i el preu predeterminats d'una assignació del club o llogada (ENC-151 b): els que
+    tindria si es fes ara; els del llogat, els de la seva tarifa."""
+    if row.origin == ORIGIN.RENTED:
+        return row.rate.cost_cents, participant_price(row.enrolment, row.rate)
+    row.enrolment.activity = row.activity
+    price = club_price(row.enrolment, row.equipment_type, row.session)
+    return _club_cost(row.equipment_type, row.activity, row.session), price or 0
+
+
 def _logged(period) -> str:
     return "" if period.isempty else f"{period.lower}/{period.upper - ONE_DAY}"
 
@@ -213,7 +223,7 @@ def follow_dates(activity, *, by, session=None, request=None) -> list[str]:
     bloquejada. Torna els avisos de quantes cal tornar a assignar, quantes de lliurades no hi han
     cabut i quants lloguers cal revisar."""
     period, today = period_of(activity, session), timezone.localdate()
-    stuck = kept = rented = charged = owing = 0
+    stuck = kept = rented = charged = owing = priced = 0
     live = EquipmentAssignment.objects.filter(
         activity=activity, session=session, status__in=EquipmentAssignment.LIVE
     )
@@ -221,6 +231,7 @@ def follow_dates(activity, *, by, session=None, request=None) -> list[str]:
     for pk in sorted(set(live.filter(item__isnull=False).values_list("item", flat=True))):
         lock_item(pk)
     rows = live.select_for_update(of=("self",)).select_related("item__type").order_by("pk")
+    hand_made = by_hand([row.pk for row in rows])
     # La peça és per a qui ja la té; després, per a qui hi tenia dies; al final, per a qui l'espera.
     for row in sorted(rows, key=lambda r: (r.status != DELIVERED, r.period.isempty)):
         row.activity, row.session = activity, session
@@ -232,7 +243,10 @@ def follow_dates(activity, *, by, session=None, request=None) -> list[str]:
             elif not taken(row, period):
                 row.period = period
                 charged += bool(row.charge_id)  # el preu i el càrrec es queden, com al lloguer
-                row.cost_cents = _club_cost(row.item.type, activity, session)
+                if row.pk in hand_made:  # el va posar algú, amb un motiu: no es perd (ENC-151 b)
+                    priced += 1
+                else:
+                    row.cost_cents = _club_cost(row.item.type, activity, session)
             elif row.status != DELIVERED:
                 row.period = NO_DAYS
             row.save(update_fields=["period", "cost_cents"])
@@ -282,6 +296,15 @@ def follow_dates(activity, *, by, session=None, request=None) -> list[str]:
             charged,
         )
         notices.append(text % {"count": charged})
+    if priced:
+        text = ngettext(
+            "Cal revisar el cost de %(count)s peça del club: es va canviar a mà i, amb els dies "
+            "nous, no s'ha tocat.",
+            "Cal revisar el cost de %(count)s peces del club: es va canviar a mà i, amb els dies "
+            "nous, no s'ha tocat.",
+            priced,
+        )
+        notices.append(text % {"count": priced})
     if owing:
         text = ngettext(
             "Cal revisar el càrrec de %(count)s peça del club que no pot tenir els dies nous: no "
