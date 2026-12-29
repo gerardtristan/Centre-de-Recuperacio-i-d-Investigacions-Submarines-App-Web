@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 29/12/2026 23:05 | e36f3bb5 | document | [A comprovar] |
 
-**En tres línies:** passada d'«actualitza» amb les instruccions de [COM-ACTUALITZAR.md](../funcionalitats/COM-ACTUALITZAR.md). S'han revisat les PR #1264 a #1287 (l'onada 5 de la decisió 134, de l'ENC-148 a l'ENC-152, i les decisions 138 i 139), fins a `XXXXXXXX`. El catàleg passa de 399 a 402 funcions.
+**En tres línies:** passada d'«actualitza» amb les instruccions de [COM-ACTUALITZAR.md](../funcionalitats/COM-ACTUALITZAR.md). S'han revisat les PR #1264 a #1287 (l'onada 5 de la decisió 134, de l'ENC-148 a l'ENC-152, i les decisions 138 i 139), fins a `3e7535a0`. El catàleg passa de 399 a 402 funcions.
 
 ## Què s'ha fet
 - **Tres fitxes noves:** «Costos i preus» del material d'una activitat (C-107), el preu que puja i que ha d'acceptar el participant (C-108, apagada) i canviar el material que es va demanar (C-109).
