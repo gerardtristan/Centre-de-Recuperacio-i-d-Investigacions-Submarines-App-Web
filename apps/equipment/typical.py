@@ -95,6 +95,12 @@ def _type_notice(kind, before, after, replaced, enrolled) -> str:
         else:
             text = gettext("El material s'ha canviat: ara és el de la llista «%(name)s».")
         return text % {"kind": kind.name, "name": default.equipment_list.name if default else ""}
+    if not after and enrolled:
+        return gettext("Continua sense material: ja s'hi ha inscrit algú i no s'hi afegeix sol.")
+    if not after:
+        return gettext("Continua sense material: la llista del tipus nou no s'hi afegeix sola.")
+    if not before:  # ja en tenia, però el tipus d'abans no era de busseig
+        return gettext("L'activitat torna a demanar el material que ja tenia.")
     if enrolled:
         return gettext("El material s'ha conservat: ja s'hi ha inscrit algú.")
     return gettext("El material s'ha conservat: ja no era el de la llista del tipus d'abans.")

@@ -2,8 +2,9 @@
 són de busseig (`OutingType.is_diving`) i no en tenen cap. No toca cap llista triada, cap fitxa del
 catàleg ni cap activitat. Si «Busseig» no hi és o és arxivada, no fa res.
 
-El que algú ha decidit a la pantalla és al registre d'activitat, també «cap llista», i no es toca ni
-endavant ni enrere: només es desfà el que ha posat aquesta migració."""
+El que algú ha decidit a la pantalla és al registre d'activitat, també «cap llista» o, abans de la
+0016, cap material; no es toca ni endavant ni enrere. En desfer-la, la llista es busca pel nom: si
+algú ha reanomenat «Busseig», es queda on és."""
 
 from django.db import migrations
 from django.db.models import CharField
@@ -17,7 +18,6 @@ def _untouched(apps):
     decided = apps.get_model("core", "AuditEntry").objects.filter(
         action="equipment.typical_template_changed",
         target_type="activities.outingtype",
-        field="equipment_list",
     )
     types = apps.get_model("activities", "OutingType").objects.annotate(key=Cast("pk", CharField()))
     return types.exclude(key__in=decided.values("target_id"))

@@ -97,6 +97,8 @@ def test_without_the_permission_there_is_no_link(login_as, manager, new_type):
         ([], [], True, True, "Continua sense material: el tipus «Nou (inventat)» no té cap"),
         (["x"], [], False, True, "El tipus nou no porta material"),
         ([], [], False, True, ""),
+        ([], [], True, False, "Continua sense material: la llista del tipus nou no s'hi"),
+        ([], ["x"], True, False, "L'activitat torna a demanar el material que ja tenia."),
     ],
 )
 def test_the_other_cases(before, after, diving, replaced, expected):
@@ -105,6 +107,20 @@ def test_the_other_cases(before, after, diving, replaced, expected):
     )
     text = typical._type_notice(kind, before, after, replaced, enrolled=False)
     assert text.startswith(expected) and bool(text) == bool(expected)
+
+
+def test_an_activity_without_material_is_not_told_that_it_was_kept(login_as, manager, new_type):
+    """Creada abans que el seu tipus tingués «Busseig»: no en té, i no se n'hi posa cap."""
+    outing = an_outing(manager)
+    html = change(login_as(manager, AREA_ADMIN), outing, new_type)
+    assert "Continua sense material: la llista del tipus nou" in html
+    assert "conservat" not in html and typical.activity_lines(outing) == []
+
+
+def test_without_material_and_with_someone_enrolled():
+    kind = OutingType.objects.get(name="Jornada oberta")
+    text = typical._type_notice(kind, [], [], replaced=False, enrolled=True)
+    assert text.startswith("Continua sense material: ja s'hi ha inscrit algú")
 
 
 def test_the_same_material_says_so(login_as, manager):

@@ -20,10 +20,10 @@ L'ENC-148 va deixar tres preguntes sobre les llistes de material (P-1348 a P-135
 La fa la migració `equipment/0017`, també a una instal·lació nova i a les dades de demostració.
 
 - **Un tipus és de busseig si té marcada la característica «Busseig»** (`OutingType.is_diving`, RN-M02-70). El nom del tipus no es mira. Al començament ho són quatre: «Sortida de busseig», «Sortida de medi ambient», «Sèniors» i «Jornada oberta».
-- **El que algú ha decidit no es toca,** també si va ser «cap llista»: és al registre d'activitat.
+- **El que algú ha decidit no es toca,** també si va ser «cap llista»: és al registre d'activitat. Val igual per a qui, abans de les llistes, havia tret tot el material d'un tipus.
 - **Les fitxes del catàleg no canvien,** ni els tipus que es creïn després.
 - **Sense «Busseig», o si és arxivada, no fa res.**
-- **Es pot desfer:** només treu el que va posar.
+- **Es pot desfer:** només treu el que va posar. Si algú ha reanomenat «Busseig», la llista es queda on és.
 
 ## Conseqüències
 

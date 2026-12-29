@@ -156,3 +156,31 @@ def test_another_type_says_what_happened_to_the_material(
     review("avis-canvi-de-tipus")
     notice.get_by_role("link", name="Material de l'activitat").click()
     expect(page.get_by_label("Jaquet: quantitat")).to_have_value("1")
+
+
+def test_enrolling_in_a_diving_outing_with_the_initial_list(
+    page, live_server, transactional_db, review
+):
+    """P-1348 (decisió 139): «Busseig» tal com ve, 12 obligatoris i 2 opcionals, fins al final."""
+    LegalText.objects.create(kind="privacy", version=1, content="Política inventada.")
+    manager = make_admin("cursos.prova", "courses_manager")
+    outing = an_outing(manager, title="Sortida inventada", open_to_non_members=True, busseig=True)
+    states.publish(outing, by=manager)
+    account = a_personal_account()
+    account.set_password(PASSWORD)
+    account.save()
+    enrol = reverse("activities:member_enrol", args=[outing.pk])
+    page.goto(f"{live_server.url}/entrar/?next={enrol}")
+    page.get_by_label("Correu electrònic").fill(account.login)
+    page.get_by_label("Contrasenya").fill(PASSWORD)
+    page.get_by_role("button", name="Entrar").click()
+    expect(page).to_have_url(f"{live_server.url}{enrol}")
+    own = page.locator("label", has=page.locator('input[type="radio"][value="own"]'))
+    expect(own).to_have_count(12)
+    expect(page.get_by_label("en vull")).to_have_count(2)
+    review("inscripcio-busseig")
+    for choice in own.all():
+        choice.click()
+    page.get_by_label("Data de naixement").fill("1990-05-01")
+    page.get_by_role("button", name="Inscriu-me").click()
+    expect(page.get_by_text("Inscripció feta")).to_be_visible()
