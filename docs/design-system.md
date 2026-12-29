@@ -1026,6 +1026,17 @@ Peces: `equipment/_llista_material.html` amb `llista` (cal `material.css`) i `co
 - **Buit:** «Encara no hi ha cap llista.», «Aquesta llista encara no té material.» o «Aquesta activitat no demana cap material.» **Carregant:** la pinta el servidor. **Error:** `avis avis-error` a dalt (un cercle entre llistes, un repetit) i, en inscriure's, a la fila.
 - **Permisos:** sense `pot_editar` no surt cap camp ni cap botó. La peça no és cap control: el servidor ho torna a comprovar.
 
+### 6.50 Costos i preus del material, i el preu que puja (ENC-151, decisió 134)
+
+Peces: `equipment/_costos_material.html` amb `costos` i `equipment/_canvi_preu.html` amb `canvi`; cal `material.css`. Mostra, amb dades inventades: `/en-construccio/material-costos/`. Dibuix: `design/wireframes/millores-2026-12/f4.png`.
+
+- **Costos i preus:** una fila per material i origen, amb les unitats, el cost per al club i el preu per al participant (camps d'import, §6.38) i «Un a un». Sota el preu, què hi guanya el club; si hi perd, amb «!» i en negreta, i el camp ho porta a la descripció.
+- **Abans de desar:** amb `confirmar`, un `avis avis-avis` i el botó diu «Desa igualment». El motiu cal quan un import no és el predeterminat: ho decideix el servidor.
+- **Apagat:** amb `apagat`, la peça diu que els preus no es cobren ni els veu cap participant.
+- **Preu que puja:** el preu d'abans i el nou, «Mentre no responguis, val el preu d'abans.» i dos botons que diuen què passarà: «Accepto pagar 18,00 €» i «No el vull llogar».
+- **Buit:** «Encara no hi ha material llogat ni del club en aquesta activitat.» **Carregant:** la pinta el servidor. **Error:** a dalt i al camp; el que s'ha escrit es queda.
+- **Permisos:** la peça només pinta el que rep; una fila amb `bloqueig` (un càrrec pagat) no es pot editar. El servidor ho torna a comprovar.
+
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.
 - El **selector de tema** és un control segmentat de tres opcions, **Sistema / Clar / Fosc** (◐ ○ ●), fet amb botons de ràdio dins d'un `fieldset` amb la llegenda «Tema». Funciona amb el teclat (Tab i fletxes). Cada opció es veu de 32 px d'alt, però té una àrea tàctil de 44 × 44 px (§4). Als prototips, al mòbil només es veuen les icones (el text continua disponible per al lector de pantalla) i a partir de tauleta, la icona i el text. **A la plataforma (T-M01-45), la capçalera de comptes, socis i administració mostra la icona i el text a totes les mides**, com demana la revisió de pantalles; a 320 px el selector passa a la seva fila (`comptes.css`).
