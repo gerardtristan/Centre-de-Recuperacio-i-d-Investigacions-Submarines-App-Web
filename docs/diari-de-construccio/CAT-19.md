@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 29/12/2026 11:42; amb l'ENC-164, 11:47 | 97462945; amb l'ENC-164, 8964efc6 | document | [A comprovar] |
 
-**En tres línies:** passada d'«actualitza» amb les instruccions de [COM-ACTUALITZAR.md](../funcionalitats/COM-ACTUALITZAR.md). S'han revisat la PR #1218 i les #1219 a #1263 (l'onada 4 de la decisió 134, amb l'ENC-164, i l'ENC-179), fins a `XXXXXXXX`. El catàleg passa de 393 a 399 funcions i es tanquen deu mancances.
+**En tres línies:** passada d'«actualitza» amb les instruccions de [COM-ACTUALITZAR.md](../funcionalitats/COM-ACTUALITZAR.md). S'han revisat la PR #1218 i les #1219 a #1263 (l'onada 4 de la decisió 134, amb l'ENC-164, i l'ENC-179), fins a `5caa979b`. El catàleg passa de 393 a 399 funcions i es tanquen deu mancances.
 
 ## Què s'ha fet
 - **Sis fitxes noves:** «Com va» (A-96), el calendari de l'administració (C-102), canviar qui dona les sessions (C-103), canviar una activitat de data (C-104), els comentaris amb fitxers (C-105) i les dades pròpies (C-106).
