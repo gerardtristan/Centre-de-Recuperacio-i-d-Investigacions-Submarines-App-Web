@@ -258,6 +258,7 @@ def _file(request, vis, person, perms):
         "birth_date": person.birth_date if vis.birth_date else None,
         "age_band": persons.age_band(person) if vis.full and not vis.birth_date else None,
         "pending_join": pending,
+        "journeys": shared.journeys(request.user, person, perms) if vis.full else [],
         "newsletter": _newsletter(request, person, vis, perms) if active else None,
         # «Edita les dades» (M2) i «Fes-lo soci» (P2): la ruta i el servei ho tornen a comprovar.
         "can_edit": active and bool(non_members.editable_fields(request.user, vis, perms)),

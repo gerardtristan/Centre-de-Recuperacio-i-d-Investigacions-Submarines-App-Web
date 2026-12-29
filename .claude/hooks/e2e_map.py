@@ -99,6 +99,12 @@ MAP = {
         "templates/previews/recorregut.html",
         "static/css/tramite.css",
     ),
+    "test_com_va_enc172.py": (
+        "apps/members/journey.py",
+        "apps/members/templatetags/member_notices.py",
+        "templates/members/_journeys.html",
+        "templates/members/_recorregut.html",
+    ),
     # ENC-165 (a): el calendari de l'administració
     "test_calendari_peces_enc165.py": (
         "templates/core/calendari/*.html",

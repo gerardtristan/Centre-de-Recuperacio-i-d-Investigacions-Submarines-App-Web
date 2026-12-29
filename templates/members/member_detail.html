@@ -23,6 +23,7 @@
     </form>
   {% endif %}
 
+  {% include "members/_journeys.html" %}{# ENC-172: sense cap acció, que només és per a la persona #}
   <div class="graella-2 graella-5-7 fitxa-soci">
     <dl class="dades-soci">
       <div><dt>{% translate "Número" %}</dt><dd class="codi">{{ member.member_number|default:_("Sense número") }}</dd></div>

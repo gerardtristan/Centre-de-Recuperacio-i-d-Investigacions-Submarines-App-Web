@@ -21,10 +21,11 @@ from apps.core import business_settings, charges
 from apps.core.consents import IMAGE_KINDS
 from apps.core.models import Charge, Consent, Person
 from apps.core.permissions import has_perm, permission_required, request_permissions
-from apps.members import fees, instalments, licences, member_edit, roster
+from apps.members import fees, instalments, journey, licences, member_edit, roster
 from apps.members import settings as values
 from apps.members.forms import LEGAL_LABELS
 from apps.members.models import AnnualFee, Member, MemberStatusChange
+from apps.members.permissions import P3A
 from apps.members.templatetags.vigencia import vigencia
 
 # shortcut: cada secció llegeix totes les seves files en una consulta i en pinta unes quantes; si
@@ -197,6 +198,19 @@ def _documents(request, member, vis, perms, shown):
         "missing": bool(missing),
         "can_upload": documents.may(user, person, identity=False, write=True, permissions=perms),
     }
+
+
+def journeys(user, person, perms) -> list[dict]:
+    """ENC-172: els recorreguts oberts que veu la persona («Com va»), amb el permís de cada dada:
+    l'alta, P3a, i l'etapa de la quota, P10. Mai cap acció."""
+    if person.status != Person.Status.ACTIVE:
+        return []
+    found = []
+    if has_perm(user, P3A, permissions=perms):
+        show_fee = has_perm(user, roster.FEES, permissions=perms)
+        join = journey.join_journey(person, show_fee=show_fee)
+        found += [join] if join else []
+    return found
 
 
 def _history(request, member, vis, perms, shown):
