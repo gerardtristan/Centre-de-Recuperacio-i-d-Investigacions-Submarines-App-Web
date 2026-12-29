@@ -67,6 +67,7 @@
 - **Permís:** AC14: «Cons.» llegeix, «Sí» comenta i adjunta. Qui gestiona l'activitat (AC7) també hi pot comentar i obrir-ne els fitxers.
 - **Regla del pla (RN-M02-68):** els adjunts passen de «documents (PDF)» a la llista de dalt, i s'hi afegeixen els comentaris. Substitueix la P-1133 C.
 - **Criteris d'acceptació:** (1) un `.docx` amb macros, un `.exe` amb nom `.docx` i un ZIP qualsevol es rebutgen, amb un missatge que diu per què; (2) un comentari sense text però amb fitxer demana què és; (3) retirar un comentari en demana el motiu, i el fitxer deixa d'obrir-se; (4) cada descàrrega queda al registre; (5) l'enllaç antic de resultats porta a la pestanya; (6) la consulta de la junta (RN-M02-60) no ensenya els comentaris; (7) en un esborrat RGPD, l'autor passa a la referència.
+- **Com s'ha fet la (a) (29/12/2026):** la pantalla de resultats, amb la mateixa adreça i els mateixos permisos, és la pestanya «Impacte ambiental». «Resum» és la fitxa de sempre; les pestanyes surten a qui pot obrir les dues (AC7 i AC14), i la junta, que no té AC7, hi entra des de «Medi ambient» i la veu sense pestanyes. Els resultats es poden posar des de l'últim dia de l'activitat i quan ja s'ha marcat com a feta (RN-M02-20): la pestanya diu les dues coses. Queden per a la (b) els comentaris i els seus fitxers.
 
 <a id="enc-147"></a>
 ## ENC-147 · Medi ambient: resultats, projectes i documents · PILOT i DISSENY · M · `risc:mitja` · després de l'ENC-146

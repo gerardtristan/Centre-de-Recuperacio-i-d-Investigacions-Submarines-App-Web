@@ -1,5 +1,7 @@
-"""Resultats ambientals d'una sortida i fitxa de projecte (T-M02-20b; AC14; CA-M02-21;
-RN-M02-23). Amb «Cons.» (la junta) només es veu; amb edició es registra i es corregeix. El servei
+"""«Impacte ambiental», pestanya de la fitxa d'una activitat (ENC-146 a): resultats, adjunts i
+fotos. I la fitxa de projecte (T-M02-20b; AC14; CA-M02-21; RN-M02-23).
+
+Amb «Cons.» (la junta) només es veu; amb edició es registra i es corregeix. El servei
 (`environment.py`) torna a comprovar el permís i les regles. No es publica res.
 
 Fotos (CA-M02-22; P-41 oberta): només amb `activities.environment_photos_enabled` encès; pujar-les
@@ -22,6 +24,7 @@ from django.db import DatabaseError
 from django.http import Http404, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
@@ -31,7 +34,7 @@ from apps.core import business_settings
 from apps.core.permissions import permission_required
 from apps.members import services as people
 
-from .. import environment, environment_photos, research_documents, traits
+from .. import environment, environment_photos, research_documents, states, traits
 from ..forms import EnvironmentalResultForm
 from ..models import Activity, EnvironmentalPhoto, EnvironmentalProject, ResearchDocument
 from ..permissions import ENVIRONMENT, MANAGE, can
@@ -116,7 +119,9 @@ class AttachmentForm(forms.Form):
 
 
 def _environmental(pk):
-    activity = get_object_or_404(Activity.objects.select_related("outing_type", "project"), pk=pk)
+    activity = get_object_or_404(
+        Activity.objects.select_related("outing_type", "project", "place"), pk=pk
+    )
     if not environment.is_environmental(activity):
         raise Http404
     return activity
@@ -126,9 +131,7 @@ def _environmental(pk):
 @permission_required(ENVIRONMENT)
 @require_http_methods(["GET", "POST"])
 def results_view(request, pk):
-    activity = get_object_or_404(Activity.objects.select_related("outing_type", "project"), pk=pk)
-    if not environment.is_environmental(activity):
-        raise Http404
+    activity = _environmental(pk)
     result = environment.results_for(activity)
     editable = environment.can_record(activity) and can(request.user, ENVIRONMENT)
     form = None
@@ -157,8 +160,10 @@ def results_view(request, pk):
         "kilos": environment.kilos(result.waste_grams) if result else "",
         "form": form if editable or request.method == "POST" else None,
         "not_yet": not environment.can_record(activity),
+        # El primer dia que es pot marcar com a feta (RN-M02-20), si encara no ha arribat
+        "results_from": day if (day := states.last_day(activity)) > timezone.localdate() else None,
         "attachments": research_documents.for_activity(activity),
-        "activity_link": can(request.user, MANAGE, write=False),  # la fitxa demana AC7
+        "activity_link": can(request.user, MANAGE, write=False),  # «Resum» demana AC7
     }
     context["can_withdraw"] = can(request.user, ENVIRONMENT)
     if research_documents.can_attach(activity) and context["can_withdraw"]:

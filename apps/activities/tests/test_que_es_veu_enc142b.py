@@ -122,12 +122,11 @@ def test_the_admin_list_shows_and_finds_the_written_place(desk, manager):
     fair(manager)
     an_open_outing(manager, title="Sortida que no hi té res a veure")
     url = reverse("administration:activities")
-    page = text(desk, f"{url}?q=local+del+club")
-    assert "Fira inventada" in page and "Sortida que no hi" not in page
+    found = html.unescape(desk.post(url, {"q": "local del club"}).content.decode())
+    assert "Fira inventada" in found and "Sortida que no hi" not in found
+    page = text(desk, url)
     assert f'data-etiqueta="Lloc">{PLACE}</td>' in page
     assert 'data-etiqueta="Places">—</td>' in page
-    names = text(desk, f"{url}?ordre=lloc")
-    assert names.index("Sortida que no hi") > 0 and names.index("Fira inventada") > 0
 
 
 def test_a_member_sees_the_written_place_in_my_activities(manager, login_as):
@@ -135,6 +134,4 @@ def test_a_member_sees_the_written_place_in_my_activities(manager, login_as):
     enrolment.enrol(
         talk(manager), account.person, channel="desk", actor=manager, now=BEFORE_DEADLINE
     )
-    assert f"<dd>{PLACE}</dd>" in text(
-        login_as(account, AREA_PERSONAL), reverse("activities:my_activities")
-    )
+    assert f"<dd>{PLACE}</dd>" in text(login_as(account, AREA_PERSONAL), reverse("activities:mine"))

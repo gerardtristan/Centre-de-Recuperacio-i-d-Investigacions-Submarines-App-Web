@@ -332,4 +332,7 @@ def test_on_a_phone_there_is_only_the_phone_picker(browser, live_server, form_ur
     open_form(phone, form_url)
     expect(phone.get_by_role("link", name="Obre el calendari")).to_have_count(0)
     expect(phone.get_by_label("Data d'inici")).to_have_attribute("type", "date")
+    phone.get_by_label("Tipus d'activitat").select_option(label="Reunió")  # uns altres camps
+    expect(phone.locator("#id_place_text")).to_be_visible(timeout=HTMX)
+    expect(phone.get_by_role("link", name="Obre el calendari")).to_have_count(0)
     context.close()

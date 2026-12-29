@@ -10,6 +10,7 @@
     <h1>{{ activity.title }}</h1>
     <p>{% include "activities/_activity_status.html" %}</p>
   </header>
+  {% if environment_link %}{% include "activities/_pestanyes_activitat.html" %}{% endif %}
   {% include "activities/_missatges.html" %}
   {% if activity.status == "cancelled" %}<div class="avis avis-error"><strong>{% translate "Motiu de la cancel·lació:" %}</strong> {{ activity.cancellation_reason }}</div>{% endif %}
   <div class="accions">
