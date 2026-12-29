@@ -48,6 +48,8 @@ def _range(setting):
     def bound(n):  # «dia i mes» guarda el rang com a MMDD
         return f"{n % 100}/{n // 100}" if setting.value_type == T.DAY_MONTH else _show(setting, n)
 
+    if setting.value_type == T.CHOICE_LIST:  # les opcions ja són al formulari, amb el nom
+        return _("una opció o més de la llista")
     low, high = setting.min_value, setting.max_value
     if low is not None and high is not None:
         return _("de %(min)s a %(max)s") % {"min": bound(low), "max": bound(high)}
@@ -115,6 +117,12 @@ class ValueForm(forms.Form):
             initial = "1" if current else "0"
         elif kind == T.CHOICE:
             field = forms.ChoiceField(choices=service.choice_labels(setting).items())
+        elif kind == T.CHOICE_LIST:
+            field = forms.MultipleChoiceField(
+                choices=service.choice_labels(setting).items(),
+                widget=forms.CheckboxSelectMultiple,
+                error_messages={"required": _("Tria almenys una opció.")},
+            )
         elif kind == T.DAY_MONTH:
             field.help_text = _("Mes i dia, MM-DD (per exemple, 10-01).")
         elif kind == T.INTEGER_LIST:

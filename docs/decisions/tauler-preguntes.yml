@@ -167,6 +167,17 @@ opcions:
       per saber de qui és cada moviment. B deixaria el número a les quotes, que són la majoria. Si algun dia hi ha un
       rol així, la C és la coherent.
     data: 2026-12-29
+  P-1304:
+    opcions:
+      A: "Es rebutja, i el missatge demana la foto en JPG, com als documents de les llicències."
+      B: "S'admet i es converteix a JPG sense la ubicació; cal una dependència nova (pillow-heif)."
+      C: "S'admet tal com és, amb la ubicació, i la pantalla ho avisa."
+      D: "Una altra opció: la dius tu."
+    recomanada: A
+    perque: >-
+      No desa mai cap ubicació i no afegeix cap dependència. Moltes vegades l'iPhone ja converteix la foto a JPG
+      quan es puja des del navegador. Si a la pràctica se'n rebutgen moltes, la B ho resol.
+    data: 2026-12-29
   P-1296:
     opcions:
       A: "Des del 31 de desembre de l'any de l'últim canvi d'estat de la sol·licitud (denegada o tancada)."
@@ -234,6 +245,18 @@ opcions:
     perque: >-
       Moltes cancel·lacions les demana la mateixa persona, i la peça només sap dir «Rebutjada», que no
       seria cert.
+    data: 2026-12-29
+
+  P-1330:
+    opcions:
+      A: "Sí, si són activitats diferents; una sense programa compta tot el dia."
+      B: "Sí, però una activitat sense programa no compta fins que té les hores."
+      C: "Només als llocs que el club marqui com «un sol grup alhora» (una casella nova a la fitxa del lloc)."
+      D: "No: només els instructors i el material."
+    recomanada: A
+    perque: >-
+      És un avís que no prohibeix res: val més veure'n un de sobres que no veure el que fa falta. Si en
+      surten massa, la C els redueix amb una dada nova.
     data: 2026-12-29
 
 noves:

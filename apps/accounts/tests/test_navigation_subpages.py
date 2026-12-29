@@ -51,6 +51,10 @@ STANDALONE = {
     # ENC-170: el calendari d'un camp de data, en una finestra; i el text de sota, un fragment.
     "administration:calendar_month",
     "administration:calendar_day",
+    # ENC-165: el calendari, fins que tingui la seva entrada al menú (DISSENY); llavors, treure-les.
+    "administration:activity_calendar",
+    "administration:activity_calendar_day",
+    "administration:previews:calendari_administracio",  # ENC-165: només hi redirigeix
     "administration:notice_read",  # ENC-004, només POST, des de la safata
     "administration:notices_read_all",  # ENC-059, només POST, des de la safata
     "administration:notice_remove",  # ENC-127, només POST, des de la safata

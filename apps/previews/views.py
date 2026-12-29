@@ -1,8 +1,10 @@
 """Vistes de les pantalles «En construcció»: només GET, sense cap model, i només si es poden veure
 (decorador `under_construction`: SHOW_UNDER_CONSTRUCTION o el permís P-90; si no, 404)."""
 
-from django.shortcuts import render
+from django.http import Http404
+from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.views.decorators.http import require_GET
 
 from apps.core.under_construction import under_construction
 
@@ -30,3 +32,12 @@ def index(request):
     base = "base_admin.html" if namespace.startswith("administration") else "base.html"
     context = {"screens": screens, "showcases": showcases, "base_template": base}
     return render(request, "previews/index.html", context)
+
+
+@require_GET
+def calendar_moved(request):
+    """ENC-165: la mostra del calendari de l'administració porta al de debò. A la zona de socis, «no
+    trobat»: redirigir-hi diria on és l'administració."""
+    if not request.resolver_match.namespace.startswith("administration"):
+        raise Http404
+    return redirect("administration:activity_calendar")

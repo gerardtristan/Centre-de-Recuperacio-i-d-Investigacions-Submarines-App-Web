@@ -146,9 +146,12 @@ MAP = {
         "static/css/horario.css",
     ),
     # ENC-165 (a): el calendari de l'administració
-    "test_calendari_peces_enc165.py": (
+    "test_calendari_administracio_enc165.py": (
+        "templates/activities/calendar.html",
         "templates/core/calendari/*.html",
-        "templates/previews/calendari_administracio.html",
+        "apps/activities/calendar.py",
+        "apps/activities/views/calendar.py",
+        "apps/equipment/calendar.py",
         "static/css/horario.css",
     ),
     "test_altes_079.py": (
