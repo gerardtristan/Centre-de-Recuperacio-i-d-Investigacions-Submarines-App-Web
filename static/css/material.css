@@ -1,0 +1,58 @@
+/* El material d'una activitat i les llistes (ENC-148, 150 i 151; design-system §6.48 a §6.50).
+   Només tokens. */
+
+/* La graella: participants per tipus. L'estat es diu amb paraules; el color només l'acompanya. */
+.graella-material td.cella-club { background: var(--c-ok-fons); }
+.graella-material td.cella-centre { background: var(--c-info-fons); }
+.graella-material td.cella-per_assignar { background: var(--c-avis-fons); box-shadow: inset var(--v-activa) 0 0 var(--c-avis); }
+.graella-material td.cella-sense_resposta { outline: var(--v-fina) dashed var(--c-avis); outline-offset: calc(-1 * var(--e-1)); }
+.graella-material .cella-estat, .graella-material .cella-detall, .graella-material .cel-nom .text-2 { display: block; }
+.graella-material :is(.cella-club, .cella-centre, .cella-per_assignar, .cella-sense_resposta) .cella-estat { font-weight: var(--p-semi); }
+.graella-material .cella-enllac { display: block; min-height: var(--tactil); color: inherit; text-decoration: none; }
+.graella-material .cella-enllac .cella-estat { text-decoration: underline; }
+@media (max-width: 599.98px) {
+  /* Una targeta per participant */
+  .graella-material .taula tr { margin-block-end: var(--e-3); padding: var(--e-3); border: var(--v-fina) solid var(--c-linia); border-radius: var(--r-l); background: var(--c-superficie); }
+  .graella-material .taula td { margin-block-start: var(--e-1); padding: var(--e-2); border-radius: var(--r-m); }
+}
+@media (min-width: 600px) {
+  /* Amb molts tipus, la graella es desplaça de costat i el nom es queda */
+  .graella-material { overflow-x: auto; }
+  .graella-material .taula td { border-inline-start: var(--v-fina) solid var(--c-linia); min-width: 8rem; }
+  .graella-material .taula :is(thead th:first-child, th[scope="row"]) { position: sticky; inset-inline-start: 0; z-index: 2; background: var(--c-fons); }
+}
+
+/* La llista de material (ENC-148): les llistes a un costat i la triada a l'altre */
+.cos-compte .llista-material { max-width: none; }
+.llista-material { display: grid; gap: var(--e-4); }
+.llista-material-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-4); align-items: start; }
+.llista-material-cols > .targeta { min-width: 0; padding: var(--e-4); display: grid; gap: var(--e-3); align-content: start; }
+.llista-material-nav h2 { margin: 0; font-size: var(--t-m); }
+.llista-material-nav ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-1); }
+.llista-material-nav li a { display: flex; align-items: center; min-height: var(--tactil); padding-inline: var(--e-3); border-radius: var(--r-m); color: var(--c-text); text-decoration: none; }
+.llista-material-nav li a:hover { background: var(--c-pindola); }
+.llista-material-nav li a[aria-current="page"] { background: var(--c-text); color: var(--c-fons); font-weight: var(--p-semi); }
+.llista-material-nav .boto { justify-self: start; }
+.llista-material .llista-material-parteix { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2) var(--e-3); }
+.llista-material .llista-material-parteix select { inline-size: auto; }
+.llista-material-parteix label { font-weight: var(--p-semi); }
+.llista-material-parteix .ajuda { margin: 0; font-size: var(--t-s); color: var(--c-text-2); }
+.llista-material-es { border: 0; margin: 0; padding: 0; min-width: 0; }
+.llista-material .camp input.llista-material-quantitat { inline-size: var(--e-8); }
+@media (max-width: 599.98px) { .llista-material td .camp { justify-items: end; } }
+@media (min-width: 1024px) { .llista-material-cols { grid-template-columns: 16rem minmax(0, 1fr); } }
+
+/* Costos i preus (ENC-151): el que hi guanya el club va sota el preu */
+.costos-material { padding: var(--e-5); display: grid; gap: var(--e-3); }
+.costos-material h2, .canvi-preu h2 { margin: 0; font-size: var(--t-l); }
+.costos-material form { display: grid; gap: var(--e-3); max-width: none; }
+.costos-material .camp { justify-items: start; }
+.costos-material .camp .camp-import input { inline-size: 9rem; }
+.costos-guany { margin: 0; font-size: var(--t-s); color: var(--c-text-2); }
+.costos-guany.es-perdua { color: var(--c-avis-text); font-weight: var(--p-semi); }
+.costos-motiu { max-width: 32rem; }
+.canvi-preu { padding: var(--e-5); display: grid; gap: var(--e-3); max-width: 32rem; }
+.canvi-preu dl { margin: 0; }
+.canvi-preu dl > div { display: flex; justify-content: space-between; gap: var(--e-3); padding-block: var(--e-2); border-bottom: var(--v-fina) solid var(--c-linia); }
+.canvi-preu dd { margin: 0; font-weight: var(--p-semi); }
+.canvi-preu p { margin: 0; }

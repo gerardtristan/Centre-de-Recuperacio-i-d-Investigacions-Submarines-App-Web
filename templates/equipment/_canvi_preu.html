@@ -1,0 +1,15 @@
+{% load i18n payments_money %}{# ENC-151 (design-system §6.50): el que veu el participant quan el preu d'un material puja. `canvi`: {id, material, abans_centims, ara_centims, accio_url (buit: no es pot respondre), error}. Una peça per material. Envia `resposta` (accepta|no_llogo). Fins que no accepta, val el preu d'abans: ho decideix el servidor. #}
+<section class="targeta canvi-preu" aria-labelledby="canvi-preu-titol-{{ canvi.id }}">
+  <h2 id="canvi-preu-titol-{{ canvi.id }}">{% blocktranslate with name=canvi.material %}El preu ha pujat: {{ name }}{% endblocktranslate %}</h2>
+  {% if canvi.error %}<p class="avis avis-error" role="alert">{{ canvi.error }}</p>{% endif %}
+  <dl>
+    <div><dt>{% translate "Abans" %}</dt><dd class="import">{{ canvi.abans_centims|euros }}</dd></div>
+    <div><dt>{% translate "Ara" %}</dt><dd class="import">{{ canvi.ara_centims|euros }}</dd></div>
+  </dl>
+  <p>{% translate "Mentre no responguis, val el preu d'abans." %}</p>
+  <form class="accions" method="post" action="{{ canvi.accio_url }}">
+    {% csrf_token %}
+    <button class="boto boto-principal" type="submit" name="resposta" value="accepta"{% if not canvi.accio_url %} disabled{% endif %}>{% blocktranslate with amount=canvi.ara_centims|euros %}Accepto pagar {{ amount }}{% endblocktranslate %}</button>
+    <button class="boto" type="submit" name="resposta" value="no_llogo"{% if not canvi.accio_url %} disabled{% endif %}>{% translate "No el vull llogar" %}</button>
+  </form>
+</section>

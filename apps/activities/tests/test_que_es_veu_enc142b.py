@@ -107,7 +107,7 @@ def test_the_admin_page_hides_what_the_type_has_not(desk, manager):
         "Termini de pagament", "Cal llicència vigent", "Si algú no compleix els requisits",
     ):  # fmt: skip
         assert f"<dt>{name}</dt>" not in page, name
-    for link in ("Participants", "Material típic", "Missatge als inscrits"):
+    for link in ("Participants", "Llista de material", "Missatge als inscrits"):
         assert link not in page, link
 
 

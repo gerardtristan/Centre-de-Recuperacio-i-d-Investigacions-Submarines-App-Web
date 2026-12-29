@@ -202,6 +202,10 @@ def test_enc_013_the_desk_finds_an_existing_member(page, live_server, transactio
 
     for kind in ("Jaquet", "Ampolla", "Ploms"):
         default_line(kind, outing_type=OutingType.objects.get(name="Sortida de busseig"))
+    for kind in ("Llanterna", "Aletes"):  # ENC-148: opcionals
+        default_line(
+            kind, required=False, outing_type=OutingType.objects.get(name="Sortida de busseig")
+        )
     manager = make_admin("cursos.prova", "courses_manager")
     outing = services.create_outing(
         by=manager, outing_type=OutingType.objects.get(name="Sortida de busseig"),
@@ -246,6 +250,7 @@ def test_enc_013_the_desk_finds_an_existing_member(page, live_server, transactio
     review("inscripcio-pas-material-error")
     page.get_by_label("Talla: Jaquet").fill("M")
     page.get_by_label("Litres: Ampolla").fill("12")
+    page.get_by_label("Llanterna el vull").check()
     review("inscripcio-pas-material")
     go_on(page, "Opcions")
     review("inscripcio-pas-opcions")
@@ -253,6 +258,7 @@ def test_enc_013_the_desk_finds_an_existing_member(page, live_server, transactio
     expect(page.get_by_label("Talla: Jaquet")).to_have_value("M")
     go_on(page, "Opcions")
     go_on(page, "Resum")
+    expect(page.get_by_text("El vol")).to_have_count(1)
     review("inscripcio-pas-resum")
     assert not Enrolment.objects.exists() and "artina" not in page.url + page.title()
     page.get_by_role("button", name="Confirma la inscripció").click()
@@ -260,7 +266,7 @@ def test_enc_013_the_desk_finds_an_existing_member(page, live_server, transactio
     review("inscripcio-persona-feta")
     row = Enrolment.objects.get(activity=outing)
     assert row.person == member and row.price_kind == Enrolment.PriceKind.MEMBER
-    assert Person.objects.count() == people and EquipmentNeed.objects.count() == 3
+    assert Person.objects.count() == people and EquipmentNeed.objects.count() == 4
 
     # Sense triar ningú, el missatge; i si es torna a triar, que ja hi és.
     page.get_by_role("button", name="Continua").click()

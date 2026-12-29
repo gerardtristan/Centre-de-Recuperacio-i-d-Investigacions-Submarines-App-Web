@@ -22,11 +22,12 @@ pytestmark = pytest.mark.e2e
 
 def add(page, kind, required="Obligatori"):
     """La fila nova, a sota de l'última, sense sortir de la pantalla."""
-    page.get_by_label("Material nou", exact=True).select_option(label=kind)
-    page.get_by_label("Material nou: obligatori o opcional").select_option(label=required)
     page.get_by_role("button", name="Afegeix material").click()
+    page.get_by_label("Material nou", exact=True).select_option(label=kind)
+    page.locator(".llista-material-nova label", has_text=required).click()
+    page.get_by_role("button", name="Desa la llista").click()
     expect(page.get_by_text("Llista desada.")).to_be_visible()
-    expect(page.locator("#material").get_by_role("row", name=kind)).to_be_visible()
+    expect(page.get_by_role("row", name=kind)).to_be_visible()
 
 
 def test_a_list_makes_the_enrolment_ask_for_material(page, live_server, transactional_db, review):
@@ -40,26 +41,28 @@ def test_a_list_makes_the_enrolment_ask_for_material(page, live_server, transact
     page.goto(f"{live_server.url}{reverse('administration:equipment_typical')}")
     expect(page.get_by_role("heading", name="Llistes de material", level=1)).to_be_visible()
     review("llistes-material")
+    page.get_by_role("link", name="Llista nova").click()
+    expect(page.get_by_role("dialog").get_by_role("heading", name="Llista nova")).to_be_visible()
+    review("llista-nova")
     page.get_by_label("Nom de la llista").fill("MINKA (inventada)")
     page.get_by_label("Parteix de").select_option(label="Base (inventada)")
     page.get_by_role("button", name="Crea la llista").click()
     expect(page.get_by_text("Llista creada.")).to_be_visible()
     add(page, "Ampolla")
     add(page, "Boia", "Opcional")
-    table = page.locator("#material")
+    table = page.locator(".llista-material table")
     expect(table.get_by_role("row", name="Jaquet")).to_contain_text("Base (inventada)")
-    expect(table.get_by_role("row", name="Jaquet").get_by_text("Treu")).to_have_count(0)
+    expect(table.get_by_role("row", name="Jaquet").get_by_role("button")).to_have_count(0)
     expect(table.get_by_role("row", name="Ampolla")).to_contain_text("Pròpia de MINKA (inventada)")
     review("llista-minka")
-    page.get_by_label("Treu Boia").check()
-    page.get_by_role("button", name="Desa la llista").click()
+    table.get_by_role("row", name="Boia").get_by_role("button").click()
     expect(table.get_by_role("row", name="Boia")).to_have_count(0)
 
-    page.get_by_role("link", name="Tria a quines").click()
+    page.get_by_role("link", name="Tria a quines activitats es posa sola").click()
     page.get_by_label("Sortida de busseig").select_option(label="MINKA (inventada)")
     page.get_by_role("button", name="Desa les llistes per defecte").click()
     expect(page.get_by_text("Llistes per defecte desades.")).to_be_visible()
-    page.get_by_role("link", name="Obre: MINKA (inventada)").click()
+    page.get_by_role("link", name="MINKA (inventada)", exact=True).click()
     expect(page.get_by_text("Es posa sola a les activitats noves de:")).to_be_visible()
     page.locator("summary", has_text="Arxiva la llista").click()
     expect(page.get_by_role("button", name="Arxiva-la")).to_be_visible()
@@ -80,8 +83,8 @@ def test_a_list_makes_the_enrolment_ask_for_material(page, live_server, transact
     page.get_by_label("Contrasenya").fill(PASSWORD)
     page.get_by_role("button", name="Entrar").click()
     expect(page).to_have_url(f"{live_server.url}{enrol}")
-    expect(page.get_by_text("Porto el meu").first).to_be_visible()
-    expect(page.get_by_text("Jaquet")).to_be_visible()
+    expect(page.get_by_text("El porto").first).to_be_visible()
+    expect(page.get_by_role("rowheader", name="Jaquet")).to_be_visible()
     review("material-tipic-inscripcio")
 
 
@@ -106,21 +109,20 @@ def test_the_material_of_one_activity_is_edited_apart_from_the_list(
     expect(row).to_contain_text("Boia inventada × 1 (desactivat)")
     review("llistes-material-activitats")
     row.get_by_role("link").click()
-    # ENC-044: un tipus desactivat que encara hi és ho diu, i amb un zero es treu.
-    expect(page.get_by_label("Boia inventada")).to_have_accessible_description(
-        "Tipus desactivat: no es demana a les inscripcions noves. Per treure'l, posa-hi un zero."
-    )
-    expect(page.get_by_label("Jaquet")).to_have_value("1")
-    page.get_by_label("Aletes").fill("1")
-    page.get_by_label("Boia inventada").fill("0")
+    # ENC-044: un tipus desactivat que encara hi és ho diu, i es pot treure.
+    expect(page.get_by_role("row", name="Boia inventada")).to_contain_text("tipus desactivat")
+    expect(page.get_by_label("Jaquet: quantitat")).to_have_value("1")
+    page.get_by_label("Material nou", exact=True).select_option(label="Aletes")
+    page.get_by_label("Material nou: obligatori o opcional").select_option(label="Opcional")
+    page.get_by_role("row", name="Boia inventada").get_by_role("checkbox").check()
     page.get_by_role("button", name="Desa el material de l'activitat").click()
     expect(page.get_by_text("Material de l'activitat desat.")).to_be_visible()
-    expect(page.get_by_label("Boia inventada")).to_have_count(0)
+    expect(page.get_by_role("row", name="Boia inventada")).to_have_count(0)
     review("material-activitat-propia")
 
     page.get_by_role("button", name="Surt").click()
     login_admin(page, live_server.url, manager.login)
     page.goto(f"{live_server.url}{reverse('administration:activity_detail', args=[outing.pk])}")
     review("fitxa-activitat")
-    page.get_by_role("main").get_by_role("link", name="Material típic").click()
-    expect(page.get_by_label("Aletes")).to_have_value("1")
+    page.get_by_role("main").get_by_role("link", name="Llista de material").click()
+    expect(page.get_by_label("Aletes: obligatori o opcional")).to_have_value("0")

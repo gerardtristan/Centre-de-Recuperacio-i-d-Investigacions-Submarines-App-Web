@@ -2,11 +2,12 @@
 {% load i18n %}
 {# ENC-036 (MAN-46): el material d'una activitat concreta, copiat de la llista per defecte en crear-la (RN-M03-17; MT5 sobre l'activitat). Sense MT5, «no trobat»; el servidor i el servei tornen a comprovar el permís i l'estat. L'enllaç a la fitxa surt només amb AC7. Cap dada personal. #}
 {% block title %}{{ activity.title }} · {% translate "Material de l'activitat" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Material · Activitat" %}</p>
     <h1>{{ activity.title }}</h1>
-    <p class="text-2"><time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time> · {% translate "Quantes peces de cada tipus fa servir un participant. La inscripció pregunta qui porta el seu i qui el necessita. Zero o buit vol dir cap." %}</p>
+    <p class="text-2"><time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time> · {% translate "El que fa servir cada participant. De cada obligatori, la inscripció pregunta si el porta o el necessita; un opcional, el demana qui el vol." %}</p>
   </header>
   {% include "activities/_missatges.html" %}
   {% if not_editable %}<div class="avis avis-avis">{{ not_editable }}</div>
@@ -16,11 +17,42 @@
     {% csrf_token %}
     {% include "_errata.html" %}
     <fieldset{% if not can_edit %} disabled{% endif %}>
-      <legend>{% translate "Quantitat per participant" %}</legend>
-      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+      <legend class="visualment-amagat">{% translate "Material de l'activitat" %}</legend>
+      <table class="taula">
+        <caption>{% translate "Material per participant" %}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{% translate "Material" %}</th>
+            <th scope="col">{% translate "És" %}</th>
+            <th scope="col">{% translate "Quantitat" %}</th>
+            <th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in form.rows %}
+            <tr>
+              <th scope="row" class="cel-nom">{{ row.line.equipment_type.name }}{% if not row.line.equipment_type.active %} <span class="text-2">({% translate "tipus desactivat: no es demana" %})</span>{% endif %}</th>
+              <td data-etiqueta="{% translate 'És' %}"><span class="camp"><label class="visualment-amagat" for="{{ row.required.id_for_label }}">{{ row.required.label }}</label>{{ row.required }}{{ row.required.errors }}</span></td>
+              <td data-etiqueta="{% translate 'Quantitat' %}"><span class="camp"><label class="visualment-amagat" for="{{ row.amount.id_for_label }}">{{ row.amount.label }}</label>{{ row.amount }}{{ row.amount.errors }}</span></td>
+              <td class="cel-accions"><label class="casella"><input type="checkbox" name="treu" value="{{ row.line.equipment_type.pk }}"{% if row.removed %} checked{% endif %}> <span>{% translate "Treu" %}<span class="visualment-amagat">: {{ row.line.equipment_type.name }}</span></span></label></td>
+            </tr>
+          {% endfor %}
+          {% if can_edit %}
+            <tr>
+              {% with kind=form.nou_tipus required=form.nou_obligatori amount=form.nova_quantitat %}
+              <td data-etiqueta="{% translate 'Material' %}"><span class="camp"><label class="visualment-amagat" for="{{ kind.id_for_label }}">{{ kind.label }}</label>{{ kind }}{{ kind.errors }}</span></td>
+              <td data-etiqueta="{% translate 'És' %}"><span class="camp"><label class="visualment-amagat" for="{{ required.id_for_label }}">{{ required.label }}</label>{{ required }}{{ required.errors }}</span></td>
+              <td data-etiqueta="{% translate 'Quantitat' %}"><span class="camp"><label class="visualment-amagat" for="{{ amount.id_for_label }}">{{ amount.label }}</label>{{ amount }}{{ amount.errors }}</span></td>
+              <td class="cel-accions"><button class="boto boto-petit" type="submit">{% translate "Afegeix material" %}</button></td>
+              {% endwith %}
+            </tr>
+          {% endif %}
+        </tbody>
+      </table>
+      {% if can_edit %}{% with field=form.llista_nova %}{% include "accounts/_camp.html" %}{% endwith %}{% endif %}
     </fieldset>
     {% if can_edit %}
-      <p class="text-2">{% translate "Val per a les inscripcions noves. Qui ja està inscrit no torna a respondre, i el material assignat i els càrrecs queden com estan. El cost de material previst no canvia sol: la fitxa de l'activitat avisa si s'ha de revisar." %}</p>
+      <p class="text-2">{% translate "Val per a les inscripcions noves. Qui ja està inscrit conserva les seves respostes; un obligatori nou li surt «sense resposta» al material dels participants. El material assignat i els càrrecs queden com estan. El cost de material previst es torna a calcular sol." %}</p>
       <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa el material de l'activitat" %}</button></div>
     {% endif %}
   </form>

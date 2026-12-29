@@ -1,0 +1,80 @@
+{% load i18n icones %}{# ENC-148 (design-system §6.49), una llista de material. `llista`: {seccio (opcional: l'avantítol), accio_url (buit: no es pot desar), error, llistes: [{nom, url, actual}], nova_url, nom, descripcio, parteix: {opcions: [{valor, nom, triat}], ajuda}, linies: [{id, material, obligatori, quantitat, propia, ve_de, ve_de_url}], fila_nova: {tipus: [{valor, nom}]} (només si s'ha demanat), pot_editar}. Envia `parteix`, `obligatori_<id>` (1|0) i `quantitat_<id>` de les línies pròpies, `treu` (id), `afegeix_fila`, `nou_tipus`, `nou_obligatori` i `nova_quantitat`. Les línies que venen d'una altra llista es llegeixen i prou, sense «Treu»: una llista filla les rep totes (decisió 138). La peça no calcula ni comprova res: el cercle entre llistes, els repetits i els permisos són del servidor. Cal material.css. #}
+<form class="llista-material" method="post" action="{{ llista.accio_url }}">
+  {% csrf_token %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{{ llista.seccio|default:_("Material · Llistes de material") }}</p>
+    <h1>{{ llista.nom|default:_("Llistes de material") }}</h1>
+    {% if llista.descripcio %}<p class="text-2">{{ llista.descripcio }}</p>{% endif %}
+    {% if llista.nom and llista.pot_editar %}<div class="accions"><button class="boto boto-principal" type="submit"{% if not llista.accio_url %} disabled{% endif %}>{% translate "Desa la llista" %}</button></div>{% endif %}
+  </header>
+  {% if llista.error %}<p class="avis avis-error" role="alert">{{ llista.error }}</p>{% endif %}
+  <div class="llista-material-cols">
+    <nav class="targeta llista-material-nav" aria-labelledby="llistes-titol">
+      <h2 id="llistes-titol">{% translate "Llistes" %}</h2>
+      <ul>
+        {% for l in llista.llistes %}<li><a href="{{ l.url }}"{% if l.actual %} aria-current="page"{% endif %}>{{ l.nom }}</a></li>{% empty %}<li>{% translate "Encara no hi ha cap llista." %}</li>{% endfor %}
+      </ul>
+      {% if llista.nova_url %}<a class="boto" href="{{ llista.nova_url }}" data-dialeg>{% icona "plus" %}{% translate "Llista nova" %}</a>{% endif %}
+    </nav>
+    {% if llista.nom %}
+      <div class="targeta">
+        {% if llista.parteix %}
+          <div class="camp llista-material-parteix">
+            <label for="parteix">{% translate "Parteix de" %}</label>
+            <select id="parteix" name="parteix"{% if llista.parteix.ajuda %} aria-describedby="parteix-ajuda"{% endif %}{% if not llista.pot_editar %} disabled{% endif %}>
+              <option value="">{% translate "Cap llista" %}</option>
+              {% for o in llista.parteix.opcions %}<option value="{{ o.valor }}"{% if o.triat %} selected{% endif %}>{{ o.nom }}</option>{% endfor %}
+            </select>
+            {% if llista.parteix.ajuda %}<p class="ajuda" id="parteix-ajuda">{{ llista.parteix.ajuda }}</p>{% endif %}
+          </div>
+        {% endif %}
+        <table class="taula">
+          <caption class="visualment-amagat">{% blocktranslate with name=llista.nom %}Material de la llista {{ name }}{% endblocktranslate %}</caption>
+          <thead><tr><th scope="col">{% translate "Material" %}</th><th scope="col">{% translate "És" %}</th><th scope="col">{% translate "Quantitat" %}</th><th scope="col">{% translate "Ve de la llista" %}</th><th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th></tr></thead>
+          <tbody>
+            {% for l in llista.linies %}
+              <tr>
+                <th scope="row" class="cel-nom">{{ l.material }}</th>
+                <td data-etiqueta="{% translate 'És' %}">
+                  {% if l.propia and llista.pot_editar %}
+                    <fieldset class="llista-material-es">
+                      <legend class="visualment-amagat">{% blocktranslate with name=l.material %}{{ name }}: és{% endblocktranslate %}</legend>
+                      <div class="segmentat">
+                        <label><input type="radio" class="visualment-amagat" name="obligatori_{{ l.id }}" value="1"{% if l.obligatori %} checked{% endif %}><span class="opcio"><span class="marca-activa" aria-hidden="true">✓</span>{% translate "Obligatori" %}</span></label>
+                        <label><input type="radio" class="visualment-amagat" name="obligatori_{{ l.id }}" value="0"{% if not l.obligatori %} checked{% endif %}><span class="opcio"><span class="marca-activa" aria-hidden="true">✓</span>{% translate "Opcional" %}</span></label>
+                      </div>
+                    </fieldset>
+                  {% elif l.obligatori %}<span class="estat estat-info"><span aria-hidden="true">●</span> {% translate "Obligatori" %}</span>
+                  {% else %}<span class="estat estat-neutre"><span aria-hidden="true">○</span> {% translate "Opcional" %}</span>{% endif %}
+                </td>
+                <td data-etiqueta="{% translate 'Quantitat' %}">{% if l.propia and llista.pot_editar %}<div class="camp"><input type="number" class="llista-material-quantitat" name="quantitat_{{ l.id }}" value="{{ l.quantitat }}" min="1" max="99" aria-label="{% blocktranslate with name=l.material %}Quantitat: {{ name }}{% endblocktranslate %}"></div>{% else %}{{ l.quantitat }}{% endif %}</td>
+                <td data-etiqueta="{% translate 'Ve de la llista' %}">{% if l.propia %}<strong>{% blocktranslate with name=llista.nom %}Pròpia de {{ name }}{% endblocktranslate %}</strong>{% elif l.ve_de_url %}<a href="{{ l.ve_de_url }}">{{ l.ve_de }}</a>{% else %}{{ l.ve_de }}{% endif %}</td>
+                <td class="cel-accions">{% if l.propia and llista.pot_editar %}<button class="boto boto-petit" type="submit" name="treu" value="{{ l.id }}">{% icona "x" %}{% translate "Treu" %}<span class="visualment-amagat">: {{ l.material }}</span></button>{% endif %}</td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="5">{% translate "Aquesta llista encara no té material." %}</td></tr>
+            {% endfor %}
+            {% if llista.fila_nova and llista.pot_editar %}
+              <tr class="llista-material-nova">
+                <th scope="row" class="cel-nom"><div class="camp"><select name="nou_tipus" aria-label="{% translate 'Material nou' %}" autofocus><option value="">{% translate "Tria…" %}</option>{% for t in llista.fila_nova.tipus %}<option value="{{ t.valor }}">{{ t.nom }}</option>{% endfor %}</select></div></th>
+                <td data-etiqueta="{% translate 'És' %}">
+                  <fieldset class="llista-material-es">
+                    <legend class="visualment-amagat">{% translate "El material nou és" %}</legend>
+                    <div class="segmentat">
+                      <label><input type="radio" class="visualment-amagat" name="nou_obligatori" value="1" checked><span class="opcio"><span class="marca-activa" aria-hidden="true">✓</span>{% translate "Obligatori" %}</span></label>
+                      <label><input type="radio" class="visualment-amagat" name="nou_obligatori" value="0"><span class="opcio"><span class="marca-activa" aria-hidden="true">✓</span>{% translate "Opcional" %}</span></label>
+                    </div>
+                  </fieldset>
+                </td>
+                <td data-etiqueta="{% translate 'Quantitat' %}"><div class="camp"><input type="number" class="llista-material-quantitat" name="nova_quantitat" value="1" min="1" max="99" aria-label="{% translate 'Quantitat del material nou' %}"></div></td>
+                <td data-etiqueta="{% translate 'Ve de la llista' %}"><strong>{% blocktranslate with name=llista.nom %}Pròpia de {{ name }}{% endblocktranslate %}</strong></td>
+                <td class="cel-accions"></td>
+              </tr>
+            {% endif %}
+          </tbody>
+        </table>
+        {% if llista.pot_editar and not llista.fila_nova %}<div class="accions"><button class="boto" type="submit" name="afegeix_fila" value="1"{% if not llista.accio_url %} disabled{% endif %}>{% icona "plus" %}{% translate "Afegeix material" %}</button></div>{% endif %}
+      </div>
+    {% endif %}
+  </div>
+</form>

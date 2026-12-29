@@ -10,6 +10,7 @@
 .inscripcio-cols .camp input.inscripcio-mida { inline-size: var(--e-8); }
 .inscripcio-opcional legend { padding: 0; font-weight: var(--p-semi); }
 .inscripcio-opcional .casella .import { margin-inline-start: auto; }
+.inscripcio-opcio .camp { justify-items: start; margin-inline-start: var(--e-6); }  /* la talla d'un opcional, sota la seva casella */
 .inscripcio-resum dl { margin: 0; }
 .inscripcio-resum dl > div { display: flex; justify-content: space-between; gap: var(--e-3); padding-block: var(--e-2); border-bottom: var(--v-fina) solid var(--c-linia); }
 .inscripcio-resum dd { margin: 0; }

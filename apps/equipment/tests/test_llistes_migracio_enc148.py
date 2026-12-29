@@ -27,8 +27,7 @@ class TestTemplatesToLists(CommittedDataTestCase):
     def setUp(self):
         super().setUp()
         self.department = general().pk
-        person = Person.objects.create(first_name="Marta (inventada)", origin="in_person")
-        self.manager = person.pk
+        self.manager = Person.objects.create(first_name="Marta (inventada)", origin="in_person").pk
         leaves = MigrationExecutor(connection).loader.graph.leaf_nodes()
         self.addCleanup(lambda: MigrationExecutor(connection).migrate(leaves))
         self.apps = _migrate(BEFORE)

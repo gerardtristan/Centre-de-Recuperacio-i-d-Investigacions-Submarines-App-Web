@@ -28,7 +28,7 @@
         {% for row in person.rows %}
           <tr>
             <th scope="row" class="cel-nom">{{ person.enrolment.person }}{% if person.enrolment.status != "confirmed" %} <span class="text-2">({% blocktranslate with status=person.enrolment.get_status_display %}inscripció: {{ status }}{% endblocktranslate %})</span>{% endif %}</th>
-            <td data-etiqueta="{% translate 'Va dir' %}">{% for need in person.needs %}{{ need.equipment_type.name }}{% if need.size %} {{ need.size }}{% elif need.litres %} {{ need.litres }} l{% endif %} ({% if need.brings_own %}{% translate "porta el seu" %}{% else %}{% translate "el necessita" %}{% endif %}){% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
+            <td data-etiqueta="{% translate 'Va dir' %}">{% for need in person.needs %}{{ need.equipment_type.name }}{% if need.size %} {{ need.size }}{% elif need.litres %} {{ need.litres }} l{% endif %} ({% if need.brings_own %}{% translate "porta el seu" %}{% else %}{% translate "el necessita" %}{% endif %}){% if not forloop.last or person.missing %}, {% endif %}{% endfor %}{% for name in person.missing %}{{ name }} ({% translate "sense resposta" %}){% if not forloop.last %}, {% endif %}{% endfor %}{% if not person.needs and not person.missing %}—{% endif %}</td>
             {% if row is None %}
               <td data-etiqueta="{% translate 'Material' %}">{% translate "Sense material assignat" %}</td>
               <td data-etiqueta="{% translate 'Estat' %}">—</td>
