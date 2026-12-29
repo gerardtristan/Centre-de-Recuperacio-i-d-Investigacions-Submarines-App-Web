@@ -3,6 +3,7 @@
 
 import datetime
 import html
+import re
 from decimal import Decimal
 
 import pytest
@@ -139,7 +140,8 @@ def test_the_log_is_read_with_the_name_and_the_value(manager, make_admin):  # no
     page = text(client.get(reverse("administration:audit_log"))).replace("\xa0", " ")
     for shown in ("Superfície netejada", "1.234,5 m²", "45,50 €", "Hi havia xarxes", ">Sí</td>"):
         assert shown in page
-    assert "custom_field_" not in page and "4550" not in page
+    # «4550» pot sortir als microsegons d'una hora: només compta el número sencer.
+    assert "custom_field_" not in page and not re.search(r"(?<!\d)4550(?!\d)", page)
 
 
 @pytest.mark.parametrize(
