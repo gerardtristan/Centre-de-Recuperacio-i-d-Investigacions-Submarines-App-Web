@@ -83,7 +83,7 @@
       {% csrf_token %}
       {% include "_errata.html" %}
       {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
-      <div class="accions"><button class="boto boto-principal" type="submit" name="desa" value="1">{% translate "Desa les dades" %}</button></div>
+      <div class="accions"><button class="boto" type="submit" name="desa" value="1">{% translate "Desa les dades" %}</button></div>
     </form>
     <form method="post" class="accions">
       {% csrf_token %}
