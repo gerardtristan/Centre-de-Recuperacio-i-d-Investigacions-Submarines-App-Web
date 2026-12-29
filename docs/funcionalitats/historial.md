@@ -13,6 +13,7 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 - Una activitat es pot canviar de data arrossegant-la al calendari. Abans de desar, l'app diu què passarà: quines classes es mouen, a quants inscrits s'avisarà i si hi ha cap xoc (#1245, [ENC-165 (c)](../diari-de-construccio/ENC-165c2.md)).
 - Cada activitat de medi ambient té la pestanya «Impacte ambiental», amb els resultats i un fil de comentaris on es poden adjuntar documents, fulls de càlcul, fotos i PDF. Es guarden xifrats i sense la ubicació de les fotos (#1230, #1234, #1248, #1257 i #1258, [ENC-146 (b)](../diari-de-construccio/ENC-146c.md)).
 - Hi ha tipus d'activitat nous: conferència, reunió, assemblea i fira. Per a cada tipus es diu si és de busseig, si té inscripció, si té preu, si és de medi ambient i si surt a la web (#1232, #1235 i #1246, [ENC-142 (a)](../diari-de-construccio/ENC-142a.md)).
+- El club pot afegir les dades que li calguin a les activitats o als resultats de medi ambient, sense programar res: per exemple, «Superfície netejada», en m². Es creen al catàleg de cursos, a «Dades pròpies». Els nombres i els imports se sumen sols a «Medi ambient» i surten al fitxer que es descarrega. No surten mai a la web (#1260, #1261 i #1262, [ENC-164](../diari-de-construccio/ENC-164.md)).
 
 **Millores de la interfície**
 - El menú separa «Cursos» i «Activitats», i cada un té el seu llistat. Els reforços per decidir també tenen el seu (#1237 i #1241, [ENC-143](../diari-de-construccio/ENC-143.md)).
@@ -35,6 +36,8 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 - L'edat mínima d'una activitat es comprova també al taulell, encara que la persona ja tingui fitxa (#1250, [ENC-144 (c)](../diari-de-construccio/ENC-144c.md)).
 - L'avís d'un pagament anul·lat arriba només a qui porta aquella activitat (#1255, [ENC-172 (d)](../diari-de-construccio/ENC-172d.md)).
 - Els PDF de la web surten sense la ubicació de les fotos també quan una foto en porta una altra d'amagada. Pujar-ne continua apagat (#1259, [ENC-065 (b)](../diari-de-construccio/ENC-065b.md)).
+- Als resultats de medi ambient, «1.250» quilos ja es desen com a 1.250. Abans, el punt es llegia com una coma i en quedaven 1,25. Els resultats que ja hi havia no canvien sols: si algun es va escriure amb punt, cal mirar-lo (#1262, [ENC-164](../diari-de-construccio/ENC-164.md)).
+- El registre d'activitat diu el nom de cada dada pròpia i el valor que tenia aquell dia (#1263, [ENC-164](../diari-de-construccio/ENC-164.md)).
 
 ## 28/12/2026
 
@@ -522,4 +525,4 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 
 No s'hi apunten les PR que només són de documentació, de proves, de dades de demostració, del servidor de proves, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964, #981, #994, #998, #999, #1004 a #1014, #1019, #1021 a #1024, #1033, #1042, #1047, #1049, #1051, #1053, #1054, #1076, #1079, #1100, #1103, #1104, #1105, #1122, #1123, #1124, #1132, #1133, #1134, #1163, #1166, #1202, #1217, #1219, #1220, #1221, #1222, #1224, #1225, #1226) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980, #996, #997, #1016, #1017, #1029, #1034, #1038, #1043, #1048, #1052, #1060, #1072, #1078, #1085, #1094, #1099, #1111, #1120, #1131, #1144, #1152, #1153, #1157).
 
-**Revisat fins a la PR #1259, commit `f45ad6c0`** (29/12/2026; amb la #1218 i totes les PR de la #1219 a la #1258).
+**Revisat fins a la PR #1263, commit `XXXXXXXX`** (29/12/2026; amb la #1218 i totes les PR de la #1219 a la #1262).

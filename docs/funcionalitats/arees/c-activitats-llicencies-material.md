@@ -1,6 +1,6 @@
 # C. Activitats, llicències i material
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` f45ad6c0 (29/12/2026). Mòduls: 02 Activitats (cursos i sortides), 06 Llicències i 03 Material. Apps: `activities`, `licences`, `equipment`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` XXXXXXXX (29/12/2026). Mòduls: 02 Activitats (cursos i sortides), 06 Llicències i 03 Material. Apps: `activities`, `licences`, `equipment`.
 
 Des de la #1237, el menú té dos grups: **Cursos** (Cursos, Catàleg de cursos, Passar llista, Reforços, Homologacions i Importació de titulacions) i **Activitats** (Activitats, Calendari, Medi ambient, Llocs, Sol·licituds de baixa i Informes).
 
@@ -48,7 +48,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Registre d'activitat:** `activities.catalogue.type_created` (també una agència), `activities.catalogue.default_mode_changed`, `activities.catalogue.entry_updated` (les característiques), `activities.catalogue.level_created`, `activities.catalogue.active_changed`, `activities.catalogue.project_status_changed`.
 - **Estat:** funciona.
 - **Depèn de:** B (Departaments, centres de cost i comptes) per al departament del projecte; A-92 («Afegeix-ne un de nou»: departament del projecte).
-- **Alimenta:** C-01; C-09; C-10 i C-14 (un projecte acabat no es tria ni es copia); C-24 (nivells i mode); C-43, C-49 i C-50 (nivells i agències); C-51 i C-54 (projectes); C-80; A-92 (se'n pot crear un des del desplegable d'un formulari); C-20 (el tipus que surt a la web).
+- **Alimenta:** C-01; C-09; C-10 i C-14 (un projecte acabat no es tria ni es copia); C-24 (nivells i mode); C-43, C-49 i C-50 (nivells i agències); C-51 i C-54 (projectes); C-80; A-92 (se'n pot crear un des del desplegable d'un formulari); C-20 (el tipus que surt a la web); C-106 (a quins tipus surt un camp).
 
 <a id="c-04"></a>
 ### C-04 · Llocs i centre habitual
@@ -127,13 +127,13 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Responsables d'activitats (AC7, veure i editar).
 - **On:** Cursos → Cursos → «Curs nou» (`/gestio/activitats/curs/nou/`) i Activitats → Activitats → «Activitat nova» (abans «Sortida nova»; `/gestio/activitats/sortida/nova/`)
-- **Entra i surt:** fitxa del catàleg (curs) o tipus, subtipus i projecte no acabat (sortida), títol, descripció, dates, data límit d'inscripció, lloc, punt de trobada, places, preus (amb motiu si no són els estàndard), termini de pagament, «Oberta a no socis» (el nom, des de la #1185), requisits (nivell, especialitats, edat, llicència, mode), responsable, departament i centre de cost, enllaç a la previsió; surt l'activitat en esborrany amb el preu estàndard copiat, el material típic copiat i el cost de material previst. Des de les #1191 i #1192 (ENC-170), a sota de cada data es llegeix el dia de la setmana i si és festiu o tancat (A-91), i «Obre el calendari» (`/gestio/calendari/`) ensenya el mes amb els caps de setmana, els dies del calendari del club i el que ja hi ha programat i el compte pot veure; des de la #1201, en caselles, amb una «F» o una «T» als festius i als dies tancats i el nom de l'activitat. Si es desa un dia festiu o tancat, un missatge ho diu, però es desa igualment. Si en triar el dia l'hora s'ha quedat a les 00:00, també ho avisa. Sota la data límit d'inscripció es llegeix quants dies abans de l'inici és; el camp continua sent una data (P-1277, opció per defecte). Des de la #1249 (ENC-142), en una activitat primer es tria el tipus i el formulari només demana els camps que li toquen (C-03): sense inscripció no hi ha places, data límit ni requisits; sense preu, cap preu; el lloc, si no és de busseig, es pot escriure a mà. Canviar de tipus a mig fer no perd el que ja s'havia escrit. Una activitat amb preu que no és de busseig no té preu estàndard: cal escriure els dos. «Cal llicència vigent» surt marcat d'entrada només en les de busseig (P-1282, opció per defecte).
+- **Entra i surt:** fitxa del catàleg (curs) o tipus, subtipus i projecte no acabat (sortida), títol, descripció, dates, data límit d'inscripció, lloc, punt de trobada, places, preus (amb motiu si no són els estàndard), termini de pagament, «Oberta a no socis» (el nom, des de la #1185), requisits (nivell, especialitats, edat, llicència, mode), responsable, departament i centre de cost, enllaç a la previsió; surt l'activitat en esborrany amb el preu estàndard copiat, el material típic copiat i el cost de material previst. Des de les #1191 i #1192 (ENC-170), a sota de cada data es llegeix el dia de la setmana i si és festiu o tancat (A-91), i «Obre el calendari» (`/gestio/calendari/`) ensenya el mes amb els caps de setmana, els dies del calendari del club i el que ja hi ha programat i el compte pot veure; des de la #1201, en caselles, amb una «F» o una «T» als festius i als dies tancats i el nom de l'activitat. Si es desa un dia festiu o tancat, un missatge ho diu, però es desa igualment. Si en triar el dia l'hora s'ha quedat a les 00:00, també ho avisa. Sota la data límit d'inscripció es llegeix quants dies abans de l'inici és; el camp continua sent una data (P-1277, opció per defecte). Des de la #1249 (ENC-142), en una activitat primer es tria el tipus i el formulari només demana els camps que li toquen (C-03): sense inscripció no hi ha places, data límit ni requisits; sense preu, cap preu; el lloc, si no és de busseig, es pot escriure a mà. Canviar de tipus a mig fer no perd el que ja s'havia escrit. Una activitat amb preu que no és de busseig no té preu estàndard: cal escriure els dos. «Cal llicència vigent» surt marcat d'entrada només en les de busseig (P-1282, opció per defecte). Des de la #1261 (ENC-164), demana també les dades pròpies de la fitxa que toquen al tipus i al subtipus triats (C-106); cap no és obligatòria.
 - **Estats:** activitat nova en «esborrany».
 - **Ajustos i interruptors:** `activities.default_payment_window_hours` (72 h), `activities.default_requirements_mode` («avís»).
 - **Avisos i correus:** des de la #1087 (ENC-087), `avis-canvi-diners` al Tresorer i a la Junta, i l'avís a la safata, si el preu és diferent de l'estàndard, també en un esborrany (F-15). Amb el preu estàndard, o si no n'hi ha cap, no surt.
 - **Registre d'activitat:** `activities.activity.created`.
 - **Estat:** funciona.
-- **Depèn de:** C-01; C-02; C-03; C-04; C-05; C-06; C-80; B (Departaments, centres de cost i comptes); A-92 («Afegeix-ne un de nou»: tipus, lloc i departament); A-91 (l'avís d'un dia festiu o tancat).
+- **Depèn de:** C-01; C-02; C-03; C-04; C-05; C-06; C-80; B (Departaments, centres de cost i comptes); A-92 («Afegeix-ne un de nou»: tipus, lloc i departament); A-91 (l'avís d'un dia festiu o tancat); C-106 (les dades pròpies de la fitxa).
 - **Alimenta:** C-10; C-11; C-12; C-15; C-20; C-21; C-80; C-13; C-14; F-15 (l'avís d'un preu diferent); C-08; C-102 (el calendari).
 
 <a id="c-10"></a>
@@ -141,13 +141,13 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Responsables d'activitats (AC7, veure i editar).
 - **On:** Cursos o Activitats → fitxa → «Edita» (`/gestio/activitats/<id>/edita/`)
-- **Entra i surt:** els mateixos camps que en crear-la; un preu diferent de l'estàndard demana motiu. Només mentre és editable (abans de feta). Des de la #1045, canviar el tipus d'una sortida que segueix la plantilla de material fa sortir l'avís del cost previst (C-15); des de la #1059 (ENC-074, P-1231 = B), també canviar-ne les dates o el lloc, si el cost canvia. Des de la #1082 (ENC-083), les places no poden baixar de les ocupades (confirmades, pendents de pagament i ofertes): la pantalla diu quantes n'hi ha i que abans s'han de cancel·lar inscripcions. Des de la #1096 (ENC-095), en canviar les dates, les peces del club assignades, previstes o ja lliurades, passen als dies nous (C-82) i, si n'hi ha que no hi caben, la pantalla ho diu en desar, amb un avís per a les previstes («Cal tornar a assignar N peces del club…») i un altre per a les lliurades («Hi ha N peces ja lliurades…»). Des de la #1110 (ENC-105, P-1254 = A), els lloguers també passen als dies nous, amb el mateix cost, preu i càrrec, i un tercer avís diu quants se n'han de revisar amb el centre («Cal revisar N lloguers amb el centre…»). El projecte de medi ambient acabat que la sortida ja tenia s'hi conserva; un altre d'acabat no s'hi pot posar (#1109). Des de la #1125 (ENC-114), una sortida també conserva el tipus i el subtipus que ja tenia, encara que després s'hagin desactivat. Des de la #1228 (ENC-179, MAN-85), també el departament i el centre de cost. Les dates tenen el mateix calendari i els mateixos avisos que en crear-la (C-09; #1191 i #1192). Des de la #1249, demana els camps del tipus, com en crear-la.
+- **Entra i surt:** els mateixos camps que en crear-la; un preu diferent de l'estàndard demana motiu. Només mentre és editable (abans de feta). Des de la #1045, canviar el tipus d'una sortida que segueix la plantilla de material fa sortir l'avís del cost previst (C-15); des de la #1059 (ENC-074, P-1231 = B), també canviar-ne les dates o el lloc, si el cost canvia. Des de la #1082 (ENC-083), les places no poden baixar de les ocupades (confirmades, pendents de pagament i ofertes): la pantalla diu quantes n'hi ha i que abans s'han de cancel·lar inscripcions. Des de la #1096 (ENC-095), en canviar les dates, les peces del club assignades, previstes o ja lliurades, passen als dies nous (C-82) i, si n'hi ha que no hi caben, la pantalla ho diu en desar, amb un avís per a les previstes («Cal tornar a assignar N peces del club…») i un altre per a les lliurades («Hi ha N peces ja lliurades…»). Des de la #1110 (ENC-105, P-1254 = A), els lloguers també passen als dies nous, amb el mateix cost, preu i càrrec, i un tercer avís diu quants se n'han de revisar amb el centre («Cal revisar N lloguers amb el centre…»). El projecte de medi ambient acabat que la sortida ja tenia s'hi conserva; un altre d'acabat no s'hi pot posar (#1109). Des de la #1125 (ENC-114), una sortida també conserva el tipus i el subtipus que ja tenia, encara que després s'hagin desactivat. Des de la #1228 (ENC-179, MAN-85), també el departament i el centre de cost. Les dates tenen el mateix calendari i els mateixos avisos que en crear-la (C-09; #1191 i #1192). Des de la #1249, demana els camps del tipus, com en crear-la. Des de la #1261 (ENC-164), també les dades pròpies de la fitxa (C-106), que es llegeixen a la fitxa de l'activitat. Un camp que ja no es demana conserva el valor i s'hi continua veient. Si algú el desactiva mentre un altre l'omple, la pantalla diu que aquella dada no s'ha desat (#1262).
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** `canvi-programa`, i l'avís a la safata, a cada inscrit amb plaça, si canvien les dates, el lloc o el punt de trobada (des de la #1082; un per desat). `avis-canvi-diners` al Tresorer i a la Junta, i l'avís a la safata, si canvia el preu o l'estàndard i el preu queda diferent de l'estàndard (des de la #1087; F-15).
 - **Registre d'activitat:** `activities.activity.updated` (una entrada per camp, amb el valor anterior).
 - **Estat:** funciona.
-- **Depèn de:** C-03 (els projectes i els tipus que es poden triar); C-09; C-14; C-08; F-18 (text dels correus); A-92 («Afegeix-ne un de nou»: tipus, lloc i departament); A-91 (l'avís d'un dia festiu o tancat); B-53 (el departament i el centre de cost que conserva); C-104 (les dates canviades des del calendari).
+- **Depèn de:** C-03 (els projectes i els tipus que es poden triar); C-09; C-14; C-08; F-18 (text dels correus); A-92 («Afegeix-ne un de nou»: tipus, lloc i departament); A-91 (l'avís d'un dia festiu o tancat); B-53 (el departament i el centre de cost que conserva); C-104 (les dates canviades des del calendari); C-106 (les dades pròpies de la fitxa).
 - **Alimenta:** C-20; C-24; C-80 (el botó «Material típic» de la fitxa, amb MT5); C-15 (l'avís del cost, en canviar el tipus de sortida, les dates o el lloc); A-89 (l'avís a la safata de l'alumne); C-82 (els dies del material); F-15 (l'avís d'un preu diferent); C-99 (només si es pot editar).
 
 <a id="c-11"></a>
@@ -211,13 +211,13 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Responsables d'activitats (AC7, veure i editar).
 - **On:** Cursos o Activitats → fitxa → «Duplica» amb la data d'inici nova (`/gestio/activitats/<id>/`); des de la #1150 (ENC-125), també a la fila del llistat, en una finestra. En acabar, obre l'esborrany nou
-- **Entra i surt:** data d'inici; surt una còpia en esborrany amb dates desplaçades, preus, requisits, programa, sessions i instructors (sense els que ja no poden fer classe ni els llocs desactivats), i el material típic. Des de la #1037, la còpia surt amb el cost de material previst calculat amb el seu material (C-15), sense heretar la correcció, el motiu ni l'avís de l'original; abans, sortia sense cost. Des de la #1109, la còpia d'una sortida d'un projecte ja acabat surt sense projecte, i un avís ho diu (P-1260 = A, provisional).
+- **Entra i surt:** data d'inici; surt una còpia en esborrany amb dates desplaçades, preus, requisits, programa, sessions i instructors (sense els que ja no poden fer classe ni els llocs desactivats), i el material típic. Des de la #1037, la còpia surt amb el cost de material previst calculat amb el seu material (C-15), sense heretar la correcció, el motiu ni l'avís de l'original; abans, sortia sense cost. Des de la #1109, la còpia d'una sortida d'un projecte ja acabat surt sense projecte, i un avís ho diu (P-1260 = A, provisional). Des de la #1261 (ENC-164), copia les dades pròpies de la fitxa que encara es demanen (C-106); les dels resultats, no.
 - **Estats:** còpia en «esborrany».
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** des de la #1087 (ENC-087), `avis-canvi-diners` al Tresorer i a la Junta, i l'avís a la safata, si la còpia porta un preu diferent de l'estàndard (F-15).
 - **Registre d'activitat:** `activities.activity.duplicated`.
 - **Estat:** funciona.
-- **Depèn de:** C-09; C-08; C-03 (si el projecte és acabat).
+- **Depèn de:** C-09; C-08; C-03 (si el projecte és acabat); C-106 (les dades pròpies de la fitxa).
 - **Alimenta:** C-10; C-80 (copia el material típic de l'original); C-15 (el cost de la còpia); F-15 (l'avís d'un preu diferent).
 
 <a id="c-15"></a>
@@ -821,13 +821,13 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Resp. cursos, Administrador i President (AC14, veure i editar); Junta (AC14, veure).
 - **On:** des de la #1248 (ENC-146): Cursos o Activitats → fitxa d'una activitat de medi ambient → pestanya «Impacte ambiental» (`/gestio/activitats/<id>/medi-ambient/`, la mateixa adreça d'abans)
-- **Entra i surt:** quilos de residus, espècies observades (una per línia) i observacions, quan la sortida ja s'ha fet. Un registre per sortida, que es pot corregir. Res no es publica. Des de la #1248, abans del dia la pestanya ja s'obre i diu des de quan s'hi podran posar els resultats. Des de la #1258 hi ha també el fil de comentaris amb fitxers (C-105); qui només té AC7 hi veu el fil i cap resultat.
+- **Entra i surt:** quilos de residus, espècies observades (una per línia) i observacions, quan la sortida ja s'ha fet. Un registre per sortida, que es pot corregir. Res no es publica. Des de la #1248, abans del dia la pestanya ja s'obre i diu des de quan s'hi podran posar els resultats. Des de la #1258 hi ha també el fil de comentaris amb fitxers (C-105); qui només té AC7 hi veu el fil i cap resultat. Des de la #1261 (ENC-164), hi ha també les dades pròpies del club que toquen a l'activitat (C-106); si en falta una d'obligatòria, els resultats no es poden desar. Des de la #1262, el punt de milers s'entén: «1.250» són 1.250 kg (abans es desava 1,25 kg) i «12.5» continua sent dotze i mig. Els resultats que es van desar abans no es corregeixen sols. Si dues persones els desen alhora, val l'última (P-1346, opció per defecte).
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
-- **Registre d'activitat:** `activities.environment.results_recorded`, `activities.environment.results_updated`.
+- **Registre d'activitat:** `activities.environment.results_recorded`, `activities.environment.results_updated` (una entrada per dada pròpia, amb el nom i el valor d'aquell dia).
 - **Estat:** funciona.
-- **Depèn de:** C-12; C-03.
+- **Depèn de:** C-12; C-03; C-106 (les dades pròpies dels resultats).
 - **Alimenta:** C-52; C-53; C-54; C-105 (el fil de comentaris).
 
 <a id="c-52"></a>
@@ -872,18 +872,32 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Depèn de:** C-51 (la pestanya «Impacte ambiental»); C-53 (els PDF d'abans, al mateix fil); F-13 (els formats que s'admeten).
 - **Alimenta:** A-35 (els fitxers del fil); C-60 (els comentaris d'una persona).
 
+<a id="c-106"></a>
+### C-106 · Dades pròpies: els camps que afegeix el club
+
+- **Qui:** Responsables d'activitats (AC6, veure i editar; sense edició, la pàgina no s'obre).
+- **On:** des de la #1260 (ENC-164): Cursos → Catàleg de cursos → «Dades pròpies» (`/gestio/activitats/cataleg/dades-propies/`)
+- **Entra i surt:** nom del camp, ajuda, tipus de dada (nombre amb unitat, import en euros, text curt o llarg, sí o no, data, una opció d'una llista, o una o més), ordre, si és obligatori, on surt (als resultats d'«Impacte ambiental» o a la fitxa de l'activitat) i a quins tipus d'activitat o subtipus de medi ambient; si no se'n marca cap, surt a totes, i un curs només té els que surten a totes. Un camp no s'esborra: es desactiva, ja no es demana, i els valors es continuen veient i sumant. Canviar-ne el nom no toca cap valor. Amb algun valor desat, no se'n pot canviar el tipus de dada, la unitat ni on surt (P-1343, opció per defecte), i mai no es pot treure una opció que alguna activitat ja té. Només pot ser obligatori un camp dels resultats (P-1344, opció per defecte). Són dades internes: no surten a la web, als correus ni al dashboard. La pàgina avisa que no s'hi posen dades de salut ni de persones; el sistema no ho pot comprovar.
+- **Estats:** actiu ↔ desactivat.
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `activities.catalogue.type_created`, `activities.catalogue.entry_updated` (cada canvi, amb el valor anterior), `activities.catalogue.active_changed`.
+- **Estat:** funciona.
+- **Depèn de:** C-03 (els tipus i els subtipus).
+- **Alimenta:** C-09 i C-10 (els camps de la fitxa); C-14 (els que es copien); C-51 (els camps dels resultats); C-54 (les sumes i el fitxer).
+
 <a id="c-54"></a>
 ### C-54 · Medi ambient: resultats i projectes (abans «Resultats de totes les sortides»)
 
 - **Qui:** Resp. cursos, Administrador i President (AC14, veure i editar); Junta (AC14, veure).
 - **On:** des de la #1237, Activitats → Medi ambient; des de les #1251 i #1252 (ENC-147), amb tres pestanyes: Resultats (`/gestio/medi-ambient/`), Projectes (`/gestio/medi-ambient/projectes/`; fitxa `/gestio/activitats/projectes/<id>/`) i Documents (C-55)
-- **Entra i surt:** **Resultats:** es busca per activitat, lloc o espècie i es filtra per dates, subtipus i projecte; surten les activitats, els quilos de residus i les espècies, amb els totals del que hi ha filtrat per projecte o per subtipus, i un CSV de la taula que es veu (sense fila al registre). **Projectes:** l'estat, quantes activitats i quants quilos porta cadascun, amb cerca. Cap persona.
+- **Entra i surt:** **Resultats:** es busca per activitat, lloc o espècie i es filtra per dates, subtipus i projecte; surten les activitats, els quilos de residus i les espècies, amb els totals del que hi ha filtrat per projecte o per subtipus, i un CSV de la taula que es veu (sense fila al registre). **Projectes:** l'estat, quantes activitats i quants quilos porta cadascun, amb cerca. Cap persona. Des de la #1262 (ENC-164), cada dada pròpia dels resultats que és un nombre o un import (C-106) té la seva suma del que hi ha filtrat, també per projecte i per subtipus, i mai barrejada amb una altra. El CSV té una columna per camp, amb la unitat al títol, també dels desactivats que tenen algun valor; un nombre negatiu hi porta un apòstrof al davant, com a tots els fitxers, i el full de càlcul no el suma. Les dades de la fitxa no surten ni a les sumes ni al CSV (P-1345, opció per defecte).
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
-- **Depèn de:** C-51; C-55; C-03.
+- **Depèn de:** C-51; C-55; C-03; C-106 (les dades pròpies que se sumen).
 - **Alimenta:** D (Sol·licituds d'ajut, justificació d'un projecte; no hi ha cap enllaç automàtic).
 
 <a id="c-55"></a>
