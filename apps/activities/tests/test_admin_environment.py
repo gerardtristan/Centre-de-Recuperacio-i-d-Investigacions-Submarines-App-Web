@@ -75,8 +75,9 @@ def test_a_negative_amount_is_rejected(login_as, manager):  # noqa: F811
 def test_only_environmental_outings_and_only_with_ac14(login_as, make_admin, manager, project):  # noqa: F811
     client = login_as(manager, AREA_ADMIN)
     assert client.get(results(an_outing(manager))).status_code == 404
+    account = make_admin(Role.Code.INSTRUCTOR)  # ni AC14 ni AC7 (amb AC7, el fil: ENC-146)
     treasurer = login_as(make_admin(Role.Code.TREASURER), AREA_ADMIN)
-    assert treasurer.get(results(env_outing(manager))).status_code == 404
+    assert login_as(account, AREA_ADMIN).get(results(env_outing(manager))).status_code == 404
     project_page = reverse("administration:environmental_project", args=[project.pk])
     assert treasurer.get(project_page).status_code == 404
 
@@ -103,8 +104,8 @@ def test_the_old_link_opens_the_tab_and_the_two_tabs_link_to_each_other(login_as
 
 def test_the_tab_only_shows_to_who_can_open_it(login_as, make_admin, manager):  # noqa: F811
     outing = env_outing(manager)
-    treasurer = login_as(make_admin(Role.Code.TREASURER), AREA_ADMIN)  # AC7, sense AC14
-    assert "Impacte ambiental" not in text(treasurer.get(detail(outing)))
+    treasurer = login_as(make_admin(Role.Code.TREASURER), AREA_ADMIN)  # AC7, sense AC14: el fil
+    assert f'href="{results(outing)}">Impacte ambiental' in text(treasurer.get(detail(outing)))
     board = login_as(make_admin(Role.Code.BOARD), AREA_ADMIN)  # AC14, sense AC7
     assert ">Resum</a>" not in text(board.get(results(outing)))
     other = an_outing(manager)  # no és de medi ambient

@@ -1047,6 +1047,71 @@ class ResearchDocument(models.Model):
         return self.title
 
 
+class ActivityComment(models.Model):
+    """Comentari al fil «Comentaris i fitxers» d'una activitat de medi ambient (ENC-146;
+    RN-M02-68). Intern: no surt a la web ni a cap consulta. Retirat, la fila i els fitxers es
+    conserven, però ningú no el veu ni els obre."""
+
+    activity = models.ForeignKey(
+        Activity, on_delete=models.PROTECT, related_name="comments", verbose_name=_("activitat")
+    )
+    text = models.TextField(_("text"))
+    author = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
+        verbose_name=_("autor"),
+    )  # fmt: skip
+    created_at = models.DateTimeField(_("publicat"), auto_now_add=True)
+    # La clau del formulari: un doble clic o un reenviament no en crea dos.
+    submission = models.UUIDField(
+        _("clau d'enviament"), default=uuid.uuid4, unique=True, editable=False
+    )
+    withdrawn_at = models.DateTimeField(_("retirat el"), null=True, blank=True)
+    withdrawn_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True,
+        related_name="+", verbose_name=_("retirat per"),
+    )  # fmt: skip
+    withdrawn_reason = models.CharField(_("motiu de la retirada"), max_length=300, blank=True)
+
+    class Meta:
+        verbose_name = _("comentari d'una activitat")
+        verbose_name_plural = _("comentaris d'una activitat")
+        ordering = ["created_at", "pk"]
+        constraints = [
+            models.CheckConstraint(condition=~Q(text=""), name="activity_comment_has_text"),
+            models.CheckConstraint(
+                condition=Q(withdrawn_at=None, withdrawn_by=None, withdrawn_reason="")
+                | (Q(withdrawn_at__isnull=False, withdrawn_by__isnull=False)
+                   & ~Q(withdrawn_reason="")),
+                name="activity_comment_withdrawn_has_reason",
+            ),
+        ]  # fmt: skip
+
+    def __str__(self):
+        return _("Comentari %(number)s") % {"number": self.pk}
+
+
+class ActivityCommentFile(models.Model):
+    """Fitxer d'un comentari (`core.files`, tipus `activity_file`), xifrat."""
+
+    comment = models.ForeignKey(
+        ActivityComment, on_delete=models.PROTECT, related_name="files",
+        verbose_name=_("comentari"),
+    )  # fmt: skip
+    file = models.OneToOneField(
+        "core.PrivateFile", on_delete=models.PROTECT, related_name="+", verbose_name=_("fitxer")
+    )
+    # El nom que tenia, només per ensenyar-lo al fil: el de la descàrrega el posa el codi.
+    name = models.CharField(_("nom"), max_length=255)
+
+    class Meta:
+        verbose_name = _("fitxer d'un comentari")
+        verbose_name_plural = _("fitxers d'un comentari")
+        ordering = ["pk"]
+
+    def __str__(self):
+        return self.name
+
+
 class Enrolment(models.Model):
     """Inscripció d'una persona a una activitat (M02-6; RN-M02-03, RN-M02-04 i RN-M02-07). El model
     arriba amb la T-M02-10 (confirmar-la quan es paga el càrrec); inscriure's és de la T-M02-11.

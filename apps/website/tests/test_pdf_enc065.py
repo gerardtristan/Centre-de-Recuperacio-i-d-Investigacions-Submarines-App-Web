@@ -146,19 +146,75 @@ def jpeg() -> bytes:
     return out.getvalue()
 
 
-@pytest.mark.parametrize("chained", [False, True])
+@pytest.mark.parametrize("chained", [False, True, "referenced"])
 def test_a_photo_inside_the_pdf_loses_its_exif_and_gps_and_nothing_else(chained):
     source = jpeg()
     assert source.count(AUTHOR.encode()) == 2
     if chained:  # la foto, comprimida a més amb Flate
         filters = ArrayObject([name("/FlateDecode"), name("/DCTDecode")])
-        cleaned = pdf_clean.clean(photo_pdf(zlib.compress(source), filters))
+        document = photo_pdf(zlib.compress(source), filters)
+        if chained == "referenced":  # els noms dels filtres, en uns altres objectes
+            writer = PdfWriter(clone_from=io.BytesIO(document))
+            photo = writer.pages[0]["/Resources"]["/XObject"]["/Foto"]
+            photo[name("/Filter")] = ArrayObject(writer._add_object(each) for each in filters)
+            out = io.BytesIO()
+            writer.write(out)
+            document = out.getvalue()
+        cleaned = pdf_clean.clean(document)
     else:
         cleaned = pdf_clean.clean(photo_pdf(source))
     stored = PdfReader(io.BytesIO(cleaned)).pages[0]["/Resources"]["/XObject"]["/Foto"].get_data()
     assert AUTHOR.encode() not in stored
     before, after = Image.open(io.BytesIO(source)), Image.open(io.BytesIO(stored))
     assert not after.getexif() and before.tobytes() == after.tobytes()
+
+
+def test_a_second_photo_after_the_first_does_not_stay_in_the_pdf():
+    """Alguns mòbils n'enganxen una altra al final, amb el seu GPS. En el procés a part, com a la
+    web."""
+    source = photo_pdf(jpeg() + jpeg())
+    assert source.count(AUTHOR.encode()) == 4
+    cleaned = media._clean_pdf(source)
+    assert AUTHOR.encode() not in cleaned and b"Exif" not in cleaned
+    stored = PdfReader(io.BytesIO(cleaned)).pages[0]["/Resources"]["/XObject"]["/Foto"].get_data()
+    assert Image.open(io.BytesIO(stored)).tobytes() == Image.open(io.BytesIO(jpeg())).tobytes()
+
+
+def inline_pdf(where: str, filters: str) -> bytes:
+    """La foto, escrita dins del contingut i no com un objecte a part."""
+    code = b"q BI /W 40 /H 30 /CS /RGB /BPC 8 /F %s ID " % filters.encode() + jpeg() + b" EI Q"
+    content = StreamObject()
+    content._data = zlib.compress(code)
+    content[name("/Filter")] = name("/FlateDecode")
+    writer = PdfWriter()
+    page = writer.add_blank_page(200, 200)
+    if where == "form":
+        box = ArrayObject(NumberObject(n) for n in (0, 0, 9, 9))
+        content.update(dictionary(Type=name("/XObject"), Subtype=name("/Form"), BBox=box))
+        page[name("/Resources")] = dictionary(XObject=dictionary(F0=writer._add_object(content)))
+    else:
+        page[name("/Contents")] = ArrayObject([writer._add_object(content)])
+    out = io.BytesIO()
+    writer.write(out)
+    return out.getvalue()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("where", ["page", "form"])
+@pytest.mark.parametrize("filters", ["/DCT", "[/DCTDecode]", "[/A85 /DCT]"])
+def test_a_photo_written_inside_the_page_is_rejected_with_what_to_do(editor, where, filters):
+    with pytest.raises(ValidationError, match="imprimeix-lo a PDF"):
+        upload(editor, inline_pdf(where, filters))
+    assert not MediaAsset.objects.exists()
+
+
+def test_a_word_or_a_name_like_the_filter_is_not_a_photo():
+    writer = PdfWriter()
+    page = writer.add_blank_page(200, 200)
+    page[name("/Contents")] = writer._add_object(stream("BT (DCT) Tj ET /DCT1 Do"))
+    out = io.BytesIO()
+    writer.write(out)
+    assert pdf_clean.clean(out.getvalue())
 
 
 def test_an_earlier_version_kept_inside_the_file_is_not_copied():

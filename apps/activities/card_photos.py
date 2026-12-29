@@ -26,7 +26,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from PIL import Image
 
-from apps.core import audit, business_settings, files
+from apps.core import audit, business_settings, files, jpeg
 from apps.core.models import PrivateFile
 
 from . import catalogue
@@ -42,8 +42,7 @@ _EXTENSION = {"image/jpeg": "jpg", "image/png": "png", "application/pdf": "pdf"}
 _PIL_FORMAT = {"image/jpeg": "JPEG", "image/png": "PNG"}
 MAX_SIDE = 2000  # px del costat llarg: prou per llegir el carnet (mida tècnica, RN-M02-47)
 
-# JPEG: APP1 (EXIF i XMP), APP13 (IPTC) i COM (comentaris). PNG: fragments de text, EXIF i data.
-_JPEG_DROP = {0xE1, 0xED, 0xFE}
+# PNG: fragments de text, EXIF i data. Els del JPEG són a `core.jpeg`.
 _PNG_DROP = {b"eXIf", b"tEXt", b"zTXt", b"iTXt", b"tIME"}
 
 
@@ -52,24 +51,10 @@ def _broken():
 
 
 def strip_jpeg(data: bytes) -> bytes:
-    """El JPEG sense els segments de metadades; la imatge (des de SOS) es copia tal qual."""
-    out, i = bytearray(data[:2]), 2
-    while i + 4 <= len(data):
-        if data[i] != 0xFF:
-            raise _broken()
-        marker = data[i + 1]
-        if marker == 0xFF:  # farciment
-            i += 1
-            continue
-        if marker == 0xDA:  # SOS: d'aquí al final són dades de la imatge
-            return bytes(out + data[i:])
-        length = int.from_bytes(data[i + 2 : i + 4], "big")
-        if length < 2 or i + 2 + length > len(data):
-            raise _broken()
-        if marker not in _JPEG_DROP:
-            out += data[i : i + 2 + length]
-        i += 2 + length
-    raise _broken()
+    try:
+        return jpeg.strip_jpeg(data)
+    except ValueError:
+        raise _broken() from None
 
 
 def strip_png(data: bytes) -> bytes:

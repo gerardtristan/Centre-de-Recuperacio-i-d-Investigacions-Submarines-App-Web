@@ -19,7 +19,6 @@
     {% if desk_link and has.has_enrolment %}<a class="boto" href="{% url 'administration:activity_desk_enrolment' activity.pk %}">{% translate "Inscripció presencial" %}</a>{% endif %}
     {% if schedule_link %}<a class="boto" href="{% url 'administration:activity_schedule' activity.pk %}">{% translate "Horari per imprimir" %}</a>{% endif %}
     {% if typical_link and has.is_diving %}<a class="boto" href="{% url 'administration:equipment_activity_typical' activity.pk %}">{% translate "Material típic" %}</a>{% endif %}
-    {% if environment_link %}<a class="boto" href="{% url 'administration:activity_environment' activity.pk %}">{% translate "Resultats ambientals" %}</a>{% endif %}
     {% if can_message and has.has_enrolment %}<a class="boto" href="{% url 'administration:activity_message' activity.pk %}">{% translate "Missatge als inscrits" %}</a>{% endif %}
   </div>
 

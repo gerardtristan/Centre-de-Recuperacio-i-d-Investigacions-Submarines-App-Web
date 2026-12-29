@@ -669,7 +669,49 @@ def test_the_copy_is_the_same_document():
         with zipfile.ZipFile(io.BytesIO(package)) as opened:
             return [(e.filename, e.compress_type, opened.read(e)) for e in opened.infolist()]
 
-    assert parts(copy) == parts(out.getvalue())
+    source = {name: rest for name, *rest in parts(out.getvalue())}
+    source["docProps/core.xml"][1] = source["docProps/core.xml"][1].replace(b">openpyxl<", b"><")
+    assert {name: rest for name, *rest in parts(copy)} == source  # tret de qui l'ha escrit
+
+
+def test_the_copy_does_not_say_who_wrote_it_and_keeps_the_title():
+    from openpyxl import Workbook, load_workbook
+
+    author, out, book = "Autora Inventada", io.BytesIO(), Workbook()
+    book.properties.creator = book.properties.lastModifiedBy = author
+    book.properties.title = "Cens de prova"
+    book.save(out)
+    manager = f"<Properties><Company>Club</Company><Manager>{author}</Manager></Properties>"
+    word = ooxml(  # el full de dins és el d'un gràfic
+        extra=[
+            ("docProps/app.xml", manager),
+            (
+                "package/services/metadata/core-properties/0a1b.psmdcp",
+                f"<c:coreProperties><dc:creator>{author}</dc:creator></c:coreProperties>",
+            ),
+            ("word/embeddings/full.xlsx", out.getvalue()),
+        ]
+    )
+    meta = "".join(
+        f"<{tag}>{author}</{tag}>" for tag in ("dc:creator", "meta:initial-creator", "dc:title")
+    )
+    note = odf(extra=[("meta.xml", f"<m>{meta}</m>".replace(f"{author}</dc:t", "Cens</dc:t"))])
+
+    def everything(package):
+        with zipfile.ZipFile(io.BytesIO(package)) as opened:
+            parts = [opened.read(name) for name in opened.namelist()]
+        return b"".join(everything(p) if p.startswith(b"PK") else p for p in parts)
+
+    for name, content, kind, kept in (
+        ("full.xlsx", out.getvalue(), XLSX, b"Cens de prova"),
+        ("memoria.docx", word, DOCX, b"<Company>Club<"),
+        ("nota.odt", note, ODT, b"<dc:title>Cens<"),
+    ):
+        copy = office_files.clean_copy(io.BytesIO(content), len(content))
+        assert author.encode() in everything(content) and author.encode() not in everything(copy)
+        assert kept in everything(copy) and validate(name, copy) == kind
+    copy = office_files.clean_copy(out, out.tell())
+    assert load_workbook(io.BytesIO(copy)).properties.title == "Cens de prova"
 
 
 def test_the_copy_of_an_odf_puts_its_type_first_and_uncompressed():

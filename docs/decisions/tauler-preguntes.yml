@@ -385,6 +385,19 @@ opcions:
       un curs oblidat no hi quedaria per sempre, però tampoc no ho veuria ningú.
     data: 2026-12-29
 
+  P-1335:
+    opcions:
+      A: "L'activitat, la data i quants fitxers porta cada comentari, sense el text."
+      B: "També el text, tal com es va escriure."
+      C: "També el text, però només si qui atén la sol·licitud l'ha revisat, com les notes de l'administració."
+    recomanada: C
+    perque: >-
+      El text és de qui l'ha escrit, i té dret a demanar-lo, però pot parlar d'altres persones. Mentre no es
+      respongui, l'exportació diu que hi ha el comentari i no n'ensenya el text. A més, després d'un esborrat, el
+      nom d'un fitxer, les propietats d'un PDF o els comentaris de dins d'un document encara poden portar un nom:
+      caldria que qui atén l'esborrat també els mirés.
+    data: 2026-12-29
+
   P-1336:
     opcions:
       A: "Res, mentre cap rol no estigui en aquest cas."
@@ -394,6 +407,15 @@ opcions:
     recomanada: A
     perque: >-
       Avui cap rol no té aquest permís limitat. Si algun dia en crees un, la bona és la B, i és una feina petita.
+    data: 2026-12-29
+
+  P-1337:
+    opcions:
+      A: "Sí: es rebutja, amb un missatge que diu com refer el PDF, i la regla del pla ho diu."
+      B: "No: s'accepta, encara que la foto pugui portar el lloc on s'ha fet."
+    recomanada: A
+    perque: >-
+      Un PDF de la web el pot baixar tothom. El cas és molt poc habitual, i refer el PDF costa un minut.
     data: 2026-12-29
 
 noves:

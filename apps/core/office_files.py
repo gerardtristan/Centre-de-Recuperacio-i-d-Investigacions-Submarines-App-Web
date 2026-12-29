@@ -64,6 +64,14 @@ MAX_DECLARATION_BYTES = 1024 * 1024
 MAX_RELATIONSHIPS_BYTES = 4 * 1024 * 1024
 _CHUNK = 64 * 1024
 
+# Les propietats del document (Office i LibreOffice) i, d'elles, les que diuen qui l'ha fet. El
+# títol i la resta es queden: una portada del Word els ensenya.
+_PROPERTIES = ("docprops/core.xml", "docprops/app.xml", ".psmdcp", "meta.xml")
+_AUTHOR = re.compile(
+    rb"(<(?:[\w.-]+:)?(?:creator|lastModifiedBy|Manager|initial-creator|printed-by)"
+    rb"(?:\s[^<>]*)?>)[^<]+(?=</)"
+)
+
 _CONTENT_TYPES = "[content_types].xml"
 _MIMETYPE = "mimetype"
 _MANIFEST = "meta-inf/manifest.xml"
@@ -168,9 +176,10 @@ def package_type(source, size: int) -> str:
 
 
 def clean_copy(source, size: int) -> bytes:
-    """El mateix document, refet només amb les parts que s'han mirat: és el que s'ha de desar.
-    Torna a passar la comprovació (`ValidationError`), i amb ella els límits: mai no copia res sense
-    mirar.
+    """El mateix document, refet només amb les parts que s'han mirat i sense l'autor a les
+    propietats: és el que s'ha de desar. Torna a passar la comprovació (`ValidationError`), i amb
+    ella els límits: mai no copia res sense mirar. El nom de qui ha fet un comentari o un canvi
+    marcat a dins del document s'hi queda.
     """
     package_type(source, size)
     return _rebuild(source)
@@ -194,6 +203,9 @@ def _rebuild(source) -> bytes:
                 chunk = content.read(_CHUNK)
                 if chunk.startswith(ZIP_MAGIC):  # un document de dins
                     chunk = _rebuild(io.BytesIO(chunk + content.read()))
+                elif entry.filename.lstrip("/").lower().endswith(_PROPERTIES):
+                    # shortcut: només els primers 64 KB; unes propietats de debò en són 1 o 2
+                    chunk = _AUTHOR.sub(rb"\1", chunk)
                 while chunk:
                     target.write(chunk)
                     chunk = content.read(_CHUNK)

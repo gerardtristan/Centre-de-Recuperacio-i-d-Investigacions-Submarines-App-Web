@@ -472,6 +472,15 @@ MAP = {
     ),
     "test_insignia_protegit_dx309.py": ("static/css/avisador.css",),
     "test_menu_socis_dx310.py": ("apps/accounts/navigation.py",),
+    # ENC-146 (b): els comentaris amb fitxers, a la pestanya «Impacte ambiental»
+    "test_comentaris_enc146.py": (
+        "apps/activities/comments.py",
+        "apps/activities/views/environment.py",
+        "templates/activities/environment_results.html",
+        "templates/core/_fil_comentaris.html",
+        "static/css/fil.css",
+        "static/js/fil.js",
+    ),
     "test_activitats_medi_ambient.py": (
         "apps/activities/views/environment.py",
         "templates/activities/environment_results.html",

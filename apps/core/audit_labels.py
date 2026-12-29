@@ -293,6 +293,8 @@ ACTION_LABELS = {
     "activities.certification.rejected": _("Titulació declarada rebutjada"),
     "activities.certification.verified": _("Titulació verificada"),
     "activities.certification.withdrawn": _("Titulació declarada retirada per la persona"),
+    "activities.comment.published": _("Comentari d'una activitat publicat"),
+    "activities.comment.withdrawn": _("Comentari d'una activitat retirat"),
     "activities.enrolment.confirmed": _("Inscripció confirmada"),
     "activities.enrolment.created": _("Inscripció creada"),
     "activities.enrolment.leave_requested": _("Baixa d'una inscripció demanada"),

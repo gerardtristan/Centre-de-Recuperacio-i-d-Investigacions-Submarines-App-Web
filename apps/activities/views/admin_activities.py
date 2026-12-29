@@ -36,9 +36,9 @@ from apps.members import services as people
 from .. import (
     cancellation,
     closing,
+    comments,
     duplicate,
     enrolment,
-    environment,
     material_cost,
     reinforcement,
     services,
@@ -57,7 +57,6 @@ from ..models import Activity, OutingType, SpecialitiesRule, TrainingCatalogueEn
 from ..permissions import (
     CATALOGUE,
     ENROL_IN_PERSON,
-    ENVIRONMENT,
     MANAGE,
     MATERIAL_COST,
     MATERIAL_COST_FIELD,
@@ -533,9 +532,8 @@ def _detail(
         "typical_link": has_perm(request.user, TYPICAL_EQUIPMENT, activity),  # ENC-036
         "participants_link": has_perm(request.user, PARTICIPANTS, activity),  # AC8 (P-1080 B)
         "schedule_link": has_perm(request.user, REPORTS, activity),  # AC20 (T-M02-24b)
-        # T-M02-20b: resultats d'una sortida de medi ambient (AC14)
-        "environment_link": environment.is_environmental(activity)
-        and has_perm(request.user, ENVIRONMENT),
+        # T-M02-20b i ENC-146: la pestanya «Impacte ambiental» (AC14, o AC7 pels comentaris)
+        "environment_link": comments.can_see(request.user, activity),
         # T-M02-21c: el missatge als inscrits (AC15)
         "can_message": has_perm(request.user, MESSAGE, activity, write=True),
         "material": _material_cost(request, activity, material_form),

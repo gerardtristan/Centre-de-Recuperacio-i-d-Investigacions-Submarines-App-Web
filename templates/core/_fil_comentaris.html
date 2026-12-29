@@ -1,4 +1,4 @@
-{% load i18n icones %}{# ENC-146 (design-system §6.46), «Comentaris i fitxers». `fil`: {comentaris: [{id, autor, data (date), text, fitxers: [{nom, url, imatge}], pot_retirar, retira_url}], pot_publicar, publicar_url, accept, ajuda_fitxers, text (el que s'havia escrit), error}. Un comentari retirat no s'hi passa. `pot_publicar` i `pot_retirar` els decideix el servidor amb els permisos; sense adreça, el botó queda desactivat. Calen fil.css i fil.js. #}
+{% load i18n icones %}{# ENC-146 (design-system §6.46), «Comentaris i fitxers». `fil`: {comentaris: [{id, autor, data (date), text, fitxers: [{nom, url, imatge}], document (un document sol, sense comentari), pot_retirar, retira_url, motiu i error (la retirada que el servidor ha rebutjat: arriba oberta)}], pot_publicar, publicar_url, accept, ajuda_fitxers, text (el que s'havia escrit), error}. Un comentari retirat no s'hi passa. `pot_publicar` i `pot_retirar` els decideix el servidor amb els permisos; sense adreça, el botó queda desactivat. Calen fil.css i fil.js. #}
 <section class="targeta fil" aria-labelledby="fil-titol">
   <h2 id="fil-titol">{% translate "Comentaris i fitxers" %}</h2>
   {% if fil.comentaris %}
@@ -15,15 +15,16 @@
               </ul>
             {% endif %}
             {% if c.pot_retirar %}
-              <details data-dialeg="{% translate 'Vols retirar el comentari?' %}">
-                <summary>{% translate "Retira el comentari" %}<span class="visualment-amagat">: {{ c.autor }}, {{ c.data|date:"d/m/Y" }}</span></summary>
+              <details data-dialeg="{% if c.document %}{% translate 'Vols retirar el document?' %}{% else %}{% translate 'Vols retirar el comentari?' %}{% endif %}"{% if c.error %} open{% endif %}>
+                <summary>{% if c.document %}{% translate "Retira el document" %}{% else %}{% translate "Retira el comentari" %}{% endif %}<span class="visualment-amagat">: {{ c.autor }}, {{ c.data|date:"d/m/Y" }}</span></summary>
                 <form class="formulari" method="post" action="{{ c.retira_url }}">
                   {% csrf_token %}
-                  <p>{% translate "Deixarà de veure's i els seus fitxers ja no s'obriran." %}</p>
+                  {% if c.error %}<p class="avis avis-error" role="alert">{{ c.error }}</p>{% endif %}
+                  <p>{% if c.document %}{% translate "Deixarà de veure's i ja no es podrà obrir." %}{% else %}{% translate "Deixarà de veure's i els seus fitxers ja no s'obriran." %}{% endif %}</p>
                   <div class="camp">
                     <label for="fil-motiu-{{ c.id }}">{% translate "Motiu" %}</label>
-                    <textarea id="fil-motiu-{{ c.id }}" name="motiu" rows="2" required aria-describedby="fil-motiu-ajuda-{{ c.id }}"></textarea>
-                    <p class="ajuda" id="fil-motiu-ajuda-{{ c.id }}">{% translate "Queda al registre d'activitat." %}</p>
+                    <textarea id="fil-motiu-{{ c.id }}" name="motiu" rows="2" required aria-describedby="fil-motiu-ajuda-{{ c.id }}">{{ c.motiu }}</textarea>
+                    <p class="ajuda" id="fil-motiu-ajuda-{{ c.id }}">{% translate "Queda al registre d'activitat. No hi escriguis dades personals ni de salut." %}</p>
                   </div>
                   <div class="accions"><button type="button" class="boto" data-tanca hidden>{% translate "Deixa'l" %}</button><button type="submit" class="boto boto-perill"{% if not c.retira_url %} disabled{% endif %}>{% translate "Retira'l" %}</button></div>
                 </form>
