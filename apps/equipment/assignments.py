@@ -23,9 +23,9 @@ CA-M03-02, 03, 04 i 06; MT6).
 - Només per a inscripcions confirmades. Amb l'abast «les seves sessions» (instructor), només a les
   activitats on fa classe. Cada assignació queda al registre.
 
-`available_items` dona les peces que es poden oferir (CA-M03-06). El càrrec del lloguer al
-participant (RN-M03-11, T-M03-11) el crea `rental_charges.charge_for`, només amb l'interruptor
-encès.
+`available_items` dona les peces que es poden oferir (CA-M03-06). El càrrec al
+participant (RN-M03-11; T-M03-11 i ENC-151) el crea `rental_charges.charge_for`, només amb
+l'interruptor encès.
 """
 
 import datetime
@@ -212,7 +212,8 @@ def follow_dates(activity, *, by, session=None, request=None) -> list[str]:
     només els dies. Es registra al 02 (`register_date_follower`), que hi crida amb l'activitat ja
     bloquejada. Torna els avisos de quantes cal tornar a assignar, quantes de lliurades no hi han
     cabut i quants lloguers cal revisar."""
-    period, today, stuck, kept, rented = period_of(activity, session), timezone.localdate(), 0, 0, 0
+    period, today = period_of(activity, session), timezone.localdate()
+    stuck = kept = rented = charged = 0
     live = EquipmentAssignment.objects.filter(
         activity=activity, session=session, status__in=EquipmentAssignment.LIVE
     )
@@ -230,6 +231,7 @@ def follow_dates(activity, *, by, session=None, request=None) -> list[str]:
                 rented += row.origin == ORIGIN.RENTED
             elif not taken(row, period):
                 row.period = period
+                charged += bool(row.charge_id)  # el preu i el càrrec es queden, com al lloguer
                 row.cost_cents = _club_cost(row.item.type, activity, session)
             elif row.status != DELIVERED:
                 row.period = NO_DAYS
@@ -270,11 +272,22 @@ def follow_dates(activity, *, by, session=None, request=None) -> list[str]:
             rented,
         )
         notices.append(text % {"count": rented})
+    if charged:
+        text = ngettext(
+            "Cal revisar %(count)s peça del club que es cobra: té els dies nous, però el càrrec no "
+            "ha canviat.",
+            "Cal revisar %(count)s peces del club que es cobren: tenen els dies nous, però els "
+            "càrrecs no han canviat.",
+            charged,
+        )
+        notices.append(text % {"count": charged})
     return notices
 
 
 @transaction.atomic
-def assign_club(enrolment, item, *, by, session=None, note="") -> EquipmentAssignment:
+def assign_club(enrolment, item, *, by, session=None, note="", tell=True) -> EquipmentAssignment:
+    """Amb els càrrecs encesos i un preu d'ús, el participant en té un càrrec (`tell`, com al
+    lloguer). Apagats, l'assignació no guarda cap preu: enlloc no pot sortir-ne cap."""
     enrolment = _confirmed(enrolment, by, session)
     item = lock_item(item.pk)
     if why := unusable(item, days_of(enrolment.activity, session)[1]):
@@ -284,11 +297,14 @@ def assign_club(enrolment, item, *, by, session=None, note="") -> EquipmentAssig
         raise ValidationError(
             _("Aquesta peça ja és lliurada: no és lliure fins que s'acabin els seus dies.")
         )
-    return _create(
+    price = club_price(enrolment, item.type, session) if rental_charges.enabled() else None
+    assignment = _create(
         enrolment, by=by, session=session, equipment_type=item.type, origin=ORIGIN.CLUB, item=item,
-        cost_cents=_club_cost(item.type, enrolment.activity, session), participant_price_cents=0,
-        note=note,
+        cost_cents=_club_cost(item.type, enrolment.activity, session),
+        participant_price_cents=price or 0, note=note,
     )  # fmt: skip
+    rental_charges.charge_for(assignment, by=by, tell=tell)
+    return assignment
 
 
 def participant_price(enrolment, rate) -> int:

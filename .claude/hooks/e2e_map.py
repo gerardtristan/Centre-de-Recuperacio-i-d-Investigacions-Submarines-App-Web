@@ -701,6 +701,8 @@ MAP = {
         "apps/equipment/views*.py",
         "apps/equipment/grid.py",  # ENC-150
         "apps/equipment/bulk.py",
+        "apps/equipment/usage_rates.py",  # ENC-151
+        "apps/equipment/rental_charges.py",
         "apps/equipment/admin_urls.py",
         "templates/equipment/*",
     ),

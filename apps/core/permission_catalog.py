@@ -1872,12 +1872,12 @@ PERMISSIONS: tuple[Permission, ...] = (
         initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
     ),
-    # T-M03-11: l'interruptor del càrrec del lloguer al participant (RN-M03-11 [A validar]). El pla
+    # T-M03-11 i ENC-151: l'interruptor del càrrec del material al participant (RN-M03-11). El pla
     # no diu qui el canvia: d'inici, l'administrador i el tresorer (P-662).
     _perm(
         "settings.edit.equipment.rental_charges_enabled",
         "AJ03-4",
-        _("Cobrar al participant el material llogat"),
+        _("Cobrar al participant el material llogat i el del club"),
         requires=("settings.section.equipment",),
         initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,

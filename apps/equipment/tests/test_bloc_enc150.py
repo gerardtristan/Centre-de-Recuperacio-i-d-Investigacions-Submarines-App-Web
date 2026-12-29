@@ -213,7 +213,7 @@ def test_from_the_centre_with_the_switch_on_one_charge_each_and_one_notice(
     client = login_as(keeper, AREA_ADMIN)
     url = bloc(activity, "centre")
     html = shown(client, url)
-    assert "Es crearan 3 càrrecs, un per lloguer" in html and "12,00" in html
+    assert "Es crearan 3 càrrecs, un per cada cosa que es cobra" in html and "12,00" in html
     RolePermission.objects.filter(
         role__code=R.EQUIPMENT_MANAGER, permission_code="equipment.field.participant_price"
     ).delete()  # C4: sense, cap import

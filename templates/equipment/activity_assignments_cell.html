@@ -13,7 +13,7 @@
     {% for row in cell.rows %}
       <section class="targeta">
         <h2>{% if row.origin == "rented" %}{% translate "Del centre" %}{% else %}{{ row.get_origin_display }}{% endif %}</h2>
-        {% if row.what %}<p>{{ row.what }}{% if row.centre and can_see_price %} · {% translate "preu per al participant:" %} <span class="import">{{ row.participant_price_cents|euros }}</span>{% endif %}</p>{% endif %}
+        {% if row.what %}<p>{{ row.what }}{% if row.centre and can_see_price or row.charge_id and can_see_price %} · {% translate "preu per al participant:" %} <span class="import">{{ row.participant_price_cents|euros }}</span>{% endif %}</p>{% endif %}
         <p>{% include "equipment/_assignment_status.html" %}</p>
         {% if row.status == status.PLANNED or row.status == status.DELIVERED %}
           <div class="accions">

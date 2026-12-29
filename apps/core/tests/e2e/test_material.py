@@ -15,7 +15,15 @@ from apps.activities import cancellation
 from apps.activities.models import Activity
 from apps.activities.tests.helpers import an_outing
 from apps.activities.tests.test_attendance import a_session, enrolled
-from apps.equipment import assignments, handover, inventory, places, rentals, reviews
+from apps.equipment import (
+    assignments,
+    handover,
+    inventory,
+    places,
+    rental_charges,
+    rentals,
+    reviews,
+)
 from apps.equipment.models import (
     ActivityTypicalEquipment,
     CentreRate,
@@ -572,6 +580,39 @@ def test_enc_150_b_what_is_missing_is_assigned_at_once(page, live_server, transa
     expect(page.get_by_role("link", name=of("Centre", "Jaquet", "Carla"))).to_be_visible()
     expect(page.get_by_role("link", name="Assigna peces del club")).to_have_count(0)
     review("material-bloc-fet")
+
+
+def test_enc_151_a_club_piece_says_what_it_charges(
+    page, live_server, transactional_db, review, monkeypatch
+):
+    """Amb els càrrecs encesos (només aquí): la confirmació diu els càrrecs, abans de crear-los."""
+    monkeypatch.setattr(rental_charges, "enabled", lambda: True)
+    keeper = make_admin("material.prova", "equipment_manager", "courses_manager")
+    activity = an_outing(keeper)
+    jacket = EquipmentType.objects.get(name="Jaquet")
+    UsagePrice.objects.create(
+        equipment_type=jacket, member_price_cents=500, non_member_price_cents=700,
+        valid_from=activity.starts_on,
+    )  # fmt: skip
+    for name in ("Alumna", "Benet"):
+        inventory.create_item(equipment_type=jacket, by=keeper, size="M")
+        EquipmentNeed.objects.create(
+            enrolment=enrolled(activity, name), equipment_type=jacket, brings_own=False, size="M"
+        )
+    login_admin(page, live_server.url, keeper.login)
+
+    url = reverse("administration:equipment_activity_assignments", args=[activity.pk])
+    page.goto(f"{live_server.url}{url}")
+    page.get_by_role("link", name="Assigna peces del club per talla").click()
+    window = page.get_by_role("dialog")
+    expect(window).to_contain_text("Es crearan 2 càrrecs")
+    expect(window.get_by_role("cell", name="€")).to_have_count(2)
+    review("material-carrecs-club")
+    window.get_by_role("button", name="Assigna les peces").click()
+    expect(page.get_by_text("S'han assignat 2 coses.")).to_be_visible()
+    page.get_by_role("link", name=of("Club", "Jaquet", "Alumna")).click()
+    expect(window).to_contain_text("preu per al participant:")
+    review("material-carrec-casella")
 
 
 def test_enc_150_who_no_longer_wants_it_is_not_given_another(

@@ -62,11 +62,21 @@ def pending_reasons(activity) -> list[str]:
             )
             % {"count": count}
         )
-    if count := rental_charges.unpaid(activity).count():  # CA-M03-19 (RN-M03-11)
+    origin = EquipmentAssignment.Origin
+    if count := rental_charges.unpaid(activity, origin.RENTED).count():  # CA-M03-19 (RN-M03-11)
         reasons.append(
             ngettext(
                 "Hi ha %(count)s càrrec de lloguer sense pagar.",
                 "Hi ha %(count)s càrrecs de lloguer sense pagar.",
+                count,
+            )
+            % {"count": count}
+        )
+    if count := rental_charges.unpaid(activity, origin.CLUB).count():  # ENC-151
+        reasons.append(
+            ngettext(
+                "Hi ha %(count)s càrrec de material del club sense pagar.",
+                "Hi ha %(count)s càrrecs de material del club sense pagar.",
                 count,
             )
             % {"count": count}
