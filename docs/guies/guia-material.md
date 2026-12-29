@@ -125,10 +125,14 @@ El cost de compra i les notes no van al fitxer: s'omplen a la fitxa de cada peç
 
 **Desfer una càrrega:** a la llista de càrregues de la mateixa pàgina, escriu el «Motiu per desfer-la» i prem «Desfés». Només es pot mentre cap de les seves peces no s'hagi assignat, revisat ni canviat.
 
-## 10. Cost d'ús del material del club
-**On és:** «Material → Tarifes i plantilles», pestanya «Cost d'ús». És el que costa al club cada dia que es fa servir una peça seva (d'inici, 0).
+## 10. Cost i preu d'ús del material del club
+**On és:** «Material → Tarifes i plantilles», pestanya «Cost d'ús». El cost és el que costa al club cada dia que es fa servir una peça seva (d'inici, 0). El preu és el que en pagaria el participant cada dia, de soci i general.
 
-El canvia el tresorer:
-1. Tria el tipus i escriu el «Cost per dia (€)».
+Els canvia el tresorer:
+1. Tria el tipus i escriu el «Cost per dia», els dos preus, o tot alhora. El que deixis en blanc no canvia.
 2. Posa-hi «Vigent des del» (avui o més endavant) i el «Motiu del canvi».
-3. Prem «Desa el cost». No toca les assignacions ja fetes.
+3. Prem «Desa el canvi». No toca les assignacions ja fetes.
+
+- **«Sense preu»** vol dir que encara no se n'ha decidit cap. **«Gratuït»** (0,00 €) vol dir que s'ha decidit que no costa res. En cap dels dos casos es cobra.
+- **«Treu-li el preu»** torna a deixar el tipus sense preu, a partir de la data que hi posis.
+- Mentre «Cobrar al participant el material» és apagat, aquests preus no es cobren ni els veu cap participant.

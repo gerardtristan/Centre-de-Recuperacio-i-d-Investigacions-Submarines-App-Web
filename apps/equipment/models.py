@@ -296,6 +296,40 @@ class UsageRate(models.Model):
         return f"{self.equipment_type}: {self.cost_per_day_cents} c/dia"
 
 
+class UsagePrice(models.Model):
+    """Preu d'ús per dia d'un tipus de material del club per al participant, amb versions com el
+    cost d'ús (RN-M03-11; ENC-151). Sense cap fila, o amb els dos preus buits (el preu s'ha tret),
+    el tipus no té preu i no es cobra; 0 vol dir que s'ha decidit que és gratuït."""
+
+    equipment_type = models.ForeignKey(
+        EquipmentType, on_delete=models.PROTECT, related_name="+", verbose_name=_("tipus")
+    )
+    member_price_cents = models.PositiveIntegerField(
+        _("preu de soci per dia (cèntims)"), null=True, blank=True
+    )
+    non_member_price_cents = models.PositiveIntegerField(
+        _("preu general per dia (cèntims)"), null=True, blank=True
+    )
+    valid_from = models.DateField(_("vigent des de"))
+
+    class Meta:
+        verbose_name = _("preu d'ús")
+        verbose_name_plural = _("preus d'ús")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["equipment_type", "valid_from"], name="usage_price_unique_start"
+            ),
+            models.CheckConstraint(
+                condition=Q(member_price_cents=None, non_member_price_cents=None)
+                | Q(member_price_cents__isnull=False, non_member_price_cents__isnull=False),
+                name="usage_price_both_or_none",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.equipment_type}: {self.member_price_cents}/{self.non_member_price_cents}"
+
+
 class ActivityTypicalEquipment(models.Model):
     """Material d'una activitat (M03-6; RN-M03-17): es copia de la llista per defecte en crear-la i
     de l'original en duplicar-la. Cap línia vol dir cap material: res no segueix la llista després.

@@ -51,6 +51,7 @@ from .inventory import lock_item, unusable
 from .models import EquipmentAssignment, EquipmentItem
 from .places import proposed_centre_for
 from .typical import NOT_DIVING
+from .usage_rates import price_on
 
 ASSIGN = "equipment.assignments.manage"  # MT6
 ADHOC = "equipment.rentals.adhoc"  # MT6b
@@ -184,6 +185,20 @@ def _club_cost(equipment_type, activity, session=None) -> int:
     """RN-M03-08: els dies de l'assignació × el cost d'ús vigent el primer dia."""
     first, last = days_of(activity, session)
     return ((last - first).days + 1) * usage_cost_on(equipment_type, first)
+
+
+def club_price(enrolment, equipment_type, session=None) -> int | None:
+    """RN-M03-11 (ENC-151): el que pagaria el participant per una peça del club, i l'única manera
+    de saber-ho. Els dies de l'assignació × el preu d'ús, de soci o general com el de la inscripció,
+    de la versió vigent el primer dia de l'activitat. `None`: el tipus no té preu."""
+    activity = enrolment.activity
+    price = price_on(equipment_type, activity.starts_on)
+    if price is None:
+        return None
+    first, last = days_of(activity, session)
+    member = enrolment.price_kind == Enrolment.PriceKind.MEMBER
+    per_day = price.member_price_cents if member else price.non_member_price_cents
+    return ((last - first).days + 1) * per_day
 
 
 def _logged(period) -> str:

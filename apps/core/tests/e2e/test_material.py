@@ -1,6 +1,6 @@
 """Pantalles del 03 al navegador (T-M03-19 i T-M03-22): el responsable de material mira els
-informes i el tresorer canvia el cost d'ús d'un tipus. I treu una assignació equivocada, amb motiu
-(ENC-116). Pantalles a 1280, 390 i 320 px. Només dades inventades."""
+informes i el tresorer canvia el cost i el preu d'ús d'un tipus. I treu una assignació
+equivocada, amb motiu (ENC-116). Pantalles a 1280, 390 i 320 px. Només dades inventades."""
 
 import datetime
 
@@ -20,6 +20,7 @@ from apps.equipment.models import (
     DiveCentre,
     EquipmentAssignment,
     EquipmentType,
+    UsagePrice,
     UsageRate,
 )
 
@@ -48,15 +49,20 @@ def test_the_treasurer_changes_the_usage_cost(page, live_server, transactional_d
     login_admin(page, live_server.url, treasurer.login)
 
     page.goto(f"{live_server.url}{reverse('administration:equipment_usage_rates')}")
-    expect(page.get_by_role("heading", name="Cost d'ús del material")).to_be_visible()
+    expect(page.get_by_role("heading", name="Cost i preu d'ús del material")).to_be_visible()
     page.get_by_label("Tipus de material").select_option(label="Jaquet")
     page.get_by_label("Cost per dia").fill("1,25")
-    page.get_by_label("Motiu del canvi").fill("Cost revisat (inventat).")
+    page.get_by_label("Preu per dia per a un soci").fill("3")
+    page.get_by_label("Preu per dia general").fill("4,50")
+    page.get_by_label("Motiu del canvi").fill("Cost i preu revisats (inventats).")
     review("material-cost-us-formulari")
-    page.get_by_role("button", name="Desa el cost").click()
-    expect(page.get_by_text("Cost d'ús desat.")).to_be_visible()
+    page.get_by_role("button", name="Desa el canvi").click()
+    expect(page.get_by_text("Canvi desat.")).to_be_visible()
+    row = page.get_by_role("row").filter(has=page.get_by_role("rowheader", name="Jaquet"))
+    expect(row).to_contain_text("4,50")
     review("material-cost-us")
     assert UsageRate.objects.get().cost_per_day_cents == 125
+    assert UsagePrice.objects.get().member_price_cents == 300
 
 
 def test_the_keeper_adds_edits_and_retires_a_piece(page, live_server, transactional_db, review):

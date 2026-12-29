@@ -381,6 +381,7 @@ ACTION_LABELS = {
     "equipment.type_changed": _("Tipus de material canviat"),
     "equipment.type_created": _("Tipus de material creat"),
     "equipment.typical_template_changed": _("Material típic del catàleg canviat"),
+    "equipment.usage_price_changed": _("Preu d'ús del material canviat"),
     "equipment.usage_rate_changed": _("Cost d'ús del material canviat"),
     "equipment.usual_centre_changed": _("Centre habitual d'un lloc canviat"),
     # Llicències
