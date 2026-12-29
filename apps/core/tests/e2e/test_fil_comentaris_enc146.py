@@ -1,5 +1,7 @@
 """ENC-146 (§6.46): el fil a 1280 i 390 px; retirar obre la finestra comuna amb el teclat."""
 
+import re
+
 import pytest
 from playwright.sync_api import expect
 
@@ -36,9 +38,12 @@ def test_the_thread_and_the_withdrawal(page, live_server, builder, member, setti
     expect(dialog.get_by_role("button", name="Deixa'l")).to_be_focused()
     # ENC-146: al costat de l'acció, mai ample i a sota.
     page.set_viewport_size({"width": 1280, "height": 900})
-    stay, go = (dialog.get_by_role("button", name=n) for n in ("Deixa'l", "Retira'l"))
-    assert abs(stay.bounding_box()["y"] - go.bounding_box()["y"]) < 1
-    assert stay.bounding_box()["width"] < 200
+    # Tots dos a la mateixa mesura: mentre la finestra s'obre, es mouen.
+    stay, go = dialog.get_by_role("button", name=re.compile("^(Deixa'l|Retira'l)$")).evaluate_all(
+        "buttons => buttons.map(b => b.getBoundingClientRect().toJSON())"
+    )
+    assert abs(stay["y"] - go["y"]) < 1
+    assert stay["width"] < 200
     review("comentaris-retirar")
     page.keyboard.press("Escape")
     expect(dialog).to_be_hidden()
