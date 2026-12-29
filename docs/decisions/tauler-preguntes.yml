@@ -155,6 +155,30 @@ opcions:
       escrit, el club ho pot justificar si algú ho pregunta.
     data: 2026-12-26
 
+  P-1296:
+    opcions:
+      A: "Des del 31 de desembre de l'any de l'últim canvi d'estat de la sol·licitud (denegada o tancada)."
+      B: "Des del 31 de desembre de l'any de la data de la resolució."
+      C: "Si és denegada, des de la data de la resolució; si es va concedir sense ingressos, des que es tanca."
+      D: "Una altra opció: la dius tu."
+    recomanada: A
+    perque: >-
+      És la data més tardana, la mateixa que fan servir els paquets de justificació: mai no es destrueix res
+      abans d'hora.
+    data: 2026-12-29
+
+  P-1297:
+    opcions:
+      A: "No: es conserva, com ara."
+      B: "Sí, quan venç el termini de l'ajut: sis anys des de l'últim canvi d'estat o de l'últim ingrés, el que sigui posterior."
+      C: "Sí, el mateix dia que la resolució bona, la que és el document de l'ingrés."
+      D: "Sí, en substituir-la, sense esperar cap termini."
+    recomanada: B
+    perque: >-
+      Pot portar noms de persones i ja no justifica cap diner. Amb la data posterior, no marxa mai abans
+      que el que encara pot demanar una inspecció.
+    data: 2026-12-29
+
 noves:
   P-444:
     opcions:

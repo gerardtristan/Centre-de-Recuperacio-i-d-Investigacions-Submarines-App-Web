@@ -24,8 +24,7 @@ WITH_UNDONE = (
 
 
 class Migration(migrations.Migration):
-    # La 0140 és d'una altra PR del mateix lot: quan sigui a master, la dependència hi apunta.
-    dependencies = [("core", "0139_invite_new_users")]
+    dependencies = [("core", "0140_licence_expiry_max_years")]
 
     operations = [
         migrations.RunSQL(EXCLUSION_SQL.replace(ONLY_EXCLUDED, WITH_UNDONE), EXCLUSION_SQL)
