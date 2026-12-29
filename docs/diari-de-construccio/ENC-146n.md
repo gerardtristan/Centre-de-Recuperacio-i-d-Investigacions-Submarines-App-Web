@@ -18,7 +18,7 @@ Encàrrec: [ENC-146](../plans/millores-2026-12/lot-e.md#enc-146) (decisió [134]
 - **Un gràfic s'admet.** Porta un full de càlcul a dins, que es comprova igual. Un objecte binari, no.
 - **L'ajust dels formats actius queda pendent:** no hi ha cap tipus d'ajust per triar més d'una opció d'una llista.
 
-- **El que no mira:** no és un antivirus. Un camp DDEAUTO del Word, una fórmula DDE de l'Excel o un fragment HTML o RTF inserit (`altChunk`) hi passen; el programa pregunta abans d'executar res.
+- **El que no mira:** no és un antivirus. Un camp DDEAUTO del Word o una fórmula DDE de l'Excel hi passen (el programa pregunta abans d'executar-los), i també un fragment HTML o RTF inserit (`altChunk`).
 - **La plantilla de qui escriu el document**, en el seu ordinador, s'admet: el Word la hi apunta sempre. Una d'un servidor o d'una web, no.
 
 ## Problemes trobats
