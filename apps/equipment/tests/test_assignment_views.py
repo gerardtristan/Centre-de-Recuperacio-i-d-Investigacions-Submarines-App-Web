@@ -112,10 +112,12 @@ def test_ca_m03_20_the_instructor_types_the_cost_and_sees_the_student_price(
     assert client.post(page(activity), data).status_code == 303
     row = EquipmentAssignment.objects.get()
     assert (row.cost_cents, row.participant_price_cents) == (1150, 1200)
-    html = main_of(client.get(page(activity)).content.decode())
-    assert "12,00" in html
-    for hidden in ("11,50", "10,00", "0,50"):  # ni el cost ni el marge (MT12)
-        assert hidden not in html
+    cell = f"{page(activity)}?casella={student.pk}-{row.equipment_type_id}"  # ENC-150
+    assert "12,00" in main_of(client.get(cell).content.decode())
+    for url in (cell, page(activity)):
+        html = main_of(client.get(url).content.decode())
+        for hidden in ("11,50", "10,00", "0,50"):  # ni el cost ni el marge (MT12)
+            assert hidden not in html
     # Un cost amb material del club o propi no vol dir res: ho diu i no desa res.
     own = {**data, "origen": "own"}
     html = main_of(client.post(page(activity), own).content.decode())

@@ -1,0 +1,44 @@
+{% extends "base_admin.html" %}
+{% load i18n payments_money %}
+{# ENC-150 (b): la confirmació d'una acció en bloc (`plan`, `bulk.plan`), a la finestra comuna (§6.39) o, sense JavaScript, en una pàgina. MT6 per a l'activitat; sense, «no trobat», i el servei ho torna a comprovar. `pla` és l'empremta del que s'ensenya: si mentrestant ha canviat, no es desa res i es torna a ensenyar. Els imports, només amb C4 i si el lloguer es cobra (RN-M03-11, apagat); mai el cost ni el marge (MT12). #}
+{% block title %}{% translate "Assigna en bloc" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
+{% block content %}
+  <div data-dialeg-contingut>
+    <header class="capcalera-pagina">
+      <p class="etiqueta-seccio">{{ activity.title }}</p>
+      <h1 data-dialeg-titol>{% if plan.action == "centre" %}{% translate "Vols llogar al centre el que falta?" %}{% else %}{% translate "Vols assignar peces del club per talla?" %}{% endif %}</h1>
+    </header>
+    {% if error %}<div class="avis avis-error" role="alert"><strong>{% translate "No s'ha desat res" %}</strong> {{ error }}</div>{% endif %}
+    {% if plan.lines %}
+      <p>{% blocktranslate count total=plan.lines|length %}S'assignarà {{ total }} cosa{% plural %}S'assignaran {{ total }} coses{% endblocktranslate %} {% blocktranslate count people=plan.people %}a {{ people }} participant{% plural %}a {{ people }} participants{% endblocktranslate %}{% if plan.centre %}, {% blocktranslate with centre=plan.centre.name %}del centre «{{ centre }}»{% endblocktranslate %}{% endif %}.{% if plan.action == "centre" %} {% if plan.charged %}{% blocktranslate count total=plan.charged %}Es crearà {{ total }} càrrec.{% plural %}Es crearan {{ total }} càrrecs, un per lloguer.{% endblocktranslate %} {% if plan.unreachable %}{% translate "Qui l'ha de pagar en rebrà l'avís, excepte qui no té correu:" %} {{ plan.unreachable|join:", " }}.{% else %}{% translate "Qui l'ha de pagar en rebrà l'avís." %}{% endif %}{% else %}{% translate "Cap participant no ha de pagar res ni rep cap correu." %}{% endif %} {% translate "El centre no rep cap avís: després, genera la llista de lloguer." %}{% endif %}</p>
+      <table class="taula">
+        <caption>{% translate "El que s'assignarà" %}</caption>
+        <thead><tr><th scope="col">{% translate "Participant" %}</th><th scope="col">{% translate "Material" %}</th>{% if plan.action == "club" %}<th scope="col">{% translate "Peça" %}</th>{% elif plan.charged and can_see_price %}<th scope="col" class="cel-import">{% translate "Preu per al participant" %}</th>{% endif %}</tr></thead>
+        <tbody>
+          {% for line in plan.lines %}
+            <tr>
+              <th scope="row" class="cel-nom">{{ line.enrolment.person }}</th>
+              <td data-etiqueta="{% translate 'Material' %}">{{ line.type.name }}{% if line.asked %} · {{ line.asked }}{% endif %}</td>
+              {% if plan.action == "club" %}<td data-etiqueta="{% translate 'Peça' %}"><span class="codi">{{ line.item.code }}</span></td>{% elif plan.charged and can_see_price %}<td data-etiqueta="{% translate 'Preu per al participant' %}" class="cel-import">{{ line.price_cents|euros }}</td>{% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p>{% translate "Ara no hi ha res que es pugui assignar així." %}</p>
+    {% endif %}
+    {% if plan.skipped %}
+      <div class="avis avis-avis" role="note">
+        <strong>{% blocktranslate count total=plan.skipped|length %}{{ total }} es queda per assignar{% plural %}{{ total }} es queden per assignar{% endblocktranslate %}</strong>
+        <ul>{% for line in plan.skipped %}<li>{{ line.type.name }}{% if line.asked %} ({{ line.asked }}){% endif %}, {{ line.enrolment.person }}: {{ line.why }}.</li>{% endfor %}</ul>
+      </div>
+    {% endif %}
+    {% if plan.lines %}<p class="text-2">{% translate "Es pot desfer un a un, des de la casella de cada participant, amb un motiu." %}</p>{% endif %}
+    <form class="accions" method="post">
+      {% csrf_token %}
+      <input type="hidden" name="pla" value="{{ plan.token }}">
+      <a class="boto" href="{% url 'administration:equipment_activity_assignments' activity.pk %}" data-tanca>{% translate "Torna sense assignar res" %}</a>
+      {% if plan.lines %}<button class="boto boto-principal" type="submit">{% if plan.action == "centre" %}{% translate "Lloga'ls al centre" %}{% else %}{% translate "Assigna les peces" %}{% endif %}</button>{% endif %}
+    </form>
+  </div>
+{% endblock %}

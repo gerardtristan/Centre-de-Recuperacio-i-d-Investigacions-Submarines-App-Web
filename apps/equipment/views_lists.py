@@ -144,7 +144,6 @@ def _side(current=None) -> dict:
             {"nom": _name(row), "url": reverse(LISTS, args=[row.pk]), "actual": row == current}
             for row in EquipmentList.objects.all()
         ],
-        "seccio": _("Tarifes i plantilles"),  # com l'entrada del menú
         "nova_url": f"{reverse(LISTS)}?nova=1",
         "pot_editar": True,  # MT5 no té abast de consulta: qui hi entra, hi pot escriure
     }
@@ -251,12 +250,14 @@ def list_view(request, list_id):
     effective, used_by = lists.effective_lines(target), _used_by(target)
     new_row = adding or not effective or (post is not None and "nou_tipus" in post)
     chosen = str(form["parteix"].value() or "")
+    add_kind = None  # ENC-126: un tipus nou des del desplegable
+    if new_row and has_perm(by, TYPE.permission, write=True):
+        add_kind = {"add_url": reverse(TYPE.add_url), "list_url": reverse(TYPE.list_url)}
     owners = ", ".join(used_by["owners"])
     context = {
         "list": target,
         "names": names,
         "used_by": used_by,
-        "can_add_kinds": new_row and has_perm(by, TYPE.permission, write=True),
         "llista": _side(target) | {
             "accio_url": reverse(LISTS, args=[target.pk]),
             "error": form.conflict() if adding else form.first_error(),
@@ -280,6 +281,7 @@ def list_view(request, list_id):
                 "triat": str(form["nou_tipus"].value() or ""),
                 "obligatori": form["nou_obligatori"].value() != "0",
                 "quantitat": form["nova_quantitat"].value(),
+                "afegeix": add_kind,
             } if new_row else None,
         },
     }  # fmt: skip

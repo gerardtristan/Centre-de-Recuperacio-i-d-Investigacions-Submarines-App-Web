@@ -1,6 +1,8 @@
 """Material dels participants d'una activitat (ENC-006 b; T-M03-08, 09 i 12; P-M03-D): assignar
 material (del club, llogat o propi), lliurar-lo, retornar-lo, marcar-lo com a no fet servir i
-treure'n una assignació encara no lliurada, amb motiu (ENC-116).
+treure'n una assignació encara no lliurada, amb motiu (ENC-116). El d'una activitat és la pestanya
+«Material» de la seva fitxa (ENC-150): la graella (`grid`), una sola cel·la (`?casella=`) i les
+accions en bloc (`?bloc=`, `bulk`).
 
 - Veure la pantalla: MT7 per a l'activitat (l'instructor, les seves sessions); sense, «no trobat».
 - Assignar, lliurar, retornar i treure: MT6; no fet servir: MT10. Els serveis els tornen a comprovar
@@ -19,22 +21,24 @@ from django.core.exceptions import ValidationError
 from django.db.models import Exists, OuterRef, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
+from django.utils.translation import gettext_lazy, ngettext
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
+from apps.activities import tabs, traits
 from apps.activities.models import Activity, Enrolment
 from apps.core.money import EuroField
 from apps.core.permissions import has_perm, request_permissions
 from apps.core.quick_add import offer
 
-from . import assignments, handover, rentals
+from . import assignments, bulk, grid, handover, rentals
 from .access import require
 from .detail import PARTICIPANTS
+from .measures import same_measure
 from .models import DiveCentre, EquipmentAssignment, EquipmentItem, EquipmentType, RentalList
-from .needs import needs_of, unanswered
 from .views_centres import CENTRE
 from .views_kinds import TYPE
 
@@ -80,7 +84,7 @@ class AssignForm(forms.Form):
     )  # fmt: skip
     nota = forms.CharField(label=gettext_lazy("Nota"), required=False)
 
-    def __init__(self, *args, activity, can_assign, can_adhoc, **kwargs):
+    def __init__(self, *args, activity, can_assign, can_adhoc, cell=None, **kwargs):
         super().__init__(*args, **kwargs)
         if not can_adhoc:
             del self.fields["cost"]
@@ -90,20 +94,32 @@ class AssignForm(forms.Form):
             self.fields["origen"].initial = ORIGIN.RENTED
             self.fields["cost"].required = True
             self.fields["cost"].help_text = _("El que ha cobrat el centre.")
-        self.fields["inscripcio"].queryset = confirmed(activity)
+        self.fields["inscripcio"].queryset = bulk.confirmed(activity)
         self.fields["inscripcio"].label_from_instance = lambda e: str(e.person)
+        kinds = EquipmentType.objects.filter(active=True)
+        if cell:  # el participant i el tipus ja són triats
+            for name, chosen in (("inscripcio", cell["enrolment"]), ("tipus", cell["type"])):
+                field = self.fields[name]
+                field.queryset = field.queryset.filter(pk=chosen.pk)
+                field.initial, field.widget = chosen.pk, forms.HiddenInput()
+            kinds = kinds.filter(pk=cell["type"].pk)
         if not can_assign:
             return
+        if cell:
+            self.fields["peca"].queryset = self.fields["peca"].queryset.filter(type=cell["type"])
         # La validació accepta qualsevol peça que no és de baixa, perquè el servei pugui dir per
         # què no es pot (ocupada aquells dies, en revisió); el selector només ofereix les lliures.
         free = [
-            item
-            for kind in EquipmentType.objects.filter(active=True)
-            for item in assignments.available_items(activity, kind)
+            (item, kind) for kind in kinds for item in assignments.available_items(activity, kind)
         ]
+        need = cell and cell["need"]
+
+        def first_the_size(pair):  # la mida que va demanar, primer
+            return (not (need and same_measure(pair[0], need)), pair[0].code)
+
         self.fields["peca"].choices = [("", _("Tria…"))] + [
-            (item.pk, f"{item.code} · {item.type.name} {item.size or item.litres or ''}".strip())
-            for item in sorted(free, key=lambda i: i.code)
+            (item.pk, f"{item.code} · {kind.name} {item.size or item.litres or ''}".strip())
+            for item, kind in sorted(free, key=first_the_size)
         ]
 
     def clean(self):
@@ -116,14 +132,6 @@ class AssignForm(forms.Form):
         if origin != ORIGIN.RENTED and data.get("cost") is not None:
             self.add_error("cost", _("Només per al material llogat."))
         return data
-
-
-def confirmed(activity):
-    return (
-        Enrolment.objects.filter(activity=activity, status=Enrolment.Status.CONFIRMED)
-        .select_related("person")
-        .order_by("person__last_name", "person__first_name", "pk")
-    )
 
 
 def _with_material(activity):
@@ -185,11 +193,20 @@ def assignments_view(request):
     return render(request, "equipment/assignments.html", context)
 
 
-def _assign(request, activity, form) -> bool:
+def _back(activity, enrolment_id):
+    """Torna a la fila del participant."""
+    url = reverse("administration:equipment_activity_assignments", args=[activity.pk])
+    response = redirect(f"{url}#participant-{enrolment_id}")
+    response.status_code = 303  # tornar enrere no torna a enviar el formulari
+    return response
+
+
+def _assign(request, activity, form) -> int | None:
+    """La inscripció, si s'ha assignat; si no, l'error és al formulari."""
     if form is None:  # ni MT6 ni MT6b
         raise Http404
     if not form.is_valid():
-        return False
+        return None
     data, by = form.cleaned_data, request.user
     try:
         if data["origen"] == ORIGIN.CLUB:
@@ -203,9 +220,9 @@ def _assign(request, activity, form) -> bool:
             assignments.assign_own(data["inscripcio"], data["tipus"], by=by)
     except ValidationError as error:
         form.add_error(None, error)
-        return False
+        return None
     messages.success(request, _("Material assignat."))
-    return True
+    return data["inscripcio"].pk
 
 
 ACTIONS = {
@@ -221,8 +238,9 @@ ACTIONS = {
 }
 
 
-def _act(request, activity) -> bool:
-    """Lliura, retorna o no fet servir una assignació d'aquesta activitat."""
+def _act(request, activity) -> int | None:
+    """Lliura, retorna o no fet servir una assignació d'aquesta activitat. En torna la inscripció,
+    si el POST en portava cap."""
     for key, (action, done) in ACTIONS.items():
         if key in request.POST:
             pk = request.POST[key]
@@ -235,14 +253,59 @@ def _act(request, activity) -> bool:
                 messages.error(request, " ".join(error.messages))
             else:
                 messages.success(request, done)
-            return True
-    return False
+            return row.enrolment_id
+    return None
+
+
+def _cell(request, material):
+    """La cel·la de `?casella=<inscripció>-<tipus>`; si no és a la graella, «no trobat»."""
+    key = request.GET.get("casella")
+    if key is None:
+        return None
+    for person in material["people"]:
+        for cell in person["cells"]:
+            if cell["key"] == key:
+                return cell
+    raise Http404
+
+
+def _bulk(request, activity, action):
+    """«Els que falten, del centre» i «Assigna peces del club per talla» (ENC-150 b; MT6): primer
+    diu què farà; només es desa el que s'ha ensenyat (`bulk`)."""
+    if action not in (bulk.CENTRE, bulk.CLUB):
+        raise Http404
+    require(request.user, assignments.ASSIGN, activity)
+    error = ""
+    if request.method == "POST":
+        try:
+            done = bulk.confirm(activity, action, request.POST.get("pla", ""), by=request.user)
+        except ValidationError as wrong:
+            error = " ".join(wrong.messages)
+        else:
+            text = ngettext(
+                "S'ha assignat %(count)s cosa.", "S'han assignat %(count)s coses.", done
+            )
+            messages.success(request, text % {"count": done})
+            response = redirect("administration:equipment_activity_assignments", activity.pk)
+            response.status_code = 303
+            return response
+    context = {
+        "activity": activity,
+        "plan": bulk.plan(activity, action),
+        "error": error,
+        "can_see_price": has_perm(request.user, STUDENT_PRICE, activity),
+    }
+    return render(request, "equipment/activity_assignments_bulk.html", context)
 
 
 @never_cache
 @require_http_methods(["GET", "POST"])
 def activity_assignments_view(request, activity_id):
     activity = _activity_for(request, activity_id)
+    if (action := request.GET.get("bloc")) is not None:
+        return _bulk(request, activity, action)
+    material = grid.build(activity, _with_material(activity))
+    cell = _cell(request, material)
     perms = request_permissions(request)
     can_assign = has_perm(request.user, assignments.ASSIGN, activity, write=True, permissions=perms)
     can_mark = has_perm(request.user, handover.ACTUAL, activity, write=True, permissions=perms)
@@ -253,61 +316,78 @@ def activity_assignments_view(request, activity_id):
     if can_assign or can_adhoc:
         form = AssignForm(
             post if post and "inscripcio" in post else None,
-            activity=activity, can_assign=can_assign, can_adhoc=can_adhoc,
+            activity=activity, can_assign=can_assign, can_adhoc=can_adhoc, cell=cell,
+            auto_id="casella_%s" if cell else "id_%s",  # la pàgina de sota ja en té un
         )  # fmt: skip
-        offer(request, form, tipus=TYPE, centre=CENTRE)
+        offer(request, form, centre=CENTRE, **({} if cell else {"tipus": TYPE}))
     if post is not None:
         # Els serveis tornen a comprovar MT6, MT6b i MT10 per objecte: sense, «no trobat».
-        if _act(request, activity) or _assign(request, activity, form):
-            response = redirect("administration:equipment_activity_assignments", activity.pk)
-            response.status_code = 303  # tornar enrere no torna a enviar el formulari
-            return response
-    rows = (
-        EquipmentAssignment.objects.filter(activity=activity)
-        .exclude(status=A.CANCELLED)
-        .select_related("activity", "session", "equipment_type", "item", "centre")
-        .order_by("equipment_type__name", "pk")
-    )
-    by_enrolment: dict[int, list] = {}
-    today = timezone.localdate()
-    for row in rows:
-        row.blocked = assignments.blocked(row, today)  # CA-M03-12
-        by_enrolment.setdefault(row.enrolment_id, []).append(row)
-    needs: dict[int, list] = {}
-    said = list(needs_of(activity))
-    for need in said:
-        needs.setdefault(need.enrolment_id, []).append(need)
-    missing = unanswered(activity, said)  # ENC-148: un obligatori afegit després d'inscriure's
-    people = [
-        {
-            "enrolment": e,
-            "rows": by_enrolment.get(e.pk) or [None],
-            "needs": needs.get(e.pk, []),
-            "missing": missing.get(e.pk, []),
-        }
-        for e in _with_material(activity)
-    ]
+        if done := _act(request, activity) or _assign(request, activity, form):
+            return _back(activity, done)
     context = {
         "activity": activity,
-        "people": people,
+        "cell": cell,
         "form": form,
         # Sense cap confirmat (una activitat cancel·lada), no hi ha a qui assignar res més.
-        "can_add": any(p["enrolment"].status == Enrolment.Status.CONFIRMED for p in people),
+        "can_add": any(
+            person["enrolment"].status == Enrolment.Status.CONFIRMED
+            for person in material["people"]
+        ),
         "can_assign": can_assign,
         "can_mark": can_mark,
-        "can_rent": can_rent,
         "can_see_price": has_perm(request.user, STUDENT_PRICE, activity, permissions=perms),
         "status": A,
     }
+    if cell:
+        confirmed_one = cell["enrolment"].status == Enrolment.Status.CONFIRMED
+        context["can_add"] = confirmed_one and cell["type"].active
+        return render(request, "equipment/activity_assignments_cell.html", context)
+    actions = []
+    if (
+        can_assign
+        and bulk.allowed(activity)
+        and any(
+            cell["state"] == grid.MISSING
+            for person in material["people"]
+            for cell in person["cells"]
+        )
+    ):
+        actions = [
+            {"text": text, "url": f"?bloc={action}", "dialeg": True}
+            for action, text in (
+                (bulk.CENTRE, _("Els que falten, del centre de l'activitat")),
+                (bulk.CLUB, _("Assigna peces del club per talla")),
+            )
+        ]
+    if can_rent:
+        url = reverse("administration:equipment_rental_list", args=[activity.pk])
+        actions.append(
+            {"text": _("Llista de lloguer per al centre"), "url": url, "icona": "file-down"}
+        )
+    context["can_open"] = bool(material["types"] and material["people"] and (form or can_mark))
+    context["graella"] = {**grid.piece(material, can_assign), "accions": actions}
+    context["type_label"] = traits.label(activity)
+    context["tabs"] = tabs.of(request.user, activity, "equipment_activity_assignments")
     return render(request, "equipment/activity_assignments.html", context)
 
 
 class CancelForm(forms.Form):
+    ja_no_el_vol = forms.BooleanField(
+        label=handover.REFUSED, required=False,
+        help_text=gettext_lazy(
+            "Les accions en bloc no n'hi tornaran a assignar. No cal escriure cap motiu més."
+        ),
+    )  # fmt: skip
     motiu = forms.CharField(
         label=gettext_lazy("Motiu"), widget=forms.Textarea(attrs={"rows": 3}),
         help_text=gettext_lazy("Queda al registre d'activitat. No hi posis dades de salut."),
         error_messages={"required": gettext_lazy("Cal el motiu per treure-la.")},
     )  # fmt: skip
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.data.get("ja_no_el_vol"):
+            self.fields["motiu"].required = False
 
 
 @never_cache
@@ -322,8 +402,7 @@ def assignment_cancel_view(request, activity_id, pk):
         pk=pk, activity=activity,
     )  # fmt: skip
     require(request.user, assignments.ASSIGN, row.session or activity)  # MT6, com el servei
-    back = redirect("administration:equipment_activity_assignments", activity.pk)
-    back.status_code = 303
+    back = _back(activity, row.enrolment_id)
     if row.status != A.PLANNED:
         text = _("Ja no es pot treure: l'assignació és «%(status)s».")
         messages.error(request, text % {"status": row.get_status_display()})
@@ -331,7 +410,10 @@ def assignment_cancel_view(request, activity_id, pk):
     form = CancelForm(request.POST if request.method == "POST" else None)
     if form.is_valid():
         try:
-            handover.cancel(row, by=request.user, reason=form.cleaned_data["motiu"])
+            handover.cancel(
+                row, by=request.user, reason=form.cleaned_data["motiu"],
+                refused=form.cleaned_data["ja_no_el_vol"],
+            )  # fmt: skip
         except ValidationError as error:  # l'han lliurada mentrestant
             form.add_error(None, error)
         else:

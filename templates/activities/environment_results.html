@@ -11,7 +11,7 @@
     <p>{% include "activities/_activity_status.html" %}</p>
     <p class="text-2"><time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time>{% if activity.ends_on != activity.starts_on %} – <time datetime="{{ activity.ends_on|date:'Y-m-d' }}">{{ activity.ends_on|date:"d/m/Y" }}</time>{% endif %}{% if activity.place_name %} · {{ activity.place_name }}{% endif %}</p>
   </header>
-  {% if activity_link %}{% include "activities/_pestanyes_activitat.html" with impacte=True %}{% endif %}
+  {% include "activities/_pestanyes_activitat.html" %}
   {% mode_consulta activity %}
   {% include "activities/_missatges.html" %}
   {% if not reads_results %}{% include "core/_fil_comentaris.html" %}{% else %}
