@@ -527,6 +527,26 @@ opcions:
       La graella ja diu «1 de 2», i és estrany que la mateixa pantalla ho doni per pendent i el tancament per bo. Amb la
       B, una activitat antiga amb unitats de menys pot demanar un repàs abans de tancar-la.
     data: 2026-12-29
+  P-1359:
+    opcions:
+      A: "No: la pantalla li diu a qui ho ha de demanar, i ho canvia qui porta el material."
+      B: "Sí, amb un avís a la pantalla. Qui porta el material ho veu quan mira la graella."
+      C: "Sí, i qui porta el material en rep un correu."
+    recomanada: A
+    perque: >-
+      Si ja hi ha una peça apartada, o el centre ja té la llista, algú ha de fer alguna cosa. Amb l'A, qui porta el
+      material sempre ho sap, perquè ho canvia ell mateix. La C també ho resol, però amb més correus.
+    data: 2026-12-29
+  P-1360:
+    opcions:
+      A: "No: ho demanen al club, i ho canvia qui porta el material."
+      B: "El convidat sí, amb un enllaç segur; el representant d'un menor, no."
+      C: "Tots dos, amb un enllaç segur al correu que va donar cadascú."
+    recomanada: A
+    perque: >-
+      Són pocs casos, i un enllaç nou obre dades d'una altra persona a qui tingui el correu. Es pot afegir més endavant
+      si el club rep moltes peticions.
+    data: 2026-12-29
 
 noves:
   P-444:

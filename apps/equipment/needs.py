@@ -18,7 +18,7 @@ s'omplia el formulari.
 - Són dades de la persona (talles): les veuen ella mateixa, el responsable de material i, per a les
   seves sessions, l'instructor (M03-4). Cap dada de salut.
 
-**Fora d'aquesta peça:** canviar les necessitats després d'inscriure's i el RGPD del 03 (L-M03-07).
+Canviar-les després d'inscriure's és a `need_changes`; el RGPD, a `privacy`.
 """
 
 from django import forms
@@ -35,16 +35,20 @@ OWN, NEED = "own", "need"
 CHOICES = ((OWN, _("El porto")), (NEED, _("El necessito")))
 
 
-def _asked(activity) -> list:
+def asked(activity) -> list:
     """Les línies que es demanen: les dels tipus actius (un de desactivat no es podria assignar;
     P-1085)."""
     return [line for line in activity_lines(activity) if line.equipment_type.active]
 
 
 def section_fields(activity, person=None) -> dict:
+    return fields_for(asked(activity))
+
+
+def fields_for(lines) -> dict:
     """Camps del bloc del 03: per a cada tipus, la tria i la mida que porta el tipus."""
     fields = {}
-    for line in _asked(activity):
+    for line in lines:
         equipment_type = line.equipment_type
         pk = equipment_type.pk
         if line.is_required:
@@ -66,10 +70,11 @@ def section_fields(activity, person=None) -> dict:
     return fields
 
 
-def _answers(activity, data: dict) -> list[EquipmentNeed]:
+def answers(lines, data: dict) -> list[EquipmentNeed]:
+    """Les respostes a `lines`, comprovades i encara sense desar ni inscripció."""
     asked = {
         f"{'need' if line.is_required else 'want'}_{line.equipment_type.pk}": line.equipment_type
-        for line in _asked(activity)
+        for line in lines
     }
     if any(data[key] and key not in asked for key in data if key.startswith(("need_", "want_"))):
         raise ValidationError(
@@ -99,7 +104,7 @@ def _answers(activity, data: dict) -> list[EquipmentNeed]:
 
 def section_save(enrolment, data: dict) -> list[EquipmentNeed]:
     """Desa les necessitats de la inscripció. Torna a escriure-les totes si ja n'hi havia."""
-    needs = _answers(enrolment.activity, data)
+    needs = answers(asked(enrolment.activity), data)
     EquipmentNeed.objects.filter(enrolment=enrolment).delete()
     for need in needs:
         need.enrolment = enrolment

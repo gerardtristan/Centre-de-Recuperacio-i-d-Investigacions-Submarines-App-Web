@@ -1,8 +1,14 @@
 {% load i18n %}
-{# T-M03-15: bloc de material del 03 a «Les meves activitats» i a la fitxa de l'activitat (C10, MT2 i MT7). El context el fa `equipment.detail.section_context`, que ja ha filtrat per persona o per permís. Cap cost ni preu (RN-M02-45, MT12). #}
+{# T-M03-15: bloc de material del 03 a «Les meves activitats» i a la fitxa de l'activitat (C10, MT2 i MT7). El context el fa `equipment.detail.section_context`, que ja ha filtrat per persona o per permís. Cap cost ni preu (RN-M02-45, MT12). ENC-150 (criteri 3): a «Les meves activitats», el que la persona va demanar i on canviar-ho. #}
 <section class="targeta" aria-labelledby="material-titol-{{ activity.pk }}">
   <h2 id="material-titol-{{ activity.pk }}">{% if with_people %}{% translate "Material dels participants" %}{% else %}{% translate "El teu material" %}{% endif %}</h2>
-  <table class="taula">
+  {% if asked %}
+    <dl class="dades-soci">{% for name, need in asked.lines %}<div><dt>{{ name }}</dt><dd>{% if need is None %}{% translate "no has dit si el portes o el necessites" %}{% elif need.brings_own %}{% translate "el portes" %}{% else %}{% translate "el necessites" %}{% endif %}{% if need.size %}, {% translate "talla" %} {{ need.size }}{% elif need.litres %}, {{ need.litres }} l{% endif %}</dd></div>{% endfor %}</dl>
+    {% if asked.can_change %}<div class="accions"><a class="boto" href="{% url 'equipment:needs_change' asked.enrolment.pk %}">{% translate "Canvia el material" %}<span class="visualment-amagat">: {{ activity.title }}</span></a></div>
+    <p class="text-2">{% blocktranslate with day=asked.last_day|date:"d/m/Y" %}Ho pots canviar fins al {{ day }}, inclòs.{% endblocktranslate %}</p>
+    {% else %}<p class="text-2">{% translate "Ja no ho pots canviar des d'aquí." %} {{ asked.ask_the_club }}</p>{% endif %}
+  {% endif %}
+  {% if rows %}<table class="taula">
     <caption class="visualment-amagat">{% if with_people %}{% translate "Material assignat a cada participant d'aquesta activitat" %}{% else %}{% translate "Material que tens assignat en aquesta activitat" %}{% endif %}</caption>
     <thead><tr>{% if with_people %}<th scope="col">{% translate "Participant" %}</th>{% endif %}<th scope="col">{% translate "Material" %}</th><th scope="col">{% translate "Talla o litres" %}</th><th scope="col">{% translate "D'on surt" %}</th><th scope="col">{% translate "Estat" %}</th></tr></thead>
     <tbody>
@@ -21,5 +27,5 @@
         </tr>
       {% endfor %}
     </tbody>
-  </table>
+  </table>{% endif %}
 </section>

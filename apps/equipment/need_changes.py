@@ -1,0 +1,142 @@
+"""Canviar el que es va demanar en inscriure's (ENC-150, criteri 3; RN-M03-27; decisió 134).
+
+- **El participant** (`change_own`), des de la seva inscripció i amb el seu compte personal, fins a
+  `equipment.needs_edit_until_days` dies abans de l'activitat (VC-88; amb 0, fins al primer dia).
+  Mai una inscripció de convidat ni la d'una altra persona (P-1360). El material que ja té
+  assignat, tampoc: se li diu i ho canvia qui porta el material (P-1359).
+
+Les respostes es comproven com en inscriure's (`needs.answers`). `seen` és el que ensenyava la
+pantalla (`state`): si algú ho ha canviat entremig, no es desa res. Cada canvi queda al registre
+d'activitat, amb el valor anterior.
+"""
+
+import datetime
+
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.db import transaction
+from django.http import Http404
+from django.utils import timezone
+from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
+
+from apps.accounts.models import Account
+from apps.activities import enrolment as enrolments
+from apps.activities import states
+from apps.activities.models import Enrolment
+from apps.core import audit, business_settings
+
+from . import needs
+from .models import EquipmentAssignment, EquipmentNeed
+
+UNTIL = "equipment.needs_edit_until_days"  # VC-88
+CHANGED = "equipment.need_changed"
+S = EquipmentAssignment.Status
+MOVED = gettext_lazy("Algú ho ha canviat mentre ho miraves. Torna-ho a mirar.")
+
+
+def last_day(activity) -> datetime.date:
+    return activity.starts_on - datetime.timedelta(days=business_settings.get(UNTIL))
+
+
+def ask_the_club() -> str:
+    return _("Escriu a %(address)s i demana-ho a qui porta el material.") % {
+        "address": settings.EMAIL_REPLY_TO
+    }
+
+
+def is_holder(by, enrolment) -> bool:
+    """El compte personal de qui és inscrit, i mai una inscripció de convidat (decisió 021)."""
+    return (
+        isinstance(by, Account)
+        and by.kind == Account.Kind.PERSONAL
+        and by.person_id == enrolment.person_id
+        and enrolment.channel != Enrolment.Channel.GUEST
+    )
+
+
+def is_open(enrolment, now=None) -> bool:
+    """Si el participant encara ho pot canviar."""
+    return (
+        enrolment.status in Enrolment.LIVE
+        and states.is_editable(enrolment.activity)
+        and timezone.localdate(now) <= last_day(enrolment.activity)
+    )
+
+
+def current(enrolment, lines) -> dict:
+    """{tipus: el que va demanar}, dels tipus de `lines`."""
+    kinds = [line.equipment_type for line in lines]
+    rows = EquipmentNeed.objects.filter(enrolment=enrolment, equipment_type__in=kinds)
+    return {need.equipment_type_id: need for need in rows}
+
+
+def state(found) -> str:
+    return "|".join(
+        f"{pk}:{need.brings_own:d}:{need.size}:{need.litres}" for pk, need in sorted(found.items())
+    )
+
+
+def assigned(enrolment):
+    """El material de l'activitat que ja té assignat."""
+    return EquipmentAssignment.objects.filter(
+        enrolment=enrolment, session=None, status__in=(S.PLANNED, S.DELIVERED, S.RETURNED)
+    ).select_related("equipment_type")
+
+
+def _said(need) -> str:
+    if need is None:
+        return ""
+    measure = need.size or (f"{need.litres} l" if need.litres else "")
+    return " · ".join(filter(None, ["el porta" if need.brings_own else "el necessita", measure]))
+
+
+def _lock(enrolment) -> Enrolment:
+    """L'activitat abans que la inscripció, com qui assigna: mentrestant ningú no hi assigna res."""
+    activity = enrolments.lock(enrolment.activity)
+    row = Enrolment.objects.select_for_update(of=("self",)).get(pk=enrolment.pk)
+    row.activity = activity
+    return row
+
+
+def _save(row, lines, data, *, by, seen, fixed=(), request=None) -> list[str]:
+    before = current(row, lines)
+    if seen != state(before):
+        raise ValidationError(MOVED)
+    after = {need.equipment_type_id: need for need in needs.answers(lines, data)}
+    changed = []
+    for line in lines:
+        kind = line.equipment_type
+        old, new = before.get(kind.pk), after.get(kind.pk)
+        if new is None and old is not None and old.brings_own:
+            continue  # ara és opcional i només es pot dir si el vol: que el porta no es perd
+        if _said(old) != _said(new):
+            changed.append((kind, old, new))
+    if stuck := [kind.name for kind, _old, _new in changed if kind.pk in fixed]:
+        text = _("Ja tens material assignat i no ho pots canviar des d'aquí: %(names)s.")
+        raise ValidationError(f"{text % {'names': ', '.join(stuck)}} {ask_the_club()}")
+    for kind, old, new in changed:
+        if old:
+            old.delete()
+        if new:
+            new.enrolment = row
+            new.save()
+        audit.record(
+            CHANGED, actor=by, target=row, field=kind.name, old=_said(old), new=_said(new),
+            details={"equipment_type": kind.pk, "needed": bool(new and not new.brings_own)},
+            request=request,
+        )  # fmt: skip
+    return [kind.name for kind, _old, _new in changed]
+
+
+@transaction.atomic
+def change_own(enrolment, data, *, by, seen, now=None, request=None) -> list[str]:
+    """Els noms del que ha canviat. `data`: totes les respostes, com en inscriure's."""
+    if not is_holder(by, enrolment):
+        raise Http404
+    row = _lock(enrolment)
+    if not is_open(row, now):
+        raise ValidationError(_("Ja no ho pots canviar des d'aquí.") + f" {ask_the_club()}")
+    fixed = set(assigned(row).values_list("equipment_type", flat=True))
+    lines = needs.asked(row.activity)
+    return _save(row, lines, data, by=by, seen=seen, fixed=fixed, request=request)
