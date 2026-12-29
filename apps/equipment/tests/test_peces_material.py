@@ -68,7 +68,7 @@ def test_an_optional_piece_with_a_size_asks_for_it_and_no_price_is_shown_when_of
         "opcional": [{"id": 7, "nom": "Guants", "preu_centims": 200, "mida_tipus": "size"}],
     }
     html = render_to_string("core/inscripcio/_material_tria.html", {"material": material})
-    assert 'name="size_7"' in html and "el vull" in html
+    assert 'name="size_7"' in html and "en vull" in html
     assert "€" not in html and "Preu" not in html
 
 

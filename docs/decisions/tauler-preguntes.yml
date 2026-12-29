@@ -489,6 +489,15 @@ opcions:
       Canviar el tipus passa poques vegades, però qui ho fa espera el material del tipus nou. Un avís evita que la gent
       s'hi inscrigui amb la llista d'abans.
     data: 2026-12-29
+  P-1351:
+    opcions:
+      A: "Sí, amb el text proposat: el glossari, la RN-M02-21, el pas de la inscripció i les entitats del 03 parlen de llistes de material."
+      B: "No: el pla es queda com és, i val el que diu la RN-M03-17."
+    recomanada: A
+    perque: >-
+      És només text i no canvia cap regla ni el codi. Si no es fa, qui llegeixi el pla hi trobarà una plantilla que ja no
+      existeix, al costat de la regla que la va substituir.
+    data: 2026-12-29
 
 noves:
   P-444:
