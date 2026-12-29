@@ -1,51 +1,23 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
-{# ENC-148: una llista de material (RN-M03-17; MT5; dibuix f3). Tot el formulari es desa alhora: el nom, de quina llista parteix, les línies pròpies i la fila nova. Una línia que ve d'una altra llista no es pot treure (decisió 138): diu d'on ve i hi porta. Arxivar demana confirmació i diu abans qui la fa servir. Els serveis tornen a comprovar el permís, el nom i els cercles. Cap dada personal. #}
+{% load i18n static %}
+{# ENC-148: una llista de material (RN-M03-17; MT5; design-system §6.49). La peça desa «Parteix de», les línies pròpies i la fila nova; una línia que ve d'una altra llista no es pot treure (decisió 138). A sota, el que la peça no té: per a quines activitats és, el nom i arxivar-la, que diu abans qui la fa servir. Els serveis tornen a comprovar el permís, el nom i els cercles. Cap dada personal. #}
 {% block title %}{{ list.name }} · {% translate "Llistes de material" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/material.css' %}">{% endblock %}
 {% block content %}
-  <header class="capcalera-pagina">
-    <p class="etiqueta-seccio">{% translate "Material · Llistes de material" %}</p>
-    <h1>{{ list.name }}</h1>
-    {% if not list.active %}<p><span class="estat estat-neutre"><span aria-hidden="true">■</span> {% translate "Arxivada" %}</span></p>{% endif %}
-    <p class="text-2">{% if used_by.owners %}{% translate "Es posa sola a les activitats noves de:" %} {{ used_by.owners|join:", " }}.{% else %}{% translate "No es posa sola a cap activitat." %} <a href="{% url 'administration:equipment_typical' %}#per-defecte">{% translate "Tria a quines" %}</a>.{% endif %}</p>
-  </header>
   {% include "activities/_missatges.html" %}
-  <form class="formulari" method="post" novalidate>
-    {% csrf_token %}
-    {% include "_errata.html" %}
-    <fieldset>
-      <legend class="visualment-amagat">{% translate "La llista" %}</legend>
-      {% with field=form.nom %}{% include "accounts/_camp.html" %}{% endwith %}
-      {% with field=form.parteix_de %}{% include "accounts/_camp.html" %}{% endwith %}
-      <table class="taula" id="material">
-        <caption>{% translate "Material per participant" %}</caption>
-        <thead>
-          <tr>
-            <th scope="col">{% translate "Material" %}</th>
-            <th scope="col">{% translate "És" %}</th>
-            <th scope="col">{% translate "Quantitat" %}</th>
-            <th scope="col">{% translate "Ve de la llista" %}</th>
-            <th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for line in inherited %}
-            <tr>
-              <th scope="row" class="cel-nom">{{ line.equipment_type.name }}{% if not line.equipment_type.active %} <span class="text-2">({% translate "desactivat: no es demana a les inscripcions noves" %})</span>{% endif %}</th>
-              <td data-etiqueta="{% translate 'És' %}">{% if line.is_required %}{% translate "Obligatori" %}{% else %}{% translate "Opcional" %}{% endif %}</td>
-              <td data-etiqueta="{% translate 'Quantitat' %}">{{ line.quantity_per_participant }}</td>
-              <td data-etiqueta="{% translate 'Ve de la llista' %}"><span>{% for source in line.sources %}<a href="{% url 'administration:equipment_typical' source.pk %}">{{ source.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</span></td>
-              <td></td>
-            </tr>
-          {% endfor %}
-          {% include "equipment/_linies_taula.html" with origin=list %}
-          {% include "equipment/_linia_nova.html" with origin=list %}
-        </tbody>
-      </table>
-    </fieldset>
-    <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa la llista" %}</button></div>
-  </form>
+  {% if not list.active %}<p><span class="estat estat-neutre"><span aria-hidden="true">■</span> {% translate "Arxivada" %}</span></p>{% endif %}
+  {% include "equipment/_llista_material.html" %}
+  {% if can_add_kinds %}<p class="enllacos">{% translate "El material nou no surt al desplegable?" %} <a href="{% url 'administration:equipment_types' %}">{% translate "Afegeix-lo als tipus de material" %}</a></p>{% endif %}
+  <details{% if names.errors %} open{% endif %} data-dialeg="{% translate 'Canvia el nom' %}">
+    <summary class="boto">{% translate "Canvia el nom" %}</summary>
+    <form class="formulari" method="post" novalidate>
+      {% csrf_token %}
+      {% include "_errata.html" with form=names %}
+      {% for field in names %}{% include "accounts/_camp.html" %}{% endfor %}
+      <div class="accions"><button class="boto" type="submit">{% translate "Desa el nom" %}</button></div>
+    </form>
+  </details>
   {% if list.active %}
     <details data-dialeg="{% translate 'Vols arxivar la llista?' %}">
       <summary class="boto">{% translate "Arxiva la llista" %}</summary>
@@ -59,5 +31,5 @@
   {% else %}
     <form method="post" class="accions">{% csrf_token %}<button class="boto" type="submit" name="activa" value="1">{% translate "Recupera la llista" %}</button></form>
   {% endif %}
-  <p class="enllacos"><a href="{% url 'administration:equipment_typical' %}">{% translate "Torna a les llistes" %}</a></p>
+  <p class="enllacos"><a href="{% url 'administration:equipment_typical' %}#per-defecte">{% translate "Tria a quines activitats es posa sola" %}</a></p>
 {% endblock %}

@@ -24,6 +24,7 @@ from .inventory import lock_codes
 from .models import EquipmentList, EquipmentListDefault, EquipmentListLine, EquipmentType
 
 CHANGED = "equipment.typical_template_changed"
+MAX_QUANTITY = 99  # per participant; la peça `equipment/_llista_material.html` en diu el mateix
 NOT_DIVING = gettext_lazy("Aquest tipus no és de busseig: no porta material.")
 
 
@@ -156,8 +157,10 @@ def set_active(equipment_list, active, *, by) -> None:
 
 
 def quantity(value) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 100:
-        raise ValidationError(_("La quantitat per participant és un enter de 0 a 100."))
+    if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= MAX_QUANTITY:
+        raise ValidationError(
+            _("La quantitat per participant és un enter de 0 a %(max)s.") % {"max": MAX_QUANTITY}
+        )
     return value
 
 
