@@ -19,6 +19,7 @@ from apps.activities.forms import EnvironmentalResultForm
 from apps.activities.models import Activity, CustomField, CustomFieldValue, EnvironmentalSubtype
 from apps.core.models import AuditEntry, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
+from apps.core.tests.test_guest_links import admin_client
 from conftest import CommittedDataTestCase, run_together
 
 from .helpers import a_course, an_open_outing, an_outing, cleaning, outing_type
@@ -118,13 +119,27 @@ def test_a_correction_leaves_the_old_value_and_an_empty_one_has_no_row(manager):
     first = outing.environmental_result.recorded_at
     record(outing, manager, {field: Decimal("3")})
     record(outing, manager, {field: None})
-    assert log(field, RECORDED) == [(None, "12.5")]
-    assert log(field, UPDATED) == [("12.5", "3"), ("3", None)]
+    assert log(field, RECORDED) == [(None, "12,5 m²")]
+    assert log(field, UPDATED) == [("12,5 m²", "3 m²"), ("3 m²", None)]
     assert not CustomFieldValue.objects.exists()
     outing.environmental_result.refresh_from_db()
     assert outing.environmental_result.recorded_at > first
     record(outing, manager, {field: Decimal("0")})  # zero és un valor
     assert held(outing) == {field: 0}
+
+
+def test_the_log_is_read_with_the_name_and_the_value(manager, make_admin):  # noqa: F811
+    """El nom i el valor que hi havia aquell dia, sense tornar a mirar el camp."""
+    field, outing = a_field(manager), env_outing(manager)
+    boat = a_field(manager, name="Cost de la barca", kind="euros", unit="")
+    nets = a_field(manager, name="Hi havia xarxes", kind="yes_no", unit="")
+    record(outing, manager, {field: Decimal("1234.5"), boat: 4550, nets: "yes"})
+    change(field, manager, name="Un altre nom")
+    client = admin_client(make_admin(Role.Code.ADMINISTRATOR))
+    page = text(client.get(reverse("administration:audit_log"))).replace("\xa0", " ")
+    for shown in ("Superfície netejada", "1.234,5 m²", "45,50 €", "Hi havia xarxes", ">Sí</td>"):
+        assert shown in page
+    assert "custom_field_" not in page and "4550" not in page
 
 
 @pytest.mark.parametrize(
@@ -454,8 +469,8 @@ class TestTwoPeopleAtOnce(CommittedDataTestCase):
         assert len(set(run_together(saving))) == 1
         ((nothing, first),) = log(field, RECORDED)
         ((old, new),) = log(field, UPDATED)
-        assert nothing is None and old == first and {first, new} == {"1", "2"}
-        assert held(outing) == {field: Decimal(new)}
+        assert nothing is None and old == first and {first, new} == {"1 m²", "2 m²"}
+        assert held(outing) == {field: Decimal(new.split()[0])}
 
     def test_the_unit_cannot_change_while_the_first_value_is_saved(self):
         by = _committed_manager()

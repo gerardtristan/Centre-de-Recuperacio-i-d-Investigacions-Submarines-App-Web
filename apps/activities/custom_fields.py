@@ -191,16 +191,20 @@ def save(activity, shown_in, values: dict, *, by, action, request=None) -> bool:
         else:
             column = COLUMNS.get(fields[pk].kind, "text")
             activity.custom_values.update_or_create(field=fields[pk], defaults={column: value})
-    audit.record_changes(
-        action, actor=by, target=activity, request=request,
-        changes={f"custom_field_{pk}": tuple(map(_logged, pair)) for pk, pair in changes.items()},
-    )  # fmt: skip
+    for pk, pair in changes.items():
+        # Al registre, el nom i els valors com es llegien aquell dia: qui el mira no sap què és el
+        # camp 12, i el nom i les opcions poden canviar.
+        old, new = (None if value is None else display(fields[pk], value) for value in pair)
+        audit.record(
+            action, actor=by, target=activity, request=request, field=f"custom_field_{pk}",
+            old=old, new=new, details={"field_label": fields[pk].name},
+        )  # fmt: skip
     return bool(changes)
 
 
-def _logged(value):
-    """Un nombre va al registre com a text («12.5»): el JSON no té decimals exactes."""
-    return format(value.normalize(), "f") if isinstance(value, Decimal) else value
+def _plain(value) -> Decimal:
+    """Sense els zeros de la columna: «12.500» és 12.5, i 100 no es torna 1E+2."""
+    return Decimal(format(value.normalize(), "f"))
 
 
 def _values(activity, shown_in):
@@ -281,7 +285,7 @@ def cell(field, value) -> str:
         return display(field, value)
     if field.kind == K.EUROS:
         return number_format(Decimal(value) / 100, decimal_pos=2)
-    return number_format(Decimal(_logged(value)))
+    return number_format(_plain(value))
 
 
 def initial(activity, shown_in) -> dict:
@@ -290,7 +294,7 @@ def initial(activity, shown_in) -> dict:
     for each in _values(activity, shown_in):
         value = raw(each)
         if each.field.kind == K.NUMBER:
-            value = Decimal(_logged(value))
+            value = _plain(value)
         elif each.field.kind == K.DATE:
             value = datetime.date.fromisoformat(value)
         found[each.field_id] = value.splitlines() if each.field.kind == K.CHOICES else value

@@ -241,7 +241,9 @@ def _row(entry, *, perms, user, show_ip, settings):
         "entry": entry,
         "action": action_label(entry.action),
         "target": target_label(entry.target_type),
-        "field": _field_label(entry.target_type, entry.field, settings),
+        # ENC-164: un camp que és una dada del club porta el nom que tenia aquell dia.
+        "field": entry.details.get("field_label")
+        or _field_label(entry.target_type, entry.field, settings),
         "old": HIDDEN if hidden and entry.old_value is not None else old,
         "new": HIDDEN if hidden and entry.new_value is not None else new,
         "ip": entry.ip_address if show_ip else None,
