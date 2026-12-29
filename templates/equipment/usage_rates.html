@@ -22,7 +22,7 @@
       {% for row in rows %}
         <tr>
           <th scope="row" class="cel-nom">{{ row.type.name }}</th>
-          <td data-etiqueta="{% translate 'Cost' %}" class="cel-import"><span class="import">{{ row.cents|euros }}</span></td>
+          <td data-etiqueta="{% translate 'Cost' %}" class="cel-import">{% if row.cents is None %}{% translate "Sense cost" %}{% else %}<span class="import">{{ row.cents|euros }}</span>{% endif %}</td>
           <td data-etiqueta="{% translate 'Preu soci' %}" class="cel-import">{% if row.price %}<span class="import">{{ row.price.member_price_cents|preu }}</span>{% else %}{% translate "Sense preu" %}{% endif %}</td>
           <td data-etiqueta="{% translate 'Preu no soci' %}" class="cel-import">{% if row.price %}<span class="import">{{ row.price.non_member_price_cents|preu }}</span>{% else %}{% translate "Sense preu" %}{% endif %}</td>
           <td data-etiqueta="{% translate 'Proper canvi' %}">

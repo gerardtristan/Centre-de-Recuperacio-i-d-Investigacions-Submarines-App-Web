@@ -372,7 +372,7 @@ ACTION_LABELS = {
     "equipment.item_status_changed": _("Estat d'una peça de material canviat"),
     "equipment.rate_created": _("Tarifa d'un centre creada"),
     "equipment.rate_retired": _("Tarifa d'un centre retirada"),
-    "equipment.rental_charged": _("Càrrec de lloguer creat"),
+    "equipment.rental_charged": _("Càrrec de material creat"),
     "equipment.rental_list_generated": _("Llista de lloguer generada"),
     "equipment.rental_list_sent": _("Llista de lloguer enviada"),
     "equipment.review_closed": _("Revisió de material tancada"),

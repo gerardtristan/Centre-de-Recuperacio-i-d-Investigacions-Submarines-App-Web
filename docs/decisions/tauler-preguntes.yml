@@ -633,6 +633,18 @@ opcions:
       Només descriu el que ja fa la plataforma. No canvia cap càlcul ni cap permís.
     data: 2026-12-29
 
+  P-1396:
+    opcions:
+      A: "Es queda pendent, com ara: s'ha de pagar per poder tancar l'activitat."
+      B: "S'anul·la sol quan es cancel·la la inscripció, encara que el material no hagi tornat."
+      C: "S'anul·la sol quan el material torna."
+      D: "Es queda pendent i el tresorer pot anul·lar-lo, amb un motiu."
+    recomanada: D
+    perque: >-
+      La persona ja té el material i, si és del centre, el centre el cobra igualment. Però ara cap pantalla no deixa
+      anul·lar aquest càrrec, i l'activitat no es pot tancar mentre és pendent: caldria el botó del tresorer.
+    data: 2026-12-29
+
 noves:
   P-444:
     opcions:
