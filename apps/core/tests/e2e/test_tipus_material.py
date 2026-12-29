@@ -28,8 +28,8 @@ def test_the_keeper_adds_and_deactivates_a_type(page, live_server, transactional
 
     login_admin(page, live_server.url, make_admin("material.prova", "equipment_manager").login)
     page.goto(f"{live_server.url}{reverse('administration:equipment_inventory')}")
-    page.locator("main").get_by_role("link", name="Tipus de material").click()
-    expect(page.get_by_role("heading", name="Tipus de material", exact=True)).to_be_visible()
+    page.locator("main").get_by_role("link", name="Catàleg de material").click()
+    expect(page.get_by_role("heading", name="Catàleg de material", exact=True)).to_be_visible()
     page.get_by_label("Nom del tipus").fill("ampolla")
     page.get_by_role("button", name="Afegeix el tipus").click()
     expect(page.get_by_text("Ja hi ha un tipus que es diu «Ampolla».").first).to_be_visible()

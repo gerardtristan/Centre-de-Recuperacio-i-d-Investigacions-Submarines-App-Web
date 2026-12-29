@@ -26,7 +26,7 @@ def test_material_is_its_own_group_between_activities_and_money():
     """T-DX-322: «Informes» i «Cost d'ús» són a «Material», no a «Activitats» ni «Configuració»."""
     assert group("Material") == (
         "administration:equipment_inventory",  # ENC-006 (a); l'ordre és el de l'ENC-152
-        "administration:equipment_usage_rates",
+        "administration:equipment_types",
         "administration:equipment_typical",
         "administration:equipment_centres",
         "administration:equipment_reviews",
@@ -61,7 +61,7 @@ def test_the_equipment_manager_finds_material_in_one_group(login_as, make_admin)
     menu = {g.label: [e.label for e in g.entries] for g in response.context["admin_nav"].groups}
     assert menu["Material"] == [
         "Inventari",  # ENC-006 (a); l'ordre és el de l'ENC-152
-        "Cost d'ús",
+        "Catàleg de material",
         "Llistes de material",
         "Centres de busseig",
         "Revisions",

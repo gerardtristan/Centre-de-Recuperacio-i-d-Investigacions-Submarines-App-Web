@@ -1,10 +1,10 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
 {# ENC-039: canviar un tipus de material (VC-27; MT8 d'edició; sense, «no trobat»). El servei torna a comprovar el permís, el nom repetit, la mida d'un tipus que ja es fa servir i les peces sense data de revisió; cada canvi queda al registre. Del seu ús només surten recomptes, cap dada personal. #}
-{% block title %}{{ type.name }} · {% translate "Tipus de material" %} · C.R.I.S.{% endblock %}
+{% block title %}{{ type.name }} · {% translate "Catàleg de material" %} · C.R.I.S.{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
-    <p class="etiqueta-seccio">{% translate "Tipus de material" %}</p>
+    <p class="etiqueta-seccio">{% translate "Material · Catàleg de material" %}</p>
     <h1>{{ type.name }}</h1>
   </header>
   {% if usage.asked %}<div class="avis avis-avis"><strong>{% blocktranslate count total=usage.asked %}{{ total }} inscripció demana aquest material i encara no en té.{% plural %}{{ total }} inscripcions demanen aquest material i encara no en tenen.{% endblocktranslate %}</strong> {% if type.active %}{% translate "Si el desactives, no es podrà assignar." %}{% else %}{% translate "Mentre sigui desactivat, no es pot assignar." %}{% endif %}</div>{% endif %}
@@ -24,7 +24,7 @@
     {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
     <div class="accions">
       <button class="boto boto-principal" type="submit">{% translate "Desa els canvis" %}</button>
-      <a class="boto boto-text" href="{% url 'administration:equipment_types' %}">{% translate "Torna als tipus" %}</a>
+      <a class="boto boto-text" href="{% url 'administration:equipment_types' %}">{% translate "Torna al catàleg" %}</a>
     </div>
   </form>
 {% endblock %}

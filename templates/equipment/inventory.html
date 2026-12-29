@@ -10,7 +10,7 @@
     <p class="text-2">{% translate "Les peces del club. Una peça amb historial no s'esborra: es dona de baixa amb el motiu." %}</p>
   </header>
   {% include "activities/_missatges.html" %}
-  {% if can_edit or can_load or can_types %}<div class="accions">{% if can_edit %}<a class="boto" href="#peca-nova">{% translate "Peça nova" %}</a>{% endif %}{% if can_load %} <a class="boto boto-text" href="{% url 'administration:equipment_load' %}">{% translate "Carrega l'inventari des d'un fitxer" %}</a>{% endif %}{% if can_types %} <a class="boto boto-text" href="{% url 'administration:equipment_types' %}">{% translate "Tipus de material" %}</a>{% endif %}</div>{% endif %}
+  {% if can_edit or can_load or can_types %}<div class="accions">{% if can_edit %}<a class="boto" href="#peca-nova">{% translate "Peça nova" %}</a>{% endif %}{% if can_load %} <a class="boto boto-text" href="{% url 'administration:equipment_load' %}">{% translate "Carrega l'inventari des d'un fitxer" %}</a>{% endif %}{% if can_types %} <a class="boto boto-text" href="{% url 'administration:equipment_types' %}">{% translate "Catàleg de material" %}</a>{% endif %}</div>{% endif %}
   {% include "core/_llistat_barra.html" %}
   <p class="llista-resum" id="llistat-resum" role="status">{% blocktranslate count total=listing.page.paginator.count %}{{ total }} peça{% plural %}{{ total }} peces{% endblocktranslate %}</p>
   <div id="llistat">

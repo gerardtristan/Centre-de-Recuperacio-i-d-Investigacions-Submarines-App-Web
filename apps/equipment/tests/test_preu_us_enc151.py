@@ -25,7 +25,7 @@ pytestmark = pytest.mark.django_db
 R = Role.Code
 DAY = datetime.timedelta(days=1)
 TODAY = JUNE - 30 * DAY
-RATES = reverse("administration:equipment_usage_rates")
+RATES = reverse("administration:equipment_types")
 
 
 def price(by, member, general, valid_from=TODAY, note="Preu inventat."):
@@ -135,7 +135,7 @@ def test_the_treasurer_sets_the_cost_and_the_price_at_once(login_as, treasurer):
     assert UsageRate.objects.get().cost_per_day_cents == 125
     tomorrow = timezone.localdate() + DAY
     html = sent(client, preu_soci="0", preu_general="0", des_de=tomorrow)
-    assert "Preu: Gratuït soci i Gratuït general des del" in html
+    assert "Preu: Gratuït soci i Gratuït no soci des del" in html
     html = sent(client, sense_preu="on", des_de=tomorrow + DAY)
     assert UsagePrice.objects.count() == 3 and UsageRate.objects.count() == 1
 
