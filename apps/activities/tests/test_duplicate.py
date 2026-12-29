@@ -169,7 +169,10 @@ def test_cancelled_sessions_and_former_instructors_are_not_copied(manager, make_
 def test_an_environmental_outing_keeps_its_subtype_and_project(manager):
     project = a_project()
     original = an_outing(
-        manager, outing_type=outing_type("Medi ambient"), subtype=cleaning(), project=project
+        manager,
+        outing_type=outing_type("Sortida de medi ambient"),
+        subtype=cleaning(),
+        project=project,
     )
     copy = duplicate.duplicate(original, NEW_START, by=manager)
     assert (copy.subtype, copy.project) == (cleaning(), project)

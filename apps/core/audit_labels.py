@@ -273,7 +273,7 @@ ACTION_LABELS = {
     "activities.card_photo.uploaded": _("Foto del carnet d'una titulació pujada"),
     "activities.catalogue.active_changed": _("Element del catàleg activat o desactivat"),
     "activities.catalogue.default_mode_changed": _(
-        "Requisits per defecte d'un tipus de sortida canviats"
+        "Requisits per defecte d'un tipus d'activitat canviats"
     ),
     "activities.catalogue.entry_created": _("Fitxa del catàleg creada"),
     "activities.catalogue.entry_updated": _("Fitxa del catàleg canviada"),

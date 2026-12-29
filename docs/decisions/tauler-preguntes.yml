@@ -213,6 +213,18 @@ opcions:
       res. Crear un tipus nou costa un minut i no perd cap dada.
     data: 2026-12-29
 
+  P-1282:
+    opcions:
+      A: "No: la casella només surt als tipus de busseig."
+      B: "Sí, a tots els tipus que tenen inscripció, desmarcada."
+      C: "Ho diu cada tipus, amb una característica més al catàleg."
+      D: "Una altra opció: la dius tu."
+    recomanada: A
+    perque: >-
+      La llicència cobreix l'activitat de busseig; en una conferència o una assemblea, demanar-la deixaria
+      gent fora sense motiu.
+    data: 2026-12-29
+
   P-1289:
     opcions:
       A: "No: diu que no s'ha pogut aprovar i què pot fer. El motiu el sap si respon al correu, com ara."

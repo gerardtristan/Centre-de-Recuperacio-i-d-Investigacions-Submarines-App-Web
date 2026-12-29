@@ -137,5 +137,5 @@ def test_p_988_a_cancellation_text_per_activity_kind_with_one_permission():
 def test_p_988_the_row_says_the_kind_and_an_empty_text_is_valid(make_admin):
     client = admin_client(make_admin(R.ADMINISTRATOR))
     html = client.get(reverse("administration:settings_section", args=["activities"])).content
-    assert "Política de cancel·lació: Sortida" in html.decode()
+    assert "Política de cancel·lació: Activitat" in html.decode()
     service.validate_value(Setting.objects.get(key="activities.cancellation_text.course"), "")

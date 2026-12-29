@@ -127,7 +127,7 @@ def create_catalogue(*, manager, department, today=None) -> Catalogue:
     types |= {
         t.name: t
         for t in OutingType.objects.filter(
-            name__in=["Immersió", "Medi ambient", "Sèniors", "Jornada oberta"]
+            name__in=["Sortida de busseig", "Sortida de medi ambient", "Sèniors", "Jornada oberta"]
         )
     }
     return Catalogue(levels, other, courses, specialities, places, types)

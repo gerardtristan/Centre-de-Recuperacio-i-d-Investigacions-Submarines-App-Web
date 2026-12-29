@@ -9,7 +9,7 @@ Només dades de `public.py`: cap nom de participant ni cap nota del lloc.{% endc
     <span class="convite-setmana">{{ activity.starts_on|date:"D" }}</span>
   </div>
   <div>
-    <p class="etiqueta-seccio">{{ activity.kind_label }}{% if with_type and activity.type_label != activity.kind_label %} · {{ activity.type_label }}{% endif %}</p>
+    <p class="etiqueta-seccio">{{ activity.kind_label }}{% if with_type and activity.type_label and activity.type_label != activity.kind_label %} · {{ activity.type_label }}{% endif %}</p>
     <h1 id="convite-titol">{{ activity.title }}</h1>
     {% if with_description and activity.description %}<p class="convite-entrada">{{ activity.description|linebreaksbr }}</p>{% endif %}
   </div>
@@ -17,5 +17,5 @@ Només dades de `public.py`: cap nom de participant ni cap nota del lloc.{% endc
 <dl class="convite-dades">
   <div><dt>{% translate "Dates" %}</dt><dd><time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time>{% if activity.ends_on != activity.starts_on %} – <time datetime="{{ activity.ends_on|date:'Y-m-d' }}">{{ activity.ends_on|date:"d/m/Y" }}</time>{% endif %}</dd></div>
   <div><dt>{% translate "Lloc" %}</dt><dd>{{ activity.place|default:"—" }}{% if activity.meeting_point %}<small>{{ activity.meeting_point }}</small>{% endif %}</dd></div>
-  <div><dt>{{ price_label }}</dt><dd><span class="import">{{ price }}</span>{% if price_note %}<small>{{ price_note }}</small>{% endif %}</dd></div>
+  {% if activity.has_price %}<div><dt>{{ price_label }}</dt><dd><span class="import">{{ price }}</span>{% if price_note %}<small>{{ price_note }}</small>{% endif %}</dd></div>{% endif %}
 </dl>

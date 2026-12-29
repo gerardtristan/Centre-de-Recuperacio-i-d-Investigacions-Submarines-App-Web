@@ -19,7 +19,7 @@ LIST = reverse("administration:equipment_typical")
 
 
 def page(owner="sortida", pk=None):
-    pk = pk or OutingType.objects.get(name="Immersió").pk
+    pk = pk or OutingType.objects.get(name="Sortida de busseig").pk
     return reverse("administration:equipment_typical_owner", args=[owner, pk])
 
 
@@ -35,7 +35,7 @@ def keeper(make_admin):  # noqa: F811
 def test_with_a_template_the_enrolment_shows_the_material_block(login_as, keeper, make_admin):  # noqa: F811
     client = login_as(keeper, AREA_ADMIN)
     html = main_of(client.get(LIST).content.decode())
-    assert "Immersió" in html and "Sense material típic" in html
+    assert "Sortida de busseig" in html and "Sense material típic" in html
     assert client.post(page(), {field("Jaquet"): "1", field("Ampolla"): "2"}).status_code == 303
     lines = TypicalEquipmentTemplate.objects.order_by("equipment_type__name")
     assert [(t.equipment_type.name, t.quantity_per_participant) for t in lines] == [

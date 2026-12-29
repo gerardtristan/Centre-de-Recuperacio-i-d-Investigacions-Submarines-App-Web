@@ -182,10 +182,10 @@ def closed_leaves(login_as, secretary, leaves):
 
 @pytest.mark.parametrize(
     ("listing", "data", "expected"),
-    [  # per l'etiqueta que es llegeix, no pel codi; sense lloc, al final en tots dos sentits
+    [  # per l'etiqueta que es llegeix, no pel codi; el lloc escrit compta com el del catàleg
         ("activities", {"ordre": "estat"}, ["Àncora i cap", "Bateig de març", "Matinal d'apnea"]),
         ("activities", {"ordre": "lloc"}, ["Bateig de març", "Àncora i cap", "Matinal d'apnea"]),
-        ("activities", {"ordre": "-lloc"}, ["Àncora i cap", "Bateig de març", "Matinal d'apnea"]),
+        ("activities", {"ordre": "-lloc"}, ["Matinal d'apnea", "Àncora i cap", "Bateig de març"]),
         ("pending", {"ordre": "estat"}, ["Núria", "Àlex", "Biel"]),
         ("closed_leaves", {"ordre": "estat"}, ["Acceptada", "Ja no cal", "Refusada"]),
     ],

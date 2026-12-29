@@ -578,9 +578,9 @@ def check_outing_classification(outing_type, subtype=None, project=None, *, keep
     projecte. Un tipus o subtipus desactivat no es pot triar (P-M02-A pas 3), però una sortida
     conserva els que ja té: `keep` (MAN-66). El projecte acabat, igual, a `check_new_project`."""
     if outing_type is None:
-        raise ValidationError(_("Cal triar el tipus de sortida."))
+        raise ValidationError(_("Cal triar el tipus d'activitat."))
     if not outing_type.active and outing_type not in keep:
-        raise ValidationError(_("Aquest tipus de sortida està desactivat."))
+        raise ValidationError(_("Aquest tipus d'activitat està desactivat."))
     if outing_type.is_environmental:
         if subtype is None:
             raise ValidationError(_("Una sortida de medi ambient ha de tenir subtipus."))

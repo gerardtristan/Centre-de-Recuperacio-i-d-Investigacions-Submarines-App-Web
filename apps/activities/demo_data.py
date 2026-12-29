@@ -13,7 +13,8 @@ Què crea:
 - dos llocs (una piscina i una cala amb preu de sortida);
 - un curs en esborrany amb dues sessions i l'instructor de prova;
 - una sortida oberta amb programa del dia i requisits;
-- una sortida de medi ambient ja feta i una de cancel·lada, amb el motiu.
+- una sortida de medi ambient ja feta i una de cancel·lada, amb el motiu;
+- una conferència oberta, amb inscripció i sense preu, i una reunió, només amb dia i lloc.
 
 Les dates són relatives al dia que s'executa, perquè sempre hi hagi activitats per venir.
 
@@ -221,7 +222,7 @@ def create(*, manager, instructor, department, today=None, participants=()) -> R
         today=days(-60),
     )
     responsible = manager.person
-    dive = OutingType.objects.get(name="Immersió")
+    dive = OutingType.objects.get(name="Sortida de busseig")
 
     draft_course = services.create_course(
         by=manager,
@@ -280,7 +281,7 @@ def create(*, manager, instructor, department, today=None, participants=()) -> R
 
     done_outing = services.create_outing(
         by=manager,
-        outing_type=OutingType.objects.get(name="Medi ambient"),
+        outing_type=OutingType.objects.get(name="Sortida de medi ambient"),
         subtype=EnvironmentalSubtype.objects.get(name="Neteja"),
         project=project,
         today=days(-45),
@@ -316,6 +317,23 @@ def create(*, manager, instructor, department, today=None, participants=()) -> R
     states.cancel(
         cancelled_outing, by=manager, reason="Dada de prova: cancel·lada per mostrar l'estat."
     )
+    for kind, title, day, places in (
+        ("Conferència", "Conferència de prova: els fons del litoral", 18, 40),
+        ("Reunió", "Reunió de prova dels instructors", 12, 0),
+    ):
+        activity = services.create_outing(
+            by=manager,
+            outing_type=OutingType.objects.get(name=kind),
+            today=today,
+            title=title,
+            starts_on=days(day),
+            ends_on=days(day),
+            registration_closes_at=_at(days(day - 1), 20),
+            place_text="Local del club (de prova)",
+            max_places=places,
+            responsible=responsible,
+        )
+        states.publish(activity, by=manager)
     running_course = None
     if len(participants) >= 4:
         running_course = _with_people(
@@ -330,7 +348,7 @@ def create(*, manager, instructor, department, today=None, participants=()) -> R
     return Result(
         entries=3,
         levels=2,
-        activities=5 if running_course else 4,
+        activities=7 if running_course else 6,
         running_course=running_course,
         enrolments=4 if running_course else 0,
         draft_course=draft_course,

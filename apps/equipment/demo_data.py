@@ -40,7 +40,7 @@ def create(*, admin, today=None) -> dict:
             member_price_cents=member, non_member_price_cents=non_member, valid_from=today,
             note="Tarifa inventada de prova.", by=admin, today=today,
         )  # fmt: skip
-    diving = OutingType.objects.get(name="Immersió")
+    diving = OutingType.objects.get(name="Sortida de busseig")
     for name, quantity in TYPICAL:
         typical.set_template_line(kind[name], quantity, by=admin, outing_type=diving)
     items = []

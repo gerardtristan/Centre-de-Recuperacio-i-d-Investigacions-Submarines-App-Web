@@ -135,7 +135,7 @@ def _refresh(activity, locked) -> Activity:
     return activity
 
 
-def _start_of(day: datetime.date) -> datetime.datetime:
+def start_of(day: datetime.date) -> datetime.datetime:
     return timezone.make_aware(datetime.datetime.combine(day, datetime.time.min))
 
 
@@ -145,7 +145,7 @@ def _live_sessions(activity):
 
 def _course_started(activity, now) -> bool:
     first = _live_sessions(activity).order_by("starts_at").values_list("starts_at", flat=True)
-    start = first.first() or _start_of(activity.starts_on)
+    start = first.first() or start_of(activity.starts_on)
     return start <= now
 
 
@@ -161,7 +161,11 @@ def last_day(activity) -> datetime.date:
 
 def _due_by_clock(activity, now):
     """El pas que el sistema ja hauria d'haver fet, o `None`."""
-    if activity.status == S.OPEN and activity.registration_closes_at <= now:
+    if (
+        activity.status == S.OPEN
+        and activity.registration_closes_at <= now
+        and traits.has(activity, "has_enrolment")
+    ):
         return S.REGISTRATION_CLOSED
     if (
         activity.kind == K.COURSE
@@ -220,7 +224,12 @@ def publish(activity, *, by, now=None, request=None) -> Activity:
         # `registration_closed → open` també és a la taula, però és reobrir, amb les seves
         # condicions (`reopen_registration`): publicar no les pot saltar.
         raise InvalidTransition(_("Només es publica una activitat en esborrany."))
-    if locked.registration_closes_at <= now:
+    if not traits.has(locked, "has_enrolment"):  # RN-M02-70: no hi ha data límit per mirar
+        if locked.ends_on < timezone.localdate(now):
+            raise ValidationError(
+                _("L'activitat ja ha passat: canvia'n les dates abans de publicar-la.")
+            )
+    elif locked.registration_closes_at <= now:
         raise ValidationError(
             _("La data límit d'inscripció ja ha passat: canvia-la abans de publicar.")
         )
@@ -248,6 +257,8 @@ def close_registration(activity, *, by, now=None, request=None) -> Activity:
     """`open → registration_closed` a mà, abans de la data límit."""
     permissions.require(by, permissions.MANAGE)
     locked = _lock(activity)
+    if not traits.has(locked, "has_enrolment"):
+        raise InvalidTransition(_("Aquesta activitat no té inscripcions per tancar."))
     _apply(locked, S.REGISTRATION_CLOSED, actor=by, now=now or timezone.now(), request=request)
     return _refresh(activity, locked)
 
@@ -328,7 +339,7 @@ def advance_by_clock(now=None) -> list[tuple[int, str]]:
     now = now or timezone.now()
     done = []
     candidates = Activity.objects.filter(
-        Q(status=S.OPEN, registration_closes_at__lte=now)
+        Q(traits.having("has_enrolment"), status=S.OPEN, registration_closes_at__lte=now)
         | Q(status=S.REGISTRATION_CLOSED, kind=K.COURSE)
     ).values_list("pk", flat=True)
     for pk in list(candidates):

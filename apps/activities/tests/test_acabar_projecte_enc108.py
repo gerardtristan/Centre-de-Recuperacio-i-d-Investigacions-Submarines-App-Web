@@ -84,10 +84,11 @@ def test_a_finished_project_is_not_chosen_for_another_outing(login_as, manager, 
     with pytest.raises(ValidationError, match="ja és acabat"):
         services.update_activity(other, by=manager, project=finished)
     client = login_as(manager, AREA_ADMIN)
-    for url in (ADD_OUTING, edit_url(other)):
-        assert finished not in client.get(url).context["form"].fields["project"].queryset
+    asked = {"camps_de": "", "outing_type": outing_type("Sortida de medi ambient").pk}
+    for page in (client.post(ADD_OUTING, asked), client.get(edit_url(other))):
+        assert finished not in page.context["form"].fields["project"].queryset
     data = outing_post(
-        manager, a_place(manager), outing_type=outing_type("Medi ambient").pk,
+        manager, a_place(manager), outing_type=outing_type("Sortida de medi ambient").pk,
         subtype=cleaning().pk, project=finished.pk,
     )  # fmt: skip
     assert client.post(ADD_OUTING, data).status_code == 200

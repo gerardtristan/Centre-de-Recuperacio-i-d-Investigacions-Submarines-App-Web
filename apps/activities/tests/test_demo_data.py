@@ -45,7 +45,7 @@ def test_it_creates_a_catalogue_places_and_activities_in_every_state(created):
     assert CertificationLevel.objects.count() == created.levels == 2
     assert CertificationAgency.objects.filter(name="Agència de prova").exists()
     assert Place.objects.count() == 2
-    assert Activity.objects.count() == created.activities == 5
+    assert Activity.objects.count() == created.activities == 7
     assert set(Activity.objects.values_list("status", flat=True)) == {
         S.DRAFT, S.OPEN, S.IN_PROGRESS, S.DONE, S.CANCELLED,
     }  # fmt: skip
@@ -79,7 +79,7 @@ def test_everything_is_invented_and_goes_through_the_services(created):
     ):  # les agències: també les de la migració
         assert all("de prova" in obj.name.lower() for obj in model.objects.all()), model
     assert all("de prova" in a.title.lower() for a in Activity.objects.all())
-    assert AuditEntry.objects.filter(action="activities.activity.created").count() == 5
+    assert AuditEntry.objects.filter(action="activities.activity.created").count() == 7
     assert not OutgoingEmail.objects.exists()
 
 
@@ -103,5 +103,5 @@ def test_t_m02_25_the_command_loads_the_module_data_once(cluber_path):  # noqa: 
     run(cluber_path=cluber_path)  # ara ja carrega les del 02 (T-M02-25, nucli)
     with pytest.raises(CommandError, match="només es carreguen un cop"):
         call()
-    # Les cinc del 02; l'ampliació (MILLORES C4) no porta «de prova» al títol.
-    assert Activity.objects.filter(title__contains="de prova").count() == 5
+    # Les set del 02; l'ampliació (MILLORES C4) no porta «de prova» al títol.
+    assert Activity.objects.filter(title__contains="de prova").count() == 7

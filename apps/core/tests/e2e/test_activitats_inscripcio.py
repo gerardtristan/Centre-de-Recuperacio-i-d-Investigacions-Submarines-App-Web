@@ -47,7 +47,7 @@ def test_a_guest_online_and_another_at_the_desk(page, live_server, transactional
     )
     manager = make_admin("cursos.prova", "courses_manager")
     outing = services.create_outing(
-        by=manager, outing_type=OutingType.objects.get(name="Immersió"),
+        by=manager, outing_type=OutingType.objects.get(name="Sortida de busseig"),
         title="Sortida inventada oberta", starts_on=datetime.date(2027, 6, 14),
         ends_on=datetime.date(2027, 6, 14), max_places=10, responsible=manager.person,
         registration_closes_at=timezone.make_aware(datetime.datetime(2027, 6, 10, 20)),
@@ -97,7 +97,7 @@ def test_a_guest_online_and_another_at_the_desk(page, live_server, transactional
 
     # Una activitat amb edat mínima: qui no hi arriba el dia que comença no s'inscriu.
     young = services.create_outing(
-        by=manager, outing_type=OutingType.objects.get(name="Immersió"),
+        by=manager, outing_type=OutingType.objects.get(name="Sortida de busseig"),
         title="Sortida inventada amb edat mínima", starts_on=datetime.date(2027, 6, 14),
         ends_on=datetime.date(2027, 6, 14), max_places=10, responsible=manager.person,
         registration_closes_at=timezone.make_aware(datetime.datetime(2027, 6, 10, 20)),
@@ -143,7 +143,7 @@ def test_enc_025_a_child_goes_to_the_desk_with_the_representative(
     )
     manager = make_admin("cursos.prova", "courses_manager")
     outing = services.create_outing(
-        by=manager, outing_type=OutingType.objects.get(name="Immersió"),
+        by=manager, outing_type=OutingType.objects.get(name="Sortida de busseig"),
         title="Bateig inventat", starts_on=datetime.date(2027, 6, 14),
         ends_on=datetime.date(2027, 6, 14), max_places=10, responsible=manager.person,
         registration_closes_at=timezone.make_aware(datetime.datetime(2027, 6, 10, 20)),
@@ -206,7 +206,7 @@ def test_enc_013_the_desk_finds_an_existing_member(page, live_server, transactio
         )  # fmt: skip
     manager = make_admin("cursos.prova", "courses_manager")
     outing = services.create_outing(
-        by=manager, outing_type=OutingType.objects.get(name="Immersió"),
+        by=manager, outing_type=OutingType.objects.get(name="Sortida de busseig"),
         title="Sortida inventada per a socis", starts_on=datetime.date(2027, 6, 14),
         ends_on=datetime.date(2027, 6, 14), max_places=10, responsible=manager.person,
         registration_closes_at=timezone.make_aware(datetime.datetime(2027, 6, 10, 20)),

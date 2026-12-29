@@ -167,7 +167,8 @@ def _activity(a) -> dict:
     # La primera foto publicable (només a les fetes, P-683), amb les imatges enceses.
     photo = _photo(a.photo) if a.photo and business_settings.get(IMAGES) else None
     return {"title": a.title, "url": reverse("activities:public_detail", args=[a.pk]),
-            "start": a.starts_on, "kind_label": a.kind_label, "places_left": a.free_places,
+            "start": a.starts_on, "kind_label": a.kind_label,
+            "places_left": a.free_places if a.has_enrolment else None,
             "price": money.price(a.price_cents) if a.price_cents is not None else None,
             "photo": photo}  # fmt: skip
 

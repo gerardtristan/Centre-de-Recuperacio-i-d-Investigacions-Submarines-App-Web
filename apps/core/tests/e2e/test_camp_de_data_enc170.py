@@ -50,11 +50,17 @@ def form_url(live_server, transactional_db):
     return f"{live_server.url}{reverse('administration:activity_outing_add')}"
 
 
+def open_form(page, url):
+    page.goto(url)
+    page.get_by_label("Tipus d'activitat").select_option(label="Sortida de busseig")
+    expect(page.locator("#id_starts_on")).to_be_visible(timeout=HTMX)
+
+
 def test_a_day_is_picked_with_the_mouse_and_the_deadline_is_told(
     page, live_server, form_url, review
 ):
     login_admin(page, live_server.url, "cursos.prova")
-    page.goto(form_url)
+    open_form(page, form_url)
     start, closes = page.locator("#id_starts_on"), page.locator("#id_registration_closes_at")
     start.fill("2027-03-09")
     expect(page.locator("#id_starts_on_nota")).to_have_text(
@@ -121,7 +127,7 @@ def test_criterion_1_a_holiday_is_told_after_saving(page, live_server, form_url,
 
 def test_criterion_4_the_whole_calendar_with_the_keyboard(page, live_server, form_url):
     login_admin(page, live_server.url, "cursos.prova")
-    page.goto(form_url)
+    open_form(page, form_url)
     start = page.locator("#id_starts_on")
     start.fill("2027-03-30")
     link = page.get_by_role("link", name=OPEN_START)
@@ -163,7 +169,7 @@ def test_nothing_is_written_while_the_month_loads(page, live_server, form_url):
     errors, held = [], []
     page.on("pageerror", lambda error: errors.append(str(error)))
     login_admin(page, live_server.url, "cursos.prova")
-    page.goto(form_url)
+    open_form(page, form_url)
     start, end = page.locator("#id_starts_on"), page.locator("#id_ends_on")
     slow = re.compile(r"/calendari/\?")
 
@@ -204,7 +210,7 @@ def test_nothing_is_written_while_the_month_loads(page, live_server, form_url):
 
 def test_after_a_failed_request_the_calendar_still_works(page, live_server, form_url, page_checks):
     login_admin(page, live_server.url, "cursos.prova")
-    page.goto(form_url)
+    open_form(page, form_url)
     start, link = page.locator("#id_starts_on"), page.get_by_role("link", name=OPEN_START)
     start.fill("2027-03-30")
     # Els errors de xarxa els posa la prova; un de JavaScript la continuaria fent fallar.
@@ -241,7 +247,7 @@ def test_after_a_failed_request_the_calendar_still_works(page, live_server, form
 
 def test_an_expired_session_asks_before_leaving_the_form(page, live_server, form_url, page_checks):
     login_admin(page, live_server.url, "cursos.prova")
-    page.goto(form_url)
+    open_form(page, form_url)
     page_checks.ignore("/gestio/calendari/", "Failed to load resource", "consola: ")
     start, asked = page.locator("#id_starts_on"), []
     page.on("dialog", lambda question: (asked.append(question.type), question.dismiss()))
@@ -268,7 +274,7 @@ def test_an_expired_session_asks_before_leaving_the_form(page, live_server, form
 
 def test_an_hour_nobody_chose_is_never_silent(page, live_server, form_url, review):
     login_admin(page, live_server.url, "cursos.prova")
-    page.goto(form_url)
+    open_form(page, form_url)
     closes = page.locator("#id_registration_closes_at")
     note = page.locator("#id_registration_closes_at_nota")
     link = page.get_by_role("link", name=re.compile("Obre el calendari ?: Data límit"))
@@ -301,6 +307,8 @@ def test_criterion_4_without_javascript(browser, live_server, form_url):
     plain = browser.new_page(java_script_enabled=False)
     login_admin(plain, live_server.url, "cursos.prova")
     plain.goto(form_url)
+    plain.get_by_label("Tipus d'activitat").select_option(label="Sortida de busseig")
+    plain.get_by_role("button", name="Continua").click()
     plain.get_by_label("Data d'inici").fill("2027-03-09")
     with plain.context.expect_page() as opened:  # en una pestanya nova: el formulari no es perd
         plain.get_by_role("link", name=OPEN_START).click()
@@ -321,7 +329,10 @@ def test_on_a_phone_there_is_only_the_phone_picker(browser, live_server, form_ur
                                   viewport={"width": 390, "height": 844})  # fmt: skip
     phone = context.new_page()
     login_admin(phone, live_server.url, "cursos.prova")
-    phone.goto(form_url)
+    open_form(phone, form_url)
     expect(phone.get_by_role("link", name="Obre el calendari")).to_have_count(0)
     expect(phone.get_by_label("Data d'inici")).to_have_attribute("type", "date")
+    phone.get_by_label("Tipus d'activitat").select_option(label="Reunió")  # uns altres camps
+    expect(phone.locator("#id_place_text")).to_be_visible(timeout=HTMX)
+    expect(phone.get_by_role("link", name="Obre el calendari")).to_have_count(0)
     context.close()

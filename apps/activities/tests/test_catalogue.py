@@ -59,8 +59,17 @@ def new_entry(manager, general, **fields):
 
 def test_initial_data_has_the_outing_types_one_subtype_and_an_empty_catalogue(general):
     types = {t.name: t for t in OutingType.objects.all()}
-    assert set(types) == {"Immersió", "Medi ambient", "Sèniors", "Jornada oberta"}
-    assert [name for name, t in types.items() if t.is_environmental] == ["Medi ambient"]
+    assert set(types) == {
+        "Sortida de busseig",
+        "Sortida de medi ambient",
+        "Sèniors",
+        "Jornada oberta",
+        "Conferència",
+        "Reunió",
+        "Assemblea",
+        "Fira",
+    }
+    assert [name for name, t in types.items() if t.is_environmental] == ["Sortida de medi ambient"]
     assert all(t.default_department == general and t.active for t in types.values())
     assert list(EnvironmentalSubtype.objects.values_list("name", "active")) == [("Neteja", True)]
     # S-M02-07: el catàleg neix buit; els cursos i els preus reals els dona la junta.
@@ -266,7 +275,7 @@ def test_types_and_subtypes_are_deactivated_not_deleted(manager):
 
 def test_names_are_unique_in_the_database(general):
     for model, fields in (
-        (OutingType, {"name": "Immersió", "default_department": general}),
+        (OutingType, {"name": "Sortida de busseig", "default_department": general}),
         (EnvironmentalSubtype, {"name": "Neteja"}),
     ):
         with pytest.raises(IntegrityError), transaction.atomic():
@@ -278,8 +287,8 @@ def test_names_are_unique_in_the_database(general):
 
 def test_ca_m02_03_environmental_outings_need_a_subtype_and_others_cannot_have_one(general):
     """CA-M02-03, a nivell de regla: la connectarà el desat d'una activitat (T-M02-06)."""
-    environment = OutingType.objects.get(name="Medi ambient")
-    dive = OutingType.objects.get(name="Immersió")
+    environment = OutingType.objects.get(name="Sortida de medi ambient")
+    dive = OutingType.objects.get(name="Sortida de busseig")
     cleaning = EnvironmentalSubtype.objects.get(name="Neteja")
     project = EnvironmentalProject.objects.create(
         name="Projecte inventat", objective="Objectiu inventat.", department=general
@@ -293,7 +302,7 @@ def test_ca_m02_03_environmental_outings_need_a_subtype_and_others_cannot_have_o
 
 
 def test_inactive_types_and_subtypes_cannot_be_chosen(manager):
-    environment = OutingType.objects.get(name="Medi ambient")
+    environment = OutingType.objects.get(name="Sortida de medi ambient")
     cleaning = EnvironmentalSubtype.objects.get(name="Neteja")
     catalogue.set_active(cleaning, False, by=manager)
     with pytest.raises(ValidationError):
@@ -346,7 +355,9 @@ def test_types_subtypes_and_projects_have_unique_names(manager, general):
     with pytest.raises(ValidationError):
         catalogue.create_subtype(by=manager, name="Neteja")
     with pytest.raises(ValidationError):
-        catalogue.create_outing_type(by=manager, name="Immersió", default_department=general)
+        catalogue.create_outing_type(
+            by=manager, name="Sortida de busseig", default_department=general
+        )
     kind = catalogue.create_outing_type(
         by=manager, name="Fotosub inventada", default_department=general, is_environmental=True
     )
