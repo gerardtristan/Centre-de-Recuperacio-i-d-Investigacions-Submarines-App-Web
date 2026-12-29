@@ -24,7 +24,8 @@ def outing(make_admin):  # noqa: F811
     """Sortida d'immersió amb jaquet (talla), ampolla (litres) i ploms (sense mida) típics."""
     for name in ("Jaquet", "Ampolla", "Ploms"):
         TypicalEquipmentTemplate.objects.create(
-            outing_type=OutingType.objects.get(name="Immersió"), equipment_type=kind(name),
+            outing_type=OutingType.objects.get(name="Sortida de busseig"),
+            equipment_type=kind(name),
             quantity_per_participant=1,
         )  # fmt: skip
     return an_open_outing(make_admin(Role.Code.COURSES_MANAGER))

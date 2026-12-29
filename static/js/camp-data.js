@@ -58,10 +58,13 @@
     });
   }
 
-  // Al mòbil, el camp ja obre el selector del telèfon.
-  if (window.matchMedia('(pointer: coarse)').matches) {
+  // Al mòbil, el camp ja obre el selector del telèfon. També als camps que porti l'HTMX.
+  function onlyPhonePicker() {
+    if (!window.matchMedia('(pointer: coarse)').matches) return;
     document.querySelectorAll('a[data-calendari]').forEach(function (link) { link.parentElement.remove(); });
   }
+  onlyPhonePicker();
+  document.addEventListener('htmx:load', onlyPhonePicker);
 
   document.addEventListener('change', function (event) {
     if (unset(event.target)) unset(event.target).value = picking ? '1' : '';

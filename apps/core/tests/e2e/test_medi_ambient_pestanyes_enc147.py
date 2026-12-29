@@ -35,7 +35,7 @@ def _data(manager):
     ):
         outing = an_outing(
             manager, title=title, project=project,
-            outing_type=OutingType.objects.get(name="Medi ambient"),
+            outing_type=OutingType.objects.get(name="Sortida de medi ambient"),
             subtype=EnvironmentalSubtype.objects.get_or_create(name=subtype)[0],
         )  # fmt: skip
         day = datetime.date(*day)

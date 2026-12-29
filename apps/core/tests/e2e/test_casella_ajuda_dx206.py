@@ -51,7 +51,7 @@ def test_one_line_and_two_line_checkboxes_leave_the_same_space(page, live_server
     manager = make_admin("cursos.prova", "courses_manager")
     outing = an_outing(
         manager, title="Neteja inventada del port",
-        outing_type=OutingType.objects.get(name="Medi ambient"),
+        outing_type=OutingType.objects.get(name="Sortida de medi ambient"),
         subtype=EnvironmentalSubtype.objects.get(name="Neteja"),
     )  # fmt: skip
     Activity.objects.filter(pk=outing.pk).update(status=Activity.Status.DONE)

@@ -6,7 +6,7 @@
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
-    <p class="etiqueta-seccio">{{ activity.get_kind_display }}</p>
+    <p class="etiqueta-seccio">{{ activity.outing_type.name }}</p>
     <h1>{{ activity.title }}</h1>
     <p>{% include "activities/_activity_status.html" %}</p>
     <p class="text-2"><time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time>{% if activity.ends_on != activity.starts_on %} – <time datetime="{{ activity.ends_on|date:'Y-m-d' }}">{{ activity.ends_on|date:"d/m/Y" }}</time>{% endif %}{% if activity.place_name %} · {{ activity.place_name }}{% endif %}</p>

@@ -21,6 +21,7 @@ from apps.activities.tests.test_attendance import enrolled
 from .conftest import login_admin, make_admin, menu_entry
 
 pytestmark = pytest.mark.e2e
+HTMX = 30_000
 
 
 def test_manager_creates_and_edits_an_outing(page, live_server, transactional_db, review):
@@ -39,9 +40,10 @@ def test_manager_creates_and_edits_an_outing(page, live_server, transactional_db
     expect(entry).to_have_attribute("aria-current", "page")
     expect(page.get_by_role("heading", name="Activitats", exact=True)).to_be_visible()
 
-    page.get_by_role("link", name="Sortida nova").click()
-    expect(page.get_by_role("heading", name="Sortida nova")).to_be_visible()
-    page.get_by_label("Tipus de sortida").select_option(label="Immersió")
+    page.get_by_role("link", name="Activitat nova").click()
+    expect(page.get_by_role("heading", name="Activitat nova")).to_be_visible()
+    page.wait_for_load_state()  # abans, triar el tipus no demana res: cal «Continua»
+    page.get_by_label("Tipus d'activitat").select_option(label="Sortida de busseig")
     page.get_by_label("Títol").fill("Sortida inventada a la cala")
     page.get_by_label("Data d'inici").fill("2027-06-14")
     page.get_by_label("Data de final").fill("2027-06-14")
@@ -87,6 +89,78 @@ def test_manager_creates_and_edits_an_outing(page, live_server, transactional_db
     review("activitats-avis-preu-tresorer")
 
 
+def test_each_type_asks_only_what_it_needs(page, live_server, transactional_db, review):
+    """ENC-142 (b): en triar un altre tipus, surten els seus camps i no es perd el que hi ha."""
+    manager = make_admin("cursos.prova", "courses_manager")
+    login_admin(page, live_server.url, manager.login)
+    page.goto(f"{live_server.url}{reverse('administration:activity_outing_add')}")
+    kind, title = page.get_by_label("Tipus d'activitat"), page.get_by_label("Títol")
+    expect(title).to_have_count(0)
+    review("tipus-per-triar")
+    kind.select_option(label="Sortida de busseig")
+    expect(page.get_by_label("Nivell mínim")).to_be_visible(timeout=HTMX)
+    review("alta-sortida-de-busseig")
+
+    title.fill("Trobada inventada")
+    page.get_by_label("Data d'inici").fill("2027-06-14")
+    kind.focus()
+    kind.select_option(label="Conferència")
+    expect(page.get_by_label("Nivell mínim")).to_have_count(0, timeout=HTMX)
+    expect(kind).to_be_focused()  # el teclat no perd el lloc
+    expect(page.get_by_label("Places")).to_be_visible()
+    review("alta-conferencia")
+    kind.select_option(label="Reunió")
+    expect(page.get_by_label("Places")).to_have_count(0, timeout=HTMX)
+    expect(title).to_have_value("Trobada inventada")
+    expect(page.get_by_label("Data d'inici")).to_have_value("2027-06-14")
+    expect(page.locator("#id_starts_on_nota")).to_contain_text("dilluns 14 de juny de 2027")
+    page.get_by_label("Data de final").fill("2027-06-14")
+    page.get_by_label("Lloc", exact=True).fill("Local del club")
+    review("alta-reunio")
+    page.get_by_role("button", name="Desa l'activitat").click()
+    expect(page.get_by_text("Activitat creada en esborrany.")).to_be_visible()
+    assert Activity.objects.get().place_text == "Local del club"
+
+
+def test_a_type_added_from_the_dropdown_brings_its_fields(page, live_server, transactional_db):
+    """L'opció «Afegeix-ne un de nou» no fa cap canvi de tipus; triar el nou, sí."""
+    manager = make_admin("cursos.prova", "courses_manager")
+    login_admin(page, live_server.url, manager.login)
+    page.goto(f"{live_server.url}{reverse('administration:activity_outing_add')}")
+    kind = page.get_by_label("Tipus d'activitat")
+    kind.select_option(label="Reunió")
+    page.get_by_label("Títol").fill("Taller inventat")
+    asked = []
+    page.on("request", lambda r: asked.append(r.url) if r.method == "POST" else None)
+    kind.select_option(label="+ Afegeix-ne un de nou")
+    dialog = page.get_by_role("dialog", name="Tipus d'activitat nou")
+    dialog.get_by_label("Nom").fill("Taller (inventat)")
+    assert not asked
+    dialog.get_by_label("Departament per defecte").select_option(index=1)
+    dialog.get_by_label("És busseig").uncheck()
+    dialog.get_by_role("button", name="Afegeix-lo i tria'l").click()
+    expect(page.get_by_label("Preu de soci")).to_be_visible(timeout=HTMX)
+    expect(kind.locator("option:checked")).to_have_text("Taller (inventat)")
+    expect(page.get_by_label("Títol")).to_have_value("Taller inventat")
+
+
+def test_without_javascript_continue_brings_the_fields(browser, live_server, transactional_db):
+    manager = make_admin("cursos.prova", "courses_manager")
+    plain = browser.new_page(java_script_enabled=False)
+    login_admin(plain, live_server.url, manager.login)
+    plain.goto(f"{live_server.url}{reverse('administration:activity_outing_add')}")
+    plain.get_by_label("Tipus d'activitat").select_option(label="Fira")
+    plain.get_by_role("button", name="Continua").click()
+    plain.get_by_label("Títol").fill("Fira inventada")
+    plain.get_by_label("Data d'inici").fill("2027-06-14")
+    plain.get_by_label("Tipus d'activitat").select_option(label="Conferència")
+    plain.get_by_role("button", name="Desa l'activitat").click()
+    expect(plain.get_by_text("Encara no s'ha desat res")).to_be_visible()
+    expect(plain.get_by_label("Places")).to_be_visible()
+    expect(plain.get_by_label("Títol")).to_have_value("Fira inventada")
+    plain.close()
+
+
 def test_an_outing_with_a_deactivated_type_is_still_edited(
     page, live_server, transactional_db, review
 ):
@@ -109,7 +183,7 @@ def test_an_outing_with_a_deactivated_type_is_still_edited(
 
     page.goto(f"{live_server.url}{reverse('administration:activity_detail', args=[outing.pk])}")
     page.get_by_role("link", name="Edita", exact=True).click()
-    picked = page.get_by_label("Tipus de sortida")
+    picked = page.get_by_label("Tipus d'activitat")
     expect(picked.locator("option:checked")).to_have_text(kind.name)
     expect(page.get_by_label("Subtipus").locator("option:checked")).to_have_text(subtype.name)
     page.get_by_label("Títol").fill("Neteja inventada (canviada)")
@@ -126,5 +200,7 @@ def test_an_outing_with_a_deactivated_type_is_still_edited(
 
     # En una sortida nova, no es poden triar.
     page.goto(f"{live_server.url}{reverse('administration:activity_outing_add')}")
-    expect(page.get_by_label("Tipus de sortida")).not_to_contain_text(kind.name)
+    expect(page.get_by_label("Tipus d'activitat")).not_to_contain_text(kind.name)
+    page.get_by_label("Tipus d'activitat").select_option(label="Sortida de medi ambient")
+    expect(page.get_by_label("Subtipus")).to_be_visible()
     expect(page.get_by_label("Subtipus")).not_to_contain_text(subtype.name)

@@ -31,7 +31,7 @@ def project(manager):
 
 def env_outing(manager, project=None, status=S.DONE, **fields):
     outing = an_outing(
-        manager, outing_type=OutingType.objects.get(name="Medi ambient"),
+        manager, outing_type=OutingType.objects.get(name="Sortida de medi ambient"),
         subtype=EnvironmentalSubtype.objects.get(name="Neteja"), project=project, **fields,
     )  # fmt: skip
     reason = "Motiu inventat" if status == S.CANCELLED else ""

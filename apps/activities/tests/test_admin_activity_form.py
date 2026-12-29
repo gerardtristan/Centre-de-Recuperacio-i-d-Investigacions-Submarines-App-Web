@@ -15,7 +15,7 @@ from apps.activities.models import Activity
 from apps.core.models import Role, RolePermission
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 
-from .helpers import an_entry, an_outing, entries_of, outing_type
+from .helpers import an_entry, an_outing, entries_of, new_form, outing_type
 
 R = Role.Code
 ADD_OUTING = reverse("administration:activity_outing_add")
@@ -110,12 +110,12 @@ def test_price_different_from_the_standard_needs_a_note(client_of, manager):
 def test_place_prices_in_the_selector_with_ac7_also_without_ac21(client_of, make_admin, manager):  # noqa: F811
     """RN-M02-46: el selector mostra el nom i el preu estàndard a qui té AC7, sense AC21."""
     a_place(manager)
-    assert "estàndard: 45,00" in client_of(manager).get(ADD_OUTING).content.decode()
+    assert "estàndard: 45,00" in new_form(client_of(manager))
     RolePermission.objects.filter(
         role__code=R.COURSES_MANAGER, permission_code="activities.places.view"
     ).delete()
     other = make_admin(R.COURSES_MANAGER)
-    assert "estàndard: 45,00" in client_of(other).get(ADD_OUTING).content.decode()
+    assert "estàndard: 45,00" in new_form(client_of(other))
 
 
 def test_course_copies_the_catalogue_entry(client_of, manager):

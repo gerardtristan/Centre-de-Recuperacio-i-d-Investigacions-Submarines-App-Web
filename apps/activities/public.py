@@ -144,6 +144,9 @@ class PublicActivity:
     photo: PublicPhoto | None = None
     # P-988 A (P1-5b): la política de cancel·lació del tipus (un ajust); buida, no surt.
     cancellation_text: str = ""
+    # RN-M02-70: si no en té, cap pàgina pública no parla de places i inscripcions, ni de preu.
+    has_enrolment: bool = True
+    has_price: bool = True
 
 
 def _public(today):
@@ -169,16 +172,14 @@ def _data(activity, *, detail: bool) -> PublicActivity:
         )
     if activity.kind == Activity.Kind.COURSE:
         type_label = activity.catalogue_entry.get_kind_display()
-    else:
-        type_label = activity.outing_type.name
-        if activity.subtype_id:
-            type_label = f"{type_label} · {activity.subtype.name}"
-    diving = traits.has(activity, "is_diving")
+    else:  # `kind_label` ja en diu el tipus
+        type_label = activity.subtype.name if activity.subtype_id else ""
     price_member, price_non_member = traits.prices(activity)
+    has = traits.of(activity)
     return PublicActivity(
         pk=activity.pk,
         kind=activity.kind,
-        kind_label=activity.get_kind_display(),
+        kind_label=traits.label(activity),
         title=activity.title,
         description=activity.description,
         type_label=type_label,
@@ -192,8 +193,10 @@ def _data(activity, *, detail: bool) -> PublicActivity:
         price_non_member=money.price(price_non_member),
         open_to_non_members=activity.open_to_non_members,
         required_level=activity.required_level,
-        min_level=activity.min_level.name if diving and activity.min_level_id else "",
-        specialities=tuple(e.name for e in activity.required_specialities.all() if diving),
+        min_level=activity.min_level.name if has["is_diving"] and activity.min_level_id else "",
+        specialities=tuple(
+            e.name for e in activity.required_specialities.all() if has["is_diving"]
+        ),
         any_speciality=activity.specialities_rule == "any",
         min_age=activity.min_age,
         licence_required=activity.licence_required,
@@ -202,8 +205,14 @@ def _data(activity, *, detail: bool) -> PublicActivity:
         forecast_url=_forecast_url(activity),
         sessions=sessions,
         blocks=blocks,
-        price_cents=price_non_member if activity.open_to_non_members else price_member,
-        cancellation_text=_cancellation_text(activity.kind) if detail else "",
+        price_cents=(price_non_member if activity.open_to_non_members else price_member)
+        if has["has_price"]
+        else None,
+        cancellation_text=_cancellation_text(activity.kind)
+        if detail and has["has_enrolment"]
+        else "",
+        has_enrolment=has["has_enrolment"],
+        has_price=has["has_price"],
     )
 
 

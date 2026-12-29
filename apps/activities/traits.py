@@ -9,6 +9,7 @@ sessions, els resultats i els estats.
 from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 
 from .models import Activity, Enrolment
 
@@ -21,6 +22,18 @@ def has(activity, name) -> bool:
     if activity.kind == Activity.Kind.COURSE:
         return COURSE[name]
     return getattr(activity.outing_type, name)
+
+
+def of(activity) -> dict[str, bool]:
+    """Totes alhora, per a una plantilla: `{% if has.has_price %}`."""
+    return {name: has(activity, name) for name in NAMES}
+
+
+def label(activity) -> str:
+    """Com se'n diu a qui la mira: «Curs», o el nom del seu tipus («Conferència»)."""
+    if activity.kind == Activity.Kind.COURSE:
+        return activity.get_kind_display()
+    return activity.outing_type.name
 
 
 def having(name) -> Q:
@@ -100,6 +113,23 @@ def check_no_environmental_data(activities) -> None:
                 "No es pot treure «és de medi ambient» d'aquest tipus: hi ha activitats amb "
                 "subtipus, projecte, resultats o documents. Crea un tipus nou."
             )
+        )
+
+
+def check_not_published(activities) -> None:
+    """Posar «surt a la web» a un tipus no pot publicar de cop el que ja s'ha fet per a dins del
+    club, amb el seu lloc (P-1283)."""
+    hidden = (Activity.Status.DRAFT, Activity.Status.CANCELLED)
+    if count := activities.exclude(status__in=hidden).count():
+        raise ValidationError(
+            ngettext(
+                "No es pot marcar «surt a la web»: hi ha %(count)s activitat d'aquest tipus ja "
+                "publicada o feta, i hi sortiria. Crea un tipus nou.",
+                "No es pot marcar «surt a la web»: hi ha %(count)s activitats d'aquest tipus ja "
+                "publicades o fetes, i hi sortirien. Crea un tipus nou.",
+                count,
+            )
+            % {"count": count}
         )
 
 

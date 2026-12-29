@@ -321,7 +321,9 @@ def test_the_activity_form_accepts_a_place_whose_price_comes_from_the_centre(
     }
     client = login_as(manager, AREA_ADMIN)
     add = reverse("administration:activity_outing_add")
-    assert "estàndard: 45,00\xa0€ soci, 52,00\xa0€ no soci" in client.get(add).content.decode()
+    asked = {"camps_de": "", "outing_type": outing_type().pk}  # triar el tipus
+    page = client.post(add, asked).content.decode()
+    assert "estàndard: 45,00\xa0€ soci, 52,00\xa0€ no soci" in page
     response = client.post(add, data)
     assert response.status_code == 303, response.content.decode()
     assert prices_of(Activity.objects.get()) == (4500, 5200, 4500, 5200)

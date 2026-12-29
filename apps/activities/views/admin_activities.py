@@ -17,6 +17,7 @@ from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models.functions import Coalesce
 from django.http import Http404, HttpResponse, HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -44,6 +45,7 @@ from .. import (
     sessions,
     states,
     stats,
+    traits,
 )
 from ..forms import (
     ActivityForm,
@@ -74,9 +76,13 @@ MARGIN_VIEW = "expenses.margin.view"  # MG6: el marge és del 09; aquí només l
 TYPICAL_EQUIPMENT = "equipment.typical.manage"  # MT5: el material és del 03; només l'enllaç
 S = Activity.Status
 K = Activity.Kind
-ADD_TITLES = {K.COURSE: _("Curs nou"), K.ACTIVITY: _("Sortida nova")}
+ADD_TITLES = {K.COURSE: _("Curs nou"), K.ACTIVITY: _("Activitat nova")}
 ADDED = _("Activitat creada en esborrany. Afegeix-hi les sessions o el programa i publica-la.")
 SAVED = _("Canvis desats. Queden al registre d'activitat amb el valor anterior.")
+OTHER_TYPE = _(
+    "Encara no s'ha desat res: ara el formulari demana el que fa falta per a «%(name)s». Revisa'l "
+    "i torna a desar."
+)
 UNCHANGED = _("No hi havia cap canvi per desar.")
 DUPLICATED = _("Còpia creada en esborrany. Revisa-la i publica-la quan sigui a punt.")
 SCHEDULE_DONE = _("Desat. El canvi queda al registre d'activitat.")
@@ -121,7 +127,7 @@ class ActivityFilterForm(ListingForm):
 ORDERS = {
     "inici": ["starts_on"],
     "titol": ["title"],
-    "lloc": ["place__name"],
+    "lloc": [Coalesce("place__name", "place_text")],
     "estat": [by_label("status", S.choices)],
 }
 
@@ -162,7 +168,7 @@ def _list(request, kind):
     if data.get("tipus"):
         activities = activities.filter(**{TYPE_FIELDS[kind]: data["tipus"]})
     if data.get("q"):
-        activities = activities.filter(matches(data["q"], "title", "place__name"))
+        activities = activities.filter(matches(data["q"], "title", "place__name", "place_text"))
     activities = activities.filter(between(data, "starts_on"))
     free_places = None
     if data.get("places") == FREE:
@@ -210,7 +216,7 @@ def _warn_days(request, form):
     """ENC-170: posar-hi un festiu o un dia tancat avisa, però no ho prohibeix. D'una sortida, tots
     els dies; d'un curs, el primer i l'últim: els altres són els de les sessions. També avisa si la
     data límit s'ha quedat a les 00:00."""
-    for text in dates.midnights(form, "registration_closes_at"):
+    for text in dates.midnights(form, *({"registration_closes_at"} & form.fields.keys())):
         messages.warning(request, text)
     if not {"starts_on", "ends_on"} & set(form.changed_data):
         return
@@ -221,11 +227,27 @@ def _warn_days(request, form):
         messages.warning(request, text)
 
 
-def _create(request, kind):
+def _form(request, kind, activity=None):
+    """El formulari i si s'ha de desar. Si s'ha triat un altre tipus, no: es torna amb els camps
+    d'aquell tipus i el que ja s'havia escrit (ENC-142 (b)). Amb HTMX passa en triar-lo; sense
+    JavaScript, en prémer el botó, i s'avisa."""
     post = request.POST if request.method == "POST" else None
-    form = ActivityForm(post, kind=kind, user=request.user)
+    form = ActivityForm(post, kind=kind, activity=activity, user=request.user)
+    save = post is not None
+    if save and form.chosen_type:
+        htmx, shown = request.headers.get("HX-Request"), post.get("camps_de")
+        if htmx or shown not in (None, str(form.chosen_type.pk)):
+            save = False
+            form = ActivityForm(post, kind=kind, activity=activity, user=request.user, redraw=True)
+            if shown and not htmx:
+                messages.warning(request, OTHER_TYPE % {"name": form.chosen_type})
     _offer(request, form)
-    if request.method == "POST" and form.is_valid():
+    return form, save
+
+
+def _create(request, kind):
+    form, save = _form(request, kind)
+    if save and form.is_valid():
         create = services.create_course if kind == K.COURSE else services.create_outing
         try:
             activity = create(by=request.user, request=request, **form.service_data())
@@ -338,11 +360,12 @@ def _state_actions(request, activity) -> list[tuple[str, str]]:
     comprovar el permís i les condicions; aquí només es decideix quins botons surten. AC7 només
     té l'abast «tot»: qui veu la fitxa també pot canviar l'estat."""
     targets, actions = states.allowed_targets(activity), []
+    enrols = traits.has(activity, "has_enrolment")
     if activity.status == S.DRAFT:
         actions.append(("publica", _("Publica")))
-    if activity.status == S.OPEN:
+    if activity.status == S.OPEN and enrols:
         actions.append(("tanca", _("Tanca les inscripcions")))
-    if activity.status == S.REGISTRATION_CLOSED:
+    if activity.status == S.REGISTRATION_CLOSED and enrols:
         actions.append(("reobre", _("Reobre les inscripcions")))
     if S.DONE in targets:
         actions.append(("feta", _("Marca-la com a feta")))
@@ -492,6 +515,8 @@ def _detail(
         offer(request, form, place=PLACE)
     context = {
         "activity": activity,
+        "type_label": traits.label(activity),
+        "has": traits.of(activity),  # RN-M02-70: el que no té no surt
         "price_member": money.price(activity.price_member_cents),
         "price_non_member": money.price(activity.price_non_member_cents),
         "standard": _standard(activity),
@@ -592,10 +617,8 @@ def desk_person_search_view(request, pk):
 @require_http_methods(["GET", "POST"])
 def activity_edit_view(request, pk):
     activity = _activity(pk)
-    post = request.POST if request.method == "POST" else None
-    form = ActivityForm(post, kind=activity.kind, activity=activity, user=request.user)
-    _offer(request, form)
-    if request.method == "POST" and form.is_valid():
+    form, save = _form(request, activity.kind, activity)
+    if save and form.is_valid():
         try:
             changed = services.update_activity(
                 activity, by=request.user, request=request, **form.service_data()

@@ -9,7 +9,7 @@ from django.urls import reverse
 
 from apps.accounts.security import AREA_ADMIN
 from apps.activities.models import Activity, EnvironmentalProject, Place
-from apps.activities.tests.helpers import a_person, an_open_outing, general
+from apps.activities.tests.helpers import a_person, an_open_outing, general, new_form, outing_type
 from apps.activities.tests.test_attendance import enrolled
 from apps.activities.views import admin_catalogue, admin_places
 from apps.core import quick_add
@@ -176,6 +176,8 @@ def links(client, page, key) -> int:
     """Quants desplegables de la pantalla ofereixen el catàleg; sense poder-la obrir, cap."""
     to_list, to_add = reverse(CATALOGUES[key][0].list_url), reverse(CATALOGUES[key][0].add_url)
     link = f'<a href="{to_list}" data-afegeix="{to_add}">Afegeix-ne un de nou</a>'
+    if page == SORTIDA:  # ENC-142 (b): els camps surten quan s'ha triat el tipus
+        return main_of(new_form(client, "Sortida de medi ambient")).count(link)
     response = client.get(page)
     return main_of(response.content.decode()).count(link) if response.status_code == 200 else 0
 
@@ -217,6 +219,6 @@ def test_the_new_place_is_valid_in_the_form_that_asked_for_it(admin):
     """El desplegable continua sent del formulari: el que s'ha afegit s'hi pot desar."""
     _catalogue, url, data = request_data("lloc")
     new = json.loads(admin.post(url, data, **HTMX)["HX-Trigger"])[quick_add.ADDED]["id"]
-    page = text(admin.post(SORTIDA, {"place": new, "title": "Sortida inventada"}))
+    page = text(admin.post(SORTIDA, {"outing_type": outing_type().pk, "place": new}))
     assert f'<option value="{new}" selected>{NAME}</option>' in page
     assert not Activity.objects.exists()

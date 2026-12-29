@@ -10,7 +10,7 @@
       <legend>{% translate "Filtres" %}</legend>
       <div class="camp">
         <label for="filtre-tipus">{% translate "Tipus" %}</label>
-        {# P1-5a: el filtre i la xip de cada fila mostren el mateix camp (curs o sortida); el paràmetre continua sent `classe`. #}
+        {# P1-5a: el filtre i la xip de cada fila diuen el mateix d'un curs; la xip d'una activitat en diu el tipus (ENC-142). El paràmetre continua sent `classe`. #}
         <select id="filtre-tipus" name="classe">{% for value, label in kinds %}<option value="{{ value }}"{% if value == kind %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
       </div>
     </fieldset>
@@ -34,8 +34,8 @@
           <th scope="row" class="cel-nom">{{ activity.title }} <span class="xip">{{ activity.kind_label }}</span></th>
           <td data-etiqueta="{% translate 'Dates' %}"><time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time>{% if activity.ends_on != activity.starts_on %} – <time datetime="{{ activity.ends_on|date:'Y-m-d' }}">{{ activity.ends_on|date:"d/m/Y" }}</time>{% endif %}</td>
           <td data-etiqueta="{% translate 'Lloc' %}">{{ activity.place|default:"—" }}</td>
-          <td data-etiqueta="{% translate 'Places lliures' %}">{% if activity.free_places %}{% blocktranslate count n=activity.free_places with total=activity.max_places %}Queda {{ n }} de {{ total }}{% plural %}Queden {{ n }} de {{ total }}{% endblocktranslate %}{% else %}{% translate "Places exhaurides" %}{% endif %}</td>
-          <td data-etiqueta="{% translate 'Inscripcions' %}">{% if activity.registration_open %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Obertes" %}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">●</span> {% translate "Tancades" %}</span>{% endif %}</td>
+          <td data-etiqueta="{% translate 'Places lliures' %}">{% if not activity.has_enrolment %}—{% elif activity.free_places %}{% blocktranslate count n=activity.free_places with total=activity.max_places %}Queda {{ n }} de {{ total }}{% plural %}Queden {{ n }} de {{ total }}{% endblocktranslate %}{% else %}{% translate "Places exhaurides" %}{% endif %}</td>
+          <td data-etiqueta="{% translate 'Inscripcions' %}">{% if not activity.has_enrolment %}{% translate "Sense inscripció" %}{% elif activity.registration_open %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Obertes" %}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">●</span> {% translate "Tancades" %}</span>{% endif %}</td>
           <td class="cel-accions"><a class="boto boto-petit" href="{% url 'activities:public_detail' activity.pk %}">{% translate "Més informació" %}<span class="visualment-amagat">: {{ activity.title }}</span></a></td>
         </tr>
       {% empty %}

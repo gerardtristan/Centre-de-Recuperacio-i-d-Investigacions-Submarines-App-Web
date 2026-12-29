@@ -45,7 +45,7 @@ def suit():
 
 def typical(quantity=1, equipment_type=None):
     return TypicalEquipmentTemplate.objects.create(
-        outing_type=OutingType.objects.get(name="Immersió"),
+        outing_type=OutingType.objects.get(name="Sortida de busseig"),
         equipment_type=equipment_type or suit(),
         quantity_per_participant=quantity,
     )

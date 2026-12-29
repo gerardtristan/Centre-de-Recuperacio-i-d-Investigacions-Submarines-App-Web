@@ -140,7 +140,7 @@ def test_ca_m02_41_a_used_place_cannot_be_deleted_and_deactivating_keeps_it(mana
 
 
 def test_catalogue_rows_used_by_an_activity_cannot_be_deleted(place):
-    environment = OutingType.objects.get(name="Medi ambient")
+    environment = OutingType.objects.get(name="Sortida de medi ambient")
     cleaning = EnvironmentalSubtype.objects.get(name="Neteja")
     Activity.objects.create(**outing_data(place, outing_type=environment, subtype=cleaning))
     for row in (environment, cleaning):

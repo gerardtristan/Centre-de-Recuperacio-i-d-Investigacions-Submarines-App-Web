@@ -37,7 +37,9 @@ def off(*rows):
 @pytest.fixture
 def outing(manager):  # noqa: F811
     """Una sortida de medi ambient amb el tipus i el subtipus desactivats després de crear-la."""
-    outing = an_outing(manager, outing_type=outing_type("Medi ambient"), subtype=cleaning())
+    outing = an_outing(
+        manager, outing_type=outing_type("Sortida de medi ambient"), subtype=cleaning()
+    )
     off(outing.outing_type, outing.subtype)
     return Activity.objects.get(pk=outing.pk)
 

@@ -128,7 +128,7 @@ def test_el_lloguer_al_centre_i_l_equip_propi(year):
 def test_el_material_tipic(year):
     lines = TypicalEquipmentTemplate.objects.all()
     pool = lines.filter(catalogue_entry=year.get("entry", "BATEIG"))
-    sea = lines.filter(outing_type=OutingType.objects.get(name="Immersió"))
+    sea = lines.filter(outing_type=OutingType.objects.get(name="Sortida de busseig"))
     assert (pool.count(), sea.count()) == (8, 9)
 
 

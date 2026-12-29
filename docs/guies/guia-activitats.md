@@ -38,7 +38,7 @@ L'administrador pot canviar aquests permisos.
 4. Si el curs dona un nivell que s'ha de tramitar a la federació, com la primera estrella, tria'l a «Nivell oficial que es tramita». Quan s'emeti el certificat d'un alumne apte, la secretaria el veurà a «Titulacions i llicències per tramitar». Val també per als cursos ja creats d'aquesta fitxa. Si no surt cap nivell, crea'l abans a «Nivells de titulació», amb l'agència de la federació. Si el preu del curs ja inclou la primera llicència, marca-ho a «Preus nous».
 5. Si ja no es fa, prem «Desactiva la fitxa». No s'esborra.
 
-A la mateixa pàgina hi ha els **tipus de sortida** («Crea el tipus»), els **subtipus** («Crea el subtipus»), les **agències de titulació** («Crea l'agència»), els **nivells de titulació** («Crea el nivell») i els **projectes** de medi ambient («Crea el projecte»). L'ordre d'un nivell diu quin és més alt; serveix per als requisits. Una agència que ja no es fa servir es desactiva, excepte la de destinació de les homologacions. Un projecte que ja no continua es tanca amb «Dona'l per acabat»: deixa de sortir en crear o editar sortides, i les que ja el tenen i els seus resultats no canvien. Si dupliques una d'aquestes sortides, la còpia surt sense projecte. Es desfà amb «Torna'l a obrir».
+A la mateixa pàgina hi ha els **tipus d'activitat** («Crea el tipus»; amb «Canvia» es tria què té cada un: busseig, inscripció, preu, medi ambient i web; no es pot canviar si ja té inscripcions, ni posar a la web si ja en té de publicades o fetes), els **subtipus** («Crea el subtipus»), les **agències de titulació** («Crea l'agència»), els **nivells de titulació** («Crea el nivell») i els **projectes** de medi ambient («Crea el projecte»). L'ordre d'un nivell diu quin és més alt; serveix per als requisits. Una agència que ja no es fa servir es desactiva, excepte la de destinació de les homologacions. Un projecte que ja no continua es tanca amb «Dona'l per acabat»: deixa de sortir en crear o editar sortides, i les que ja el tenen i els seus resultats no canvien. Si dupliques una d'aquestes sortides, la còpia surt sense projecte. Es desfà amb «Torna'l a obrir».
 
 **Un lloc**
 1. Prem «Lloc nou», escriu-ne el nom i, si vols, les notes, la ubicació i el centre habitual. Prem «Crea el lloc».
@@ -50,10 +50,10 @@ El preu d'una sortida surt, per aquest ordre: del preu que hi escriguis tu, del 
 El **material típic** de cada curs o tipus de sortida és a la [guia de material](guia-material.md).
 
 ## 3. Crear i publicar una activitat
-**On és:** «Activitats → Cursos i sortides». La llista ensenya primer les activitats «En preparació o en marxa»; canvia el filtre «Estat» per veure les altres.
+**On és:** «Cursos → Cursos» i «Activitats → Activitats». Cada llista ensenya primer les activitats «En preparació o en marxa»; canvia el filtre «Estat» per veure les altres.
 
-1. Prem «Curs nou» o «Sortida nova».
-2. **Curs:** tria la fitxa. El que deixis en blanc es copia de la fitxa. **Sortida:** tria el tipus i el lloc.
+1. Prem «Curs nou», al llistat de cursos, o «Activitat nova», al d'activitats.
+2. **Curs:** tria la fitxa. El que deixis en blanc es copia de la fitxa. **Activitat:** tria primer el tipus; el formulari demana només el que li fa falta (una reunió, el dia i el lloc). Si canvies de tipus, no es perd el que ja has escrit.
 3. Revisa les dates, les places, la «Data límit d'inscripció» i el preu. Si el preu no és l'estàndard, cal escriure'n el motiu, i en desar-ho el tresorer i la junta en reben un avís (també si és un esborrany o la còpia d'una altra activitat).
 4. Posa-hi els **requisits**: nivell mínim, especialitats, edat mínima i si «Cal llicència vigent». A «Si algú no compleix els requisits», tria «Avís» (s'inscriu i tu ho veus marcat) o «Bloqueig» (no es pot inscriure).
 5. Prem «Desa l'activitat». Queda en «Esborrany»: encara no la veu ningú de fora.

@@ -70,7 +70,7 @@ def test_f2_2_outing_enrol_member_and_guest_pay_confirm_and_roll(make_admin, day
         valid_from=today, note="Preu inventat.", today=today,
     )  # fmt: skip
     outing = services.create_outing(
-        by=manager, outing_type=OutingType.objects.get(name="Immersió"), today=today,
+        by=manager, outing_type=OutingType.objects.get(name="Sortida de busseig"), today=today,
         title="Sortida inventada", starts_on=day, ends_on=day,
         registration_closes_at=at(day - datetime.timedelta(days=3), 20), place=cove,
         max_places=10, open_to_non_members=True, licence_required=True,

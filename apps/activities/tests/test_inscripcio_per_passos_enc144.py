@@ -86,7 +86,8 @@ def desk(login_as, manager):
 def outing(manager):
     for name in ("Jaquet", "Ampolla", "Ploms"):
         TypicalEquipmentTemplate.objects.create(
-            outing_type=OutingType.objects.get(name="Immersió"), quantity_per_participant=1,
+            outing_type=OutingType.objects.get(name="Sortida de busseig"),
+            quantity_per_participant=1,
             equipment_type=EquipmentType.objects.get(name=name),
         )  # fmt: skip
     return an_open_outing(manager, open_to_non_members=True)

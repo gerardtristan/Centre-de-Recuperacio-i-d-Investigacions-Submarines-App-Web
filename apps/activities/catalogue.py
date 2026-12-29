@@ -454,9 +454,10 @@ def set_outing_type_mode(outing_type, mode, *, by, request=None) -> bool:
 @transaction.atomic
 def set_outing_type_traits(outing_type, *, by, request=None, **values) -> list[str]:
     """Canvia característiques d'un tipus (RN-M02-70; AC6). Es rebutja si alguna activitat seva té
-    inscripcions, si una de publicada no hi encaixaria o si amagaria dades de medi ambient. Bloqueja
-    les activitats i després el tipus, en el mateix ordre que qui les edita: ningú no s'hi pot
-    inscriure mentrestant. Torna les que han canviat."""
+    inscripcions, si una de publicada no hi encaixaria, si sortirien de cop a la web o si amagaria
+    dades de medi ambient. Bloqueja les activitats i després el tipus, en el mateix ordre que qui
+    les edita: ningú no s'hi pot inscriure ni en pot publicar cap mentrestant. Torna les que han
+    canviat."""
     permissions.require(by, permissions.CATALOGUE)
     if set(values) - set(traits.NAMES):
         raise ValidationError(_("Aquesta característica no existeix."))
@@ -477,6 +478,8 @@ def set_outing_type_traits(outing_type, *, by, request=None, **values) -> list[s
     traits.check_unused(activities.order_by())
     if "is_environmental" in changes and not values["is_environmental"]:
         traits.check_no_environmental_data(activities)
+    if "on_web" in changes and values["on_web"]:
+        traits.check_not_published(activities)
     for name, (_old, new) in changes.items():
         setattr(locked, name, new)
     for activity in activities:
@@ -487,6 +490,8 @@ def set_outing_type_traits(outing_type, *, by, request=None, **values) -> list[s
         setattr(outing_type, name, new)
     locked.save(update_fields=list(changes))
     audit.record_changes(ENTRY_UPDATED, actor=by, target=locked, changes=changes, request=request)
+    for activity in activities:
+        states.open_without_enrolment(activity, by=by, request=request)
     if "is_diving" in changes:  # el material hi compta o deixa de comptar (RN-M02-43)
         material_cost.mark_outdated(activities.order_by().values("pk"))
     return sorted(changes)
@@ -578,9 +583,9 @@ def check_outing_classification(outing_type, subtype=None, project=None, *, keep
     projecte. Un tipus o subtipus desactivat no es pot triar (P-M02-A pas 3), però una sortida
     conserva els que ja té: `keep` (MAN-66). El projecte acabat, igual, a `check_new_project`."""
     if outing_type is None:
-        raise ValidationError(_("Cal triar el tipus de sortida."))
+        raise ValidationError(_("Cal triar el tipus d'activitat."))
     if not outing_type.active and outing_type not in keep:
-        raise ValidationError(_("Aquest tipus de sortida està desactivat."))
+        raise ValidationError(_("Aquest tipus d'activitat està desactivat."))
     if outing_type.is_environmental:
         if subtype is None:
             raise ValidationError(_("Una sortida de medi ambient ha de tenir subtipus."))

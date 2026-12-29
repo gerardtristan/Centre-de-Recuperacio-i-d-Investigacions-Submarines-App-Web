@@ -164,7 +164,7 @@ class TrainingCataloguePrice(AppendOnlyModel):
 
 class OutingType(models.Model):
     """Tipus d'activitat (ENC-142): les seves característiques diuen què demana. Conserva el nom de
-    codi i el de les pantalles, «tipus de sortida», fins a l'ENC-142 (b)."""
+    codi de quan només n'hi havia de sortides."""
 
     name = models.CharField(_("nom"), max_length=80, unique=True)
     # Característiques (RN-M02-70): què vol dir cadascuna ho decideix `traits.py` per a tothom.
@@ -190,8 +190,8 @@ class OutingType(models.Model):
     )
 
     class Meta:
-        verbose_name = _("tipus de sortida")
-        verbose_name_plural = _("tipus de sortida")
+        verbose_name = _("tipus d'activitat")
+        verbose_name_plural = _("tipus d'activitat")
         ordering = ["name"]
         constraints = [
             models.CheckConstraint(
@@ -379,7 +379,7 @@ class Activity(models.Model):
 
     class Kind(models.TextChoices):
         COURSE = "course", _("Curs")
-        ACTIVITY = "activity", _("Sortida")
+        ACTIVITY = "activity", _("Activitat")
 
         @classmethod
         def read(cls, value) -> str:
@@ -415,7 +415,7 @@ class Activity(models.Model):
         null=True,
         blank=True,
         related_name="activities",
-        verbose_name=_("tipus de sortida"),
+        verbose_name=_("tipus d'activitat"),
     )
     # Només si el tipus és de medi ambient (`catalogue.check_outing_classification`, CA-M02-03).
     subtype = models.ForeignKey(

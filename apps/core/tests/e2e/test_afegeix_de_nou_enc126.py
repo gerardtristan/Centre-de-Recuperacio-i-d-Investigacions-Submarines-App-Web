@@ -28,6 +28,7 @@ def test_a_place_is_added_without_losing_the_form(page, live_server, transaction
     login_admin(page, live_server.url, manager.login)
     url = f"{live_server.url}{reverse('administration:activity_outing_add')}"
     page.goto(url)
+    page.get_by_label("Tipus d'activitat").select_option(label="Sortida de busseig")
     page.get_by_label("Títol").fill("Sortida inventada")
     place = page.get_by_label("Lloc", exact=True)
     place.select_option(label="Cala inventada")
@@ -126,6 +127,7 @@ def outing_form(page, live_server, transactional_db):
     catalogue.create_place(by=manager, name="Cala inventada")
     login_admin(page, live_server.url, manager.login)
     page.goto(f"{live_server.url}{reverse('administration:activity_outing_add')}")
+    page.get_by_label("Tipus d'activitat").select_option(label="Sortida de busseig")
     page.get_by_label("Títol").press_sequentially("Sortida inventada")
     page.asked = []
     page.on("dialog", lambda question: (page.asked.append(question.type), question.dismiss()))

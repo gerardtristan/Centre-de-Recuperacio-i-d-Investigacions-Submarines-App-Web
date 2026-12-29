@@ -39,7 +39,7 @@ def test_the_breadcrumb_checkboxes_and_summary_reach_24_px(
         valid_from=timezone.localdate(), note="Preu inicial inventat.",
     )  # fmt: skip
     activity = services.create_outing(
-        by=manager, outing_type=OutingType.objects.get(name="Immersió"), place=place,
+        by=manager, outing_type=OutingType.objects.get(name="Sortida de busseig"), place=place,
         title="Sortida inventada a la cala", starts_on=datetime.date(2027, 6, 14),
         ends_on=datetime.date(2027, 6, 14), max_places=10, responsible=manager.person,
         registration_closes_at=timezone.make_aware(datetime.datetime(2027, 6, 10, 20)),
@@ -57,6 +57,8 @@ def test_the_breadcrumb_checkboxes_and_summary_reach_24_px(
     review("cami-24px")
 
     page.goto(f"{live_server.url}{reverse('administration:activity_outing_add')}")
+    page.get_by_label("Tipus d'activitat").select_option(label="Sortida de busseig")
+    expect(page.get_by_label("Títol")).to_be_visible()
     assert page.locator("input[type=checkbox]").count() >= 1
     assert not _small(page, "input[type=checkbox]:not(.visualment-amagat)")
     review("caselles-24px")
