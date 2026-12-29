@@ -311,6 +311,33 @@ def notify_activity_change(activity) -> int:
     return sum(_send(CHANGE, row.person, context) for row in rows)
 
 
+def notify_instructors_changed(changes, absent=None) -> None:
+    """ENC-165 (b): ha canviat qui dona unes sessions; `changes` són parelles (sessió, qui hi entra)
+    i `absent`, qui en surt. A cada instructor, un avís a la safata del compte d'administrador, amb
+    les seves sessions i cap altre nom. Als inscrits, el de la RN-M02-18, un per activitat i sense
+    dir qui la dona (P-1331); el d'un reforç, només al seu alumne. D'un esborrany, cap."""
+    changes = [(s, person) for s, person in changes if s.activity.status in LIVE]
+    for session, person in changes:
+        start, end = timezone.localtime(session.starts_at), timezone.localtime(session.ends_at)
+        text = _("%(day)s, de %(start)s a %(end)s, a %(place)s.") % {
+            "day": f"{start:%d/%m/%Y}", "start": f"{start:%H:%M}", "end": f"{end:%H:%M}",
+            "place": session.place.name,
+        }  # fmt: skip
+        url = f"{reverse('administration:activity_calendar_day')}?data={start:%Y-%m-%d}"
+        told = {"title": session.activity.title}
+        titles = [(person, _("Dones una sessió nova: %(title)s"))]
+        if absent:
+            titles.append((absent, _("Ja no dones una sessió: %(title)s")))
+        for who, title in titles:
+            for account in who.accounts.filter(kind="admin"):
+                notices.create(account, title % told, text, url)
+        if session.reinforcement_for_id:
+            notify_change(session)
+    group = {s.activity_id: s.activity for s, _person in changes if not s.reinforcement_for_id}
+    for activity in group.values():
+        notify_activity_change(activity)
+
+
 def send_message(activity, *, by, subject, body, request=None) -> int:
     """AC15: un missatge de l'organitzador a tots els inscrits vius de l'activitat. Queda al
     registre sense el text."""

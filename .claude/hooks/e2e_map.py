@@ -133,14 +133,14 @@ MAP = {
         "static/js/dialeg.js",
         "static/img/icones.svg",
     ),
-    # ENC-165 (c): la vista de mes i moure
-    "test_calendari_mes_enc165.py": (
+    # ENC-165 (c): canviar una activitat de data des del mes
+    "test_moure_activitat_enc165.py": (
         "templates/core/calendari/_mes.html",
         "templates/core/calendari/_moure.html",
-        "templates/previews/calendari_mes.html",
-        "templates/previews/moure_activitat.html",
-        "apps/previews/screens/calendari_mes.py",
-        "apps/previews/screens/moure_activitat.py",
+        "templates/activities/activity_move.html",
+        "apps/activities/month.py",
+        "apps/activities/moving.py",
+        "apps/activities/views/moving.py",
         "static/js/calendari-moure.js",
         "static/js/dialeg.js",
         "static/css/horario.css",
@@ -150,6 +150,7 @@ MAP = {
         "templates/activities/calendar.html",
         "templates/core/calendari/*.html",
         "apps/activities/calendar.py",
+        "apps/activities/month.py",
         "apps/activities/views/calendar.py",
         "apps/equipment/calendar.py",
         "static/css/horario.css",
@@ -1408,9 +1409,12 @@ MAP = {
         "static/css/teletipo.css",
         "apps/previews/screens/xats.py",
     ),
-    "test_reassignar_dx256.py": (
-        "templates/previews/reassignar.html",
+    # ENC-165 (b): canviar qui dona les sessions
+    "test_reassignar_enc165.py": (
+        "templates/activities/session_reassign.html",
         "templates/core/calendari/_reassigna.html",
+        "apps/activities/reassign.py",
+        "apps/activities/views/reassign.py",
         "static/css/reasigna.css",
     ),
     "test_fotos_dx257.py": (
