@@ -147,7 +147,10 @@ def test_another_type_says_what_happened_to_the_material(
     login_admin(page, live_server.url, manager.login)
     page.goto(f"{live_server.url}{reverse('administration:activity_edit', args=[outing.pk])}")
     page.get_by_label("Tipus d'activitat").select_option(label=own_type().name)
-    page.get_by_role("button", name="Desa").click()
+    # El formulari del tipus nou arriba sol: fins llavors, el botó encara és el de l'altre.
+    asked = page.locator('[name="camps_de"]')
+    expect(asked).to_have_value(str(own_type().pk), timeout=15_000)
+    page.get_by_role("button", name="Desa l'activitat").click()
     notice = page.get_by_role("status").filter(has_text="El material s'ha canviat")
     expect(notice).to_be_visible()
     review("avis-canvi-de-tipus")
