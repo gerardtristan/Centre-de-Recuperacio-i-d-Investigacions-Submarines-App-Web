@@ -2,18 +2,23 @@
 
 Són paquets ZIP. `package_type` els obre en memòria, sense desar res al disc, i en torna el tipus
 real segons el que declara el mateix paquet; no se'n refia del nom ni de les mides de la capçalera.
-Rebutja les macros, les plantilles de fora del fitxer (en poden portar), els objectes executables o
-binaris incrustats, els paquets xifrats o malmesos, un ZIP qualsevol i els que en desfer-se passen
-dels límits. No és un antivirus.
+Rebutja les macros, les plantilles i els objectes que es carreguen de fora del fitxer, els
+executables o binaris incrustats, els paquets xifrats o malmesos, un ZIP qualsevol i els que en
+desfer-se passen dels límits.
 
 Un gràfic d'un document és un altre document a dins (`embeddings/*.xlsx`): es comprova igual, amb el
 mateix pressupost, i no en pot portar cap més.
+
+No és un antivirus. No mira el text: un camp `DDEAUTO` del Word o una fórmula DDE de l'Excel hi
+passen (el programa pregunta abans d'executar-los), ni un fragment HTML o RTF inserit (`altChunk`).
 """
 
 import io
+import re
 import struct
 import zipfile
 import zlib
+from urllib.parse import unquote
 
 from defusedxml.ElementTree import ParseError, fromstring
 from django.core.exceptions import ValidationError
@@ -39,11 +44,14 @@ _EXECUTABLE_MAGIC = (OLE_MAGIC, b"MZ", b"\x7fELF")
 
 # Límits de seguretat (codi, no ajust): protegeixen el servidor d'un paquet petit que en desfer-se
 # n'ocupa molt («bomba ZIP»). Un document normal de 10 MB, el màxim d'una pujada, hi cap.
+# Tots, menys el dels documents de dins, es comparteixen entre el document i els que porta a dins.
 MAX_ENTRIES = 5000  # una presentació de 200 diapositives en té unes 1.500
 MAX_UNPACKED_BYTES = 100 * 1024 * 1024
 MAX_RATIO = 100  # un full de càlcul molt repetitiu arriba a unes 30 vegades
 MAX_NESTED_BYTES = 10 * 1024 * 1024  # un document de dins, l'única part gran que es té en memòria
-MAX_DECLARATION_BYTES = 2 * 1024 * 1024
+# Els XML que es llegeixen sencers: el cost és el nombre de nodes. En una presentació de 300
+# diapositives, uns 400 KB entre tots.
+MAX_DECLARATION_BYTES = 1024 * 1024
 _CHUNK = 64 * 1024
 
 _CONTENT_TYPES = "[content_types].xml"
@@ -51,12 +59,17 @@ _MIMETYPE = "mimetype"
 _MANIFEST = "meta-inf/manifest.xml"
 _DECLARATIONS = {_CONTENT_TYPES, _MIMETYPE, _MANIFEST}
 _RELATIONSHIPS = ".rels"  # a què enllaça cada part, dins o fora del paquet
+# Els índexs de les biblioteques Basic: LibreOffice els pot desar encara que no hi hagi cap macro.
+_LIBRARY_INDEXES = {"script-lc.xml", "script-lb.xml"}
+# Una plantilla en aquest mateix ordinador, com la desa el Word: «file:///C:/…» o «C:\…», mai
+# «file://servidor/…» ni «file:///\\servidor\…».
+_LOCAL_PATH = re.compile(r"file:///(?![\\/])|[a-z]:[\\/]", re.IGNORECASE)
 
 # El que aixequen `zipfile` i `defusedxml` (una DTD és un `ValueError`) amb un paquet malmès o fet
 # expressament per fer-los fallar.
 _BROKEN = (
-    zipfile.BadZipFile, zlib.error, struct.error, EOFError, OSError, RuntimeError, ValueError,
-    ParseError,
+    zipfile.BadZipFile, zlib.error, struct.error, EOFError, LookupError, OSError, OverflowError,
+    ParseError, RuntimeError, ValueError,
 )  # fmt: skip
 
 
@@ -64,20 +77,24 @@ def _error(code: str) -> ValidationError:
     messages = {
         "macros": gettext(
             "Aquest document porta macros (petits programes) i no es pot adjuntar. Desa'l sense "
-            "macros, com a .docx, .pptx, .xlsx, .odt, .odp o .ods, i torna'l a pujar."
-        ),
-        "remote_template": gettext(
-            "Aquest document es basa en una plantilla que és fora del fitxer, i per aquí hi "
-            "podrien entrar macros. Copia'n el contingut en un document nou, o desa'l com a PDF, i "
-            "torna'l a pujar."
+            "macros, com a .docx, .pptx, .xlsx, .odt, .odp o .ods, o com a PDF, i torna'l a pujar."
         ),
         "active_content": gettext(
             "Aquest document porta a dins un programa o un objecte incrustat que no es pot "
             "comprovar. Treu-lo, o desa el document com a PDF, i torna'l a pujar."
         ),
+        "external": gettext(
+            "Aquest document carrega una plantilla o un objecte que és fora del fitxer, i per aquí "
+            "hi podrien entrar macros. Copia'n el contingut en un document nou, o desa'l com a "
+            "PDF, i torna'l a pujar."
+        ),
         "protected": gettext(
             "Aquest document té contrasenya o és d'un format antic (.doc, .ppt, .xls). Desa'l "
             "sense contrasenya com a .docx, .pptx o .xlsx i torna'l a pujar."
+        ),
+        "other_format": gettext(
+            "Aquest document és d'un format que no es pot adjuntar. Desa'l com a .docx, .pptx, "
+            ".xlsx, .odt, .odp o .ods, o com a PDF, i torna'l a pujar."
         ),
         "not_document": gettext(
             "Aquest fitxer és un paquet comprimit (ZIP), no un document de Word, PowerPoint, Excel "
@@ -100,15 +117,19 @@ def _error(code: str) -> ValidationError:
 
 
 class _Budget:
-    """Els bytes que encara es poden desfer, comptats en llegir-los."""
+    """El que encara es pot llegir, un de sol per al document i els de dins."""
 
     def __init__(self, size: int):
-        self.left = min(MAX_UNPACKED_BYTES, size * MAX_RATIO)
+        self.left = {
+            "unpacks_too_large": min(MAX_UNPACKED_BYTES, size * MAX_RATIO),
+            "too_many_parts": MAX_ENTRIES,
+            "too_much_xml": MAX_DECLARATION_BYTES,
+        }
 
-    def spend(self, count: int) -> None:
-        self.left -= count
-        if self.left < 0:
-            raise _error("unpacks_too_large")
+    def spend(self, limit: str, count: int) -> None:
+        self.left[limit] -= count
+        if self.left[limit] < 0:
+            raise _error("unpacks_too_large" if limit == "too_much_xml" else limit)
 
 
 def check_not_old_or_protected(head: bytes) -> None:
@@ -118,34 +139,68 @@ def check_not_old_or_protected(head: bytes) -> None:
 
 def package_type(source, size: int) -> str:
     """El tipus (de `TYPES`) del paquet ZIP de `source`, de `size` bytes, o `ValidationError`."""
-    return _package_type(source, _Budget(size), nested=False)
+    return _package_type(source, size, _Budget(size))
 
 
-def _package_type(source, budget, *, nested) -> str:
+def _package_type(source, size, budget, *, nested=False) -> str:
     try:
         with zipfile.ZipFile(source) as package:
+            _check_layout(source, size, package)
             return _inspect(package, budget, nested=nested)
     except _BROKEN:
         raise _error("damaged") from None
 
 
+def _check_layout(source, size, package) -> None:
+    """Un sol ZIP, sencer i sense res més: tots els programes hi han de llegir el mateix índex.
+
+    `zipfile` el busca «mida» bytes abans del final i no fa cas de la posició escrita; d'altres hi
+    van directament, i hi podrien trobar un altre índex, amb macros. Per això han de coincidir, el
+    final són els últims 22 bytes (cap comentari) i la primera part és al byte 0. Un ZIP64 no passa.
+    """
+    source.seek(size - 22)
+    signature, *_disks, length, start, comment = struct.unpack("<4s4H2LH", source.read(22))
+    first = min((entry.header_offset for entry in package.infolist()), default=-1)
+    if (
+        signature != b"PK\x05\x06"
+        or comment
+        or start != package.start_dir
+        or start + length != size - 22
+        or first != 0
+    ):
+        raise _error("damaged")
+
+
+def _is_macro(name: str) -> bool:
+    *folders, file = name.split("/")
+    return (
+        "vbaproject" in name
+        or "scripts" in folders
+        or ("basic" in folders and file not in _LIBRARY_INDEXES)
+    )
+
+
 def _inspect(package, budget, *, nested) -> str:
-    entries = package.infolist()
-    if len(entries) > MAX_ENTRIES:
-        raise _error("too_many_parts")
-    entries = [entry for entry in entries if not entry.is_dir()]
+    budget.spend("too_many_parts", len(package.infolist()))
+    # Una carpeta amb contingut l'amagaria: es queda a la llista i, més avall, es rebutja.
+    entries = [
+        entry
+        for entry in package.infolist()
+        if not entry.is_dir() or entry.file_size or entry.compress_size > 2  # 2: «deflate» de res
+    ]
     parts = {e.filename.replace("\\", "/").lstrip("/").lower(): e for e in entries}
     if any(entry.flag_bits & 0x1 for entry in entries):
         raise _error("protected")
     # Un nom repetit deixaria que Word en llegís una part i nosaltres una altra. I, fora de
     # «deflate», `zipfile` desfà cada bloc sense cap topall.
     if len(parts) != len(entries) or any(
-        entry.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED) for entry in entries
+        entry.is_dir() or entry.compress_type not in (zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED)
+        for entry in entries
     ):
         raise _error("damaged")
     if (_CONTENT_TYPES in parts) == (_MIMETYPE in parts):  # cap dels dos formats, o tots dos
         raise _error("not_document")
-    if any("vbaproject" in name or name.startswith(("basic/", "scripts/")) for name in parts):
+    if any(_is_macro(name) for name in parts):
         raise _error("macros")
     if any("activex" in name for name in parts):
         raise _error("active_content")
@@ -157,60 +212,89 @@ def _inspect(package, budget, *, nested) -> str:
             declared[name] = content
         elif name.endswith(_RELATIONSHIPS):
             _check_relationships(content)
+        elif _is_library_index(name):
+            _check_library(content)
         elif content.startswith(ZIP_MAGIC):
             if nested:
                 raise _error("active_content")
-            _package_type(io.BytesIO(content), budget, nested=True)
+            _check_nested(content, budget)
         elif content.startswith(_EXECUTABLE_MAGIC) or "embeddings/" in name:
             raise _error("active_content")
     return _ooxml_type(declared) if _CONTENT_TYPES in declared else _odf_type(declared)
 
 
+def _is_library_index(name: str) -> bool:
+    *folders, file = name.split("/")
+    return "basic" in folders and file in _LIBRARY_INDEXES
+
+
+def _check_nested(content: bytes, budget) -> None:
+    """El document de dins. El que en falla es diu del de fora, que és el que la persona té: les
+    macros i els límits, tal com són; la resta, com un objecte que no es pot comprovar."""
+    try:
+        _package_type(io.BytesIO(content), len(content), budget, nested=True)
+    except ValidationError as error:
+        if error.code in {"macros", "external", "too_many_parts", "unpacks_too_large"}:
+            raise
+        raise _error("active_content") from None
+
+
 def _read_part(package, entry, name, budget) -> bytes:
     """Llegeix la part sencera, a trossos i amb topall (`zipfile` en comprova el CRC en acabar), i
-    en torna el començament; sencera, només si és una declaració o un document de dins."""
+    en torna el començament; sencera, només si és un XML que es mira o un document de dins."""
+    is_xml = name in _DECLARATIONS or name.endswith(_RELATIONSHIPS) or _is_library_index(name)
+    kept = []
     with package.open(entry) as part:
-        content = part.read(_CHUNK)
-        budget.spend(len(content))
-        if name in _DECLARATIONS or name.endswith(_RELATIONSHIPS):
-            limit = MAX_DECLARATION_BYTES
-        else:
-            limit = MAX_NESTED_BYTES if content.startswith(ZIP_MAGIC) else 0
-        kept = [content]
         while chunk := part.read(_CHUNK):
-            budget.spend(len(chunk))
-            if limit:
+            budget.spend("unpacks_too_large", len(chunk))
+            if is_xml:
+                budget.spend("too_much_xml", len(chunk))
+            if not kept or is_xml or kept[0].startswith(ZIP_MAGIC):
                 kept.append(chunk)
-                if len(kept) * _CHUNK > limit:
-                    raise _error("unpacks_too_large")
+            if len(kept) * _CHUNK > MAX_NESTED_BYTES:
+                raise _error("unpacks_too_large")
     return b"".join(kept)
 
 
 def _check_relationships(content: bytes) -> None:
-    """El Word baixa sol la plantilla de fora en obrir el document. Un enllaç normal hi va."""
+    """El Word baixa sol la plantilla o l'objecte de fora en obrir el document. Un enllaç normal hi
+    va, i també una plantilla de l'ordinador de qui l'ha escrit."""
     for node in fromstring(content, forbid_dtd=True):
-        kind, mode = node.get("Type", "").lower(), node.get("TargetMode", "").lower()
-        if kind.endswith("/attachedtemplate") and mode == "external":
-            raise _error("remote_template")
+        kind, mode = node.get("Type", "").strip().lower(), node.get("TargetMode", "").strip()
+        if mode.lower() != "external":
+            continue
+        local = _LOCAL_PATH.match(unquote(node.get("Target", "")).strip())
+        if kind.endswith("/oleobject") or (kind.endswith("/attachedtemplate") and not local):
+            raise _error("external")
+
+
+def _check_library(content: bytes) -> None:
+    """L'índex d'una biblioteca Basic buida hi va; si anomena un mòdul o n'enllaça una altra, no.
+    LibreOffice hi escriu un DOCTYPE: s'admet, però cap entitat (`defusedxml`)."""
+    for node in fromstring(content).iter():
+        names = {name.rpartition("}")[2] for name in node.keys()}
+        if node.tag.rpartition("}")[2] == "element" or "href" in names:
+            raise _error("macros")
 
 
 def _ooxml_type(declared) -> str:
     root = fromstring(declared[_CONTENT_TYPES], forbid_dtd=True)
     types = {node.get("ContentType", "").strip().lower() for node in root}
-    if any("macro" in value or "vbaproject" in value for value in types):
+    # Un .xlsb diu «binary.macroEnabled» encara que no en porti cap: és un altre format.
+    if any("vbaproject" in t or ("macro" in t and ".binary." not in t) for t in types):
         raise _error("macros")
     if any("activex" in value for value in types):
         raise _error("active_content")
     found = [kind for kind in TYPES if f"{kind}.main+xml" in types]
     if len(found) != 1:
-        raise _error("not_document")
+        raise _error("other_format")
     return found[0]
 
 
 def _odf_type(declared) -> str:
     kind = declared[_MIMETYPE].decode("ascii").strip()
     if kind not in TYPES or not kind.startswith(_ODF):
-        raise _error("not_document")
+        raise _error("other_format" if kind.startswith(_ODF) else "not_document")
     if _MANIFEST not in declared:
         raise _error("damaged")
     manifest = fromstring(declared[_MANIFEST], forbid_dtd=True)
