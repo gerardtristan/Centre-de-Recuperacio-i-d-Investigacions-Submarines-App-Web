@@ -130,7 +130,8 @@ def _with_journeys(person, todo) -> dict:
         *activity_journeys(person, payable=payable),
         *licence_journeys(person, payable=payable),
     ]
-    waiting = next((j for j in journeys if j.get("accio_url")), None)
+    journeys.sort(key=lambda j: not j.get("accio_url"))  # primer, els que esperen la persona
+    waiting = journeys[0] if journeys and journeys[0].get("accio_url") else None
     if waiting:
         for other in journeys:
             if other is not waiting:

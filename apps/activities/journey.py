@@ -2,9 +2,12 @@
 que encara no s'han acabat, a partir dels estats que ja hi ha. Només lectura; com
 `members.journey` i `licences.journey`.
 
-- El pagament només surt fet amb el càrrec pagat; si és gratuïta, l'etapa no hi és.
+- El pagament només surt fet amb el càrrec pagat; si és gratuïta o el càrrec és anul·lat (també
+  amb la devolució total), l'etapa no hi és.
 - Una classe compta com a feta quan ja ha passat i no s'ha cancel·lat, i el dia, quan ja ha passat:
   si la persona hi era ho diu l'historial (P-1307). El reforç no compta.
+- Una activitat deixa de sortir l'endemà de l'últim dia, si no queda res per pagar. Un curs que
+  espera el resultat o la titulació continua sortint fins que el club l'acaba (P-1334).
 - El material el diu el 03 (`extensions.journey_material`), i no surt si no en cal cap (P-1309).
 - La llista d'espera i la plaça oferta no hi surten; tampoc un «no apte» ni una tramitació
   rebutjada, que la peça només sap dir com a «Rebutjada» (P-1308).
@@ -20,6 +23,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from apps.core import texts
+from apps.core.models import Charge
 from apps.core.permissions import has_perm
 from apps.members.journey import payment, stages, with_action
 
@@ -43,23 +47,25 @@ def _sees_results(viewer, activity, perms) -> bool:
     return decided and may(permissions.FILINGS) and may(permissions.CERTIFICATIONS)
 
 
-def _classes(activity, now) -> tuple[bool, object, str]:
-    """Si ja s'han fet totes les classes del grup, quan ha acabat l'última i quantes en van."""
+def _when(moment) -> dict:
+    local = timezone.localtime(moment)
+    return {"day": texts.short_date(local), "time": f"{local:%H:%M}"}
+
+
+def _classes(activity, now) -> tuple[bool, object, str] | None:
+    """Si ja s'han fet totes les classes del grup, quan ha acabat l'última i quantes en van. `None`
+    si el curs s'ha acabat sense cap: l'etapa no es quedaria mai feta."""
     sessions = activity.sessions.all()  # les del grup, per ordre (`activity_journeys`)
     if not sessions:
-        return False, None, ""
-    ahead = [s for s in sessions if s.ends_at > now]
-    note = _("%(done)s de %(total)s fetes.") % {
-        "done": len(sessions) - len(ahead),
-        "total": len(sessions),
-    }
-    if ahead:
-        start = timezone.localtime(ahead[0].starts_at)
-        note += " " + _("La pròxima: %(day)s, a les %(time)s.") % {
-            "day": texts.short_date(start),
-            "time": f"{start:%H:%M}",
-        }
-    return not ahead, max(s.ends_at for s in sessions), note
+        if activity.status in (A.DONE, A.CLOSED) or activity.ends_on < timezone.localdate(now):
+            return None
+        return False, None, _("Encara no hi ha classes programades.")
+    done = sum(s.ends_at <= now for s in sessions)
+    note = _("%(done)s de %(total)s fetes.") % {"done": done, "total": len(sessions)}
+    following = next((s for s in sessions if s.starts_at > now), None)
+    if following:
+        note += " " + _("La pròxima: %(day)s, a les %(time)s.") % _when(following.starts_at)
+    return done == len(sessions), max(s.ends_at for s in sessions), note
 
 
 def _results(enrolment) -> list[tuple] | None:
@@ -95,20 +101,33 @@ def _rows(enrolment, material, viewer, perms, now) -> tuple[list[tuple], dict] |
     """(clau, títol, feta, moment) de cada etapa i les notes que va calculant el servidor."""
     activity = enrolment.activity
     rows = [("inscripcio", _("Inscripció"), True, enrolment.created_at)]
-    if enrolment.charge and (viewer is None or has_perm(viewer, PAYMENTS, permissions=perms)):
-        rows.append(("pagament", _("Pagament"), *payment(enrolment.charge)))
+    charge, owed = enrolment.charge, False
+    if (
+        charge
+        and charge.status != Charge.Status.CANCELLED  # tornat o anul·lat: no hi ha res a pagar
+        and (viewer is None or has_perm(viewer, PAYMENTS, permissions=perms))
+    ):
+        paid, moment = payment(charge)
+        owed = not paid
+        rows.append(("pagament", _("Pagament"), paid, moment))
     if activity.kind == Activity.Kind.COURSE:
-        done, moment, note = _classes(activity, now)
-        rows.append(("classes", _("Classes"), done, moment))
+        notes, classes = {}, _classes(activity, now)
+        if classes:
+            done, moment, notes["classes"] = classes
+            rows.append(("classes", _("Classes"), done, moment))
         if _sees_results(viewer, activity, perms):
             results = _results(enrolment)
             if results is None:
                 return None
             rows += results
-        return rows, {"classes": note}
+        elif activity.status == A.CLOSED:  # per a tothom igual: no diu com ha anat
+            return None
+        return rows, notes
+    passed = activity.ends_on < timezone.localdate(now)
+    if passed and not owed:  # qui no veu els pagaments tampoc no els dedueix de si hi és
+        return None
     if material:
         rows.append(("material", _("Material"), *material))
-    passed = activity.ends_on < timezone.localdate(now)
     # «Feta» no surt mai feta: llavors el recorregut ja s'ha acabat.
     rows += [("dia", _("El dia"), passed, None), ("feta", _("Feta"), False, None)]
     return rows, {"dia": _day(activity)}
@@ -154,5 +173,11 @@ def activity_journeys(person, *, payable=None, viewer=None, perms=None, now=None
             "titol": activity.title,
             "etapes": shown,
         }
-        found.append(with_action(journey, enrolment.charge, payable, _("Paga la inscripció")))
+        journey = with_action(journey, enrolment.charge, payable, _("Paga la inscripció"))
+        if "accio_url" in journey and enrolment.payment_due_at:
+            until = _("Es pot pagar fins al %(day)s, a les %(time)s.") % _when(
+                enrolment.payment_due_at
+            )
+            journey["accio_detall"] += f" {until}"
+        found.append(journey)
     return found

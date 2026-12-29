@@ -303,6 +303,16 @@ opcions:
       si sembla massa vague, la B demana decidir abans si el soci pot saber qui dona la classe.
     data: 2026-12-29
 
+  P-1334:
+    opcions:
+      A: "Fins que el club l'acaba: posa el resultat, emet la titulació o tanca el curs."
+      B: "Un nombre de dies després de l'última classe, amb un ajust nou a «Ajustos»."
+    recomanada: A
+    perque: >-
+      La persona encara espera una cosa del club, i si el recorregut desapareix no sap per què. Amb la B,
+      un curs oblidat no hi quedaria per sempre, però tampoc no ho veuria ningú.
+    data: 2026-12-29
+
 noves:
   P-444:
     opcions:
