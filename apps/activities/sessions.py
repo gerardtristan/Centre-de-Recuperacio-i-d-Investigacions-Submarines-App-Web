@@ -218,9 +218,10 @@ def _live(session) -> Session:
 
 
 @transaction.atomic
-def update_session(session, *, by, request=None, **fields) -> list[str]:
+def update_session(session, *, by, request=None, notify=True, **fields) -> list[str]:
     """Canvia la classe, l'horari, el lloc o si és una pràctica. Torna els camps canviats i, si
-    canvia l'horari, deixa a `session.date_notices` els avisos (`extensions.follow_dates`)."""
+    canvia l'horari, deixa a `session.date_notices` els avisos (`extensions.follow_dates`). Amb
+    `notify=False`, qui la crida avisa els inscrits."""
     permissions.require(by, permissions.MANAGE)
     session.date_notices = []
     unknown = set(fields) - set(SESSION_FIELDS)
@@ -254,7 +255,7 @@ def update_session(session, *, by, request=None, **fields) -> list[str]:
         session.date_notices = extensions.follow_dates(
             locked.activity, by=by, session=locked, request=request
         )
-    if {"starts_at", "ends_at", "place"} & set(changed):
+    if notify and {"starts_at", "ends_at", "place"} & set(changed):
         notifications.notify_change(locked)  # CA-M02-20 (T-M02-21b)
     return sorted(changes)
 

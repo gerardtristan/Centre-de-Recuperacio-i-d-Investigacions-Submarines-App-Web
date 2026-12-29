@@ -59,6 +59,17 @@ def day_material(account, day, *, permissions=None) -> dict | None:
     return {"surt": listed(activity__starts_on=day), "torna": listed(activity__ends_on=day)}
 
 
+def reserved(account, activity, *, permissions=None) -> list[str] | None:
+    """El material del club i el llogat previst o lliurat d'una activitat, per tipus."""
+    rows = _visible(account, permissions)
+    if rows is None:
+        return None
+    rows = rows.filter(activity=activity, status__in=EquipmentAssignment.LIVE)
+    rows = rows.exclude(origin=ORIGIN.OWN).values_list("equipment_type__name")
+    found = rows.annotate(n=Count("pk")).order_by("equipment_type__name")
+    return [f"{name} × {n}" for name, n in found]
+
+
 def _held(row) -> DateRange:
     """Els dies que la peça de `row` no és lliure (`assignments.busy`); si s'ha quedat sense dies,
     els que li caldrien."""
@@ -102,4 +113,4 @@ def clashes(account, start, end, *, permissions=None) -> list[MaterialClash] | N
     return found
 
 
-MATERIAL = CalendarMaterial(day=day_material, clashes=clashes)
+MATERIAL = CalendarMaterial(day=day_material, reserved=reserved, clashes=clashes)
