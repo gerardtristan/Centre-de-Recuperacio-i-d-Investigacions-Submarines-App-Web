@@ -563,7 +563,6 @@ MAP = {
         "apps/activities/environment.py",
         "apps/activities/research_documents.py",
         "apps/activities/views/environment.py",
-        "templates/activities/_resultats_ambientals.html",
         "templates/activities/environment_results.html",
     ),
     "test_medi_ambient_pestanyes_enc147.py": (

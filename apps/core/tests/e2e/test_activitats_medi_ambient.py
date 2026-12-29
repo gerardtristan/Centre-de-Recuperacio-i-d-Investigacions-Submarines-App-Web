@@ -66,8 +66,8 @@ def test_the_board_reads_the_environmental_results(page, live_server, transactio
     page.goto(f"{live_server.url}{reverse('administration:environment_overview')}")
     expect(page.get_by_role("heading", name="Resultats ambientals", level=1)).to_be_visible()
     expect(page.get_by_role("link", name="Neteja inventada del port")).to_be_visible()
-    # R18-15: l'únic formulari és el de filtres, per GET; cap formulari d'edició.
-    expect(page.locator("main form[method='post']")).to_have_count(0)
+    # Cap formulari d'edició: només la cerca i el fitxer (ENC-147).
+    expect(page.locator("main form:not(#llistat-form, .exporta)")).to_have_count(0)
     review("resultats-ambientals-junta")
 
 

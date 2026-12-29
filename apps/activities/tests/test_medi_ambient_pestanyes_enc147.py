@@ -1,8 +1,10 @@
 """ENC-147 (decisió 134; RN-M02-60 i RN-M02-68): les pestanyes de «Medi ambient» (AC14, n'hi ha
 prou amb «Cons.»): «Resultats», «Projectes» i «Documents». Només dades inventades."""
 
+import csv
 import datetime
 import html
+import io
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -39,6 +41,12 @@ def titles(response):
     return [row.title for row in response.context["listing"].page]
 
 
+def rows_of(response):
+    """Les files del CSV, sense la capçalera."""
+    assert response.status_code == 200 and response["Content-Type"].startswith("text/csv")
+    return list(csv.reader(io.StringIO(response.content.decode("utf-8-sig")), delimiter=";"))[1:]
+
+
 def pdf():
     return SimpleUploadedFile("inventat.pdf", PDF)
 
@@ -70,6 +78,107 @@ def outings(manager):  # noqa: F811
     env_outing(manager, posidonia, status=S.DRAFT, title="Esborrany inventat")
     env_outing(manager, posidonia, status=S.CANCELLED, title="Cancel·lada inventada")
     return {"posidonia": posidonia, "platges": platges, "neteja": cleaning, "cens": census}
+
+
+# --- Resultats ------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("filters", "expected", "kilos", "species"),
+    [
+        ({}, ["Cens D", "Cens C", "Neteja B", "Neteja A"], "42,5 kg", 3),
+        ({"projecte": "platges"}, ["Cens C", "Neteja B"], "32,5 kg", 2),
+        ({"subtipus": "neteja"}, ["Neteja B", "Neteja A"], "12,5 kg", 2),
+        ({"des_de": "2026-09-01", "fins_a": "2027-02-01"}, ["Cens C", "Neteja B"], "32,5 kg", 2),
+        ({"projecte": "platges", "subtipus": "cens"}, ["Cens C"], "30 kg", 1),
+        ({"ordre": "-residus"}, ["Cens C", "Neteja A", "Neteja B", "Cens D"], "42,5 kg", 3),
+        ({"projecte": "9999", "subtipus": "abc", "ordre": "'; drop"},
+         ["Cens D", "Cens C", "Neteja B", "Neteja A"], "42,5 kg", 3),
+    ],
+)  # fmt: skip
+def test_the_figures_are_the_sum_of_the_filtered_rows(
+    board, outings, filters, expected, kilos, species
+):
+    filters = {k: outings[v].pk if v in outings else v for k, v in filters.items()}
+    response = board.get(RESULTS, filters)
+    assert titles(response) == expected
+    totals = response.context["totals"]
+    results = [row.environmental_result.waste_grams or 0
+               for row in response.context["listing"].page
+               if hasattr(row, "environmental_result")]  # fmt: skip
+    assert totals["grams"] == sum(results) and totals["with_results"] == len(results)
+    assert (totals["total"], totals["kilos"], totals["species"]) == (len(expected), kilos, species)
+    assert f"<dd>{kilos}</dd>" in text(response)
+
+
+@pytest.mark.parametrize(
+    ("words", "expected"),
+    [("gamba cens", ["Cens C"]), ("NACRA", ["Neteja B", "Neteja A"]), ("res de res", [])],
+)
+def test_the_search_goes_by_post_and_also_looks_at_the_species(board, outings, words, expected):
+    response = board.post(RESULTS, {"q": words, "ordre": "-data"})
+    assert titles(response) == expected
+    assert len(titles(board.get(RESULTS, {"q": words}))) == 4  # a l'adreça, no busca res
+    if not expected:
+        assert "Cap activitat coincideix amb la cerca i els filtres." in text(response)
+
+
+@pytest.mark.parametrize("filters", [{}, {"des_de": "2026-09-01"}, {"projecte": "platges"}])
+def test_the_totals_by_project_and_by_subtype_add_up_to_the_same(board, outings, filters):
+    filters = {k: outings[v].pk if v in outings else v for k, v in filters.items()}
+    for shown in ("projecte", "subtipus"):
+        response = board.get(RESULTS, {**filters, "mostra": shown})
+        groups, totals = response.context["groups"], response.context["totals"]
+        assert len(groups) > (1 if shown == "subtipus" else 0)
+        for key in ("total", "with_results", "grams"):
+            assert sum(group[key] or 0 for group in groups) == totals[key], (shown, key)
+        assert totals["kilos"] in text(response).split("<tfoot>", 1)[1]
+
+
+def test_what_has_no_project_or_subtype_has_its_own_row(board, outings):
+    page = text(board.get(RESULTS, {"mostra": "projecte"}))
+    assert "Sense projecte" in page and page.index("Sense projecte") > page.index(
+        outings["platges"].name
+    )
+    assert "Sense projecte" not in text(
+        board.get(RESULTS, {"mostra": "projecte", "projecte": outings["platges"].pk})
+    )
+
+
+def test_the_file_has_the_same_rows_as_the_filtered_view(board, outings):
+    """Criteri 4, amb els filtres, l'ordre i el text buscat."""
+    for filters in (
+        {},
+        {"projecte": outings["platges"].pk, "ordre": "residus"},
+        {"des_de": "2027-01-01"},
+        {"q": "nacra"},
+    ):
+        filters = {"ordre": "-data", **filters}
+        shown = titles(board.post(RESULTS, filters, headers={"HX-Request": "true"}))
+        found = rows_of(board.post(RESULTS, {**filters, "format": "csv"}))
+        assert [row[0] for row in found] == shown and shown
+    first = rows_of(board.post(RESULTS, {"q": "neteja pop", "format": "csv"}))[0]
+    activity = Activity.objects.get(title="Neteja A")
+    assert first == [
+        "Neteja A", "01/03/2026", activity.place_name, "Neteja", outings["posidonia"].name,
+        "Registrats", "10", "Nacra, Pop roquer",
+    ]  # fmt: skip
+
+
+def test_the_file_of_a_grouped_view_has_the_groups(board, outings):
+    found = rows_of(board.post(RESULTS, {"mostra": "subtipus", "format": "csv"}))
+    assert found == [["Cens inventat", "2", "1", "30"], ["Neteja", "2", "2", "12,5"]]
+
+
+def test_the_file_has_all_the_pages(board, outings, monkeypatch):
+    monkeypatch.setattr("apps.core.listing.PER_PAGE", 1)
+    assert len(titles(board.get(RESULTS))) == 1
+    assert len(rows_of(board.post(RESULTS, {"format": "csv"}))) == 4
+
+
+def test_with_a_wrong_date_there_is_no_file(board, outings):
+    data = {"des_de": "2027-01-01", "fins_a": "2026-01-01", "format": "csv", "ordre": "-data"}
+    assert "La data final és anterior a la inicial." in text(board.post(RESULTS, data))
 
 
 # --- Projectes ------------------------------------------------------------------------------------
@@ -168,17 +277,19 @@ def test_ac14_opens_the_tabs_and_nobody_else(board, manager, make_admin, outings
     assert f'href="{url}" aria-current="page"' in tabs
     assert str(manager.person) not in page  # cap persona
     treasurer = admin_client(make_admin(Role.Code.TREASURER))
-    assert treasurer.get(url).status_code == 404
+    for response in (treasurer.get(url), treasurer.post(url, {"format": "csv"})):
+        assert response.status_code == 404
 
 
 def test_looking_writes_nothing_in_the_log(board, outings):
     before = AuditEntry.objects.count()
     for url in (RESULTS, PROJECTS, DOCUMENTS):
         board.get(url)
+    board.post(RESULTS, {"format": "csv"})  # com l'ocupació: cap persona al fitxer
     assert AuditEntry.objects.count() == before
 
 
-@pytest.mark.parametrize("url", [RESULTS, PROJECTS, DOCUMENTS])
+@pytest.mark.parametrize("url", [RESULTS, f"{RESULTS}?mostra=projecte", PROJECTS, DOCUMENTS])
 def test_the_number_of_queries_does_not_grow(board, manager, outings, url):  # noqa: F811
     def add(name):
         project = a_project()

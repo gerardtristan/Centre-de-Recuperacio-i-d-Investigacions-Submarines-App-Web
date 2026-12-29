@@ -1,7 +1,8 @@
-"""ENC-147 al navegador: les pestanyes «Projectes» i «Documents» de «Medi ambient», amb dades,
-buides i filtrades. La junta hi busca; la responsable puja un document des de la fitxa del projecte.
-Només dades inventades."""
+"""ENC-147 al navegador: les tres pestanyes de «Medi ambient», amb dades, buides i filtrades. La
+junta filtra els resultats, en veu els totals per projecte i baixa el fitxer; la responsable puja un
+document des de la fitxa del projecte. Només dades inventades."""
 
+import csv
 import datetime
 
 import pytest
@@ -59,19 +60,41 @@ def _open(page, live_server, vista=None):
     page.goto(live_server.url + reverse("administration:environment_overview", kwargs=kwargs))
 
 
-def test_the_board_looks_at_the_projects_and_the_documents(
-    page, live_server, transactional_db, review
+def test_the_board_looks_at_the_three_tabs(
+    page, live_server, transactional_db, review, page_checks
 ):
     manager = make_admin("cursos.prova", "courses_manager")
     board = make_admin("junta.prova", "board")
     login_admin(page, live_server.url, board.login)
-    for vista in ("projectes", "documents"):
+    for vista in (None, "projectes", "documents"):
         _open(page, live_server, vista)
         expect(page.get_by_text("Encara no hi ha cap")).to_be_visible()
-        review(f"buida-{vista}")
+        review(f"buida-{vista or 'resultats'}")
     _data(manager)
 
     _open(page, live_server)
+    expect(page.locator("main dl")).to_contain_text("12,5 kg")
+    review("resultats")
+    page.get_by_label("Subtipus").select_option(label="Neteja")
+    page.get_by_label("Activitat, lloc o espècie").fill("pop")
+    page.get_by_role("button", name="Filtra").click()
+    expect(page.get_by_role("link", name="Neteja inventada de la platja")).to_have_count(0)
+    expect(page.locator("main dl")).to_contain_text("10 kg")
+    review("resultats-filtrats")
+    page_checks.expect_download(reverse("administration:environment_overview"))
+    with page.expect_download() as download:
+        page.get_by_role("button", name="Descarrega el CSV").click()
+    with open(download.value.path(), encoding="utf-8-sig", newline="") as handle:
+        assert [row[0] for row in csv.reader(handle, delimiter=";")] == [
+            "Activitat", "Neteja inventada del port",
+        ]  # fmt: skip
+
+    page.get_by_role("link", name="Treu els filtres").click()
+    page.get_by_label("Mostra").select_option(label="Els totals per projecte")
+    page.get_by_role("button", name="Filtra").click()
+    expect(page.locator("tfoot")).to_contain_text("12,5 kg")
+    review("resultats-per-projecte")
+
     tabs = page.get_by_role("navigation", name="Apartats de medi ambient")
     tabs.get_by_role("link", name="Projectes").click()
     expect(page.get_by_role("link", name="Port net inventat")).to_be_visible()

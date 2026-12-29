@@ -14,14 +14,12 @@ Si hi surten menors (P-1050 B, decisió 128; ENC-024), AC14 amb edició diu quin
 i veu si cadascuna té el consentiment d'imatges registrat; la junta («Cons.») només veu si en falta
 algun, sense cap nom."""
 
-import logging
 from decimal import Decimal
 
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.db import DatabaseError
-from django.http import Http404, HttpResponseForbidden, HttpResponseRedirect
+from django.http import Http404, HttpResponse, HttpResponseForbidden, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -34,14 +32,19 @@ from apps.core import business_settings
 from apps.core.listing import Listing, ListingForm, between, by_label, matches
 from apps.core.permissions import permission_required
 from apps.members import services as people
+from apps.members.roster import to_csv
 
 from .. import environment, environment_photos, research_documents, states
 from ..forms import EnvironmentalResultForm
-from ..models import Activity, EnvironmentalPhoto, EnvironmentalProject, ResearchDocument
+from ..models import (
+    Activity,
+    EnvironmentalPhoto,
+    EnvironmentalProject,
+    EnvironmentalSubtype,
+    ResearchDocument,
+)
 from ..permissions import ENVIRONMENT, MANAGE, can
 from . import see_other
-
-logger = logging.getLogger(__name__)
 
 AUTHOR_HELP = gettext_lazy(
     "Si la foto es publica a la web, hi sortirà «Foto: nom de l'autor». Si no se sap, deixa-ho "
@@ -363,73 +366,102 @@ def photo_reauthorise_view(request, pk, photo_id):
     return see_other("administration:activity_environment", activity.pk)
 
 
-OVERVIEW_ORDER_LABELS = {
-    "data": gettext_lazy("Data (la més recent primer)"),
-    "residus": gettext_lazy("Residus (el que més, primer)"),
-    "projecte": gettext_lazy("Projecte (per nom)"),
+# --- ENC-147 (RN-M02-60 i 68): les tres pestanyes de «Medi ambient» ------------------------------
+# AC14, n'hi ha prou amb «Cons.» (la junta), i cap persona. El POST dels llistats només porta la
+# cerca o demana el fitxer: no canvia res.
+
+GROUPS = {"projecte": "project", "subtipus": "subtype"}
+RESULT_ORDERS = {
+    "activitat": ["title"],
+    "data": ["starts_on"],
+    "subtipus": ["subtype__name"],
+    "projecte": ["project__name"],
+    "residus": ["environmental_result__waste_grams"],
 }
 
 
-def _chosen(value, allowed):
-    """El valor del filtre si és un dels que es poden triar; si no, cap (es veu «Tots»)."""
-    try:
-        number = int(value)
-    except (TypeError, ValueError):
-        return None
-    return number if number in allowed else None
+class ResultsForm(ListingForm):
+    projecte = forms.ModelChoiceField(
+        label=gettext_lazy("Projecte"), required=False, empty_label=gettext_lazy("Tots"),
+        queryset=EnvironmentalProject.objects.all(),
+    )  # fmt: skip
+    subtipus = forms.ModelChoiceField(
+        label=gettext_lazy("Subtipus"), required=False, empty_label=gettext_lazy("Tots"),
+        queryset=EnvironmentalSubtype.objects.all(),
+    )  # fmt: skip
+    mostra = forms.ChoiceField(
+        label=gettext_lazy("Mostra"), required=False,
+        choices=[
+            ("", gettext_lazy("Les activitats")),
+            ("projecte", gettext_lazy("Els totals per projecte")),
+            ("subtipus", gettext_lazy("Els totals per subtipus")),
+        ],
+    )  # fmt: skip
 
 
 @never_cache
 @permission_required(ENVIRONMENT)
-@require_GET
+@require_http_methods(["GET", "POST"])
 def overview_view(request):
-    """Resultats ambientals de totes les sortides, per consultar-los (P-545, decisió 115;
-    T-M02-64): AC14, n'hi ha prou amb «Cons.» (la junta). Cap acció ni cap persona; els enllaços
-    porten a la fitxa de cada sortida, que torna a comprovar el permís. R18-15 (RN-M02-68): la
-    taula es filtra per projecte i any (GET, valors comprovats contra les llistes) i s'ordena."""
-    context = {"resum": None, "activitats": []}
-    try:
-        projects = list(EnvironmentalProject.objects.values_list("pk", "name"))
-        years = environment.overview_years()
-        project = _chosen(request.GET.get("projecte"), {pk for pk, _name in projects})
-        year = _chosen(request.GET.get("any"), set(years))
-        order = request.GET.get("ordre")
-        order = order if order in environment.OVERVIEW_ORDERS else "data"
-        summary = environment.overview(project=project, year=year, order=order)
-    except DatabaseError:
-        logger.exception("Resultats ambientals: no s'han pogut carregar les sortides")
-        context["activitats_error"] = True
-        return render(request, "activities/environment_overview.html", context)
-    context["filtres"] = {
-        "projectes": projects, "anys": years, "ordres": list(OVERVIEW_ORDER_LABELS.items()),
-        "projecte": project, "any": year, "ordre": order,
-        "actius": project is not None or year is not None or order != "data",
-    }  # fmt: skip
-    context["resum"] = {
-        "kilos": summary.total_kilos,
-        "amb_resultats": summary.with_results,
-        "total": len(summary.outings),
-        "especies": len(summary.species),
-    }
-    context["activitats"] = [
-        {
-            "titol": activity.title,
-            "url": reverse("administration:activity_environment", args=[activity.pk]),
-            "data": activity.starts_on,
-            "tipus": activity.get_kind_display(),
-            "projecte": activity.project.name if activity.project_id else "",
-            "kilos": environment.kilos(result.waste_grams) if result else "",
-            "especies": len(result.species.splitlines()) if result else 0,
-            "registrats": result is not None,
-        }
-        for activity, result in summary.outings
-    ]
-    return render(request, "activities/environment_overview.html", context)
+    """Resultats (P-545, decisió 115): les xifres són les de les files filtrades, i el fitxer porta
+    la taula que es veu, sencera."""
+    form = ResultsForm(
+        request,
+        search_label=gettext_lazy("Activitat, lloc o espècie"),
+        date_label=gettext_lazy("Data"),
+    )
+    data = form.filters
+    rows = environment.overview_rows().filter(between(data, "starts_on"))
+    for name, field in GROUPS.items():
+        if data.get(name):
+            rows = rows.filter(**{field: data[name]})
+    if text := data.get("q"):
+        rows = rows.filter(
+            matches(text, "title", "place__name", "place_text", "environmental_result__species")
+        )
+    listing = Listing(
+        request, form, rows.select_related("project", "subtype", "environmental_result"),
+        orders=RESULT_ORDERS, default="-data",
+    )  # fmt: skip
+    shown = data.get("mostra")
+    groups = environment.totals_by(rows, GROUPS[shown]) if shown else None
+    if request.POST.get("format") == "csv" and not form.errors:
+        return _results_csv(listing, shown, groups)
+    for activity in listing.page:
+        activity.result = result = getattr(activity, "environmental_result", None)
+        activity.kilos = environment.kilos(result.waste_grams) if result else ""
+    context = {"totals": environment.totals(rows), "groups": groups, "shown": shown}
+    return listing.render("activities/environment_overview.html", context)
 
 
-# --- ENC-147 (RN-M02-60): les pestanyes «Projectes» i «Documents» de «Medi ambient» ---------------
-# AC14, n'hi ha prou amb «Cons.» (la junta), i cap persona. El POST dels llistats només porta la
-# cerca: no canvia res.
+def _results_csv(listing, shown, groups) -> HttpResponse:
+    """Com l'ocupació (`reports.py`), sense cap persona: no deixa fila al registre."""
+    if shown:
+        name = _("Projecte") if shown == "projecte" else _("Subtipus")
+        none = _("Sense projecte") if shown == "projecte" else _("Sense subtipus")
+        headers = [name, _("Activitats"), _("Amb resultats"), _("Residus (kg)")]
+        rows = [
+            [group["name"] or none, group["total"], group["with_results"],
+             environment.kilos(group["grams"] or 0).removesuffix(" kg")]
+            for group in groups
+        ]  # fmt: skip
+    else:
+        headers = [_("Activitat"), _("Data"), _("Lloc"), _("Subtipus"), _("Projecte"),
+                   _("Resultats"), _("Residus (kg)"), _("Espècies")]  # fmt: skip
+        rows = []
+        for activity in listing.page.paginator.object_list.select_related("place"):
+            result = getattr(activity, "environmental_result", None)
+            rows.append(
+                [activity.title, activity.starts_on.strftime("%d/%m/%Y"), activity.place_name,
+                 activity.subtype or "", activity.project or "",
+                 _("Registrats") if result else _("Pendents"),
+                 environment.kilos(result.waste_grams).removesuffix(" kg") if result else "",
+                 ", ".join(result.species.splitlines()) if result else ""]
+            )  # fmt: skip
+    response = HttpResponse(to_csv(headers, rows), content_type="text/csv; charset=utf-8")
+    response["Content-Disposition"] = 'attachment; filename="resultats-ambientals.csv"'
+    return response
+
 
 PROJECT_ORDERS = {
     "projecte": ["name"],
