@@ -174,11 +174,11 @@ def test_archiving_says_first_who_uses_it(client_, keeper, base, minka):
     assert html.count("Base (inventada) (arxivada)") == 2
     # Desar les altres llistes per defecte no la treu; triar-ne cap, sí.
     client_.post(LIST, {"per_defecte": "1", f"defecte-sortida_{dive().pk}": base.pk})
-    assert EquipmentListDefault.objects.get().equipment_list == base
+    assert EquipmentListDefault.objects.get(outing_type=dive()).equipment_list == base
     client_.post(LIST, {"per_defecte": "1"})
-    assert EquipmentListDefault.objects.get().equipment_list == base
+    assert EquipmentListDefault.objects.get(outing_type=dive()).equipment_list == base
     client_.post(LIST, {"per_defecte": "1", f"defecte-sortida_{dive().pk}": ""})
-    assert not EquipmentListDefault.objects.exists()
+    assert not EquipmentListDefault.objects.filter(outing_type=dive()).exists()
     client_.post(page(base), {"activa": "1"})
     base.refresh_from_db()
     assert base.active
@@ -188,6 +188,8 @@ def test_the_old_addresses_lead_to_the_list(client_, keeper, base):
     old = LIST.replace("llistes", "material-tipic")
     assert client_.get(old).url == LIST
     url = reverse("administration:equipment_typical_owner", args=["sortida", dive().pk])
+    assert client_.get(url).url == page(EquipmentList.objects.get(name="Busseig"))  # P-1348
+    lists.set_default(None, by=keeper, outing_type=dive())
     assert client_.get(url).url == LIST
     lists.set_default(base, by=keeper, outing_type=dive())
     assert client_.get(url).url == page(base)

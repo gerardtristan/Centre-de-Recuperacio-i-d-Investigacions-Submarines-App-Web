@@ -19,9 +19,9 @@
     <h2 id="assigna">{% translate "Assigna material" %}</h2>
     <form class="formulari" method="post" novalidate>
       {% csrf_token %}
-      {% include "_errata.html" %}
+      {% include "_errata.html" %}{% include "equipment/_carrec_abans.html" %}
       {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
-      <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Assigna" %}</button></div>
+      <div class="accions"><button class="boto boto-principal" type="submit">{% if form.charge %}{% translate "Assigna i crea el càrrec" %}{% else %}{% translate "Assigna" %}{% endif %}</button></div>
     </form>
   {% endif %}
   <p class="enllacos"><a href="{% url 'administration:equipment_assignments' %}">{% translate "Torna a les activitats" %}</a></p>

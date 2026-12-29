@@ -11,6 +11,8 @@ accions en bloc (`?bloc=`, `bulk`).
 - Lloguer puntual (MT6b; CA-M03-20; ENC-032): qui el registra escriu el cost del centre; sense
   MT6, el formulari només ofereix això. Del material llogat es veu el preu per a l'alumne, només
   amb C4; mai el cost ni el marge, que són de MT12.
+- El que un participant va demanar es canvia a la casella (MT6; `need_changes`; ENC-150, criteri 3).
+  Si ja en té d'assignat, la pantalla avisa: res no es treu sol.
 - Una peça no pot ser en dues assignacions vives amb dies que es toquin: ho garanteix la base de
   dades (RN-M03-02) i la pantalla en mostra el missatge.
 """
@@ -23,6 +25,7 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.crypto import salted_hmac
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy, ngettext
 from django.views.decorators.cache import never_cache
@@ -30,11 +33,12 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.activities import tabs, traits
 from apps.activities.models import Activity, Enrolment
+from apps.core import mail
 from apps.core.money import EuroField
 from apps.core.permissions import has_perm, request_permissions
 from apps.core.quick_add import offer
 
-from . import assignments, bulk, grid, handover, rentals
+from . import assignments, bulk, grid, handover, need_changes, needs, rentals
 from .access import require
 from .detail import PARTICIPANTS
 from .measures import same_measure
@@ -201,6 +205,26 @@ def _back(activity, enrolment_id):
     return response
 
 
+def _charge_ahead(data) -> dict | None:
+    """El càrrec que crearà l'assignació, per dir-lo abans (RN-M03-11). `token` és l'empremta del
+    que s'ha dit: no porta l'import, que només es veu amb C4."""
+    who, club = data["inscripcio"], data["origen"] == ORIGIN.CLUB
+    cents = 0
+    if data["origen"] != ORIGIN.OWN:
+        cents = assignments.charge_ahead(
+            who, item=data["peca"] if club else None, equipment_type=data["tipus"],
+            centre=data["centre"],
+        )  # fmt: skip
+    if not cents:
+        return None
+    return {
+        "person": who.person,
+        "cents": cents,
+        "told": bool(mail.recipient_for(who.person)),
+        "token": salted_hmac("equipment.charge_ahead", f"{who.pk}-{cents}").hexdigest(),
+    }
+
+
 def _assign(request, activity, form) -> int | None:
     """La inscripció, si s'ha assignat; si no, l'error és al formulari."""
     if form is None:  # ni MT6 ni MT6b
@@ -208,6 +232,10 @@ def _assign(request, activity, form) -> int | None:
     if not form.is_valid():
         return None
     data, by = form.cleaned_data, request.user
+    if ahead := _charge_ahead(data):
+        if request.POST.get("carrec") != ahead["token"]:  # primer es diu, com en bloc
+            form.charge = ahead
+            return None
     try:
         if data["origen"] == ORIGIN.CLUB:
             assignments.assign_club(data["inscripcio"], data["peca"], by=by, note=data["nota"])
@@ -257,6 +285,62 @@ def _act(request, activity) -> int | None:
     return None
 
 
+def _need_form(cell, post=None) -> forms.Form:
+    """El que va demanar, amb els camps i les comprovacions d'inscriure's (`needs.fields_for`)."""
+    line, need = cell["line"], cell["need"]
+    pk, initial = line.equipment_type.pk, {}
+    if need:
+        choice = needs.OWN if need.brings_own else needs.NEED
+        initial = {f"need_{pk}": choice, f"want_{pk}": not need.brings_own,
+                   f"size_{pk}": need.size, f"litres_{pk}": need.litres}  # fmt: skip
+    form = forms.Form(post, initial=initial, auto_id="demanat_%s")
+    form.fields = needs.fields_for([line])
+    if line.is_required:
+        answer = form.fields[f"need_{pk}"]
+        answer.label = _("Què demana")
+        answer.choices = ((needs.OWN, _("Porta el seu")), (needs.NEED, _("El necessita")))
+    else:
+        form.fields[f"want_{pk}"].label = _("El vol")
+    return form
+
+
+def _need_seen(cell) -> str:
+    return need_changes.state({cell["type"].pk: cell["need"]} if cell["need"] else {})
+
+
+def _change_need(request, cell, form) -> int | None:
+    """La inscripció, si s'ha desat el que demana o si ja no es pot desar (i es diu per què); si
+    no, l'error és al formulari."""
+    if cell is None or "vist" not in request.POST:
+        return None
+    enrolment = cell["enrolment"]
+    if form is None:
+        require(request.user, assignments.ASSIGN, enrolment.activity)
+        messages.error(request, need_changes.why_not_for(enrolment, cell["line"]))
+        return enrolment.pk
+    if not form.is_valid():
+        return None
+    try:
+        changed = need_changes.change_for(
+            enrolment, cell["type"], form.cleaned_data, by=request.user,
+            seen=request.POST["vist"], request=request,
+        )  # fmt: skip
+    except ValidationError as error:
+        form.add_error(None, error)
+        return None
+    if not changed:
+        messages.info(request, need_changes.NOTHING)
+        return enrolment.pk
+    messages.success(request, _("El que demana queda desat."))
+    if need_changes.assigned(enrolment).filter(equipment_type=cell["type"]).exists():
+        text = _(
+            "%(person)s ja té material assignat (%(type)s): no s'ha tret ni s'ha tocat cap càrrec. "
+            "Mira si l'has de canviar i, si és llogat, avisa el centre."
+        )
+        messages.warning(request, text % {"person": enrolment.person, "type": cell["type"].name})
+    return enrolment.pk
+
+
 def _cell(request, material):
     """La cel·la de `?casella=<inscripció>-<tipus>`; si no és a la graella, «no trobat»."""
     key = request.GET.get("casella")
@@ -267,6 +351,16 @@ def _cell(request, material):
             if cell["key"] == key:
                 return cell
     raise Http404
+
+
+def _gone(request, activity):
+    """Qui desa el que demana algú des d'una casella que mentrestant ha sortit de la graella."""
+    who = request.GET["casella"].partition("-")[0]
+    pk = int(who) if who.isdecimal() else 0
+    enrolment = get_object_or_404(Enrolment, pk=pk, activity=activity)
+    require(request.user, assignments.ASSIGN, activity)
+    messages.error(request, need_changes.why_not_for(enrolment, asked=False))
+    return _back(activity, enrolment.pk)
 
 
 def _bulk(request, activity, action):
@@ -305,7 +399,12 @@ def activity_assignments_view(request, activity_id):
     if (action := request.GET.get("bloc")) is not None:
         return _bulk(request, activity, action)
     material = grid.build(activity, _with_material(activity))
-    cell = _cell(request, material)
+    try:
+        cell = _cell(request, material)
+    except Http404:
+        if "vist" not in request.POST:
+            raise
+        return _gone(request, activity)
     perms = request_permissions(request)
     can_assign = has_perm(request.user, assignments.ASSIGN, activity, write=True, permissions=perms)
     can_mark = has_perm(request.user, handover.ACTUAL, activity, write=True, permissions=perms)
@@ -320,9 +419,14 @@ def activity_assignments_view(request, activity_id):
             auto_id="casella_%s" if cell else "id_%s",  # la pàgina de sota ja en té un
         )  # fmt: skip
         offer(request, form, centre=CENTRE, **({} if cell else {"tipus": TYPE}))
+    confirmed_one = bool(cell) and cell["enrolment"].status == Enrolment.Status.CONFIRMED
+    need_form = None
+    if cell and can_assign and not need_changes.why_not_for(cell["enrolment"], cell["line"]):
+        need_form = _need_form(cell, post if post and "vist" in post else None)
     if post is not None:
         # Els serveis tornen a comprovar MT6, MT6b i MT10 per objecte: sense, «no trobat».
-        if done := _act(request, activity) or _assign(request, activity, form):
+        done = _act(request, activity) or _change_need(request, cell, need_form)
+        if done or (done := _assign(request, activity, form)):
             return _back(activity, done)
     context = {
         "activity": activity,
@@ -339,8 +443,8 @@ def activity_assignments_view(request, activity_id):
         "status": A,
     }
     if cell:
-        confirmed_one = cell["enrolment"].status == Enrolment.Status.CONFIRMED
         context["can_add"] = confirmed_one and cell["type"].active
+        context |= {"need_form": need_form, "need_seen": _need_seen(cell)}
         return render(request, "equipment/activity_assignments_cell.html", context)
     actions = []
     if (

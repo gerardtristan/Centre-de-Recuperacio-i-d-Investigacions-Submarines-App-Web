@@ -15,7 +15,8 @@ from apps.activities.tests.test_demo_year import APPS, PASSWORD, SECRET, TODAY
 from apps.core import demo_year
 from apps.core.models import AuditEntry, Notice
 from apps.equipment import demo_year as equipment_year
-from apps.equipment import handover, lists
+from apps.equipment import handover, lists, rental_charges
+from apps.equipment.costs import activity_material_cost
 from apps.equipment.models import (
     CentreRate,
     DiveCentre,
@@ -23,7 +24,10 @@ from apps.equipment.models import (
     EquipmentItem,
     EquipmentNeed,
     EquipmentReview,
+    EquipmentType,
     RentalList,
+    UsagePrice,
+    UsageRate,
 )
 from apps.margins import demo_year as margins_year
 from apps.margins.models import MarginSnapshot
@@ -122,6 +126,22 @@ def test_el_lloguer_al_centre_i_l_equip_propi(year):
     dive = own.filter(enrolment__activity=year.get("activity", "S11"))
     assert dive.values("enrolment").distinct().count() == 8 - 2
     assert not EquipmentNeed.objects.filter(brings_own=False).exists()
+
+
+def test_el_cost_i_el_preu_d_us_i_cap_carrec(year):
+    """3.8: tots els tipus tenen cost, i els preus no es cobren (P-1269)."""
+    assert UsageRate.objects.count() == EquipmentType.objects.count() == 14
+    assert UsagePrice.objects.count() == 11 and not rental_charges.enabled()
+    club = EquipmentAssignment.objects.filter(origin="club")
+    assert not club.filter(cost_cents=0).exists()
+    used = {
+        code: activity_material_cost(year.get("activity", code)).club_use_cents
+        for code in ("C01", "C04", "S11", "S20", "S24", "S28", "S29")
+    }
+    assert used == {
+        "C01": 37400, "C04": 36550, "S11": 1700, "S20": 1700, "S24": 1700, "S28": 1700, "S29": 500,
+    }  # fmt: skip
+    assert not club.exclude(charge=None, participant_price_cents=0).exists()
 
 
 def test_el_material_tipic(year):

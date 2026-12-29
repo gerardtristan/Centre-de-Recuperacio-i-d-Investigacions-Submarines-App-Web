@@ -22,7 +22,7 @@ from apps.licences.models import LicenceType, ValidityRule
 from apps.payments.providers import fake
 from apps.payments.tests.test_principi_a_fi import pay_by_provider
 
-from .helpers import a_member, general
+from .helpers import a_member, general, without_busseig
 
 R = Role.Code
 S = Enrolment.Status
@@ -76,6 +76,7 @@ def test_f2_2_outing_enrol_member_and_guest_pay_confirm_and_roll(make_admin, day
         max_places=10, open_to_non_members=True, licence_required=True,
         requirements_mode="warn", responsible=manager.person,
     )  # fmt: skip
+    without_busseig(outing)  # el material té les seves proves
     assert (outing.price_member_cents, outing.price_non_member_cents) == (4500, 6000)
     states.publish(outing, by=manager)
     outing.refresh_from_db()

@@ -15,6 +15,7 @@ from apps.activities.tests.helpers import (
     an_open_outing,
     outing_data,
     outing_type,
+    without_busseig,
 )
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.equipment import costs, places
@@ -45,7 +46,8 @@ def place(admin):
 
 @pytest.fixture
 def activity(place):
-    return Activity.objects.create(**outing_data(place))  # sortida d'un dia (14/6/2027)
+    # Una sortida d'un dia (14/6/2027), sense material.
+    return without_busseig(Activity.objects.create(**outing_data(place)))
 
 
 def suit():

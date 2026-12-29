@@ -8,12 +8,24 @@
       <p class="etiqueta-seccio">{{ activity.title }}</p>
       <h1 data-dialeg-titol>{{ cell.type.name }} · {{ cell.enrolment.person }}</h1>
     </header>
-    {# ENC-150 (canvi de necessitats): aquí hi va el formulari amb què qui porta el material (MT6) canvia el que la persona va demanar (`cell.need`). #}
     <p>{{ cell.answer }}.</p>
+    {% if need_form %}{# ENC-150 (criteri 3): MT6 canvia el que la persona va demanar; `vist`, el que s'ensenya. #}
+      <details class="alternatives"{% if need_form.errors %} open{% endif %}>
+        <summary>{% translate "Canvia el que va demanar" %}</summary>
+        <form class="formulari" method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="vist" value="{{ need_seen }}">
+          {% if need_form.non_field_errors %}<div class="avis avis-error" role="alert">{{ need_form.non_field_errors }}</div>{% endif %}
+          {% if cell.rows %}<p class="text-2">{% translate "Ja té material assignat: canviar el que va demanar no el treu ni toca cap càrrec." %}</p>{% endif %}
+          {% for field in need_form %}{% include "accounts/_camp.html" %}{% endfor %}
+          <div class="accions"><button class="boto" type="submit">{% translate "Desa el que demana" %}</button></div>
+        </form>
+      </details>
+    {% endif %}
     {% for row in cell.rows %}
       <section class="targeta">
         <h2>{% if row.origin == "rented" %}{% translate "Del centre" %}{% else %}{{ row.get_origin_display }}{% endif %}</h2>
-        {% if row.what %}<p>{{ row.what }}{% if row.centre and can_see_price %} · {% translate "preu per al participant:" %} <span class="import">{{ row.participant_price_cents|euros }}</span>{% endif %}</p>{% endif %}
+        {% if row.what %}<p>{{ row.what }}{% if row.centre and can_see_price or row.charge_id and can_see_price %} · {% translate "preu per al participant:" %} <span class="import">{{ row.participant_price_cents|euros }}</span>{% endif %}</p>{% endif %}
         <p>{% include "equipment/_assignment_status.html" %}</p>
         {% if row.status == status.PLANNED or row.status == status.DELIVERED %}
           <div class="accions">
@@ -40,10 +52,10 @@
       {% if cell.rows %}<p class="text-2">{% translate "Per canviar la que té, treu-la o recull-la primer." %}</p>{% endif %}
       <form class="formulari" method="post" novalidate>
         {% csrf_token %}
-        {% include "_errata.html" %}
+        {% include "_errata.html" %}{% include "equipment/_carrec_abans.html" %}
         {% for field in form.hidden_fields %}{{ field }}{% endfor %}
         {% for field in form.visible_fields %}{% include "accounts/_camp.html" %}{% endfor %}
-        <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Assigna" %}</button><a class="boto" href="{% url 'administration:equipment_activity_assignments' activity.pk %}" data-tanca>{% translate "Torna al material de l'activitat" %}</a></div>
+        <div class="accions"><button class="boto boto-principal" type="submit">{% if form.charge %}{% translate "Assigna i crea el càrrec" %}{% else %}{% translate "Assigna" %}{% endif %}</button><a class="boto" href="{% url 'administration:equipment_activity_assignments' activity.pk %}" data-tanca>{% translate "Torna al material de l'activitat" %}</a></div>
       </form>
     {% else %}
       <div class="accions"><a class="boto" href="{% url 'administration:equipment_activity_assignments' activity.pk %}" data-tanca>{% translate "Torna al material de l'activitat" %}</a></div>

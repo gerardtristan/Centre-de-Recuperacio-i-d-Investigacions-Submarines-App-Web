@@ -82,7 +82,7 @@ def test_the_activity_cost_by_object(login_as, used, manager, make_admin):  # no
 def test_the_treasurer_changes_the_usage_cost(login_as, make_admin, keeper):  # noqa: F811
     treasurer = make_admin(R.TREASURER)
     client = login_as(treasurer, AREA_ADMIN)
-    assert "Desa el cost" in main_of(client.get(RATES).content.decode())
+    assert "Desa el canvi" in main_of(client.get(RATES).content.decode())
     jacket_type = kind("Jaquet")
     today = timezone.localdate()
     data = {"tipus": jacket_type.pk, "cost": "1,25", "des_de": today.isoformat(), "nota": "Prova"}
@@ -95,7 +95,7 @@ def test_the_treasurer_changes_the_usage_cost(login_as, make_admin, keeper):  # 
     assert "no pot ser anterior a avui" in html
     # El responsable de material veu l'apartat però no el pot canviar.
     keeper_client = login_as(keeper, AREA_ADMIN)
-    assert "Desa el cost" not in main_of(keeper_client.get(RATES).content.decode())
+    assert "Desa el canvi" not in main_of(keeper_client.get(RATES).content.decode())
     assert keeper_client.post(RATES, data).status_code == 404
     assert login_as(make_admin(R.INSTRUCTOR), AREA_ADMIN).get(RATES).status_code == 404
 

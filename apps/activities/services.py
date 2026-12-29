@@ -466,6 +466,7 @@ def update_activity(
     permissions.require(by, permissions.MANAGE)
     _reject_unknown(fields, EDITABLE_FIELDS[activity.kind])
     activity.date_notices = []
+    activity.type_notices = []
     locked = Activity.objects.select_for_update().get(pk=activity.pk)
     if not states.is_editable(locked):
         raise ValidationError(
@@ -575,6 +576,8 @@ def update_activity(
         changes["custom"] = None
     if {"starts_on", "ends_on"} & set(changes):  # RN-M03-02 (ENC-095)
         activity.date_notices = extensions.follow_dates(locked, by=by, request=request)
+    if "outing_type" in changes:  # P-1350
+        activity.type_notices = extensions.follow_type(locked, by=by)
     if {"starts_on", "ends_on", "place", "meeting_point", "place_text"} & set(changes):
         notifications.notify_activity_change(locked)  # RN-M02-18, L-M02-04
     return sorted(changes)

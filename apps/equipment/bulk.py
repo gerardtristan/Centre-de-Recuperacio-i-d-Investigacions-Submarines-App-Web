@@ -53,7 +53,7 @@ class Line:  # una unitat
     wanted: int = 1
     item: object = None
     rate: object = None
-    price_cents: int = 0  # el que pagarà el participant, si el lloguer es cobra
+    price_cents: int = 0  # el que pagarà el participant, si es cobra
     why: str = ""  # per què no es pot fer
 
     @property
@@ -65,7 +65,7 @@ class Line:  # una unitat
 class Plan:
     action: str
     centre: object = None
-    charges: bool = False  # l'interruptor dels càrrecs del lloguer (RN-M03-11)
+    charges: bool = False  # l'interruptor dels càrrecs del material (RN-M03-11)
     unreachable: list = field(default_factory=list)  # qui pagarà i no té correu per avisar-lo
     lines: list[Line] = field(default_factory=list)
     skipped: list[Line] = field(default_factory=list)
@@ -111,9 +111,12 @@ def _missing(activity) -> list[Line]:
 
 def plan(activity, action) -> Plan:
     missing = _missing(activity) if allowed(activity) else []
-    result = Plan(action)
+    result = Plan(action, charges=rental_charges.enabled())
     choose = _from_the_centre if action == CENTRE else _from_the_club
     choose(activity, result, [line for line in missing if not line.why])
+    if result.charges:
+        paying = {x.enrolment.person_id: x.enrolment.person for x in missing if x.price_cents}
+        result.unreachable = [who for who in paying.values() if not mail.recipient_for(who)]
     for line in missing:
         (result.skipped if line.why else result.lines).append(line)
     result.token = _token(activity, result)
@@ -122,7 +125,6 @@ def plan(activity, action) -> Plan:
 
 def _from_the_centre(activity, result, missing) -> None:
     result.centre = centre = proposed_centre_for(activity)
-    result.charges = rental_charges.enabled()
     rates = {
         kind: rate_on(centre, kind, activity.starts_on) if centre else None
         for kind in {line.type for line in missing}
@@ -135,11 +137,6 @@ def _from_the_centre(activity, result, missing) -> None:
             line.why = _("el centre no té cap tarifa vigent per a aquest material")
         else:
             line.why = _("el lloc de l'activitat no té cap centre habitual")
-    if result.charges:
-        paying = {
-            line.enrolment.person_id: line.enrolment.person for line in missing if line.price_cents
-        }
-        result.unreachable = [who for who in paying.values() if not mail.recipient_for(who)]
 
 
 def _from_the_club(activity, result, missing) -> None:
@@ -152,6 +149,8 @@ def _from_the_club(activity, result, missing) -> None:
         line.item = next((item for item in pieces if same_measure(item, line.need)), None)
         if line.item:
             pieces.remove(line.item)
+            if result.charges:
+                line.price_cents = assignments.club_price(line.enrolment, line.type) or 0
         else:
             line.why = _("no queda cap peça lliure d'aquesta mida")
 
@@ -183,22 +182,21 @@ def confirm(activity, action, token, *, by) -> int:
         raise ValidationError(CHANGED)
     for pk in sorted(line.item.pk for line in now.lines if line.item):
         lock_item(pk)
-    rented = []
+    done = []
     for line in now.lines:
         try:
             if action == CLUB:
-                assignments.assign_club(line.enrolment, line.item, by=by)
+                row = assignments.assign_club(line.enrolment, line.item, by=by, tell=False)
             else:
-                rented.append(
-                    assignments.assign_rented(
-                        line.enrolment, line.type, now.centre, by=by, tell=False
-                    )
+                row = assignments.assign_rented(
+                    line.enrolment, line.type, now.centre, by=by, tell=False
                 )
+            done.append(row)
         except ValidationError as error:
             who = f"{line.type.name}, {line.enrolment.person}"
             raise ValidationError(
                 _("No s'ha desat res. %(who)s: %(why)s")
                 % {"who": who, "why": " ".join(error.messages)}
             ) from error
-    rental_charges.notify_all(rented)
+    rental_charges.notify_all(done)
     return len(now.lines)

@@ -163,7 +163,7 @@ def test_cada_despesa_imputada_ho_es_del_tot(year):
 
 
 def test_el_marge_real_de_cada_activitat(year):
-    """16.4. El cost d'ús del material del club (3.4), que el document no compta, a part; el
+    """16.4. El cost d'ús del material del club (3.8), que el document no compta, a part; el
     lloguer de dos equips al centre (12.3), que tampoc no compta, l'app el suma al cost."""
     rented = {"S12": 4_400, "S21": 4_400}
     for row in demo_year.table("16.4"):

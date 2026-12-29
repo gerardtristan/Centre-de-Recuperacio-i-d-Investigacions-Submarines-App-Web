@@ -1,4 +1,4 @@
-"""Centres, tarifes i material del conjunt «any» (docs/guies/dades-demo-any.md, 3.4 i 12)."""
+"""Centres, tarifes i material del conjunt «any» (docs/guies/dades-demo-any.md, 3.4, 3.8 i 12)."""
 
 import datetime
 import re
@@ -21,6 +21,7 @@ from . import (
     reviews,
     tasks,
     typical,
+    usage_rates,
 )
 from .models import EquipmentAssignment, EquipmentItem, EquipmentReview, EquipmentType
 
@@ -42,6 +43,7 @@ RENTAL_CENTRE = "Centre de busseig de Palamós (prova)"
 
 def plan(year):
     year.at(demo_year.START, "09:00", create_centres, year)
+    year.at(demo_year.START, "09:05", create_usage_rates, year)
     year.at(demo_year.START, "09:10", create_inventory, year)
     year.at(demo_year.START, "09:15", create_typical, year)
     plan_reviews(year)
@@ -78,6 +80,24 @@ def create_centres(year):
             replaces=current.get((name, label)),
             today=starts,  # la primera és d'abans de l'any de demostració
         )
+
+
+def create_usage_rates(year):
+    """El cost d'ús i el preu per al participant de cada tipus (3.8), sense encendre els càrrecs."""
+    types = {kind.name: kind for kind in EquipmentType.objects.all()}
+    version = {
+        "valid_from": demo_year.START, "note": "Import de prova.",
+        "by": year.get("admin", "tresorer-demo"),
+    }  # fmt: skip
+    for row in demo_year.table("3.8"):
+        kind = types[row["Tipus"]]
+        cost = demo_year.cents(row["Cost"])
+        usage_rates.set_rate(kind, cost_per_day_cents=cost, **version)
+        if row["Preu soci"]:
+            usage_rates.set_price(
+                kind, member_price_cents=demo_year.cents(row["Preu soci"]),
+                non_member_price_cents=demo_year.cents(row["Preu no soci"]), **version,
+            )  # fmt: skip
 
 
 # --- Inventari, material típic i revisions (12.1 i 12.2) ----------------------------------------

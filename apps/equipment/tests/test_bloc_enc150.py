@@ -2,7 +2,7 @@
 a quants, fan exactament el que s'ha ensenyat i surten senceres o gens. Només dades inventades."""
 
 import re
-import time
+import threading
 from html import unescape
 
 import pytest
@@ -213,7 +213,7 @@ def test_from_the_centre_with_the_switch_on_one_charge_each_and_one_notice(
     client = login_as(keeper, AREA_ADMIN)
     url = bloc(activity, "centre")
     html = shown(client, url)
-    assert "Es crearan 3 càrrecs, un per lloguer" in html and "12,00" in html
+    assert "Es crearan 3 càrrecs, un per cada cosa que es cobra" in html and "12,00" in html
     RolePermission.objects.filter(
         role__code=R.EQUIPMENT_MANAGER, permission_code="equipment.field.participant_price"
     ).delete()  # C4: sense, cap import
@@ -405,11 +405,12 @@ class TestTwoAtOnce(CommittedDataTestCase):
             need(activity, other, names=NAMES[1:2])
         plans = [bulk.plan(activity, bulk.CLUB) for activity in activities]
         assert [len(plan.lines) for plan in plans] == [2, 2]
-        create = assignments._create
+        plan_now, both = bulk.plan, threading.Barrier(2, timeout=60)
 
-        def slowly(*args, **kwargs):  # perquè tots dos facin el pla abans que l'altre acabi
-            time.sleep(0.3)
-            return create(*args, **kwargs)
+        def together(*args):  # cap dels dos no desa res fins que tots dos han tornat a fer el pla
+            now = plan_now(*args)
+            both.wait()
+            return now
 
         def confirms(activity, plan):
             def run():
@@ -421,7 +422,7 @@ class TestTwoAtOnce(CommittedDataTestCase):
             return run
 
         with pytest.MonkeyPatch.context() as patch:
-            patch.setattr(assignments, "_create", slowly)
+            patch.setattr(bulk, "plan", together)
             results = run_together(
                 [confirms(*pair) for pair in zip(activities, plans, strict=True)]
             )

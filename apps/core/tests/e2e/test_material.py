@@ -1,6 +1,6 @@
 """Pantalles del 03 al navegador (T-M03-19 i T-M03-22): el responsable de material mira els
-informes i el tresorer canvia el cost d'ús d'un tipus. I treu una assignació equivocada, amb motiu
-(ENC-116). Pantalles a 1280, 390 i 320 px. Només dades inventades."""
+informes i el tresorer canvia el cost i el preu d'ús d'un tipus. I treu una assignació
+equivocada, amb motiu (ENC-116). Pantalles a 1280, 390 i 320 px. Només dades inventades."""
 
 import datetime
 import re
@@ -13,9 +13,17 @@ from playwright.sync_api import expect
 
 from apps.activities import cancellation
 from apps.activities.models import Activity
-from apps.activities.tests.helpers import an_outing
+from apps.activities.tests.helpers import a_personal_account, an_outing
 from apps.activities.tests.test_attendance import a_session, enrolled
-from apps.equipment import assignments, handover, inventory, places, rentals, reviews
+from apps.equipment import (
+    assignments,
+    handover,
+    inventory,
+    places,
+    rental_charges,
+    rentals,
+    reviews,
+)
 from apps.equipment.models import (
     ActivityTypicalEquipment,
     CentreRate,
@@ -23,10 +31,13 @@ from apps.equipment.models import (
     EquipmentAssignment,
     EquipmentNeed,
     EquipmentType,
+    UsagePrice,
     UsageRate,
 )
+from conftest import PASSWORD
 
 from .conftest import login_admin, make_admin, menu_entry
+from .test_carnet_079 import login_personal
 
 pytestmark = pytest.mark.e2e
 
@@ -64,15 +75,20 @@ def test_the_treasurer_changes_the_usage_cost(page, live_server, transactional_d
     login_admin(page, live_server.url, treasurer.login)
 
     page.goto(f"{live_server.url}{reverse('administration:equipment_usage_rates')}")
-    expect(page.get_by_role("heading", name="Cost d'ús del material")).to_be_visible()
+    expect(page.get_by_role("heading", name="Cost i preu d'ús del material")).to_be_visible()
     page.get_by_label("Tipus de material").select_option(label="Jaquet")
     page.get_by_label("Cost per dia").fill("1,25")
-    page.get_by_label("Motiu del canvi").fill("Cost revisat (inventat).")
+    page.get_by_label("Preu per dia per a un soci").fill("3")
+    page.get_by_label("Preu per dia per a un no soci").fill("4,50")
+    page.get_by_label("Motiu del canvi").fill("Cost i preu revisats (inventats).")
     review("material-cost-us-formulari")
-    page.get_by_role("button", name="Desa el cost").click()
-    expect(page.get_by_text("Cost d'ús desat.")).to_be_visible()
+    page.get_by_role("button", name="Desa el canvi").click()
+    expect(page.get_by_text("Canvi desat.")).to_be_visible()
+    row = page.get_by_role("row").filter(has=page.get_by_role("rowheader", name="Jaquet"))
+    expect(row).to_contain_text("4,50")
     review("material-cost-us")
     assert UsageRate.objects.get().cost_per_day_cents == 125
+    assert UsagePrice.objects.get().member_price_cents == 300
 
 
 def test_the_keeper_adds_edits_and_retires_a_piece(page, live_server, transactional_db, review):
@@ -568,6 +584,47 @@ def test_enc_150_b_what_is_missing_is_assigned_at_once(page, live_server, transa
     review("material-bloc-fet")
 
 
+def test_enc_151_a_club_piece_says_what_it_charges(
+    page, live_server, transactional_db, review, monkeypatch
+):
+    """Amb els càrrecs encesos (només aquí): la confirmació diu els càrrecs, abans de crear-los."""
+    monkeypatch.setattr(rental_charges, "enabled", lambda: True)
+    keeper = make_admin("material.prova", "equipment_manager", "courses_manager")
+    activity = an_outing(keeper)
+    jacket = EquipmentType.objects.get(name="Jaquet")
+    UsagePrice.objects.create(
+        equipment_type=jacket, member_price_cents=500, non_member_price_cents=700,
+        valid_from=activity.starts_on,
+    )  # fmt: skip
+    for name in ("Alumna", "Benet"):
+        inventory.create_item(equipment_type=jacket, by=keeper, size="M")
+        EquipmentNeed.objects.create(
+            enrolment=enrolled(activity, name), equipment_type=jacket, brings_own=False, size="M"
+        )
+    spare = inventory.create_item(equipment_type=jacket, by=keeper, size="L")
+    login_admin(page, live_server.url, keeper.login)
+
+    url = reverse("administration:equipment_activity_assignments", args=[activity.pk])
+    page.goto(f"{live_server.url}{url}")
+    page.get_by_role("link", name="Assigna peces del club per talla").click()
+    window = page.get_by_role("dialog")
+    expect(window).to_contain_text("Es crearan 2 càrrecs")
+    expect(window.get_by_role("cell", name="€")).to_have_count(2)
+    review("material-carrecs-club")
+    window.get_by_role("button", name="Assigna les peces").click()
+    expect(page.get_by_text("S'han assignat 2 coses.")).to_be_visible()
+    page.get_by_role("link", name=of("Club", "Jaquet", "Alumna")).click()
+    expect(window).to_contain_text("preu per al participant:")
+    review("material-carrec-casella")
+    # Una sola cosa: el càrrec també es diu abans.
+    window.get_by_label("Peça del club").select_option(label=f"{spare.code} · Jaquet L")
+    window.get_by_role("button", name="Assigna", exact=True).click()
+    expect(page.get_by_role("alert")).to_contain_text("Encara no s'ha assignat")
+    review("material-carrec-abans")
+    page.get_by_role("button", name="Assigna i crea el càrrec").click()
+    expect(page.get_by_text("Material assignat.")).to_be_visible()
+
+
 def test_enc_150_who_no_longer_wants_it_is_not_given_another(
     page, live_server, transactional_db, review
 ):
@@ -609,3 +666,67 @@ def test_enc_150_who_no_longer_wants_it_is_not_given_another(
     expect(window).to_contain_text("ja no el volia")
     review("material-ja-no-el-vol-bloc")
     assert EquipmentAssignment.objects.filter(status="planned").count() == 1
+
+
+def test_enc_150_c_the_participant_and_then_the_keeper_change_it(
+    page, live_server, transactional_db, review
+):
+    """Criteri 3: el participant canvia el que va demanar des de «Les meves activitats»; el que ja
+    té assignat, només qui porta el material, i la peça es queda on era."""
+    keeper = make_admin("material.prova", "equipment_manager", "courses_manager")
+    activity = an_outing(keeper)
+    kinds = {
+        name: EquipmentType.objects.get(name=name) for name in ("Jaquet", "Ploms", "Llanterna")
+    }
+    for name, kind in kinds.items():
+        ActivityTypicalEquipment.objects.create(
+            activity=activity, equipment_type=kind, quantity_per_participant=1,
+            is_required=name != "Llanterna",
+        )  # fmt: skip
+    student = enrolled(activity, "Alumna")
+    for name, says in (("Jaquet", {"size": "M"}), ("Ploms", {})):
+        EquipmentNeed.objects.create(
+            enrolment=student, equipment_type=kinds[name], brings_own=name == "Ploms", **says
+        )
+    account = a_personal_account(student.person)
+    account.set_password(PASSWORD)
+    account.save()
+    login_personal(page, live_server.url, account)
+
+    page.goto(f"{live_server.url}{reverse('activities:mine')}")
+    review("material-canvi-les-meves")
+    page.get_by_role("link", name="Canvia el material").click()
+    group = page.get_by_role("group", name="Jaquet")
+    expect(group.get_by_role("radio", name="El necessito")).to_be_checked()
+    page.get_by_label("Talla: Jaquet").fill("")
+    page.get_by_role("button", name="Desa els canvis").click()
+    expect(page.get_by_text("Escriu la talla.")).to_be_visible()
+    review("material-canvi-error")
+    page.get_by_label("Talla: Jaquet").fill("L")
+    page.get_by_label("Llanterna").check()
+    review("material-canvi")
+    page.get_by_role("button", name="Desa els canvis").click()
+    expect(page.get_by_text("El material que demanes queda desat.")).to_be_visible()
+    expect(page.get_by_text("el necessites, talla L")).to_be_visible()
+
+    item = inventory.create_item(equipment_type=kinds["Jaquet"], by=keeper, size="L")
+    assignments.assign_club(student, item, by=keeper)
+    page.get_by_role("link", name="Canvia el material").click()
+    expect(page.get_by_text("Ja tens material assignat")).to_be_visible()
+    review("material-canvi-assignat")
+
+    page.context.clear_cookies()
+    login_admin(page, live_server.url, keeper.login)
+    url = reverse("administration:equipment_activity_assignments", args=[activity.pk])
+    page.goto(f"{live_server.url}{url}")
+    window = opens(page, "Club", "Jaquet", "Alumna")
+    window.get_by_text("Canvia el que va demanar").click()
+    window.get_by_label("Porta el seu").check()
+    window.get_by_label("Talla").fill("")
+    review("material-canvi-casella")
+    window.get_by_role("button", name="Desa el que demana").click()
+    expect(page.get_by_text("no s'ha tret ni s'ha tocat cap càrrec")).to_be_visible()
+    row = page.get_by_role("row", name="Alumna")
+    expect(row).to_contain_text(item.code)
+    expect(row).to_contain_text("porta el seu")
+    review("material-canvi-graella")
