@@ -74,7 +74,8 @@ def test_nobody_answers_for_someone_else(ana, treasurer, centre, make_admin):  #
     assert reply(signed_in(other), ana).status_code == 404
     staff = Client()
     staff.force_login(treasurer)
-    assert reply(staff, ana).status_code != 303 or state(ana) == ASKED
+    reply(staff, ana)
+    assert state(ana) == ASKED
     assert reply(Client(), ana).status_code == 302  # a l'entrada
     assert state(ana) == ASKED and state(other) == ASKED
     client = signed_in(ana)

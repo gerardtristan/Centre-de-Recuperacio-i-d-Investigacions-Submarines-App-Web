@@ -1,7 +1,7 @@
 {% load i18n payments_money %}{# ENC-151 (design-system §6.50), «Costos i preus» del material d'una activitat. `costos`: {accio_url (buit: no es pot desar), error, apagat (els càrrecs al participant no s'envien), linies: [{id, material, origen, unitats, cost, preu (el text del camp), guany_centims o perdua_centims (positius), error_cost, error_preu, bloqueig (text: la fila no es canvia en bloc), nota, preu_bloquejat, un_a_un_url}], motiu, error_motiu, confirmar (s'ha vist que algun preu queda per sota del cost), per_participant}. Envia `cost_<id>`, `preu_<id>` i `motiu`; el servidor els llegeix amb `money.parse_amount`, calcula el guany i demana el motiu. La peça no calcula res. Cal material.css. #}
 <section class="targeta costos-material" aria-labelledby="costos-titol">
   <h2 id="costos-titol">{% translate "Costos i preus" %}</h2>
-  {% if costos.apagat %}<p class="avis">{% translate "Els càrrecs al participant estan apagats: aquests preus no es cobren ni els veu cap participant." %}</p>{% endif %}
+  {% if costos.apagat %}<p class="avis">{% translate "Els càrrecs al participant estan apagats: aquests preus no es cobren ni surten a cap pantalla del participant." %}</p>{% endif %}
   {% if costos.error %}<p class="avis avis-error" role="alert">{{ costos.error }}</p>{% endif %}
   {% if costos.confirmar %}<p class="avis avis-avis" role="alert">{% translate "Algun preu és més baix que el cost. Mira-ho abans de desar." %}</p>{% endif %}
   {% if not costos.linies %}

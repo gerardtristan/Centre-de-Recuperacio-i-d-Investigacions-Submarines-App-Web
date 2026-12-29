@@ -118,6 +118,8 @@ def held(row, charges_on) -> str:
         return _("amb un càrrec que no es pot canviar")
     if checkout.payment_status(row.charge).state not in (checkout.PENDING, checkout.FAILED):
         return _("amb un pagament en curs")
+    if row.charge.payments.exists():  # `charges.change_amount` tampoc no el canviaria
+        return _("amb un pagament desfet")
     return ""
 
 

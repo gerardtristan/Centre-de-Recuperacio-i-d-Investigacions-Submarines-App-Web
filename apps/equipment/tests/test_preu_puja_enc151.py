@@ -4,20 +4,30 @@ RN-M03-11): el servei. Els càrrecs, encesos només dins de la prova. Només dad
 import pytest
 from django.core.exceptions import ValidationError
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.activities import guests
 from apps.activities.models import Activity
 from apps.activities.tests.test_attendance import enrolled
 from apps.activities.tests.test_convidats_menors_enc025 import GUARDIAN
+from apps.activities.tests.test_enrolment import _committed_manager
 from apps.activities.tests.test_reforc_cancellat_enc097 import account_of, pay
-from apps.core.models import AuditEntry, Charge, Notice, OutgoingEmail
+from apps.core import charges
+from apps.core.models import AccountRole, AuditEntry, Charge, Notice, OutgoingEmail, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.equipment import assignments, costs, handover, price_rises, prices, rental_charges
-from apps.equipment.models import EquipmentAssignment
+from apps.equipment.models import DiveCentre, EquipmentAssignment
 from apps.margins import services as margins
 from apps.payments import checkout
+from conftest import CommittedDataTestCase, run_together
 
-from .test_assignments import keeper, kind, manager  # noqa: F401 (fixtures)
+from .test_assignments import (  # noqa: F401 (fixtures)
+    keeper,
+    kind,
+    manager,
+    outing,
+    rented_jacket,
+)
 from .test_costos_preus_enc151 import (  # noqa: F401 (fixtures)
     WHY,
     activity,
@@ -251,3 +261,59 @@ def test_the_screen_shows_what_is_waiting(ana, treasurer):  # noqa: F811
     raise_to(ana, treasurer)
     (line,) = prices.screen(ana.activity, by=treasurer).lines
     assert line.price == 1500 and "Encara han d'acceptar aquest preu: 1 de 1" in line.note
+
+
+# --- Revisió independent ---
+
+
+def undone(charge, by):
+    """Un pagament a mà que després es desfà: el càrrec torna a «pendent» i el pagament hi queda."""
+    payment = charges.record_manual_payment(charge, reason="Efectiu (inventat)", by=by)
+    charges.revert_manual_payment(payment, "Era d'una altra persona (inventat)", by=by)
+
+
+def test_a_payment_that_was_undone_does_not_block_the_others(
+    activity, centre, treasurer, ana  # noqa: F811
+):  # fmt: skip
+    other = rent(activity, centre, treasurer, "Biel")
+    undone(ana.charge, treasurer)
+    (line,) = prices.screen(activity, by=treasurer).lines
+    assert "1 de 2 no es canvien (amb un pagament desfet): ho porta el tresorer" in line.note
+    assert save(activity, treasurer, ana, price="11")[0] == 1
+    assert state(ana) == AS_BEFORE and state(other)[0] == 1100
+
+
+def test_a_payment_undone_with_the_question_open_closes_it(ana, treasurer):  # noqa: F811
+    raise_to(ana, treasurer)
+    undone(ana.charge, treasurer)
+    assert not price_rises.waiting().exists()
+    assert "ja no espera cap resposta" in say(ana)
+    assert state(ana) == ASKED
+
+
+def test_once_the_activity_starts_a_no_keeps_the_old_price(ana, treasurer):  # noqa: F811
+    """Potser ja l'ha fet servir, encara que ningú no l'hagi marcat com a lliurat."""
+    raise_to(ana, treasurer)
+    today = timezone.localdate()
+    Activity.objects.filter(pk=ana.activity_id).update(starts_on=today, ends_on=today)
+    assert "l'activitat ja ha començat, val el preu d'abans" in say(ana, "no_llogo")
+    assert state(ana) == AS_BEFORE
+
+
+class TestTwoAtOnce(CommittedDataTestCase):
+    def test_accepting_twice_at_once_raises_the_charge_once(self):
+        by = _committed_manager()
+        for code in ("treasurer", "equipment_manager"):
+            AccountRole.objects.create(admin_account=by, role=Role.objects.get(code=code))
+        trip = outing(by)
+        place = DiveCentre.objects.create(name="Centre X")
+        rented_jacket(place, by)
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(rental_charges, "enabled", lambda: True)
+            row = rent(trip, place, by, "Ana")
+            raise_to(row, by)
+            said = run_together([lambda: say(row), lambda: say(row)])
+        assert all("Preu acceptat" in text for text in said)
+        assert state(row) == ACCEPTED
+        changes = AuditEntry.objects.filter(action=charges.AMOUNT_CHANGED)
+        assert changes.count() == 1

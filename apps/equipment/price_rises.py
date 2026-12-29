@@ -6,7 +6,8 @@ RN-M03-11). Tot, darrere de l'interruptor `equipment.rental_charges_enabled`, ap
 - `tell`: qui té compte en rep l'avís i el correu `avis-preu-material`; un convidat, l'enllaç del
   càrrec, que porta a la mateixa pregunta. El d'un menor de 14 anys va al representant.
 - `answer`: accepta (el càrrec passa al preu nou) o no el vol: si encara no és lliurat, es treu, com
-  a «Ja no el vol»; si ja el té, es queda amb el preu d'abans. Repetir la resposta no fa res més.
+  a «Ja no el vol»; si ja el té o l'activitat ja ha començat, es queda amb el preu d'abans: així un
+  no no treu un càrrec de material que potser s'ha fet servir. Repetir la resposta no fa res més.
   Qui la crida ha comprovat que és seu: aquí no es mira cap permís.
 """
 
@@ -15,6 +16,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Q
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
@@ -25,6 +27,7 @@ from apps.core.models import Charge
 from apps.payments import checkout
 
 from . import rental_charges
+from .assignments import days_of
 from .costs import MONEY_CHANGED
 from .inventory import lock_item
 from .models import EquipmentAssignment
@@ -81,7 +84,9 @@ def waiting():
         return EquipmentAssignment.objects.none()
     return (
         EquipmentAssignment.objects.filter(
-            Q(charge=None) | Q(charge__status=Charge.Status.PENDING),
+            # Amb algun pagament, encara que s'hagi desfet, l'import ja no canvia (`charges`).
+            Q(charge=None)
+            | Q(charge__status=Charge.Status.PENDING, charge__payments__isnull=True),
             proposed_price_cents__isnull=False, status__in=EquipmentAssignment.LIVE,
         )
         .exclude(activity__status__in=(Activity.Status.CANCELLED, Activity.Status.CLOSED))
@@ -134,7 +139,8 @@ def answer(row, *, accept, cents, by, request=None) -> str:
         raise ValidationError(_("Aquest preu ja no espera cap resposta."))
     if row.proposed_price_cents != cents:
         raise ValidationError(_("El preu ha tornat a canviar. Mira'l abans de respondre."))
-    if not accept and row.status == S.PLANNED:
+    started = timezone.localdate() >= days_of(row.activity, row.session)[0]
+    if not accept and row.status == S.PLANNED and not started:
         handover.give_up(row, by=by, reason=str(REFUSED))
         return removed
     if row.charge_id and checkout.payment_status(row.charge).state not in (
@@ -153,6 +159,8 @@ def answer(row, *, accept, cents, by, request=None) -> str:
         MONEY_CHANGED, actor=by, target=row, changes=changes, reason=reason, request=request
     )
     if not accept:
+        if row.status == S.PLANNED:
+            return _("D'acord: com que l'activitat ja ha començat, val el preu d'abans.")
         return _("D'acord: com que ja el tens, val el preu d'abans.")
     if row.charge_id:
         rental_charges.set_amount(row, cents, by=by)
