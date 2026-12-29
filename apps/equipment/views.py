@@ -4,8 +4,8 @@ permisos; sense permís, «no trobat».
 - Informes de material: material més usat (MT4), revisions properes (MT11) i les activitats amb
   material per veure'n el cost (MT12, per objecte). CSV i impressió del navegador.
 - Cost de material d'una activitat (MT12): per número d'inscripció, sense noms (RN-M03-09).
-- Cost d'ús i preu d'ús per tipus (VC-28; ENC-151): el veu qui veu l'apartat «Material» dels ajustos i
-  el canvia qui té `settings.edit.equipment.usage_rates`, amb data d'entrada en vigor i avís.
+- Cost d'ús i preu d'ús per tipus (VC-28; ENC-151): els veu qui veu l'apartat «Material» dels
+  ajustos i els canvia qui té `settings.edit.equipment.usage_rates`, amb data, nota i avís.
 - Preu base per sortida dels centres (R18-06; RN-M02-61): el veu qui té AC21 i el canvia qui té
   AC22, amb data d'entrada en vigor, nota i avís. Un intent d'edició sense AC22 queda al registre.
 """
