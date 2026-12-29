@@ -1,5 +1,6 @@
-"""El calendari de l'administració, per setmana i per dia (ENC-165; `calendar.py`). Només lectura:
-amb AC7, tot; amb AC9 i sense AC7, les sessions on el compte fa classe; si no, «no trobat»."""
+"""El calendari de l'administració, per setmana, per dia i quatre setmanes (ENC-165;
+`calendar.py` i `month.py`). Només lectura: amb AC7, tot; amb AC9 i sense AC7, les sessions on el
+compte fa classe; si no, «no trobat»."""
 
 import datetime
 
@@ -15,7 +16,7 @@ from apps.core import club_calendar, dates
 from apps.core.models import ClubDay
 from apps.core.permissions import has_perm, request_permissions
 
-from .. import calendar, extensions, reassign
+from .. import calendar, extensions, month, reassign
 from ..permissions import MANAGE
 
 DAY, WEEK = datetime.timedelta(days=1), datetime.timedelta(days=7)
@@ -72,6 +73,38 @@ def week_view(request):
         ],
     }
     context = {"setmana": week, "xocs": found.clashes, "found": found}
+    context["mes_url"] = _url("activity_calendar_month", monday)
+    return render(request, "activities/calendar.html", context)
+
+
+@never_cache
+@require_GET
+def month_view(request):
+    """Quatre setmanes, cada activitat un sol cop (`month.py`)."""
+    asked, today = _asked(request), timezone.localdate()
+    monday = asked - asked.weekday() * DAY
+    days = [monday + n * DAY for n in range(28)]
+    found = _calendar(request, monday, days[-1])
+    marked, activities = club_calendar.between(monday, days[-1]), month.by_day(found)
+    shown = [
+        {
+            "data": day,
+            "avui": day == today,
+            "tancat": marked[day].get_kind_display() if day in marked else "",
+            "activitats": activities.get(day, []),
+        }
+        for day in days
+    ]
+    bounds = {"start": f"{monday:%d/%m}", "end": f"{days[-1]:%d/%m/%Y}"}
+    weeks = {
+        "titol": _("Del %(start)s al %(end)s") % bounds,
+        "abans_url": _url("activity_calendar_month", monday - 4 * WEEK),
+        "avui_url": reverse("administration:activity_calendar_month"),
+        "despres_url": _url("activity_calendar_month", monday + 4 * WEEK),
+        "total": sum(len(rows) for rows in activities.values()),
+        "setmanes": [shown[n : n + 7] for n in range(0, 28, 7)],
+    }
+    context = {"mes": weeks, "found": found, "setmana_url": _url("activity_calendar", monday)}
     return render(request, "activities/calendar.html", context)
 
 

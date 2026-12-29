@@ -150,6 +150,7 @@ MAP = {
         "templates/activities/calendar.html",
         "templates/core/calendari/*.html",
         "apps/activities/calendar.py",
+        "apps/activities/month.py",
         "apps/activities/views/calendar.py",
         "apps/equipment/calendar.py",
         "static/css/horario.css",

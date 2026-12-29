@@ -30,6 +30,7 @@ urlpatterns = [
     path("activitats/", activities.activities_view, name="activities"),
     # ENC-165: el calendari (AC7, tot; amb AC9, les sessions on fa classe)
     path("activitats/calendari/", calendar.week_view, name="activity_calendar"),
+    path("activitats/calendari/mes/", calendar.month_view, name="activity_calendar_month"),
     path("activitats/calendari/dia/", calendar.day_view, name="activity_calendar_day"),
     path(
         "activitats/calendari/reassigna/<int:pk>/", reassign.reassign_view, name="session_reassign"
