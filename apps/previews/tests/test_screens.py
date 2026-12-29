@@ -27,7 +27,8 @@ def test_a_screen_that_already_works_is_no_longer_under_construction():
     El dashboard és a `/gestio/dashboard/` (T-DX-146). La portada, l'editor de la web i l'ajuda
     ja són funcionals (T-M07-16). El gràfic de barres és al dashboard (T-M08-11, T-DX-202). Els
     resultats ambientals són a `/gestio/medi-ambient/` (T-M02-64, T-DX-213). Les novetats van a
-    la safata d'«Avisos i novetats» (T-DX-302)."""
+    la safata d'«Avisos i novetats» (T-DX-302). El calendari de l'administració és a
+    `/gestio/activitats/calendari/` (ENC-165)."""
     for name in (
         "rols_permisos",
         "activitats",
@@ -42,6 +43,7 @@ def test_a_screen_that_already_works_is_no_longer_under_construction():
         "grafics",
         "resultats_ambientals",
         "novetats",
+        "calendari_administracio",
     ):
         assert name not in SCREENS
 

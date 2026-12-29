@@ -4,13 +4,16 @@ columnes; al mòbil, una agenda. De la setmana es passa al dia. Només dades inv
 import datetime
 
 import pytest
+from django.db.backends.postgresql.psycopg_any import DateRange
 from django.urls import reverse
 from django.utils import timezone
 from playwright.sync_api import expect
 
 from apps.activities.models import Session
 from apps.activities.tests.helpers import a_place, an_open_course, an_open_outing
+from apps.activities.tests.test_attendance import enrolled
 from apps.core.models import ClubDay
+from apps.equipment.models import EquipmentAssignment, EquipmentItem, EquipmentType
 
 from .conftest import login_admin, make_admin, settle
 
@@ -42,6 +45,14 @@ def test_the_week_the_clashes_and_the_day(page, live_server, transactional_db, r
     saturday = MONDAY + datetime.timedelta(days=5)
     an_open_outing(manager, title="Sortida a les Medes", starts_on=saturday, ends_on=saturday)
     ClubDay.objects.create(date=MONDAY, name="Festa inventada", kind="holiday")
+    kind = EquipmentType.objects.get(name="Jaquet")
+    item = EquipmentItem.objects.create(type=kind, code="MAT-9001", size="M")
+    EquipmentAssignment.objects.create(
+        activity=water, enrolment=enrolled(water), equipment_type=kind, origin="club", item=item,
+        period=DateRange(wednesday, wednesday + datetime.timedelta(days=1)), cost_cents=0,
+        participant_price_cents=0, created_by=manager,
+    )  # fmt: skip
+
     login_admin(page, live_server.url, manager.login)
     page.goto(f"{live_server.url}{reverse('administration:activity_calendar')}?data=2027-06-14")
     expect(page.get_by_role("heading", name="1 xoc")).to_be_visible()
@@ -63,6 +74,7 @@ def test_the_week_the_clashes_and_the_day(page, live_server, transactional_db, r
     page.get_by_role("link", name="Dimecres 16/06").click()
     expect(page.get_by_role("heading", name="Dimecres 16/06/2027")).to_be_visible()
     expect(page.get_by_text("Laia Prova també és a «Fotografia submarina: teoria»")).to_be_visible()
+    expect(page.get_by_text("Jaquet × 1")).to_have_count(2)  # surt i torna el mateix dia
     review("calendari-dia")
     page.get_by_role("link", name="La setmana").click()
     expect(page.get_by_role("heading", name="Setmana del 14/06 al 20/06/2027")).to_be_visible()

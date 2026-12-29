@@ -14,6 +14,7 @@ class EquipmentConfig(AppConfig):
 
         from . import (
             assignments,
+            calendar,
             centre_prices,
             closing,
             costs,
@@ -72,6 +73,8 @@ class EquipmentConfig(AppConfig):
         extensions.register_closing_check(closing.pending_reasons)
         # RN-M03-02 (ENC-095): les peces assignades segueixen les dates de l'activitat o la sessió.
         extensions.register_date_follower(assignments.follow_dates)
+        # ENC-165: què surt i què torna cada dia, i les peces que xoquen, al calendari del 02.
+        extensions.register_calendar_material(calendar.MATERIAL)
         # RN-M03-20 i L-M03-05: una inscripció que ja no és viva o una activitat o una sessió
         # cancel·lades alliberen les peces previstes.
         post_save.connect(

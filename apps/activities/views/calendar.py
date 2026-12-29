@@ -15,7 +15,7 @@ from apps.core import club_calendar, dates
 from apps.core.models import ClubDay
 from apps.core.permissions import request_permissions
 
-from .. import calendar
+from .. import calendar, extensions
 
 DAY, WEEK = datetime.timedelta(days=1), datetime.timedelta(days=7)
 
@@ -73,7 +73,7 @@ def day_view(request):
     day = _asked(request)
     found = _calendar(request, day, day)
     counts = calendar.confirmed(found.entries)
-    club_day = club_calendar.on(day)
+    material, club_day = extensions.calendar_material(), club_calendar.on(day)
     closed = club_day is not None and club_day.kind == ClubDay.Kind.CLOSED
     shown = {
         "data": day,
@@ -84,6 +84,8 @@ def day_view(request):
         "sessions": [
             calendar.shown(found, e) | calendar.enrolled(found, e, counts) for e in found.entries
         ],
+        "material": material
+        and material.day(request.user, day, permissions=request_permissions(request)),
     }
     # Un festiu no vol dir que el club tanqui: es diu a part.
     holiday = club_day.reason if club_day and not closed else ""

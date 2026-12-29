@@ -3,9 +3,10 @@
 - **Què hi surt.** Amb AC7, totes les sessions i, dels dies que no en tenen cap, les activitats que
   no són un curs; també els esborranys. Sense AC7 i amb AC9, l'instructor: només les sessions on
   fa classe, sense cap esborrany. El que és cancel·lat no hi surt mai.
-- **Xocs:** un instructor o un lloc que fan falta a dues bandes alhora. Avisen i prou. Dues
-  sessions de la mateixa activitat poden compartir lloc. Una activitat d'un sol dia ocupa el seu
-  programa; si no en té, o si dura més d'un dia, el dia sencer (P-1330).
+- **Xocs:** un instructor, un lloc o una peça que fan falta a dues bandes alhora. Avisen i prou. Els
+  de les peces els dona el 03 (RN-M03-02). Dues sessions de la mateixa activitat poden compartir
+  lloc. Una activitat d'un sol dia ocupa el seu programa; si no en té, o si dura més d'un dia, el
+  dia sencer (P-1330).
 - **Abast d'objecte.** L'instructor hi veu els xocs entre sessions seves; d'un company o d'una
   activitat d'altri no en surt res, ni el nom ni que hi sigui.
 
@@ -24,7 +25,7 @@ from django.utils.translation import gettext as _
 from apps.core.permission_catalog import SCOPE_OWN_SESSIONS
 from apps.core.permissions import has_perm
 
-from . import traits
+from . import extensions, traits
 from .models import Activity, Enrolment, Session
 from .permissions import ATTENDANCE, MANAGE, PARTICIPANTS
 
@@ -141,6 +142,7 @@ class Calendar:
             pairs = [(a, b) for a, b in combinations(entries, 2) if a.activity != b.activity]
             text = _("%(who)s també és el lloc de «%(title)s» (%(hours)s)")
             found += self._overlaps(who, _("Lloc"), text, pairs)
+        found += self._material()
         return [clash for _when, clash in sorted(found, key=lambda pair: pair[0])]
 
     def _overlaps(self, who, kind, text, pairs) -> list[tuple]:
@@ -163,6 +165,37 @@ class Calendar:
             ]
             found.append((start, {"qui": who, "mena": kind, "quan": when, "sessions": sessions}))
         return found
+
+    def _material(self) -> list[tuple]:
+        material, found = extensions.calendar_material(), []
+        for clash in material.clashes(self.start, self.end) if material else ():
+            if not self.manages and not all(self._entries_of(*side) for side in clash.sides):
+                continue
+            for side, (other, _session) in zip(clash.sides, reversed(clash.sides), strict=True):
+                for entry in self._entries_of(*side):
+                    if clash.first <= entry.day <= clash.last:
+                        text = _("%(who)s també és per a «%(title)s»")
+                        entry.clashes.append(text % {"who": clash.name, "title": other.title})
+            sessions = [
+                {
+                    "titol": activity.title,
+                    "url": self.url(activity, session),
+                    "hores": _span(activity.starts_on, activity.ends_on)
+                    if session is None
+                    else f"{timezone.localtime(session.starts_at):%d/%m, %H:%M}",
+                }
+                for activity, session in clash.sides
+            ]
+            when = _span(clash.first, clash.last)
+            row = {"qui": clash.name, "mena": _("Material"), "quan": when, "sessions": sessions}
+            found.append((_moment(clash.first), row))
+        return found
+
+    def _entries_of(self, activity, session) -> list[Entry]:
+        return [
+            e for e in self.entries
+            if e.activity == activity and (session is None or e.session == session)
+        ]  # fmt: skip
 
     def sees_enrolled(self, entry) -> bool:
         """Quanta gent hi va i l'enllaç a la llista: AC8, també amb «les seves sessions»."""

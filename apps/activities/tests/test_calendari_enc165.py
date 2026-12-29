@@ -6,11 +6,12 @@ import datetime
 
 import pytest
 from django.db import connection
+from django.test import override_settings
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.accounts.security import AREA_ADMIN
+from apps.accounts.security import AREA_ADMIN, AREA_PERSONAL
 from apps.activities.models import Activity, Enrolment, ProgrammeBlock, Session
 from apps.core.models import ClubDay, Role, RolePermission
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
@@ -170,6 +171,12 @@ def test_the_day_counts_the_enrolled_without_names(staff, manager, pool):
     assert "Curs A" in html and people not in html and "inscrit" not in html
 
 
+def test_the_material_needs_its_permission(staff, manager):
+    assert "Surt" in page(staff, DAY)
+    RolePermission.objects.filter(permission_code="equipment.participants.view").delete()
+    assert "Surt" not in page(staff, DAY)
+
+
 def test_a_holiday_is_not_a_closed_day(staff):
     day = ClubDay.objects.create(date=MONDAY, name="Festa inventada", kind="holiday")
     assert "</span> Festiu</span>" in page(staff, WEEK)
@@ -215,3 +222,18 @@ def test_the_queries_do_not_grow_with_the_activities(
         one_more(n)
     with django_assert_max_num_queries(len(few)):
         page(staff, url)
+
+
+@override_settings(SHOW_UNDER_CONSTRUCTION=True)
+def test_the_old_address_leads_here_only_from_the_administration(
+    login_as,
+    personal_account,
+    manager,
+):
+    """Criteri 5. Des de la zona de socis no es diu on és l'administració."""
+    old = "calendari-administracio/"
+    response = login_as(personal_account, AREA_PERSONAL).get(reverse("previews:index") + old)
+    assert response.status_code == 404
+    response = login_as(manager, AREA_ADMIN).get(reverse("administration:previews:index") + old)
+    assert response.status_code == 302
+    assert response["Location"] == reverse("administration:activity_calendar")
