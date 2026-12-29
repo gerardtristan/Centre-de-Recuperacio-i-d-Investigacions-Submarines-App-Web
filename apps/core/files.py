@@ -34,6 +34,7 @@ Fora d'abast ara: els fitxers de cada mòdul (carnet en PDF a la T-M01-19) i les
 
 import codecs
 import datetime
+import io
 import logging
 import time
 import uuid
@@ -213,8 +214,8 @@ def validate_upload(uploaded, *, allowed=UPLOAD_TYPES, bank_statement=False) -> 
 
     El tipus surt del contingut i l'extensió hi ha de correspondre (CA-B1, CA-B2). Si `allowed` té
     algun document d'`office_files`, el paquet s'obre i l'error diu per què es rebutja. D'un
-    d'aquests documents (el tipus és a `office_files.TYPES`) es desa sempre la còpia que en fa
-    `office_files.clean_copy`, mai l'original: només porta el que s'ha comprovat.
+    d'aquests documents (el tipus és a `office_files.TYPES`), `store` en desa sempre la còpia que en
+    fa `office_files.clean_copy`, mai l'original: només porta el que s'ha comprovat.
 
     `bank_statement`: només la pantalla de l'extracte del banc, que admet el `.n43`.
     """
@@ -276,6 +277,8 @@ def store(
     registra. Els tipus d'`ENCRYPTED_KINDS` es xifren abans d'arribar a l'emmagatzematge.
     `owner=None` només per al PDF d'una factura a una empresa, que és del club (T-M09-32): cap
     compte personal no l'obre, només MG9."""
+    if kind == PrivateFile.Kind.ACTIVITY_FILE and content_type in office_files.TYPES:
+        content = office_files.clean_copy(io.BytesIO(content), len(content))
     key = KIND_PREFIXES.get(kind, "") + uuid.uuid4().hex
     expires_at = None
     if kind == PrivateFile.Kind.GDPR_EXPORT:

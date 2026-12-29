@@ -705,6 +705,23 @@ def photo(personal_account):
 
 
 @pytest.mark.django_db
+def test_what_is_stored_is_always_the_checked_copy(personal_account):
+    """Encara que qui el desa se n'oblidi: `store` hi posa la còpia, i res sense comprovar."""
+
+    def store(content):
+        return files.store(
+            content, owner=personal_account.person, kind=KIND, content_type=DOCX,
+            download_name="memoria.docx",
+        )  # fmt: skip
+
+    source = ooxml(extra=[("word/", b"")])  # la còpia no porta carpetes
+    copy = office_files.clean_copy(io.BytesIO(source), len(source))
+    assert store(source).size_bytes == len(copy) != len(source)
+    with pytest.raises(ValidationError):
+        store(ooxml(extra=[("word/vbaProject.bin", b"x")]))
+
+
+@pytest.mark.django_db
 def test_nobody_opens_it_while_no_module_registers_its_screen(
     photo, personal_account, make_admin, monkeypatch
 ):
