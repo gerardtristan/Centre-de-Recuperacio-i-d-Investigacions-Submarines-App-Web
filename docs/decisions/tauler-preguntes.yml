@@ -409,6 +409,15 @@ opcions:
       Avui cap rol no té aquest permís limitat. Si algun dia en crees un, la bona és la B, i és una feina petita.
     data: 2026-12-29
 
+  P-1337:
+    opcions:
+      A: "Sí: es rebutja, amb un missatge que diu com refer el PDF, i la regla del pla ho diu."
+      B: "No: s'accepta, encara que la foto pugui portar el lloc on s'ha fet."
+    recomanada: A
+    perque: >-
+      Un PDF de la web el pot baixar tothom. El cas és molt poc habitual, i refer el PDF costa un minut.
+    data: 2026-12-29
+
 noves:
   P-444:
     opcions:
