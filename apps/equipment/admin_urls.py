@@ -10,6 +10,7 @@ from . import (
     views_imports,
     views_inventory,
     views_kinds,
+    views_lists,
     views_rentals,
     views_reviews,
     views_typical,
@@ -81,12 +82,19 @@ urlpatterns = [
         views_centres.centre_view,
         name="equipment_centre",
     ),
-    path("material/material-tipic/", views_typical.typical_view, name="equipment_typical"),
+    # ENC-148: el llistat i cada llista es diuen igual perquè el menú marqui la mateixa entrada.
+    path("material/llistes/", views_lists.lists_view, name="equipment_typical"),
+    path("material/llistes/<int:list_id>/", views_lists.list_view, name="equipment_typical"),
+    path(  # les adreces d'abans: les dues es diuen igual
+        "material/material-tipic/",
+        views_lists.old_address_view,
+        name="equipment_typical_owner",
+    ),
     path(
         "material/material-tipic/<str:owner>/<int:owner_id>/",
-        views_typical.typical_owner_view,
+        views_lists.old_address_view,
         name="equipment_typical_owner",
-    ),  # ENC-022 (b)
+    ),
     path(
         "material/material-tipic-activitat/<int:pk>/",
         views_typical.activity_typical_view,
