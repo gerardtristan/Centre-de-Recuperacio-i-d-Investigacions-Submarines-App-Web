@@ -8,14 +8,17 @@ Es registra al 02 amb `extensions.register_detail_section`; les pantalles que el
 - A la fitxa d'administració, qui té MT7 per a aquesta activitat (l'instructor, les seves sessions)
   veu el material de tots els participants, amb el nom. Tampoc cap cost: és de MT12.
 - Sense res a mostrar o sense permís, el bloc no surt (`None`).
+- L'etapa «Material» de «Com va» (ENC-172, `journey_stages`) segueix la mateixa porta.
 """
+
+from collections import defaultdict
 
 from django.utils.translation import gettext_lazy as _
 
 from apps.activities.extensions import PLACE_PERSONAL, DetailSection
 from apps.core.permissions import has_perm
 
-from .models import EquipmentAssignment
+from .models import EquipmentAssignment, EquipmentNeed
 
 SECTION_KEY = "equipment.assigned"
 PARTICIPANTS = "equipment.participants.view"  # MT7
@@ -46,3 +49,29 @@ SECTION = DetailSection(
     template_name="equipment/_material_activitat.html",
     context=section_context,
 )
+
+
+def journey_stages(enrolments, *, viewer=None, permissions=None) -> dict:
+    """Per clau d'inscripció, (tot lliurat, quan) del material que el club ha de deixar o llogar.
+    Si no en cal, no hi és (P-1309: assignat encara no és fet). El d'un reforç no hi compta."""
+    A = EquipmentAssignment
+    seen = [
+        e.pk
+        for e in enrolments
+        if viewer is None or has_perm(viewer, PARTICIPANTS, e.activity, permissions=permissions)
+    ]
+    given, needed = defaultdict(list), defaultdict(set)
+    rows = A.objects.filter(enrolment__in=seen, session=None).exclude(status=A.Status.CANCELLED)
+    for row in rows:
+        given[row.enrolment_id].append(row)
+    for need in EquipmentNeed.objects.filter(enrolment__in=seen, brings_own=False):
+        needed[need.enrolment_id].add(need.equipment_type_id)
+    found = {}
+    for pk in seen:
+        missing = needed[pk] - {r.equipment_type_id for r in given[pk]}
+        lent = [r for r in given[pk] if r.origin != A.Origin.OWN]
+        if missing or lent:
+            done = not missing and all(r.status != A.Status.PLANNED for r in lent)
+            when = max((r.delivered_at for r in lent if r.delivered_at), default=None)
+            found[pk] = (done, when)
+    return found

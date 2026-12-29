@@ -27,7 +27,7 @@ def _day(moment):
     return timezone.localdate(moment) if moment else None
 
 
-def stages(rows) -> list[dict]:
+def stages(rows, text=texts.current) -> list[dict]:
     """De (clau del text, títol, feta, moment): la primera que no és feta és la d'ara."""
     found, waiting = [], False
     for key, title, done, moment in rows:
@@ -35,7 +35,7 @@ def stages(rows) -> list[dict]:
         waiting = waiting or not done
         found.append(
             {"titol": title, "estat": state, "data": _day(moment) if done else None,
-             "detall": texts.current(key)}
+             "detall": text(key)}
         )  # fmt: skip
     return found
 

@@ -102,6 +102,8 @@ MAP = {
     "test_com_va_enc172.py": (
         "apps/members/journey.py",
         "apps/licences/journey.py",
+        "apps/activities/journey.py",
+        "apps/equipment/detail.py",
         "apps/members/templatetags/member_notices.py",
         "templates/members/_journeys.html",
         "templates/members/_recorregut.html",
