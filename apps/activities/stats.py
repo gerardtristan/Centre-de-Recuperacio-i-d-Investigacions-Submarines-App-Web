@@ -23,6 +23,7 @@ from django.db.models import Count, F, Q
 from django.db.models.functions import TruncDate
 from django.utils import timezone
 
+from . import traits
 from .models import Activity, Attendance, Enrolment, Session
 
 A = Activity.Status
@@ -96,7 +97,7 @@ def _attendance(starts_on, ends_on, now) -> tuple[int, int]:
         present=True, session__in=sessions, enrolment__status=E.CONFIRMED
     ).count()
     outings = Activity.objects.filter(
-        kind=Activity.Kind.OUTING, ends_on__range=(starts_on, ends_on),
+        kind=Activity.Kind.ACTIVITY, ends_on__range=(starts_on, ends_on),
         ends_on__lt=timezone.localdate(now),
     ).exclude(status__in=(A.DRAFT, A.CANCELLED))  # fmt: skip
     expected += Enrolment.objects.filter(activity__in=outings, status=E.CONFIRMED).count()
@@ -108,7 +109,10 @@ def _attendance(starts_on, ends_on, now) -> tuple[int, int]:
 
 
 def _upcoming(today):
-    return Activity.objects.filter(status=A.OPEN, starts_on__gt=today or timezone.localdate())
+    return Activity.objects.filter(
+        traits.having("has_enrolment"),
+        status=A.OPEN, starts_on__gt=today or timezone.localdate(),
+    )  # fmt: skip
 
 
 def with_free_places(today=None):
@@ -141,9 +145,9 @@ def stats(starts_on: datetime.date, ends_on: datetime.date, now=None) -> Activit
     """`activities.stats` (RP-M08-01): recomptes del període, dates incloses. Cap persona."""
     now = now or timezone.now()
     today = timezone.localdate(now)
-    period = Activity.objects.filter(starts_on__range=(starts_on, ends_on)).exclude(
-        status__in=(A.DRAFT, A.CANCELLED)
-    )
+    period = Activity.objects.filter(
+        traits.having("has_enrolment"), starts_on__range=(starts_on, ends_on)
+    ).exclude(status__in=(A.DRAFT, A.CANCELLED))
     places = sum(period.values_list("max_places", flat=True))
     confirmed = Enrolment.objects.filter(activity__in=period, status=E.CONFIRMED).count()
     attended, expected = _attendance(starts_on, ends_on, now)

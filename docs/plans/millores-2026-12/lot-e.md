@@ -17,11 +17,12 @@
 | Surt a la web | Es pot publicar (07) | Totes menys Reunió i Assemblea |
 
 - **Tipus inicials:** Sortida de busseig, Sortida de medi ambient, Conferència, Reunió, Assemblea i Fira. La conferència és una activitat simple; ponents i contingut històric són del mòdul 11.
-- **On:** `apps/activities/models.py` i els 17 fitxers que miren `Kind` (`services`, `forms`, `public`, `stats`, `certificates`, `duplicate`…), marge, web pública i dashboard. La restricció `activity_outing_has_place` passa a valer només per als tipus de busseig; els altres porten un lloc de text lliure.
+- **On:** `apps/activities/models.py` i els 17 fitxers que miren `Kind` (`services`, `forms`, `public`, `stats`, `certificates`, `duplicate`…), marge, web pública i dashboard. La restricció `activity_outing_has_place` passa a demanar un lloc del catàleg o un de text lliure (`place_text`); que un tipus de busseig porti el del catàleg i els altres, el text, ho comprova el servei, perquè la base de dades no pot mirar el tipus.
 - **Migració:** cada sortida passa a «activitat» amb el tipus que ja tenia; `outing_type` conserva les files i l'identificador. Reversible. A producció no hi ha dades.
 - **PR:** (a) model, migració i serveis, amb la pantalla igual; (b) formulari d'alta que ensenya només els camps del tipus triat (Averia, lot I).
 - **Regla del pla:** M02-6 (entitats) i RN-M02-70 nova amb la taula.
 - **Criteris d'acceptació:** (1) el marge, les inscripcions, els informes i la web donen el mateix abans i després de la migració; (2) una reunió no demana lloc de busseig, nivell ni material; (3) canviar una característica d'un tipus no canvia les activitats que ja el fan servir si tenen inscrits o càrrecs: s'avisa i es rebutja; (4) crear i editar tipus demana el permís del catàleg (AC6) i queda al registre; (5) duplicar conserva el tipus.
+- **Com s'ha fet la (a) (29/12/2026):** les característiques les decideix `apps/activities/traits.py`, per a tothom. `OutingType` i `outing_type` conserven el nom de codi. Els tipus d'ara queden amb totes les característiques, que és el que feien; els tipus inicials els crea la (b). El que ja hi havia amb `outing` (enllaços, blocs de la web i l'ajust del text de cancel·lació) continua valent sense tocar-ho. Queden per a la (b): ensenyar `place_text` a les fitxes i als llistats de l'administració i de l'àrea personal, i no parlar de places, d'inscripcions ni de preu a la fitxa pública d'un tipus que no en té.
 
 <a id="enc-143"></a>
 ## ENC-143 · Menú: Cursos i Activitats · PILOT i DISSENY · M · `risc:mitja` · després de l'ENC-142

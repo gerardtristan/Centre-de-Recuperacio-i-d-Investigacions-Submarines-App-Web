@@ -24,8 +24,9 @@ from apps.core.business_settings import notify_money_change
 from apps.core.charges import euros
 from apps.core.models import Department
 
-from . import extensions, permissions
+from . import extensions, permissions, traits
 from .models import (
+    Activity,
     CertificationAgency,
     CertificationLevel,
     EnvironmentalProject,
@@ -409,7 +410,7 @@ def _create_named(model, *, by, name, request, **fields):
 
 def create_outing_type(
     *, by, name, default_department, is_environmental=False, default_requirements_mode="",
-    request=None,
+    is_diving=True, has_enrolment=True, has_price=True, on_web=True, request=None,
 ) -> OutingType:  # fmt: skip
     return _create_named(
         OutingType,
@@ -418,6 +419,10 @@ def create_outing_type(
         request=request,
         default_department=default_department,
         is_environmental=bool(is_environmental),
+        is_diving=bool(is_diving),
+        has_enrolment=bool(has_enrolment),
+        has_price=bool(has_price),
+        on_web=bool(on_web),
         default_requirements_mode=_mode(default_requirements_mode),
     )
 
@@ -444,6 +449,33 @@ def set_outing_type_mode(outing_type, mode, *, by, request=None) -> bool:
         request=request,
     )
     return True
+
+
+@transaction.atomic
+def set_outing_type_traits(outing_type, *, by, request=None, **values) -> list[str]:
+    """Canvia característiques d'un tipus (RN-M02-70; AC6). Es rebutja si alguna activitat seva té
+    inscripcions. Bloqueja les activitats i després el tipus, en el mateix ordre que qui les edita:
+    ningú no s'hi pot inscriure mentrestant. Torna les que han canviat."""
+    permissions.require(by, permissions.CATALOGUE)
+    if set(values) - set(traits.NAMES):
+        raise ValidationError(_("Aquesta característica no existeix."))
+    activities = Activity.objects.filter(outing_type=outing_type).order_by("pk")
+    list(activities.select_for_update(of=("self",)).values_list("pk"))
+    locked = OutingType.objects.select_for_update().get(pk=outing_type.pk)
+    changes = {
+        name: (getattr(locked, name), bool(value))
+        for name, value in values.items()
+        if getattr(locked, name) != bool(value)
+    }
+    if not changes:
+        return []
+    traits.check_unused(activities.order_by())
+    for name, (_old, new) in changes.items():
+        setattr(locked, name, new)
+        setattr(outing_type, name, new)
+    locked.save(update_fields=list(changes))
+    audit.record_changes(ENTRY_UPDATED, actor=by, target=locked, changes=changes, request=request)
+    return sorted(changes)
 
 
 @transaction.atomic

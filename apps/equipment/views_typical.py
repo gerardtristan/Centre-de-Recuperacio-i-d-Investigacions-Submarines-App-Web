@@ -16,7 +16,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
-from apps.activities import states
+from apps.activities import states, traits
 from apps.activities.models import Activity, OutingType, TrainingCatalogueEntry
 from apps.activities.permissions import MANAGE
 from apps.core.permissions import has_perm, require_perm
@@ -50,7 +50,9 @@ def _activity_rows() -> list[dict]:
     """Les activitats que encara es poden canviar i no han passat, amb la seva llista o, si no en
     tenen, la de la plantilla (com `typical.lines_for`, sense una consulta per activitat)."""
     activities = Activity.objects.filter(
-        status__in=states.EDITABLE_STATUSES, ends_on__gte=timezone.localdate()
+        traits.having("is_diving"),
+        status__in=states.EDITABLE_STATUSES,
+        ends_on__gte=timezone.localdate(),
     ).order_by("starts_on", "title")
     own = {}
     lines = ActivityTypicalEquipment.objects.filter(activity__in=activities)
@@ -76,9 +78,10 @@ def typical_view(request):
     groups = []
     for kind, (owner_field, model) in OWNERS.items():
         lines = _lines(owner_field)
-        rows = [
-            {"owner": o, "lines": lines.get(o.pk, [])} for o in model.objects.filter(active=True)
-        ]
+        owners = model.objects.filter(active=True)
+        if model is OutingType:  # sense busseig, cap material (RN-M02-70)
+            owners = owners.filter(is_diving=True)
+        rows = [{"owner": o, "lines": lines.get(o.pk, [])} for o in owners]
         groups.append({"kind": kind, "rows": rows})
     context = {"groups": groups, "activities": _activity_rows()}
     return render(request, "equipment/typical.html", context)

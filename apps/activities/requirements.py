@@ -30,7 +30,7 @@ from django.utils.translation import gettext as _
 from apps.core.persons import age_on
 from apps.licences import services as licences
 
-from . import certifications
+from . import certifications, traits
 from .models import RequirementsMode, SpecialitiesRule
 
 MET = "met"
@@ -168,9 +168,11 @@ def check(activity, person, *, mode=None) -> Result:
     un altre (per ensenyar al responsable què passaria amb l'altre mode)."""
     mode = mode or activity.requirements_mode
     checks = []
-    required = list(activity.required_specialities.all())
-    held_rows = list(certifications.of(person)) if activity.min_level_id or required else []
-    if activity.min_level_id:
+    diving = traits.has(activity, "is_diving")  # RN-M02-70: sense, ni nivell ni especialitats
+    required = list(activity.required_specialities.all()) if diving else []
+    level = diving and activity.min_level_id
+    held_rows = list(certifications.of(person)) if level or required else []
+    if level:
         checks.append(_level(activity, mode, held_rows))
     if required:
         checks.append(_specialities(activity, mode, held_rows, required))

@@ -30,7 +30,7 @@ RN-M07-21 i 22):
 - `public_past_list(filters)`: les activitats publicades (`published_at`) que ja s'han fet:
   finalitzades, tancades econòmicament o publicades amb la data de final passada. Mai una de
   cancel·lada ni un esborrany. Les mateixes dades sense noms que `public_list`, de la més recent
-  a la més antiga. `filters`, com els desa el bloc del 07: `type` (`course` o `outing`) i
+  a la més antiga. `filters`, com els desa el bloc del 07: `type` (`course` o `activity`) i
   `department` (enter); un valor no vàlid s'ignora.
 - `publishable_photos(activity)`: només les fotos de medi ambient actives, marcades com a
   publicables (CA-M02-22) i que encara compleixen autor, permís i, si hi surten persones,
@@ -46,7 +46,7 @@ RN-M07-21 i 22):
   cada vegada que la fa servir (T-M07-30). `publishable_photo_content(pk)`: la mateixa
   comprovació i el contingut desxifrat (`files.open_published`) per a la vista pública del 07.
 - **Preu i foto per als blocs del 07** (P-683): cada activitat porta `price_cents` (el preu que
-  veu un visitant, `_visitor_price`) i, a `public_past_list`, `photo` (la primera foto
+  veu un visitant) i, a `public_past_list`, `photo` (la primera foto
   publicable o `None`). `public_list` també filtra per `department`.
 
 **Fora d'aquesta peça:** el preu «que
@@ -65,7 +65,7 @@ from django.utils.translation import gettext as _
 from apps.core import business_settings, files, money
 from apps.core.models import Setting
 
-from . import enrolment, environment_photos
+from . import enrolment, environment_photos, traits
 from .apps import CANCELLATION_TEXT
 from .models import Activity, EnvironmentalPhoto
 
@@ -138,7 +138,8 @@ class PublicActivity:
     forecast_url: str
     sessions: tuple[PublicSession, ...] = field(default=())
     blocks: tuple[PublicBlock, ...] = field(default=())
-    # P-683 (blocs del 07): el preu que veu un visitant, en cèntims, i la primera foto publicable.
+    # P-683 A (blocs del 07): el preu que veu un visitant, en cèntims (el de no soci si és oberta a
+    # no socis; si no, el de soci), i la primera foto publicable.
     price_cents: int | None = None
     photo: PublicPhoto | None = None
     # P-988 A (P1-5b): la política de cancel·lació del tipus (un ajust); buida, no surt.
@@ -146,7 +147,9 @@ class PublicActivity:
 
 
 def _public(today):
-    return Activity.objects.filter(status__in=PUBLIC_STATUSES, ends_on__gte=today)
+    return Activity.objects.filter(
+        traits.having("on_web"), status__in=PUBLIC_STATUSES, ends_on__gte=today
+    )
 
 
 def _name(place) -> str:
@@ -170,6 +173,8 @@ def _data(activity, *, detail: bool) -> PublicActivity:
         type_label = activity.outing_type.name
         if activity.subtype_id:
             type_label = f"{type_label} · {activity.subtype.name}"
+    diving = traits.has(activity, "is_diving")
+    price_member, price_non_member = traits.prices(activity)
     return PublicActivity(
         pk=activity.pk,
         kind=activity.kind,
@@ -179,16 +184,16 @@ def _data(activity, *, detail: bool) -> PublicActivity:
         type_label=type_label,
         starts_on=activity.starts_on,
         ends_on=activity.ends_on,
-        place=_name(activity.place),
+        place=activity.place_name,
         meeting_point=activity.meeting_point,
         max_places=activity.max_places,
         free_places=enrolment.free_places(activity),
-        price_member=money.price(activity.price_member_cents),
-        price_non_member=money.price(activity.price_non_member_cents),
+        price_member=money.price(price_member),
+        price_non_member=money.price(price_non_member),
         open_to_non_members=activity.open_to_non_members,
         required_level=activity.required_level,
-        min_level=activity.min_level.name if activity.min_level_id else "",
-        specialities=tuple(e.name for e in activity.required_specialities.all()),
+        min_level=activity.min_level.name if diving and activity.min_level_id else "",
+        specialities=tuple(e.name for e in activity.required_specialities.all() if diving),
         any_speciality=activity.specialities_rule == "any",
         min_age=activity.min_age,
         licence_required=activity.licence_required,
@@ -197,24 +202,18 @@ def _data(activity, *, detail: bool) -> PublicActivity:
         forecast_url=_forecast_url(activity),
         sessions=sessions,
         blocks=blocks,
-        price_cents=_visitor_price(activity),
+        price_cents=price_non_member if activity.open_to_non_members else price_member,
         cancellation_text=_cancellation_text(activity.kind) if detail else "",
     )
 
 
 def _cancellation_text(kind: str) -> str:
+    if kind == Activity.Kind.ACTIVITY:
+        kind = "outing"  # la clau de l'ajust, amb el seu historial, és la d'abans de l'ENC-142
     try:
         return business_settings.get(f"{CANCELLATION_TEXT}.{kind}").strip()
     except Setting.DoesNotExist:  # un tipus sense ajust (encara) no té text
         return ""
-
-
-def _visitor_price(activity) -> int | None:
-    """P-683 A: el de no soci si l'activitat és oberta a no socis; si no, el de soci (el que la
-    fitxa pública ensenya primer). Surt de les dades de preu de l'activitat; cap valor al codi."""
-    if activity.open_to_non_members:
-        return activity.price_non_member_cents
-    return activity.price_member_cents
 
 
 def _valid_department(value) -> int | None:
@@ -224,17 +223,18 @@ def _valid_department(value) -> int | None:
 
 
 def _forecast_url(activity) -> str:
-    """RN-M02-24: només per a les sortides; la de la sortida o, si no en té, la de l'ajust."""
-    if activity.kind != Activity.Kind.OUTING:
+    """RN-M02-24: només per a les sortides de busseig; la seva o, si no en té, la de l'ajust."""
+    if activity.kind == Activity.Kind.COURSE or not traits.has(activity, "is_diving"):
         return ""
     return activity.forecast_url or business_settings.get(FORECAST_KEY)
 
 
 def public_list(*, kind: str = "", department=None, today=None) -> list[PublicActivity]:
     """Les activitats publicades, de la més propera a la més llunyana. `kind`: `course`,
-    `outing` o buit per a totes; `department`: un enter (si no és vàlid, s'ignora)."""
+    `activity` (abans, `outing`) o buit per a totes; `department`: un enter (si no és vàlid,
+    s'ignora)."""
     activities = _public(today or timezone.localdate())
-    if kind in Activity.Kind.values:
+    if kind := Activity.Kind.read(kind):
         activities = activities.filter(kind=kind)
     if _valid_department(department):
         activities = activities.filter(department_id=department)
@@ -261,7 +261,7 @@ _SELECT = ("catalogue_entry", "outing_type", "subtype", "place", "min_level")
 
 
 def _past(today):
-    return Activity.objects.filter(published_at__isnull=False).filter(
+    return Activity.objects.filter(traits.having("on_web"), published_at__isnull=False).filter(
         Q(status__in=DONE_STATUSES) | Q(status__in=PUBLIC_STATUSES, ends_on__lt=today)
     )
 
@@ -270,8 +270,8 @@ def public_past_list(filters=None, *, today=None) -> list[PublicActivity]:
     """Les activitats fetes i publicades (RP-M07-02), de la més recent a la més antiga."""
     filters = filters or {}
     activities = _past(today or timezone.localdate())
-    if filters.get("type") in Activity.Kind.values:
-        activities = activities.filter(kind=filters["type"])
+    if kind := Activity.Kind.read(filters.get("type")):
+        activities = activities.filter(kind=kind)
     department = _valid_department(filters.get("department"))
     if department:
         activities = activities.filter(department_id=department)

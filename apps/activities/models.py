@@ -163,10 +163,16 @@ class TrainingCataloguePrice(AppendOnlyModel):
 
 
 class OutingType(models.Model):
-    """Tipus de sortida. Els de medi ambient admeten subtipus i projecte."""
+    """Tipus d'activitat (ENC-142): les seves característiques diuen què demana. Conserva el nom de
+    codi i el de les pantalles, «tipus de sortida», fins a l'ENC-142 (b)."""
 
     name = models.CharField(_("nom"), max_length=80, unique=True)
+    # Característiques (RN-M02-70): què vol dir cadascuna ho decideix `traits.py` per a tothom.
+    is_diving = models.BooleanField(_("és busseig"), default=True)
+    has_enrolment = models.BooleanField(_("té inscripció"), default=True)
+    has_price = models.BooleanField(_("té preu"), default=True)
     is_environmental = models.BooleanField(_("és de medi ambient"), default=False)
+    on_web = models.BooleanField(_("surt a la web"), default=True)
     default_department = models.ForeignKey(
         Department,
         on_delete=models.PROTECT,
@@ -368,13 +374,19 @@ class SpecialitiesRule(models.TextChoices):
 
 
 class Activity(models.Model):
-    """Una activitat: un curs (d'una fitxa del catàleg) o una sortida (d'un tipus). L'estat només
+    """Una activitat: un curs (d'una fitxa del catàleg) o una altra (d'un tipus). L'estat només
     canviarà amb els serveis d'estats (RN-M02-02, T-M02-03b)."""
 
     class Kind(models.TextChoices):
         COURSE = "course", _("Curs")
-        OUTING = "outing", _("Sortida")
-        # `conference` s'hi afegirà amb el mòdul 11.
+        ACTIVITY = "activity", _("Sortida")
+
+        @classmethod
+        def read(cls, value) -> str:
+            """La classe que diu un enllaç o un filtre desat; buit si no és cap. `outing` és com es
+            deia `activity` abans de l'ENC-142: continua valent."""
+            value = "activity" if value == "outing" else value
+            return value if value in cls.values else ""
 
     class Status(models.TextChoices):
         DRAFT = "draft", _("Esborrany")
@@ -442,7 +454,7 @@ class Activity(models.Model):
     )
     starts_on = models.DateField(_("data d'inici"))
     ends_on = models.DateField(_("data de final"))
-    # Obligatori a les sortides fora de l'esborrany (addenda de llocs; RN-M02-44: una còpia amb un
+    # Obligatori a les de busseig fora de l'esborrany (addenda de llocs; RN-M02-44: una còpia amb un
     # lloc desactivat el deixa buit); opcional als cursos, que el tenen a cada sessió.
     place = models.ForeignKey(
         Place,
@@ -452,6 +464,8 @@ class Activity(models.Model):
         related_name="activities",
         verbose_name=_("lloc"),
     )
+    # El lloc d'una activitat que no és de busseig (RN-M02-70): text lliure, en comptes de `place`.
+    place_text = models.CharField(_("lloc (text lliure)"), max_length=140, blank=True)
     # El punt concret de trobada (un moll, una hora): text lliure.
     meeting_point = models.CharField(_("punt de trobada"), max_length=140, blank=True)
     max_places = models.PositiveSmallIntegerField(_("places"))
@@ -552,7 +566,7 @@ class Activity(models.Model):
         ]
         constraints = [
             models.CheckConstraint(
-                condition=Q(kind__in=["course", "outing"]), name="activity_kind_valid"
+                condition=Q(kind__in=["course", "activity"]), name="activity_kind_valid"
             ),
             models.CheckConstraint(
                 condition=Q(
@@ -585,25 +599,34 @@ class Activity(models.Model):
                 name="activity_course_has_catalogue_entry",
             ),
             models.CheckConstraint(
-                condition=~Q(kind="outing") | Q(outing_type__isnull=False),
+                condition=~Q(kind="activity") | Q(outing_type__isnull=False),
                 name="activity_outing_has_type",
             ),
             models.CheckConstraint(
                 condition=Q(ends_on__gte=F("starts_on")), name="activity_ends_after_it_starts"
             ),
-            models.CheckConstraint(condition=Q(max_places__gt=0), name="activity_places_positive"),
+            # 0, només si el tipus no té inscripció (`traits.check`).
+            models.CheckConstraint(condition=Q(max_places__gte=0), name="activity_places_positive"),
             models.CheckConstraint(
                 condition=~Q(status="cancelled") | ~Q(cancellation_reason=""),
                 name="activity_cancelled_has_reason",
             ),
             models.CheckConstraint(
-                condition=~Q(kind="outing") | Q(place__isnull=False) | Q(status="draft"),
+                condition=~Q(kind="activity")
+                | Q(place__isnull=False)
+                | ~Q(place_text="")
+                | Q(status="draft"),
                 name="activity_outing_has_place",
             ),
         ]
 
     def __str__(self):
         return self.title
+
+    @property
+    def place_name(self) -> str:
+        """El lloc del catàleg o el de text lliure (RN-M02-70); buit si no en té."""
+        return self.place.name if self.place_id else self.place_text
 
 
 class Session(models.Model):

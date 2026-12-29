@@ -39,6 +39,7 @@ from django.utils.translation import gettext_lazy as _
 from django.utils.translation import ngettext
 
 from apps.activities import enrolment as enrolments
+from apps.activities import traits
 from apps.activities.models import Enrolment, Session
 from apps.core import audit
 
@@ -49,6 +50,7 @@ from .costs import usage_cost_on
 from .inventory import lock_item, unusable
 from .models import EquipmentAssignment, EquipmentItem
 from .places import proposed_centre_for
+from .typical import NOT_DIVING
 
 ASSIGN = "equipment.assignments.manage"  # MT6
 ADHOC = "equipment.rentals.adhoc"  # MT6b
@@ -148,6 +150,8 @@ def _confirmed(enrolment, by, session, code=ASSIGN):
     enrolment.activity = activity
     if enrolment.status != Enrolment.Status.CONFIRMED:
         raise ValidationError(_("Només s'assigna material a una inscripció confirmada."))
+    if not traits.has(activity, "is_diving"):
+        raise ValidationError(NOT_DIVING)
     if session is not None and session.activity_id != activity.pk:
         raise ValidationError(_("Aquesta sessió no és de l'activitat."))
     if session is not None and session.cancelled:

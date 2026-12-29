@@ -212,7 +212,7 @@ def _check(field: Field, value, publishing: bool) -> None:
     elif t == "filters":  # `type`: curs o sortida (02); `department`: un departament de la 00
         if not isinstance(value, dict) or set(value) - {"type", "department"}:
             raise _Bad
-        if value.get("type") not in (None, "", *Activity.Kind.values):
+        if value.get("type") not in (None, "") and not Activity.Kind.read(value["type"]):
             raise _Bad
         department = value.get("department")
         if department is not None and (type(department) is not int or department < 1):

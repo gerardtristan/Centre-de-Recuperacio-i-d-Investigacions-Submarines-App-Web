@@ -1,6 +1,6 @@
 from django.apps import AppConfig
 
-CANCELLATION_TEXT = "activities.cancellation_text"  # P-988: `.<tipus d'activitat>`
+CANCELLATION_TEXT = "activities.cancellation_text"  # P-988: `.course` i `.outing` (`public`)
 
 
 class ActivitiesConfig(AppConfig):
@@ -133,7 +133,7 @@ class ActivitiesConfig(AppConfig):
 def _kind_name(kind):
     from .models import Activity
 
-    return dict(Activity.Kind.choices).get(kind, kind)
+    return dict(Activity.Kind.choices).get(Activity.Kind.read(kind), kind)
 
 
 def _on_role_saved(sender, instance, **kwargs):

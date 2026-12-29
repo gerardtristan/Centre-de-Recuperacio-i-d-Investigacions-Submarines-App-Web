@@ -27,8 +27,7 @@ KINDS = (("", _("Totes")), *Activity.Kind.choices)
 @login_not_required
 @require_GET
 def public_list_view(request):
-    kind = request.GET.get("classe", "")
-    kind = kind if kind in Activity.Kind.values else ""
+    kind = Activity.Kind.read(request.GET.get("classe", ""))
     context = {"activities": public.public_list(kind=kind), "kind": kind, "kinds": KINDS}
     return render(request, "activities/public_list.html", context)
 

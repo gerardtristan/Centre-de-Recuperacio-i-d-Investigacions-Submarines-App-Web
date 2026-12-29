@@ -106,11 +106,11 @@ def send_reminders(today=None) -> int:
             rows = _confirmed(session.activity).select_related("person")
         sent += sum(_remind(row, session, context) for row in rows)
     outings = Activity.objects.filter(
-        kind=Activity.Kind.OUTING, status__in=LIVE, starts_on=day
+        kind=Activity.Kind.ACTIVITY, status__in=LIVE, starts_on=day
     ).select_related("place")
     for outing in outings:
         context = {"title": outing.title, "day": day, "time": "",
-                   "place": outing.place.name if outing.place_id else ""}  # fmt: skip
+                   "place": outing.place_name}  # fmt: skip
         sent += sum(
             _remind(row, None, context) for row in _confirmed(outing).select_related("person")
         )
@@ -304,7 +304,7 @@ def notify_activity_change(activity) -> int:
         return 0
     context = {
         "title": activity.title, "starts_on": activity.starts_on, "ends_on": activity.ends_on,
-        "place": activity.place.name if activity.place_id else "",
+        "place": activity.place_name,
         "meeting_point": activity.meeting_point,
     }  # fmt: skip
     rows = _rows(activity, Enrolment.OCCUPYING)
