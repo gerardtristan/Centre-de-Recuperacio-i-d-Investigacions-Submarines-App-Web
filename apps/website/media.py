@@ -76,6 +76,10 @@ DETAIL_FIELDS = (
 NOT_AN_IMAGE = gettext_lazy("El fitxer no és una imatge vàlida.")
 NOT_A_PDF = gettext_lazy("Aquest PDF està malmès o no es pot llegir. Torna'l a desar i prova-ho.")
 PDF_ENCRYPTED = gettext_lazy("Aquest PDF està protegit. Desa'n una còpia sense contrasenya.")
+PDF_INLINE_PHOTO = gettext_lazy(
+    "Aquest PDF porta una foto desada d'una manera que no deixa treure'n les dades amagades, com "
+    "el lloc on s'ha fet. Obre'l, imprimeix-lo a PDF i puja la còpia."
+)
 PDF_TOO_COMPLEX = gettext_lazy(
     "Aquest PDF costa massa de processar. Prova de dividir-lo o de desar-lo amb menys detall."
 )
@@ -215,6 +219,8 @@ def _clean_pdf(data: bytes) -> bytes:
         raise ValidationError(PDF_TOO_COMPLEX, code="too_complex") from None
     if done.returncode == pdf_clean.ENCRYPTED_EXIT:
         raise ValidationError(PDF_ENCRYPTED, code="encrypted")
+    if done.returncode == pdf_clean.INLINE_PHOTO_EXIT:
+        raise ValidationError(PDF_INLINE_PHOTO, code="inline_photo")
     if done.returncode or not done.stdout:
         logger.warning("PDF de la web rebutjat: el procés ha acabat amb %s", done.returncode)
         raise ValidationError(NOT_A_PDF, code="type")

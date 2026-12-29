@@ -3,21 +3,26 @@
 sense la pantalla (`test_fil_comentaris_enc146.py`). «CA-n» és el criteri n de l'encàrrec. Només
 dades inventades."""
 
+import datetime
 import io
 import threading
 import uuid
+from contextlib import contextmanager
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
 from django.core.exceptions import ValidationError
 from django.core.files.storage import storages
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.db import IntegrityError, connection, transaction
+from django.db import IntegrityError, OperationalError, connection, transaction
 from django.http import Http404
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
+from django.utils import timezone
 from PIL import Image
 
+from apps.accounts.models import Account
 from apps.activities import card_photos, comments
 from apps.activities.models import Activity, ActivityComment, ActivityCommentFile
 from apps.core import files, privacy
@@ -142,22 +147,21 @@ def test_the_activity_is_not_locked_while_the_files_go_up(manager, outing):
     assert len(saved) == 2 and max(saved) < lock
 
 
-@pytest.mark.parametrize("problem", ["broken", "cancelled", "changed"])
+@pytest.mark.parametrize("problem", ["cancelled", "changed", "disabled"])
 def test_all_or_nothing_also_in_the_storage(manager, outing, monkeypatch, problem):
     before, store = stored_files(), files.store
-    expected = {"broken": OSError, "cancelled": ValidationError, "changed": Http404}[problem]
+    expected = ValidationError if problem == "cancelled" else Http404
     immersion = an_outing(manager)
 
     def interrupted(*args, **kwargs):
         if kwargs["download_name"].endswith("-2.pdf"):  # mentre es puja el segon
-            if problem == "broken":
-                raise OSError
-            changed = (
-                {"status": S.CANCELLED, "cancellation_reason": "Mala mar"}
-                if problem == "cancelled"
-                else {"outing_type": immersion.outing_type, "subtype": None}
-            )
-            Activity.objects.filter(pk=outing.pk).update(**changed)
+            if problem == "disabled":
+                Account.objects.filter(pk=manager.pk).update(status=Account.Status.DISABLED)
+            else:
+                Activity.objects.filter(pk=outing.pk).update(**{
+                    "cancelled": {"status": S.CANCELLED, "cancellation_reason": "Mala mar"},
+                    "changed": {"outing_type": immersion.outing_type, "subtype": None},
+                }[problem])  # fmt: skip
         return store(*args, **kwargs)
 
     monkeypatch.setattr(files, "store", interrupted)
@@ -167,8 +171,53 @@ def test_all_or_nothing_also_in_the_storage(manager, outing, monkeypatch, proble
     assert stored_files() == before
 
 
+def test_a_connection_lost_after_saving_loses_no_file(manager, outing, monkeypatch):
+    @contextmanager
+    def dropped():
+        with transaction.atomic():
+            yield
+        raise OperationalError  # confirmat, però la resposta no arriba
+
+    key = uuid.uuid4()
+    with monkeypatch.context() as patched:
+        patched.setattr(comments, "transaction", SimpleNamespace(atomic=dropped))
+        with pytest.raises(OperationalError):
+            comments.publish(outing, by=manager, text=TEXT, uploads=[a_file()], submission=key)
+    each = ActivityCommentFile.objects.get()
+    assert opened(manager, each).content == PDF
+    again = comments.publish(outing, by=manager, text=TEXT, uploads=[a_file()], submission=key)
+    assert again == each.comment
+
+
+def test_a_file_that_cannot_be_deleted_does_not_hide_the_message(manager, outing, monkeypatch):
+    before, store = stored_files(), files.store
+
+    def cancels(*args, **kwargs):
+        Activity.objects.filter(pk=outing.pk).update(
+            status=S.CANCELLED, cancellation_reason="Mala mar"
+        )
+        return store(*args, **kwargs)
+
+    monkeypatch.setattr(files, "store", cancels)
+    with patch.object(type(storages["private"]), "delete", side_effect=OSError):
+        with pytest.raises(ValidationError, match="s'ha cancel·lat"):
+            comments.publish(outing, by=manager, text=TEXT, uploads=[a_file()])
+    assert len(stored_files() - before) == 1
+    files.purge_orphan_files(now=timezone.now() + datetime.timedelta(days=2))
+    assert not stored_files() - before
+
+
 class TestTwoClicksAtOnce(CommittedDataTestCase):
     def test_two_equal_requests_at_once_save_one(self):
+        self._two_clicks()
+        assert self.left == 1
+
+    def test_the_second_click_does_not_fail_if_its_file_cannot_be_deleted(self):
+        with patch.object(type(storages["private"]), "delete", side_effect=OSError):
+            self._two_clicks()
+        assert self.left == 2  # l'altre, per a `purge_orphan_files`
+
+    def _two_clicks(self):
         manager = _committed_manager()
         outing = env_outing(manager, status=S.OPEN)
         before, store, key = stored_files(), files.store, uuid.uuid4()
@@ -188,7 +237,7 @@ class TestTwoClicksAtOnce(CommittedDataTestCase):
 
         assert saved[0] == saved[1]
         assert ActivityComment.objects.count() == PrivateFile.objects.count() == 1
-        assert len(stored_files() - before) == 1
+        self.left = len(stored_files() - before)
         assert AuditEntry.objects.filter(action=comments.PUBLISHED).count() == 1
 
 
