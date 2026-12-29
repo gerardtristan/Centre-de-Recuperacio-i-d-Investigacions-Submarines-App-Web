@@ -11,6 +11,7 @@ from django.db.migrations.executor import MigrationExecutor
 
 from apps.activities.models import OutingType
 from apps.activities.tests.helpers import an_entry, an_outing, general
+from apps.core import audit
 from apps.core.models import Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.equipment import lists, typical
@@ -76,6 +77,17 @@ def test_nothing_already_chosen_nor_created_changes(make_admin, keeper):  # noqa
     assert (
         len(typical.activity_lines(an_outing(manager, busseig=True))) == 14
     )  # la nova sí que la copia
+
+
+@pytest.mark.django_db
+def test_taking_all_the_material_out_before_the_lists_is_also_a_choice(keeper):
+    """Abans de la 0016, el registre deia el nom del material, no el de cap llista."""
+    backwards()
+    audit.record(
+        lists.CHANGED, actor=keeper, target=diving("Sèniors"), field="Jaquet", old=1, new=0
+    )
+    forwards()
+    assert by_type() == INITIAL - {"Sèniors"}
 
 
 @pytest.mark.django_db
