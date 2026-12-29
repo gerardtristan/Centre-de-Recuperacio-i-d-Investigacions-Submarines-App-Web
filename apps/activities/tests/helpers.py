@@ -4,6 +4,7 @@ pels serveis (`a_course`, `an_outing`, `a_place`…)."""
 import datetime
 import itertools
 
+from django.urls import reverse
 from django.utils import timezone
 
 from apps.activities import catalogue, services
@@ -128,6 +129,12 @@ def a_licence(person, day, status="active"):
 
 def outing_type(name="Sortida de busseig"):
     return OutingType.objects.get(name=name)
+
+
+def new_form(client, kind="Sortida de busseig", **fields) -> str:
+    """El formulari d'una activitat nova, amb el tipus ja triat i encara sense desar res."""
+    data = {"camps_de": "", "outing_type": outing_type(kind).pk, **fields}
+    return client.post(reverse("administration:activity_outing_add"), data).content.decode()
 
 
 def an_outing(manager, **fields):

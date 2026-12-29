@@ -50,9 +50,9 @@ def test_each_kind_is_only_in_its_own_list(desk, manager):
     assert titles(desk, ACTIVITIES) == ["Sortida inventada d'estiu"]
     courses, activities = page_of(desk, COURSES), page_of(desk, ACTIVITIES)
     assert "<h1>Cursos</h1>" in courses and "1 curs</p>" in courses
-    assert "Curs nou" in courses and "Sortida nova" not in courses
+    assert "Curs nou" in courses and "Activitat nova" not in courses
     assert "<h1>Activitats</h1>" in activities and "1 activitat</p>" in activities
-    assert "Sortida nova" in activities and "Curs nou" not in activities
+    assert "Activitat nova" in activities and "Curs nou" not in activities
 
 
 @pytest.mark.parametrize("role", [R.INSTRUCTOR, R.SECRETARY, R.EQUIPMENT_MANAGER, R.BOARD])

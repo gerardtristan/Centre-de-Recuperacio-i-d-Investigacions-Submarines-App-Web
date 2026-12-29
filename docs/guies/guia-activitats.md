@@ -50,10 +50,10 @@ El preu d'una sortida surt, per aquest ordre: del preu que hi escriguis tu, del 
 El **material típic** de cada curs o tipus de sortida és a la [guia de material](guia-material.md).
 
 ## 3. Crear i publicar una activitat
-**On és:** «Activitats → Cursos i sortides». La llista ensenya primer les activitats «En preparació o en marxa»; canvia el filtre «Estat» per veure les altres.
+**On és:** «Cursos → Cursos» i «Activitats → Activitats». Cada llista ensenya primer les activitats «En preparació o en marxa»; canvia el filtre «Estat» per veure les altres.
 
-1. Prem «Curs nou» o «Sortida nova».
-2. **Curs:** tria la fitxa. El que deixis en blanc es copia de la fitxa. **Sortida:** tria el tipus i el lloc.
+1. Prem «Curs nou», al llistat de cursos, o «Activitat nova», al d'activitats.
+2. **Curs:** tria la fitxa. El que deixis en blanc es copia de la fitxa. **Activitat:** tria primer el tipus; el formulari demana només el que li fa falta (una reunió, el dia i el lloc). Si canvies de tipus, no es perd el que ja has escrit.
 3. Revisa les dates, les places, la «Data límit d'inscripció» i el preu. Si el preu no és l'estàndard, cal escriure'n el motiu, i en desar-ho el tresorer i la junta en reben un avís (també si és un esborrany o la còpia d'una altra activitat).
 4. Posa-hi els **requisits**: nivell mínim, especialitats, edat mínima i si «Cal llicència vigent». A «Si algú no compleix els requisits», tria «Avís» (s'inscriu i tu ho veus marcat) o «Bloqueig» (no es pot inscriure).
 5. Prem «Desa l'activitat». Queda en «Esborrany»: encara no la veu ningú de fora.

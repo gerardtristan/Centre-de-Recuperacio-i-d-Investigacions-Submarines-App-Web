@@ -57,6 +57,8 @@ def test_the_breadcrumb_checkboxes_and_summary_reach_24_px(
     review("cami-24px")
 
     page.goto(f"{live_server.url}{reverse('administration:activity_outing_add')}")
+    page.get_by_label("Tipus d'activitat").select_option(label="Sortida de busseig")
+    expect(page.get_by_label("Títol")).to_be_visible()
     assert page.locator("input[type=checkbox]").count() >= 1
     assert not _small(page, "input[type=checkbox]:not(.visualment-amagat)")
     review("caselles-24px")

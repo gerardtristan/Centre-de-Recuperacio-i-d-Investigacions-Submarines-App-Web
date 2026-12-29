@@ -15,7 +15,7 @@
   <div class="accions">
     {% if courses %}<a class="boto boto-principal" href="{% url 'administration:activity_course_add' %}">{% translate "Curs nou" %}</a>
     {% if catalogue_link %}<a class="boto boto-text" href="{% url 'administration:catalogue' %}">{% translate "Catàleg de cursos" %}</a>{% endif %}
-    {% else %}<a class="boto boto-principal" href="{% url 'administration:activity_outing_add' %}">{% translate "Sortida nova" %}</a>{% endif %}
+    {% else %}<a class="boto boto-principal" href="{% url 'administration:activity_outing_add' %}">{% translate "Activitat nova" %}</a>{% endif %}
     {% if places_link %}<a class="boto boto-text" href="{% url 'administration:places' %}">{% translate "Llocs" %}</a>{% endif %}
   </div>
   {% include "core/_llistat_barra.html" %}

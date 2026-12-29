@@ -114,9 +114,47 @@ def automatic_title(level, place) -> str:
     return " · ".join(item.name for item in (level, place) if item)[:140]
 
 
+# RN-M02-70: què demana cada característica. Un camp que surt a dues les necessita totes dues.
+ASKED_BY = {
+    "is_diving": (
+        "place", "required_level", "min_level", "required_specialities", "specialities_rule",
+        "licence_required", "forecast_url", "price_override_note",
+    ),
+    "has_enrolment": (
+        "registration_closes_at", "max_places", "open_to_non_members", "min_age",
+        "requirements_mode",
+    ),
+    "has_price": (
+        "price_member_cents", "price_non_member_cents", "price_override_note",
+        "payment_window_hours",
+    ),
+    "is_environmental": ("subtype", "project"),
+}  # fmt: skip
+# El valor que queda a l'activitat quan el tipus nou no demana el camp. Els altres no es toquen: la
+# data límit la posa el servei, i el mode i els terminis no fan res sense inscripció ni preu.
+NOT_ASKED = {
+    "place": None, "place_text": "", "required_level": "", "min_level": None,
+    "required_specialities": [], "licence_required": False, "forecast_url": "",
+    "price_override_note": "", "max_places": 0, "open_to_non_members": False, "min_age": None,
+    "price_member_cents": 0, "price_non_member_cents": 0, "subtype": None, "project": None,
+}  # fmt: skip
+
+
+def hidden_fields(outing_type) -> set[str]:
+    """Els camps que un tipus no demana. Encara sense tipus, tots menys el tipus."""
+    if outing_type is None:
+        return set(ActivityForm.base_fields) - {"outing_type"}
+    hidden = {"catalogue_entry"} | ({"place_text"} if outing_type.is_diving else set())
+    return hidden.union(*(f for name, f in ASKED_BY.items() if not getattr(outing_type, name)))
+
+
 class ActivityForm(forms.Form):
-    """Crear o editar un curs o una sortida. En una activitat nova, les places i els preus es
-    poden deixar en blanc: es copien de la fitxa del catàleg (curs) o del lloc (sortida)."""
+    """Crear o editar un curs o una activitat. En una de nova, les places i els preus es poden
+    deixar en blanc: es copien de la fitxa del catàleg (curs) o del lloc (sortida de busseig).
+
+    Una activitat només demana els camps del seu tipus (ENC-142 (b); RN-M02-70): els altres no hi
+    són, i per tant ni es desen ni donen error. Amb `redraw` no es valida res: es torna a ensenyar
+    per al tipus triat amb el que ja s'havia escrit."""
 
     catalogue_entry = _EntryChoice(
         label=_("Fitxa del catàleg"),
@@ -124,8 +162,9 @@ class ActivityForm(forms.Form):
         help_text=_("Se'n copien les places, els preus vigents avui i el departament."),
     )
     outing_type = forms.ModelChoiceField(
-        label=_("Tipus d'activitat"), queryset=OutingType.objects.none()
-    )
+        label=_("Tipus d'activitat"), queryset=OutingType.objects.none(),
+        help_text=_("El formulari demana només el que fa falta per a cada tipus."),
+    )  # fmt: skip
     subtype = forms.ModelChoiceField(
         label=_("Subtipus"), queryset=EnvironmentalSubtype.objects.none(), required=False,
         help_text=_("Només per a les sortides de medi ambient, que n'han de tenir."),
@@ -142,6 +181,10 @@ class ActivityForm(forms.Form):
     starts_on = date_field(_("Data d'inici"), calendar=True)
     ends_on = date_field(_("Data de final"), calendar=True)
     place = _PlaceChoice(label=_("Lloc"), queryset=Place.objects.none(), required=False)
+    place_text = forms.CharField(
+        label=_("Lloc"), max_length=140,
+        help_text=_("Per exemple, «Local del club» o una adreça."),
+    )  # fmt: skip
     meeting_point = forms.CharField(label=_("Punt de trobada"), max_length=140, required=False)
     registration_closes_at = moment_field(
         _("Data límit d'inscripció"),
@@ -198,12 +241,12 @@ class ActivityForm(forms.Form):
     )  # fmt: skip
 
     COURSE_ONLY = ("catalogue_entry",)
-    OUTING_ONLY = ("outing_type", "subtype", "project")
+    OUTING_ONLY = ("outing_type", "subtype", "project", "place_text")
     COPIED = ("max_places", "price_member_cents", "price_non_member_cents")
     OPTIONAL_DEFAULTS = ("payment_window_hours", "requirements_mode", "department")
 
-    def __init__(self, data=None, *, kind, activity=None, user=None):
-        self.kind, self.activity = kind, activity
+    def __init__(self, data=None, *, kind, activity=None, user=None, redraw=False):
+        self.kind, self.activity, self.chosen_type = kind, activity, None
         course = kind == Activity.Kind.COURSE
         initial = {}
         if activity is not None:
@@ -213,6 +256,9 @@ class ActivityForm(forms.Form):
             )
         elif user is not None:
             initial = {"responsible": user.person_id}
+        if redraw:
+            initial |= self._typed(data)
+            data = None
         super().__init__(data, initial=initial)
         closes = self.fields["registration_closes_at"].widget
         closes.start_day = dates.parse(self["starts_on"].value())
@@ -261,7 +307,8 @@ class ActivityForm(forms.Form):
         elif course:
             del self.fields["catalogue_entry"]  # la fitxa no es canvia mai
         if not course:
-            self.fields["outing_type"].queryset = _keep(
+            types = self.fields["outing_type"]
+            types.queryset = _keep(
                 OutingType.objects.filter(active=True),
                 OutingType,
                 activity and activity.outing_type_id,
@@ -274,11 +321,38 @@ class ActivityForm(forms.Form):
                 EnvironmentalProject.objects.filter(status=EnvironmentalProject.Status.ACTIVE),
                 EnvironmentalProject, activity and activity.project_id,
             )  # fmt: skip
+            self._ask_for(types)
+
+    def _typed(self, data) -> dict:
+        """El que s'ha escrit als camps que es veien (els del tipus `camps_de`), sense validar."""
+        shown = data.get("camps_de", "")
+        before = OutingType.objects.filter(pk=shown).first() if shown.isdecimal() else None
+        return {
+            name: self.base_fields[name].widget.value_from_datadict(data, {}, name)
+            for name in self.base_fields.keys() - hidden_fields(before)
+        }
+
+    def _ask_for(self, types) -> None:
+        """Deixa només els camps del tipus triat; si no n'hi ha cap de vàlid, els del que té."""
+        try:
+            self.chosen_type = types.clean(self["outing_type"].value())
+        except ValidationError:
+            self.chosen_type = self.activity and self.activity.outing_type
+        if self.chosen_type is not None:
+            types.empty_label = None
+            if not self.chosen_type.is_diving:  # res d'on fer el títol sol ni copiar el preu
+                self.fields["title"].help_text = ""
+                self.fields["title"].required = True
+                for name in ("price_member_cents", "price_non_member_cents"):
+                    field = self.fields[name]
+                    field.required, field.help_text = True, self.base_fields[name].help_text
+        for name in hidden_fields(self.chosen_type):
+            self.fields.pop(name, None)
 
     def clean(self):
         data = super().clean()
         place = data.get("place")
-        if not data.get("title") and "title" not in self.errors:
+        if "title" in self.fields and not data.get("title") and "title" not in self.errors:
             entry = data.get("catalogue_entry") or (self.activity and self.activity.catalogue_entry)
             level = (entry and entry.official_level) or data.get("min_level")
             data["title"] = automatic_title(level, place)
@@ -313,7 +387,9 @@ class ActivityForm(forms.Form):
                 if name in data and data[name] in (None, ""):
                     del data[name]
         elif data.get("specialities_rule") in (None, ""):
-            del data["specialities_rule"]
+            data.pop("specialities_rule", None)
+        if self.chosen_type and self.activity:
+            data |= {n: v for n, v in NOT_ASKED.items() if n in hidden_fields(self.chosen_type)}
         data["required_specialities"] = list(data.get("required_specialities") or ())
         return data
 

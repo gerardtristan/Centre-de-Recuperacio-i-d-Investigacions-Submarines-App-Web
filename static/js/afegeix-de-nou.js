@@ -6,12 +6,12 @@
   if (window.crisAfegeix) return;  // cada desplegable de la pàgina demana aquest fitxer
   window.crisAfegeix = true;
   var ADD = '__afegeix';
-  var links = Array.prototype.slice.call(document.querySelectorAll('a[data-afegeix]'));
   var opener = null;  // l'enllaç del desplegable que ha obert la finestra
 
   function selectOf(link) { return link.parentElement.previousElementSibling; }
 
-  links.forEach(function (link) {
+  function dress(link) {
+    if (link.hasAttribute('data-dialeg')) return;  // ja ho és
     var select = selectOf(link);
     var chosen = select.value;
     var moving = false;  // amb la llista tancada, les fletxes canvien el valor: no obren res
@@ -29,15 +29,21 @@
       setTimeout(function () { moving = false; });
     });
     select.addEventListener('keyup', function () { moving = false; });  // el rellotge pot anar tard
-    select.addEventListener('change', function () {
+    // En captura: si l'opció és la d'afegir, ningú més (l'HTMX del formulari) no veu cap canvi.
+    select.addEventListener('change', function (event) {
       if (select.value !== ADD) {
         chosen = select.value;
         return;
       }
+      event.stopImmediatePropagation();
       select.value = chosen;
       if (!moving) link.click();
-    });
-  });
+    }, true);
+  }
+
+  function dressAll() { document.querySelectorAll('a[data-afegeix]').forEach(dress); }
+  dressAll();
+  document.addEventListener('htmx:load', dressAll);  // i els que porti l'HTMX
 
   // Si la finestra no es pot carregar o la sessió caduca en desar, la pàgina marxaria i es perdria
   // el que s'ha escrit al formulari: el navegador ho pregunta abans.
@@ -52,7 +58,7 @@
       return;
     }
     // També als altres desplegables del mateix catàleg: l'element nou ja s'hi pot triar.
-    links.forEach(function (link) {
+    document.querySelectorAll('a[data-afegeix]').forEach(function (link) {
       var select = selectOf(link);
       var there = Array.prototype.some.call(select.options, function (o) { return o.value === item.id; });
       if (link.href === opener.href && !there) {

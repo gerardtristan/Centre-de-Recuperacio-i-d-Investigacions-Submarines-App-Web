@@ -17,12 +17,11 @@ from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.equipment.models import DiveCentre
 from apps.equipment.places import usual_centre
 
-from .helpers import an_outing
+from .helpers import an_outing, new_form
 
 R = Role.Code
 PLACES = reverse("administration:places")
 ADD = reverse("administration:place_add")
-ADD_OUTING = reverse("administration:activity_outing_add")
 
 
 def detail(place):
@@ -75,7 +74,7 @@ def test_ca_m02_42_a_new_place_is_in_the_selector_at_once(client_of, manager):
     new = Place.objects.get(name="Lloc de prova")
     assert response.status_code == 303 and response["Location"] == detail(new)
     assert AuditEntry.objects.filter(action=catalogue.PLACE_CREATED).count() == 1
-    assert "Lloc de prova" in client.get(ADD_OUTING).content.decode()
+    assert "Lloc de prova" in new_form(client)
 
 
 def test_a_repeated_name_stays_on_the_form(client_of, manager, place):
@@ -92,7 +91,7 @@ def test_ca_m02_41_deactivated_place_leaves_the_selector_not_deleted(client_of, 
     assert client.post(detail(place), {"actiu": "0"}).status_code == 303
     place.refresh_from_db()
     assert not place.active
-    assert "Cala de pantalla" not in client.get(ADD_OUTING).content.decode()
+    assert "Cala de pantalla" not in new_form(client)
     activity_page = client.get(reverse("administration:activity_detail", args=[activity.pk]))
     assert "Cala de pantalla" in activity_page.content.decode()
 
