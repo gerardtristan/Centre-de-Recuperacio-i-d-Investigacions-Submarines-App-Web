@@ -26,7 +26,7 @@ from apps.activities.tests.helpers import (
 )
 from apps.core.models import LegalText, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
-from apps.equipment import lists, needs, typical
+from apps.equipment import grid, lists, needs, typical
 from apps.equipment.models import EquipmentNeed, EquipmentType
 from apps.equipment.tests.helpers import default_line
 
@@ -232,8 +232,14 @@ def test_another_list_is_added_and_nobody_loses_an_answer(login_as, keeper, outi
     assert saved() == said  # cap resposta perduda ni inventada
     participants = reverse("administration:equipment_activity_assignments", args=[outing.pk])
     shown = text(client.get(participants))
-    assert "Boia (sense resposta), Llanterna (sense resposta)" in shown
-    assert "Jaquet (porta el seu)" in shown and "Aletes (sense resposta)" not in shown
+    # ENC-150: la graella, una columna per tipus. Un opcional no demanat no és «sense resposta».
+    row.refresh_from_db()
+    (person,) = grid.build(outing, [row])["people"]
+    assert {cell["type"].name: cell["state"] for cell in person["cells"]} == {
+        "Aletes": "none", "Boia": "unanswered", "Jaquet": "own", "Llanterna": "unanswered",
+        "Ploms": "own",
+    }  # fmt: skip
+    assert shown.count("Sense resposta") == 2 and shown.count("No el demana") == 1
 
 
 def test_an_archived_list_is_not_added(login_as, keeper, outing):

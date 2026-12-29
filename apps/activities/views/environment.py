@@ -37,7 +37,15 @@ from apps.core.permissions import permission_required, require_perm
 from apps.members import services as people
 from apps.members.roster import to_csv
 
-from .. import comments, custom_fields, environment, environment_photos, research_documents, states
+from .. import (
+    comments,
+    custom_fields,
+    environment,
+    environment_photos,
+    research_documents,
+    states,
+    tabs,
+)
 from ..forms import EnvironmentalResultForm
 from ..models import (
     Activity,
@@ -47,7 +55,7 @@ from ..models import (
     EnvironmentalSubtype,
     ResearchDocument,
 )
-from ..permissions import ENVIRONMENT, MANAGE, can
+from ..permissions import ENVIRONMENT, can
 from . import see_other, warn_unsaved
 
 AUTHOR_HELP = gettext_lazy(
@@ -208,7 +216,7 @@ def _tab(request, activity, *, form=None, text="", error="", wrong=None):
         raise Http404
     context = {
         "activity": activity,
-        "activity_link": can(request.user, MANAGE, write=False),  # «Resum» demana AC7
+        "tabs": tabs.of(request.user, activity, "activity_environment"),
         "fil": _thread(request, activity, text, error, wrong or {}),
         "reads_results": can(request.user, ENVIRONMENT, write=False),
     }

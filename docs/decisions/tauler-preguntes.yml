@@ -498,6 +498,35 @@ opcions:
       És només text i no canvia cap regla ni el codi. Si no es fa, qui llegeixi el pla hi trobarà una plantilla que ja no
       existeix, al costat de la regla que la va substituir.
     data: 2026-12-29
+  P-1356:
+    opcions:
+      A: "Qui es va inscriure abans."
+      B: "Primer els socis, i després els altres, per ordre d'inscripció."
+      C: "La plataforma no reparteix: si no n'hi ha per a tothom, ho decideix qui porta el material, un a un."
+    recomanada: A
+    perque: >-
+      És la mateixa regla que fa servir la llista d'espera, i tothom l'entén. Abans de desar es veu a qui li toca i qui
+      es queda sense, i qui porta el material ho pot canviar.
+    data: 2026-12-29
+  P-1357:
+    opcions:
+      A: "Un càrrec per cosa llogada. Qui té compte rep un sol avís amb el total; un convidat, un enllaç per càrrec."
+      B: "Un càrrec per cosa llogada, i un sol correu també al convidat, amb tots els enllaços."
+      C: "Un sol càrrec per persona, amb tot el que ha llogat."
+    recomanada: B
+    perque: >-
+      Amb un càrrec per cosa, si algú deixa de necessitar el jaquet només s'anul·la el jaquet. La C obliga a refer el
+      càrrec sencer. La B estalvia correus al convidat, però demana canviar l'enllaç de convidat. Ara tot és apagat.
+    data: 2026-12-29
+  P-1358:
+    opcions:
+      A: "Sí: amb una peça assignada n'hi ha prou, com fins ara."
+      B: "No: surt com a material pendent fins que té totes les unitats, o algú marca que no li calen."
+    recomanada: B
+    perque: >-
+      La graella ja diu «1 de 2», i és estrany que la mateixa pantalla ho doni per pendent i el tancament per bo. Amb la
+      B, una activitat antiga amb unitats de menys pot demanar un repàs abans de tancar-la.
+    data: 2026-12-29
 
   P-1364:
     opcions:

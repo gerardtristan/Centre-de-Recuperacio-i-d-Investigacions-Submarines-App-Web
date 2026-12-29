@@ -75,13 +75,15 @@ def test_ca_m03_12_the_piece_is_marked_and_cannot_be_delivered(
     row = assignments.assign_club(enrolled(activity, "Ana"), item, by=keeper)
     mark = why[0].upper() + why[1:]
     client = login_as(keeper, AREA_ADMIN)
-    before = _main(client.get(page(activity)))
-    assert DELIVER in before and mark not in before
+    cell = f"{page(activity)}?casella={row.enrolment_id}-{row.equipment_type_id}"  # ENC-150
+    assert mark not in _main(client.get(page(activity)))
+    assert DELIVER in _main(client.get(cell))
     assert "Material que no es pot lliurar" not in _main(client.get(LIST))
 
     change(item, keeper)
 
-    after = _main(client.get(page(activity)))
+    assert mark in _main(client.get(page(activity)))
+    after = _main(client.get(cell))
     assert mark in after and DELIVER not in after
     assert "No s'ha fet servir" in after  # la manera de tancar-la
     assert "Material que no es pot lliurar" in _main(client.get(LIST))

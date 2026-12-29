@@ -291,14 +291,22 @@ def assign_club(enrolment, item, *, by, session=None, note="") -> EquipmentAssig
     )  # fmt: skip
 
 
+def participant_price(enrolment, rate) -> int:
+    """El que paga pel lloguer: el preu de no soci, si la tarifa en té."""
+    if enrolment.price_kind == Enrolment.PriceKind.NON_MEMBER and rate.non_member_price_cents:
+        return rate.non_member_price_cents
+    return rate.member_price_cents
+
+
 @transaction.atomic
 def assign_rented(
-    enrolment, equipment_type, centre=None, *, by, session=None, note="", cost_cents=None
+    enrolment, equipment_type, centre=None, *, by, session=None, note="", cost_cents=None, tell=True
 ) -> EquipmentAssignment:
     """Sense centre, el proposat pel lloc (RN-M03-24, T-M03-26); es pot triar qualsevol altre.
     Amb `cost_cents`, és un lloguer puntual (MT6b; CA-M03-20): el cost és el que ha cobrat el
     centre i el preu per al participant, el de la tarifa. Sense tarifa, encara no es pot
-    registrar (el «sense preu» de l'addenda de la 059 és [A validar])."""
+    registrar (el «sense preu» de l'addenda de la 059 és [A validar]). Sense `tell`, l'avís del
+    càrrec l'envia qui el crida (`rental_charges.notify_all`)."""
     adhoc = cost_cents is not None
     enrolment = _confirmed(enrolment, by, session, ADHOC if adhoc else ASSIGN)
     centre = centre or proposed_centre_for(enrolment.activity, session)
@@ -307,16 +315,13 @@ def assign_rented(
     rate = rate_on(centre, equipment_type, days_of(enrolment.activity, session)[0])
     if rate is None:
         raise ValidationError(_("Aquest centre no té cap tarifa vigent per a aquest material."))
-    price = rate.member_price_cents
-    if enrolment.price_kind == Enrolment.PriceKind.NON_MEMBER and rate.non_member_price_cents:
-        price = rate.non_member_price_cents
     assignment = _create(
         enrolment, by=by, session=session, equipment_type=equipment_type, origin=ORIGIN.RENTED,
         centre=centre, rate=rate, cost_cents=cost_cents if adhoc else rate.cost_cents,
-        participant_price_cents=price, note=note,
+        participant_price_cents=participant_price(enrolment, rate), note=note,
         details={"rate_cost_cents": rate.cost_cents} if adhoc else None,
     )  # fmt: skip
-    rental_charges.charge_for(assignment, by=by)  # RN-M03-11, amb l'interruptor
+    rental_charges.charge_for(assignment, by=by, tell=tell)  # RN-M03-11, amb l'interruptor
     return assignment
 
 
