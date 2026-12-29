@@ -197,14 +197,11 @@ def test_enc_013_the_desk_finds_an_existing_member(page, live_server, transactio
     """ENC-013 (P-1203 = A) i ENC-144: primer es busca la persona; una sòcia que ja existeix
     s'inscriu amb el preu de soci i no se'n crea cap de nova. Pas a pas, amb el material."""
     from apps.activities.tests.helpers import a_member
-    from apps.equipment.models import EquipmentNeed, EquipmentType, TypicalEquipmentTemplate
+    from apps.equipment.models import EquipmentNeed
+    from apps.equipment.tests.helpers import default_line
 
     for kind in ("Jaquet", "Ampolla", "Ploms"):
-        TypicalEquipmentTemplate.objects.create(
-            outing_type=OutingType.objects.get(name="Sortida de busseig"),
-            quantity_per_participant=1,
-            equipment_type=EquipmentType.objects.get(name=kind),
-        )  # fmt: skip
+        default_line(kind, outing_type=OutingType.objects.get(name="Sortida de busseig"))
     manager = make_admin("cursos.prova", "courses_manager")
     outing = services.create_outing(
         by=manager, outing_type=OutingType.objects.get(name="Sortida de busseig"),

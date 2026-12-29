@@ -8,10 +8,11 @@ from django.urls import reverse
 from playwright.sync_api import expect
 
 from apps.activities import states
+from apps.activities.models import OutingType
 from apps.activities.tests.helpers import a_personal_account, an_outing
 from apps.core.models import LegalText
-from apps.equipment import typical
 from apps.equipment.models import EquipmentType
+from apps.equipment.tests.helpers import default_line
 from conftest import PASSWORD
 
 from .conftest import login_admin, make_admin
@@ -33,7 +34,7 @@ def test_a_template_makes_the_enrolment_ask_for_material(
     page.get_by_label("Ampolla").fill("1")
     review("material-tipic-immersio")
     page.get_by_role("button", name="Desa el material típic").click()
-    expect(page.get_by_text("Material típic desat.")).to_be_visible()
+    expect(page.get_by_text("Material desat.")).to_be_visible()
 
     LegalText.objects.create(kind="privacy", version=1, content="Política inventada.")
     manager = make_admin("cursos.prova", "courses_manager")
@@ -61,24 +62,21 @@ def test_the_material_of_one_activity_is_edited_apart_from_the_template(
     l'activitat, des de la seva fitxa."""
     keeper = make_admin("material.prova", "equipment_manager")
     manager = make_admin("cursos.prova", "courses_manager")
-    outing = an_outing(manager, title="Sortida inventada d'abans de la plantilla")
-    states.publish(outing, by=manager)
-    for name, quantity in (("Jaquet", 1), ("Ploms", 2)):
-        kind = EquipmentType.objects.get(name=name)
-        typical.set_template_line(kind, quantity, by=keeper, outing_type=outing.outing_type)
     # Un tipus propi: desactivar-ne un dels inicials no es desfaria en acabar la prova.
-    buoy = EquipmentType.objects.create(name="Boia inventada", sizing="none")
-    typical.set_template_line(buoy, 1, by=keeper, outing_type=outing.outing_type)
-    EquipmentType.objects.filter(pk=buoy.pk).update(active=False)
+    EquipmentType.objects.create(name="Boia inventada", sizing="none")
+    diving = OutingType.objects.get(name="Sortida de busseig")
+    for name, quantity in (("Jaquet", 1), ("Ploms", 2), ("Boia inventada", 1)):
+        default_line(name, quantity, outing_type=diving)
+    outing = an_outing(manager, title="Sortida inventada amb material")
+    states.publish(outing, by=manager)
+    EquipmentType.objects.filter(name="Boia inventada").update(active=False)
 
     login_admin(page, live_server.url, keeper.login)
     page.goto(f"{live_server.url}{reverse('administration:equipment_typical')}")
     row = page.get_by_role("row", name=outing.title)
-    expect(row).to_contain_text("Segueix la plantilla")
     expect(row).to_contain_text("Boia inventada × 1 (desactivat)")
     review("material-tipic-activitats")
     row.get_by_role("link").click()
-    expect(page.get_by_text("Aquesta activitat encara no té llista pròpia.")).to_be_visible()
     # ENC-044: un tipus desactivat que encara hi és ho diu, i amb un zero es treu.
     expect(page.get_by_label("Boia inventada")).to_have_accessible_description(
         "Tipus desactivat: no es demana a les inscripcions noves. Per treure'l, posa-hi un zero."
@@ -88,8 +86,7 @@ def test_the_material_of_one_activity_is_edited_apart_from_the_template(
     review("material-activitat-plantilla")
     page.get_by_label("Boia inventada").fill("0")
     page.get_by_role("button", name="Desa el material de l'activitat").click()
-    expect(page.get_by_text("Material típic de l'activitat desat.")).to_be_visible()
-    expect(page.get_by_text("Aquesta activitat encara no té llista pròpia.")).to_have_count(0)
+    expect(page.get_by_text("Material de l'activitat desat.")).to_be_visible()
     expect(page.get_by_label("Boia inventada")).to_have_count(0)
     review("material-activitat-propia")
 

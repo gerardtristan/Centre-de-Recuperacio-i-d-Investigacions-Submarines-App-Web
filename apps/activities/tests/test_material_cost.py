@@ -9,7 +9,8 @@ from apps.activities import material_cost
 from apps.activities.models import OutingType
 from apps.core.models import AuditEntry, Charge, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
-from apps.equipment.models import EquipmentType, TypicalEquipmentTemplate, UsageRate
+from apps.equipment.models import EquipmentType, UsageRate
+from apps.equipment.tests.helpers import default_line
 
 from .helpers import TODAY, a_person, an_outing
 
@@ -24,10 +25,7 @@ def manager(make_admin):  # noqa: F811
 
 def with_typical_material(cost_per_day=1250):  # sortida de dos dies: 2500
     suit = EquipmentType.objects.get(name="Neoprè")
-    TypicalEquipmentTemplate.objects.create(
-        outing_type=OutingType.objects.get(name="Sortida de busseig"), equipment_type=suit,
-        quantity_per_participant=1,
-    )  # fmt: skip
+    default_line(suit.name, outing_type=OutingType.objects.get(name="Sortida de busseig"))
     UsageRate.objects.create(equipment_type=suit, cost_per_day_cents=cost_per_day, valid_from=TODAY)
 
 
