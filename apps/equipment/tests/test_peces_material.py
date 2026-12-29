@@ -21,6 +21,17 @@ def test_a_cell_without_an_address_is_not_a_link():
     graella = {"tipus": [{"nom": "Jaquet"}], "files": [{"nom": "Persona", "celles": [cell]}]}
     html = _render("_graella_material", graella=graella)
     assert "<a " not in html and "data-dialeg" not in html
+    assert "<form" not in html and "participant-" not in html and "cella-alerta" not in html
+
+
+def test_the_optional_row_and_cell_keys():
+    action = {"text": "Lliura", "url": "/lliura/", "camps": {"peca": 7}}
+    cell = {"tipus": "Jaquet", "estat": "club", "alerta": True, "accio": action}
+    row = {"id": 12, "nom": "Persona", "celles": [cell]}
+    html = _render("_graella_material", graella={"tipus": [{"nom": "Jaquet"}], "files": [row]})
+    assert 'id="participant-12"' in html and "No es pot lliurar" in html
+    assert 'action="/lliura/"' in html and 'name="peca" value="7"' in html
+    assert ": Jaquet, Persona</span></button>" in html
 
 
 def test_the_empty_grid_says_why():
