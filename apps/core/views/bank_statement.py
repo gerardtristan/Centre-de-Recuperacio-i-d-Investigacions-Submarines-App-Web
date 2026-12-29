@@ -83,7 +83,7 @@ def _upload(request, handler):
     if len(files) != 1:
         return _page(request, error=_("Tria un sol fitxer."), status=400)
     try:
-        validate_upload(files[0], allowed=BANK_STATEMENT_TYPES)
+        validate_upload(files[0], allowed=BANK_STATEMENT_TYPES, bank_statement=True)
         preview = bank_statement.preview(files[0].read(), by=request.user, request=request)
     except ValidationError as exc:
         return _page(request, error=exc.messages[0], status=400)
