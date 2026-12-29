@@ -12,6 +12,8 @@ des del seu `AppConfig.ready()`; el 02 només llegeix el que hi ha registrat.
 - `register_date_follower(follow)`: qui ha de seguir un canvi de dates d'una activitat o d'horari
   d'una sessió (el 03, les peces del club assignades; ENC-095). Es crida dins la mateixa
   transacció, amb l'activitat bloquejada, i torna els avisos per a qui ha fet el canvi.
+- `register_type_follower(follow)`: qui ha de seguir un canvi de tipus d'activitat (el 03, el seu
+  material; P-1350). Es crida com l'anterior i també torna els avisos.
 - `register_detail_section(section)`: un bloc a «Les meves activitats» i a la fitxa d'administració
   (el 03 hi posarà el material assignat). Les pantalles són de la T-M02-06 i la T-M02-22.
 - `register_place_section(section)`: camps d'un altre mòdul al formulari del lloc (el 03 hi posarà
@@ -144,6 +146,7 @@ _detail_sections: dict[str, DetailSection] = {}
 _place_sections: dict[str, PlaceSection] = {}
 _closing_checks: list[Callable[..., list[str]]] = []
 _date_followers: list[Callable[..., list[str]]] = []
+_type_followers: list[Callable[..., list[str]]] = []
 _material_cost: list[Callable[..., int]] = []
 _base_price: list[Callable[..., object]] = []
 _journey_material: list[Callable[..., dict]] = []
@@ -224,6 +227,19 @@ def follow_dates(activity, *, by, session=None, request=None) -> list[str]:
         for follow in _date_followers
         for notice in follow(activity, by=by, session=session, request=request)
     ]
+
+
+def register_type_follower(follow: Callable[..., list[str]]) -> None:
+    """`follow(activity, by=…)` torna avisos, sense cap dada personal; poden portar un enllaç."""
+    if not callable(follow):
+        raise ImproperlyConfigured("Qui segueix el tipus d'activitat ha de ser una funció.")
+    if follow not in _type_followers:
+        _type_followers.append(follow)
+
+
+def follow_type(activity, *, by) -> list[str]:
+    """Els altres mòduls segueixen el tipus nou de l'activitat, que ja és desat."""
+    return [str(notice) for follow in _type_followers for notice in follow(activity, by=by)]
 
 
 def register_place_section(section: PlaceSection) -> None:

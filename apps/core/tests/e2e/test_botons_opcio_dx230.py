@@ -10,8 +10,7 @@ from django.utils import timezone
 from playwright.sync_api import expect
 
 from apps.activities import catalogue, services, states
-from apps.activities.models import OutingType
-from apps.activities.tests.helpers import a_personal_account
+from apps.activities.tests.helpers import a_personal_account, own_type
 from apps.core.models import LegalText
 from apps.equipment.models import ActivityTypicalEquipment, EquipmentType
 from conftest import PASSWORD
@@ -27,7 +26,7 @@ def test_the_equipment_choice_is_short_and_an_optional_asks_for_its_size(
     LegalText.objects.create(kind="privacy", version=1, content="Política inventada.")
     manager = make_admin("cursos.prova", "courses_manager")
     outing = services.create_outing(
-        by=manager, outing_type=OutingType.objects.get(name="Sortida de busseig"),
+        by=manager, outing_type=own_type(),
         title="Sortida inventada amb material", starts_on=datetime.date(2027, 6, 14),
         ends_on=datetime.date(2027, 6, 14), max_places=10, responsible=manager.person,
         registration_closes_at=timezone.make_aware(datetime.datetime(2027, 6, 10, 20)),
