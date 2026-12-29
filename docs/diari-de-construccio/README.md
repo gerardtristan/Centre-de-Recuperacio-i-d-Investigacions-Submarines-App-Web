@@ -1236,3 +1236,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-150 (b)](ENC-150b.md) | Assignar el material que falta en bloc, del centre o del club | 29/12/2026 16:10 | 8dc78e72 | 703 unitàries i 59 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [ENC-151 (a)](ENC-151a.md) | Un preu d'ús per al material del club, de soci i de no soci, amb versions | 29/12/2026 20:02 | ec68b795, 48b37365 | 196 unitàries i 1 de navegador (les dels fitxers tocats i les de la demostració) | [A comprovar] |
 | [ENC-151 (a, 2)](ENC-151a2.md) | El càrrec del material del club al participant, pel camí del lloguer i apagat | 29/12/2026 20:02 | 0c1fb1d1 | 973 unitàries i 3 de navegador (les del material i els fitxers tocats) | [A comprovar] |
+| [ENC-151 (b, 1)](ENC-151b.md) | Canviar costos i preus en bloc: el càlcul i les regles | 29/12/2026 21:50 | 3315fa23 | 313 unitàries (les del material, els marges i els fitxers tocats) | [A comprovar] |
