@@ -1,0 +1,23 @@
+/* El material d'una activitat i les llistes (ENC-148, 150 i 151; design-system §6.48 a §6.50).
+   Només tokens. */
+
+/* La graella: participants per tipus. L'estat es diu amb paraules; el color només l'acompanya. */
+.graella-material td.cella-club { background: var(--c-ok-fons); }
+.graella-material td.cella-centre { background: var(--c-info-fons); }
+.graella-material td.cella-per_assignar { background: var(--c-avis-fons); box-shadow: inset var(--v-activa) 0 0 var(--c-avis); }
+.graella-material td.cella-sense_resposta { outline: var(--v-fina) dashed var(--c-avis); outline-offset: calc(-1 * var(--e-1)); }
+.graella-material .cella-estat, .graella-material .cella-detall, .graella-material .cel-nom .text-2 { display: block; }
+.graella-material :is(.cella-club, .cella-centre, .cella-per_assignar, .cella-sense_resposta) .cella-estat { font-weight: var(--p-semi); }
+.graella-material .cella-enllac { display: block; min-height: var(--tactil); color: inherit; text-decoration: none; }
+.graella-material .cella-enllac .cella-estat { text-decoration: underline; }
+@media (max-width: 599.98px) {
+  /* Una targeta per participant */
+  .graella-material .taula tr { margin-block-end: var(--e-3); padding: var(--e-3); border: var(--v-fina) solid var(--c-linia); border-radius: var(--r-l); background: var(--c-superficie); }
+  .graella-material .taula td { margin-block-start: var(--e-1); padding: var(--e-2); border-radius: var(--r-m); }
+}
+@media (min-width: 600px) {
+  /* Amb molts tipus, la graella es desplaça de costat i el nom es queda */
+  .graella-material { overflow-x: auto; }
+  .graella-material .taula td { border-inline-start: var(--v-fina) solid var(--c-linia); min-width: 8rem; }
+  .graella-material .taula :is(thead th:first-child, th[scope="row"]) { position: sticky; inset-inline-start: 0; z-index: 2; background: var(--c-fons); }
+}
