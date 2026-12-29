@@ -16,9 +16,8 @@ des del seu `AppConfig.ready()`; el 02 només llegeix el que hi ha registrat.
   (el 03 hi posarà el material assignat). Les pantalles són de la T-M02-06 i la T-M02-22.
 - `register_place_section(section)`: camps d'un altre mòdul al formulari del lloc (el 03 hi posarà
   el centre habitual, RN-M03-23). El formulari és de la T-M02-39.
-- `register_material_cost_calculator(calculator)`: qui calcula el cost de material estàndard per
-  participant d'una activitat (el 03, RN-M03-25). El 02 el copia a l'activitat (RN-M02-43); sense
-  calculador, el cost queda buit. Només n'hi pot haver un (part de la T-M02-40).
+- `register_material_forecast(calculator)`: qui calcula el cost de material previst d'una activitat
+  (el 03, RN-M09-06; ENC-149), per a la fitxa. Sense calculador, no surt. Només n'hi pot haver un.
 - `register_base_price_provider(provider)`: qui dona el preu base per sortida del centre habitual
   d'un lloc, tercer nivell del preu estàndard d'una sortida (el 03, RN-M02-61; R18-06). Sense
   proveïdor, el tercer nivell no hi és. Només n'hi pot haver un.
@@ -142,7 +141,7 @@ _detail_sections: dict[str, DetailSection] = {}
 _place_sections: dict[str, PlaceSection] = {}
 _closing_checks: list[Callable[..., list[str]]] = []
 _date_followers: list[Callable[..., list[str]]] = []
-_material_cost: list[Callable[..., int]] = []
+_material_forecast: list[Callable[..., object]] = []
 _base_price: list[Callable[..., object]] = []
 _journey_material: list[Callable[..., dict]] = []
 _calendar_material: list[CalendarMaterial] = []
@@ -235,18 +234,18 @@ def place_sections() -> list[PlaceSection]:
     return list(_place_sections.values())
 
 
-def register_material_cost_calculator(calculator: Callable[..., int]) -> None:
-    """`calculator(activity)` torna el cost de material estàndard per participant, en cèntims."""
+def register_material_forecast(calculator: Callable[..., object]) -> None:
+    """`calculator(activity)` torna un `equipment.costs.MaterialForecast`."""
     if not callable(calculator):
         raise ImproperlyConfigured("El calculador del cost de material ha de ser una funció.")
-    if _material_cost and _material_cost[0] is not calculator:
+    if _material_forecast and _material_forecast[0] is not calculator:
         raise ImproperlyConfigured("Ja hi ha un calculador del cost de material.")
-    _material_cost[:] = [calculator]
+    _material_forecast[:] = [calculator]
 
 
-def standard_material_cost(activity) -> int | None:
-    """RN-M02-43: el cost de material estàndard per participant, o `None` sense calculador."""
-    return _material_cost[0](activity) if _material_cost else None
+def material_forecast(activity):
+    """RN-M09-06: el cost de material previst de l'activitat, o `None` sense calculador."""
+    return _material_forecast[0](activity) if _material_forecast else None
 
 
 def register_base_price_provider(provider: Callable[..., object]) -> None:

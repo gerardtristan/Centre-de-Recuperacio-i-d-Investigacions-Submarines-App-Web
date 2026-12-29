@@ -486,22 +486,6 @@ class Activity(models.Model):
     price_override_note = models.TextField(_("motiu del preu diferent de l'estàndard"), blank=True)
     # Còpia de la versió del catàleg en crear-la (RN-M02-57); un canvi posterior no la toca.
     includes_first_licence = models.BooleanField(_("inclou la primera llicència"), default=False)
-    # Cost de material previst per participant i la seva còpia estàndard del 03 (RN-M02-43). És
-    # una previsió: no crea cap càrrec. Només el veu qui té C7 (T-M02-38).
-    material_cost_cents = models.PositiveIntegerField(
-        _("cost de material previst (cèntims)"), null=True, blank=True
-    )
-    standard_material_cost_cents = models.PositiveIntegerField(
-        _("cost de material estàndard (cèntims)"), null=True, blank=True
-    )
-    material_cost_note = models.TextField(_("motiu del cost de material diferent"), blank=True)
-    # RN-M02-43 (P-1072 C): el 03 ho apunta amb `material_cost.mark_outdated`
-    material_cost_outdated = models.BooleanField(
-        _("el material ha canviat des que es va calcular el cost"), default=False
-    )
-    material_cost_moved = models.BooleanField(  # P-1231 B: `services.update_activity`
-        _("les dates o el lloc han canviat des que es va calcular el cost"), default=False
-    )
     open_to_non_members = models.BooleanField(_("oberta a no socis"), default=False)
     required_level = models.CharField(_("titulació mínima"), max_length=60, blank=True)
     # Requisits de l'addenda de la 058 (RN-M02-27 i 28): `required_level` queda com a text

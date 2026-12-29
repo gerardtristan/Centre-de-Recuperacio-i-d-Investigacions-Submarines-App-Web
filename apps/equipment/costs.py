@@ -1,9 +1,8 @@
 """Quant costa el material d'una activitat. Lectura: cap funció no crea assignacions ni càrrecs.
 
-- `forecast_material_cost`: el **previst** (RN-M09-06; ENC-149), per al marge previst del 09.
-- `activity_material_cost`: el **real**, el de les assignacions (RN-M03-07 a 10).
-- `standard_material_cost`: el cost d'una unitat de cada línia, per participant (RN-M03-25). La
-  fórmula és una proposta [A validar: tresorer]."""
+- `forecast_material_cost`: el **previst** (RN-M09-06; ENC-149), per al marge previst del 09 i la
+  fitxa de l'activitat.
+- `activity_material_cost`: el **real**, el de les assignacions (RN-M03-07 a 10)."""
 
 from collections import Counter
 from dataclasses import dataclass, field
@@ -14,7 +13,7 @@ from apps.activities.models import Enrolment
 from .centres import rates_on
 from .models import EquipmentAssignment, EquipmentNeed, EquipmentType, UsageRate
 from .places import proposed_centre
-from .typical import activity_lines, lines_for
+from .typical import activity_lines
 
 # Les inscripcions que compten al marge previst: les pendents de pagament i les confirmades.
 ALIVE = (Enrolment.Status.PENDING_PAYMENT, Enrolment.Status.CONFIRMED)
@@ -47,16 +46,6 @@ def unit_costs(activity, types) -> tuple[dict[int, int], dict[int, int]]:
         {pk: rate.cost_cents for pk, rate in rates.items()},
         {pk: cents * days for pk, cents in usage_costs_on(types, on).items()},
     )
-
-
-def standard_material_cost(activity) -> int:
-    """Per a cada línia del material típic: quantitat × preu de cost de la tarifa vigent el
-    primer dia al centre habitual del lloc; si no n'hi ha, quantitat × cost d'ús del club × dies.
-    Sense material típic, 0."""
-    lines = lines_for(activity)
-    centre, club = unit_costs(activity, [kind.pk for kind, _quantity in lines])
-    unit = club | centre
-    return sum(quantity * unit.get(kind.pk, 0) for kind, quantity in lines)
 
 
 @dataclass(frozen=True)

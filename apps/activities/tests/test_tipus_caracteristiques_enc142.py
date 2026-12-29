@@ -39,8 +39,13 @@ from apps.core import business_settings
 from apps.core.models import AuditEntry, Charge, Role, Setting
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.equipment import assignments, lists, typical
-from apps.equipment.costs import standard_material_cost
-from apps.equipment.models import EquipmentList, EquipmentType
+from apps.equipment.costs import forecast_material_cost
+from apps.equipment.models import (
+    ActivityTypicalEquipment,
+    EquipmentList,
+    EquipmentType,
+    UsageRate,
+)
 from apps.website import blocks, editor_forms
 from conftest import CommittedDataTestCase, run_together
 
@@ -195,7 +200,7 @@ def test_without_diving_there_is_no_material_nor_level(manager, admin):
     ):
         with pytest.raises(ValidationError, match="no és de busseig"):
             change()
-    assert typical.lines_for(meeting) == [] and standard_material_cost(meeting) == 0
+    assert typical.lines_for(meeting) == [] and forecast_material_cost(meeting).total_cents == 0
     row = enrol(opened(manager, meeting), a_member())
     with pytest.raises(ValidationError, match="no és de busseig"):
         assignments._confirmed(row, admin, None)
@@ -302,12 +307,19 @@ def test_a_draft_that_no_longer_fits_its_type_is_not_published(manager):
         states.publish(meeting, by=manager, now=BEFORE_DEADLINE)
 
 
-def test_the_material_cost_is_outdated_when_diving_changes(manager):
+def test_the_forecast_material_goes_away_with_diving(manager):
     draft = an_outing(manager, outing_type=a_type(manager))
-    for name, outdated in (("on_web", False), ("is_diving", True)):
-        catalogue.set_outing_type_traits(draft.outing_type, by=manager, **{name: False})
-        draft.refresh_from_db()
-        assert draft.material_cost_outdated is outdated
+    kind = EquipmentType.objects.get(name="Jaquet")
+    UsageRate.objects.create(
+        equipment_type=kind, cost_per_day_cents=100, valid_from=datetime.date(2020, 1, 1)
+    )
+    ActivityTypicalEquipment.objects.create(
+        activity=draft, equipment_type=kind, quantity_per_participant=1
+    )
+    assert forecast_material_cost(draft).total_cents == 100 * 2 * draft.max_places  # dos dies
+    catalogue.set_outing_type_traits(draft.outing_type, by=manager, is_diving=False)
+    draft = type(draft).objects.get(pk=draft.pk)
+    assert forecast_material_cost(draft).total_cents == 0
 
 
 @pytest.mark.parametrize("data", ["subtype", "project", "results", "document"])

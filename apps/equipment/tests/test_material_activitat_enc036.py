@@ -1,5 +1,5 @@
 """ENC-036 (MAN-46): el material típic d'una activitat concreta (RN-M03-17; MT5 sobre l'activitat).
-Canviar-lo no toca les necessitats de qui ja està inscrit, el cost previst ni cap càrrec. Només
+Canviar-lo no toca l'activitat, les necessitats de qui ja està inscrit ni cap càrrec. Només
 dades inventades."""
 
 import pytest
@@ -19,7 +19,7 @@ from apps.activities.tests.helpers import (
 from apps.core.models import AuditEntry, Charge, Role, RolePermission
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.equipment import needs, typical
-from apps.equipment.models import ActivityTypicalEquipment, EquipmentNeed, EquipmentType, UsageRate
+from apps.equipment.models import ActivityTypicalEquipment, EquipmentNeed, EquipmentType
 from apps.equipment.tests.helpers import default_line
 
 pytestmark = pytest.mark.django_db
@@ -102,14 +102,10 @@ def test_an_activity_may_have_no_material_at_all(login_as, keeper, older):
     assert own(older) == {} and typical.lines_for(older) == []
 
 
-def test_people_enrolled_costs_and_charges_do_not_change(keeper, manager):
-    UsageRate.objects.create(
-        equipment_type=kind("Ploms"), cost_per_day_cents=500, valid_from="2026-01-01"
-    )
+def test_people_enrolled_and_charges_do_not_change(keeper, manager):
     default_line("Ploms", 1, outing_type=outing_type())
     outing = an_open_outing(manager)
     before = Activity.objects.values().get(pk=outing.pk)
-    assert before["material_cost_cents"] == 1000  # dos dies
     member = a_member()
     enrolment.enrol(
         outing, member.person, channel="account", actor=member, now=BEFORE_DEADLINE,
@@ -117,9 +113,7 @@ def test_people_enrolled_costs_and_charges_do_not_change(keeper, manager):
     )  # fmt: skip
     charges = list(Charge.objects.order_by("pk").values())
     typical.set_activity_lines(outing, {kind("Ploms"): 4, kind("Aletes"): 1}, by=keeper)
-    # Només l'avís de la fitxa (ENC-056, P-1072 C); el cost i la resta, igual
-    after = Activity.objects.values().get(pk=outing.pk)
-    assert after == {**before, "material_cost_outdated": True}
+    assert Activity.objects.values().get(pk=outing.pk) == before
     assert charges and list(Charge.objects.order_by("pk").values()) == charges
     assert [n.equipment_type.name for n in EquipmentNeed.objects.all()] == ["Ploms"]
 

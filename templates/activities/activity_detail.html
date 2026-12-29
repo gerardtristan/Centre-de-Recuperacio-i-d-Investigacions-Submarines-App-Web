@@ -113,35 +113,9 @@
     {% endif %}
     {% if material and has.is_diving %}
       <h3>{% translate "Cost de material previst" %}</h3>
-      <p class="text-2">{% translate "Per participant. És una previsió per al marge: no crea cap càrrec ni canvia el que paga ningú." %}</p>
-      {% if material.new_cost %}
-        {# ENC-056 (P-1072 C) i P-1231 B (RN-M02-43): el material, les dates o el lloc han canviat des que es va calcular el cost. El botó, només amb AC23; obrir el desplegable i prémer-lo és la confirmació, i el servidor torna a comprovar la xifra. #}
-        <div class="avis avis-avis">{% if activity.material_cost_outdated %}<strong>{% translate "El material de l'activitat ha canviat." %}</strong> {% endif %}{% if activity.material_cost_moved %}<strong>{% translate "Les dates o el lloc de l'activitat han canviat." %}</strong> {% endif %}{% if material.cost %}{% blocktranslate with cost=material.cost new=material.new_cost %}El cost previst és {{ cost }} i ara seria {{ new }}.{% endblocktranslate %}{% else %}{% blocktranslate with new=material.new_cost %}No hi ha cap cost previst i ara seria {{ new }}.{% endblocktranslate %}{% endif %}</div>
-        {% if material.can_recalculate %}
-          <details>
-            <summary>{% translate "Recalcula el cost previst" %}</summary>
-            <form class="formulari" method="post" action="{% url 'administration:activity_detail' activity.pk %}">
-              {% csrf_token %}
-              <input type="hidden" name="recalcula" value="{{ material.new_cents }}">
-              <p>{% blocktranslate with new=material.new_cost %}El cost previst passarà a {{ new }} per participant. El valor anterior queda al registre d'activitat.{% endblocktranslate %}{% if activity.material_cost_note %} {% translate "El motiu que hi ha escrit s'esborrarà." %}{% endif %}</p>
-              <div class="accions"><button class="boto" type="submit">{% translate "Sí, recalcula'l" %}</button></div>
-            </form>
-          </details>
-        {% endif %}
-      {% endif %}
-      <dl class="dades-soci">
-        <div><dt>{% translate "Previst" %}</dt><dd>{% if material.cost %}<span class="import">{{ material.cost }}</span>{% else %}—{% endif %}</dd></div>
-        <div><dt>{% translate "Estàndard (del material típic)" %}</dt><dd>{% if material.standard %}<span class="import">{{ material.standard }}</span>{% else %}—{% endif %}</dd></div>
-        {% if material.differs and activity.material_cost_note %}<div><dt>{% translate "Motiu" %}</dt><dd>{{ activity.material_cost_note }}</dd></div>{% endif %}
-      </dl>
-      {% if material.form %}
-        <form class="formulari" method="post" action="{% url 'administration:activity_detail' activity.pk %}" novalidate>
-          {% csrf_token %}
-          {% with form=material.form %}{% include "_errata.html" %}{% endwith %}
-          {% for field in material.form %}{% include "accounts/_camp.html" %}{% endfor %}
-          <div class="accions"><button class="boto" type="submit">{% translate "Desa el cost previst" %}</button></div>
-        </form>
-      {% endif %}
+      <p class="text-2">{% translate "Surt sol de la llista de material, del que cadascú necessita i del que té assignat. És una previsió per al marge: no canvia el que paga ningú." %}</p>
+      {% include "equipment/_material_previst.html" with material=material.notes %}
+      <dl class="dades-soci"><div><dt>{% translate "Previst per a tota l'activitat" %}</dt><dd class="import">{{ material.total }}</dd></div></dl>
     {% endif %}
   </section>
 
