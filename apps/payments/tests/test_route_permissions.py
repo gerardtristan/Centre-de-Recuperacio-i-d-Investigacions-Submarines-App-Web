@@ -80,6 +80,7 @@ ADMIN_ROUTES = {
     "administration:treasury_confirm_settlement_line": {"GET": {w(T4)}, "POST": {w(T4)}},
     "administration:payments_list": {"GET": {r(B6)}, "POST": {r(B6)}},  # POST: la cerca (ENC-120)
     "administration:payments_detail": {"GET": {r(B6)}},  # ENC-131: la fitxa d'un pagament
+    "administration:payments_receipt": {"GET": {r(B6)}},  # P-1294 (decisió 137): el seu rebut
     "administration:payments_review_close": {"GET": {w(B6)}, "POST": {w(B6)}},  # T-M05b-16b
     "administration:payments_charge_review_close": {"GET": {w(B6)}, "POST": {w(B6)}},  # P-406
     # T-DX-266 (P-935): lligar-la demana, a més, M14 (`has_perm` a la vista i el servei).
@@ -337,6 +338,7 @@ UNCHECKED = {
     reconciliation.unreconciled_count: "consulta: només el nombre; sense T1, 0 (ENC-014)",
     reconciliation.proposed_charges: "consulta interna (`attempts.uncollectable`)",
     reconciliation.may_have_arrived: "consulta interna (`attempts.clear_manual_payment`)",
+    reconciliation.names_the_charge: "consulta interna (`attempts.clear_manual_payment`)",
     remittances.earliest_collection_date: "consulta",
     remittances.preview: "consulta (la vista demana B3)",
     remittances.to_send_count: "consulta: només el nombre; sense B3, 0 (ENC-014)",

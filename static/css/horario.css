@@ -68,3 +68,23 @@
 .dia-material { display: grid; gap: var(--e-4); margin-top: var(--e-4); grid-template-columns: repeat(auto-fit, minmax(calc(var(--e-8) * 3), 1fr)); }
 .dia-material h3 { margin: 0 0 var(--e-2); font-size: var(--t-m); }
 .dia-material ul { margin: 0; padding: 0; list-style: none; }
+
+/* ENC-165 (c), la vista de mes (§6.45): la mateixa agenda, sense els dies buits; quan hi cap, les
+   quatre setmanes en graella de dilluns a diumenge */
+.moure-consequencies { display: grid; gap: var(--e-3); margin-top: var(--e-4); }
+.moure-consequencies :is(h3, p, ul) { margin: 0; }
+.cartelera-dies { margin: var(--e-4) 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-4); }
+.cartelera-dia { min-width: 0; }
+.cartelera-dia.es-buit { display: none; }
+.cartelera [data-moure] { cursor: grab; }
+.cartelera-moure { justify-self: start; }
+.cartelera-dia.es-receptor { background: var(--c-info-fons); border-radius: var(--r-m); box-shadow: 0 0 0 var(--v-activa) var(--c-linia-forta); }
+@container cos (min-width: 52rem) {
+  .horario.cartelera { padding: var(--e-4) var(--e-3); }
+  .cartelera-dies { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--e-4) var(--e-2); }
+  .cartelera-dia.es-buit { display: block; }
+  .cartelera-dia h3 { font-size: var(--t-s); }
+  .cartelera .horario-acte { min-width: 0; padding: var(--e-1) var(--e-2); overflow-wrap: break-word; hyphens: auto; }
+  .cartelera .horario-acte :is(.xip, .estat, .boto) { font-size: var(--t-xs); }
+  .cartelera .cartelera-moure { padding-inline: 0; white-space: normal; text-align: start; }
+}

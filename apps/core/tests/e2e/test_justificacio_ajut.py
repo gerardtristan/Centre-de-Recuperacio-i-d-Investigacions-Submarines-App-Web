@@ -65,10 +65,18 @@ def test_the_treasurer_generates_and_sends_the_package(page, live_server, transa
     expect(page.get_by_role("alert")).to_contain_text(
         f"Despesa núm. {complete.pk} (l'import imputat ha canviat)."
     )
+    # MAN-77: ja no s'ofereix descarregar-lo ni enviar-lo, i el servidor tampoc no el dona.
+    expect(page.get_by_text("Aquest paquet ja no és vàlid i no es pot descarregar")).to_be_visible()
+    expect(page.get_by_role("link", name="Descarrega el ZIP")).to_have_count(0)
+    expect(send).to_have_count(0)
+    old = reverse("administration:private_file", args=[application.packages.get().file_id])
+    assert page.request.get(f"{live_server.url}{old}").status == 404
     review("justificacio-ha-canviat")
     page.get_by_role("button", name="Genera el paquet").click()
     expect(page.get_by_text("de 800,00 € concedits (50,0 %)")).to_be_visible()
-    send.first.click()  # el paquet nou és el primer
+    expect(page.get_by_role("link", name="Descarrega el ZIP")).to_have_count(1)
+    review("justificacio-de-nou")
+    send.click()  # només el paquet nou
     expect(page.get_by_text("Versió 1 enviada.")).to_be_visible()
     review("justificacio-enviada")
     application.refresh_from_db()
@@ -83,6 +91,32 @@ def test_the_treasurer_generates_and_sends_the_package(page, live_server, transa
     review("safata-paquet")
     notice.locator("a").click()
     expect(page).to_have_url(f"{live_server.url}{url}")
+
+
+def test_the_amount_of_an_expense_stays_above_what_the_grant_has(
+    page, live_server, transactional_db, review
+):
+    """MAN-82: corregir l'import per sota del que té imputat diu quin ajut ho impedeix."""
+    treasurer = make_admin("tresorer.prova", "treasurer")
+    call = GrantCall.objects.create(body="Diputació Inventada", name="Medi marí",
+                                    created_by=treasurer)  # fmt: skip
+    application = GrantApplication.objects.create(
+        call=call, responsible=treasurer.person, department=Department.objects.get(name="General"),
+        created_by=treasurer, status="granted", submitted_on=datetime.date(2027, 2, 1),
+        submission_ref="RE-1", amount_requested_cents=100000, amount_granted_cents=80000,
+    )  # fmt: skip
+    item = expense(treasurer, amount=50000, invoice_date=datetime.date(2026, 5, 10))
+    justification.link_expense(application, item, 40000, by=treasurer)
+    login_admin(page, live_server.url, treasurer.login)
+    page.goto(live_server.url + reverse("administration:expense_edit", args=[item.pk]))
+    page.locator("#id_amount").fill("300,00")
+    page.locator("main form button[type=submit]").click()
+    expect(page.locator("main")).to_contain_text(
+        f"«Medi marí» (Diputació Inventada), sol·licitud núm. {application.pk}"
+    )
+    review("despesa-import-imputat")
+    item.refresh_from_db()
+    assert item.amount_cents == 50000
 
 
 def test_an_empty_package_asks_for_a_confirmation(page, live_server, transactional_db, review):

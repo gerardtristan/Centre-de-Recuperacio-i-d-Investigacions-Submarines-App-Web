@@ -1,6 +1,7 @@
 """ENC-113 (P-1263 A, decisió 133; RN-M09-31): el motiu escrit en excloure una línia de l'extracte
 es buida amb el concepte, a la línia i al registre d'activitat, amb el mateix termini i el mateix
-interruptor. El registre continua sent immutable per a tota la resta. Només dades inventades."""
+interruptor. I el de desfer l'exclusió, que només és al registre (ENC-179; MAN-83, decisió 137).
+El registre continua sent immutable per a tota la resta. Només dades inventades."""
 
 from datetime import date, datetime
 from importlib import import_module
@@ -27,6 +28,7 @@ from conftest import CommittedDataTestCase
 pytestmark = pytest.mark.django_db
 GONE = audit.DESTROYED_REASON
 WHY = "Ho va pagar l'Anna Prova Inventada"
+UNDO_WHY = "Era el pagament de l'Anna Prova Inventada"
 
 
 @pytest.fixture
@@ -37,7 +39,7 @@ def excluded(treasurer):  # noqa: F811
     lines = list(batch.lines.order_by("row"))
     for line in lines:
         reconciliation.exclude(line, reason=WHY, by=treasurer)
-        reconciliation.undo_exclusion(line, reason="Error meu", by=treasurer)
+        reconciliation.undo_exclusion(line, reason=UNDO_WHY, by=treasurer)
     reconciliation.exclude(lines[0], reason=f"{WHY}, ara sí", by=treasurer)
     states = [StatementLineState.objects.get(statement_line=line) for line in lines]
     StatementLineState.objects.filter(pk=states[1].pk).update(
@@ -79,15 +81,17 @@ def test_after_the_term_every_reason_of_a_closed_line_goes_and_nothing_else(
     assert (twice.status, twice.exclusion_reason) == (S.EXCLUDED, GONE)
     assert twice.updated_at.year == 2026  # el dia de l'últim canvi no es toca
     assert reasons(twice) == [GONE, GONE] and reasons(once) == [GONE]
-    # La pendent encara es treballa: ni el concepte ni el motiu.
+    for state in (twice, once):  # MAN-83: el motiu de desfer l'exclusió, també
+        assert reasons(state, reconciliation.EXCLUSION_UNDONE) == [GONE]
+    # La pendent encara es treballa: ni el concepte ni cap motiu.
     assert concepts(batch) == ["", "", NAME] and reasons(still_open) == [WHY]
-    assert reasons(twice, reconciliation.EXCLUSION_UNDONE) == ["Error meu"]  # no és d'excloure-la
+    assert reasons(still_open, reconciliation.EXCLUSION_UNDONE) == [UNDO_WHY]
     after = list(AuditEntry.objects.filter(pk__lte=before[-1]["id"]).order_by("pk").values())
     assert [{**e, "reason": ""} for e in after] == [{**e, "reason": ""} for e in before]
     entry = AuditEntry.objects.get(action=retention.REASONS_DESTROYED)
     assert (entry.target_id, entry.details) == (
         str(batch.pk),
-        {"retention_years": 6, "reasons": 3},
+        {"retention_years": 6, "reasons": 5},
     )
 
     # Idempotent, i les pantalles que ho ensenyaven no fallen.
@@ -121,6 +125,7 @@ def test_an_undone_statement_counts_from_the_day_it_was_undone(
     assert reasons(states[1]) == [WHY]
     retention.destroy_expired_concepts(today=date(2034, 1, 1))
     assert [reasons(state) for state in states] == [[GONE, GONE], [GONE], [GONE]]
+    assert [reasons(state, reconciliation.EXCLUSION_UNDONE) for state in states] == [[GONE]] * 3
 
 
 def test_if_the_log_fails_the_line_keeps_everything(excluded, switched_on, monkeypatch, caplog):  # noqa: F811
@@ -136,10 +141,11 @@ def test_if_the_log_fails_the_line_keeps_everything(excluded, switched_on, monke
     assert f"extracte {batch.pk}" in caplog.text and "Anna" not in caplog.text
 
 
-def test_the_log_is_still_immutable_for_everything_else(excluded):
+@pytest.mark.parametrize("action", [reconciliation.EXCLUDED, reconciliation.EXCLUSION_UNDONE])
+def test_the_log_is_still_immutable_for_everything_else(excluded, action):
     batch, (twice, once, _open) = excluded
     line_entries = AuditEntry.objects.filter(target_id=str(once.pk)).order_by("pk")
-    entry = line_entries.get(action=reconciliation.EXCLUDED)
+    entry = line_entries.get(action=action)
 
     def refused(row, setting=audit._THIRD_PARTY_SETTING, **values):
         with pytest.raises(DatabaseError, match="no es pot modificar"), transaction.atomic():
@@ -148,7 +154,7 @@ def test_the_log_is_still_immutable_for_everything_else(excluded):
 
     refused(entry, reason=GONE)  # la línia encara té el concepte
     batch.lines.update(concept="")
-    current = AuditEntry.objects.filter(target_id=str(twice.pk), reason=WHY).get()
+    current = AuditEntry.objects.filter(target_id=str(twice.pk), action=action).first()
     refused(current, reason=GONE)  # l'estat de la línia encara porta el motiu
     for values in (
         {"reason": "Un altre text"},
@@ -156,10 +162,16 @@ def test_the_log_is_still_immutable_for_everything_else(excluded):
         {"reason": GONE, "details": {}},
         {"reason": GONE, "actor_account": None},
         {"reason": GONE, "created_at": timezone.now()},
+        {"reason": GONE, "old_value": "Anna"},
+        {"reason": GONE, "new_value": "Anna"},
+        {"reason": GONE, "field": "status"},
+        {"reason": GONE, "action": "treasury.una_altra"},
     ):
         refused(entry, **values)
     refused(entry, setting=audit._SUBSTITUTION_SETTING, reason=GONE)
-    refused(line_entries.get(action=reconciliation.EXCLUSION_UNDONE), reason=GONE)
+    # Una altra acció de la mateixa línia, també buida de concepte: el motiu no es toca.
+    other = audit.record(reconciliation.CONFIRMED, target=once, reason=WHY, actor=retention.ACTOR)
+    refused(other, reason=GONE)
     refused(AuditEntry.objects.exclude(target_type=entry.target_type).first(), reason=GONE)
     with pytest.raises(DatabaseError), transaction.atomic():
         QuerySet(AuditEntry).filter(pk=entry.pk).update(reason=GONE)  # sense el paràmetre
@@ -169,7 +181,13 @@ def test_the_log_is_still_immutable_for_everything_else(excluded):
                 with connection.cursor() as cursor:
                     cursor.execute(sql)
     label = StatementLineState._meta.label_lower
-    assert audit.destroy_exclusion_reasons(reconciliation.EXCLUDED, {label: [once.pk]}) == 1
+    assert audit.destroy_exclusion_reasons(action, {label: [once.pk]}) == 1
+
+
+def exclusion_function():
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT prosrc FROM pg_proc WHERE proname = 'core_is_destroyed_exclusion'")
+        return cursor.fetchone()[0]
 
 
 def functions():
@@ -195,3 +213,19 @@ class TestMigrationIsReversible(CommittedDataTestCase):
         finally:
             MigrationExecutor(connection).migrate(leaves)
         assert functions() == (now, True)
+
+    def test_undoing_0141_leaves_the_exact_function_of_0129(self):
+        original = import_module("apps.core.migrations.0129_destroyed_exclusion_reasons")
+        before = import_module(
+            "apps.core.migrations.0141_destroyed_undo_exclusion_reasons"
+        ).Migration
+        body = original.EXCLUSION_SQL.split("$$")[1]
+        trigger, now = functions(), exclusion_function()
+        assert now != body and now.count("treasury.") == body.count("treasury.") + 1
+        leaves = MigrationExecutor(connection).loader.graph.leaf_nodes()
+        try:
+            MigrationExecutor(connection).migrate(before.dependencies)
+            assert (functions(), exclusion_function()) == (trigger, body)
+        finally:
+            MigrationExecutor(connection).migrate(leaves)
+        assert (functions(), exclusion_function()) == (trigger, now)

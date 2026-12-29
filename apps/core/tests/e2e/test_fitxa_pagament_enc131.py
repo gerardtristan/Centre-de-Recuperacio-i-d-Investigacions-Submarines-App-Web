@@ -8,9 +8,11 @@ from playwright.sync_api import expect
 
 from apps.accounts.models import Account
 from apps.activities.tests.test_charge_paid import enrolment
+from apps.core import audit, charges
 from apps.payments import checkout, processing
 from apps.payments.models import PaymentAttempt, ProviderEvent
 from apps.payments.providers import base
+from apps.payments.tests.test_under_review_enc102 import review as under_review
 from conftest import PASSWORD
 
 from .conftest import login_admin, make_admin
@@ -58,6 +60,13 @@ def test_the_treasurer_opens_a_payment_and_its_other_try(page, live_server, paid
     expect(page.get_by_role("link", name="Torna els diners")).to_be_visible()
     review("fitxa-pagat")
 
+    # P-1294 (decisió 137): el document que té qui paga, i torna a la fitxa.
+    page.get_by_role("link", name="Veure el rebut").click()
+    expect(page.get_by_role("heading", level=1)).to_have_text("Rebut")
+    expect(page.locator(".rebut-paper")).to_contain_text(paid.receipt.number)
+    review("rebut-des-de-la-fitxa")
+    page.get_by_role("link", name="Tornar al pagament").click()
+
     page.get_by_role("link", name="Bizum").click()
     expect(steps.last).to_contain_text("Caducat")
     expect(page.get_by_role("link", name="Torna els diners")).to_have_count(0)
@@ -71,3 +80,18 @@ def test_without_p4_there_is_no_name(page, live_server, paid, review):
     expect(page.get_by_role("heading", name="Què ha passat")).to_be_visible()
     expect(page.get_by_role("main")).not_to_contain_text(NAME)
     review("fitxa-sense-noms")
+
+
+def test_without_p4_a_physical_card_has_no_number(page, live_server, paid, review):
+    """P-1295 (decisió 137): el número de soci del concepte identifica la persona."""
+    attempt = under_review(charges.create_charge(
+        paid.charge.person, kind="card", amount_cents=1500, concept="Carnet físic 1954-2",
+        origin="members.card", department=paid.charge.department, by=audit.system("proves-e2e"),
+    ))  # fmt: skip
+    admin = make_admin("administracio.prova", "administrator", without=["members.list"])
+    login_admin(page, live_server.url, admin.login)
+    for name, args in (("payments_list", []), ("payments_detail", [attempt.pk])):
+        page.goto(f"{live_server.url}{reverse(f'administration:{name}', args=args)}")
+        expect(page.get_by_role("main")).to_contain_text("Carnet físic")
+        expect(page.get_by_role("main")).not_to_contain_text("1954")
+        review(f"{name}-carnet-fisic-sense-p4")

@@ -411,27 +411,33 @@ def proposed_charges(charge_ids) -> set[int]:
     )
 
 
-def may_have_arrived(charge) -> bool:
-    """P-1266 (A; decisió 133): si l'extracte porta una transferència d'aquest càrrec, o una que
-    podria ser-ho, que el tresorer encara no ha decidit. Compta una línia d'entrada oberta amb la
-    seva referència (proposada, d'un import diferent, repetida...), amb una conciliació seva desfeta
-    o, en cas de dubte, amb el mateix import i sense cap proposta. Una de conciliada o d'exclosa ja
-    és decidida. Qui la crida fa abans `refresh`, sense cap càrrec bloquejat."""
-    states = StatementLineState.objects
-    closed = states.exclude(status__in=OPEN)
-    proposed = states.filter(status=StatementLineState.Status.PROPOSED)
-    undone = Reconciliation.objects.filter(matched_charges=charge, undo__isnull=False)
+def _undecided():
+    """Les línies d'entrada que el tresorer encara no ha decidit: ni conciliades ni excloses."""
+    closed = StatementLineState.objects.exclude(status__in=OPEN)
     lines = statement_lines().filter(amount_cents__gt=0)
-    lines = lines.exclude(pk__in=closed.values("statement_line"))
+    return lines.exclude(pk__in=closed.values("statement_line"))
+
+
+def names_the_charge(charge) -> bool:
+    """MAN-76 (decisió 137): si una línia per decidir és d'aquest càrrec: en porta la referència
+    (proposada, d'un import diferent, repetida...) o n'és una conciliació desfeta. Qui la crida fa
+    abans `refresh`, sense cap càrrec bloquejat."""
+    lines = _undecided()
+    undone = Reconciliation.objects.filter(matched_charges=charge, undo__isnull=False)
     if lines.filter(pk__in=undone.values("statement_line")).exists():
-        return True
-    doubtful = lines.exclude(pk__in=proposed.values("statement_line"))
-    if doubtful.filter(amount_cents=charge.amount_cents).exists():
         return True
     own = set(TransferReference.objects.filter(charge=charge).values_list("reference", flat=True))
     known = prefixes()
     concepts = lines.values_list("concept", flat=True)
     return any(own.intersection(references_in(concept, known)) for concept in concepts)
+
+
+def may_have_arrived(charge) -> bool:
+    """P-1266 (A; decisió 133): amb una transferència anunciada, també en cas de dubte: una línia
+    per decidir del mateix import i sense cap proposta. Com `names_the_charge`."""
+    proposed = StatementLineState.objects.filter(status=StatementLineState.Status.PROPOSED)
+    doubtful = _undecided().exclude(pk__in=proposed.values("statement_line"))
+    return names_the_charge(charge) or doubtful.filter(amount_cents=charge.amount_cents).exists()
 
 
 def _flagged(charges):

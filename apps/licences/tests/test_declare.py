@@ -191,6 +191,22 @@ def test_the_same_limit_for_a_record_of_the_member_file(undated, make_admin):  #
     assert record.expires_on is None
 
 
+def test_a_far_date_already_confirmed_does_not_block_other_corrections(undated, make_admin):  # noqa: F811
+    """El màxim pot haver baixat després: només es mira si la data canvia o si l'ha declarada."""
+    record, _account = undated
+    LicenceRecord.objects.filter(pk=record.pk).update(expires_on=in_years(12))
+    secretary = make_admin(R.SECRETARY)
+    data = {"licence_type": "Una altra", "issued_on": record.issued_on}
+    assert member_licences.correct_record(record, by=secretary, expires_on=in_years(12), **data)
+    record.refresh_from_db()
+    assert (record.licence_type, record.expires_on) == ("Una altra", in_years(12))
+    with pytest.raises(ValidationError, match="Repassa la data"):
+        member_licences.correct_record(record, by=secretary, expires_on=in_years(13), **data)
+    LicenceRecord.objects.filter(pk=record.pk).update(expiry_declared=True)
+    with pytest.raises(ValidationError, match="Repassa la data"):  # desar-la la confirmaria
+        member_licences.correct_record(record, by=secretary, expires_on=in_years(12), **data)
+
+
 def test_the_member_reads_why_and_the_form_keeps_what_was_written(login_as, options, soci, annual):  # noqa: F811
     Account.objects.filter(pk=soci.pk).update(status="active")
     client = login_as(soci, AREA_PERSONAL)

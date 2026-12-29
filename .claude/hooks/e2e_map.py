@@ -99,6 +99,45 @@ MAP = {
         "templates/previews/recorregut.html",
         "static/css/tramite.css",
     ),
+    # ENC-144: els passos i el material de la inscripció presencial
+    "test_inscripcio_passos_enc144.py": (
+        "templates/core/_passos.html",
+        "templates/core/inscripcio/_material.html",
+        "templates/previews/inscripcio_passos.html",
+        "apps/previews/screens/inscripcio_passos.py",
+        "static/css/inscripcio.css",
+        "static/css/tramite.css",
+    ),
+    # En imprimir, cap navegació
+    "test_impressio_admin.py": (
+        "static/css/comptes.css",
+        "static/css/ramillete.css",
+        "static/css/solapas.css",
+        "templates/base.html",
+        "templates/base_admin.html",
+    ),
+    # ENC-146: el fil de comentaris amb fitxers
+    "test_fil_comentaris_enc146.py": (
+        "templates/core/_fil_comentaris.html",
+        "templates/previews/comentaris.html",
+        "apps/previews/screens/comentaris.py",
+        "static/css/fil.css",
+        "static/js/fil.js",
+        "static/js/dialeg.js",
+        "static/img/icones.svg",
+    ),
+    # ENC-165 (c): la vista de mes i moure
+    "test_calendari_mes_enc165.py": (
+        "templates/core/calendari/_mes.html",
+        "templates/core/calendari/_moure.html",
+        "templates/previews/calendari_mes.html",
+        "templates/previews/moure_activitat.html",
+        "apps/previews/screens/calendari_mes.py",
+        "apps/previews/screens/moure_activitat.py",
+        "static/js/calendari-moure.js",
+        "static/js/dialeg.js",
+        "static/css/horario.css",
+    ),
     # ENC-165 (a): el calendari de l'administració
     "test_calendari_peces_enc165.py": (
         "templates/core/calendari/*.html",
@@ -675,6 +714,7 @@ MAP = {
         "apps/grants/views.py",
         "apps/grants/admin_urls.py",
         "apps/grants/package.py",
+        "apps/grants/justification.py",
         "apps/grants/retention.py",
         "apps/expenses/retention.py",
         "apps/payments/retention.py",
@@ -1049,6 +1089,7 @@ MAP = {
     # ENC-131: la fitxa d'un pagament.
     "test_fitxa_pagament_enc131.py": (
         "apps/payments/payment_detail_views.py",
+        "templates/payments/receipt.html",
         "templates/payments/_attempt_status.html",
         "templates/payments/payment_detail.html",
         "templates/payments/payments.html",
@@ -1359,6 +1400,7 @@ MAP = {
     ),
     "test_reassignar_dx256.py": (
         "templates/previews/reassignar.html",
+        "templates/core/calendari/_reassigna.html",
         "static/css/reasigna.css",
     ),
     "test_fotos_dx257.py": (

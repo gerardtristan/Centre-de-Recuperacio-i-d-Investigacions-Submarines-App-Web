@@ -45,6 +45,7 @@ from django.http import Http404
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 from apps.accounts import invitations, limits
 from apps.accounts.models import Account
@@ -76,6 +77,26 @@ def _hash(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
+HELD = gettext_lazy(
+    "Aquest càrrec té un pagament a revisar, que potser ja s'ha cobrat: no se'n pot enviar cap "
+    "enllaç fins que el tresorer el resolgui."
+)
+_HOLDS = []
+
+
+def register_hold(check):
+    """MAN-80: un mòdul hi declara els càrrecs pendents que ara no s'han de tornar a demanar.
+    `check(charge_ids)` torna els que esperen. El 05b hi posa els que tenen un pagament «a revisar»
+    (`payments.checkout.under_review`)."""
+    if check not in _HOLDS:
+        _HOLDS.append(check)
+    return check
+
+
+def held(charge_ids) -> set[int]:
+    return {pk for check in _HOLDS for pk in check(charge_ids)}
+
+
 def _ensure_can_manage(by) -> None:
     if isinstance(by, audit.Actor) and by.kind == AuditEntry.ActorKind.SYSTEM:
         return
@@ -104,6 +125,9 @@ def _issue(charge: Charge, *, by, request=None, third_party=False) -> GuestLink:
         raise ValidationError(
             _("Aquest càrrec ja no s'ha de pagar: allò que pagava s'ha cancel·lat.")
         )
+    # Un mòdul («sistema») decideix pel seu compte: no s'ha de perdre el que desa alhora.
+    if isinstance(by, Account) and held([charge.pk]):
+        raise ValidationError(HELD)
     to = mail.recipient_for(person)
     if person.status != Person.Status.ACTIVE or not to:
         raise ValidationError(_("La persona no té cap correu de contacte on enviar l'enllaç."))
@@ -276,6 +300,8 @@ def request_new(request, email: str) -> None:
             and email in (link.person.contact_email, normalize_email(to))
             and can_pay(link)
         ]
+        waiting = held([link.charge_id for link in current])  # MAN-80: la resposta és la mateixa
+        current = [link for link in current if link.charge_id not in waiting]
         if not email or not current:
             return
         if not limits.guest_link_request_allowed(accepted, email):

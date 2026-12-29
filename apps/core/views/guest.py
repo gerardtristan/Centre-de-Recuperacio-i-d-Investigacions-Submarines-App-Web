@@ -102,8 +102,14 @@ def guest_link_request_view(request):
 @require_GET
 def guest_links_admin_view(request):
     page = Paginator(guest_links.manageable_charges(), PER_PAGE).get_page(request.GET.get("pagina"))
+    held = guest_links.held([charge.pk for charge in page])  # MAN-80
     rows = [
-        (charge, euros(charge.amount_cents), next(iter(charge.current_links), None))
+        (
+            charge,
+            euros(charge.amount_cents),
+            next(iter(charge.current_links), None),
+            charge.pk in held,
+        )
         for charge in page
     ]
     context = {"page": page, "rows": rows, "days": guest_links.VALIDITY.days}

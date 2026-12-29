@@ -33,6 +33,7 @@ from apps.core.models import AuditEntry, Charge, Payment, Person
 from apps.core.money import parse_amount
 from apps.core.permissions import has_perm, permission_required, request_permissions, require_perm
 from apps.expenses.income import OTHER_INCOME
+from apps.members.physical_cards import concept_field
 from apps.members.roster import FEES
 from apps.treasury.references import charge_of_reference
 
@@ -61,7 +62,7 @@ class AttemptFilterForm(ListingForm):
 
 ORDERS = {
     "data": ["created_at"],
-    "concepte": ["charge__concept"],
+    "concepte": ["concept"],
     "import": ["amount_cents"],
 }
 
@@ -69,14 +70,16 @@ ORDERS = {
 def _found(attempts, data, *, names, references):
     """Els intents que compleixen els filtres (ENC-120). El text es busca al concepte, a l'import i
     a l'ordre del proveïdor; a la referència de la transferència, només amb T1, i al nom del
-    pagador, només amb P4: sense, no troba res per aquesta via."""
+    pagador, només amb P4: sense, no troba res per aquesta via, ni pel número de soci d'un carnet
+    físic, que tampoc no compta en ordenar (`concept`, P-1295)."""
+    attempts = attempts.alias(concept=concept_field("charge__", names))
     attempts = attempts.filter(between(data, "created_at__date"))
     if data.get("estat"):
         attempts = attempts.filter(status=data["estat"])
     text = data.get("q")
     if not text:
         return attempts
-    fields = ["charge__concept", "provider_order_id"]
+    fields = ["concept", "provider_order_id"]
     if names:  # el nom d'una persona anonimitzada no es veu, i tampoc no es busca
         active = Q(charge__person__status=Person.Status.ACTIVE)
         payer = Case(When(active, then=full_name("charge__person__")), default=Value(""))

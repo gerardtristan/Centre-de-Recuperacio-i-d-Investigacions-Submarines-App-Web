@@ -83,7 +83,7 @@
                 </ul>
               {% elif row.charges %}
                 <ul>
-                  {% for item in row.charges %}<li>{% persona item.charge.person %} · {{ item.charge.concept }} · <span class="import">{{ item.amount }}</span></li>{% endfor %}
+                  {% for item in row.charges %}<li>{% persona item.charge.person %} · {% concepte item.charge %} · <span class="import">{{ item.amount }}</span></li>{% endfor %}
                 </ul>
               {% elif row.state.status == "pending" and not row.state.to_review %}<span class="text-2">{% translate "Cap coincidència" %}</span>
               {% else %}—{% endif %}

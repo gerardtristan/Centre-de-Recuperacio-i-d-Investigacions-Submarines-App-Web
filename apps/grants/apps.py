@@ -30,13 +30,20 @@ class GrantsConfig(AppConfig):
         expenses.expense_annulled.connect(package.on_expense_annulled)
         documents.document_marked_illegible.connect(package.on_document_marked_illegible)
 
+        # RN-M09A-10 (MAN-82): l'import d'una despesa no baixa del que té imputat als ajuts.
+        from . import justification
+
+        expenses.register_amount_check(justification.check_amount)
+
         # C5 (ENC-032): la junta obre els documents de les despeses lligades a un ajut que veu.
         from apps.core import files
-
-        from . import justification
+        from apps.core.models import PrivateFile
 
         for kind in documents.FILE_KINDS:
             files.register_access_check(kind, justification.sees_document)
+
+        # RN-M09A-11 (MAN-77): un paquet sense enviar que ja no és vàlid no l'obre ningú.
+        files.register_access_guard(PrivateFile.Kind.GRANT_PACKAGE, package.can_download)
 
         # RN-M09-31: el proveïdor d'un ajut obert no perd el nom ni el NIF, i després el termini
         # compta des que l'ajut es tanca o es denega.

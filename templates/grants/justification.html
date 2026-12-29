@@ -55,8 +55,9 @@
       {% endif %}
       {% if row.package.file.deleted_at %}<p><span class="estat estat-neutre">{% translate "Document destruït" %}</span></p>
       <p class="text-2">{% translate "El ZIP portava el nom d'una persona i ha vençut el termini legal de conservació. Els imports i les dates es queden." %}</p>
+      {% elif row.changes %}<p class="avis avis-avis">{% translate "Aquest paquet ja no és vàlid i no es pot descarregar ni enviar. Què ha canviat:" %} {{ row.changes|join:" " }}</p>
       {% elif can_open %}<p><a class="boto boto-text boto-petit" href="{% url 'administration:private_file' row.package.file_id %}">{% translate "Descarrega el ZIP" %}</a></p>{% endif %}
-      {% if can_build and not row.submission %}
+      {% if can_build and not row.submission and not row.changes %}
         {% if application.status == "granted" or requirements %}
           <form class="formulari" method="post">
             {% csrf_token %}

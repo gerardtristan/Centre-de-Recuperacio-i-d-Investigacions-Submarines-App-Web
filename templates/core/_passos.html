@@ -1,0 +1,9 @@
+{% load i18n %}{# ENC-144 (design-system §6.47): passos en columnes amb la línia de Tramite (§6.13). `passos`: [{titol, estat: fet|ara|pendent, detall}]; `etiqueta`, el nom de la llista. Només diu on és: no desa res. #}
+<ol class="tramite tramite-columnes" aria-label="{{ etiqueta }}">
+  {% for p in passos %}
+    <li class="tramite-pas{% if p.estat == 'fet' %} es-fet{% elif p.estat == 'ara' %} es-actual{% endif %}"{% if p.estat == 'ara' %} aria-current="step"{% endif %}>
+      <span class="tramite-marca" aria-hidden="true">{% if p.estat == 'fet' %}✓{% else %}{{ forloop.counter }}{% endif %}</span>
+      <span>{{ p.titol }}{% if p.estat == 'fet' %}<span class="visualment-amagat">: {% translate "fet" %}</span>{% endif %}{% if p.detall %}<small>{{ p.detall }}</small>{% endif %}</span>
+    </li>
+  {% endfor %}
+</ol>

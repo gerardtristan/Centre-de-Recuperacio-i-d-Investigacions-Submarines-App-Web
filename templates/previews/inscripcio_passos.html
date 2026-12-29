@@ -1,0 +1,15 @@
+{% extends "base_admin.html" %}
+{% load i18n static %}
+{% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/inscripcio.css' %}">{% endblock %}
+{% block content %}
+  {# ENC-144 (design-system §6.47): les peces amb dades inventades. En construcció: res no es desa. #}
+  <section class="en-construccio-bloc" aria-describedby="ec-inscripcio">
+    {% include "_en_construccio.html" with id="ec-inscripcio" %}
+    <p class="etiqueta-seccio">{% translate "Cens a la Llosa de Palamós" %}</p>
+    <h1>{{ screen_title }}</h1>
+    {% include "core/_passos.html" %}
+    {% include "core/inscripcio/_material.html" %}
+  </section>
+{% endblock %}
