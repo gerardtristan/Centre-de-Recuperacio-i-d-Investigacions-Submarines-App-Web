@@ -32,6 +32,8 @@
 }
 .horario-acte strong { font-size: var(--t-s); line-height: var(--a-titol); }
 .horario-acte .estat { white-space: normal; }
+/* El dia tancat porta el nom: en una columna estreta parteix línia, sense forma de pastilla */
+.horario-dia > p .estat { white-space: normal; align-items: baseline; border-radius: var(--r-m); overflow-wrap: anywhere; }
 .horario-acte.es-xoc { border-color: var(--c-avis); box-shadow: inset var(--v-activa) 0 0 var(--c-avis); }
 .horario-dades { font-size: var(--t-s); color: var(--c-text-2); font-variant-numeric: tabular-nums; }
 .horario-buit { font-size: var(--t-s); color: var(--c-text-2); }
@@ -59,7 +61,8 @@
   .horario.setmana .horario-dies { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--e-2); align-items: start; }
   .setmana .horario-dia h3 { font-size: var(--t-s); }
   .setmana .horario-acte { padding: var(--e-1) var(--e-2); overflow-wrap: break-word; hyphens: auto; }
-  .setmana .horario-acte :is(.horario-dades, .xip, .estat), .setmana .horario-buit { font-size: var(--t-xs); }
+  .setmana .horario-acte :is(.horario-dades, .xip, .estat), .setmana .horario-buit,
+  .setmana .horario-dia > p .estat { font-size: var(--t-xs); }
   .setmana .horario-instructors { display: none; }
 }
 .xocs h2 { margin: 0 0 var(--e-2); font-size: var(--t-l); }
@@ -85,6 +88,6 @@
   .cartelera-dia.es-buit { display: block; }
   .cartelera-dia h3 { font-size: var(--t-s); }
   .cartelera .horario-acte { min-width: 0; padding: var(--e-1) var(--e-2); overflow-wrap: break-word; hyphens: auto; }
-  .cartelera .horario-acte :is(.xip, .estat, .boto) { font-size: var(--t-xs); }
+  .cartelera .horario-acte :is(.xip, .estat, .boto), .cartelera .horario-dia > p .estat { font-size: var(--t-xs); }
   .cartelera .cartelera-moure { padding-inline: 0; white-space: normal; text-align: start; }
 }

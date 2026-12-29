@@ -236,9 +236,10 @@
 .barra-llistat .treu-filtres { display: inline-flex; align-items: center; min-height: var(--tactil); }
 @media (min-width: 600px) {
   /* Bases curtes: cinc camps i «Filtra» caben en una fila a 1280 px; el que sobra, es reparteix. */
-  .barra-llistat .camp { flex: 1 1 9rem; max-inline-size: 16rem; }
+  /* La columna no creix amb l’opció més llarga del desplegable, que taparia el camp del costat (ENC-143) */
+  .barra-llistat .camp { flex: 1 1 9rem; max-inline-size: 16rem; grid-template-columns: minmax(0, 1fr); }
   .barra-llistat .camp.camp-ample { flex: 2 1 12rem; max-inline-size: 24rem; }
-  .barra-llistat .camp select { inline-size: auto; justify-self: stretch; }  /* l'opció més llarga no es talla */
+  .barra-llistat .camp select { inline-size: auto; justify-self: stretch; }  /* tota l’amplada del camp */
 }
 .camp-cerca { display: grid; position: relative; }
 .camp-cerca > .icona { position: absolute; inset-block-start: 50%; inset-inline-start: var(--e-3); translate: 0 -50%; color: var(--c-text-2); pointer-events: none; }

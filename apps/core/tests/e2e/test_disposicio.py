@@ -673,3 +673,21 @@ def test_reconciliation_with_the_panel_of_the_chosen_line(
     page.context.clear_cookies()
     rows[4].get_by_role("link", name="Casa a mà").click()
     expect(page).to_have_url(re.compile(r"/entrar/"))
+
+
+def test_a_long_option_does_not_cover_the_next_field(page, live_server, transactional_db, review):
+    """ENC-143: una opció llarga no eixampla el desplegable per damunt del camp del costat."""
+    make_member(first="Fila1", number=41, document="00000041A")
+    treasurer = make_admin("tresoreria.llistats", "administrator", "treasurer")
+    login_admin(page, live_server.url, treasurer.login)
+    page.set_viewport_size({"width": 1280, "height": 900})
+    page.goto(f"{live_server.url}{reverse('administration:members_list')}")
+    select = page.locator(".barra-llistat .camp select").first
+    select.evaluate(
+        "s => s.add(new Option('Una opció inventada molt llarga, que no hi cap de cap manera'))"
+    )
+    assert select.evaluate(
+        "s => s.getBoundingClientRect().right"
+        " <= s.closest('.camp').getBoundingClientRect().right + 1"
+    )
+    review("llistat-opcio-llarga")

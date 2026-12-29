@@ -40,7 +40,8 @@
       <p>{% if reassigna.avisats %}{{ reassigna.avisats }}{% else %}{% translate "S'avisarà els instructors i els inscrits afectats." %}{% endif %}</p>
       <p class="ajuda">{% translate "Res no canvia fins que confirmes. Només surten instructors lliures que compleixen els requisits." %}</p>
       <div class="accions">
-        <button type="submit" class="boto boto-principal">{% translate "Confirma els canvis" %}</button>
+        {# Només si alguna sessió té algú lliure; `ifchanged` el pinta una sola vegada #}
+        {% for s in reassigna.sessions %}{% if s.propostes %}{% ifchanged %}<button type="submit" class="boto boto-principal">{% translate "Confirma els canvis" %}</button>{% endifchanged %}{% endif %}{% endfor %}
         <a class="boto" href="{{ reassigna.cancel_url }}">{% translate "Cancel·la" %}</a>
       </div>
     </div>
