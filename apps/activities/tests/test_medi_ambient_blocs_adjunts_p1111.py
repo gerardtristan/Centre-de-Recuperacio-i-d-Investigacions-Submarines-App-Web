@@ -25,6 +25,7 @@ pytestmark = pytest.mark.django_db
 S = Activity.Status
 PDF = b"%PDF-1.7\n%permis inventat de la sortida\n"
 OVERVIEW = reverse("administration:environment_overview")
+DOCUMENTS = reverse("administration:environment_overview", kwargs={"vista": "documents"})
 
 
 def results_url(activity):
@@ -156,7 +157,8 @@ def test_attachments_do_not_mix_with_the_department_documents(manager, make_admi
     outing = env_outing(manager)
     attach(admin_client(manager), outing)
     board = admin_client(make_admin(Role.Code.BOARD))
-    assert board.get(OVERVIEW).context["documents"] == []  # RN-M02-60: només els del departament
+    documents = board.get(DOCUMENTS).context["listing"].page
+    assert list(documents) == []  # RN-M02-60: només els del departament
     assert [d.title for d in research_documents.for_activity(outing)] == ["Permís inventat"]
 
 

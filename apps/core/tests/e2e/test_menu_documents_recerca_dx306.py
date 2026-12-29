@@ -15,8 +15,9 @@ def test_the_manager_reaches_the_upload_from_the_menu(page, live_server, transac
     manager = make_admin("cursos.prova", "courses_manager")
     login_admin(page, live_server.url, manager.login)
     menu_entry(page, "Documents de recerca").click()
-    expect(page.get_by_role("heading", name="Puja un document de recerca", level=1)).to_be_visible()
-    entry = page.locator("#barra-lateral").get_by_role("link", name="Documents de recerca")
+    # ENC-147: l'adreça d'abans porta al formulari de la pestanya «Documents» de «Medi ambient»
+    expect(page.get_by_role("heading", name="Puja un document de recerca")).to_be_visible()
+    entry = page.locator("#barra-lateral").get_by_role("link", name="Medi ambient", exact=True)
     expect(entry).to_have_attribute("aria-current", "page")
     review("menu-documents-recerca")
 

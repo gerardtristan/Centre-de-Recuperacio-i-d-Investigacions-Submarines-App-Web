@@ -270,6 +270,28 @@ opcions:
       si sembla massa vague, la B demana decidir abans si el soci pot saber qui dona la classe.
     data: 2026-12-29
 
+  P-1332:
+    opcions:
+      A: "No: a la fitxa del projecte surten els adjunts de les seves activitats, i un document de recerca és del departament."
+      B: "Sí: en pujar-lo es pot triar un projecte (opcional) i surt també a la seva fitxa. Demana una dada nova."
+      C: "Sí, i obligatori: tot document de recerca és d'un projecte."
+    recomanada: B
+    perque: >-
+      És el que s'espera quan es puja un document des de la fitxa d'un projecte. Ara es fa l'A perquè la B demana
+      una migració, i els documents que ja hi ha es quedarien sense projecte fins que algú el triï.
+    data: 2026-12-29
+
+  P-1333:
+    opcions:
+      A: "No: només els documents dels departaments; els adjunts, a la fitxa de l'activitat i a la del projecte."
+      B: "Sí, tots junts, amb una columna que digui de quina activitat són."
+      C: "Només si es tria amb un filtre («Inclou els adjunts de les activitats»)."
+    recomanada: A
+    perque: >-
+      Els adjunts solen ser permisos i plànols d'un sol dia, i taparien els estudis i els informes. El permís és
+      el mateix: canviar-ho no ensenya res a ningú que no ho pugui veure ara.
+    data: 2026-12-29
+
 noves:
   P-444:
     opcions:

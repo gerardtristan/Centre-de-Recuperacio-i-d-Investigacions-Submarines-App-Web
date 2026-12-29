@@ -25,14 +25,14 @@ from dataclasses import dataclass
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import F
+from django.db.models import Count, F, Sum
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from apps.core import audit
 
 from . import permissions, traits
-from .models import Activity, EnvironmentalResult
+from .models import Activity, EnvironmentalProject, EnvironmentalResult
 
 RESULTS_RECORDED = "activities.environment.results_recorded"
 RESULTS_UPDATED = "activities.environment.results_updated"
@@ -200,3 +200,12 @@ def overview(*, project=None, year=None, order="data") -> ProjectSummary:
 def overview_years() -> list[int]:
     """Els anys que tenen alguna sortida a la consulta, el més recent primer (el filtre per any)."""
     return [day.year for day in _overview_scope().dates("starts_on", "year", order="DESC")]
+
+
+def projects():
+    """Els projectes amb les mateixes xifres que la seva fitxa (`project_summary`)."""
+    return EnvironmentalProject.objects.annotate(
+        activity_count=Count("activities"),
+        result_count=Count("activities__environmental_result"),
+        grams=Sum("activities__environmental_result__waste_grams"),
+    )

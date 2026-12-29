@@ -51,7 +51,6 @@ def test_the_board_reads_all_outings_no_person(login_as, make_admin, manager, pr
         "kilos": "12,5 kg", "especies": 2, "registrats": True,
     }  # fmt: skip
     assert rows["Sortida inventada sense resultats"]["registrats"] is False
-    assert response.context["documents"] == []
     page = html.unescape(response.content.decode())
     assert "Responsable Prova" not in page  # cap persona: ni el responsable ni qui registra
     # cap acció d'edició: l'únic formulari és el de filtres (R18-15), per GET

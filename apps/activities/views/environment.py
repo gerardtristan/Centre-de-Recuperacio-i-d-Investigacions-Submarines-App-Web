@@ -21,8 +21,8 @@ from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import DatabaseError
-from django.http import Http404, HttpResponseForbidden
-from django.shortcuts import get_object_or_404, render
+from django.http import Http404, HttpResponseForbidden, HttpResponseRedirect
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -31,6 +31,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from apps.core import business_settings
+from apps.core.listing import Listing, ListingForm, between, by_label, matches
 from apps.core.permissions import permission_required
 from apps.members import services as people
 
@@ -193,7 +194,12 @@ def results_view(request, pk):
 @require_GET
 def project_view(request, pk):
     project = get_object_or_404(EnvironmentalProject.objects.select_related("department"), pk=pk)
-    context = {"project": project, "summary": environment.project_summary(project)}
+    context = {
+        "project": project,
+        "summary": environment.project_summary(project),
+        "documents": research_documents.for_project(project),
+        "upload_form": _upload_form(request.user, project.department_id),
+    }
     return render(request, "activities/project_detail.html", context)
 
 
@@ -381,12 +387,7 @@ def overview_view(request):
     T-M02-64): AC14, n'hi ha prou amb «Cons.» (la junta). Cap acció ni cap persona; els enllaços
     porten a la fitxa de cada sortida, que torna a comprovar el permís. R18-15 (RN-M02-68): la
     taula es filtra per projecte i any (GET, valors comprovats contra les llistes) i s'ordena."""
-    context = {"documents": [], "resum": None, "activitats": []}
-    try:
-        context["documents"] = research_documents.for_overview()
-    except DatabaseError:
-        logger.exception("Resultats ambientals: no s'han pogut carregar els documents")
-        context["documents_error"] = True
+    context = {"resum": None, "activitats": []}
     try:
         projects = list(EnvironmentalProject.objects.values_list("pk", "name"))
         years = environment.overview_years()
@@ -426,6 +427,57 @@ def overview_view(request):
     return render(request, "activities/environment_overview.html", context)
 
 
+# --- ENC-147 (RN-M02-60): les pestanyes «Projectes» i «Documents» de «Medi ambient» ---------------
+# AC14, n'hi ha prou amb «Cons.» (la junta), i cap persona. El POST dels llistats només porta la
+# cerca: no canvia res.
+
+PROJECT_ORDERS = {
+    "projecte": ["name"],
+    "estat": [by_label("status", EnvironmentalProject.Status.choices)],
+    "activitats": ["activity_count"],
+    "residus": ["grams"],
+}
+
+
+@never_cache
+@permission_required(ENVIRONMENT)
+@require_http_methods(["GET", "POST"])
+def projects_view(request, vista):
+    form = ListingForm(request, search_label=gettext_lazy("Projecte"))
+    rows = environment.projects()
+    if text := form.filters.get("q"):
+        rows = rows.filter(matches(text, "name", "objective"))
+    listing = Listing(request, form, rows, orders=PROJECT_ORDERS, default="projecte")
+    for project in listing.page:
+        project.kilos = environment.kilos(project.grams or 0)
+    return listing.render("activities/environment_projects.html", {})
+
+
+DOCUMENT_ORDERS = {
+    "document": ["title"],
+    "data": ["uploaded_at"],
+    "departament": ["department__name"],
+}
+
+
+@never_cache
+@permission_required(ENVIRONMENT)
+@require_http_methods(["GET", "POST"])
+def documents_view(request, vista):
+    form = ListingForm(
+        request,
+        search_label=gettext_lazy("Títol o departament"),
+        date_label=gettext_lazy("Data"),
+    )
+    data = form.filters
+    rows = research_documents.of_departments().filter(between(data, "uploaded_at__date"))
+    if text := data.get("q"):
+        rows = rows.filter(matches(text, "title", "department__name"))
+    listing = Listing(request, form, rows, orders=DOCUMENT_ORDERS, default="-data")
+    context = {"upload_form": _upload_form(request.user, research_documents.default_department())}
+    return listing.render("activities/environment_documents.html", context)
+
+
 class ResearchDocumentForm(forms.Form):
     title = forms.CharField(label=gettext_lazy("Títol"), max_length=200)
     department = forms.ModelChoiceField(
@@ -434,15 +486,25 @@ class ResearchDocumentForm(forms.Form):
     document = forms.FileField(label=gettext_lazy("Document (PDF)"))
 
 
+def _upload_form(account, department_id):
+    """El formulari de pujada, amb el departament ja triat, si el compte en pot pujar."""
+    if not can(account, ENVIRONMENT):
+        return None
+    return ResearchDocumentForm(initial={"department": department_id})
+
+
 @never_cache
 @permission_required(ENVIRONMENT, write=True)
 @require_http_methods(["GET", "POST"])
 def research_document_upload_view(request):
-    """P-545 (RN-M02-60): el responsable del departament (AC14 amb edició) puja un document de
-    recerca; surt a la consulta de resultats ambientals. Desat, torna aquí amb el missatge (la
-    consulta no en mostra). El servei torna a comprovar el permís."""
-    form = ResearchDocumentForm(request.POST or None, request.FILES or None)
-    if request.method == "POST" and form.is_valid():
+    """P-545 (RN-M02-60): AC14 amb edició puja un document de recerca. ENC-147: el formulari és a la
+    pestanya «Documents» i a la fitxa del projecte; aquí hi ha l'adreça d'abans, que hi porta, i la
+    pàgina amb els errors si alguna cosa falla. El servei torna a comprovar el permís."""
+    documents = reverse("administration:environment_overview", kwargs={"vista": "documents"})
+    if request.method == "GET":
+        return redirect(f"{documents}#puja")
+    form = ResearchDocumentForm(request.POST, request.FILES)
+    if form.is_valid():
         data = form.cleaned_data
         try:
             research_documents.upload(
@@ -453,5 +515,5 @@ def research_document_upload_view(request):
             form.add_error(None, error)
         else:
             messages.success(request, _("Document desat."))
-            return see_other("administration:research_document_upload")
+            return HttpResponseRedirect(documents, status=303)
     return render(request, "activities/research_document_form.html", {"form": form})

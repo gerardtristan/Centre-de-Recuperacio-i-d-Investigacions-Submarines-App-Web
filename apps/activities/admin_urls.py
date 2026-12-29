@@ -204,6 +204,20 @@ urlpatterns = [
         environment.project_view,
         name="environmental_project",
     ),
+    # ENC-147: les pestanyes de «Medi ambient», amb el mateix nom de ruta, com les de les baixes; la
+    # de resultats, l'última, perquè és la que surt sense `vista`
+    path(
+        "medi-ambient/projectes/",
+        environment.projects_view,
+        {"vista": "projectes"},
+        name="environment_overview",
+    ),
+    path(
+        "medi-ambient/documents/",
+        environment.documents_view,
+        {"vista": "documents"},
+        name="environment_overview",
+    ),
     # T-M02-64 (P-545): els resultats ambientals de totes les sortides, per consultar (AC14)
     path("medi-ambient/", environment.overview_view, name="environment_overview"),
     # P-545 (RN-M02-60): el responsable del departament hi puja els documents de recerca (AC14)
