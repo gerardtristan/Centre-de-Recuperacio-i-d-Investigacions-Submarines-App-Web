@@ -522,7 +522,7 @@ def test_enc_150_the_grid_says_where_each_thing_comes_from(
     review("material-graella-casella")
     window.get_by_role("button", name="Assigna", exact=True).click()
     expect(page.get_by_text("Material assignat.")).to_be_visible()
-    opens(page, "Club", "Neoprè", "Alumna").get_by_role("button", name="Lliura").click()
+    page.get_by_role("button", name=of("Lliura", "Neoprè", "Alumna")).click()  # a la graella
     expect(page.get_by_text("Lliurat.")).to_be_visible()
     assert EquipmentAssignment.objects.get(item=suit).status == "delivered"
     row.refresh_from_db()

@@ -65,7 +65,10 @@ def test_the_keeper_takes_out_a_wrong_assignment_with_a_reason(login_as, keeper,
     assert row.status == A.PLANNED
 
     response = client.post(treu(row), {"motiu": WHY})
-    assert (response.status_code, response["Location"]) == (303, page(row.activity))
+    assert (response.status_code, response["Location"]) == (
+        303,
+        f"{page(row.activity)}#participant-{row.enrolment_id}",
+    )
     row.refresh_from_db()
     assert row.status == A.CANCELLED
     entry = AuditEntry.objects.get(action=handover.STATUS_CHANGED)

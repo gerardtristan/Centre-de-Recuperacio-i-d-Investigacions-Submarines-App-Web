@@ -10,7 +10,7 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
 from apps.accounts.security import AREA_ADMIN
-from apps.activities.models import Enrolment
+from apps.activities.models import Activity, Enrolment
 from apps.activities.tests.test_attendance import a_session, enrolled
 from apps.core.models import Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
@@ -46,10 +46,10 @@ def key(enrolment, name="Jaquet"):
     return f"{enrolment.pk}-{kind(name).pk}"
 
 
-def asks(activity, *names):
+def asks(activity, *names, quantity=1):
     for name in names:
         ActivityTypicalEquipment.objects.create(
-            activity=activity, equipment_type=kind(name), quantity_per_participant=1
+            activity=activity, equipment_type=kind(name), quantity_per_participant=quantity
         )
 
 
@@ -99,7 +99,7 @@ def test_each_cell_says_what_was_asked_and_where_it_comes_from(manager, keeper):
     # El mateix, en la forma de la peça de la graella.
     shown = {
         file["nom"].split()[0]: [(c["estat"], c["detall"], c["nota"]) for c in file["celles"]]
-        for file in grid.piece(grid.build(activity, _with_material(activity)))["files"]
+        for file in grid.piece(grid.build(activity, _with_material(activity)), False)["files"]
     }
     code = f"{item.code} · M"
     silence, nothing = ("sense_resposta", "", ""), ("no_demanat", "", "")
@@ -166,7 +166,7 @@ def test_a_cell_assigns_delivers_and_returns(login_as, manager, keeper):  # noqa
     assert not EquipmentAssignment.objects.exists()
     response = client.post(url, {**data, "peca": large.pk})
     assert response.status_code == 303
-    assert response["Location"] == page(activity)
+    assert response["Location"] == f"{page(activity)}#participant-{student.pk}"
     row = EquipmentAssignment.objects.get()
     assert (row.enrolment, row.item) == (student, large)
     for action, status in (("lliura", "delivered"), ("retorna", "returned")):
@@ -253,3 +253,82 @@ def test_the_queries_do_not_grow_with_the_people(login_as, manager, keeper):  # 
     for name in ("Biel", "Carla", "Dora", "Emma"):
         join(name)
     assert queries() == one
+
+
+def pieces(activity, can_assign=True):
+    """{participant: la cel·la única, en la forma de la peça}."""
+    found = grid.piece(grid.build(activity, _with_material(activity)), can_assign)
+    return {row["nom"].split()[0]: row["celles"][0] for row in found["files"]}
+
+
+def test_a_cell_is_assigned_only_with_all_the_units(manager, keeper):  # noqa: F811
+    activity = outing(manager)
+    asks(activity, "Jaquet", quantity=2)
+    both, one, silent = (enrolled(activity, name) for name in ("Ana", "Biel", "Carla"))
+    says(both, size="M")
+    says(one, size="M")
+    for student in (both, both, one, silent):
+        assignments.assign_club(student, jacket(keeper), by=keeper)
+    found = cells(activity)
+    assert {name: (c["state"], c["have"], c["wanted"]) for (name, _k), c in found.items()} == {
+        "Ana": ("assigned", 2, 2),
+        "Biel": ("missing", 1, 2),
+        "Carla": ("assigned", 1, 1),  # no ha dit que en necessiti cap
+    }
+    shown = pieces(activity)["Biel"]
+    code = found["Biel", "Jaquet"]["rows"][0].item.code
+    assert (shown["estat"], shown["detall"]) == ("per_assignar", "1 de 2 · talla M")
+    assert shown["nota"] == f"{code} · M: Prevista"
+
+
+def test_the_headline_is_the_piece_that_counts(manager, keeper):  # noqa: F811
+    activity = outing(manager)
+    student = enrolled(activity, "Ana")
+    says(student, size="M")
+    broken, good = jacket(keeper), jacket(keeper)
+    row = assignments.assign_club(student, broken, by=keeper)
+    handover.mark_not_used(row, by=keeper)
+    assert pieces(activity)["Ana"]["estat"] == "per_assignar"  # n'hi falta una altra
+    assignments.assign_club(student, good, by=keeper)
+    shown = pieces(activity)["Ana"]
+    assert (shown["estat"], shown["detall"]) == ("club", f"{good.code} · M")
+    assert shown["nota"] == f"Prevista · {broken.code} · M: No s'ha fet servir"
+
+
+def test_when_the_activity_is_done_what_was_not_used_is_not_missing(manager, keeper):  # noqa: F811
+    activity = outing(manager)
+    student = enrolled(activity, "Ana")
+    says(student, size="M")
+    handover.mark_not_used(assignments.assign_club(student, jacket(keeper), by=keeper), by=keeper)
+    Activity.objects.filter(pk=activity.pk).update(status=Activity.Status.DONE)
+    activity.refresh_from_db()
+    assert cells(activity)["Ana", "Jaquet"]["state"] == "assigned"
+
+
+def test_the_grid_offers_the_next_step_only_to_who_can(login_as, manager, keeper):  # noqa: F811
+    activity = outing(manager)
+    student = enrolled(activity, "Ana")
+    says(student, size="M")
+    row = assignments.assign_club(student, jacket(keeper), by=keeper)
+    assert pieces(activity, can_assign=False)["Ana"]["accio"] is None
+    client = login_as(keeper, AREA_ADMIN)
+    for action, status in (("lliura", "delivered"), ("retorna", "returned")):
+        assert pieces(activity)["Ana"]["accio"]["camps"] == {action: row.pk}
+        html = main_of(client.get(page(activity)).content.decode())
+        assert (
+            f'name="{action}" value="{row.pk}"' in html and f'id="participant-{student.pk}"' in html
+        )
+        response = client.post(page(activity), {action: row.pk})
+        assert response["Location"] == f"{page(activity)}#participant-{student.pk}"
+        row.refresh_from_db()
+        assert row.status == status
+    assert pieces(activity)["Ana"]["accio"] is None
+
+
+def test_a_piece_that_cannot_be_given_warns_and_has_no_button(manager, keeper):  # noqa: F811
+    activity, item = outing(manager), jacket(keeper)
+    says(student := enrolled(activity, "Ana"), size="M")
+    assignments.assign_club(student, item, by=keeper)
+    inventory.change_status(item, "in_review", by=keeper)
+    shown = pieces(activity)["Ana"]
+    assert shown["alerta"] and shown["accio"] is None and "Peça en revisió" in shown["nota"]

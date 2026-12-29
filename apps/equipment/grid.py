@@ -6,11 +6,15 @@ Les columnes són els tipus de la llista de l'activitat (`typical.lines_for`) i 
 demanar o hi té, encara que ja no siguin a la llista. Cap consulta per persona ni per cel·la.
 
 `state` d'una cel·la:
-- `assigned`: hi té material per a l'activitat (`rows`), del club, del centre o propi;
+- `assigned`: té totes les unitats que calen (`have` de `wanted`), del club, del centre o pròpies;
 - `own`: va dir que porta el seu;
-- `missing`: va dir que el necessita i no en té cap d'assignat;
+- `missing`: va dir que el necessita i encara n'hi falten;
 - `unanswered`: se li demana i no va respondre, que no vol dir que en porti;
 - `none`: no se li demana.
+
+En calen les de la llista de l'activitat, si la persona ha dit que ho necessita; si no, una. Compten
+les previstes, les lliurades i les retornades; una que no s'ha fet servir, només quan l'activitat ja
+s'ha fet, que és la quantitat real (MT10) i no una peça per substituir.
 
 El material d'una classe de reforç (RN-M03-19) surt a `rows`, però no cobreix el de l'activitat.
 
@@ -22,7 +26,7 @@ from django.utils.formats import localize
 from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 
-from apps.activities.models import Enrolment
+from apps.activities.models import Activity, Enrolment
 
 from . import assignments
 from .measures import same_measure
@@ -33,6 +37,7 @@ from .typical import lines_for
 ASSIGNED, OWN, MISSING = "assigned", "own", "missing"
 UNANSWERED, NONE = "unanswered", "none"
 ORIGIN = EquipmentAssignment.Origin
+S = EquipmentAssignment.Status
 # Les paraules de la peça.
 FROM = {ORIGIN.CLUB: "club", ORIGIN.RENTED: "centre", ORIGIN.OWN: "propi"}
 WITHOUT = {
@@ -74,8 +79,15 @@ def what(row, need) -> str:
     return " · ".join(filter(None, parts))
 
 
-def _state(enrolment, need, rows, asked) -> str:
-    if any(row.session_id is None for row in rows):
+def counts(row, activity) -> bool:
+    if row.session_id is not None or row.status == S.CANCELLED:
+        return False
+    done = activity.status in (Activity.Status.DONE, Activity.Status.CLOSED)
+    return done or row.status != S.NOT_USED
+
+
+def _state(enrolment, need, complete, asked) -> str:
+    if complete:
         return ASSIGNED
     if need is not None and need.brings_own:
         return OWN
@@ -88,23 +100,27 @@ def _state(enrolment, need, rows, asked) -> str:
 
 def build(activity, enrolments) -> dict:
     """`{"types": [tipus], "people": [{"enrolment", "cells": [cel·la]}]}`; cada cel·la, `{"key",
-    "enrolment", "type", "need", "answer", "rows", "state"}`, en l'ordre de `types`. Cada fila porta
-    què és a `row.what` i, si no es pot fer servir, el perquè a `row.blocked` (CA-M03-12)."""
+    "enrolment", "type", "need", "answer", "rows", "have", "wanted", "state"}`, en l'ordre de
+    `types`. Cada fila porta si compta a `row.counts`, què és a `row.what` i, si no es pot fer
+    servir, el perquè a `row.blocked` (CA-M03-12)."""
     today, enrolments = timezone.localdate(), list(enrolments)
     shown = {enrolment.pk for enrolment in enrolments}
-    asked = {kind.pk: kind for kind, *_rest in lines_for(activity) if kind.active}
+    lines = [(kind, quantity) for kind, quantity in lines_for(activity) if kind.active]
+    asked = {kind.pk: kind for kind, _quantity in lines}
+    quantities = {kind.pk: quantity for kind, quantity in lines}
     types, needs, rows = dict(asked), {}, {}
     for need in needs_of(activity).filter(enrolment__in=shown):
         types.setdefault(need.equipment_type_id, need.equipment_type)
         needs[need.enrolment_id, need.equipment_type_id] = need
     for row in (
         EquipmentAssignment.objects.filter(activity=activity, enrolment__in=shown)
-        .exclude(status=EquipmentAssignment.Status.CANCELLED)
+        .exclude(status=S.CANCELLED)
         .select_related("activity", "session", "equipment_type", "item", "centre")
         .order_by("pk")
     ):
         types.setdefault(row.equipment_type_id, row.equipment_type)
         row.blocked = assignments.blocked(row, today)
+        row.counts = counts(row, activity)
         row.what = what(row, needs.get((row.enrolment_id, row.equipment_type_id)))
         rows.setdefault((row.enrolment_id, row.equipment_type_id), []).append(row)
     columns = [*asked.values()]
@@ -113,6 +129,10 @@ def build(activity, enrolments) -> dict:
     def cell(enrolment, kind):
         place = (enrolment.pk, kind.pk)
         need, given = needs.get(place), rows.get(place, [])
+        needs_it = need is not None and not need.brings_own
+        confirmed = enrolment.status == Enrolment.Status.CONFIRMED
+        wanted = quantities.get(kind.pk, 1) if needs_it and confirmed else 1
+        have = sum(row.counts for row in given)
         return {
             "key": f"{enrolment.pk}-{kind.pk}",
             "enrolment": enrolment,
@@ -120,7 +140,9 @@ def build(activity, enrolments) -> dict:
             "need": need,
             "answer": answer(need),
             "rows": given,
-            "state": _state(enrolment, need, given, kind.pk in asked),
+            "have": have,
+            "wanted": wanted,
+            "state": _state(enrolment, need, have >= wanted, kind.pk in asked),
         }
 
     people = [{"enrolment": e, "cells": [cell(e, kind) for kind in columns]} for e in enrolments]
@@ -134,9 +156,20 @@ def _as_asked(row, need) -> bool:
     return row.origin == ORIGIN.RENTED or bool(row.item and same_measure(row.item, need))
 
 
-def _piece_cell(cell) -> dict:
+def _action(rows) -> dict | None:
+    """El pas següent, d'una en una: primer, lliurar-les; després, retornar-les."""
+    for row in rows:
+        if row.status == S.PLANNED and not row.blocked:
+            return {"text": _("Lliura"), "url": "", "camps": {"lliura": row.pk}}
+    for row in rows:
+        if row.status == S.DELIVERED:
+            return {"text": _("Retorna"), "url": "", "camps": {"retorna": row.pk}}
+    return None
+
+
+def _piece_cell(cell, can_assign) -> dict:
     need, rows, state = cell["need"], cell["rows"], cell["state"]
-    main = next((row for row in rows if row.session_id is None), None)
+    main = next((row for row in rows if row.counts), None) if state == ASSIGNED else None
     if state == NONE and rows:  # només en té d'una classe de reforç
         main = rows[0]
     detail, notes = "", []
@@ -147,21 +180,25 @@ def _piece_cell(cell) -> dict:
             notes.append(cell["answer"])
     elif state == MISSING:
         detail = said(need)
+        if cell["wanted"] > 1:
+            units = _("%(have)s de %(wanted)s") % {"have": cell["have"], "wanted": cell["wanted"]}
+            detail = f"{units} · {detail}"
     notes += [f"{row.what}: {row.get_status_display()}" for row in rows if row is not main]
-    for row in rows:
-        if row.blocked:
-            notes.append(_("No es pot lliurar: %(why)s") % {"why": capfirst(row.blocked)})
+    notes += [str(capfirst(row.blocked)) for row in rows if row.blocked]
     return {
         "tipus": cell["type"].name,
         "estat": FROM[main.origin] if main else WITHOUT[state],
         "detall": detail,
         "nota": " · ".join(notes),
+        "alerta": any(row.blocked for row in rows),
+        "accio": _action([row for row in rows if row.session_id is None]) if can_assign else None,
         "url": "" if state == NONE and not rows else f"?casella={cell['key']}",
     }
 
 
-def piece(material) -> dict:
-    """El de `build`, per a la peça de la graella; les accions les hi posa la vista."""
+def piece(material, can_assign) -> dict:
+    """El de `build`, per a la peça de la graella; les accions de dalt les hi posa la vista. Amb MT6
+    (`can_assign`), cada cel·la porta el pas següent, que és el mateix POST que a la casella."""
 
     def note(enrolment):
         if enrolment.status == Enrolment.Status.CONFIRMED:
@@ -172,9 +209,10 @@ def piece(material) -> dict:
         "tipus": [{"nom": kind.name} for kind in material["types"]],
         "files": [
             {
+                "id": person["enrolment"].pk,
                 "nom": str(person["enrolment"].person),
                 "nota": note(person["enrolment"]),
-                "celles": [_piece_cell(cell) for cell in person["cells"]],
+                "celles": [_piece_cell(cell, can_assign) for cell in person["cells"]],
             }
             for person in material["people"]
         ],
