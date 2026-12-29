@@ -1198,3 +1198,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-146](ENC-146.md) | Comentaris i fitxers: la peça del fil, amb dades inventades | 29/12/2026 01:01 | 94c19452 | 103 i 29 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [ENC-144](ENC-144.md) | Inscripció presencial: els passos i el material, amb dades inventades | 29/12/2026 01:12 | 38a4322d | 102 i 34 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [ENC-146 (nucli)](ENC-146n.md) | Els fitxers que es poden adjuntar a un comentari, comprovats per dins | 29/12/2026 02:40 | 0c99b041 | 524 unitàries i 12 de navegador (les dels fitxers tocats) | [A comprovar] |
+| [ENC-146 (ajust)](ENC-146a.md) | Els formats dels comentaris es trien a «Ajustos» | 29/12/2026 03:30 | 2f7f7d3b, bbd6f21c | 4.545 unitàries i 26 de navegador (les dels fitxers tocats) | [A comprovar] |
