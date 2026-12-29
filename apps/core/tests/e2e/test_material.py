@@ -15,7 +15,7 @@ from apps.activities import cancellation
 from apps.activities.models import Activity
 from apps.activities.tests.helpers import an_outing
 from apps.activities.tests.test_attendance import a_session, enrolled
-from apps.equipment import assignments, handover, inventory, rentals, reviews
+from apps.equipment import assignments, handover, inventory, places, rentals, reviews
 from apps.equipment.models import (
     ActivityTypicalEquipment,
     CentreRate,
@@ -527,3 +527,42 @@ def test_enc_150_the_grid_says_where_each_thing_comes_from(
     assert EquipmentAssignment.objects.get(item=suit).status == "delivered"
     row.refresh_from_db()
     assert row.status == "planned"
+
+
+def test_enc_150_b_what_is_missing_is_assigned_at_once(page, live_server, transactional_db, review):
+    """Les accions en bloc diuen abans què faran i a quants; després, la graella ho ensenya."""
+    keeper = make_admin("material.prova", "equipment_manager", "courses_manager")
+    activity = an_outing(keeper)
+    jacket = EquipmentType.objects.get(name="Jaquet")
+    centre = DiveCentre.objects.create(name="Centre inventat")
+    CentreRate.objects.create(
+        centre=centre, label="Jaquet", equipment_type=jacket, cost_cents=1000,
+        member_price_cents=1200, valid_from=activity.starts_on, created_by=keeper,
+    )  # fmt: skip
+    places.set_usual_centre(activity.place, centre, by=keeper)
+    inventory.create_item(equipment_type=jacket, by=keeper, size="M")
+    for name in ("Alumna", "Benet", "Carla"):
+        EquipmentNeed.objects.create(
+            enrolment=enrolled(activity, name), equipment_type=jacket, brings_own=False, size="M"
+        )
+    login_admin(page, live_server.url, keeper.login)
+
+    url = reverse("administration:equipment_activity_assignments", args=[activity.pk])
+    page.goto(f"{live_server.url}{url}")
+    review("material-bloc-graella")
+    page.get_by_role("link", name="Assigna peces del club per talla").click()
+    window = page.get_by_role("dialog")
+    expect(window).to_contain_text("a 1 participant")
+    expect(window).to_contain_text("2 es queden per assignar")
+    review("material-bloc-club")
+    window.get_by_role("button", name="Assigna les peces").click()
+    expect(page.get_by_text("S'ha assignat 1 cosa.")).to_be_visible()
+    page.get_by_role("link", name="Els que falten, del centre de l'activitat").click()
+    expect(window).to_contain_text("a 2 participants")
+    review("material-bloc-centre")
+    window.get_by_role("button", name="Lloga'ls al centre").click()
+    expect(page.get_by_text("S'han assignat 2 coses.")).to_be_visible()
+    expect(page.get_by_role("link", name=of("Club", "Jaquet", "Alumna"))).to_be_visible()
+    expect(page.get_by_role("link", name=of("Centre", "Jaquet", "Carla"))).to_be_visible()
+    expect(page.get_by_role("link", name="Assigna peces del club")).to_have_count(0)
+    review("material-bloc-fet")

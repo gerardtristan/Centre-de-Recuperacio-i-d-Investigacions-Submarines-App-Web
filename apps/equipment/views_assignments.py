@@ -1,7 +1,8 @@
 """Material dels participants d'una activitat (ENC-006 b; T-M03-08, 09 i 12; P-M03-D): assignar
 material (del club, llogat o propi), lliurar-lo, retornar-lo, marcar-lo com a no fet servir i
 treure'n una assignació encara no lliurada, amb motiu (ENC-116). El d'una activitat és la pestanya
-«Material» de la seva fitxa (ENC-150): la graella (`grid`) i, amb `?casella=`, una sola cel·la.
+«Material» de la seva fitxa (ENC-150): la graella (`grid`), una sola cel·la (`?casella=`) i les
+accions en bloc (`?bloc=`, `bulk`).
 
 - Veure la pantalla: MT7 per a l'activitat (l'instructor, les seves sessions); sense, «no trobat».
 - Assignar, lliurar, retornar i treure: MT6; no fet servir: MT10. Els serveis els tornen a comprovar
@@ -23,7 +24,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from django.utils.translation import gettext_lazy
+from django.utils.translation import gettext_lazy, ngettext
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
@@ -33,7 +34,7 @@ from apps.core.money import EuroField
 from apps.core.permissions import has_perm, request_permissions
 from apps.core.quick_add import offer
 
-from . import assignments, grid, handover, rentals
+from . import assignments, bulk, grid, handover, rentals
 from .access import require
 from .detail import PARTICIPANTS
 from .measures import same_measure
@@ -93,7 +94,7 @@ class AssignForm(forms.Form):
             self.fields["origen"].initial = ORIGIN.RENTED
             self.fields["cost"].required = True
             self.fields["cost"].help_text = _("El que ha cobrat el centre.")
-        self.fields["inscripcio"].queryset = confirmed(activity)
+        self.fields["inscripcio"].queryset = bulk.confirmed(activity)
         self.fields["inscripcio"].label_from_instance = lambda e: str(e.person)
         kinds = EquipmentType.objects.filter(active=True)
         if cell:  # el participant i el tipus ja són triats
@@ -131,14 +132,6 @@ class AssignForm(forms.Form):
         if origin != ORIGIN.RENTED and data.get("cost") is not None:
             self.add_error("cost", _("Només per al material llogat."))
         return data
-
-
-def confirmed(activity):
-    return (
-        Enrolment.objects.filter(activity=activity, status=Enrolment.Status.CONFIRMED)
-        .select_related("person")
-        .order_by("person__last_name", "person__first_name", "pk")
-    )
 
 
 def _with_material(activity):
@@ -266,10 +259,41 @@ def _cell(request, material):
     raise Http404
 
 
+def _bulk(request, activity, action):
+    """«Els que falten, del centre» i «Assigna peces del club per talla» (ENC-150 b; MT6): primer
+    diu què farà; només es desa el que s'ha ensenyat (`bulk`)."""
+    if action not in (bulk.CENTRE, bulk.CLUB):
+        raise Http404
+    require(request.user, assignments.ASSIGN, activity)
+    error = ""
+    if request.method == "POST":
+        try:
+            done = bulk.confirm(activity, action, request.POST.get("pla", ""), by=request.user)
+        except ValidationError as wrong:
+            error = " ".join(wrong.messages)
+        else:
+            text = ngettext(
+                "S'ha assignat %(count)s cosa.", "S'han assignat %(count)s coses.", done
+            )
+            messages.success(request, text % {"count": done})
+            response = redirect("administration:equipment_activity_assignments", activity.pk)
+            response.status_code = 303
+            return response
+    context = {
+        "activity": activity,
+        "plan": bulk.plan(activity, action),
+        "error": error,
+        "can_see_price": has_perm(request.user, STUDENT_PRICE, activity),
+    }
+    return render(request, "equipment/activity_assignments_bulk.html", context)
+
+
 @never_cache
 @require_http_methods(["GET", "POST"])
 def activity_assignments_view(request, activity_id):
     activity = _activity_for(request, activity_id)
+    if (action := request.GET.get("bloc")) is not None:
+        return _bulk(request, activity, action)
     material = grid.build(activity, _with_material(activity))
     cell = _cell(request, material)
     perms = request_permissions(request)
@@ -311,6 +335,16 @@ def activity_assignments_view(request, activity_id):
         context["can_add"] = confirmed_one and cell["type"].active
         return render(request, "equipment/activity_assignments_cell.html", context)
     actions = []
+    if can_assign and any(
+        cell["state"] == grid.MISSING for person in material["people"] for cell in person["cells"]
+    ):
+        actions = [
+            {"text": text, "url": f"?bloc={action}", "dialeg": True}
+            for action, text in (
+                (bulk.CENTRE, _("Els que falten, del centre de l'activitat")),
+                (bulk.CLUB, _("Assigna peces del club per talla")),
+            )
+        ]
     if can_rent:
         url = reverse("administration:equipment_rental_list", args=[activity.pk])
         actions.append(

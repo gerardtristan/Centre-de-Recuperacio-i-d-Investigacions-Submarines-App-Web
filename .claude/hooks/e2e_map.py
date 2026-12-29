@@ -684,6 +684,7 @@ MAP = {
     "test_material.py": (
         "apps/equipment/views*.py",
         "apps/equipment/grid.py",  # ENC-150
+        "apps/equipment/bulk.py",
         "apps/equipment/admin_urls.py",
         "templates/equipment/*",
     ),
