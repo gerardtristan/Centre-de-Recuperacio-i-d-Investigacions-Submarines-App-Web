@@ -1,9 +1,9 @@
 {% extends "base_admin.html" %}
 {% load i18n static payments_money %}
-{# ENC-144 (decisió 134; design-system §6.47): inscripció presencial per passos (AC5 sobre l'activitat). Seguretat i privacitat: res no es desa fins a «Confirma la inscripció»; el que s'escriu és a la sessió del servidor, mai a l'adreça ni al títol de la pàgina; la cerca de persones només torna el nom i el número; el club no accepta cap consentiment per ningú, i no es demana cap document ni cap dada de salut. Qui encara no té fitxa s'inscriu al formulari de la fitxa de l'activitat. Tot es torna a comprovar al servidor en confirmar. #}
+{# ENC-144 (decisió 134; design-system §6.47): inscripció presencial per passos (AC5 sobre l'activitat). Seguretat i privacitat: res no es desa fins a «Confirma la inscripció»; el que s'escriu és a la sessió del servidor, mai a l'adreça ni al títol de la pàgina; la cerca de persones només torna el nom i el número; el club no accepta cap consentiment per ningú, i no es demana cap document ni cap dada de salut. Tot es torna a comprovar al servidor en confirmar. #}
 {% block title %}{% translate "Inscripció presencial" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
-{% block estils %}<link rel="stylesheet" href="{% static 'css/inscripcio.css' %}">{% if step == "persona" %}<script src="{% static 'js/selector-persones.js' %}" defer></script>{% endif %}{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/inscripcio.css' %}">{% if step == "persona" and not creating %}<script src="{% static 'js/selector-persones.js' %}" defer></script>{% endif %}{% endblock %}
 {% block content %}
   <p class="etiqueta-seccio">{{ activity.title }}</p>
   <h1>{% translate "Inscripció presencial" %}</h1>
@@ -13,14 +13,29 @@
   {% else %}
   {% include "core/_passos.html" %}
   {% if step == "persona" %}
-    <h2>{% translate "Qui s'inscriu?" %}</h2>
-    <p class="text-2">{% translate "Busca-la primer: si ja és sòcia o ja té fitxa, s'inscriu amb el preu que li toca i no se'n crea cap de nova." %}{% if not activity.open_to_non_members %} {% translate "Aquesta activitat és només per a socis." %}{% endif %}</p>
-    {% if error %}<div class="avis avis-error" role="alert">{{ error }}</div>{% endif %}
+    {% if creating %}
+      <h2>{% translate "Un no soci nou" %}</h2>
+      <p class="text-2">{% translate "Per a qui encara no té fitxa al club. No es crea fins que confirmes la inscripció; llavors rep al correu la invitació per activar el seu compte." %} <a href="?nou=0">{% translate "Busca una persona que ja té fitxa" %}</a></p>
+    {% else %}
+      <h2>{% translate "Qui s'inscriu?" %}</h2>
+      <p class="text-2">{% translate "Busca-la primer: si ja és sòcia o ja té fitxa, s'inscriu amb el preu que li toca i no se'n crea cap de nova." %}{% if not activity.open_to_non_members %} {% translate "Aquesta activitat és només per a socis." %}{% endif %}</p>
+      {% if error %}<div class="avis avis-error" role="alert">{{ error }}</div>{% endif %}
+    {% endif %}
     <form class="formulari" method="post" novalidate>
       {% csrf_token %}
-      {% url 'administration:activity_desk_person_search' activity.pk as person_search %}
-      {% include "_selector_persones.html" with id="persona-presencial" nom="persona" etiqueta=_("Persona") url=person_search triada=chosen %}
-      <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Continua" %}</button></div>
+      {% if creating %}
+        {% include "_errata.html" %}
+        {% for field in form.shown_fields %}{% include "accounts/_camp.html" %}{% endfor %}
+        {% if form.child %}{% include "activities/_representant.html" with fields=form.guardian_fields %}{% endif %}
+      {% else %}
+        {% url 'administration:activity_desk_person_search' activity.pk as person_search %}
+        {% include "_selector_persones.html" with id="persona-presencial" nom="persona" etiqueta=_("Persona") url=person_search triada=chosen %}
+        {% if guardian %}{% include "activities/_representant.html" with fields=guardian %}{% endif %}
+      {% endif %}
+      <div class="accions">
+        <button class="boto boto-principal" type="submit">{% translate "Continua" %}</button>
+        {% if not creating and activity.open_to_non_members %}<a class="boto" href="?nou=1">{% translate "Crea un no soci" %}</a>{% endif %}
+      </div>
     </form>
   {% elif step == "material" %}
     {% include "core/inscripcio/_material.html" %}
@@ -47,6 +62,7 @@
         <h2>{% translate "Què es desarà" %}</h2>
         <dl>
           <div><dt>{% translate "Persona" %}</dt><dd>{{ name }}</dd></div>
+          {% if signed_on %}<div><dt>{% translate "Política de privacitat signada en paper" %}</dt><dd>{{ signed_on|date:"d/m/Y" }}</dd></div>{% endif %}
           {% for m in material %}<div><dt>{{ m.nom }}</dt><dd>{% if m.tria == "own" %}{% translate "El porta" %}{% else %}{% translate "El necessita" %}{% endif %}{% if m.mida %} · {% if m.mida_tipus == "litres" %}{% blocktranslate with n=m.mida %}{{ n }} litres{% endblocktranslate %}{% else %}{% blocktranslate with n=m.mida %}talla {{ n }}{% endblocktranslate %}{% endif %}{% endif %}</dd></div>{% empty %}<div><dt>{% translate "Material" %}</dt><dd>{% translate "No en cal" %}</dd></div>{% endfor %}
           <div><dt>{% translate "Informació d'activitats" %}</dt><dd>{% if no_information %}{% translate "No en vol rebre" %}{% else %}{% translate "Sense canvis" %}{% endif %}</dd></div>
         </dl>
@@ -65,6 +81,7 @@
       </div>
     </form>
   {% endif %}
+  {% if draft %}<form method="post"><p>{% csrf_token %}<button class="boto boto-text" type="submit" name="descarta" value="1">{% translate "Descarta-la i comença de nou" %}</button></p></form>{% endif %}
   {% endif %}
   {% if detail_link %}<p class="enllacos"><a href="{% url 'administration:activity_detail' activity.pk %}">{% translate "Tornar a l'activitat" %}</a></p>{% endif %}
 {% endblock %}

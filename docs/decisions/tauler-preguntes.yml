@@ -214,6 +214,28 @@ opcions:
       persones. Si es vol dir el motiu, B és la manera de fer-ho sense ensenyar cap nota.
     data: 2026-12-29
 
+  P-1305:
+    opcions:
+      A: "No: cap pantalla en parla, i es comprova fora de la plataforma, com el certificat mèdic."
+      B: "Sí, un «lliurada» sense contingut a la inscripció, només a les activitats que es marquin que la demanen."
+      C: "Sí, però només com a requisit de la fitxa de l'activitat (un text), sense dir qui l'ha lliurada."
+    recomanada: A
+    perque: >-
+      El club va decidir no tenir cap dada de salut a la plataforma (P-07). Saber qui l'ha lliurada en diu poc,
+      però obliga a decidir qui ho veu i quant de temps es guarda.
+    data: 2026-12-29
+
+  P-1306:
+    opcions:
+      A: "No: cal el paper signat, i se'n desa la data."
+      B: "Sí: l'accepta en activar el compte des de la invitació; fins llavors, la inscripció surt marcada."
+      C: "Sí, i la pot acceptar també des de l'enllaç per pagar, per a qui no crea el compte."
+    recomanada: A
+    perque: >-
+      És com ja funciona el taulell. B demana canviar la pàgina de la invitació i decidir què passa si la
+      persona no crea mai el compte; es pot afegir després sense tocar cap inscripció feta.
+    data: 2026-12-29
+
   P-1298:
     opcions:
       A: "Fins que la persona envia una altra sol·licitud o es fa sòcia."

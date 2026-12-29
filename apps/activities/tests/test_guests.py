@@ -57,6 +57,7 @@ def data(**fields):
         "last_name": "Convidada",
         "contact_email": EMAIL,
         "accept_privacy": True,
+        "privacy_signed_on": datetime.date(2026, 12, 1),  # només compta al taulell (ENC-144)
         "birth_date": datetime.date(1990, 5, 1),
         **fields,
     }

@@ -43,6 +43,12 @@
 - **Consentiments:** l'administració no els accepta per ningú. Es registra «signat en paper» amb la data, o s'envien a la persona amb la invitació. La declaració de salut, si cal, només com a lliurada sí o no.
 - **PR:** (a) el pas de material al formulari d'ara (es pot fer de seguida); (b) els passos i la persona nova, després de l'ENC-140.
 - **Criteris d'acceptació:** (1) el resultat és el mateix que si s'hi apunta la persona: necessitats, preu i càrrec pendent; (2) tornar enrere no perd res; (3) no es desa res fins a «Confirma la inscripció»; (4) un menor demana el representant; (5) amb l'activitat plena, ofereix la llista d'espera; (6) amb AC5 «les seves activitats», només en aquestes.
+- **Com s'ha fet (29/12/2026):** la pantalla és `activitats/<número>/inscripcio-presencial/`, i a la fitxa de l'activitat hi ha un botó en lloc dels dos formularis. Partit en (a), els passos per a qui ja té fitxa, i (b), el no soci nou, el representant i treure els dos formularis: així cap pas no s'ha de refer després.
+  - **«Crea un no soci»**, no «Crea un usuari» (decisió [136](../../decisions/136-qui-no-es-soci-es-diu-no-soci.md)). La persona neix en confirmar, amb la inscripció i la invitació, a la mateixa transacció.
+  - **El que s'escriu viatja a la sessió del servidor,** mai a l'adreça, i s'esborra en confirmar, en descartar-ho o quan la sessió caduca. Cada pas fa la inscripció amb el servei de sempre i la desfà: el preu, els errors i la llista d'espera són els que sortiran en confirmar.
+  - **El material surt sense preu.** Inscriure's només crea el càrrec de la inscripció; el d'un lloguer neix quan es confirma (RN-M03-11, apagat). El resum de la imatge, amb 45 € de material, diria un import que no es cobra.
+  - **Consentiments:** només «signat en paper», amb la data, que va al registre d'activitat. Enviar-los amb la invitació no es pot fer encara, perquè en crear el compte no s'accepta res ([P-1306](../../decisions/pendents.md)). La declaració de salut no té on desar-se i no surt ([P-1305](../../decisions/pendents.md)).
+  - **Queda per al nucli i el menú:** AC5 encara no es pot donar amb l'abast «les seves activitats» (`apps/core/permission_catalog.py` només hi admet «tot»). Tots els passos i la cerca ja el compleixen. I la pantalla encara no marca cap entrada del menú (`apps/accounts/navigation.py`).
 
 <a id="enc-145"></a>
 ## ENC-145 · Historial de baixes · PILOT · S · `risc:baix`

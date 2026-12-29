@@ -1,5 +1,6 @@
 """Tasques de la cua del 02 (decisió 012). La lògica és als serveis; aquí només hi ha la crida."""
 
+from django.core.management import call_command
 from procrastinate.contrib.django import app
 
 from . import cancellation, card_photos, deadlines, notifications, sessions, states
@@ -49,3 +50,11 @@ def send_reminders(timestamp: int) -> None:
 @app.task(name="activities.purge_card_photos", queue="maintenance")
 def purge_card_photos(timestamp: int) -> None:
     card_photos.purge_expired()
+
+
+# Cada hora: esborra les sessions caducades. Una inscripció presencial a mig fer (ENC-144) hi guarda
+# el que s'ha escrit d'una persona que potser no s'arriba a inscriure.
+@app.periodic(cron="25 * * * *")
+@app.task(name="activities.forget_expired_sessions", queue="maintenance")
+def forget_expired_sessions(timestamp: int) -> None:
+    call_command("clearsessions")

@@ -5,8 +5,9 @@ RN-M02-11, decisió 021, RN-30 a RN-33 de la 00; CA-M02-10 i CA-M02-11).
 
 - **Convidat** (`by=None`): el visitant del formulari públic, sense compte. La vista és pública i
   ho declara; aquí l'actor del registre és «sense identificar».
-- **Presencial** (`by` = un compte amb AC5): qui atén la persona al club. El consentiment queda
-  registrat amb aquest compte.
+- **Presencial** (`by` = un compte amb AC5 per a aquesta activitat): qui atén la persona al club.
+  No accepta la política de privacitat per ningú: registra el dia que la persona la va signar en
+  paper (`privacy_signed_on`; ENC-144, decisió 134). El consentiment queda amb aquest compte.
 
 En tots dos casos: l'activitat ha de ser oberta a no socis (si no, el missatge diu com fer-se
 soci, CA-M02-10); dades mínimes (nom, cognoms, correu i data de naixement, RN-M01-53);
@@ -31,6 +32,9 @@ s'inscriu al taulell, amb les dades i l'autorització del representant (`guardia
 se'n desa ni correu ni telèfon: tots els correus van al representant (`members.recipients`), que és
 qui accepta la política de privacitat. `record_guardian` el registra o el corregeix en una
 inscripció que ja hi és.
+
+`answers`: les respostes ja validades d'altres mòduls (el material del 03), com a
+`enrolment.enrol`.
 
 **Fora d'aquesta peça:** les pantalles i el límit de
 peticions del formulari públic (vistes).
@@ -62,6 +66,9 @@ ADULT_PROPOSAL = (
 LINK_ACTOR = audit.system("activities.guest_enrolment")
 FIELDS = ("first_name", "last_name", "contact_email", "phone", "birth_date")
 BIRTH_DATE_REQUIRED = _lazy("Escriu la data de naixement.")
+PRIVACY_SIGNED_REQUIRED = _lazy(
+    "Escriu el dia que ha signat en paper la política de privacitat. No pot ser posterior a avui."
+)
 BIRTH_DATE_HELP = _lazy("Per comprovar l'edat mínima de l'activitat. No es mostra a ningú més.")
 
 
@@ -76,7 +83,7 @@ def too_young(activity, birth_date) -> str:
     return ""
 
 
-def _clean(activity, data, now=None) -> dict:
+def _clean(activity, data, now=None, *, desk=False) -> dict:
     fields = {key: data.get(key) for key in FIELDS if data.get(key) not in (None, "")}
     if fields.get("birth_date") is None:
         raise ValidationError(BIRTH_DATE_REQUIRED)
@@ -93,18 +100,22 @@ def _clean(activity, data, now=None) -> dict:
             )
     if message := too_young(activity, fields["birth_date"]):
         raise ValidationError(message)
-    if data.get("accept_privacy") is not True:
+    if desk:
+        signed_on = data.get("privacy_signed_on")
+        if signed_on is None or signed_on > timezone.localdate(now):
+            raise ValidationError(PRIVACY_SIGNED_REQUIRED)
+    elif data.get("accept_privacy") is not True:
         raise ValidationError(_("Cal acceptar la política de privacitat."))
     return fields
 
 
-def enrol_guest(activity, data, *, by=None, now=None, request=None) -> Enrolment:
-    """Crea la persona i la inscriu. `data`: els camps de `FIELDS` i `accept_privacy`; per a un
-    menor de 14 anys, també `guardian_name`, `guardian_email`, `guardian_phone` i
-    `guardian_authorised`."""
+def enrol_guest(activity, data, *, by=None, answers=None, now=None, request=None) -> Enrolment:
+    """Crea la persona i la inscriu. `data`: els camps de `FIELDS` i `accept_privacy` (al
+    taulell, `privacy_signed_on`); per a un menor de 14 anys, també `guardian_name`,
+    `guardian_email`, `guardian_phone` i `guardian_authorised`."""
     desk = by is not None
     if desk:
-        permissions.require(by, permissions.ENROL_IN_PERSON)
+        permissions.require(by, permissions.ENROL_IN_PERSON, activity, request=request)
     text = consents.current_text(PRIVACY)
     if text is None:
         raise ValidationError(_("Ara no es poden fer inscripcions. Torna-ho a provar més tard."))
@@ -119,7 +130,7 @@ def enrol_guest(activity, data, *, by=None, now=None, request=None) -> Enrolment
                     "de fer soci del club."
                 )
             )
-        fields = _clean(locked, data, now)
+        fields = _clean(locked, data, now, desk=desk)
         child = guardians.under_14(fields["birth_date"], timezone.localdate(now))
         if child and not desk:
             raise enrolments.GuardianNeeded(guardians.CONTACT_CLUB)
@@ -133,11 +144,13 @@ def enrol_guest(activity, data, *, by=None, now=None, request=None) -> Enrolment
             by=actor,
             request=request,
             given_by=Consent.GivenBy.GUARDIAN if child else Consent.GivenBy.PERSON,
+            source={"signed_on_paper": data["privacy_signed_on"].isoformat()} if desk else None,
         )
         channel = Enrolment.Channel.DESK if desk else Enrolment.Channel.GUEST
         row = enrolments.enrol(
-            locked, person, channel=channel, actor=actor, guardian=data, now=now, request=request
-        )
+            locked, person, channel=channel, actor=actor, answers=answers, guardian=data, now=now,
+            request=request,
+        )  # fmt: skip
         if row.charge_id:
             # T-DX-265 (P-944, B): qui omple el formulari o el taulell pot no ser la persona.
             guest_links.create(person, row.charge, by=LINK_ACTOR, request=request, third_party=True)

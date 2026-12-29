@@ -24,7 +24,7 @@ from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.members.models import Member
 from conftest import PASSWORD, CommittedDataTestCase, run_together, send_new_invitations
 
-from .helpers import a_member, an_open_outing
+from .helpers import a_member, an_open_outing, at_the_desk, desk_url
 from .test_enrolment import _committed_manager
 from .test_guests import EMAIL, data
 
@@ -166,12 +166,10 @@ def test_3_an_email_with_an_account_gets_none_and_the_screen_says_the_same(
 ):
     Account.objects.create_personal(a_guest(contact_email="titular@example.org"), EMAIL, PASSWORD)
     client = login_as(manager, AREA_ADMIN)
-    url = reverse("administration:activity_detail", args=[outing.pk])
     pages = []
     for email in (EMAIL, "lliure@example.org"):
-        post = {f"presencial-{key}": v for key, v in data(contact_email=email).items()}
-        response = client.post(url, {**post, "inscripcio_presencial": "1"}, follow=True)
-        assert response.redirect_chain
+        assert at_the_desk(client, outing, **data(contact_email=email)).status_code == 303
+        response = client.get(desk_url(outing))
         pages.append(re.findall(r'role="status">([^<]+)<', response.content.decode()))
     assert pages[0] == pages[1] != []
     assert not sent().exists() and sent("lliure@example.org").count() == 1

@@ -223,10 +223,11 @@ def desk_url(activity, step=""):
     return reverse("administration:activity_desk_enrolment", args=args)
 
 
-def at_the_desk(client, activity, person, *, material=None, options=None):
-    """La inscripció presencial, pas a pas (ENC-144), d'una persona que ja té fitxa. Torna la
-    primera resposta amb errors o la de «Confirma la inscripció»."""
-    response = client.post(desk_url(activity), {"persona": person})
+def at_the_desk(client, activity, person=None, *, material=None, options=None, **data):
+    """La inscripció presencial, pas a pas (ENC-144): una persona que ja té fitxa o les dades d'una
+    de nova. Torna la primera resposta amb errors o la de «Confirma la inscripció»."""
+    first = desk_url(activity) + ("" if person else "?nou=1")
+    response = client.post(first, {"persona": person, **data} if person else data)
     if response.status_code != 303:
         return response
     client.post(desk_url(activity, "material"), material or {})
