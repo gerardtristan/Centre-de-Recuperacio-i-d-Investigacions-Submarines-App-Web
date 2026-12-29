@@ -160,9 +160,9 @@ def entries_of(client, group):
     return menu(client.get(reverse("administration:home"))).get(group, [])
 
 
-def test_expenses_and_material_prices_are_one_entry_each(login_as, make_admin):  # noqa: F811
-    """T-DX-341 i 342 (P-1126 A, P-1127 B): una entrada per conjunt, amb les seves pestanyes; qui
-    no en pot obrir cap no la veu."""
+def test_expenses_are_one_entry_and_material_has_one_per_screen(login_as, make_admin):  # noqa: F811
+    """T-DX-341 (P-1126 A): «Despeses» és una entrada amb pestanyes. ENC-152 (decisió 134):
+    «Tarifes i plantilles» desapareix; cada pantalla del material és una entrada."""
     treasurer = login_as(make_admin(Role.Code.TREASURER), AREA_ADMIN)
     expenses = entries_of(treasurer, "Despeses i ajuts")
     assert "Despeses" in expenses
@@ -170,13 +170,13 @@ def test_expenses_and_material_prices_are_one_entry_each(login_as, make_admin): 
 
     keeper = login_as(make_admin(Role.Code.EQUIPMENT_MANAGER), AREA_ADMIN)
     material = entries_of(keeper, "Material")
-    assert "Tarifes i plantilles" in material
-    assert not {"Cost d'ús", "Centres i tarifes", "Material típic"} & set(material)
-    for kept in ("Inventari", "Material dels participants", "Revisions", "Informes"):
+    assert not {"Tarifes i plantilles", "Centres i tarifes", "Material típic"} & set(material)
+    for kept in ("Llistes de material", "Centres de busseig", "Material dels participants"):
         assert kept in material, kept
 
     instructor = login_as(make_admin(Role.Code.INSTRUCTOR), AREA_ADMIN)
-    assert "Tarifes i plantilles" not in entries_of(instructor, "Material")
+    kept = ["Informes", "Material dels participants"]  # P-1380
+    assert entries_of(instructor, "Material") == kept
     assert "Despeses" not in entries_of(instructor, "Despeses i ajuts")
 
 

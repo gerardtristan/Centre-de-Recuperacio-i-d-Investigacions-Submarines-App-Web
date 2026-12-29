@@ -40,18 +40,20 @@ def shoot_menu(page, live_server, request, name):
     return sidebar
 
 
-def test_the_material_group_has_its_two_entries(page, live_server, transactional_db, request):
+def test_the_material_group_has_its_entries(page, live_server, transactional_db, request):
     """T-DX-322: «Material» (Informes i Cost d'ús) és un grup, entre «Activitats» i els diners."""
     admin = make_admin("admin.fasea", "administrator", "treasurer")
     login_admin(page, live_server.url, admin.login)
     sidebar = shoot_menu(page, live_server, request, "menu-material")
     menu = groups_and_entries(sidebar)
     assert menu["Material"] == [
-        "Inventari",  # ENC-006 (a)
-        "Material dels participants",  # ENC-006 (b)
-        "Revisions",  # ENC-006 (c)
+        "Inventari",  # ENC-006 (a); l'ordre és el de l'ENC-152
+        "Cost d'ús",
+        "Llistes de material",
+        "Centres de busseig",
+        "Revisions",
         "Informes",
-        "Tarifes i plantilles",  # T-DX-342: tres pestanyes
+        "Material dels participants",
     ]
     expect(sidebar.locator("details summary").nth(3)).to_have_text("Material")
 
