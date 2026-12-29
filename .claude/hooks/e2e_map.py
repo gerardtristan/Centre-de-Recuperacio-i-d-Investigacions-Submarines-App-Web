@@ -1050,6 +1050,7 @@ MAP = {
     # ENC-131: la fitxa d'un pagament.
     "test_fitxa_pagament_enc131.py": (
         "apps/payments/payment_detail_views.py",
+        "templates/payments/receipt.html",
         "templates/payments/_attempt_status.html",
         "templates/payments/payment_detail.html",
         "templates/payments/payments.html",

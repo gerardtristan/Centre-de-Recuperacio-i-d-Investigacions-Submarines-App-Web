@@ -208,7 +208,8 @@ def receipt_view(request, attempt_id):
     return _render_receipt(request, receipt, back)
 
 
-def _render_receipt(request, receipt, back, guest=False):
+def _render_receipt(request, receipt, back, guest=False, **admin):
+    """`admin`: la plantilla base, el concepte i si surt la nota, quan l'obre l'administració."""
     attempt, charge = receipt.attempt, receipt.attempt.charge
     # RN-M05b-19 i P-138: la d'una transferència és la del càrrec, que no canvia (RN-T20).
     transfer = attempt.method == PaymentAttempt.Method.TRANSFER
@@ -221,6 +222,10 @@ def _render_receipt(request, receipt, back, guest=False):
         "club_tax_id": settings.CLUB_TAX_ID,
         "back": back,
         "guest": guest,
+        "base": "base.html",
+        "concept": charge.concept,
+        "note": True,
+        **admin,
     }
     return render(request, "payments/receipt.html", context)
 

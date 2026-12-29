@@ -71,6 +71,7 @@ from apps.core.imports import bank_statement, statement_lines
 from apps.core.listing import Listing, ListingForm, between
 from apps.core.models import AuditEntry, Department
 from apps.core.permissions import has_perm, permission_required
+from apps.members.physical_cards import concept_field
 from apps.payments.listings import NAMES, person_name, search
 
 from . import entry_views, exports, reconciliation, services, settlements
@@ -407,7 +408,7 @@ def _found_lines(states, data, *, names):
     if not data.get("q"):
         return states
     links = StatementLineState.proposed_charges.through.objects
-    text = F("charge__concept")
+    text = concept_field("charge__", names)  # P-1295
     if names:
         text = Concat(text, Value(" "), person_name("charge__person__"))
     of_line = links.filter(statementlinestate=OuterRef("pk")).values("statementlinestate")

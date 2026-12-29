@@ -5,7 +5,8 @@ intents del mateix càrrec i les accions que ja hi ha.
   seva ruta, que torna a comprovar el permís i les guardes.
 - Cap nom sense P4 (P-247): ni el pagador, ni qui ha revisat, conciliat o registrat a mà, ni la
   nota d'una revisió, que és text lliure. `payer` i els passos arriben buits a la plantilla;
-  `charge` hi arriba sencer, i la plantilla no en llegeix la persona.
+  `charge` hi arriba sencer, i la plantilla no en llegeix ni la persona ni el concepte, que és a
+  `concept`: el del carnet físic porta el número de soci (P-1295).
 - Cada pas surt d'una hora desada. L'intent no guarda quan canvia d'estat: ho diu el registre
   d'activitat (`attempts.transition`). Sense hora desada, el pas no surt.
 - Els motius escrits per una persona (anul·lar, tornar, registrar a mà) no surten mai. Cap número
@@ -13,6 +14,7 @@ intents del mateix càrrec i les accions que ja hi ha.
 
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
@@ -23,6 +25,7 @@ from apps.core.charges import euros
 from apps.core.models import AuditEntry, Charge
 from apps.core.permissions import has_perm, permission_required, request_permissions
 from apps.equipment.models import EquipmentAssignment
+from apps.members.physical_cards import shown_concept
 from apps.treasury.models import Movement, Reconciliation, TransferReference
 
 from . import providers, refunds, resend, transfers
@@ -35,6 +38,7 @@ from .models import (
     RefundRequest,
 )
 from .payment_admin_views import NAMES, VIEW, _notes
+from .views import _render_receipt
 
 M, S = PaymentAttempt.Method, PaymentAttempt.Status
 # Els estats que no són un pas endavant: la marca d'avís, no la de fet.
@@ -69,6 +73,7 @@ def payment_view(request, attempt_id):
     context = {
         "attempt": attempt,
         "charge": charge,
+        "concept": shown_concept(charge, names),
         "amount": euros(attempt.amount_cents),
         "payer": charge.person if names else None,
         "activity": _activity(charge),
@@ -87,6 +92,24 @@ def payment_view(request, attempt_id):
         "own_refund": can_refund and own,
     }
     return render(request, "payments/payment_detail.html", context)
+
+
+@never_cache
+@permission_required(VIEW)
+@require_GET
+def receipt_view(request, attempt_id):
+    """«Veure el rebut» (P-1294 B, decisió 137; RN-M05b-19): el document que té qui paga, amb els
+    mateixos permisos que la fitxa. Sense rebut o inexistent, «no trobat». Sense P4, sense la nota
+    d'una anul·lació, que és text lliure (P-247)."""
+    receipt = get_object_or_404(
+        Receipt.objects.select_related("attempt__charge__department"), attempt_id=attempt_id
+    )
+    names = has_perm(request.user, NAMES)
+    concept = shown_concept(receipt.attempt.charge, names)
+    back = reverse("administration:payments_detail", args=[attempt_id])
+    return _render_receipt(
+        request, receipt, back, base="base_admin.html", concept=concept, note=names
+    )
 
 
 def _entries(action, target):

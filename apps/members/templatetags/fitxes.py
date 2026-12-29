@@ -6,6 +6,8 @@ identificador a l'HTML. Tampoc no s'enllaça qui no té fitxa (`non_members.has_
 Una persona anonimitzada surt amb la seva referència («A-NNNN») i mai amb enllaç. Amb un segon
 argument, el text que es veu és aquell (p. ex. «Cognoms, Nom» en un llistat ordenat per cognoms).
 `{% activitat a %}` fa el mateix amb el títol d'una activitat i la seva fitxa (AC7).
+`{% concepte c %}` és el concepte d'un càrrec; sense P4, el del carnet físic no porta el número de
+soci (P-1295).
 
 L'enllaç és un ajut, no el control: la fitxa torna a comprovar el permís. Els permisos surten de
 `request_permissions`, que els calcula una vegada per petició. Si la persona és sòcia es mira amb
@@ -19,7 +21,7 @@ from django.utils.html import format_html
 from apps.core.models import Person
 from apps.core.permissions import has_perm, request_permissions
 
-from .. import non_members, roster
+from .. import non_members, physical_cards, roster
 from ..permissions import P24
 
 register = template.Library()
@@ -57,3 +59,8 @@ def activitat(context, activity):
     if _can(context, ACTIVITY):
         return _link("administration:activity_detail", activity.pk, activity.title)
     return activity.title
+
+
+@register.simple_tag(takes_context=True)
+def concepte(context, charge):
+    return physical_cards.shown_concept(charge, _can(context, roster.LIST))

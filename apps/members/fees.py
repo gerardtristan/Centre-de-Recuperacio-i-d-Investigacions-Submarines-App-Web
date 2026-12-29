@@ -459,7 +459,9 @@ def generate_due_fees(today=None, *, by=None) -> list[AnnualFee]:
 def send_due_reminders(today=None) -> int:
     """Envia el recordatori més recent que toca a cada quota pendent i que encara no s'ha enviat
     (Q-061). Si la tasca no ha corregut un dia, el recordatori es recupera mentre no arriba el
-    següent; els anteriors perduts no s'envien tard."""
+    següent; els anteriors perduts no s'envien tard. Amb un pagament «a revisar», s'espera."""
+    from apps.payments import checkout  # el 05b importa aquest mòdul
+
     today = today or local_today()
     offsets = values.fee_reminder_offsets()
     pending = AnnualFee.objects.filter(
@@ -467,8 +469,13 @@ def send_due_reminders(today=None) -> int:
         charge__status=Charge.Status.PENDING,
         member__status__in=REVIEWED,
     ).select_related("member__person", "charge")
+    # MAN-75: la pantalla hi diu «No tornis a pagar». No queda com a enviat: quan es resolgui, si
+    # encara toca, surt.
+    under_review = checkout.under_review([fee.charge_id for fee in pending])
     sent = 0
     for fee in pending:
+        if fee.charge_id in under_review:
+            continue
         reached = [o for o in offsets if fee.due_on + datetime.timedelta(days=o) <= today]
         if not reached:
             continue

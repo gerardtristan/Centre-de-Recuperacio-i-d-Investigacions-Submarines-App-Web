@@ -10,7 +10,7 @@
   </header>
   <dl class="dades-soci">
     <div><dt>{% translate "Qui paga" %}</dt><dd>{% persona charge.person %}{% if number %} · <span class="codi">{% blocktranslate %}Soci {{ number }}{% endblocktranslate %}</span>{% endif %}</dd></div>
-    <div><dt>{% translate "Concepte" %}</dt><dd>{{ charge.concept }}</dd></div>
+    <div><dt>{% translate "Concepte" %}</dt><dd>{% concepte charge %}</dd></div>
     <div><dt>{% translate "Import" %}</dt><dd><span class="import">{{ amount }}</span></dd></div>
     <div><dt>{% translate "Estat" %}</dt><dd>{% include "members/_charge_status.html" %}</dd></div>
   </dl>
