@@ -355,7 +355,7 @@ ACTION_LABELS = {
     "activities.session.updated": _("Sessió canviada"),
     "activities.waitlist.moved": _("Posició a la llista d'espera canviada"),
     # Material
-    "equipment.activity_typical_changed": _("Material típic d'una activitat canviat"),
+    "equipment.activity_typical_changed": _("Material d'una activitat canviat"),
     "equipment.assignment_created": _("Material assignat"),
     "equipment.assignment_days_changed": _("Dies d'una assignació de material canviats"),
     "equipment.assignment_released": _("Assignació de material cancel·lada"),
@@ -380,7 +380,7 @@ ACTION_LABELS = {
     "equipment.review_sent": _("Peça de material enviada a revisió"),
     "equipment.type_changed": _("Tipus de material canviat"),
     "equipment.type_created": _("Tipus de material creat"),
-    "equipment.typical_template_changed": _("Material típic del catàleg canviat"),
+    "equipment.typical_template_changed": _("Llista de material per defecte canviada"),
     "equipment.usage_price_changed": _("Preu d'ús del material canviat"),
     "equipment.usage_rate_changed": _("Cost d'ús del material canviat"),
     "equipment.usual_centre_changed": _("Centre habitual d'un lloc canviat"),

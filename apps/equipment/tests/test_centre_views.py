@@ -8,7 +8,7 @@ from django.utils import timezone
 from apps.accounts.security import AREA_ADMIN
 from apps.core.models import AuditEntry, OutgoingEmail, Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
-from apps.equipment import centres
+from apps.equipment import centre_prices, centres
 from apps.equipment.models import CentreRate, DiveCentre, EquipmentType
 
 pytestmark = pytest.mark.django_db
@@ -63,7 +63,7 @@ def test_the_keeper_creates_edits_and_deactivates_a_centre(login_as, keeper):
     assert (centre.name, centre.address, centre.active) == ("Centre nou", "Port inventat", False)
     html = main_of(client.get(LIST).content.decode())
     assert "Centre nou" in html and "Desactivat" in html
-    assert "Una tarifa nova" not in main_of(client.get(page(centre)).content.decode())
+    assert 'name="tarifa"' not in main_of(client.get(page(centre)).content.decode())
 
 
 def test_a_repeated_name_is_an_error_of_the_form(login_as, keeper, centre):
@@ -103,7 +103,21 @@ def test_a_tariff_without_note_or_in_the_past_shows_the_error(login_as, keeper, 
     assert "no pot ser anterior a avui" in html
     html = main_of(client.post(page(centre), rate_data(motiu="")).content.decode())
     assert "Aquest camp és obligatori" in html
+    # ENC-152: el que s'ha escrit a la fila nova s'hi queda
+    assert 'value="12,50"' in html and 'value="15"' in html
     assert not CentreRate.objects.exists()
+
+
+def test_the_base_price_only_with_ac21(login_as, make_admin, keeper, centre, monkeypatch):  # noqa: F811
+    centre_prices.set_price(
+        centre, price_member_cents=3800, price_non_member_cents=4500,
+        valid_from=timezone.localdate(), note="Inventat.", by=make_admin(R.COURSES_MANAGER),
+    )  # fmt: skip
+    client = login_as(keeper, AREA_ADMIN)
+    html = main_of(client.get(page(centre)).content.decode())
+    assert "38,00" in html and "45,00" in html and "(no soci)" in html
+    monkeypatch.setattr(centre_prices, "can_view", lambda by: False)
+    assert "Preu base" not in main_of(client.get(page(centre)).content.decode())
 
 
 def test_retire_a_line_with_a_note(login_as, keeper, centre):
@@ -122,7 +136,7 @@ def test_retire_a_line_with_a_note(login_as, keeper, centre):
 def test_the_courses_manager_only_sees(login_as, make_admin, centre):  # noqa: F811
     client = login_as(make_admin(R.COURSES_MANAGER), AREA_ADMIN)  # MT8 «Cons.»
     html = main_of(client.get(page(centre)).content.decode())
-    assert "Centre inventat" in html and "Una tarifa nova" not in html
+    assert "Centre inventat" in html and 'name="tarifa"' not in html
     assert "Afegeix el centre" not in main_of(client.get(LIST).content.decode())
     assert client.post(page(centre), rate_data()).status_code == 404
     assert client.post(LIST, {"nom": "Un altre"}).status_code == 404

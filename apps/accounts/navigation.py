@@ -457,14 +457,14 @@ ENTRIES = (
     ("administration:equipment_usage_rates", _("Cost d'ús"), ()),  # T-M03-22; DISSENY
     (
         "administration:equipment_centres",
-        _("Centres i tarifes"),
+        _("Centres de busseig"),
         ("administration:equipment_centre", "administration:equipment_centre_quick_add"),
-    ),  # ENC-022 (a): al costat de «Cost d'ús» (tots dos són preus); text provisional per a DISSENY
+    ),  # ENC-022 (a) i ENC-152
     (
         "administration:equipment_typical",
-        _("Material típic"),
+        _("Llistes de material"),
         ("administration:equipment_typical_owner", "administration:equipment_activity_typical"),
-    ),  # ENC-022 (b): després de «Cost d'ús» i «Centres i tarifes»; text provisional (DISSENY)
+    ),  # ENC-022 (b) i ENC-152
     (
         "administration:expenses",
         _("Despeses"),
@@ -732,14 +732,6 @@ TAB_SETS = {
             ("administration:expenses_without_invoice", _("Sense factura")),
         ),
     ),
-    "administration:equipment_usage_rates": (  # T-DX-342 (P-1127 B)
-        _("Tarifes i plantilles"),
-        (
-            ("administration:equipment_usage_rates", _("Cost d'ús")),
-            ("administration:equipment_centres", _("Centres i tarifes")),
-            ("administration:equipment_typical", _("Material típic")),
-        ),
-    ),
 }
 
 # T-DX-62 (sistema de disseny §6.1): el menú en 6 grups plegables (B15 i B16), en l'ordre de
@@ -784,11 +776,13 @@ GROUPS = (
         _("Material"),  # T-DX-322: el menú és per a qui treballa, no per mòduls (mapa, §7.1)
         "sliders-horizontal",
         (
-            "administration:equipment_inventory",  # ENC-006 (a): DISSENY
-            "administration:equipment_assignments",  # ENC-006 (b): DISSENY
-            "administration:equipment_reviews",  # ENC-006 (c): DISSENY
+            "administration:equipment_inventory",  # ENC-152: l'ordre del grup Material
+            "administration:equipment_usage_rates",  # passarà a «Catàleg de material»
+            "administration:equipment_typical",
+            "administration:equipment_centres",
+            "administration:equipment_reviews",
             "administration:equipment_reports",
-            "administration:equipment_usage_rates",  # T-DX-342: «Tarifes i plantilles»
+            "administration:equipment_assignments",  # P-1380: l'instructor hi té les seves sessions
         ),
     ),
     (
