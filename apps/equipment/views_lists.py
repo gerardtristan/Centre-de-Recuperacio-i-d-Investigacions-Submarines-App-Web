@@ -155,6 +155,7 @@ def _side(current=None) -> dict:
             {"nom": _name(row), "url": reverse(LISTS, args=[row.pk]), "actual": row == current}
             for row in EquipmentList.objects.all()
         ],
+        "seccio": _("Tarifes i plantilles"),  # com l'entrada del menú
         "nova_url": f"{reverse(LISTS)}?nova=1",
         "pot_editar": True,  # MT5 no té abast de consulta: qui hi entra, hi pot escriure
     }
