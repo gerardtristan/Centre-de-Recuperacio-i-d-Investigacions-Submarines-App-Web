@@ -583,7 +583,7 @@ def activity_edit_view(request, pk):
             form.add_error(None, error)
         else:
             messages.success(request, SAVED if changed else UNCHANGED)
-            for notice in activity.date_notices:  # ENC-095
+            for notice in (*activity.date_notices, *activity.type_notices):  # ENC-095, P-1350
                 messages.warning(request, notice)
             _warn_days(request, form)
             return _to_detail(activity)

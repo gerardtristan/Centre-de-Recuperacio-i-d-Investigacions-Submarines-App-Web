@@ -4597,6 +4597,7 @@ Valors de la [regla general](#regles), a la pantalla d'ajustos del mòdul sobre 
 | Cost d'ús per tipus (`UsageRate.cost_per_day_cents`) | VC-28 | 0 (sense cap fila) | ≥ 0 | Tresorer | Sí (`valid_from`) |
 | `equipment.review_notice_days` | VC-29 | 30 | 1 a 90 | Responsable de material | — |
 | `equipment.unreturned_after_days` | VC-29 | 7 | 1 a 90 | Responsable de material | — |
+| `equipment.needs_edit_until_days` (ENC-150) | VC-88 | 2 | 0 a 30 | Responsable de material (AJ03-5) | — |
 
 Tipus de material, centres i tarifes (VC-27) ja són dades del mòdul, i les tarifes ja tenen versions amb data d'inici (RN-M03-06); un canvi de tarifa també avisa el tresorer i la junta (RN-AJ-04). Es queda al codi: el format dels codis de les peces (VC-30).
 
@@ -7368,6 +7369,7 @@ Llegenda de la columna **Canvi**: **—** ja és com ha de ser; **058** vol dir 
 | VC-85 | 01 | `accounts.invite_new_users`: qui no és soci rep sola la invitació per crear el compte en inscriure'l al taulell o en demanar una llicència; si l'anterior ja ha arribat a la seva caducitat (també si s'havia anul·lat abans) i encara no té compte, una inscripció nova n'envia una altra, mai dues de vigents alhora (P-1288, [137](decisions/137-respostes-del-propietari-del-28-12-2026.md)). Apagat, només s'envia a mà des de la fitxa | — | Ajustos (sí o no) | Sí | — | Administrador (AJ01-22) | Sí | — | 134 (ENC-140) |
 | VC-86 | 06 | `licences.expiry_max_years`: anys que pot faltar, com a màxim, perquè caduqui una llicència quan algú n'escriu la data (RN-M06-14) | — | Ajustos | 10 | 2 a 30 | Administrador (AJ06-8) | Sí | — | 137 (P-1285) |
 | VC-87 | 02 | `activities.comment_file_types`: els formats dels fitxers que es poden adjuntar als comentaris d'una activitat, entre els que el codi sap comprovar (RN-M02-68). HEIC no hi és ([P-1304](decisions/pendents.md)) | — | Ajustos (una o més opcions) | Tots: JPG, PNG, WebP, PDF, Word, PowerPoint, Excel, LibreOffice (text, presentació i full de càlcul), text i CSV | Almenys un de la llista | Administrador (AJ02-33) | Sí | — | 134 (ENC-146) |
+| VC-88 | 03 | `equipment.needs_edit_until_days`: dies abans de l'activitat fins als quals el participant canvia el material que va demanar | — | Ajustos | 2 | 0 a 30 | Responsable de material (AJ03-5) | Sí | — | 134 (ENC-150) |
 
 **Fora d'aquesta llista.** Els valors de la spec 00 són a la [spec 00](../specs/00-base-comuna/spec.md) fins que la 00 tingui secció. Els rols i els permisos són dades editables per l'administrador ([059](decisions/059-rols-i-permisos-editables.md)): la configuració inicial és a l'[apèndix de rols i permisos](#rols-i-permisos-059-matriu), i qui canvia cada valor d'aquesta llista és un permís `settings.edit.<clau>` (RN-RP-17). La peça comuna d'ajustos (model, pantalla base, registre i data d'entrada en vigor) és de la 00 i és a la [055](#valors-configurables-055).
 

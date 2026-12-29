@@ -4,7 +4,7 @@ import pytest
 from django.http import Http404
 
 from apps.activities.models import Activity, Place
-from apps.activities.tests.helpers import outing_data
+from apps.activities.tests.helpers import outing_data, without_busseig
 from apps.core.models import AuditEntry
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.expenses.models import ExpenseCategory
@@ -23,7 +23,7 @@ def treasurer(make_admin):  # noqa: F811
 @pytest.fixture
 def activity(treasurer):
     place = Place.objects.create(name="Port inventat", created_by=treasurer)
-    return Activity.objects.create(**outing_data(place))
+    return without_busseig(Activity.objects.create(**outing_data(place)))
 
 
 def boat():

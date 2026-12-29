@@ -238,7 +238,7 @@ def test_every_change_is_recorded_with_the_value_before(keeper, base):
         ("name", "Base (inventada)", "Nova base (inventada)"),
         ("active", True, False),
         ("active", False, True),
-        ("equipment_list", "", "Nova base (inventada)"),
+        ("equipment_list", "Busseig", "Nova base (inventada)"),
     ]
 
 
