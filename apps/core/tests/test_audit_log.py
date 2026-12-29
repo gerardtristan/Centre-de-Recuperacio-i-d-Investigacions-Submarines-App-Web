@@ -303,6 +303,7 @@ def test_values_with_a_name_are_shown_with_it(people, target, field, old, new, e
         # ENC-050: el camp hi és, però el model no li dona nom i Django hi posa «role» o «name».
         ("core.accountrole", "role", "Rol"),
         ("core.role", "name", "Nom"),
+        ("activities.activity", "material_cost_cents", "Cost de material previst"),  # ja no hi és
         ("core.permissionmatrixversion", "number", "Número"),
         ("accounts.emaillinkrequest", "status", "Estat"),
         ("activities.session", "instructors", "Instructors"),  # el del codi ja és en català

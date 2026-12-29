@@ -1,5 +1,5 @@
-"""Punts d'extensió del lloc i del cost de material estàndard (part de la T-M02-40; RN-M02-43;
-RN-M03-23 i 25). Sense base de dades."""
+"""Punts d'extensió del lloc i del cost de material previst (part de la T-M02-40; RN-M03-23 i
+RN-M09-06). Sense base de dades."""
 
 import pytest
 from django.core.exceptions import ImproperlyConfigured
@@ -10,7 +10,7 @@ from apps.activities import extensions
 @pytest.fixture(autouse=True)
 def clean_registries(monkeypatch):
     monkeypatch.setattr(extensions, "_place_sections", {})
-    monkeypatch.setattr(extensions, "_material_cost", [])
+    monkeypatch.setattr(extensions, "_material_forecast", [])
 
 
 def section(key="material.usual_centre", **extra):
@@ -47,18 +47,18 @@ def test_una_seccio_del_lloc_mal_feta_es_un_error_de_programacio(bad):
         extensions.register_place_section(bad)
 
 
-def test_sense_calculador_el_cost_estandard_queda_buit():
-    assert extensions.standard_material_cost(object()) is None
+def test_sense_calculador_no_hi_ha_cost_previst():
+    assert extensions.material_forecast(object()) is None
 
 
 def test_un_sol_calculador_del_cost_de_material():
     def calculator(activity):
         return 2500
 
-    extensions.register_material_cost_calculator(calculator)
-    extensions.register_material_cost_calculator(calculator)  # el mateix, dues vegades: res
-    assert extensions.standard_material_cost(object()) == 2500
+    extensions.register_material_forecast(calculator)
+    extensions.register_material_forecast(calculator)  # el mateix, dues vegades: res
+    assert extensions.material_forecast(object()) == 2500
     with pytest.raises(ImproperlyConfigured):
-        extensions.register_material_cost_calculator(lambda activity: 0)
+        extensions.register_material_forecast(lambda activity: 0)
     with pytest.raises(ImproperlyConfigured):
-        extensions.register_material_cost_calculator("no")
+        extensions.register_material_forecast("no")

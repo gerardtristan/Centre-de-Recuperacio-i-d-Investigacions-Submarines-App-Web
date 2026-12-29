@@ -42,7 +42,7 @@ def test_an_outing_keeps_its_place_prices_and_standard_copies(place):
     )
     activity.refresh_from_db()
     assert activity.place == place and activity.status == Activity.Status.DRAFT
-    assert (activity.standard_price_member_cents, activity.material_cost_cents) == (4500, None)
+    assert activity.standard_price_member_cents == 4500
 
 
 @pytest.mark.parametrize(

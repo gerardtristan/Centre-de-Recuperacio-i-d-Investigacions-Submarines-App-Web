@@ -24,7 +24,7 @@ from apps.core.business_settings import notify_money_change
 from apps.core.charges import euros
 from apps.core.models import Department
 
-from . import extensions, material_cost, permissions, states, traits
+from . import extensions, permissions, states, traits
 from .models import (
     Activity,
     CertificationAgency,
@@ -493,8 +493,6 @@ def set_outing_type_traits(outing_type, *, by, request=None, **values) -> list[s
     audit.record_changes(ENTRY_UPDATED, actor=by, target=locked, changes=changes, request=request)
     for activity in activities:
         states.open_without_enrolment(activity, by=by, request=request)
-    if "is_diving" in changes:  # el material hi compta o deixa de comptar (RN-M02-43)
-        material_cost.mark_outdated(activities.order_by().values("pk"))
     return sorted(changes)
 
 
