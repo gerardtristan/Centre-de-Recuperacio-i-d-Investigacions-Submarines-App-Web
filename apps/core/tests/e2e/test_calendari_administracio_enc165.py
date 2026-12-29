@@ -10,7 +10,7 @@ from django.utils import timezone
 from playwright.sync_api import expect
 
 from apps.activities.models import Session
-from apps.activities.tests.helpers import a_place, an_open_course, an_open_outing
+from apps.activities.tests.helpers import a_place, an_open_course, an_open_outing, an_outing
 from apps.activities.tests.test_attendance import enrolled
 from apps.core.models import ClubDay
 from apps.equipment.models import EquipmentAssignment, EquipmentItem, EquipmentType
@@ -77,6 +77,37 @@ def test_the_week_the_clashes_and_the_day(page, live_server, transactional_db, r
     expect(page.get_by_text("Jaquet × 1")).to_have_count(2)  # surt i torna el mateix dia
     review("calendari-dia")
     page.get_by_role("link", name="La setmana").click()
+    expect(page.get_by_role("heading", name="Setmana del 14/06 al 20/06/2027")).to_be_visible()
+
+
+def test_the_four_weeks(page, live_server, transactional_db, review):
+    manager = make_admin("cursos.prova", "courses_manager")
+    pool = a_place(manager, prices=None)
+    day = datetime.timedelta(days=1)
+    water = an_open_course(
+        manager, title="Open Water", max_places=1, starts_on=MONDAY + day, ends_on=MONDAY + 15 * day
+    )
+    enrolled(water)
+    for week in (1, 8, 15):
+        lesson(water, "pool", MONDAY + week * day, (19, 21), pool)
+    for title, at in (("Sortida a les Medes", 5), ("Neteja del port de prova", 12)):
+        an_open_outing(manager, title=title, starts_on=MONDAY + at * day, ends_on=MONDAY + at * day)
+    an_outing(manager, title="Sortida a Tossa", starts_on=MONDAY + 12 * day,
+              ends_on=MONDAY + 13 * day)  # fmt: skip
+    ClubDay.objects.create(date=MONDAY + 10 * day, name="Festa inventada", kind="holiday")
+    login_admin(page, live_server.url, manager.login)
+    page.goto(f"{live_server.url}{reverse('administration:activity_calendar')}?data=2027-06-14")
+    page.get_by_role("link", name="Quatre setmanes").click()
+    expect(page.get_by_role("heading", name="Del 14/06 al 11/07/2027")).to_be_visible()
+    review("calendari-mes")
+    page.set_viewport_size({"width": 1280, "height": 900})
+    settle(page)
+    days, cards = page.locator(".cartelera-dia"), page.locator(".cartelera .horario-acte")
+    assert len({round(days.nth(i).bounding_box()["y"]) for i in range(7)}) == 1
+    assert all(
+        cards.nth(i).evaluate("c => c.scrollWidth <= c.clientWidth") for i in range(cards.count())
+    )
+    page.get_by_role("link", name="Una setmana").click()
     expect(page.get_by_role("heading", name="Setmana del 14/06 al 20/06/2027")).to_be_visible()
 
 

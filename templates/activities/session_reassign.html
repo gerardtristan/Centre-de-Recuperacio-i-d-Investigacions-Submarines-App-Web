@@ -1,0 +1,25 @@
+{% extends "base_admin.html" %}
+{% load i18n static %}
+{# ENC-165 (b) (design-system §6.44; AC7 amb edició): canviar qui dona les sessions d'un dia quan un instructor falta. Si la sessió en té més d'un, primer es diu qui falta (`who`). Res no es desa fins a «Confirma els canvis»; permís, versió i qui és lliure, els torna a mirar el servidor (`reassign.confirm`). Cap inscrit. #}
+{% block title %}{% translate "Canvia qui dona les sessions" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/reasigna.css' %}">{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Calendari" %} · {{ day|date:"d/m/Y" }}</p>
+    <h1>{% translate "Canvia qui dona les sessions" %}</h1>
+  </header>
+  {% if reassigna %}
+    {% include "core/calendari/_reassigna.html" %}
+  {% else %}
+    {% if error %}<p class="avis avis-error" role="alert">{{ error }}</p>{% endif %}
+    <section class="targeta" aria-labelledby="qui-falta">
+      <h2 id="qui-falta">{% translate "Qui falta?" %}</h2>
+      <p>{% blocktranslate %}«{{ session_title }}» la donen diverses persones. Tria qui no hi pot ser: les altres hi continuen.{% endblocktranslate %}</p>
+      <div class="accions">
+        {% for name, url in who %}<a class="boto" href="{{ url }}">{{ name }}</a>{% endfor %}
+        <a class="boto" href="{{ day_url }}">{% translate "Cancel·la" %}</a>
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}

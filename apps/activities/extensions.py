@@ -129,9 +129,11 @@ class CalendarMaterial:
       veure, sense cap nom de persona, o `None` sense permís.
     - `clashes(account, start, end, permissions=…)`: els xocs (`MaterialClash`) que el compte pot
       veure, o `None` sense permís.
+    - `reserved(account, activity, permissions=…)`: el que té reservat («Jaquet × 2»), igual.
     """
 
     day: Callable[..., Mapping | None]
+    reserved: Callable[..., list | None]
     clashes: Callable[..., list]
 
 

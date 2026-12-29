@@ -292,6 +292,17 @@ opcions:
       surten massa, la C els redueix amb una dada nova.
     data: 2026-12-29
 
+  P-1331:
+    opcions:
+      A: "Sí, amb el correu de canvi que ja hi ha, sense dir qui la dona."
+      B: "Sí, amb un correu nou que digui el nom de qui la donarà."
+      C: "No: només els instructors; als inscrits, quan canviï el dia, l'hora o el lloc."
+    recomanada: A
+    perque: >-
+      És el que demana la regla i no ensenya cap nom nou. El correu diu que hi ha canvis i com queda l'activitat;
+      si sembla massa vague, la B demana decidir abans si el soci pot saber qui dona la classe.
+    data: 2026-12-29
+
 noves:
   P-444:
     opcions:
