@@ -8,15 +8,31 @@ from html import unescape
 import pytest
 from django.core.exceptions import ValidationError
 from django.http import Http404
+from django.urls import reverse
 
 from apps.accounts.models import Account
 from apps.accounts.security import AREA_ADMIN
+from apps.activities.models import Activity
 from apps.activities.tests.test_attendance import a_session, enrolled
 from apps.activities.tests.test_enrolment import _committed_manager
-from apps.core.models import AccountRole, Charge, GuestLink, OutgoingEmail, Role, RolePermission
+from apps.core.models import (
+    AccountRole,
+    AuditEntry,
+    Charge,
+    GuestLink,
+    OutgoingEmail,
+    Role,
+    RolePermission,
+)
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
-from apps.equipment import assignments, bulk, inventory, places, rental_charges
-from apps.equipment.models import CentreRate, DiveCentre, EquipmentAssignment, EquipmentItem
+from apps.equipment import assignments, bulk, handover, inventory, places, rental_charges
+from apps.equipment.models import (
+    CentreRate,
+    DiveCentre,
+    EquipmentAssignment,
+    EquipmentItem,
+    EquipmentNeed,
+)
 from conftest import CommittedDataTestCase, run_together
 
 from .test_assignments import (  # noqa: F401 (fixtures)
@@ -28,7 +44,7 @@ from .test_assignments import (  # noqa: F401 (fixtures)
     outing,
     rented_jacket,
 )
-from .test_graella_enc150 import page, says
+from .test_graella_enc150 import asks, page, says
 from .test_rental_charges import switch_on  # noqa: F401 (fixture)
 
 pytestmark = pytest.mark.django_db
@@ -252,6 +268,125 @@ def test_it_needs_mt6_on_the_activity(login_as, make_admin, manager, activity): 
     assert client.get(url).status_code == client.post(url).status_code == 404
     with pytest.raises(Http404):
         bulk.confirm(activity, bulk.CLUB, bulk.plan(activity, bulk.CLUB).token, by=teacher)
+
+
+def two_each(activity, *names):
+    asks(activity, "Jaquet", quantity=2)
+    return need(activity, names=names)
+
+
+def test_from_the_club_it_gives_all_the_units_there_are(login_as, keeper, activity):  # noqa: F811
+    ana, biel = two_each(activity, *NAMES[:2])
+    for _unit in range(3):
+        jacket(keeper)
+    client = login_as(keeper, AREA_ADMIN)
+    url = bloc(activity, "club")
+    html = shown(client, url)
+    assert "S'assignaran 3 coses a 2 participants" in re.sub(r"\s+", " ", html)
+    assert "1 es queda per assignar" in html and "Biel Prova: no queda cap peça lliure" in html
+    assert client.post(url, {"pla": token(html)}).status_code == 303
+    rows = EquipmentAssignment.objects.all()
+    assert (rows.filter(enrolment=ana).count(), rows.filter(enrolment=biel).count()) == (2, 1)
+    assert "1 de 2 · talla M" in shown(client, page(activity))
+
+
+@pytest.mark.usefixtures("switch_on")
+def test_from_the_centre_only_the_units_missing_and_one_charge_each(keeper, activity, centre):  # noqa: F811
+    ana, biel = two_each(activity, *NAMES[:2])
+    with_email(ana, account=True)
+    assignments.assign_club(biel, jacket(keeper), by=keeper)
+    plan = bulk.plan(activity, bulk.CENTRE)
+    assert (len(plan.lines), plan.people, plan.charged) == (3, 2, 3)
+    assert bulk.confirm(activity, bulk.CENTRE, plan.token, by=keeper) == 3
+    assert sorted(c.person.first_name for c in Charge.objects.all()) == ["Ana", "Ana", "Biel"]
+    assert "2 × Jaquet" in OutgoingEmail.objects.get(person=ana.person).body_text
+
+
+@pytest.mark.parametrize(("status", "allowed"), [("closed", 0), ("cancelled", 0), ("done", 1)])
+def test_a_closed_or_cancelled_activity_has_no_bulk(login_as, keeper, activity, status, allowed):  # noqa: F811
+    need(activity, names=NAMES[:1])
+    jacket(keeper)
+    before = bulk.plan(activity, bulk.CLUB).token
+    # Sense passar pel servei: l'inscrit continua confirmat i només compta l'estat.
+    Activity.objects.filter(pk=activity.pk).update(
+        status=status, cancellation_reason="Mala mar (inventat)."
+    )
+    client = login_as(keeper, AREA_ADMIN)
+    assert ("bloc=" in shown(client, page(activity))) == bool(allowed)
+    response = client.post(bloc(activity, "club"), {"pla": before})
+    assert response.status_code == (303 if allowed else 200)
+    if not allowed:
+        html = unescape(main_of(response.content.decode()))
+        assert "tancada econòmicament. No s'ha desat res." in html and 'type="submit"' not in html
+    assert EquipmentAssignment.objects.count() == allowed
+
+
+def test_who_no_longer_wants_it_stays_out_until_somebody_gives_it(login_as, keeper, activity):  # noqa: F811
+    ana, biel = need(activity, names=NAMES[:2])
+    pieces = [jacket(keeper) for _unit in range(3)]
+    client = login_as(keeper, AREA_ADMIN)
+    logged = {}
+    for student, data in ((ana, {"ja_no_el_vol": "on"}), (biel, {"motiu": "Peça equivocada."})):
+        row = assignments.assign_club(student, pieces[0], by=keeper)
+        cancel = reverse("administration:equipment_assignment_cancel", args=[activity.pk, row.pk])
+        assert client.post(cancel, {}).status_code == 200  # sense motiu, res
+        assert client.post(cancel, data).status_code == 303
+        logged[student.pk] = AuditEntry.objects.filter(action=handover.STATUS_CHANGED).latest("pk")
+    assert logged[ana.pk].reason == "Ja no el vol"
+    plan = bulk.plan(activity, bulk.CLUB)
+    assert [line.enrolment for line in plan.lines] == [biel]
+    assert [(line.enrolment, line.why) for line in plan.skipped] == [(ana, "ja no el volia")]
+    # A mà, sí; i si n'hi falta una altra, ara torna a entrar-hi.
+    assignments.assign_club(ana, pieces[1], by=keeper)
+    asks(activity, "Jaquet", quantity=2)
+    assert ana in [line.enrolment for line in bulk.plan(activity, bulk.CLUB).lines]
+
+
+@pytest.mark.usefixtures("switch_on")
+def test_the_charges_text_says_what_will_happen(login_as, keeper, activity, centre):  # noqa: F811
+    ana, _biel = need(activity, names=NAMES[:2])
+    with_email(ana, account=True)
+    client = login_as(keeper, AREA_ADMIN)
+    text = re.sub(r"\s+", " ", shown(client, bloc(activity, "centre")))
+    assert "Es crearan 2 càrrecs" in text and "excepte qui no té correu: Biel Prova." in text
+    CentreRate.objects.update(member_price_cents=0, non_member_price_cents=0)
+    text = re.sub(r"\s+", " ", shown(client, bloc(activity, "centre")))
+    assert "Cap participant no ha de pagar res ni rep cap correu." in text
+    assert "càrrec" not in text
+
+
+def test_what_was_asked_and_how_many_are_part_of_what_was_shown(keeper, activity, centre):  # noqa: F811
+    need(activity, names=NAMES[:1])
+    seen = {bulk.plan(activity, bulk.CENTRE).token}
+    EquipmentNeed.objects.update(size="L")
+    seen.add(bulk.plan(activity, bulk.CENTRE).token)
+    EquipmentNeed.objects.update(size="", litres=12)
+    seen.add(bulk.plan(activity, bulk.CENTRE).token)
+    asks(activity, "Jaquet", quantity=2)
+    seen.add(bulk.plan(activity, bulk.CENTRE).token)
+    assert len(seen) == 4
+
+
+@pytest.mark.usefixtures("switch_on")
+def test_if_the_third_notice_fails_nothing_is_left(keeper, activity, centre, monkeypatch):  # noqa: F811
+    ana, biel, carla = need(activity)
+    with_email(ana, account=True)
+    with_email(biel)  # sense compte: un enllaç de convidat
+    with_email(carla)
+    sent, real = [], rental_charges.notify
+
+    def the_third_fails(rows):
+        if len(sent) == 2:
+            assert OutgoingEmail.objects.count() == 2 and GuestLink.objects.count() == 1
+            raise RuntimeError("Error inventat.")
+        sent.append(real(rows))
+
+    monkeypatch.setattr(rental_charges, "notify", the_third_fails)
+    now = bulk.plan(activity, bulk.CENTRE)
+    with pytest.raises(RuntimeError):
+        bulk.confirm(activity, bulk.CENTRE, now.token, by=keeper)
+    for model in (EquipmentAssignment, Charge, GuestLink, OutgoingEmail):
+        assert not model.objects.exists()
 
 
 class TestTwoAtOnce(CommittedDataTestCase):

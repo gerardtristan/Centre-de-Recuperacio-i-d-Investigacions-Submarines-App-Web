@@ -20,6 +20,8 @@ un soci). Apagat, un lloguer no crea cap càrrec i res d'aquí no fa res.
 - `unpaid(activity)`: els càrrecs de lloguer pendents, motiu per no tancar l'activitat (CA-M03-19).
 """
 
+from collections import Counter
+
 from django.conf import settings
 from django.db import transaction
 from django.urls import reverse
@@ -101,9 +103,10 @@ def notify(rows) -> bool:
             guest_links.create(person, row.charge, by=NOTICE_ACTOR)  # envia l'enllaç per pagar-lo
         return True
     one = reverse("payments:charge", args=[rows[0].charge_id])
+    names = Counter(row.equipment_type.name for row in rows)
     context = {
         "title": rows[0].activity.title,
-        "equipment": ", ".join(row.equipment_type.name for row in rows),
+        "equipment": ", ".join(name if n == 1 else f"{n} × {name}" for name, n in names.items()),
         "amount": charges.euros(sum(row.charge.amount_cents for row in rows)),
         "link": settings.PUBLIC_SITE_URL + (one if len(rows) == 1 else reverse("core:home")),
     }

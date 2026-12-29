@@ -343,8 +343,14 @@ def activity_assignments_view(request, activity_id):
         context["can_add"] = confirmed_one and cell["type"].active
         return render(request, "equipment/activity_assignments_cell.html", context)
     actions = []
-    if can_assign and any(
-        cell["state"] == grid.MISSING for person in material["people"] for cell in person["cells"]
+    if (
+        can_assign
+        and bulk.allowed(activity)
+        and any(
+            cell["state"] == grid.MISSING
+            for person in material["people"]
+            for cell in person["cells"]
+        )
     ):
         actions = [
             {"text": text, "url": f"?bloc={action}", "dialeg": True}
@@ -366,11 +372,22 @@ def activity_assignments_view(request, activity_id):
 
 
 class CancelForm(forms.Form):
+    ja_no_el_vol = forms.BooleanField(
+        label=handover.REFUSED, required=False,
+        help_text=gettext_lazy(
+            "Les accions en bloc no n'hi tornaran a assignar. No cal escriure cap motiu més."
+        ),
+    )  # fmt: skip
     motiu = forms.CharField(
         label=gettext_lazy("Motiu"), widget=forms.Textarea(attrs={"rows": 3}),
         help_text=gettext_lazy("Queda al registre d'activitat. No hi posis dades de salut."),
         error_messages={"required": gettext_lazy("Cal el motiu per treure-la.")},
     )  # fmt: skip
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.data.get("ja_no_el_vol"):
+            self.fields["motiu"].required = False
 
 
 @never_cache
@@ -393,7 +410,10 @@ def assignment_cancel_view(request, activity_id, pk):
     form = CancelForm(request.POST if request.method == "POST" else None)
     if form.is_valid():
         try:
-            handover.cancel(row, by=request.user, reason=form.cleaned_data["motiu"])
+            handover.cancel(
+                row, by=request.user, reason=form.cleaned_data["motiu"],
+                refused=form.cleaned_data["ja_no_el_vol"],
+            )  # fmt: skip
         except ValidationError as error:  # l'han lliurada mentrestant
             form.add_error(None, error)
         else:

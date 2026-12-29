@@ -1,9 +1,13 @@
 """Accions en bloc de la pestanya «Material» (ENC-150 b, decisió 134; MT6): als participants que
-necessiten una cosa i encara no en tenen cap (`grid.MISSING`), assignar-los
+necessiten una cosa i encara no en tenen prou (`grid.MISSING`), assignar-los totes les unitats que
+els falten
 
 - `centre`: el lloguer al centre habitual del lloc de l'activitat (RN-M03-24), a la tarifa vigent;
 - `club`: una peça lliure del club de la mida que van demanar. Si no n'hi ha per a tothom, primer
   per a qui es va inscriure abans (P-1356).
+
+Qui ja no el volia (`handover.refused`) queda fora: se li pot assignar a mà. Una activitat
+cancel·lada o tancada econòmicament no en té cap (`allowed`); una de finalitzada, sí.
 
 `plan` diu què es farà i a qui, i què no es pot fer i per què; no desa res. `confirm` fa exactament
 el pla que es va ensenyar (`token`), amb els mateixos serveis que una assignació sola: si
@@ -21,9 +25,10 @@ from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
 from apps.activities import enrolment as enrolments
-from apps.activities.models import Enrolment
+from apps.activities.models import Activity, Enrolment
+from apps.core import mail
 
-from . import assignments, grid, rental_charges
+from . import assignments, grid, handover, rental_charges
 from .access import require
 from .centres import rate_on
 from .inventory import lock_item
@@ -35,12 +40,17 @@ CHANGED = gettext_lazy(
     "Mentrestant ha canviat alguna cosa i no s'ha desat res. Això és el que es faria ara."
 )
 
+NOT_ALLOWED = gettext_lazy(
+    "L'activitat està cancel·lada o tancada econòmicament. No s'ha desat res."
+)
+
 
 @dataclass
-class Line:
+class Line:  # una unitat
     enrolment: Enrolment
     type: object
     need: object
+    wanted: int = 1
     item: object = None
     rate: object = None
     price_cents: int = 0  # el que pagarà el participant, si el lloguer es cobra
@@ -56,6 +66,7 @@ class Plan:
     action: str
     centre: object = None
     charges: bool = False  # l'interruptor dels càrrecs del lloguer (RN-M03-11)
+    unreachable: list = field(default_factory=list)  # qui pagarà i no té correu per avisar-lo
     lines: list[Line] = field(default_factory=list)
     skipped: list[Line] = field(default_factory=list)
     token: str = ""
@@ -66,7 +77,7 @@ class Plan:
 
     @property
     def charged(self) -> int:  # sense preu, no hi ha càrrec
-        return sum(1 for line in self.lines if line.price_cents)
+        return sum(1 for line in self.lines if self.charges and line.price_cents)
 
 
 def confirmed(activity):
@@ -77,20 +88,33 @@ def confirmed(activity):
     )
 
 
+def allowed(activity) -> bool:
+    return activity.status not in (Activity.Status.CANCELLED, Activity.Status.CLOSED)
+
+
+def _missing(activity) -> list[Line]:
+    refused, found = handover.refused(activity), []
+    for person in grid.build(activity, confirmed(activity))["people"]:
+        for cell in person["cells"]:
+            if cell["state"] != grid.MISSING:
+                continue
+            why, when = "", refused.get((cell["enrolment"].pk, cell["type"].pk))
+            if when and not any(row.counts and row.created_at > when for row in cell["rows"]):
+                why = _("ja no el volia")
+            elif not cell["type"].active:
+                why = _("aquest tipus de material està desactivat")
+            for _unit in range(cell["wanted"] - cell["have"]):
+                line = Line(cell["enrolment"], cell["type"], cell["need"], cell["wanted"], why=why)
+                found.append(line)
+    return found
+
+
 def plan(activity, action) -> Plan:
-    found = grid.build(activity, confirmed(activity))
-    missing = [
-        Line(cell["enrolment"], cell["type"], cell["need"])
-        for person in found["people"]
-        for cell in person["cells"]
-        if cell["state"] == grid.MISSING
-    ]
+    missing = _missing(activity) if allowed(activity) else []
     result = Plan(action)
     choose = _from_the_centre if action == CENTRE else _from_the_club
-    choose(activity, result, missing)
+    choose(activity, result, [line for line in missing if not line.why])
     for line in missing:
-        if not line.type.active:
-            line.why = _("aquest tipus de material està desactivat")
         (result.skipped if line.why else result.lines).append(line)
     result.token = _token(activity, result)
     return result
@@ -111,6 +135,11 @@ def _from_the_centre(activity, result, missing) -> None:
             line.why = _("el centre no té cap tarifa vigent per a aquest material")
         else:
             line.why = _("el lloc de l'activitat no té cap centre habitual")
+    if result.charges:
+        paying = {
+            line.enrolment.person_id: line.enrolment.person for line in missing if line.price_cents
+        }
+        result.unreachable = [who for who in paying.values() if not mail.recipient_for(who)]
 
 
 def _from_the_club(activity, result, missing) -> None:
@@ -133,6 +162,7 @@ def _token(activity, result) -> str:
         result.action, str(activity.starts_on), str(activity.ends_on), result.charges,
         [
             [line.enrolment.pk, line.type.pk, line.price_cents,
+             line.wanted, line.need.size, str(line.need.litres),
              line.item and line.item.pk, line.rate and line.rate.pk]
             for line in result.lines
         ],
@@ -145,6 +175,8 @@ def confirm(activity, action, token, *, by) -> int:
     """Torna quantes n'ha assignat."""
     require(by, assignments.ASSIGN, activity)
     activity = enrolments.lock(activity)
+    if not allowed(activity):
+        raise ValidationError(NOT_ALLOWED)
     list(confirmed(activity).select_for_update(of=("self",)).order_by("pk"))
     now = plan(activity, action)
     if not now.lines or now.token != token:

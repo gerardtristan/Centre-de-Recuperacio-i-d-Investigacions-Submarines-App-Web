@@ -480,6 +480,15 @@ opcions:
       Amb un càrrec per cosa, si algú deixa de necessitar el jaquet només s'anul·la el jaquet. La C obliga a refer el
       càrrec sencer. La B estalvia correus al convidat, però demana canviar l'enllaç de convidat. Ara tot és apagat.
     data: 2026-12-29
+  P-1358:
+    opcions:
+      A: "Sí: amb una peça assignada n'hi ha prou, com fins ara."
+      B: "No: surt com a material pendent fins que té totes les unitats, o algú marca que no li calen."
+    recomanada: B
+    perque: >-
+      La graella ja diu «1 de 2», i és estrany que la mateixa pantalla ho doni per pendent i el tancament per bo. Amb la
+      B, una activitat antiga amb unitats de menys pot demanar un repàs abans de tancar-la.
+    data: 2026-12-29
 
 noves:
   P-444:
