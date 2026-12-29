@@ -267,9 +267,9 @@ def test_what_is_over_is_not_changed(staff, world):
 
 
 @override_settings(SHOW_UNDER_CONSTRUCTION=True)
-def test_the_old_address_leads_to_the_calendar(login_as, personal_account, manager):
+@pytest.mark.parametrize("old", ["reassignar/", "calendari-mes/", "moure-activitat/"])
+def test_the_old_address_leads_to_the_calendar(login_as, personal_account, manager, old):
     """Criteri 5."""
-    old = "reassignar/"
     response = login_as(personal_account, AREA_PERSONAL).get(reverse("previews:index") + old)
     assert response.status_code == 404
     response = login_as(manager, AREA_ADMIN).get(reverse("administration:previews:index") + old)

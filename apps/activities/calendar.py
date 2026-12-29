@@ -170,7 +170,8 @@ class Calendar:
                 {"titol": e.title, "url": self.url(e.activity, e.session), "hores": e.hours}
                 for e in (a, b)
             ]
-            found.append((start, {"qui": who, "mena": kind, "quan": when, "sessions": sessions}))
+            row = {"qui": who, "mena": kind, "quan": when, "sessions": sessions}
+            found.append((start, row | {"activitats": {a.activity.pk, b.activity.pk}}))
         return found
 
     def _material(self) -> list[tuple]:
@@ -199,6 +200,7 @@ class Calendar:
             ]
             when = _span(clash.first, clash.last)
             row = {"qui": clash.name, "mena": _("Material"), "quan": when, "sessions": sessions}
+            row["activitats"] = {activity.pk for activity, _session in clash.sides}
             found.append((_moment(clash.first), row))
         return found
 

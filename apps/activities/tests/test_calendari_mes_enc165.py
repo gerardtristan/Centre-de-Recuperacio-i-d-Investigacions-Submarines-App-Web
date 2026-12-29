@@ -48,7 +48,7 @@ def test_each_activity_once_on_its_day_with_its_status(staff, manager, pool):
 
     html = page(staff, MONTH)
     assert "Del 14/06 al 11/07/2027" in html and html.count("data-dia=") == 28
-    assert html.count("Curs llarg") == 1 and "Una suspesa" not in html and "Una altra" not in html
+    assert html.count(">Curs llarg</a>") == 1 and "Una suspesa" not in html and "Una altra" not in html
     first = cell(html, MONDAY)
     assert "Festiu" in first and "Curs llarg" in first and "○</span> Esborrany" in first
     assert "■</span> Plena" in first and "✓</span> Feta" in first
@@ -66,7 +66,7 @@ def test_a_course_under_way_is_on_the_day_of_its_next_session(staff, manager, po
     lesson(started, pool, (19, 21), day=today - WEEK)
     lesson(started, pool, (19, 21), day=today + WEEK)
     html = page(staff, URL)
-    assert html.count("Curs començat") == 1 and "Curs començat" in cell(html, today + WEEK)
+    assert html.count(">Curs començat</a>") == 1 and "Curs començat" in cell(html, today + WEEK)
 
 
 def test_the_teacher_sees_their_activities_on_their_days(login_as, make_admin, manager, pool):

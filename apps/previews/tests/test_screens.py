@@ -45,6 +45,8 @@ def test_a_screen_that_already_works_is_no_longer_under_construction():
         "novetats",
         "calendari_administracio",
         "reassignar",
+        "calendari_mes",
+        "moure_activitat",
     ):
         assert name not in SCREENS
 

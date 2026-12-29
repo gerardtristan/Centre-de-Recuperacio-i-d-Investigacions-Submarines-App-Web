@@ -133,14 +133,14 @@ MAP = {
         "static/js/dialeg.js",
         "static/img/icones.svg",
     ),
-    # ENC-165 (c): la vista de mes i moure
-    "test_calendari_mes_enc165.py": (
+    # ENC-165 (c): canviar una activitat de data des del mes
+    "test_moure_activitat_enc165.py": (
         "templates/core/calendari/_mes.html",
         "templates/core/calendari/_moure.html",
-        "templates/previews/calendari_mes.html",
-        "templates/previews/moure_activitat.html",
-        "apps/previews/screens/calendari_mes.py",
-        "apps/previews/screens/moure_activitat.py",
+        "templates/activities/activity_move.html",
+        "apps/activities/month.py",
+        "apps/activities/moving.py",
+        "apps/activities/views/moving.py",
         "static/js/calendari-moure.js",
         "static/js/dialeg.js",
         "static/css/horario.css",

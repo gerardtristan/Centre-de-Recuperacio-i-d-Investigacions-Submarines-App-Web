@@ -9,10 +9,11 @@ decisió 134).
 import datetime
 
 from django.db.models import Count, Q
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from . import traits
+from . import states, traits
 from .calendar import COURSE, S
 from .models import Activity, Enrolment, Session
 
@@ -35,6 +36,11 @@ def day_of(activity) -> datetime.date:
     if left and begun(activity):
         return timezone.localdate(left[0].starts_at)
     return activity.starts_on
+
+
+def movable(activity) -> bool:
+    """Ni feta ni cancel·lada, i amb alguna cosa per fer: si té sessions, alguna que falta."""
+    return states.is_editable(activity) and bool(pending(activity) or not begun(activity))
 
 
 def _on_their_day(calendar) -> list[tuple]:
@@ -74,13 +80,17 @@ def _status(activity, taken) -> tuple[str, str]:
     return "oberta", _("Oberta")
 
 
-def by_day(calendar) -> dict:
-    """Les activitats de cada dia, com les pinta `core/calendari/_mes.html`."""
+def by_day(calendar, *, move=False) -> dict:
+    """Les activitats de cada dia, com les pinta `core/calendari/_mes.html`. Amb `move`, també
+    l'enllaç per canviar-les de data."""
     placed, days = _on_their_day(calendar), {}
     taken = _taken([activity for _day, activity in placed])
     for day, activity in placed:
         course = activity.kind == COURSE
         status, name = _status(activity, taken.get(activity.pk, 0))
+        url = ""
+        if move and movable(activity):
+            url = reverse("administration:activity_move", args=[activity.pk])
         days.setdefault(day, []).append(
             {
                 "titol": activity.title,
@@ -89,6 +99,7 @@ def by_day(calendar) -> dict:
                 "tipus_nom": activity.get_kind_display() if course else activity.outing_type.name,
                 "estat": status,
                 "estat_nom": name,
+                "moure_url": url,
             }
         )
     return days

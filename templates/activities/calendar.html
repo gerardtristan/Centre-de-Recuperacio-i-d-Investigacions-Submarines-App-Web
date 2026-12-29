@@ -1,9 +1,9 @@
 {% extends "base_admin.html" %}
 {% load i18n static %}
-{# ENC-165: el calendari de l'administració, una setmana (`setmana` i `xocs`), quatre setmanes (`mes`) o un dia (`dia`). El servidor ja ho ha filtrat: amb AC7, tot; l'instructor, només les seves sessions. Només lectura; del dia, «Canvia qui la dona» obre la pantalla de la (b), només amb AC7 d'edició. #}
+{# ENC-165: el calendari de l'administració, una setmana (`setmana` i `xocs`), quatre setmanes (`mes`) o un dia (`dia`). El servidor ja ho ha filtrat: amb AC7, tot; l'instructor, només les seves sessions. Només lectura; del dia, «Canvia qui la dona» obre la pantalla de la (b), i del mes, «Canvia de data» o arrossegar, la de la (c), només amb AC7 d'edició. #}
 {% block title %}{% translate "Calendari" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
-{% block estils %}<link rel="stylesheet" href="{% static 'css/horario.css' %}">{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/horario.css' %}">{% if mes %}<script src="{% static 'js/calendari-moure.js' %}" defer></script>{% endif %}{% endblock %}
 {% block content %}
   <div class="calendari-administracio">
     <header class="capcalera-pagina">
