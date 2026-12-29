@@ -161,6 +161,17 @@ def test_a_photo_inside_the_pdf_loses_its_exif_and_gps_and_nothing_else(chained)
     assert not after.getexif() and before.tobytes() == after.tobytes()
 
 
+def test_a_second_photo_after_the_first_does_not_stay_in_the_pdf():
+    """Alguns mòbils n'enganxen una altra al final, amb el seu GPS. En el procés a part, com a la
+    web."""
+    source = photo_pdf(jpeg() + jpeg())
+    assert source.count(AUTHOR.encode()) == 4
+    cleaned = media._clean_pdf(source)
+    assert AUTHOR.encode() not in cleaned and b"Exif" not in cleaned
+    stored = PdfReader(io.BytesIO(cleaned)).pages[0]["/Resources"]["/XObject"]["/Foto"].get_data()
+    assert Image.open(io.BytesIO(stored)).tobytes() == Image.open(io.BytesIO(jpeg())).tobytes()
+
+
 def test_an_earlier_version_kept_inside_the_file_is_not_copied():
     first = full_pdf()
     writer = PdfWriter(io.BytesIO(first), incremental=True)

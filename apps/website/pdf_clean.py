@@ -2,17 +2,19 @@
 
 S'executa com a procés a part (`media._clean_pdf`), amb un temps màxim: un PDF fet amb mala fe pot
 fer treballar el lector minuts o omplir la memòria, i així no atura el servidor. Llegeix el PDF de
-l'entrada estàndard i escriu el net a la sortida. No fa servir Django ni res de la plataforma.
+l'entrada estàndard i escriu el net a la sortida. No fa servir Django ni, de la plataforma, res més
+que `core.jpeg`.
 
 En treu les propietats (Info), l'XMP de qualsevol objecte, les dades privades dels programes, les de
-cada foto JPEG (EXIF, amb el GPS), l'autor dels comentaris, les signatures (porten el nom i el NIF,
-i en reescriure el fitxer ja no valen), els fitxers adjunts i el JavaScript. El text, les imatges,
-els enllaços, els marcadors i les etiquetes d'accessibilitat es queden. Es reescriu sencer: cap
-versió anterior no hi sobreviu.
+cada foto JPEG (EXIF, amb el GPS, i el que hi hagi enganxat al darrere), l'autor dels comentaris,
+les signatures (porten el nom i el NIF, i en reescriure el fitxer ja no valen), els fitxers adjunts
+i el JavaScript. El text, les imatges, els enllaços, els marcadors i les etiquetes d'accessibilitat
+es queden. Es reescriu sencer: cap versió anterior no hi sobreviu.
 """
 
 import io
 import sys
+from pathlib import Path
 
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import (
@@ -22,6 +24,10 @@ from pypdf.generic import (
     NameObject,
     StreamObject,
 )
+
+if __name__ == "__main__":  # amb `python -I`, l'arrel del projecte no és al camí
+    sys.path.append(str(Path(__file__).resolve().parents[2]))
+from apps.core.jpeg import strip_jpeg  # noqa: E402
 
 ENCRYPTED_EXIT = 3
 MAX_MEMORY = 1024**3  # límit tècnic del procés, no un valor de negoci
@@ -33,7 +39,6 @@ DROPPED_KEYS = frozenset(
         "/Perms", "/SigFlags",  # signatures
     }
 )  # fmt: skip
-JPEG_DROPPED = frozenset({0xE1, 0xED, 0xFE})  # EXIF i XMP, IPTC, comentari
 
 
 class EncryptedPdf(Exception):
@@ -51,28 +56,12 @@ def _unwanted(value) -> bool:
     )
 
 
-def _plain_jpeg(data: bytes) -> bytes:
-    """Com `activities.card_photos.strip_jpeg`, que aquest procés no carrega. La imatge no es torna
-    a codificar; una foto que no s'entén és un error (el PDF es rebutja)."""
-    out, i = bytearray(data[:2]), 2
-    while data[i] == 0xFF and data[i + 1] != 0xDA:  # 0xDA: d'aquí al final, la imatge
-        if data[i + 1] == 0xFF:  # farciment
-            i += 1
-            continue
-        end = i + 2 + int.from_bytes(data[i + 2 : i + 4], "big")
-        if data[i + 1] not in JPEG_DROPPED:
-            out += data[i:end]
-        i = end
-    if data[i] != 0xFF:
-        raise ValueError("JPEG malmès")
-    return bytes(out + data[i:])
-
-
 def _clean_photo(stream: StreamObject) -> None:
     filters = stream["/Filter"] if "/Filter" in stream else None
     last = filters[-1] if isinstance(filters, ArrayObject) and filters else filters
     if last == "/DCTDecode":
-        stream._data = _plain_jpeg(stream.get_data())  # `set_data` no accepta aquest filtre
+        # `set_data` no accepta aquest filtre. Una foto que no s'entén rebutja el PDF.
+        stream._data = strip_jpeg(stream.get_data())
         stream[NameObject("/Filter")] = NameObject("/DCTDecode")
         stream.pop("/DecodeParms", None)
 

@@ -18,7 +18,6 @@ dia per la cua): T-M02-47.
 
 import calendar
 import io
-import re
 import struct
 
 from django.core.exceptions import ValidationError
@@ -27,7 +26,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from PIL import Image
 
-from apps.core import audit, business_settings, files
+from apps.core import audit, business_settings, files, jpeg
 from apps.core.models import PrivateFile
 
 from . import catalogue
@@ -43,10 +42,7 @@ _EXTENSION = {"image/jpeg": "jpg", "image/png": "png", "application/pdf": "pdf"}
 _PIL_FORMAT = {"image/jpeg": "JPEG", "image/png": "PNG"}
 MAX_SIDE = 2000  # px del costat llarg: prou per llegir el carnet (mida tècnica, RN-M02-47)
 
-# JPEG: APP1 (EXIF i XMP), APP13 (IPTC) i COM (comentaris). PNG: fragments de text, EXIF i data.
-_JPEG_DROP = {0xE1, 0xED, 0xFE}
-# On s'acaben les dades de la imatge: `FF 00` i els `RST` (`D0` a `D7`) en formen part.
-_JPEG_MARKER = re.compile(rb"\xff[^\x00\xd0-\xd7\xff]")
+# PNG: fragments de text, EXIF i data. Els del JPEG són a `core.jpeg`.
 _PNG_DROP = {b"eXIf", b"tEXt", b"zTXt", b"iTXt", b"tIME"}
 
 
@@ -55,32 +51,10 @@ def _broken():
 
 
 def strip_jpeg(data: bytes) -> bytes:
-    """El JPEG sense els segments de metadades; les dades de la imatge es copien tal qual. S'atura
-    al final de la imatge: el que alguns mòbils hi afegeixen (una segona foto, un vídeo) també pot
-    dir on s'ha fet."""
-    out, i = bytearray(data[:2]), 2
-    while i + 2 <= len(data):
-        if data[i] != 0xFF:
-            raise _broken()
-        marker = data[i + 1]
-        if marker == 0xFF:  # farciment
-            i += 1
-            continue
-        if marker == 0xD9:  # EOI
-            return bytes(out + data[i : i + 2])
-        length = int.from_bytes(data[i + 2 : i + 4], "big")
-        if length < 2 or i + 2 + length > len(data):
-            raise _broken()
-        if marker not in _JPEG_DROP:
-            out += data[i : i + 2 + length]
-        i += 2 + length
-        if marker == 0xDA:  # SOS: les dades de la imatge, fins al marcador següent
-            end = _JPEG_MARKER.search(data, i)
-            if end is None:  # sense EOI, però es pot obrir
-                return bytes(out + data[i:])
-            out += data[i : end.start()]
-            i = end.start()
-    raise _broken()
+    try:
+        return jpeg.strip_jpeg(data)
+    except ValueError:
+        raise _broken() from None
 
 
 def strip_png(data: bytes) -> bytes:
