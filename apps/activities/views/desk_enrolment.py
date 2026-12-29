@@ -4,7 +4,7 @@ material, opcions i resum. Fa el que faria el participant, menys pagar.
 - **Permís:** AC5 sobre l'activitat («les seves activitats» inclòs), a cada pas; sense, «no trobat».
 - **Res no es desa fins a «Confirma la inscripció».** El que s'ha escrit viatja a la sessió del
   servidor, mai a l'adreça ni al registre d'activitat, i se'n va en confirmar, en descartar-ho o
-  quan la sessió caduca (`tasks.forget_expired_sessions`).
+  quan la sessió caduca (`accounts.tasks.forget_expired_sessions`).
 - **Les regles són les del servei** (`guests`): cada pas fa la inscripció de debò i la desfà
   (`_rehearse`). Així els errors, el preu i la llista d'espera són els que sortiran en confirmar.
 - **Confirmar** torna a calcular el preu i la plaça amb l'activitat bloquejada: si no són els que

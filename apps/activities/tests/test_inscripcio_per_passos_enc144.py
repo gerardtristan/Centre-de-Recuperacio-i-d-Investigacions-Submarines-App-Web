@@ -18,7 +18,8 @@ from procrastinate.contrib.django.models import ProcrastinateJob
 
 from apps.accounts.security import AREA_ADMIN
 from apps.accounts.sessions import AREA_SESSION_KEY, AUTH_AT_SESSION_KEY
-from apps.activities import enrolment, guests, tasks
+from apps.accounts.tasks import forget_expired_sessions
+from apps.activities import enrolment, guests
 from apps.activities.models import Activity, Enrolment, OutingType
 from apps.activities.permissions import AC5
 from apps.core import permissions as core_permissions
@@ -189,7 +190,7 @@ def test_the_draft_is_gone_after_confirming(desk, outing):
 def test_an_expired_session_does_not_keep_the_draft(desk, outing):
     to_the_summary(desk, outing)
     Session.objects.update(expire_date=timezone.now() - datetime.timedelta(minutes=1))
-    tasks.forget_expired_sessions(0)
+    forget_expired_sessions(0)
     assert not Session.objects.exists()
 
 
