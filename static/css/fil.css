@@ -1,5 +1,8 @@
 /* Comentaris i fitxers (ENC-146; design-system §6.46): el fil amb qui ho diu, quan i què adjunta.
    Només tokens. */
+.cos-compte .fil .formulari { max-width: none; }
+.fil-peu { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--e-3); }
+.fil-triats { margin: 0; font-size: var(--t-s); white-space: pre-line; overflow-wrap: anywhere; }
 .fil-llista, .fil-fitxers { margin: 0; padding: 0; list-style: none; }
 .fil-comentari { display: grid; grid-template-columns: var(--e-7) minmax(0, 1fr); gap: var(--e-3); padding-block: var(--e-4); border-top: var(--v-fina) solid var(--c-linia); }
 .fil-llista { margin-block: var(--e-3) var(--e-4); border-bottom: var(--v-fina) solid var(--c-linia); }
@@ -9,3 +12,4 @@
 .fil-fitxers { display: flex; flex-wrap: wrap; gap: var(--e-2); }
 .fil-fitxer { display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--tactil); padding-inline: var(--e-3); border: var(--v-fina) solid var(--c-linia-forta); border-radius: var(--r-pastilla); color: var(--c-text); font-size: var(--t-s); font-weight: var(--p-semi); text-decoration: none; }
 .fil-fitxer:hover { background: var(--c-fons); }
+.fil .formulari > .ajuda { margin: 0; font-size: var(--t-s); color: var(--c-text-2); }

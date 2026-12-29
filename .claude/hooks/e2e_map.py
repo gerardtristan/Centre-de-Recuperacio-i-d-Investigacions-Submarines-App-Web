@@ -105,6 +105,7 @@ MAP = {
         "templates/previews/comentaris.html",
         "apps/previews/screens/comentaris.py",
         "static/css/fil.css",
+        "static/js/fil.js",
         "static/js/dialeg.js",
         "static/img/icones.svg",
     ),

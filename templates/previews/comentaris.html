@@ -1,7 +1,7 @@
 {% extends "base_admin.html" %}
 {% load i18n static %}
 {% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
-{% block estils %}<link rel="stylesheet" href="{% static 'css/fil.css' %}">{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/fil.css' %}"><script src="{% static 'js/fil.js' %}" defer></script>{% endblock %}
 {% block content %}
   {# ENC-146 (design-system §6.46): la peça amb dades inventades. En construcció: res no es desa. #}
   <section class="en-construccio-bloc" aria-describedby="ec-comentaris">

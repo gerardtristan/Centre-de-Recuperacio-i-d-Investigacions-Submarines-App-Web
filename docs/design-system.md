@@ -982,9 +982,9 @@ Recurs Cartelera. Peces: `core/calendari/_mes.html` (`mes`) i `core/calendari/_m
 
 ### 6.46 Comentaris i fitxers (ENC-146, decisió 134)
 
-Peça: `core/_fil_comentaris.html` amb `fil`; cal `fil.css`. Mostra, amb dades inventades: `/en-construccio/comentaris/`.
+Peça: `core/_fil_comentaris.html` amb `fil`; calen `fil.css` i `fil.js`. Mostra, amb dades inventades: `/en-construccio/comentaris/`.
 
-- **Què es veu:** cada comentari amb les inicials de l'autor (decoratives, el nom hi és al costat), el nom, la data, el text i els fitxers, un enllaç per a cadascun amb el clip o la icona d'imatge. A sota, «Escriu un comentari», «Adjunta fitxers» amb quins s'admeten i «Publica».
+- **Què es veu:** cada comentari amb les inicials de l'autor (decoratives, el nom hi és al costat), el nom, la data, el text i els fitxers, un enllaç per a cadascun amb el clip o la icona d'imatge. A sota, «Escriu un comentari» a tota l'amplada, «Publica» i «Adjunta fitxers» de costat, quins s'admeten i els noms triats. El camp de fitxer és el de debò, sobre el botó (`zm-tria-fitxer`, T-DX-120); sense JavaScript, el camp natiu.
 - **Buit:** «Encara no hi ha cap comentari.». **Carregant:** és un formulari normal. **Error:** el servidor diu quin fitxer no s'admet i per què (`avis avis-error`, `role="alert"`) i conserva el text.
 - **Sense text no es publica:** un fitxer sol no diu què és.
 - **Retirar:** a la finestra comuna (§6.39), amb motiu obligatori. El retirat no es torna a passar a la peça.

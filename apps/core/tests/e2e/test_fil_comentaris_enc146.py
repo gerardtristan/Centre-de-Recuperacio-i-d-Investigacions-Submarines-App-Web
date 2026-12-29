@@ -15,6 +15,20 @@ def test_the_thread_and_the_withdrawal(page, live_server, builder, member, setti
     expect(page.get_by_role("link", name="transsecte.pdf")).to_be_visible()
     review("comentaris")
 
+    # El botó és el camp de fitxer de debò: rep el teclat i diu els noms triats.
+    field = page.get_by_label("Adjunta fitxers")
+    page.get_by_label("Escriu un comentari").focus()
+    page.keyboard.press("Tab")
+    expect(field).to_be_focused()
+    field.set_input_files(
+        [
+            {"name": "a.pdf", "mimeType": "application/pdf", "buffer": b"%PDF"},
+            {"name": "b.txt", "mimeType": "text/plain", "buffer": b"b"},
+        ]
+    )
+    expect(page.locator(".fil-triats")).to_have_text("a.pdf b.txt")
+    review("comentaris-triats")
+
     page.locator(".fil summary").press("Enter")
     dialog = page.get_by_role("dialog")
     expect(dialog.get_by_label("Motiu")).to_be_visible()
