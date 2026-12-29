@@ -114,6 +114,8 @@ SCREENS = {
             "equipment.rentals.adhoc",
             "equipment.rental_lists.manage",
             "equipment.actual_quantities",
+            "equipment.centres.manage",  # «Costos i preus» (ENC-151 b)
+            "settings.edit.equipment.usage_rates",
         ),
     ),
     "treasury_accounts": ("treasury.view", ("treasury.transfer", "treasury.cash_count")),

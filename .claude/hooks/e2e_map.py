@@ -706,6 +706,13 @@ MAP = {
         "apps/equipment/admin_urls.py",
         "templates/equipment/*",
     ),
+    # ENC-151 (b): «Costos i preus»
+    "test_material_preus.py": (
+        "apps/equipment/prices.py",
+        "apps/equipment/views_prices.py",
+        "templates/equipment/activity_prices.html",
+        "templates/equipment/_costos_material.html",
+    ),
     "test_material_centres.py": (
         "apps/equipment/views_centres.py",
         "apps/equipment/centres.py",

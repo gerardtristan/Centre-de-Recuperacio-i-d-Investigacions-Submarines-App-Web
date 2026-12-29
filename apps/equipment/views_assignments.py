@@ -36,7 +36,7 @@ from apps.core.money import EuroField
 from apps.core.permissions import has_perm, request_permissions
 from apps.core.quick_add import offer
 
-from . import assignments, bulk, grid, handover, rentals
+from . import assignments, bulk, grid, handover, prices, rentals, views_prices
 from .access import require
 from .detail import PARTICIPANTS
 from .measures import same_measure
@@ -330,6 +330,8 @@ def activity_assignments_view(request, activity_id):
     activity = _activity_for(request, activity_id)
     if (action := request.GET.get("bloc")) is not None:
         return _bulk(request, activity, action)
+    if (group := request.GET.get("costos")) is not None:  # ENC-151 (b)
+        return views_prices.prices_view(request, activity, group)
     material = grid.build(activity, _with_material(activity))
     cell = _cell(request, material)
     perms = request_permissions(request)
@@ -385,6 +387,8 @@ def activity_assignments_view(request, activity_id):
                 (bulk.CLUB, _("Assigna peces del club per talla")),
             )
         ]
+    if bulk.allowed(activity) and prices.can_change(request.user, activity):
+        actions.append({"text": _("Costos i preus"), "url": "?costos="})
     if can_rent:
         url = reverse("administration:equipment_rental_list", args=[activity.pk])
         actions.append(

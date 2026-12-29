@@ -80,6 +80,13 @@ El canvi només compta per a les inscripcions noves: qui ja s'havia inscrit cons
 
 Si l'activitat es cancel·la quan la llista ja s'havia enviat, hi surt la marca «Avisa el centre». Avisa'l tu: la plataforma no li escriu.
 
+**Costos i preus** (per canviar-los només en aquesta activitat): a la pestanya «Material», prem «Costos i preus». Hi ha una fila per tipus i origen, i «Un a un» per a cada participant.
+1. Escriu el cost, el preu o tots dos. Un camp en blanc vol dir que no tots tenen el mateix import; si el deixes així, no canvia.
+2. Si l'import no és el de la tarifa o el del cost d'ús, escriu el motiu. Si el preu és més baix que el cost, la plataforma t'ho diu i has de prémer «Desa igualment».
+3. El que ja és pagat no es canvia aquí: ho porta el tresorer.
+
+El cost nou és el que compta al marge, en lloc de l'estimat. El llogat el canvia qui edita les tarifes dels centres; el del club, qui edita el cost d'ús.
+
 **Encara no actiu:** cobrar al participant el lloguer o el material del club. La funció és feta però apagada, fins que la junta decideixi si el participant el paga a part i n'aprovi els preus.
 
 ## 6. El dia de l'activitat i després
