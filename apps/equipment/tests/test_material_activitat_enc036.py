@@ -32,7 +32,7 @@ def kind(name):
 
 
 def field(name):
-    return f"tipus_{kind(name).pk}"
+    return f"quantitat_{kind(name).pk}"
 
 
 def page(activity):
@@ -72,7 +72,7 @@ def older(manager):
 def test_the_activity_has_its_own_lines_from_the_start(login_as, keeper, older):
     client = login_as(a_member(), AREA_PERSONAL)
     html = client.get(reverse("activities:member_enrol", args=[older.pk])).content.decode()
-    assert "Porto el meu" in html and "Jaquet" in html and "Ploms" in html
+    assert "El porto" in html and "Jaquet" in html and "Ploms" in html
     default_line("Jaquet", 3, outing_type=outing_type())  # la llista canvia després
     assert own(older) == {"Jaquet": 1, "Ploms": 2}
     client = login_as(keeper, AREA_ADMIN)
@@ -98,7 +98,9 @@ def test_the_lines_come_in_the_same_order_after_a_change(keeper, manager):
 
 def test_an_activity_may_have_no_material_at_all(login_as, keeper, older):
     client = login_as(keeper, AREA_ADMIN)
-    assert client.post(page(older), {field("Jaquet"): "0", field("Ploms"): ""}).status_code == 303
+    assert client.post(page(older), {field("Jaquet"): ""}).status_code == 200  # buit no treu res
+    both = {"treu": [kind("Jaquet").pk, kind("Ploms").pk]}
+    assert client.post(page(older), both).status_code == 303
     assert own(older) == {} and typical.lines_for(older) == []
 
 

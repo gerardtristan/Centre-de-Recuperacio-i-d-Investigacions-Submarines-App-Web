@@ -83,8 +83,8 @@ def test_a_list_makes_the_enrolment_ask_for_material(page, live_server, transact
     page.get_by_label("Contrasenya").fill(PASSWORD)
     page.get_by_role("button", name="Entrar").click()
     expect(page).to_have_url(f"{live_server.url}{enrol}")
-    expect(page.get_by_text("Porto el meu").first).to_be_visible()
-    expect(page.get_by_text("Jaquet")).to_be_visible()
+    expect(page.get_by_text("El porto").first).to_be_visible()
+    expect(page.get_by_role("rowheader", name="Jaquet")).to_be_visible()
     review("material-tipic-inscripcio")
 
 
@@ -109,21 +109,20 @@ def test_the_material_of_one_activity_is_edited_apart_from_the_list(
     expect(row).to_contain_text("Boia inventada × 1 (desactivat)")
     review("llistes-material-activitats")
     row.get_by_role("link").click()
-    # ENC-044: un tipus desactivat que encara hi és ho diu, i amb un zero es treu.
-    expect(page.get_by_label("Boia inventada")).to_have_accessible_description(
-        "Tipus desactivat: no es demana a les inscripcions noves. Per treure'l, posa-hi un zero."
-    )
-    expect(page.get_by_label("Jaquet")).to_have_value("1")
-    page.get_by_label("Aletes").fill("1")
-    page.get_by_label("Boia inventada").fill("0")
+    # ENC-044: un tipus desactivat que encara hi és ho diu, i es pot treure.
+    expect(page.get_by_role("row", name="Boia inventada")).to_contain_text("tipus desactivat")
+    expect(page.get_by_label("Jaquet: quantitat")).to_have_value("1")
+    page.get_by_label("Material nou", exact=True).select_option(label="Aletes")
+    page.get_by_label("Material nou: obligatori o opcional").select_option(label="Opcional")
+    page.get_by_role("row", name="Boia inventada").get_by_role("checkbox").check()
     page.get_by_role("button", name="Desa el material de l'activitat").click()
     expect(page.get_by_text("Material de l'activitat desat.")).to_be_visible()
-    expect(page.get_by_label("Boia inventada")).to_have_count(0)
+    expect(page.get_by_role("row", name="Boia inventada")).to_have_count(0)
     review("material-activitat-propia")
 
     page.get_by_role("button", name="Surt").click()
     login_admin(page, live_server.url, manager.login)
     page.goto(f"{live_server.url}{reverse('administration:activity_detail', args=[outing.pk])}")
     review("fitxa-activitat")
-    page.get_by_role("main").get_by_role("link", name="Material típic").click()
-    expect(page.get_by_label("Aletes")).to_have_value("1")
+    page.get_by_role("main").get_by_role("link", name="Llista de material").click()
+    expect(page.get_by_label("Aletes: obligatori o opcional")).to_have_value("0")

@@ -5,10 +5,11 @@ de `typical` ho tornen a comprovar i deixen el registre amb el valor anterior.""
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.db.models import Q
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
@@ -19,7 +20,8 @@ from apps.core.permissions import has_perm, require_perm
 
 from . import typical
 from .access import TYPICAL, allowed
-from .models import ActivityTypicalEquipment, EquipmentType
+from .line_form import LinesForm
+from .models import ActivityTypicalEquipment, EquipmentList
 
 
 def activity_rows() -> list[dict]:
@@ -37,22 +39,17 @@ def activity_rows() -> list[dict]:
     return [{"activity": a, "lines": own.get(a.pk, [])} for a in activities]
 
 
-class TemplateForm(forms.Form):
-    """Una quantitat per participant per a cada tipus actiu o ja a la llista; 0 o buit, cap."""
+class ActivityLinesForm(LinesForm):
+    """Les línies de l'activitat i, si es vol, una altra llista sencera."""
 
-    def __init__(self, *args, current, **kwargs):
-        super().__init__(*args, **kwargs)
-        for kind in EquipmentType.objects.filter(Q(active=True) | Q(pk__in=current)):
-            field = forms.IntegerField(
-                label=kind.name, required=False, min_value=0, max_value=100,
-                initial=current.get(kind.pk, 0),
-                help_text="" if kind.active else _(
-                    "Tipus desactivat: no es demana a les inscripcions noves. Per treure'l, "
-                    "posa-hi un zero."
-                ),
-            )  # fmt: skip
-            field.kind = kind
-            self.fields[f"tipus_{kind.pk}"] = field
+    llista_nova = forms.ModelChoiceField(
+        EquipmentList.objects.filter(active=True), required=False, empty_label=gettext_lazy("Cap"),
+        label=gettext_lazy("Afegeix-hi una altra llista"),
+        help_text=gettext_lazy(
+            "Se'n copien les línies. Un material que ja hi és no es repeteix: queda obligatori si "
+            "ho és en alguna de les dues, amb la quantitat més gran."
+        ),
+    )  # fmt: skip
 
 
 @never_cache
@@ -63,12 +60,14 @@ def activity_typical_view(request, pk):
     )
     post = request.POST if request.method == "POST" else None
     require_perm(request, TYPICAL, activity, write=post is not None)
-    current = {kind.pk: quantity for kind, quantity in typical.lines_for(activity)}
-    form = TemplateForm(post, current=current)
+    lines = typical.activity_lines(activity)
+    form = ActivityLinesForm(post, request=request, lines=lines)
     if form.is_valid():
-        quantities = {form.fields[n].kind: q or 0 for n, q in form.cleaned_data.items()}
         try:
-            typical.set_activity_lines(activity, quantities, by=request.user)
+            with transaction.atomic():
+                typical.set_activity_lines(activity, form.changes(), by=request.user)
+                if chosen := form.cleaned_data["llista_nova"]:
+                    typical.add_list(activity, chosen, by=request.user)
         except ValidationError as error:
             form.add_error(None, error)
         else:
@@ -80,7 +79,7 @@ def activity_typical_view(request, pk):
     context = {
         "activity": activity,
         "form": form,
-        "has_lines": bool(current),
+        "has_lines": bool(lines),
         "not_editable": "" if editable else typical.NOT_EDITABLE,
         "can_edit": editable and allowed(request.user, TYPICAL, activity),
         "activity_link": has_perm(request.user, MANAGE, activity),

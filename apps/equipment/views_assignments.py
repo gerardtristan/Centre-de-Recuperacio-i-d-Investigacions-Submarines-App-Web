@@ -34,7 +34,7 @@ from . import assignments, handover, rentals
 from .access import require
 from .detail import PARTICIPANTS
 from .models import DiveCentre, EquipmentAssignment, EquipmentItem, EquipmentType, RentalList
-from .needs import needs_of
+from .needs import needs_of, unanswered
 from .views_centres import CENTRE
 from .views_kinds import TYPE
 
@@ -274,10 +274,17 @@ def activity_assignments_view(request, activity_id):
         row.blocked = assignments.blocked(row, today)  # CA-M03-12
         by_enrolment.setdefault(row.enrolment_id, []).append(row)
     needs: dict[int, list] = {}
-    for need in needs_of(activity):
+    said = list(needs_of(activity))
+    for need in said:
         needs.setdefault(need.enrolment_id, []).append(need)
+    missing = unanswered(activity, said)  # ENC-148: un obligatori afegit després d'inscriure's
     people = [
-        {"enrolment": e, "rows": by_enrolment.get(e.pk) or [None], "needs": needs.get(e.pk, [])}
+        {
+            "enrolment": e,
+            "rows": by_enrolment.get(e.pk) or [None],
+            "needs": needs.get(e.pk, []),
+            "missing": missing.get(e.pk, []),
+        }
         for e in _with_material(activity)
     ]
     context = {

@@ -90,7 +90,7 @@ def test_from_a_new_list_to_the_enrolment(client_, login_as, make_admin):  # noq
     outing = an_open_outing(make_admin(R.COURSES_MANAGER))
     member = login_as(a_member(), AREA_PERSONAL)
     html = member.get(reverse("activities:member_enrol", args=[outing.pk])).content.decode()
-    assert "Porto el meu" in html and "Jaquet" in html
+    assert "El porto" in html and "Jaquet" in html
 
 
 def test_asking_for_the_new_row_saves_nothing_and_keeps_the_writing(client_, base):
@@ -218,4 +218,4 @@ def test_a_deactivated_type_still_on_a_list_says_so(client_, keeper, make_admin,
     assert text(client_.get(LIST)).count("Jaquet × 1 (desactivat)") == 1  # l'activitat
     assert "Jaquet (desactivat)" in text(client_.get(page(base)))
     activity_page = reverse("administration:equipment_activity_typical", args=[outing.pk])
-    assert text(client_.get(activity_page)).count("Tipus desactivat") == 1
+    assert text(client_.get(activity_page)).count("tipus desactivat") == 1

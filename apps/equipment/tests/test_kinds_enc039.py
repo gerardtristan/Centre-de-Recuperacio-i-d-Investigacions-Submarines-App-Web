@@ -12,7 +12,7 @@ from apps.activities.models import Activity
 from apps.activities.tests.helpers import an_open_outing
 from apps.core.models import AuditEntry, Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
-from apps.equipment import inventory, kinds, needs, reviews
+from apps.equipment import inventory, kinds, needs, reviews, typical
 from apps.equipment.models import ActivityTypicalEquipment, EquipmentItem, EquipmentType
 
 from .test_needs import enrol
@@ -48,7 +48,9 @@ def outing(make_admin):  # noqa: F811
 
 
 def enrol_needing(outing, name, size=""):
-    return enrol(outing, {f"need_{kind(name).pk}": "need", f"size_{kind(name).pk}": size})
+    own = {f"need_{line.equipment_type.pk}": "own" for line in typical.activity_lines(outing)}
+    asked = {f"need_{kind(name).pk}": "need", f"size_{kind(name).pk}": size}
+    return enrol(outing, own | asked)
 
 
 @pytest.mark.parametrize("role", [R.EQUIPMENT_MANAGER, R.TREASURER, R.ADMINISTRATOR, R.PRESIDENT])
@@ -150,7 +152,7 @@ def test_an_enrolment_does_not_ask_for_an_inactive_type(keeper, outing):
     jacket = kind("Jaquet")
     kinds.update_type(jacket, by=keeper, active=False)
     assert set(needs.section_fields(outing)) == {f"need_{kind('Ploms').pk}"}
-    with pytest.raises(ValidationError, match="no és de l'activitat"):
+    with pytest.raises(ValidationError, match="ha canviat"):
         enrol_needing(outing, "Jaquet", "M")
     kinds.update_type(jacket, by=keeper, active=True)
     assert f"need_{jacket.pk}" in needs.section_fields(outing)

@@ -13,8 +13,8 @@ from apps.activities import material_cost, states, traits
 from apps.activities.models import Activity, Enrolment
 
 from .access import TYPICAL, require
-from .lists import NOT_DIVING, Line, default_lines, merge, owner_of, save_line
-from .models import ActivityTypicalEquipment
+from .lists import NOT_DIVING, Line, default_lines, effective_lines, merge, owner_of, save_line
+from .models import ActivityTypicalEquipment, EquipmentList
 
 ACTIVITY_TYPICAL_CHANGED = "equipment.activity_typical_changed"
 NOT_EDITABLE = _("Una activitat feta o cancel·lada no es canvia.")
@@ -103,3 +103,17 @@ def set_activity_lines(activity, quantities, *, by) -> None:
                   activity=locked, equipment_type=equipment_type)  # fmt: skip
     if _own(locked) != list(before.values()):
         material_cost.mark_outdated([locked.pk])
+
+
+@transaction.atomic
+def add_list(activity, equipment_list, *, by) -> None:
+    """Hi ajunta les línies d'una altra llista (`lists.merge`): no en treu ni n'abaixa cap de les
+    que ja hi ha. És una còpia, com la de la llista per defecte."""
+    require(by, TYPICAL, activity)
+    locked = Activity.objects.select_for_update().get(pk=activity.pk)
+    chosen = EquipmentList.objects.get(pk=equipment_list.pk)
+    if not chosen.active:
+        raise ValidationError(_("Aquesta llista és arxivada."))
+    lines = merge([*_own(locked), *effective_lines(chosen)])
+    together = {x.equipment_type: (x.quantity_per_participant, x.is_required) for x in lines}
+    set_activity_lines(locked, together, by=by)

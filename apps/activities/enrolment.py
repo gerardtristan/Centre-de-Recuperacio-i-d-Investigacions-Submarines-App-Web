@@ -192,7 +192,8 @@ def enrol(
 ) -> Enrolment:
     """Inscriu `person` a `activity` (M02-8). Torna la inscripció: amb el càrrec pendent,
     confirmada si és gratuïta o a la llista d'espera. `answers`: respostes ja validades de les
-    preguntes d'altres mòduls, per clau de secció (`extensions.register_enrolment_section`).
+    preguntes d'altres mòduls, per clau de secció (`extensions.register_enrolment_section`);
+    `None`, si no s'han fet (dades de demostració, un pas del taulell d'abans de les preguntes).
     `guardian`: les dades del representant (`guardians.clean`); si no en cal, no es desen.
     `draft`: l'esborrany del taulell d'on surt, per no fer-ne dues (ENC-144); queda al registre."""
     # Fora de la transacció: si no, el 404 desfaria la fila de l'intent (CA-M02-16).
@@ -242,10 +243,8 @@ def enrol(
         enrolment.save()
         if needs_guardian:  # abans dels avisos: ja van al seu correu
             guardians.save(enrolment, guardian, by=actor, request=request)
-        for section in extensions.enrolment_sections():
-            data = (answers or {}).get(section.key)
-            if data:
-                section.save(enrolment, data)
+        for section in extensions.enrolment_sections() if answers is not None else ():
+            section.save(enrolment, answers.get(section.key, {}))
         audit.record(
             CREATED,
             actor=actor,

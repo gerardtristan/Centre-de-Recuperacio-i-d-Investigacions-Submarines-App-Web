@@ -9,7 +9,7 @@ from apps.activities.models import Enrolment, OutingType
 from apps.activities.tests.helpers import BEFORE_DEADLINE, a_member, an_open_outing
 from apps.core.models import Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
-from apps.equipment import needs
+from apps.equipment import needs, typical
 from apps.equipment.models import EquipmentNeed, EquipmentType
 from apps.equipment.tests.helpers import default_line
 
@@ -28,11 +28,21 @@ def outing(make_admin):  # noqa: F811
     return an_open_outing(make_admin(Role.Code.COURSES_MANAGER))
 
 
-def enrol(activity, answers, first="Sòcia"):
+def answers(outing, **changes):
+    """Tot propi, i `changes` amb el nom del tipus: `Jaquet=("need", "M")`."""
+    data = {f"need_{line.equipment_type.pk}": "own" for line in typical.activity_lines(outing)}
+    for name, (choice, *size) in changes.items():
+        data[f"need_{kind(name).pk}"] = choice
+        if size:
+            data[f"size_{kind(name).pk}"] = size[0]
+    return data
+
+
+def enrol(activity, given, first="Sòcia"):
     account = a_member(first)
     return enrolment.enrol(
         activity, account.person, channel="account", actor=account,
-        answers={needs.SECTION_KEY: answers}, now=BEFORE_DEADLINE,
+        answers={needs.SECTION_KEY: given}, now=BEFORE_DEADLINE,
     )  # fmt: skip
 
 
@@ -68,23 +78,23 @@ def test_hu_m03_04_needs_are_saved_with_the_enrolment(outing):
 
 
 def test_a_needed_piece_needs_its_size_and_nothing_is_saved_otherwise(outing):
-    jacket = kind("Jaquet").pk
-    with pytest.raises(ValidationError):
-        enrol(outing, {f"need_{jacket}": "need"})
+    fins = kind("Aletes").pk
+    for wrong in (
+        answers(outing, Jaquet=("need",)),
+        answers(outing) | {f"need_{fins}": "need", f"size_{fins}": "42"},  # no és de l'activitat
+        answers(outing, Jaquet=("potser",)),
+    ):
+        with pytest.raises(ValidationError):
+            enrol(outing, wrong)
     assert not Enrolment.objects.exists() and not EquipmentNeed.objects.exists()
-    with pytest.raises(ValidationError):  # un tipus que no és de l'activitat
-        enrol(outing, {f"need_{kind('Aletes').pk}": "need", f"size_{kind('Aletes').pk}": "42"})
-    with pytest.raises(ValidationError):
-        enrol(outing, {f"need_{jacket}": "potser"})
-    row = enrol(outing, {f"need_{jacket}": "own"})  # si el porta, la talla no cal
-    assert EquipmentNeed.objects.get(enrolment=row).brings_own
+    row = enrol(outing, answers(outing))  # si el porta, la talla no cal
+    assert EquipmentNeed.objects.filter(enrolment=row, brings_own=True).count() == 3
 
 
 def test_a_waitlisted_enrolment_keeps_its_needs(outing):
-    jacket = kind("Jaquet").pk
     outing.max_places = 1
     outing.save(update_fields=["max_places"])
-    enrol(outing, {f"need_{jacket}": "own"}, "Primera")
-    second = enrol(outing, {f"need_{jacket}": "need", f"size_{jacket}": "L"}, "Segona")
+    enrol(outing, answers(outing), "Primera")
+    second = enrol(outing, answers(outing, Jaquet=("need", "L")), "Segona")
     assert second.status == Enrolment.Status.WAITLISTED
-    assert EquipmentNeed.objects.get(enrolment=second).size == "L"
+    assert EquipmentNeed.objects.get(enrolment=second, brings_own=False).size == "L"
