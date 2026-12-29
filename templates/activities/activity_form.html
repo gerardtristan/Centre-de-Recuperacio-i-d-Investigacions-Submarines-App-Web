@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load i18n static %}
 {# T-M02-06 (primer tall) i vistes de la T-M02-40: crear o editar un curs o una activitat (AC7; P-M02-B, passos 1 i 3). El lloc porta el seu preu estàndard (RN-M02-40; amb AC7 es veu el preu encara que no es tingui AC21, RN-M02-46). El servei torna a comprovar totes les regles: preu diferent de l'estàndard només amb motiu (RN-M02-41), subtipus només a medi ambient (CA-M02-03) i dates coherents. La llista de responsables només ofereix qui pot gestionar activitats. ENC-142 (b): una activitat només demana els camps del seu tipus; en triar-ne un altre, el servidor torna el formulari amb el que ja s'ha escrit (`camps_de`: de quin tipus són els camps que es veuen) i no desa res. #}
 {% block title %}{{ title }} · {% translate "Activitats" %} · C.R.I.S.{% endblock %}
 {% block content %}
@@ -27,6 +27,7 @@
       {% endif %}
     {% endfor %}
     {% if form.kind == "activity" and not form.chosen_type %}
+    <script src="{% static 'js/camp-data.js' %}" defer></script>{# les dates arriben amb el tipus: que ja l'hi trobin #}
     <div class="accions">
       <button class="boto boto-principal" type="submit">{% translate "Continua" %}</button>
       <a class="boto boto-text" href="{% url list_url %}">{% translate "Cancel·la" %}</a>
