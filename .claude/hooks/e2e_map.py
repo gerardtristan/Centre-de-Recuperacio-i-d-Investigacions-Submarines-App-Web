@@ -715,6 +715,9 @@ MAP = {
         "apps/equipment/views_prices.py",
         "templates/equipment/activity_prices.html",
         "templates/equipment/_costos_material.html",
+        "apps/equipment/price_rises.py",
+        "apps/equipment/views_price_rises.py",
+        "templates/equipment/_canvi_preu.html",
     ),
     "test_material_centres.py": (
         "apps/equipment/views_centres.py",
