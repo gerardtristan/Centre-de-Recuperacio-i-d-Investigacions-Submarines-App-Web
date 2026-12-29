@@ -1,6 +1,6 @@
 """ENC-114 a i c (MAN-66 i MAN-74; P-M02-A pas 3, CA-M02-03): una sortida conserva el tipus i el
 subtipus que ja tenia encara que després es desactivin, i no se'n pot triar cap altre de desactivat.
-I la pàgina per anul·lar un reforç marca «Cursos i sortides» al menú. Només dades inventades."""
+I la pàgina per anul·lar un reforç marca «Cursos» al menú. Només dades inventades."""
 
 import datetime
 import re
@@ -149,10 +149,10 @@ def current(page):
     return re.findall(r'<a href="([^"]+)" aria-current="page"', page)
 
 
-def test_the_void_page_marks_the_activities_entry(extra, make_admin):  # noqa: F811
+def test_the_void_page_marks_the_courses_entry(extra, make_admin):  # noqa: F811
     treasurer = make_admin(Role.Code.TREASURER)
     page = client_for(treasurer).get(decision_url("reforc", extra)).text
-    assert current(page) == [reverse("administration:activities")]
+    assert current(page) == [reverse("administration:courses")]  # ENC-143: un reforç és d'un curs
 
 
 def test_who_has_no_activities_entry_sees_the_page_without_it(extra, make_admin):  # noqa: F811
@@ -162,7 +162,7 @@ def test_who_has_no_activities_entry_sees_the_page_without_it(extra, make_admin)
     ).delete()
     response = client_for(treasurer).get(decision_url("reforc", extra))
     assert response.status_code == 200
-    assert f'href="{reverse("administration:activities")}"' not in response.text
+    assert f'href="{reverse("administration:courses")}"' not in response.text
     assert current(response.text) == []
 
 

@@ -113,7 +113,8 @@ def test_preview_and_confirm_store_lines_and_detect_duplicates(make_admin):
 @pytest.mark.parametrize("name", ["extracte.n43", "extracte.TXT", "extracte.csv"])
 def test_upload_accepts_text_with_statement_extensions(name):
     upload = SimpleUploadedFile(name, STATEMENT)
-    assert files.validate_upload(upload, allowed=files.BANK_STATEMENT_TYPES)
+    allowed = files.BANK_STATEMENT_TYPES
+    assert files.validate_upload(upload, allowed=allowed, bank_statement=True)
 
 
 def test_plain_text_is_not_an_import_or_an_attachment():

@@ -193,6 +193,10 @@ def test_with_two_teachers_one_says_who_is_missing(staff, world):
     html = page(staff, address(first))
     assert "Qui falta?" in html and "<select" not in html
     assert address(first, jordi) in html and address(first, laia) in html
+    first.instructors.set([])
+    first.instructors.set([laia])
+    first.instructors.add(jordi)  # sempre per nom, no per l'ordre en què s'hi han posat
+    assert "Hi ha: Jordi Prova, Laia Prova" in page(staff, DAY)
     html = page(staff, address(first, laia))
     assert "Falta: Laia Prova" in html and html.count('name="sessio"') == 1
 

@@ -152,10 +152,10 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-140](../plans/millores-2026-12/lot-c.md#enc-140) | PILOT | Millora | El compte és la norma | l'ENC-138 i l'ENC-141 | fet: (a), a la #1213; (b), a la #1216 |
 | [ENC-141](../plans/millores-2026-12/lot-c.md#enc-141) | PILOT | Millora | CLAUDE.md, la frase dels comptes | el «fusiona la #N» del propietari | fet a la #1134 |
 | [ENC-142](../plans/millores-2026-12/lot-e.md#enc-142) | PILOT | Millora | Tipus d'activitat amb característiques | — | (a), fet a les #1232 i #1235 |
-| [ENC-143](../plans/millores-2026-12/lot-e.md#enc-143) | PILOT i DISSENY | Millora | Menú: Cursos i Activitats | l'ENC-142 | — |
+| [ENC-143](../plans/millores-2026-12/lot-e.md#enc-143) | PILOT i DISSENY | Millora | Menú: Cursos i Activitats | l'ENC-142 | #1241 (amb el menú, #1237) |
 | [ENC-144](../plans/millores-2026-12/lot-e.md#enc-144) | PILOT i DISSENY | Millora | Inscripció presencial completa | l'ENC-140 (la part b) | en part: els passos i el material, a la #1229; falta el servidor |
 | [ENC-145](../plans/millores-2026-12/lot-e.md#enc-145) | PILOT | Millora | Historial de baixes | — | fet a la #1177 |
-| [ENC-146](../plans/millores-2026-12/lot-e.md#enc-146) | PILOT i DISSENY | Millora | «Impacte ambiental», pestanya de l'activitat, amb comentaris i fitxers | — | en part: la peça del fil, a la #1226; falten el servidor i la pestanya |
+| [ENC-146](../plans/millores-2026-12/lot-e.md#enc-146) | PILOT i DISSENY | Millora | «Impacte ambiental», pestanya de l'activitat, amb comentaris i fitxers | — | en part: la peça del fil, a la #1226; la comprovació dels fitxers, fet a la #1230; l'ajust dels formats, fet a la #1234; falten el fil al servidor i la pestanya |
 | [ENC-147](../plans/millores-2026-12/lot-e.md#enc-147) | PILOT i DISSENY | Millora | Medi ambient: resultats, projectes i documents | l'ENC-146 | — |
 | [ENC-148](../plans/millores-2026-12/lot-f.md#enc-148) | PILOT i DISSENY | Millora | Llistes de material, amb obligatori i opcional | l'ENC-142 | — |
 | [ENC-149](../plans/millores-2026-12/lot-f.md#enc-149) | PILOT | Millora | Retirar el cost de material previst | l'ENC-148 | — |

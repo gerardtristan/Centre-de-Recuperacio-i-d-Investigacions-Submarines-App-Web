@@ -26,5 +26,5 @@ def test_the_board_does_not_see_the_entry(page, live_server, transactional_db):
     login_admin(page, live_server.url, board.login)
     page.goto(f"{live_server.url}{reverse('administration:environment_overview')}")
     sidebar = page.locator("#barra-lateral")
-    expect(sidebar.get_by_role("link", name="Resultats ambientals", exact=True)).to_have_count(1)
+    expect(sidebar.get_by_role("link", name="Medi ambient", exact=True)).to_have_count(1)
     expect(sidebar.get_by_role("link", name="Documents de recerca")).to_have_count(0)

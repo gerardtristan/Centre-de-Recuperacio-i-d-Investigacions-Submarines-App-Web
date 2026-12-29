@@ -21,12 +21,14 @@ from .test_attendance import a_session, enrolled, manager, opened  # noqa: F401 
 pytestmark = pytest.mark.django_db
 R = Role.Code
 ACTIVITIES = reverse("administration:activities")
+COURSES = reverse("administration:courses")
+REINFORCEMENTS = reverse("administration:reinforcements")  # ENC-143: abans, un filtre
 SESSIONS = reverse("administration:attendance_sessions")
 
 
-def listed(client, query):
-    """Quantes activitats diu la llista que hi ha amb el filtre."""
-    return client.get(ACTIVITIES + query).context["listing"].page.paginator.count
+def listed(client, *addresses):
+    """Quantes files diuen, entre totes, les llistes d'aquestes adreces."""
+    return sum(client.get(url).context["listing"].page.paginator.count for url in addresses)
 
 
 # --- Activitats fetes i no tancades ---------------------------------------------------------------
@@ -34,12 +36,13 @@ def listed(client, query):
 
 def test_done_activities_are_the_rows_of_the_list(login_as, manager):
     client = login_as(manager, AREA_ADMIN)
-    assert closing.to_close_count(manager) == listed(client, "?estat=done") == 0
+    done = [url + "?estat=done" for url in (COURSES, ACTIVITIES)]  # dos llistats (ENC-143)
+    assert closing.to_close_count(manager) == listed(client, *done) == 0
     opened(a_course(manager), Activity.Status.DONE)
     opened(an_outing(manager), Activity.Status.DONE)
     opened(an_outing(manager), Activity.Status.CLOSED)
     opened(a_course(manager), Activity.Status.IN_PROGRESS)
-    assert closing.to_close_count(manager) == listed(client, "?estat=done") == 2
+    assert closing.to_close_count(manager) == listed(client, *done) == 2
 
 
 def test_without_ac7_there_is_nothing_to_close(manager, make_admin):
@@ -59,30 +62,24 @@ def propose(activity, by, name, status="proposed"):
     )  # fmt: skip
 
 
-def test_courses_with_a_proposal_are_the_rows_of_the_filter(login_as, manager, make_admin):
+def test_courses_with_a_proposal_are_the_rows_of_the_list(login_as, manager, make_admin):
     client, teacher = login_as(manager, AREA_ADMIN), make_admin(R.INSTRUCTOR)
-    assert reinforcement.to_decide_count(manager) == listed(client, "?estat=reforc") == 0
+    assert reinforcement.to_decide_count(manager) == listed(client, REINFORCEMENTS) == 0
     course = opened(a_course(manager), Activity.Status.DONE)
     propose(course, teacher, "Ada")
     propose(course, teacher, "Bru")  # el mateix curs: una sola fila
     propose(opened(a_course(manager)), teacher, "Cir", status="rejected")
-    assert reinforcement.to_decide_count(manager) == listed(client, "?estat=reforc") == 1
-    html = main_of(client.get(ACTIVITIES + "?estat=reforc").content.decode())
+    assert reinforcement.to_decide_count(manager) == listed(client, REINFORCEMENTS) == 1
+    html = main_of(client.get(REINFORCEMENTS).content.decode())
     assert reverse("administration:reinforcement_list", args=[course.pk]) in html
 
 
-def test_without_ac11_the_filter_is_not_offered_and_the_count_is_zero(
-    login_as, manager, make_admin
-):
+def test_without_ac11_the_list_is_not_found_and_the_count_is_zero(login_as, manager, make_admin):
     propose(opened(a_course(manager)), make_admin(R.INSTRUCTOR), "Ada")
     RolePermission.objects.filter(
         role__code=R.COURSES_MANAGER, permission_code=permissions.REINFORCEMENT_DECIDE
     ).delete()
-    page = login_as(manager, AREA_ADMIN).get(ACTIVITIES + "?estat=reforc")
-    assert (
-        page.context["by_reinforcement"] is False
-        and "Amb reforç per resoldre" not in page.content.decode()
-    )
+    assert login_as(manager, AREA_ADMIN).get(REINFORCEMENTS).status_code == 404
     assert reinforcement.to_decide_count(manager) == 0
 
 

@@ -58,9 +58,8 @@ class Entry:
 
     @property
     def teachers(self) -> dict[int, str]:
-        return (
-            {p.pk: person_name(p) for p in self.session.instructors.all()} if self.session else {}
-        )
+        people = self.session.instructors.all() if self.session else ()
+        return {p.pk: person_name(p) for p in sorted(people, key=person_name)}
 
 
 def person_name(person) -> str:

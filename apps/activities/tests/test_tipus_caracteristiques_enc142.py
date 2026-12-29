@@ -372,8 +372,7 @@ def test_the_old_name_still_works_in_links_blocks_and_settings(client, manager, 
     assert '<option value="activity" selected>Sortida</option>' in listing
     admin_list = reverse("administration:activities") + "?classe=outing"
     listing = login_as(manager, AREA_ADMIN).get(admin_list).content.decode()
-    assert outing.title in listing and "Curs inventat" not in listing
-    assert '<option value="activity" selected>Sortida</option>' in listing
+    assert outing.title in listing and "Curs inventat" not in listing  # ENC-143: un llistat propi
     assert [a.pk for a in public.public_list(kind="outing")] == [outing.pk]
     assert [a.pk for a in public.public_list(kind="course")] == [course.pk]
     for odd in ("altra", None, 3, ["outing"], {}):
