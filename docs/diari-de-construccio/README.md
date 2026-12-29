@@ -1227,3 +1227,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-144 (retocs)](ENC-144d.md) | La inscripció presencial i els projectes marquen la seva entrada del menú; l'error de la talla i la finestra de retirar | 29/12/2026 09:57 | 95290ebf | 1.468 (les dels fitxers tocats) | [A comprovar] |
 | [ENC-164](ENC-164.md) | Dades pròpies als resultats de medi ambient i a la fitxa de les activitats | 29/12/2026 11:01 | 85b3e0c3, 0622af08, 465aba7e, a2137f43 | 2.335 unitàries i 30 de navegador; després de la revisió, 1.094 i 21 (les dels fitxers tocats) | [A comprovar] |
 | [ENC-150 (peça)](ENC-150d.md) | La graella de material d'una activitat | 29/12/2026 15:33 | (aquest mateix) | 124 unitàries i 1 de navegador (les de la peça) | [A comprovar] |
+| [ENC-148 (peces)](ENC-148d.md) | La llista de material i la tria en inscriure's | 29/12/2026 15:38 | (aquest mateix) | 168 (peça, mostres i inscripció presencial) | [A comprovar] |
