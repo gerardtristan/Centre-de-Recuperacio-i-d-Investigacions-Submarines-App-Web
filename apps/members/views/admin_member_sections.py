@@ -202,8 +202,10 @@ def _documents(request, member, vis, perms, shown):
 
 def journeys(user, person, perms) -> list[dict]:
     """ENC-172: els recorreguts oberts que veu la persona («Com va»), amb el permís de cada dada:
-    l'alta, P3a, i l'etapa de la quota, P10; les llicències, LC4. Mai cap acció."""
-    from apps.licences import listing  # el 06 importa el 01
+    l'alta, P3a, i l'etapa de la quota, P10; les activitats, AC7 i AC8 (`activities.journey`); les
+    llicències, LC4. Mai cap acció."""
+    from apps.activities.journey import activity_journeys  # el 02 i el 06 importen el 01
+    from apps.licences import listing
     from apps.licences.journey import licence_journeys
 
     if person.status != Person.Status.ACTIVE:
@@ -213,6 +215,7 @@ def journeys(user, person, perms) -> list[dict]:
         show_fee = has_perm(user, roster.FEES, permissions=perms)
         join = journey.join_journey(person, show_fee=show_fee)
         found += [join] if join else []
+    found += activity_journeys(person, viewer=user, perms=perms)
     if has_perm(user, listing.LIST_PERMISSION, permissions=perms):
         found += licence_journeys(person)
     return found

@@ -3,16 +3,20 @@
 Només dades inventades.
 """
 
+import datetime
 import time
 
 import pytest
+from django.contrib.sessions.models import Session
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.sessions import (
     ADMIN_IDLE_SECONDS,
     AUTH_AT_SESSION_KEY,
     PERSONAL_IDLE_SECONDS,
 )
+from apps.accounts.tasks import forget_expired_sessions
 
 pytestmark = pytest.mark.django_db
 
@@ -85,3 +89,12 @@ def test_login_changes_the_session_key(client, personal_account):
         {"login": "anna@example.org", "password": "contrasenya-de-proves-1954"},
     )
     assert client.session.session_key != before
+
+
+def test_enc_144_only_expired_sessions_are_forgotten_and_it_can_be_repeated():
+    for key, minutes in (("viva", 1), ("caducada", -1)):
+        expires = timezone.now() + datetime.timedelta(minutes=minutes)
+        Session.objects.create(session_key=key, session_data="", expire_date=expires)
+    for _run in range(2):
+        forget_expired_sessions(0)
+        assert list(Session.objects.values_list("pk", flat=True)) == ["viva"]

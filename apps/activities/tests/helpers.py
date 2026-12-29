@@ -4,6 +4,7 @@ pels serveis (`a_course`, `an_outing`, `a_place`…)."""
 import datetime
 import itertools
 
+from django.urls import reverse
 from django.utils import timezone
 
 from apps.activities import catalogue, services
@@ -215,6 +216,44 @@ def opened(manager, activity):
 def an_open_outing(manager, **fields):
     """Sortida publicada, amb les inscripcions obertes fins a `CLOSES`."""
     return opened(manager, an_outing(manager, **fields))
+
+
+def desk_url(activity, step=""):
+    args = [activity.pk, step] if step else [activity.pk]
+    return reverse("administration:activity_desk_enrolment", args=args)
+
+
+# La política de privacitat de les proves, d'abans de qualsevol paper signat.
+POLICY_PUBLISHED = timezone.make_aware(datetime.datetime(2026, 11, 1))
+
+
+def desk_post(client, activity, step="", data=None, query=""):
+    """Un pas, amb l'identificador de l'esborrany d'ara, com l'envia la pàgina."""
+    draft = client.session.get("desk_enrolment", {}).get("id", "")
+    return client.post(desk_url(activity, step) + query, {"id": draft, **(data or {})})
+
+
+def desk_shows(client, *people):
+    """Com si la cerca del selector hagués ensenyat aquestes persones."""
+    session = client.session
+    session["desk_enrolment_people"] = [int(pk) for pk in people if str(pk).isdecimal()]
+    session.save()
+
+
+def at_the_desk(client, activity, person=None, *, material=None, options=None, **data):
+    """La inscripció presencial, pas a pas (ENC-144): una persona que ja té fitxa o les dades d'una
+    de nova. Torna la primera resposta amb errors o la de «Confirma la inscripció»."""
+    if person:
+        desk_shows(client, person)
+        data = {"persona": person, "dades_de": person, **data}
+    response = desk_post(client, activity, "", data, "?nou=0" if person else "?nou=1")
+    if response.status_code != 303:
+        return response
+    desk_post(client, activity, "material", material)
+    desk_post(client, activity, "opcions", options)
+    page = client.get(desk_url(activity, "resum")).context
+    seen = {"id": page["id"], "vist": page["seen"]}
+    return client.post(desk_url(activity, "resum"), seen)
 
 
 def an_open_course(manager, entry=None, **fields):

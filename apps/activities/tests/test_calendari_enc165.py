@@ -179,11 +179,12 @@ def test_the_material_needs_its_permission(staff, manager):
 
 def test_a_holiday_is_not_a_closed_day(staff):
     day = ClubDay.objects.create(date=MONDAY, name="Festa inventada", kind="holiday")
-    assert "</span> Festiu</span>" in page(staff, WEEK)
+    assert "</span> Festiu: Festa inventada</span>" in page(staff, WEEK)
     html = page(staff, DAY)
     assert "Festiu: Festa inventada" in html and "està tancat" not in html
     ClubDay.objects.filter(pk=day.pk).update(kind="closed")
     assert "El club està tancat: Festa inventada." in page(staff, DAY)
+    assert "</span> El club tanca: Festa inventada</span>" in page(staff, WEEK)
 
 
 @pytest.mark.parametrize("name", ["activity_calendar", "activity_calendar_day"])

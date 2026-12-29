@@ -69,6 +69,7 @@ class EquipmentConfig(AppConfig):
         )
         # C10, MT2 i MT7: el material assignat, a «Les meves activitats» i a la fitxa.
         extensions.register_detail_section(detail.SECTION)
+        extensions.register_journey_material(detail.journey_stages)  # ENC-172
         # RN-M03-13: «material pendent» impedeix tancar l'activitat.
         extensions.register_closing_check(closing.pending_reasons)
         # RN-M03-02 (ENC-095): les peces assignades segueixen les dates de l'activitat o la sessió.

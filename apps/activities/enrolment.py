@@ -128,7 +128,7 @@ def _price(activity, person, today) -> tuple[str, int]:
     return Enrolment.PriceKind.NON_MEMBER, non_member
 
 
-def _check_actor(channel, actor, person) -> None:
+def _check_actor(channel, actor, person, activity) -> None:
     if channel == Enrolment.Channel.ACCOUNT:
         own = (
             isinstance(actor, Account)
@@ -138,7 +138,7 @@ def _check_actor(channel, actor, person) -> None:
         if not own:
             raise Http404
     elif channel == Enrolment.Channel.DESK:
-        permissions.require(actor, permissions.ENROL_IN_PERSON)
+        permissions.require(actor, permissions.ENROL_IN_PERSON, activity)
     elif channel == Enrolment.Channel.GUEST:
         # Només des de `guests.enrol_guest`, que acaba de crear la persona del formulari públic.
         if actor != audit.ANONYMOUS:
@@ -178,82 +178,96 @@ def lock(activity) -> Activity:
     return Activity.objects.select_for_update(of=("self",)).get(pk=activity.pk)
 
 
-@transaction.atomic
 def enrol(
-    activity, person, *, channel, actor, answers=None, guardian=None, now=None, request=None
+    activity,
+    person,
+    *,
+    channel,
+    actor,
+    answers=None,
+    guardian=None,
+    draft="",
+    now=None,
+    request=None,
 ) -> Enrolment:
     """Inscriu `person` a `activity` (M02-8). Torna la inscripció: amb el càrrec pendent,
     confirmada si és gratuïta o a la llista d'espera. `answers`: respostes ja validades de les
     preguntes d'altres mòduls, per clau de secció (`extensions.register_enrolment_section`).
-    `guardian`: les dades del representant (`guardians.clean`); si no en cal, no es desen."""
-    _check_actor(channel, actor, person)
+    `guardian`: les dades del representant (`guardians.clean`); si no en cal, no es desen.
+    `draft`: l'esborrany del taulell d'on surt, per no fer-ne dues (ENC-144); queda al registre."""
+    # Fora de la transacció: si no, el 404 desfaria la fila de l'intent (CA-M02-16).
+    _check_actor(channel, actor, person, activity)
     now = now or timezone.now()
-    locked = lock(activity)
-    if not is_open(locked, now):
-        raise ActivityNotOpen(_("Aquesta activitat no té les inscripcions obertes."))
-    if person.status == Person.Status.ANONYMISED:
-        raise EnrolmentError(_("Aquesta persona no es pot inscriure."))
-    live = Enrolment.objects.filter(activity=locked, person=person, status__in=Enrolment.LIVE)
-    if live.exists():
-        raise AlreadyEnrolled(_("Ja hi ha una inscripció d'aquesta persona a l'activitat."))
-    price_kind, price_cents = _price(locked, person, timezone.localdate(now))
-    needs_guardian = guardians.needed(person, now)
-    if needs_guardian and channel != Enrolment.Channel.DESK:
-        raise GuardianNeeded(guardians.CONTACT_CLUB)
-    if needs_guardian and not guardian:
-        raise GuardianNeeded(guardians.REQUIRED)
-    result = requirements.check(locked, person)
-    if not result.allowed:
-        raise RequirementsNotMet(
-            _("No es compleixen els requisits d'aquesta activitat: %(what)s")
-            % {"what": "; ".join(check.label for check in result.blocking)},
-            result.blocking,
+    with transaction.atomic():
+        locked = lock(activity)
+        if not is_open(locked, now):
+            raise ActivityNotOpen(_("Aquesta activitat no té les inscripcions obertes."))
+        if person.status == Person.Status.ANONYMISED:
+            raise EnrolmentError(_("Aquesta persona no es pot inscriure."))
+        live = Enrolment.objects.filter(activity=locked, person=person, status__in=Enrolment.LIVE)
+        if live.exists():
+            raise AlreadyEnrolled(_("Ja hi ha una inscripció d'aquesta persona a l'activitat."))
+        price_kind, price_cents = _price(locked, person, timezone.localdate(now))
+        needs_guardian = guardians.needed(person, now)
+        if needs_guardian and channel != Enrolment.Channel.DESK:
+            raise GuardianNeeded(guardians.CONTACT_CLUB)
+        if needs_guardian and not guardian:
+            raise GuardianNeeded(guardians.REQUIRED)
+        result = requirements.check(locked, person)
+        if not result.allowed:
+            raise RequirementsNotMet(
+                _("No es compleixen els requisits d'aquesta activitat: %(what)s")
+                % {"what": "; ".join(check.label for check in result.blocking)},
+                result.blocking,
+            )
+        enrolment = Enrolment(
+            activity=locked,
+            person=person,
+            channel=channel,
+            price_kind=price_kind,
+            price_cents=price_cents,
+            requirements_warning=result.warning_text,
+            created_by=actor if channel == Enrolment.Channel.DESK else None,
+            created_at=now,
         )
-    enrolment = Enrolment(
-        activity=locked,
-        person=person,
-        channel=channel,
-        price_kind=price_kind,
-        price_cents=price_cents,
-        requirements_warning=result.warning_text,
-        created_by=actor if channel == Enrolment.Channel.DESK else None,
-        created_at=now,
-    )
-    waiting = waitlist(locked)
-    if occupied(locked) < locked.max_places and not waiting.exists():
-        enrolment.status = take_place(enrolment, locked, actor=actor, now=now)
-    else:
-        enrolment.status = S.WAITLISTED
-        enrolment.waitlist_position = (waiting.aggregate(n=Max("waitlist_position"))["n"] or 0) + 1
-    enrolment.full_clean(exclude=["created_by", "charge"])
-    enrolment.save()
-    if needs_guardian:  # abans dels avisos: ja van al seu correu
-        guardians.save(enrolment, guardian, by=actor, request=request)
-    for section in extensions.enrolment_sections():
-        data = (answers or {}).get(section.key)
-        if data:
-            section.save(enrolment, data)
-    audit.record(
-        CREATED,
-        actor=actor,
-        target=enrolment,
-        details={
-            "activity": locked.pk,
-            "status": enrolment.status,
-            "channel": channel,
-            "price_kind": price_kind,
-            "price_cents": price_cents,
-            "charge": enrolment.charge_id,
-            "waitlist_position": enrolment.waitlist_position,
-            "requirements_warning": bool(enrolment.requirements_warning),
-        },
-        request=request,
-    )
-    if enrolment.status == S.CONFIRMED:
-        extensions.enrolment_confirmed.send(sender=Enrolment, enrolment=enrolment)
-    elif enrolment.status == S.PENDING_PAYMENT:
-        notifications.notify_payment(enrolment)  # T-M02-21b
-    return enrolment
+        waiting = waitlist(locked)
+        if occupied(locked) < locked.max_places and not waiting.exists():
+            enrolment.status = take_place(enrolment, locked, actor=actor, now=now)
+        else:
+            enrolment.status = S.WAITLISTED
+            enrolment.waitlist_position = (
+                waiting.aggregate(n=Max("waitlist_position"))["n"] or 0
+            ) + 1
+        enrolment.full_clean(exclude=["created_by", "charge"])
+        enrolment.save()
+        if needs_guardian:  # abans dels avisos: ja van al seu correu
+            guardians.save(enrolment, guardian, by=actor, request=request)
+        for section in extensions.enrolment_sections():
+            data = (answers or {}).get(section.key)
+            if data:
+                section.save(enrolment, data)
+        audit.record(
+            CREATED,
+            actor=actor,
+            target=enrolment,
+            details={
+                "activity": locked.pk,
+                "status": enrolment.status,
+                "channel": channel,
+                "price_kind": price_kind,
+                "price_cents": price_cents,
+                "charge": enrolment.charge_id,
+                "waitlist_position": enrolment.waitlist_position,
+                "requirements_warning": bool(enrolment.requirements_warning),
+                **({"draft": draft} if draft else {}),
+            },
+            request=request,
+        )
+        if enrolment.status == S.CONFIRMED:
+            extensions.enrolment_confirmed.send(sender=Enrolment, enrolment=enrolment)
+        elif enrolment.status == S.PENDING_PAYMENT:
+            notifications.notify_payment(enrolment)  # T-M02-21b
+        return enrolment
 
 
 STATUS_CHANGED = "activities.enrolment.status_changed"

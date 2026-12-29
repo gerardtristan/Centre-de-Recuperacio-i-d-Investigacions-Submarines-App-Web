@@ -3,6 +3,7 @@ persona amb el selector del 00; si hi és, s'inscriu amb el seu preu (RN-M02-04)
 de nova; si no, el formulari de convidat (T-M02-14). AC5 amb edició, comprovat al servidor. Només
 dades inventades."""
 
+import datetime
 import html
 
 import pytest
@@ -13,7 +14,7 @@ from apps.activities.models import Enrolment
 from apps.core.models import GuestLink, Person, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 
-from .helpers import a_member, an_open_outing
+from .helpers import a_member, an_open_outing, at_the_desk, desk_url
 
 pytestmark = pytest.mark.django_db
 
@@ -23,22 +24,21 @@ def manager(make_admin):  # noqa: F811
     return make_admin(Role.Code.COURSES_MANAGER)
 
 
-def detail(activity):
-    return reverse("administration:activity_detail", args=[activity.pk])
-
-
 def search(activity):
     return reverse("administration:activity_desk_person_search", args=[activity.pk])
 
 
 def enrol(client, activity, person_pk):
-    return client.post(detail(activity), {"persona": person_pk, "inscripcio_persona": "1"})
+    if not person_pk:
+        return client.post(desk_url(activity), {"persona": person_pk})
+    return at_the_desk(client, activity, person_pk)
 
 
-def a_guest(email="guest.enc013@example.org"):
+def a_guest(email="guest.enc013@example.org", birth_date=datetime.date(1990, 5, 1)):
     return Person.objects.create(
-        first_name="Nil", last_name="Convidat Inventat", contact_email=email, origin="guest"
-    )
+        first_name="Nil", last_name="Convidat Inventat", contact_email=email, origin="guest",
+        birth_date=birth_date,
+    )  # fmt: skip
 
 
 def test_an_existing_member_is_enrolled_at_member_price_without_a_new_person(login_as, manager):
@@ -57,8 +57,9 @@ def test_an_existing_member_is_enrolled_at_member_price_without_a_new_person(log
 def test_a_member_can_be_enrolled_at_the_desk_in_a_members_only_activity(login_as, manager):
     outing = an_open_outing(manager, open_to_non_members=False)
     client = login_as(manager, AREA_ADMIN)
-    page = html.unescape(client.get(detail(outing)).content.decode())
-    assert search(outing) in page and "Inscripció presencial d'un convidat" not in page
+    page = html.unescape(client.get(desk_url(outing)).content.decode())
+    assert search(outing) in page and "Crea un no soci" not in page
+    assert "Un no soci nou" not in client.get(desk_url(outing) + "?nou=1").content.decode()
     member = a_member(account=False)
     assert enrol(client, outing, member.pk).status_code == 303
     assert Enrolment.objects.get().person == member
@@ -66,7 +67,7 @@ def test_a_member_can_be_enrolled_at_the_desk_in_a_members_only_activity(login_a
 
 def test_a_non_member_is_refused_in_a_members_only_activity(login_as, manager):
     outing = an_open_outing(manager, open_to_non_members=False)
-    response = enrol(login_as(manager, AREA_ADMIN), outing, a_guest().pk)
+    response = enrol(login_as(manager, AREA_ADMIN), outing, a_guest(birth_date=None).pk)
     assert response.status_code == 200
     assert "només per a socis" in html.unescape(response.content.decode())
     assert not Enrolment.objects.exists()

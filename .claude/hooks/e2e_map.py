@@ -102,6 +102,8 @@ MAP = {
     "test_com_va_enc172.py": (
         "apps/members/journey.py",
         "apps/licences/journey.py",
+        "apps/activities/journey.py",
+        "apps/equipment/detail.py",
         "apps/members/templatetags/member_notices.py",
         "templates/members/_journeys.html",
         "templates/members/_recorregut.html",
@@ -355,10 +357,13 @@ MAP = {
     "test_activitats_inscripcio.py": (
         "apps/activities/views/guest_enrolment.py",
         "apps/activities/views/admin_activities.py",
+        "apps/activities/views/desk_enrolment.py",
         "apps/activities/guests.py",
         "apps/accounts/invitations.py",
         "templates/activities/public_detail.html",
         "templates/activities/activity_detail.html",
+        "templates/activities/desk_enrolment.html",
+        "templates/core/inscripcio/_material.html",
     ),
     "test_activitats_inscripcio_soci.py": (
         "apps/activities/views/member_enrolment.py",
@@ -563,8 +568,18 @@ MAP = {
         "apps/activities/environment.py",
         "apps/activities/research_documents.py",
         "apps/activities/views/environment.py",
-        "templates/activities/_resultats_ambientals.html",
         "templates/activities/environment_results.html",
+    ),
+    "test_medi_ambient_pestanyes_enc147.py": (
+        "apps/activities/environment.py",
+        "apps/activities/research_documents.py",
+        "apps/activities/views/environment.py",
+        "templates/activities/_pestanyes_medi_ambient.html",
+        "templates/activities/_puja_document.html",
+        "templates/activities/environment_documents.html",
+        "templates/activities/environment_overview.html",
+        "templates/activities/environment_projects.html",
+        "templates/activities/project_detail.html",
     ),
     "test_activitats_cataleg.py": (
         "apps/activities/views/admin_catalogue.py",

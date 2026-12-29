@@ -1,4 +1,5 @@
-"""Textos editables dels correus de les activitats (ENC-018; T-M00-08, `apps/core/texts.py`).
+"""Textos editables de les activitats (ENC-018; T-M00-08, `apps/core/texts.py`): els correus i, a
+`HELP`, les etapes de «Com va» (ENC-172; `journey`), amb l'ajust buit de `core/0145`.
 
 Els que `notifications.py` envia als participants. L'avís intern de la sol·licitud de baixa no
 s'edita: la P-383 (decisió 130) no l'hi inclou.
@@ -13,7 +14,7 @@ dada d'una altra persona inscrita (RN-M02-19). Els ajustos buits els crea `activ
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
-from apps.core.texts import EmailText, Var, short_date
+from apps.core.texts import EmailText, HelpText, Var, short_date
 
 AREA = "texts-activities"
 
@@ -357,3 +358,41 @@ _EMAILS = {
     ),
 }
 EMAILS = {f"{AREA}.{name}": entry for name, entry in _EMAILS.items()}
+
+# ENC-172: davant del text de «Classes» i d'«El dia», el servidor hi posa quantes en van i la data.
+_COURSE = gettext_lazy("«Com va»: un curs")
+_ACTIVITY = gettext_lazy("«Com va»: una activitat")
+_PLACE = gettext_lazy("Hi tens plaça.")
+_PAYMENT = gettext_lazy("La plaça és definitiva quan es confirma el pagament.")
+_HELP = {
+    "curs-inscripcio": HelpText(_COURSE, gettext_lazy("Inscripció"), _PLACE),
+    "curs-pagament": HelpText(_COURSE, gettext_lazy("Pagament"), _PAYMENT),
+    "curs-classes": HelpText(
+        _COURSE, gettext_lazy("Classes"), gettext_lazy("L'horari és a «Les meves activitats».")
+    ),
+    "curs-avaluacio": HelpText(
+        _COURSE,
+        gettext_lazy("Avaluació"),
+        gettext_lazy("L'instructor posa el resultat i t'avisem per correu."),
+    ),
+    "curs-homologacio": HelpText(
+        _COURSE, gettext_lazy("Homologació"), gettext_lazy("El club l'envia a la federació.")
+    ),
+    "curs-titulacio": HelpText(
+        _COURSE, gettext_lazy("Titulació"), gettext_lazy("La veuràs a «Les meves titulacions».")
+    ),
+    "activitat-inscripcio": HelpText(_ACTIVITY, gettext_lazy("Inscripció"), _PLACE),
+    "activitat-pagament": HelpText(_ACTIVITY, gettext_lazy("Pagament"), _PAYMENT),
+    "activitat-material": HelpText(
+        _ACTIVITY,
+        gettext_lazy("Material"),
+        gettext_lazy("El que t'han de deixar és a «Les meves activitats»."),
+    ),
+    "activitat-dia": HelpText(
+        _ACTIVITY, gettext_lazy("El dia"), gettext_lazy("El lloc és a «Les meves activitats».")
+    ),
+    "activitat-feta": HelpText(
+        _ACTIVITY, gettext_lazy("Feta"), gettext_lazy("El club la tanca quan s'ha acabat.")
+    ),
+}
+HELP = {f"{AREA}.recorregut-{name}": entry for name, entry in _HELP.items()}

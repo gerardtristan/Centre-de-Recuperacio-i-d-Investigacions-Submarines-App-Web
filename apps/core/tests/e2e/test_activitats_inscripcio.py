@@ -1,7 +1,7 @@
 """Inscripció d'un no soci al navegador. Des del web demana el compte personal (T-M02-54;
 decisió 108, C.1): sense sessió, «Inscriu-te sense ser soci» porta a entrar i, en entrar, torna a
 l'activitat, a la inscripció de l'àrea personal amb el preu de no soci, on escriu la data de
-naixement. El responsable n'inscriu una altra en persona des de la fitxa (T-M02-14), sempre amb la
+naixement. El responsable n'inscriu una altra en persona, per passos (ENC-144), sempre amb la
 data de naixement i contra l'edat mínima (T-M02-63; P-458); aquesta persona rep la invitació, crea
 el compte i hi troba la inscripció (ENC-140). Pantalles a 1280, 390 i 320 px (clar
 i fosc). Només dades inventades."""
@@ -16,8 +16,8 @@ from playwright.sync_api import expect
 
 from apps.activities import catalogue, services, states
 from apps.activities.models import Enrolment, OutingType, Place
-from apps.activities.tests.helpers import a_personal_account
-from apps.core.models import LegalText, OutgoingEmail
+from apps.activities.tests.helpers import POLICY_PUBLISHED, a_personal_account
+from apps.core.models import LegalText, OutgoingEmail, Person
 from conftest import PASSWORD, send_new_invitations
 
 from .conftest import login_admin, make_admin
@@ -26,8 +26,25 @@ from .test_carnet_079 import login_personal
 pytestmark = pytest.mark.e2e
 
 
+def new_person(page, live_server, activity, first, last):
+    """ENC-144: de la fitxa de l'activitat a les dades d'un no soci nou."""
+    page.goto(f"{live_server.url}{reverse('administration:activity_detail', args=[activity.pk])}")
+    page.get_by_role("link", name="Inscripció presencial").click()
+    page.get_by_role("link", name="Crea un no soci").click()
+    page.get_by_label("Nom", exact=True).fill(first)
+    page.get_by_label("Cognoms", exact=True).fill(last)
+    page.get_by_label("Dia que ha signat en paper").fill("2026-12-01")
+
+
+def go_on(page, step):
+    page.get_by_role("button", name="Continua").click()
+    expect(page.locator(".tramite-columnes [aria-current=step]")).to_contain_text(step)
+
+
 def test_a_guest_online_and_another_at_the_desk(page, live_server, transactional_db, review):
-    LegalText.objects.create(kind="privacy", version=1, content="Política inventada.")
+    LegalText.objects.create(
+        kind="privacy", version=1, content="Política inventada.", published_at=POLICY_PUBLISHED
+    )
     manager = make_admin("cursos.prova", "courses_manager")
     outing = services.create_outing(
         by=manager, outing_type=OutingType.objects.get(name="Immersió"),
@@ -62,22 +79,18 @@ def test_a_guest_online_and_another_at_the_desk(page, live_server, transactional
     assert Enrolment.objects.filter(channel=Enrolment.Channel.ACCOUNT).count() == 1
 
     login_admin(page, live_server.url, manager.login)
-    page.goto(f"{live_server.url}{reverse('administration:activity_detail', args=[outing.pk])}")
-    heading_name = "Inscripció presencial d'un convidat"
-    heading = page.get_by_role("heading", name=heading_name)
-    section = page.locator("section", has=heading)
-    expect(section.get_by_text("major d'edat")).to_have_count(0)
-    section.get_by_label("Nom", exact=True).fill("Pau")
-    section.get_by_label("Cognoms").fill("Presencial Inventat")
-    section.get_by_label("Correu electrònic").fill("pau@example.org")
-    section.get_by_label("Ha llegit i accepta la política de privacitat").check()
-    section.get_by_role("button", name="Inscriu el convidat").click()
-    section = page.locator("section", has=page.get_by_role("heading", name=heading_name))
-    expect(section.get_by_text("Escriu la data de naixement.").first).to_be_visible()
+    new_person(page, live_server, outing, "Pau", "Presencial Inventat")
+    expect(page.get_by_text("major d'edat")).to_have_count(0)
+    page.get_by_label("Correu electrònic").fill("pau@example.org")
+    page.get_by_role("button", name="Continua").click()
+    expect(page.get_by_text("Escriu la data de naixement.").first).to_be_visible()
     review("inscripcio-presencial-sense-data")
-    section.get_by_label("Data de naixement").fill("1992-03-08")
-    section.get_by_label("Ha llegit i accepta la política de privacitat").check()
-    section.get_by_role("button", name="Inscriu el convidat").click()
+    page.get_by_label("Data de naixement").fill("1992-03-08")
+    go_on(page, "Material")
+    expect(page.get_by_text("Aquesta activitat no demana cap material.")).to_be_visible()
+    go_on(page, "Opcions")
+    go_on(page, "Resum")
+    page.get_by_role("button", name="Confirma la inscripció").click()
     expect(page.get_by_text("Inscripció feta.")).to_be_visible()
     review("inscripcio-presencial")
     assert Enrolment.objects.filter(channel=Enrolment.Channel.DESK).count() == 1
@@ -92,16 +105,11 @@ def test_a_guest_online_and_another_at_the_desk(page, live_server, transactional
         meeting_point="Port inventat", place=Place.objects.get(name="Cala"), min_age=18,
     )  # fmt: skip
     states.publish(young, by=manager)
-    page.goto(f"{live_server.url}{reverse('administration:activity_detail', args=[young.pk])}")
-    section = page.locator("section", has=page.get_by_role("heading", name=heading_name))
-    section.get_by_label("Nom", exact=True).fill("Jana")
-    section.get_by_label("Cognoms").fill("Jove Inventada")
-    section.get_by_label("Correu electrònic").fill("jana@example.org")
-    section.get_by_label("Data de naixement").fill("2009-06-15")  # fa 18 anys l'endemà
-    section.get_by_label("Ha llegit i accepta la política de privacitat").check()
-    section.get_by_role("button", name="Inscriu el convidat").click()
-    section = page.locator("section", has=page.get_by_role("heading", name=heading_name))
-    expect(section.get_by_text("com a mínim 18 anys el dia que comença").first).to_be_visible()
+    new_person(page, live_server, young, "Jana", "Jove Inventada")
+    page.get_by_label("Correu electrònic").fill("jana@example.org")
+    page.get_by_label("Data de naixement").fill("2009-06-15")  # fa 18 anys l'endemà
+    page.get_by_role("button", name="Continua").click()
+    expect(page.get_by_text("com a mínim 18 anys el dia que comença").first).to_be_visible()
     review("inscripcio-presencial-massa-jove")
     assert not Enrolment.objects.filter(activity=young).exists()
 
@@ -130,7 +138,9 @@ def test_enc_025_a_child_goes_to_the_desk_with_the_representative(
 ):
     """ENC-025 (P-1052 B, decisió 128): el web només diu que es contacti amb el club; el taulell
     l'inscriu amb el representant, i «Gestiona» en deixa corregir les dades."""
-    LegalText.objects.create(kind="privacy", version=1, content="Política inventada.")
+    LegalText.objects.create(
+        kind="privacy", version=1, content="Política inventada.", published_at=POLICY_PUBLISHED
+    )
     manager = make_admin("cursos.prova", "courses_manager")
     outing = services.create_outing(
         by=manager, outing_type=OutingType.objects.get(name="Immersió"),
@@ -154,20 +164,17 @@ def test_enc_025_a_child_goes_to_the_desk_with_the_representative(
 
     page.context.clear_cookies()
     login_admin(page, live_server.url, manager.login)
-    page.goto(f"{live_server.url}{reverse('administration:activity_detail', args=[outing.pk])}")
-    name = "Inscripció presencial d'un convidat"
-    section = page.locator("section", has=page.get_by_role("heading", name=name))
-    section.get_by_label("Nom", exact=True).fill("Nil")
-    section.get_by_label("Cognoms", exact=True).fill("Petit Inventat")
-    section.get_by_label("Data de naixement").fill("2016-05-01")
-    section.get_by_label("Ha llegit i accepta la política de privacitat").check()
-    section.get_by_role("button", name="Inscriu el convidat").click()
-    section.get_by_label("Nom i cognoms del representant").fill("Montse Representant Inventada")
+    new_person(page, live_server, outing, "Nil", "Petit Inventat")
+    page.get_by_label("Data de naixement").fill("2016-05-01")
+    page.get_by_role("button", name="Continua").click()
+    page.get_by_label("Nom i cognoms del representant").fill("Montse Representant Inventada")
     review("menor-taulell")
-    section.get_by_label("Correu electrònic del representant").fill("montse@example.org")
-    section.get_by_label("Telèfon del representant").fill("600000001")
-    section.get_by_label("El pare, la mare o el tutor legal autoritza").check()
-    section.get_by_role("button", name="Inscriu el convidat").click()
+    page.get_by_label("Correu electrònic del representant").fill("montse@example.org")
+    page.get_by_label("Telèfon del representant").fill("600000001")
+    page.get_by_label("El pare, la mare o el tutor legal autoritza").check()
+    for step in ("Material", "Opcions", "Resum"):
+        go_on(page, step)
+    page.get_by_role("button", name="Confirma la inscripció").click()
     expect(page.get_by_text("Inscripció feta.")).to_be_visible()
     row = Enrolment.objects.get()
     assert row.guardian.email == "montse@example.org"
@@ -187,11 +194,16 @@ def test_enc_025_a_child_goes_to_the_desk_with_the_representative(
 
 
 def test_enc_013_the_desk_finds_an_existing_member(page, live_server, transactional_db, review):
-    """ENC-013 (P-1203 = A): a la fitxa, primer es busca la persona; una sòcia que ja existeix
-    s'inscriu amb el preu de soci i no se'n crea cap persona nova."""
+    """ENC-013 (P-1203 = A) i ENC-144: primer es busca la persona; una sòcia que ja existeix
+    s'inscriu amb el preu de soci i no se'n crea cap de nova. Pas a pas, amb el material."""
     from apps.activities.tests.helpers import a_member
-    from apps.core.models import Person
+    from apps.equipment.models import EquipmentNeed, EquipmentType, TypicalEquipmentTemplate
 
+    for kind in ("Jaquet", "Ampolla", "Ploms"):
+        TypicalEquipmentTemplate.objects.create(
+            outing_type=OutingType.objects.get(name="Immersió"), quantity_per_participant=1,
+            equipment_type=EquipmentType.objects.get(name=kind),
+        )  # fmt: skip
     manager = make_admin("cursos.prova", "courses_manager")
     outing = services.create_outing(
         by=manager, outing_type=OutingType.objects.get(name="Immersió"),
@@ -207,7 +219,9 @@ def test_enc_013_the_desk_finds_an_existing_member(page, live_server, transactio
 
     login_admin(page, live_server.url, manager.login)
     page.goto(f"{live_server.url}{reverse('administration:activity_detail', args=[outing.pk])}")
-    expect(page.get_by_role("heading", name="Inscripció presencial d'un convidat")).to_have_count(0)
+    page.get_by_role("link", name="Inscripció presencial").click()
+    expect(page.get_by_role("heading", name="Qui s'inscriu?")).to_be_visible()
+    expect(page.get_by_role("link", name="Crea un no soci")).to_have_count(0)  # només per a socis
     sp = page.get_by_role("group", name="Persona")
     expect(sp.locator(".selector-persones-opcio")).to_have_count(0)  # cap llista abans d'escriure
     sp.get_by_label("Nom o número de soci").fill("mart")
@@ -216,15 +230,86 @@ def test_enc_013_the_desk_finds_an_existing_member(page, live_server, transactio
     review("inscripcio-persona-cerca")
     option.click()
     expect(sp.get_by_role("button", name=re.compile("^Treu"))).to_be_focused()
-    page.get_by_role("button", name="Inscriu la persona").click()
+    review("inscripcio-pas-persona")
+    go_on(page, "Material")
+    for kind, choice in (("Jaquet", "need"), ("Ampolla", "need"), ("Ploms", "own")):
+        label = {"need": "El necessito", "own": "El porto"}[choice]
+        page.get_by_role("group", name=kind).get_by_text(label).click()
+    page.get_by_role("button", name="Continua").click()
+    expect(page.get_by_text("Escriu la talla.")).to_be_visible()
+    review("inscripcio-pas-material-error")
+    page.get_by_label("Talla: Jaquet").fill("M")
+    page.get_by_label("Litres: Ampolla").fill("12")
+    review("inscripcio-pas-material")
+    go_on(page, "Opcions")
+    review("inscripcio-pas-opcions")
+    page.get_by_role("link", name="Enrere").click()  # no perd res
+    expect(page.get_by_label("Talla: Jaquet")).to_have_value("M")
+    go_on(page, "Opcions")
+    go_on(page, "Resum")
+    review("inscripcio-pas-resum")
+    assert not Enrolment.objects.exists() and "artina" not in page.url + page.title()
+    page.get_by_role("button", name="Confirma la inscripció").click()
     expect(page.get_by_text("Inscripció feta.")).to_be_visible()
     review("inscripcio-persona-feta")
     row = Enrolment.objects.get(activity=outing)
     assert row.person == member and row.price_kind == Enrolment.PriceKind.MEMBER
-    assert Person.objects.count() == people
+    assert Person.objects.count() == people and EquipmentNeed.objects.count() == 3
 
-    # Sense triar ningú, el missatge i cap inscripció de més.
-    page.get_by_role("button", name="Inscriu la persona").click()
+    # Sense triar ningú, el missatge; i si es torna a triar, que ja hi és.
+    page.get_by_role("button", name="Continua").click()
     expect(page.get_by_text("Tria la persona de la llista de la cerca.")).to_be_visible()
     review("inscripcio-persona-sense-triar")
     assert Enrolment.objects.filter(activity=outing).count() == 1
+
+
+def test_enc_144_a_full_activity_offers_the_waitlist(page, live_server, transactional_db, review):
+    from apps.activities import guests
+    from apps.activities.tests.helpers import a_member
+
+    manager = make_admin("cursos.prova", "courses_manager")
+    outing = services.create_outing(
+        by=manager, outing_type=OutingType.objects.get(name="Immersió"),
+        title="Sortida inventada plena", starts_on=datetime.date(2027, 6, 14),
+        ends_on=datetime.date(2027, 6, 14), max_places=1, responsible=manager.person,
+        registration_closes_at=timezone.make_aware(datetime.datetime(2027, 6, 10, 20)),
+        price_member_cents=4500, price_non_member_cents=6000, open_to_non_members=True,
+        meeting_point="Port inventat", place=catalogue.create_place(by=manager, name="Cala"),
+    )  # fmt: skip
+    states.publish(outing, by=manager)
+    guests.enrol_existing(outing, a_member("Primera", account=False).pk, by=manager)
+    LegalText.objects.create(
+        kind="privacy", version=1, content="Política inventada.", published_at=POLICY_PUBLISHED
+    )
+
+    login_admin(page, live_server.url, manager.login)
+    new_person(page, live_server, outing, "Berta", "Nova Inventada")
+    page.get_by_label("Correu electrònic").fill("berta@example.org")
+    page.get_by_label("Data de naixement").fill("1992-03-08")
+    review("inscripcio-pas-persona-nova")
+    for step in ("Material", "Opcions", "Resum"):
+        go_on(page, step)
+    expect(page.get_by_text("L'activitat és plena.")).to_be_visible()
+    review("inscripcio-pas-resum-plena")
+    page.get_by_role("button", name="Apunta-la a la llista d'espera").click()
+    expect(page.get_by_text("La persona és a la llista d'espera.")).to_be_visible()
+    assert Enrolment.objects.get(person__first_name="Berta").status == "waitlisted"
+
+    # ENC-144 (c): un no soci que ja té fitxa, però sense data de naixement (RN-M02-35).
+    guest = Person.objects.create(
+        first_name="Nil", last_name="Convidat Inventat", contact_email="nil@example.org",
+        origin="guest",
+    )  # fmt: skip
+    page.get_by_label("Nom o número de soci").fill("convidat")
+    page.get_by_role("button", name=re.compile("Nil Convidat")).click()
+    page.get_by_role("button", name="Continua").click()
+    expect(page.get_by_text("Escriu la data de naixement.")).to_be_visible()
+    review("inscripcio-pas-persona-data")
+    page.get_by_label("Data de naixement").fill("1992-03-08")
+    for step in ("Material", "Opcions", "Resum"):
+        go_on(page, step)
+    review("inscripcio-pas-resum-data")
+    page.get_by_role("button", name="Apunta-la a la llista d'espera").click()
+    expect(page.get_by_text("La persona és a la llista d'espera.")).to_be_visible()
+    guest.refresh_from_db()
+    assert guest.birth_date == datetime.date(1992, 3, 8)

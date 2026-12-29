@@ -27,7 +27,14 @@ from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.members.models import Member
 from apps.website import clients
 
-from .helpers import a_member, a_personal_account, an_open_outing
+from .helpers import (
+    POLICY_PUBLISHED,
+    a_member,
+    a_personal_account,
+    an_open_outing,
+    at_the_desk,
+    desk_url,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -40,13 +47,16 @@ GUARDIAN = {
     "guardian_authorised": True,
 }
 TO = GUARDIAN["guardian_email"]
+SENT_GUARDIAN = {k: "on" if v is True else v for k, v in GUARDIAN.items()}
 OWN = "propi@example.org"
 
 
 @pytest.fixture(autouse=True)
 def texts():
     LegalText.objects.get_or_create(
-        kind="privacy", version=1, defaults={"content": "Política inventada."}
+        kind="privacy",
+        version=1,
+        defaults={"content": "Política inventada.", "published_at": POLICY_PUBLISHED},
     )
 
 
@@ -63,12 +73,9 @@ def outing(manager):
 def data(**fields):
     return {
         "first_name": "Nil", "last_name": "Petit Inventat", "contact_email": OWN,
-        "phone": "600000009", "birth_date": CHILD, "accept_privacy": True, **fields,
+        "phone": "600000009", "birth_date": CHILD, "accept_privacy": True,
+        "privacy_signed_on": datetime.date(2026, 12, 1), **fields,
     }  # fmt: skip
-
-
-def detail(activity):
-    return reverse("administration:activity_detail", args=[activity.pk])
 
 
 def text(response):
@@ -149,14 +156,13 @@ def test_the_desk_enrols_and_every_email_goes_to_the_representative(manager, out
 
 def test_the_screen_asks_for_the_representative_only_when_needed(login_as, manager, outing):
     client = login_as(manager, AREA_ADMIN)
-    assert "Nom i cognoms del representant" not in text(client.get(detail(outing)))
-    sent = {"inscripcio_presencial": "1", "presencial-first_name": "Nil",
-            "presencial-last_name": "Petit Inventat", "presencial-birth_date": "2016-05-01",
-            "presencial-accept_privacy": "on"}  # fmt: skip
-    asked = text(client.post(detail(outing), sent))
+    assert "Nom i cognoms del representant" not in text(client.get(desk_url(outing) + "?nou=1"))
+    sent = {"first_name": "Nil", "last_name": "Petit Inventat", "birth_date": "2016-05-01",
+            "privacy_signed_on": "2026-12-01"}  # fmt: skip
+    asked = text(at_the_desk(client, outing, **sent))
     assert "Nom i cognoms del representant" in asked and not Enrolment.objects.exists()
-    sent |= {f"presencial-{k}": "on" if v is True else v for k, v in GUARDIAN.items()}
-    assert client.post(detail(outing), sent).status_code == 303
+    sent |= SENT_GUARDIAN
+    assert at_the_desk(client, outing, **sent).status_code == 303
     assert Enrolment.objects.get().guardian.phone == GUARDIAN["guardian_phone"]
 
 
@@ -165,11 +171,10 @@ def test_the_no_to_information_is_kept_with_the_address_of_the_representative(
 ):
     """Com a «Fer-se soci» (T-M07-36d): el taulell no demana cap correu del menor."""
     client = login_as(manager, AREA_ADMIN)
-    sent = {"inscripcio_presencial": "1", "presencial-first_name": "Nil",
-            "presencial-last_name": "Petit Inventat", "presencial-birth_date": "2016-05-01",
-            "presencial-accept_privacy": "on", f"presencial-{clients.FIELD}": "on"}  # fmt: skip
-    sent |= {f"presencial-{k}": "on" if v is True else v for k, v in GUARDIAN.items()}
-    assert client.post(detail(outing), sent).status_code == 303
+    sent = {"first_name": "Nil", "last_name": "Petit Inventat", "birth_date": "2016-05-01",
+            "privacy_signed_on": "2026-12-01", **SENT_GUARDIAN}  # fmt: skip
+    done = at_the_desk(client, outing, options={clients.FIELD: "on"}, **sent)
+    assert done.status_code == 303
     assert clients.objected(TO)
 
 
@@ -177,12 +182,10 @@ def test_a_known_child_chosen_in_the_search_needs_it_too(login_as, manager, outi
     child = Person.objects.create(first_name="Pol", last_name="Petit Inventat", origin="guest",
                                   birth_date=CHILD)  # fmt: skip
     client = login_as(manager, AREA_ADMIN)
-    sent = {"inscripcio_persona": "1", "persona": child.pk}
-    asked = text(client.post(detail(outing), sent))
-    assert "persona-guardian_name" in asked and f'value="{child.pk}"' in asked
+    asked = text(at_the_desk(client, outing, child.pk))
+    assert 'name="guardian_name"' in asked and f'value="{child.pk}"' in asked
     assert not Enrolment.objects.exists()
-    sent |= {f"persona-{k}": "on" if v is True else v for k, v in GUARDIAN.items()}
-    assert client.post(detail(outing), sent).status_code == 303
+    assert at_the_desk(client, outing, child.pk, **SENT_GUARDIAN).status_code == 303
     assert Enrolment.objects.get().guardian.email == TO
     assert addresses(template="enllac-convidat") == {TO}
 

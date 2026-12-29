@@ -13,7 +13,14 @@ from apps.activities.models import Enrolment
 from apps.core.models import Consent, LegalText, Person, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 
-from .helpers import a_personal_account, an_open_outing, an_outing
+from .helpers import (
+    POLICY_PUBLISHED,
+    a_personal_account,
+    an_open_outing,
+    an_outing,
+    at_the_desk,
+    desk_url,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -28,7 +35,9 @@ def manager(make_admin):  # noqa: F811
 
 def publish(*kinds):
     for kind in kinds:
-        LegalText.objects.create(kind=kind, version=1, content="Política inventada.")
+        LegalText.objects.create(
+            kind=kind, version=1, content="Política inventada.", published_at=POLICY_PUBLISHED
+        )
 
 
 def url(activity):
@@ -37,7 +46,7 @@ def url(activity):
 
 def post_data(**fields):
     data = {"first_name": "Mar", "last_name": "Convidada", "contact_email": EMAIL,
-            "birth_date": "1990-05-01", "accept_privacy": "on", **fields}  # fmt: skip
+            "birth_date": "1990-05-01", "privacy_signed_on": "2026-12-01", **fields}  # fmt: skip
     return {k: v for k, v in data.items() if v is not None}
 
 
@@ -97,12 +106,8 @@ def test_t_m02_14_in_person_the_desk_enrols_a_guest(login_as, manager):
     outing = an_open_outing(manager, open_to_non_members=True)
     client = login_as(manager, AREA_ADMIN)
     detail = reverse("administration:activity_detail", args=[outing.pk])
-    assert "Inscripció presencial d'un convidat" in html.unescape(
-        client.get(detail).content.decode()
-    )
-    data = {f"presencial-{k}": v for k, v in post_data().items()}
-    response = client.post(detail, {**data, "inscripcio_presencial": "1"})
-    assert response.status_code == 303
+    assert f'href="{desk_url(outing)}"' in client.get(detail).content.decode()
+    assert at_the_desk(client, outing, **post_data()).status_code == 303
     row = Enrolment.objects.get()
     assert row.channel == Enrolment.Channel.DESK
     assert set(Consent.objects.filter(person=row.person).values_list("channel", flat=True)) == {
@@ -115,8 +120,8 @@ def test_t_m02_14_the_desk_needs_ac5(login_as, make_admin, manager):  # noqa: F8
     outing = an_open_outing(manager, open_to_non_members=True)
     client = login_as(make_admin(Role.Code.SECRETARY), AREA_ADMIN)
     detail = reverse("administration:activity_detail", args=[outing.pk])
-    data = {f"presencial-{k}": v for k, v in post_data().items()}
-    assert client.post(detail, {**data, "inscripcio_presencial": "1"}).status_code == 404
+    assert desk_url(outing) not in client.get(detail).content.decode()
+    assert at_the_desk(client, outing, **post_data()).status_code == 404
     assert not Enrolment.objects.exists()
 
 
@@ -127,30 +132,20 @@ def test_t_m07_36_a_guest_can_say_no_at_the_desk(login_as, manager):
     publish("privacy")
     outing = an_open_outing(manager, open_to_non_members=True)
     desk = login_as(manager, AREA_ADMIN)
-    detail = reverse("administration:activity_detail", args=[outing.pk])
     other = "presencial.convidat@example.org"
-    data = {f"presencial-{k}": v for k, v in post_data(contact_email=other).items()}
-    desk.post(detail, {**data, f"presencial-{clients.FIELD}": "on", "inscripcio_presencial": "1"})
+    at_the_desk(desk, outing, options={clients.FIELD: "on"}, **post_data(contact_email=other))
     assert clients.objected(other)
 
 
 # --- T-M02-63: la data de naixement a la presencial (RN-M02-35; P-458) ---------------------------
 
 
-def desk_post(client, outing, **fields):
-    detail = reverse("administration:activity_detail", args=[outing.pk])
-    data = {f"presencial-{k}": v for k, v in post_data(**fields).items()}
-    return client.post(detail, {**data, "inscripcio_presencial": "1"})
-
-
 def test_t_m02_63_the_desk_form_asks_the_birth_date_and_no_adult_box(login_as, manager):
     publish("privacy")
     outing = an_open_outing(manager, open_to_non_members=True)
     client = login_as(manager, AREA_ADMIN)
-    text = html.unescape(
-        client.get(reverse("administration:activity_detail", args=[outing.pk])).content.decode()
-    )
-    assert 'name="presencial-birth_date"' in text and "major d'edat" not in text
+    text = html.unescape(client.get(desk_url(outing) + "?nou=1").content.decode())
+    assert 'name="birth_date"' in text and "major d'edat" not in text
     assert "No es mostra a ningú més." in text and 'autocomplete="bday"' not in text
 
 
@@ -165,9 +160,10 @@ def test_t_m02_63_the_desk_form_asks_the_birth_date_and_no_adult_box(login_as, m
 def test_t_m02_63_the_desk_errors_are_on_the_birth_date(login_as, manager, birth_date, message):
     publish("privacy")
     outing = an_open_outing(manager, open_to_non_members=True, min_age=18)
-    response = desk_post(login_as(manager, AREA_ADMIN), outing, birth_date=birth_date)
+    data = post_data(birth_date=birth_date)
+    response = at_the_desk(login_as(manager, AREA_ADMIN), outing, **data)
     assert response.status_code == 200
-    assert any(message in error for error in response.context["desk_form"].errors["birth_date"])
+    assert any(message in error for error in response.context["form"].errors["birth_date"])
     assert message in html.unescape(response.content.decode())
     assert (
         not Enrolment.objects.exists() and not Person.objects.filter(contact_email=EMAIL).exists()
@@ -177,7 +173,7 @@ def test_t_m02_63_the_desk_errors_are_on_the_birth_date(login_as, manager, birth
 def test_t_m02_63_the_desk_enrols_on_the_exact_birthday(login_as, manager):
     publish("privacy")
     outing = an_open_outing(manager, open_to_non_members=True, min_age=18)  # comença el 14/06/2027
-    assert (
-        desk_post(login_as(manager, AREA_ADMIN), outing, birth_date="2009-06-14").status_code == 303
-    )
+    client = login_as(manager, AREA_ADMIN)
+    done = at_the_desk(client, outing, **post_data(birth_date="2009-06-14"))
+    assert done.status_code == 303
     assert Enrolment.objects.get().person.birth_date.isoformat() == "2009-06-14"

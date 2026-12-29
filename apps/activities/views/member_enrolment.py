@@ -32,12 +32,11 @@ from apps.core import persons
 from apps.members.services import is_member
 from apps.website import clients
 
-from .. import enrolment, extensions, guardians, public, requirements
+from .. import enrolment, extensions, guardians, guests, public, requirements
 from ..forms import birth_date_field, check_age
 from ..models import Activity, Enrolment
 
 S = Enrolment.Status
-BIRTH_DATE_SOURCE = "activity_enrolment"  # d'on ve la data, al registre d'activitat (mai la data)
 
 
 def _form(activity, person, data=None, *, ask_birth_date=False):
@@ -100,9 +99,10 @@ def member_enrol_view(request, pk):
         try:
             with transaction.atomic():
                 if ask:
+                    enrolment.lock(activity)  # abans que la persona, com `guests.enrol_existing`
                     persons.set_birth_date(
                         person, form.cleaned_data["birth_date"], by=request.user,
-                        request=request, source=BIRTH_DATE_SOURCE,
+                        request=request, source=guests.BIRTH_DATE_SOURCE,
                     )  # fmt: skip
                 row = enrolment.enrol(
                     activity, person, channel=Enrolment.Channel.ACCOUNT, actor=request.user,

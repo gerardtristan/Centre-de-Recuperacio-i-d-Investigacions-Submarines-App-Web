@@ -31,7 +31,6 @@ from apps.core.listing import Listing, ListingForm, between, by_label, matches
 from apps.core.permissions import has_perm, permission_required
 from apps.core.quick_add import DEPARTMENT, offer
 from apps.members import services as people
-from apps.website import clients
 
 from .. import (
     cancellation,
@@ -39,7 +38,6 @@ from .. import (
     duplicate,
     enrolment,
     environment,
-    guests,
     material_cost,
     reinforcement,
     services,
@@ -50,8 +48,6 @@ from .. import (
 from ..forms import (
     ActivityForm,
     BlockForm,
-    GuardianForm,
-    GuestEnrolmentForm,
     MaterialCostForm,
     SessionForm,
 )
@@ -85,7 +81,6 @@ UNCHANGED = _("No hi havia cap canvi per desar.")
 DUPLICATED = _("Còpia creada en esborrany. Revisa-la i publica-la quan sigui a punt.")
 SCHEDULE_DONE = _("Desat. El canvi queda al registre d'activitat.")
 STATE_DONE = _("Estat desat. Queda al registre d'activitat.")
-DESK_DONE = _("Inscripció feta. Si es paga, la persona rebrà al correu l'enllaç per pagar.")
 ALL = "totes"
 FILTERS = (
     ("", _("En preparació o en marxa")),  # sense triar res, les que encara s'han de fer
@@ -293,27 +288,6 @@ def _material_cost(request, activity, form=None):
     }
 
 
-DESK_LABELS = {
-    "accept_privacy": _("Ha llegit i accepta la política de privacitat"),
-}
-
-
-def _desk_form(request, activity, data=None):
-    """Inscripció presencial d'un convidat (T-M02-14; AC5): només si l'activitat és oberta a no
-    socis i té les inscripcions obertes. Qui atén demana la data de naixement (P-458)."""
-    if data is None and not (
-        has_perm(request.user, ENROL_IN_PERSON, write=True)
-        and activity.open_to_non_members
-        and enrolment.is_open(activity)
-    ):
-        return None
-    form = GuestEnrolmentForm(data, activity=activity, prefix="presencial")
-    for name, label in DESK_LABELS.items():
-        if name in form.fields:
-            form.fields[name].label = label
-    return form
-
-
 def _duplicate(request, activity):
     """T-M02-06c3 (026; RN-M02-21 i 44): una còpia en esborrany que comença el dia que es tria;
     porta a editar-la. El servei comprova AC7, la data i els llocs. ENC-125: el formulari s'envia
@@ -482,12 +456,8 @@ def _detail(
     request,
     activity,
     material_form=None,
-    desk_form=None,
     session_form=None,
     block_form=None,
-    desk_person_error="",
-    desk_person_guardian=None,
-    desk_person_chosen=None,
     duplicate_error="",
 ):
     without_instructor = set(
@@ -544,13 +514,8 @@ def _detail(
         # T-M02-21c: el missatge als inscrits (AC15)
         "can_message": has_perm(request.user, MESSAGE, activity, write=True),
         "material": _material_cost(request, activity, material_form),
-        "desk_form": desk_form or _desk_form(request, activity),
-        # ENC-013 (P-1203 = A): primer es busca la persona que ja existeix (AC5, també si
-        # l'activitat és només per a socis); el servei torna a comprovar el permís i l'id.
-        "desk_person": can(request.user, ENROL_IN_PERSON, activity) and enrolment.is_open(activity),
-        "desk_person_error": desk_person_error,
-        "desk_person_guardian": desk_person_guardian,  # ENC-025
-        "desk_person_chosen": desk_person_chosen,
+        # ENC-144: l'enllaç a la inscripció presencial, que torna a comprovar AC5
+        "desk_link": can(request.user, ENROL_IN_PERSON, activity) and enrolment.is_open(activity),
         "state_actions": _state_actions(request, activity),
         "can_duplicate": has_perm(request.user, MANAGE, write=True),
         "duplicate_error": duplicate_error,  # ENC-125
@@ -569,15 +534,11 @@ def _detail(
 @permission_required(MANAGE)
 @require_http_methods(["GET", "POST"])
 def activity_detail_view(request, pk):
-    """GET: la fitxa. POST: el cost de material previst (AC23 per objecte; T-M02-40c, ENC-056) o la
-    inscripció presencial d'un convidat (AC5; T-M02-14)."""
+    """GET: la fitxa. POST: el cost de material previst (AC23 per objecte; T-M02-40c, ENC-056),
+    l'estat, la còpia o l'horari."""
     activity = _activity(pk)
     if request.method == "GET":
         return _detail(request, activity)
-    if "inscripcio_presencial" in request.POST:
-        return _enrol_at_desk(request, activity)
-    if "inscripcio_persona" in request.POST:
-        return _enrol_existing(request, activity)
     if "accio" in request.POST:
         return _change_state(request, activity)
     if "duplica" in request.POST:
@@ -604,42 +565,10 @@ def activity_detail_view(request, pk):
     return _detail(request, activity, form)
 
 
-def _enrol_at_desk(request, activity):
-    require(request.user, ENROL_IN_PERSON, request=request)
-    form = _desk_form(request, activity, request.POST)
-    if form.is_valid():
-        try:
-            guests.enrol_guest(activity, form.cleaned_data, by=request.user, request=request)
-            # T-M07-36; un menor de 14 anys no hi té correu (ENC-025): val el del representant
-            if form.cleaned_data.get(clients.FIELD):
-                email = "guardian_email" if form.child else "contact_email"
-                clients.object_to(form.cleaned_data[email])
-        except ValidationError as error:
-            form.add_error(None, error.messages[0])
-        else:
-            messages.success(request, DESK_DONE)
-            return _to_detail(activity)
-    return _detail(request, activity, desk_form=form)
-
-
-def _enrol_existing(request, activity):
-    """ENC-013: la persona triada al selector. Sense AC5, «no trobat» (el servei). ENC-025: si és
-    un convidat menor de 14 anys, el servei demana el representant i surten els seus camps."""
-    pk = request.POST.get("persona")
-    asked = "persona-guardian_name" in request.POST
-    form = GuardianForm(request.POST if asked else None, prefix="persona")
-    guardian = form.cleaned_data if asked and form.is_valid() else None
-    try:
-        guests.enrol_existing(activity, pk, by=request.user, guardian=guardian, request=request)
-    except enrolment.GuardianNeeded as error:
-        return _detail(
-            request, activity, desk_person_error=error.messages[0],
-            desk_person_guardian=form, desk_person_chosen=people.person_choice(pk),
-        )  # fmt: skip
-    except ValidationError as error:
-        return _detail(request, activity, desk_person_error=error.messages[0])
-    messages.success(request, DESK_DONE)
-    return _to_detail(activity)
+# Les persones que la cerca ha ensenyat a aquesta sessió: només aquestes es poden triar (ENC-144),
+# de manera que la cerca (3 lletres, límit per hora, registre) no s'esquiva amb un id escrit.
+SHOWN_PEOPLE = "desk_enrolment_people"
+SHOWN_LIMIT = 50
 
 
 @never_cache
@@ -653,6 +582,8 @@ def desk_person_search_view(request, pk):
     if not can(request.user, ENROL_IN_PERSON, _activity(pk)):
         return HttpResponseForbidden()
     context = people.search_people(request.POST.get("q", ""), account=request.user)
+    shown = [*request.session.get(SHOWN_PEOPLE, []), *(row["id"] for row in context["resultats"])]
+    request.session[SHOWN_PEOPLE] = shown[-SHOWN_LIMIT:]
     return render(request, "_selector_persones_resultats.html", context)
 
 

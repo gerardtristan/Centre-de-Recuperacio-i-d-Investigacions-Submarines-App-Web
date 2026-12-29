@@ -1,6 +1,7 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
-{# T-M02-20b (AC14; CA-M02-21; RN-M02-23): fitxa d'un projecte de medi ambient amb les seves sortides, la suma de residus i les espècies de totes. Només dades del projecte i de les sortides: cap persona. No es publica res. Les factures i l'ajut hi aniran amb el 09. #}
+{% load i18n static %}
+{# T-M02-20b (AC14; CA-M02-21; RN-M02-23): fitxa d'un projecte de medi ambient amb les seves sortides, la suma de residus i les espècies de totes. Només dades del projecte i de les sortides, i els adjunts d'aquestes (ENC-147): cap persona. No es publica res. Les factures i l'ajut hi aniran amb el 09. #}
+{% block estils %}<script src="{% static 'js/zona-magnetica.js' %}" defer></script>{% endblock %}
 {% block title %}{{ project.name }} · {% translate "Projectes" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
@@ -32,4 +33,27 @@
       {% endfor %}
     </tbody>
   </table>
+  <table class="taula">
+    <caption>{% translate "Documents de les sortides del projecte" %}</caption>
+    <thead><tr><th scope="col">{% translate "Document" %}</th><th scope="col">{% translate "Data" %}</th><th scope="col">{% translate "Sortida" %}</th></tr></thead>
+    <tbody>
+      {% for document in documents %}
+        <tr>
+          <th scope="row" class="cel-nom"><a href="{% url 'administration:private_file' document.file_id %}">{{ document.title }}</a></th>
+          <td data-etiqueta="{% translate 'Data' %}"><time datetime="{{ document.uploaded_at|date:'Y-m-d' }}">{{ document.uploaded_at|date:"d/m/Y" }}</time></td>
+          <td data-etiqueta="{% translate 'Sortida' %}"><a href="{% url 'administration:activity_environment' document.activity_id %}">{{ document.activity.title }}</a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3">{% translate "Cap sortida del projecte no té cap document adjunt." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if upload_form %}
+    <section class="targeta" aria-labelledby="titol-puja">
+      <h2 id="titol-puja">{% translate "Puja un document de recerca" %}</h2>
+      <p>{% translate "El document queda al departament, a la pestanya «Documents». Si és d'una sola sortida, adjunta'l a la fitxa de la sortida i sortirà en aquesta llista." %}</p>
+      {% include "activities/_puja_document.html" with form=upload_form %}
+    </section>
+  {% endif %}
+  <p class="enllacos"><a href="{% url 'administration:environment_overview' vista='projectes' %}">{% translate "Tots els projectes de medi ambient" %}</a></p>
 {% endblock %}

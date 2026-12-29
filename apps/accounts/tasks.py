@@ -1,6 +1,7 @@
 """Tasques de la cua dels comptes (decisió 012). La lògica és als serveis; aquí només hi ha la
 crida."""
 
+from django.core.management import call_command
 from procrastinate import RetryStrategy
 from procrastinate.contrib.django import app
 
@@ -53,3 +54,11 @@ def purge_email_link_requests(timestamp: int) -> None:
 @app.task(name="accounts.purge_expired_signups", queue="maintenance")
 def purge_expired_signups(timestamp: int) -> None:
     signup.purge_expired()
+
+
+# ENC-144: cada hora, les sessions ja caducades. Una inscripció presencial a mig fer hi guarda el
+# que s'ha escrit d'una persona que potser no s'arriba a inscriure.
+@app.periodic(cron="25 * * * *")
+@app.task(name="accounts.forget_expired_sessions", queue="maintenance")
+def forget_expired_sessions(timestamp: int) -> None:
+    call_command("clearsessions")

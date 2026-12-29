@@ -15,6 +15,7 @@ from .views import (
     attendance,
     calendar,
     card_photos,
+    desk_enrolment,
     environment,
     leave_requests,
     message,
@@ -47,6 +48,17 @@ urlpatterns = [
         "activitats/<int:pk>/inscripcio-presencial/persona/",
         activities.desk_person_search_view,
         name="activity_desk_person_search",
+    ),
+    # ENC-144: la inscripció presencial, per passos (AC5 sobre l'activitat)
+    path(
+        "activitats/<int:pk>/inscripcio-presencial/",
+        desk_enrolment.desk_enrolment_view,
+        name="activity_desk_enrolment",
+    ),
+    path(
+        "activitats/<int:pk>/inscripcio-presencial/<slug:step>/",
+        desk_enrolment.desk_enrolment_view,
+        name="activity_desk_enrolment",
     ),
     path("activitats/<int:pk>/edita/", activities.activity_edit_view, name="activity_edit"),
     path(
@@ -203,6 +215,20 @@ urlpatterns = [
         "activitats/projectes/<int:pk>/",
         environment.project_view,
         name="environmental_project",
+    ),
+    # ENC-147: les pestanyes de «Medi ambient», amb el mateix nom de ruta, com les de les baixes; la
+    # de resultats, l'última, perquè és la que surt sense `vista`
+    path(
+        "medi-ambient/projectes/",
+        environment.projects_view,
+        {"vista": "projectes"},
+        name="environment_overview",
+    ),
+    path(
+        "medi-ambient/documents/",
+        environment.documents_view,
+        {"vista": "documents"},
+        name="environment_overview",
     ),
     # T-M02-64 (P-545): els resultats ambientals de totes les sortides, per consultar (AC14)
     path("medi-ambient/", environment.overview_view, name="environment_overview"),

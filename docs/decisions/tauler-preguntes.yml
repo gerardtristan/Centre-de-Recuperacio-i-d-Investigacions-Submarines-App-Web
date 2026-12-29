@@ -225,6 +225,32 @@ opcions:
       persones. Si es vol dir el motiu, B és la manera de fer-ho sense ensenyar cap nota.
     data: 2026-12-29
 
+  P-1305:
+    opcions:
+      A: "No: cap pantalla en parla, i es comprova fora de la plataforma, com el certificat mèdic."
+      B: "Sí, un «lliurada» sense contingut a la inscripció, només a les activitats que es marquin que la demanen."
+      C: "Sí, però només com a requisit de la fitxa de l'activitat (un text), sense dir qui l'ha lliurada."
+    recomanada: A
+    perque: >-
+      El club va decidir no tenir cap dada de salut a la plataforma (P-07). Saber qui l'ha lliurada en diu poc,
+      però obliga a decidir qui ho veu i quant de temps es guarda.
+    data: 2026-12-29
+
+  P-1306:
+    opcions:
+      A: "No: cal el paper signat de la versió vigent de la política, i se'n desa la data."
+      B: "Sí: l'accepta en activar el compte des de la invitació; fins llavors, la inscripció surt marcada."
+      C: "Sí, i la pot acceptar també des de l'enllaç per pagar, per a qui no crea el compte."
+      D: "No, com A, però també val un paper d'una versió anterior de la política."
+    recomanada: A
+    perque: >-
+      Fins ara, qui atén marcava una casella en nom de la persona. El paper amb la data és nou, de
+      l'ENC-144: així el club no accepta res per ningú, però sense paper no es pot inscriure al taulell cap
+      no soci nou. B demana canviar la pàgina de la invitació i decidir què passa si la persona no crea mai
+      el compte; es pot afegir després sense tocar cap inscripció feta. D estalvia tornar a signar quan canvia
+      la política, però la persona hauria signat un text que ja no és el que s'aplica.
+    data: 2026-12-29
+
   P-1298:
     opcions:
       A: "Fins que la persona envia una altra sol·licitud o es fa sòcia."
@@ -245,6 +271,39 @@ opcions:
     perque: >-
       Moltes cancel·lacions les demana la mateixa persona, i la peça només sap dir «Rebutjada», que no
       seria cert.
+    data: 2026-12-29
+
+  P-1307:
+    opcions:
+      A: "Quan ja ha passat i no s'ha cancel·lat, hi fos o no la persona."
+      B: "Quan la persona consta com a present a la llista."
+      C: "Quan s'ha passat llista, hi fos o no."
+    recomanada: A
+    perque: >-
+      «Com va» diu per on va el curs, no qui hi ha vingut. Amb la B, qui falta a una classe no acabaria mai
+      l'etapa, i amb la C, tampoc si algú s'oblida de passar llista.
+    data: 2026-12-29
+
+  P-1308:
+    opcions:
+      A: "No: el recorregut deixa de sortir. El «no apte» ja el diu el correu, i la resta la diu el club."
+      B: "Sí, amb una etapa «No apte» que diu amb qui parlar, i el mateix si la federació la rebutja."
+      C: "Només el «no apte», durant uns dies, amb un ajust nou."
+    recomanada: A
+    perque: >-
+      La peça avui només sap dir «Rebutjada», que és dur i no és cert per a un «no apte». És una notícia que
+      dona millor l'instructor. La B demana una etiqueta nova al disseny.
+    data: 2026-12-29
+
+  P-1309:
+    opcions:
+      A: "Quan el club ha lliurat tot el que li ha de deixar."
+      B: "Quan ja té assignat tot el que necessita, encara que no el tingui."
+      C: "Dues etapes: «Material preparat» i «Material lliurat»."
+    recomanada: A
+    perque: >-
+      És l'estat que consta quan la persona ja té el material a les mans. El que té assignat ja ho veu a «Les
+      meves activitats».
     data: 2026-12-29
 
   P-1330:
@@ -268,6 +327,38 @@ opcions:
     perque: >-
       És el que demana la regla i no ensenya cap nom nou. El correu diu que hi ha canvis i com queda l'activitat;
       si sembla massa vague, la B demana decidir abans si el soci pot saber qui dona la classe.
+    data: 2026-12-29
+
+  P-1332:
+    opcions:
+      A: "No: a la fitxa del projecte surten els adjunts de les seves activitats, i un document de recerca és del departament."
+      B: "Sí: en pujar-lo es pot triar un projecte (opcional) i surt també a la seva fitxa. Demana una dada nova."
+      C: "Sí, i obligatori: tot document de recerca és d'un projecte."
+    recomanada: B
+    perque: >-
+      És el que s'espera quan es puja un document des de la fitxa d'un projecte. Ara es fa l'A perquè la B demana
+      una migració, i els documents que ja hi ha es quedarien sense projecte fins que algú el triï.
+    data: 2026-12-29
+
+  P-1333:
+    opcions:
+      A: "No: només els documents dels departaments; els adjunts, a la fitxa de l'activitat i a la del projecte."
+      B: "Sí, tots junts, amb una columna que digui de quina activitat són."
+      C: "Només si es tria amb un filtre («Inclou els adjunts de les activitats»)."
+    recomanada: A
+    perque: >-
+      Els adjunts solen ser permisos i plànols d'un sol dia, i taparien els estudis i els informes. El permís és
+      el mateix: canviar-ho no ensenya res a ningú que no ho pugui veure ara.
+    data: 2026-12-29
+
+  P-1334:
+    opcions:
+      A: "Fins que el club l'acaba: posa el resultat, emet la titulació o tanca el curs."
+      B: "Un nombre de dies després de l'última classe, amb un ajust nou a «Ajustos»."
+    recomanada: A
+    perque: >-
+      La persona encara espera una cosa del club, i si el recorregut desapareix no sap per què. Amb la B,
+      un curs oblidat no hi quedaria per sempre, però tampoc no ho veuria ningú.
     data: 2026-12-29
 
 noves:

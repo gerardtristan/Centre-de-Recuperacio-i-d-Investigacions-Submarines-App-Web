@@ -66,15 +66,15 @@ def test_the_board_reads_the_environmental_results(page, live_server, transactio
     page.goto(f"{live_server.url}{reverse('administration:environment_overview')}")
     expect(page.get_by_role("heading", name="Resultats ambientals", level=1)).to_be_visible()
     expect(page.get_by_role("link", name="Neteja inventada del port")).to_be_visible()
-    # R18-15: l'únic formulari és el de filtres, per GET; cap formulari d'edició.
-    expect(page.locator("main form[method='post']")).to_have_count(0)
+    # Cap formulari d'edició: només la cerca i el fitxer (ENC-147).
+    expect(page.locator("main form:not(#llistat-form, .exporta)")).to_have_count(0)
     review("resultats-ambientals-junta")
 
 
-def test_a_research_document_is_uploaded_and_the_board_sees_it(
+def test_a_research_document_is_uploaded_and_listed(
     page, live_server, transactional_db, review, tmp_path
 ):
-    """P-545 (RN-M02-60): la responsable puja un PDF de recerca i la junta el veu a la consulta,
+    """P-545 (RN-M02-60): la responsable puja un PDF de recerca i surt a la llista,
     sense cap persona."""
     manager = make_admin("cursos.prova", "courses_manager")
     pdf = tmp_path / "estudi.pdf"
@@ -82,15 +82,16 @@ def test_a_research_document_is_uploaded_and_the_board_sees_it(
 
     login_admin(page, live_server.url, manager.login)
     page.goto(f"{live_server.url}{reverse('administration:research_document_upload')}")
-    page.get_by_label("Títol").fill("Estudi inventat de la posidònia")
-    page.get_by_label("Departament").select_option(label="General")
+    page.get_by_label("Títol", exact=True).fill("Estudi inventat de la posidònia")
+    expect(page.get_by_label("Departament", exact=True).locator("option:checked")).to_have_text(
+        "General"
+    )
     page.get_by_label("Document (PDF)").set_input_files(pdf)
     review("document-de-recerca")
     page.get_by_role("button", name="Desa el document").click()
     expect(page.get_by_text("Document desat.")).to_be_visible()
-    page.get_by_role("link", name="Torna a «Resultats ambientals»").click()
     expect(page.get_by_role("link", name="Estudi inventat de la posidònia")).to_be_visible()
-    review("resultats-ambientals-amb-document")
+    review("documents-amb-un-de-nou")
 
 
 def test_an_attachment_is_uploaded_before_the_outing_and_withdrawn_with_a_reason(

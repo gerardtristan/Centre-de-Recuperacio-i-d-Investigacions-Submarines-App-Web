@@ -1,14 +1,12 @@
 """Documents de recerca del departament (P-545, decisió 115; RN-M02-60): AC14 amb edició els puja
-(PDF, xifrat, carpeta pròpia); la junta (AC14 «Cons.») els veu a «Resultats ambientals» i els obre
+(PDF, xifrat, carpeta pròpia); la junta (AC14 «Cons.») els veu a la pestanya «Documents» i els obre
 per la vista de fitxers privats, amb registre. Cap persona a la consulta. Només dades inventades."""
 
 import html
-from unittest import mock
 
 import pytest
 from django.core.files.storage import storages
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.db import DatabaseError
 from django.urls import reverse
 
 from apps.activities import research_documents
@@ -23,7 +21,7 @@ from .test_environment import manager  # noqa: F401 (fixture)
 pytestmark = pytest.mark.django_db
 PDF = b"%PDF-1.7\n%estudi inventat de posidonia\n"
 UPLOAD = reverse("administration:research_document_upload")
-OVERVIEW = reverse("administration:environment_overview")
+DOCUMENTS = reverse("administration:environment_overview", kwargs={"vista": "documents"})
 
 
 @pytest.fixture
@@ -44,7 +42,7 @@ def post(client, department, **extra):
 def test_ac14_uploads_and_the_board_reads_it_with_no_person(manager, department, make_admin):  # noqa: F811
     response = post(admin_client(manager), department)
 
-    assert response.status_code == 303 and response["Location"] == UPLOAD
+    assert response.status_code == 303 and response["Location"] == DOCUMENTS
     document = ResearchDocument.objects.get()
     file = document.file
     assert file.kind == PrivateFile.Kind.RESEARCH_DOCUMENT
@@ -57,18 +55,17 @@ def test_ac14_uploads_and_the_board_reads_it_with_no_person(manager, department,
 
     board_account = make_admin(Role.Code.BOARD)
     board = admin_client(board_account)
-    overview = board.get(OVERVIEW)
+    overview = board.get(DOCUMENTS)
     file_url = reverse("administration:private_file", args=[file.pk])
-    assert overview.context["documents"] == [
-        {"titol": "Estudi inventat de la posidònia", "url": file_url,
-         "data": document.uploaded_at, "departament": "Medi ambient inventat"},
-    ]  # fmt: skip
     page = html.unescape(overview.content.decode())
+    assert f'<a href="{file_url}">Estudi inventat de la posidònia</a>' in page
+    assert "Medi ambient inventat" in page
+    assert "Desa el document" not in page  # amb «Cons.», cap formulari de pujada
     assert str(manager.person) not in page  # ni qui l'ha pujat
     opened = board.get(file_url)
     assert opened.status_code == 200 and opened.content == PDF
     assert AuditEntry.objects.filter(action="files.opened", actor_account=board_account).exists()
-    # Amb «Cons.», ni la pantalla de pujar ni el POST.
+    # Amb «Cons.», ni l'adreça de pujar ni el POST.
     assert board.get(UPLOAD).status_code == 404
     assert post(board, department).status_code == 404
     assert ResearchDocument.objects.count() == 1
@@ -100,14 +97,6 @@ def test_an_inactive_department_is_not_offered(manager, department):  # noqa: F8
     department.active = False
     department.save()
     client = admin_client(manager)
-    assert "Medi ambient inventat" not in client.get(UPLOAD).content.decode()
+    assert "Medi ambient inventat" not in client.get(DOCUMENTS).content.decode()
     assert post(client, department).status_code == 200
     assert not ResearchDocument.objects.exists()
-
-
-def test_if_the_documents_fail_the_page_still_shows(make_admin):  # noqa: F811
-    board = admin_client(make_admin(Role.Code.BOARD))
-    with mock.patch.object(research_documents, "for_overview", side_effect=DatabaseError):
-        response = board.get(OVERVIEW)
-    assert response.status_code == 200 and response.context["documents_error"] is True
-    assert "No s'han pogut carregar els documents." in html.unescape(response.content.decode())

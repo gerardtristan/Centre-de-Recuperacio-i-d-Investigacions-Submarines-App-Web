@@ -1,0 +1,51 @@
+{% extends "base_admin.html" %}
+{% load i18n llistats static %}
+{# ENC-147 (P-545, decisió 115; RN-M02-60): els documents de recerca dels departaments, amb el servei comú de llistats, i el formulari per pujar-ne (AC14 amb edició). Cap persona, ni qui l'ha pujat. S'obren per la vista de fitxers privats, que torna a comprovar AC14 i ho registra. #}
+{% block estils %}<script src="{% static 'js/zona-magnetica.js' %}" defer></script>{% endblock %}
+{% block title %}{% translate "Documents de recerca" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Medi ambient" %}</p>
+    <h1>{% translate "Documents de recerca" %}</h1>
+    <p class="text-2">{% translate "Els estudis i informes dels departaments. Els adjunts d'una activitat són a la fitxa de l'activitat i a la del seu projecte. Cada obertura queda registrada." %}</p>
+  </header>
+  {% include "activities/_pestanyes_medi_ambient.html" with vista="documents" %}
+  {% include "activities/_missatges.html" %}
+
+  {% include "core/_llistat_barra.html" %}
+  <p class="llista-resum" id="llistat-resum" role="status">{% blocktranslate count total=listing.page.paginator.count %}{{ total }} document{% plural %}{{ total }} documents{% endblocktranslate %}</p>
+
+  <div id="llistat">
+  <table class="taula taula-ordenable">
+    <caption class="visualment-amagat">{% translate "Documents de recerca" %}</caption>
+    <thead>
+      <tr>
+        {% translate "Document" as title_label %}{% translate "Data" as date_label %}{% translate "Departament" as department_label %}
+        {% ordena "document" title_label %}
+        {% ordena "data" date_label %}
+        {% ordena "departament" department_label %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for document in listing.page %}
+        <tr>
+          <th scope="row" class="cel-nom"><a href="{% url 'administration:private_file' document.file_id %}">{{ document.title }}</a></th>
+          <td data-etiqueta="{{ date_label }}"><time datetime="{{ document.uploaded_at|date:'Y-m-d' }}">{{ document.uploaded_at|date:"d/m/Y" }}</time></td>
+          <td data-etiqueta="{{ department_label }}">{{ document.department.name }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3">{% if listing.filtered %}{% translate "Cap document coincideix amb la cerca i els filtres." %}{% else %}{% translate "Encara no hi ha cap document de recerca." %}{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "core/_llistat_pagines.html" %}
+  </div>
+
+  {% if upload_form %}
+    <section class="targeta" id="puja" aria-labelledby="titol-puja">
+      <h2 id="titol-puja">{% translate "Puja un document de recerca" %}</h2>
+      {% include "activities/_puja_document.html" with form=upload_form %}
+    </section>
+  {% endif %}
+{% endblock %}
