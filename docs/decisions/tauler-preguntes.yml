@@ -398,6 +398,17 @@ opcions:
       caldria que qui atén l'esborrat també els mirés.
     data: 2026-12-29
 
+  P-1336:
+    opcions:
+      A: "Res, mentre cap rol no estigui en aquest cas."
+      B: "Una entrada «Inscripció presencial» al menú, amb la llista de les seves activitats obertes."
+      C: "Un enllaç a cada fila de «Passar llista»: només serveix a qui, a més, hi fa classe."
+      D: "Una altra opció: la dius tu."
+    recomanada: A
+    perque: >-
+      Avui cap rol no té aquest permís limitat. Si algun dia en crees un, la bona és la B, i és una feina petita.
+    data: 2026-12-29
+
 noves:
   P-444:
     opcions:
