@@ -202,6 +202,17 @@ class ExpiryBeforeStart(LicenceRequestError):
     message = _("La caducitat no pot ser anterior a l'inici de la llicència.")
 
 
+class ExpiryTooFar(LicenceRequestError):
+    def __init__(self, message):
+        self.message = message
+
+
+def check_not_too_far(expires_on, today=None) -> None:
+    """RN-M06-14: la caducitat que escriu una persona no pot ser d'aquí a massa anys."""
+    if message := record_licences.too_far(expires_on, today):
+        raise ExpiryTooFar(message)
+
+
 class InvalidFederationNumber(LicenceRequestError):
     message = _("Escriu el número de la llicència (30 caràcters com a màxim).")
 
@@ -400,6 +411,7 @@ def declare_existing(
         raise InvalidFederationNumber
     if expires_on < today:
         raise DateInPast
+    check_not_too_far(expires_on, today)
     if _waits_for_date(person, licence_type):
         raise WaitingForDate
     start = min(starts_on or today, expires_on)
@@ -446,6 +458,7 @@ def declare_expiry(licence: Licence, expires_on, *, actor) -> Licence:
         raise AlreadyDated
     if expires_on < licence.starts_on:
         raise ExpiryBeforeStart
+    check_not_too_far(expires_on)
     licence.expires_on = expires_on
     licence.save(update_fields=["expires_on", "updated_at"])
     audit.record(

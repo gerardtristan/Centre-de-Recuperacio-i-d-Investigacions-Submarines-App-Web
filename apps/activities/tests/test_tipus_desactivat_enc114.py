@@ -12,9 +12,10 @@ from django.urls import reverse
 from apps.accounts.security import AREA_ADMIN
 from apps.activities import cancellation, catalogue, duplicate, services, states
 from apps.activities.models import Activity, EnvironmentalSubtype, OutingType, RefundProposal
-from apps.core.models import Role, RolePermission
+from apps.core.models import Department, Role, RolePermission
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.payments.tests.test_refund_screens import decision_url
+from apps.treasury.models import CostCentre
 from apps.treasury.tests.test_views import client_for
 
 from .helpers import an_outing, cleaning, outing_type
@@ -97,6 +98,48 @@ def test_creating_and_duplicating_do_not_change(manager, outing):  # noqa: F811
         duplicate.duplicate(outing, datetime.date(2028, 6, 13), by=manager)
     with pytest.raises(ValidationError, match=OFF):
         catalogue.check_outing_classification(outing.outing_type, outing.subtype)
+
+
+# --- MAN-85 (decisió 137): el departament i el centre de cost, com el tipus -----------------------
+
+
+@pytest.fixture
+def paid_by(manager):  # noqa: F811
+    """Una sortida amb el departament i el centre de cost desactivats després de crear-la."""
+    outing = an_outing(manager)
+    centre = CostCentre.objects.create(department=outing.department, name="Centre de cost inventat")
+    services.update_activity(outing, by=manager, cost_centre=centre)
+    off(outing.department, centre)
+    return Activity.objects.get(pk=outing.pk)
+
+
+def test_it_keeps_the_department_and_cost_centre_it_had(login_as, manager, paid_by):  # noqa: F811
+    client = login_as(manager, AREA_ADMIN)
+    data = form_data(client, paid_by) | {"title": "Títol canviat"}
+    assert data["department"] == paid_by.department_id
+    assert client.post(edit_url(paid_by), data).status_code == 303
+    kept = (paid_by.department, paid_by.cost_centre)
+    paid_by.refresh_from_db()
+    assert paid_by.title == "Títol canviat"
+    assert (paid_by.department, paid_by.cost_centre) == kept
+    services.update_activity(
+        paid_by, by=manager, department=paid_by.department, cost_centre=paid_by.cost_centre
+    )
+
+
+def test_no_other_deactivated_department_or_cost_centre(login_as, manager, paid_by):  # noqa: F811
+    other = Department.objects.create(name="Un altre departament (inventat)", active=False)
+    centre = CostCentre.objects.create(
+        department=paid_by.department, name="Un altre centre (inventat)", active=False,
+    )  # fmt: skip
+    for change in ({"department": other}, {"cost_centre": centre}):
+        with pytest.raises(ValidationError, match="actiu"):
+            services.update_activity(paid_by, by=manager, **change)
+    client = login_as(manager, AREA_ADMIN)
+    data = form_data(client, paid_by) | {"department": other.pk}
+    assert client.post(edit_url(paid_by), data).status_code == 200
+    with pytest.raises(ValidationError, match="actiu"):  # una de nova, tampoc
+        an_outing(manager, department=paid_by.department)
 
 
 # --- MAN-74: el menú de la pàgina per anul·lar un reforç ---------------------------------------

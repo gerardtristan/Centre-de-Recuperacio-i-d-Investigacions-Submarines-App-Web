@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load fitxes i18n %}
 {# T-M05b-16b i 16c; P0-6b (auditoria F5): revisar un intent «a revisar» (097, P-82 opció C). Seguretat i privacitat, al servidor: B6 amb edició (sense, «no trobat»); només un intent «a revisar»; decisió i nota obligatòries; POST amb CSRF. «Marca com a pagat» registra el pagament i demana M14: sense, el botó no surt (la pantalla diu quin permís hi falta) i el servidor rebutja «pagat» igualment. Mai dos pagaments. «Marca com a fallit» no mou diners. El nom del pagador només arriba amb P4 (P-247). Cap IBAN ni dada de targeta. #}
 {% block title %}{% translate "Revisa un pagament" %} · C.R.I.S.{% endblock %}
 {% block content %}
@@ -14,7 +14,7 @@
     <div class="columna-principal">
     <section class="targeta" aria-label="{% translate 'El pagament' %}">
       <dl class="dades-soci">
-        <div><dt>{% translate "Càrrec" %}</dt><dd>{% blocktranslate with concept=attempt.charge.concept number=attempt.charge_id %}{{ concept }} (càrrec {{ number }}){% endblocktranslate %}</dd></div>
+        <div><dt>{% translate "Càrrec" %}</dt><dd>{% concepte attempt.charge as concept %}{% blocktranslate with number=attempt.charge_id %}{{ concept }} (càrrec {{ number }}){% endblocktranslate %}</dd></div>
         {% if row.payer %}<div><dt>{% translate "Pagador" %}</dt><dd>{{ row.payer }}</dd></div>{% endif %}
         <div><dt>{% translate "Mètode" %}</dt><dd>{{ attempt.get_method_display }}</dd></div>
         <div><dt>{% translate "Per què és a revisar" %}</dt><dd>{{ attempt.review_reason }}</dd></div>

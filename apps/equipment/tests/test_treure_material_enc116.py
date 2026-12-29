@@ -16,7 +16,7 @@ from apps.core import privacy as core_privacy
 from apps.core.models import AuditEntry, Role, RolePermission
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.equipment import assignments, handover, rentals
-from apps.equipment.models import EquipmentAssignment
+from apps.equipment.models import EquipmentAssignment, RentalList
 
 from .test_assignment_views import page
 from .test_assignments import JUNE, jacket, keeper, kind, manager, outing  # noqa: F401 (fixtures)
@@ -140,6 +140,53 @@ def test_of_a_rental_it_says_whether_the_centre_has_the_list(
     assert CHARGE not in shown  # el cobrament del lloguer continua apagat
     later = rent(activity, centre, keeper, "Biel")  # aquella llista encara no el portava
     assert NO_TELL in read(client, treu(later))
+
+
+LISTING = "administration:equipment_assignments"
+OUT = "S'ha tret material que aquest centre ja té a la llista de lloguer"
+
+
+@pytest.fixture
+def listed(manager, keeper, centre):  # noqa: F811
+    """Dos lloguers del mateix centre, que ja en té la llista."""
+    activity = outing(manager)
+    rows = [rent(activity, centre, keeper, name) for name in ("Ana", "Biel")]
+    rentals.mark_sent(rentals.generate(activity, centre, by=keeper).rental_list, by=keeper)
+    return activity, rows
+
+
+def test_man_86_the_listing_remembers_the_centre_until_it_gets_a_new_list(login_as, keeper, listed):  # noqa: F811
+    activity, (first, second) = listed
+    rental_page = reverse("administration:equipment_rental_list", args=[activity.pk])
+    client = login_as(keeper, AREA_ADMIN)
+    assert TELL not in read(client, reverse(LISTING)) + read(client, rental_page)
+    client.post(treu(first), {"motiu": WHY})
+    client.post(treu(second), {"motiu": WHY})
+    assert TELL in read(client, reverse(LISTING))
+    shown = read(client, rental_page)
+    assert OUT in shown and first.centre.name in shown
+
+    # Ja no hi queda cap lloguer: la llista nova, buida, també es pot enviar.
+    client.post(rental_page, {"genera": first.centre_id})
+    assert TELL in read(client, reverse(LISTING))  # generada, però no enviada
+    latest = RentalList.objects.order_by("-pk").first()
+    client.post(rental_page, {"enviada": latest.pk})
+    assert TELL not in read(client, reverse(LISTING)) + read(client, rental_page)
+
+
+def test_man_86_only_what_the_centre_has_on_its_list(login_as, keeper, centre, listed):  # noqa: F811
+    activity, _rows = listed
+    later = rent(activity, centre, keeper, "Carla")
+    handover.cancel(later, by=keeper, reason=WHY)
+    assert rentals.centres_to_warn(activity) == []
+
+
+def test_man_86_also_when_the_enrolment_is_cancelled(keeper, listed):  # noqa: F811
+    activity, (first, _second) = listed
+    first.enrolment.status, first.enrolment.cancelled_reason = "cancelled", WHY
+    first.enrolment.save()
+    assert list(rentals.removed()) == [first]
+    assert rentals.centres_to_warn(activity) == [first.centre]
 
 
 def test_of_a_rental_with_a_charge_it_is_voided(

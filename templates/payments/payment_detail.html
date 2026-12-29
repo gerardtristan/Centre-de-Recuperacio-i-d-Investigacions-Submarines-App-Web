@@ -1,18 +1,19 @@
 {% extends "base_admin.html" %}
 {% load i18n fitxes %}
-{# ENC-131 (decisió 134; proposta g1.png): la fitxa d'un pagament. Seguretat i privacitat, al servidor: B6 (sense, «no trobat»); només lectura. Sense P4 (P-247), «payer» i els passos arriben sense cap nom ni la nota de la revisió; «charge» i «attempt» hi arriben sencers, i aquí no se'n llegeix mai la persona. Cada pas porta una hora desada; sense, no surt. Els botons només surten amb el seu permís, i la ruta de cada un el torna a comprovar. Cap número de targeta, IBAN ni cos d'una notificació. La línia de passos és la de Tramite, en vertical (§6.13). #}
-{% block title %}{% blocktranslate with concept=charge.concept %}Pagament de {{ concept }}{% endblocktranslate %} · C.R.I.S.{% endblock %}
+{# ENC-131 (decisió 134; proposta g1.png): la fitxa d'un pagament. Seguretat i privacitat, al servidor: B6 (sense, «no trobat»); només lectura. Sense P4 (P-247), «payer» i els passos arriben sense cap nom ni la nota de la revisió; «charge» i «attempt» hi arriben sencers, i aquí no se'n llegeix mai la persona ni el concepte (és a «concept», P-1295). Cada pas porta una hora desada; sense, no surt. Els botons només surten amb el seu permís, i la ruta de cada un el torna a comprovar. Cap número de targeta, IBAN ni cos d'una notificació. La línia de passos és la de Tramite, en vertical (§6.13). #}
+{% block title %}{% blocktranslate %}Pagament de {{ concept }}{% endblocktranslate %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio"><a href="{% url 'administration:payments_list' %}">{% translate "Pagaments" %}</a></p>
-    <h1>{{ amount }} · {{ charge.concept }}</h1>
+    <h1>{{ amount }} · {{ concept }}</h1>
     <p class="text-2">{% include "payments/_attempt_status.html" %} {{ attempt.get_method_display }} · <time datetime="{{ attempt.created_at|date:'c' }}">{{ attempt.created_at|date:"d/m/Y" }}</time></p>
-    {% if can_close or can_resend or can_refund %}
+    {% if can_close or can_resend or can_refund or receipt %}
       <div class="accions">
         {% if can_close %}<a class="boto boto-principal" href="{% url 'administration:payments_review_close' attempt.pk %}">{% translate "Revisa" %}</a>{% endif %}
         {% if can_resend %}<form method="post" action="{% url 'administration:payments_resend' %}">{% csrf_token %}<button class="boto" type="submit" name="carrec" value="{{ charge.pk }}">{% translate "Reenvia l'enllaç" %}</button></form>{% endif %}
         {% if can_refund %}<a class="boto" href="{% url 'administration:payments_refund' payment.pk %}">{% translate "Torna els diners" %}</a>{% endif %}
+        {% if receipt %}<a class="boto" href="{% url 'administration:payments_receipt' attempt.pk %}">{% translate "Veure el rebut" %}</a>{% endif %}
       </div>
     {% endif %}
   </header>

@@ -24,7 +24,8 @@ pytestmark = pytest.mark.e2e
 
 @pytest.fixture
 def busy(member):
-    """Sis inscripcions, set intents de pagament i una llicència cancel·lada."""
+    """Vuit inscripcions (una de cancel·lada i una de caducada, P-1276 B), set intents de pagament
+    i una llicència cancel·lada."""
     place = a_place(make_admin("activitats.seccions", "courses_manager"), prices=None)
     titles = ("Medes, dues immersions", "Neteja de fons", "Nocturna", "Apnea", "Cala", "Illes")
     for n, title in enumerate(titles):
@@ -40,6 +41,14 @@ def busy(member):
             failed = in_progress(charge)
             attempts.transition(failed, "failed", by=SYSTEM)
         attempts.transition(in_progress(charge, PaymentAttempt.Method.BIZUM), "paid", by=SYSTEM)
+    for status, title in (("cancelled", "Curs deixat"), ("expired", "Curs sense pagar")):
+        day = datetime.date(2027, 7, 1)
+        outing = outing_data(place, title=title, starts_on=day, ends_on=day, status="open")
+        Enrolment.objects.create(
+            activity=Activity.objects.create(**outing), person=member.person, channel="account",
+            status=status, price_kind="member", price_cents=4500, created_at=timezone.now(),
+            cancelled_reason="Motiu privat inventat",
+        )  # fmt: skip
     LicenceRecord.objects.create(
         member=member, licence_type="Aficionat (any natural)", source="manual",
         issued_on=datetime.date(2026, 1, 1), expires_on=datetime.date(2099, 12, 31),
@@ -53,15 +62,18 @@ def test_activities_and_payments(page, live_server, busy, review):
     page.goto(f"{live_server.url}{reverse('administration:member_detail', args=[busy.pk])}")
     line = page.locator("#activitats .seccio-resum")
     expect(line).to_contain_text("Medes, dues immersions")
-    expect(line).to_contain_text("5 més")
+    expect(line).to_contain_text("7 més")
     expect(page.locator("#pagaments .seccio-resum")).to_contain_text("Bizum")
     review("fitxa-activitats-i-pagaments-plegades")
-    for key, total in (("activitats", 6), ("pagaments", 7)):
+    for key, total in (("activitats", 8), ("pagaments", 7)):
         page.locator(f"#{key} > summary").focus()
         page.keyboard.press("Enter")
         expect(rows(page, key)).to_have_count(5)
         page.locator(f"#{key}-mes").click()
         expect(rows(page, key)).to_have_count(total)
+    expect(page.get_by_role("row", name="Curs deixat")).to_contain_text("Cancel·lada")
+    expect(page.get_by_role("row", name="Curs sense pagar")).to_contain_text("Caducada")
+    expect(page.get_by_text("Motiu privat inventat")).to_have_count(0)
     review("fitxa-activitats-i-pagaments")
     page.locator("#pagaments").get_by_role("link", name="Medes, dues immersions").click()
     expect(page.get_by_role("heading", level=1)).to_contain_text("Medes, dues immersions")

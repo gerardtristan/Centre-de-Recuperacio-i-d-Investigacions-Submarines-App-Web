@@ -128,7 +128,7 @@ def test_the_resolution_of_a_grant_waits_for_its_end_and_for_the_last_income(
     ).status_code == 404  # fmt: skip
 
 
-def test_a_resolution_without_any_income_is_not_touched(granted, treasurer, on):  # noqa: F811
+def test_a_resolution_without_any_income_is_not_of_this_service(granted, treasurer, on):  # noqa: F811
     finish(granted, treasurer, "denied", year=2026)
     assert retention.destroy_income_documents(today=date(2099, 1, 1)) == 0
     granted.resolution_file.refresh_from_db()

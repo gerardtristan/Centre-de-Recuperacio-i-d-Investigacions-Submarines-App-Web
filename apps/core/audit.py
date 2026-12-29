@@ -16,7 +16,7 @@ Les úniques modificacions permeses, que limita la base de dades: en un esborrat
 decisió 028); i passat el termini legal, `substitute_third_party` fa el mateix amb el nom i el NIF
 d'un proveïdor (P-1210 A, decisió 131) i `substitute_reasons`, amb el motiu dels registres econòmics
 d'una persona esborrada (P-1234 C, decisió 132). `destroy_exclusion_reasons` buida el motiu escrit
-en excloure una línia de l'extracte (P-1263 A, decisió 133).
+en excloure una línia de l'extracte (P-1263 A, decisió 133) i en desfer-ho (MAN-83, decisió 137).
 """
 
 from collections.abc import Mapping
@@ -315,8 +315,8 @@ def destroy_exclusion_reasons(action: str, objects: Mapping[str, Any]) -> int:
     """Passat el termini legal, el motiu de les entrades d'aquesta acció sobre aquestes línies es
     buida: hi queda `DESTROYED_REASON`. Torna quantes entrades ha tocat.
 
-    El disparador (core/0129) només ho accepta en excloure una línia de l'extracte i si la línia ja
-    no té ni el concepte ni el motiu."""
+    El disparador (core/0129 i 0141) només ho accepta en excloure una línia de l'extracte o en
+    desfer-ho, i si la línia ja no té ni el concepte ni el motiu."""
     entries = QuerySet(AuditEntry).filter(_on(objects), action=action)
     with identity_substitution(_THIRD_PARTY_SETTING):
         return entries.exclude(reason__in=("", DESTROYED_REASON)).update(reason=DESTROYED_REASON)

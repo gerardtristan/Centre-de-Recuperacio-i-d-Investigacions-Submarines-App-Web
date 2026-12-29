@@ -119,10 +119,15 @@ def _activities(request, member, vis, perms, shown):
     from apps.activities.reports import enrolments_of  # el 02 importa el 01
 
     found = enrolments_of(member.person, viewer=request.user, perms=perms)
-    if found is None:
-        return None
+    return None if found is None else _enrolments(found, shown)
+
+
+def _enrolments(found, shown):
+    """La línia plegada diu la més recent que encara val, si n'hi ha cap: una de cancel·lada no
+    amaga la que està pendent (P-1276 B)."""
     found = list(found)
-    return {"rows": found[:shown], "total": len(found)}
+    first = next((row for row in found if row.status not in row.ENDED), None)
+    return {"rows": found[:shown], "total": len(found), "first": first or (found and found[0])}
 
 
 def _payments(request, member, vis, perms, shown):

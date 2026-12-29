@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load fitxes i18n %}
 {# ENC-009 (f), D-47 i P-M09-F pas 4: les devolucions d'un cobrament facturat que encara no tenen rectificativa, i emetre-la amb motiu (MG9). Apagada amb la facturació (P-02 i P-47): llavors només l'avís i el POST respon «no trobat». Seguretat i privacitat, al servidor: sense MG9, «no trobat»; el servei torna a comprovar que la devolució és del cobrament de la factura i que no passa del seu import, i una devolució no en té dues. Cap nom de persona a la llista: el número de la factura, la data i l'import. #}
 {% block title %}{% translate "Rectificatives" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -53,7 +53,7 @@
         <tbody>
           {% for row in without %}
             <tr>
-              <th scope="row" class="cel-nom">{{ row.refund.payment.charge.concept }}</th>
+              <th scope="row" class="cel-nom">{% concepte row.refund.payment.charge %}</th>
               <td data-etiqueta="{% translate 'Data de la devolució' %}"><time datetime="{{ row.refund.value_date|date:'Y-m-d' }}">{{ row.refund.value_date|date:"d/m/Y" }}</time></td>
               <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ row.amount }}</span></td>
               <td data-etiqueta="{% translate 'Motiu' %}">{% translate "El cobrament no té cap factura: no se'n fa cap de rectificativa." %}</td>

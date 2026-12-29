@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load fitxes i18n %}
 {# ENC-017 (P-333 A, darrere de l'interruptor apagat): anul·lar amb motiu un pagament registrat a mà per error. Seguretat i privacitat, al servidor: interruptor encès, M14 amb edició i P10 si és una quota (sense, «no trobat»); només un pagament a mà; motiu obligatori; POST amb CSRF; el servei no deixa corregir un càrrec propi ni un pagament ja anul·lat, i tornar a enviar el formulari no fa una segona correcció. Res no s'edita ni s'esborra: anul·lacions i contramoviments. El nom del pagador només arriba amb P4 (P-247). Cap IBAN ni dada de targeta. #}
 {% block title %}{% translate "Anul·la un pagament a mà" %} · C.R.I.S.{% endblock %}
 {% block content %}
@@ -12,7 +12,7 @@
     <div class="columna-principal">
     <section class="targeta" aria-label="{% translate 'El pagament' %}">
       <dl class="dades-soci">
-        <div><dt>{% translate "Càrrec" %}</dt><dd>{% blocktranslate with concept=charge.concept number=charge.pk %}{{ concept }} (càrrec {{ number }}){% endblocktranslate %}</dd></div>
+        <div><dt>{% translate "Càrrec" %}</dt><dd>{% concepte charge as concept %}{% blocktranslate with number=charge.pk %}{{ concept }} (càrrec {{ number }}){% endblocktranslate %}</dd></div>
         {% if payer %}<div><dt>{% translate "Pagador" %}</dt><dd>{{ payer }}</dd></div>{% endif %}
         <div><dt>{% translate "Mètode" %}</dt><dd>{{ payment.get_method_display }}</dd></div>
         <div><dt>{% translate "Pagat" %}</dt><dd><span class="import">{{ amount }}</span></dd></div>

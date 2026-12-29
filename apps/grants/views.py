@@ -184,6 +184,7 @@ def justification_view(request, pk):
         return redirect("administration:grant_justification", application.pk)
     sent = {s.package_id: s for s in application.submissions.all()}
     granted = application.amount_granted_cents
+    state = package.current_state(application)
     packages = [
         {
             "package": item,
@@ -191,6 +192,8 @@ def justification_view(request, pk):
             # L-M09A-03: es compara amb el concedit, no amb el demanat.
             "percent": item.totals["included_cents"] * 100 / granted if granted else None,
             "submission": sent.get(item.pk),
+            # MAN-77: `files` tampoc no en deixa obrir el ZIP (`package.can_download`).
+            "changes": [] if item.pk in sent else package.changes_since(item, state),
         }
         for item in application.packages.select_related("file").order_by("-pk")
     ]

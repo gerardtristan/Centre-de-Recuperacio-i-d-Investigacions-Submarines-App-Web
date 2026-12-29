@@ -16,6 +16,7 @@ from django.db import IntegrityError
 from django.http import Http404
 from django.test import Client
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.models import Account
 from apps.accounts.security import AREA_PERSONAL
@@ -41,7 +42,8 @@ DETAIL = "administration:member_detail"
 BULK = "administration:licence_bulk_confirm"
 HOME = "administration:home"
 ISSUED = datetime.date(2026, 3, 1)
-FUTURE = datetime.date(2099, 12, 31)  # futura: si la tractés com a coneguda, seria vigent
+# Futura (si la tractés com a coneguda, seria vigent) i dins del màxim de RN-M06-14.
+FUTURE = datetime.date(timezone.localdate().year + 5, 12, 31)
 NOT_FOUND = audit.Action.PERSONAL_AREA_NOT_FOUND
 
 
@@ -73,7 +75,7 @@ def personal_client(account):
     return client
 
 
-def declare(client, record, value="2099-12-31", **extra):
+def declare(client, record, value=FUTURE, **extra):
     return client.post(
         reverse(DECLARE, args=[record.pk]), {f"llicencia-{record.pk}-expires_on": value}, **extra
     )
@@ -115,7 +117,7 @@ class TestCriteria:
         record.refresh_from_db()
         assert (record.expires_on, record.expiry_declared) == (FUTURE, True)
         assert entries(licences.DECLARED, record) == {
-            "expires_on": (None, "2099-12-31"),
+            "expires_on": (None, FUTURE.isoformat()),
             "expiry_declared": (False, True),
         }
         assert "pendent que la secretaria la confirmi" in client.get(reverse(PROFILE)).text
@@ -134,7 +136,11 @@ class TestCriteria:
         assert "Confirma o corregeix" in detail
         accepted = staff.post(
             reverse(EDIT, args=[member.pk, record.pk]),
-            {"licence_type": "Anual FECDAS", "issued_on": "2026-03-01", "expires_on": "2099-12-31"},
+            {
+                "licence_type": "Anual FECDAS",
+                "issued_on": "2026-03-01",
+                "expires_on": FUTURE.isoformat(),
+            },
         )
         assert accepted.status_code == 303
         record.refresh_from_db()
@@ -154,7 +160,7 @@ class TestCriteria:
         record.refresh_from_db()
         assert (record.expires_on, record.expiry_declared) == (datetime.date(2026, 12, 31), False)
         assert entries(licences.CORRECTED, record) == {
-            "expires_on": ("2099-12-31", "2026-12-31"),
+            "expires_on": (FUTURE.isoformat(), "2026-12-31"),
             "expiry_declared": (True, False),
         }
 
@@ -163,7 +169,7 @@ class TestCriteria:
         record = unknown_record(member, expires_on=FUTURE, declared=True)
         page = admin_client(secretary).get(reverse(EDIT, args=[member.pk, record.pk])).text
         assert "Declarada pel soci, pendent de confirmar" in page
-        assert 'value="2099-12-31"' in page
+        assert f'value="{FUTURE}"' in page
 
     def test_ca_m01_76_another_member_cannot_declare_by_direct_url(self, soci):
         """Un registre d'un altre soci o un que no existeix: la mateixa resposta «no trobat»
@@ -215,8 +221,8 @@ class TestNotValidWhileDeclared:
         cards.issue_card(member, by=audit.system("proves"))
         unknown_record(member, expires_on=FUTURE, declared=True)
         page = personal_client(account).get(reverse(CARD)).text
-        assert "Fins al 31/12/2099" not in page
-        assert "Caducitat desconeguda (declarada per tu: 31/12/2099" in page
+        assert f"Fins al {FUTURE:%d/%m/%Y}" not in page
+        assert f"Caducitat desconeguda (declarada per tu: {FUTURE:%d/%m/%Y}" in page
 
     def test_bulk_confirmation_does_not_show_or_accept_it(self, soci, secretary):
         member, _account = soci
@@ -229,7 +235,7 @@ class TestNotValidWhileDeclared:
         page = admin_client(secretary).get(reverse(BULK), follow=True).text
         assert f'value="{record.pk}"' not in page
         # ENC-028: surt a la llista única, a part, amb la data i l'enllaç a la fitxa.
-        assert "31/12/2099" in page and "1 registre de la fitxa per confirmar" in " ".join(
+        assert f"{FUTURE:%d/%m/%Y}" in page and "1 registre de la fitxa per confirmar" in " ".join(
             re.sub(r"<[^>]+>", " ", page).split()
         )
         assert reverse(EDIT, args=[member.pk, record.pk]) in page

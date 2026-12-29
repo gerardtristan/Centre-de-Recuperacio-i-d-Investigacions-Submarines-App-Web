@@ -1,5 +1,6 @@
 # ruff: noqa: F811
-"""ENC-123 (P-1275 B, decisió 135): «Activitats» i «Pagaments» a la fitxa del soci.
+"""ENC-123 (P-1275 B, decisió 135): «Activitats» i «Pagaments» a la fitxa del soci. Les inscripcions
+cancel·lades i caducades hi surten amb l'estat i sense el motiu (P-1276 B, decisió 137).
 
 Cada secció, amb el permís de la pantalla on la dada ja es veia: AC7 i AC8, amb el seu abast, i B6;
 a la línia plegada, al recompte, a les files i al fragment. Dades inventades."""
@@ -13,6 +14,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.activities.models import Activity, Enrolment, Session
+from apps.activities.reports import participants_table
 from apps.activities.tests.helpers import a_place, outing_data
 from apps.core.models import Role, RolePermission
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
@@ -143,6 +145,7 @@ def test_with_own_sessions_only_the_confirmed_ones_of_what_they_teach(make_admin
 
     old, new = member.person.activity_enrolments.order_by("activity__starts_on")[:2]
     teach(new)  # pendent de pagament: la llista de participants tampoc no l'hi ensenya
+    teach(member.person.activity_enrolments.get(activity__title="Sortida deixada"))
     teach(enrol(member, place, "Sortida anul·lada", D(2027, 8, 3)), cancelled=True)
     teach(old)
     teach(old)  # dues sessions, una sola fila
@@ -151,6 +154,7 @@ def test_with_own_sessions_only_the_confirmed_ones_of_what_they_teach(make_admin
     rows = get(client, fragment(member, "activitats"))
     assert rows.count('<th scope="row"') == 1
     assert "Sortida nova" not in page + rows and "Sortida anul" not in page + rows
+    assert "Sortida deixada" not in page + rows
 
 
 # --- Què hi surt --------------------------------------------------------------------------------
@@ -159,14 +163,30 @@ def test_with_own_sessions_only_the_confirmed_ones_of_what_they_teach(make_admin
 def test_activities_newest_first_with_link_and_without_reasons(make_admin, member):
     page = get(client_for(make_admin(R.ADMINISTRATOR)), detail(member, "?obre=activitats"))
     assert shown(page, "activitats")
-    assert summary(page, "activitats") == "Sortida nova · ◷ Pendent de pagament · 1 més"
+    # La línia plegada diu la més recent que encara val, no la cancel·lada.
+    assert summary(page, "activitats") == "Sortida nova · ◷ Pendent de pagament · 3 més"
     rows = part(page, "activitats").split("</summary>")[1]
-    assert rows.index("Sortida nova") < rows.index("Sortida antiga")
+    titles = ("Sortida caducada", "Sortida deixada", "Sortida nova", "Sortida antiga")
+    assert sorted(titles, key=rows.index) == list(titles)
+    assert rows.count("</span> Caducada") == rows.count("</span> Cancel·lada") == 1
     assert "03/05/2027" in rows and "03/05/2025" in rows
     new = member.person.activity_enrolments.get(activity__title="Sortida nova").activity
     assert f'href="{reverse("administration:activity_detail", args=[new.pk])}"' in rows
-    assert "Sortida deixada" not in page and "Sortida caducada" not in page  # com als participants
-    assert PRIVATE not in page
+    assert PRIVATE not in page  # P-1276 B: l'estat, mai el motiu
+    assert "no surten aquí" not in page
+
+
+def test_when_everything_is_over_the_line_says_the_last_one(make_admin, place):
+    member = a_member("Marta")
+    enrol(member, place, "Sortida deixada", D(2027, 6, 3), E.CANCELLED)
+    page = get(client_for(make_admin(R.ADMINISTRATOR)), detail(member))
+    assert summary(page, "activitats") == "Sortida deixada · ■ Cancel·lada"
+
+
+def test_the_participants_list_still_leaves_them_out(make_admin, member):
+    left = member.person.activity_enrolments.get(activity__title="Sortida deixada").activity
+    _headers, body, _people, _rows = participants_table(left, viewer=make_admin(R.ADMINISTRATOR))
+    assert body == []
 
 
 def test_payments_say_each_attempt_with_link_to_its_file(make_admin, member):

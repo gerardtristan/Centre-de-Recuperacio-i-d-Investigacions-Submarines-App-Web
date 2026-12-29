@@ -1,6 +1,6 @@
-{% extends "base.html" %}
+{% extends base %}
 {% load i18n static %}
-{# T-M05b-07: rebut d'un pagament propi (RN-M05b-19; M05b-8, «Rutes»). És un rebut, no una factura (P-47). Seguretat i privacitat: només el compte personal de la persona del càrrec (un d'un altre, sense rebut o inexistent: «no trobat», al servidor, i registre); cap dada personal, només el que demana RN-M05b-19. PDF: la impressió del navegador, com el carnet (079, A-20; P-85): imprimir o desar com a PDF treu només el rebut, sense navegació ni botons. Res no es desa. El convidat (T-M05b-08; CA-02.4) hi arriba amb l'enllaç de la 00 obert en aquest navegador i veu el rebut del seu càrrec, el mateix contingut. #}
+{# T-M05b-07: rebut d'un pagament propi (RN-M05b-19; M05b-8, «Rutes»). És un rebut, no una factura (P-47). Seguretat i privacitat: només el compte personal de la persona del càrrec (un d'un altre, sense rebut o inexistent: «no trobat», al servidor, i registre); cap dada personal, només el que demana RN-M05b-19. PDF: la impressió del navegador, com el carnet (079, A-20; P-85): imprimir o desar com a PDF treu només el rebut, sense navegació ni botons. Res no es desa. El convidat (T-M05b-08; CA-02.4) hi arriba amb l'enllaç de la 00 obert en aquest navegador i veu el rebut del seu càrrec, el mateix contingut. L'administració l'obre des de la fitxa del pagament (P-1294, decisió 137), amb B6 al servidor i `base_admin.html`; sense P4, el concepte d'un carnet físic arriba sense el número de soci (P-1295), i la nota d'una anul·lació, que és text lliure, no surt (P-247). #}
 {% block titol_zona %}{% if guest %}{% translate "Pagaments" %}{% else %}{{ block.super }}{% endif %}{% endblock %}
 {% block title %}{% blocktranslate with number=receipt.number %}Rebut {{ number }}{% endblocktranslate %} · C.R.I.S.{% endblock %}
 {% block content %}
@@ -18,7 +18,7 @@
     <dl class="dades-soci">
       <div><dt>{% translate "Número" %}</dt><dd class="codi">{{ receipt.number }}</dd></div>
       <div><dt>{% translate "Data" %}</dt><dd>{{ receipt.issued_at|date:"d/m/Y" }}</dd></div>
-      <div><dt>{% translate "Concepte" %}</dt><dd>{{ charge.concept }}</dd></div>
+      <div><dt>{% translate "Concepte" %}</dt><dd>{{ concept }}</dd></div>
       <div><dt>{% translate "Import" %}</dt><dd><span class="import">{{ amount }}</span></dd></div>
       <div><dt>{% translate "Departament" %}</dt><dd>{{ charge.department.name }}</dd></div>
       <div><dt>{% translate "Mètode" %}</dt><dd>{{ receipt.attempt.get_method_display }}</dd></div>
@@ -29,7 +29,7 @@
     {% if receipt.cancellation %}
     {# T-DX-11b: un rebut anul·lat (ReceiptCancellation, 045) no porta mai el segell de pagat: «Anul·lat», la data i la nota. #}
     <p class="rebut-segell es-anullat" aria-hidden="true"><span>{% translate "Anul·lat" %}</span><span class="rebut-segell-data">{{ receipt.cancellation.cancelled_at|date:"d/m/Y" }}</span></p>
-    <p class="rebut-nota-anullacio"><strong>{% blocktranslate with date=receipt.cancellation.cancelled_at|date:"d/m/Y" %}Rebut anul·lat el {{ date }}.{% endblocktranslate %}</strong> {{ receipt.cancellation.note }}</p>
+    <p class="rebut-nota-anullacio"><strong>{% blocktranslate with date=receipt.cancellation.cancelled_at|date:"d/m/Y" %}Rebut anul·lat el {{ date }}.{% endblocktranslate %}</strong>{% if note %} {{ receipt.cancellation.note }}{% endif %}</p>
     {% else %}
     <p class="rebut-segell" aria-hidden="true"><span>{% translate "Pagat" %}</span><span class="rebut-segell-data">{{ receipt.issued_at|date:"d/m/Y" }}</span></p>
     {% endif %}

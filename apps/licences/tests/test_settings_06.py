@@ -27,6 +27,7 @@ VALUES = {
     # ENC-134 (RN-M06-29)
     "licences.document_retention_months": (R.ADMINISTRATOR, 72, [0, 73]),
     "licences.identity_copy_days": (R.ADMINISTRATOR, 90, [0, 91]),
+    "licences.expiry_max_years": (R.ADMINISTRATOR, 5, [1, 31]),  # P-1285 B (decisió 137)
 }
 
 
@@ -41,6 +42,7 @@ def test_the_section_has_its_values_with_their_initial_value():
         "licences.first_licence_type": "",  # P-530 (T-M02-51a): buit fins que es triï
         "licences.document_retention_months": 12,  # ENC-134
         "licences.identity_copy_days": 30,
+        "licences.expiry_max_years": 10,
     }
     assert not any(s.affects_money for s in settings)  # cap data d'entrada en vigor
 
@@ -110,11 +112,12 @@ def test_each_role_can_edit_only_its_values_on_the_screen(make_admin):  # noqa: 
         (R.ADMINISTRATOR, secretary | {
             "licences.non_members_enabled", "licences.day_enabled",
             "licences.document_retention_months", "licences.identity_copy_days",
+            "licences.expiry_max_years",
         }),
         (R.TREASURER, {"licences.first_licence_type"}),  # P-530
     ):  # fmt: skip
         rows = admin_client(make_admin(role)).get(url).context["rows"]
-        assert len(rows) == 8
+        assert len(rows) == 9
         assert {row["setting"].key for row in rows if row["editable"]} == mine
 
 

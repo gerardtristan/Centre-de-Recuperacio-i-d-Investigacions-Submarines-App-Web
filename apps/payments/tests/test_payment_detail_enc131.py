@@ -412,12 +412,12 @@ def test_ca4_nothing_of_the_notification_but_its_type(treasurer, attempt):
 
 
 def actions(by, attempt):
-    """Les rutes dels botons de la capçalera."""
+    """Les rutes dels botons de la capçalera, menys el rebut, que només es mira (P-1294)."""
     head = page(by, attempt).split("</header>")[0].split('class="accions"')
     if len(head) == 1:
         return set()
     found = re.findall(r'(?:href|action)="([^"]+)"', head[1])
-    return {resolve(path).url_name for path in found}
+    return {resolve(path).url_name for path in found} - {"payments_receipt"}
 
 
 def test_ca5_review_only_with_edit(make_admin, treasurer, to_review, monkeypatch):

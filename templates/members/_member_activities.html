@@ -1,5 +1,5 @@
 {% load i18n fitxes %}
-{# ENC-123 (P-1275 B): les inscripcions de la persona, amb AC7 i AC8 (`activities.reports.enrolments_of`). Només de lectura: cap motiu, requisit ni preu. #}
+{# ENC-123 (P-1275 B): les inscripcions de la persona, amb AC7 i AC8 (`activities.reports.enrolments_of`), també les cancel·lades i les caducades (P-1276 B). Només de lectura: cap motiu, requisit ni preu. #}
 {% if s.rows %}
   <table class="taula">
     <caption class="visualment-amagat">{% translate "Inscripcions a activitats, de la més recent a la més antiga" %}</caption>
@@ -15,5 +15,4 @@
     </tbody>
   </table>
 {% endif %}
-<p class="text-2">{% translate "Les inscripcions cancel·lades o caducades no surten aquí." %}</p>
 {% include "members/_section_more.html" %}

@@ -1,5 +1,5 @@
 {% extends base|default:"base_admin.html" %}
-{% load i18n %}
+{% load fitxes i18n %}
 {# T-M04-12e (P-M04-E, pas 3; LT2; RN-T17): casar a mà una línia pendent amb un o més càrrecs pendents. Cerca per referència o número de soci (els 20 més recents, cap IBAN; els que tenen un cobrament en curs o són a una altra proposta, sense casella), revisió amb la suma, motiu obligatori (P-337, 131) i confirmació. T4 al servidor en tots els passos; POST amb CSRF. Amagar l'enllaç no és cap control: el servei torna a comprovar el permís, l'estat, la suma i que cap càrrec sigui d'una altra proposta. #}
 {% block title %}{% translate "Casa la línia a mà" %} · C.R.I.S.{% endblock %}
 {% block content %}
@@ -23,7 +23,7 @@
       <thead><tr><th scope="col">{% translate "Persona" %}</th><th scope="col">{% translate "Concepte" %}</th><th scope="col" class="cel-import">{% translate "Import" %}</th></tr></thead>
       <tbody>
         {% for item in matched %}
-          <tr><th scope="row" class="cel-nom">{{ item.charge.person.first_name }} {{ item.charge.person.last_name }}</th><td data-etiqueta="{% translate 'Concepte' %}">{{ item.charge.concept }}</td><td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ item.amount }}</span></td></tr>
+          <tr><th scope="row" class="cel-nom">{{ item.charge.person.first_name }} {{ item.charge.person.last_name }}</th><td data-etiqueta="{% translate 'Concepte' %}">{% concepte item.charge %}</td><td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ item.amount }}</span></td></tr>
         {% endfor %}
       </tbody>
     </table>
@@ -59,9 +59,9 @@
           <legend>{% blocktranslate with amount=amount %}Tria els càrrecs que sumen {{ amount }}{% endblocktranslate %}</legend>
           {% for item in found %}
             {% if item.charge.collecting or item.charge.proposed %}
-              <p>{{ item.charge.person.first_name }} {{ item.charge.person.last_name }} · {{ item.charge.concept }} · <span class="import">{{ item.amount }}</span> <span class="estat estat-neutre">{% if item.charge.collecting %}{% translate "té un cobrament en curs" %}{% else %}{% translate "és a la proposta d'una altra línia" %}{% endif %}</span></p>
+              <p>{{ item.charge.person.first_name }} {{ item.charge.person.last_name }} · {% concepte item.charge %} · <span class="import">{{ item.amount }}</span> <span class="estat estat-neutre">{% if item.charge.collecting %}{% translate "té un cobrament en curs" %}{% else %}{% translate "és a la proposta d'una altra línia" %}{% endif %}</span></p>
             {% else %}
-              <label class="casella"><input type="checkbox" name="carrec" value="{{ item.charge.pk }}"{% if item.checked %} checked{% endif %}> <span>{{ item.charge.person.first_name }} {{ item.charge.person.last_name }} · {{ item.charge.concept }} · <span class="import">{{ item.amount }}</span></span></label>
+              <label class="casella"><input type="checkbox" name="carrec" value="{{ item.charge.pk }}"{% if item.checked %} checked{% endif %}> <span>{{ item.charge.person.first_name }} {{ item.charge.person.last_name }} · {% concepte item.charge %} · <span class="import">{{ item.amount }}</span></span></label>
             {% endif %}
           {% endfor %}
           {% if more %}<p class="ajuda">{% blocktranslate with limit=found|length %}N'hi ha més: afina la cerca. Només surten els {{ limit }} més recents.{% endblocktranslate %}</p>{% endif %}

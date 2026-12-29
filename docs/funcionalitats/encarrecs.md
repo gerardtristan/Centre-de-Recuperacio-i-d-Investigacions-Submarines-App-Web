@@ -188,7 +188,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-176](../plans/millores-2026-12/lot-j.md#enc-176) | PILOT i DISSENY | Millora | El mapa de la web | l'ENC-158 | — |
 | [ENC-177](../plans/millores-2026-12/lot-j.md#enc-177) | DISSENY i PILOT | Millora | Aspecte de tota la pàgina i vista per amplades | l'ENC-158 | — |
 | [ENC-178](../plans/millores-2026-12/lot-j.md#enc-178) | PILOT i DISSENY | Millora | La biblioteca de fotos del club | l'ENC-161 | — |
-| [ENC-179](#enc-179) | PILOT | Important | Les respostes del 28/12/2026 i nou mancances del lot del 24/12/2026 | — (decisió 137) | — |
+| [ENC-179](#enc-179) | PILOT | Important | Les respostes del 28/12/2026 i nou mancances del lot del 24/12/2026 | — (decisió 137) | fet: (a), a la #1228; (b), a la #1227; (c), a la #1223 |
 
 Els encàrrecs ENC-119 a ENC-178 són els deu lots de millores de la [decisió 134](../decisions/134-millores-de-la-plataforma-lots-a-a-j.md). L'especificació de cadascun i l'ordre són a [`docs/plans/millores-2026-12/`](../plans/millores-2026-12/README.md).
 
@@ -1146,4 +1146,4 @@ Les respostes del propietari del 28/12/2026 que demanen codi i les mancances que
 - **(a) Persones, activitats, llicències i material:** P-1276 B, P-1285 B (MAN-88), P-1288 B, MAN-85 i MAN-86.
 - **(b) Cobraments:** P-1294 B, P-1295 B, MAN-75, MAN-76 i MAN-80.
 - **(c) Ajuts, despeses i retenció:** MAN-77, MAN-82, MAN-83 i MAN-84.
-- **Criteris d'acceptació:** (1) cada mancança té una prova que fallava abans de l'arreglo; (2) mai no hi ha dues invitacions vigents per a la mateixa persona, tampoc amb dues inscripcions alhora; (3) sense P4, el número de soci no surt a cap pantalla ni fitxer de «Cobraments»; (4) el rebut només s'obre amb B6; (5) l'interruptor de les destruccions continua apagat, i apagat no destrueix res; (6) un paquet de justificació ja enviat es continua obrint.
+- **Criteris d'acceptació:** (1) cada mancança té una prova que fallava abans de l'arreglo; (2) mai no hi ha dues invitacions vigents per a la mateixa persona, tampoc amb dues inscripcions alhora; (3) sense P4, el concepte d'un carnet físic no porta el número de soci ni al llistat ni a la fitxa de «Pagaments», i tampoc no s'hi pot buscar; (4) el rebut només s'obre amb B6; (5) l'interruptor de les destruccions continua apagat, i apagat no destrueix res; (6) un paquet de justificació ja enviat es continua obrint.

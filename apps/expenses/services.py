@@ -45,6 +45,16 @@ EDITABLE = (
 )
 
 
+_AMOUNT_CHECKS: list = []
+
+
+def register_amount_check(check) -> None:
+    """El crida un mòdul que fa servir una part de l'import d'una despesa: `check(expense, by)`,
+    amb l'import nou, més baix, i la fila bloquejada, aixeca un `ValidationError` si no hi arriba.
+    El missatge només diu el que `by` pot veure."""
+    _AMOUNT_CHECKS.append(check)
+
+
 class ExpenseRejected(ValidationError):
     """A la despesa li falta alguna dada o en té alguna que no val."""
 
@@ -148,7 +158,8 @@ def _notify_without_invoice(expense: Expense) -> None:
 @transaction.atomic
 def update_expense(expense: Expense, *, by, **changes) -> Expense:
     """Corregeix una despesa per pagar; cada camp que canvia va al registre amb el valor anterior
-    (M09-6). Pagada o anul·lada, `ExpenseLocked` (RN-M09-11)."""
+    (M09-6). Pagada o anul·lada, `ExpenseLocked` (RN-M09-11). L'import no baixa del que un altre
+    mòdul ja en fa servir (`register_amount_check`: el que té imputat als ajuts, RN-M09A-10)."""
     _require(by, RECORD)
     unknown = set(changes) - set(EDITABLE)
     if unknown:
@@ -160,6 +171,9 @@ def update_expense(expense: Expense, *, by, **changes) -> Expense:
     for name, value in changes.items():
         setattr(expense, name, value)
     _validate(expense)
+    if expense.amount_cents < before.get("amount_cents", 0):
+        for check in _AMOUNT_CHECKS:
+            check(expense, by)
     _save(expense)
     audit.record_changes(
         EXPENSE_CHANGED,

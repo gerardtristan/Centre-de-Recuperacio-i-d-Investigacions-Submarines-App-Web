@@ -124,15 +124,15 @@ def participants_table(activity, *, viewer, request=None):
 
 
 def enrolments_of(person, *, viewer, perms=None):
-    """Les inscripcions vives d'una persona per a la fitxa del soci (ENC-123, P-1275 B), de
-    l'activitat més recent a la més antiga, o `None` si `viewer` no les pot veure. Demana AC7 (la
-    fitxa de l'activitat) i AC8 (qui hi va inscrit), amb els límits de la llista de participants:
-    cap de cancel·lada ni caducada i, amb «les seves sessions», només les confirmades d'on fa
-    classe."""
+    """Les inscripcions d'una persona per a la seva fitxa (ENC-123, P-1275 B), de l'activitat més
+    recent a la més antiga, o `None` si `viewer` no les pot veure. També les cancel·lades i les
+    caducades, que la llista de participants no ensenya (P-1276 B, decisió 137): la fitxa en diu
+    l'estat, mai el motiu. Demana AC7 (la fitxa de l'activitat) i AC8 (qui hi va inscrit); amb «les
+    seves sessions», només les confirmades d'on fa classe."""
     codes = (permissions.MANAGE, permissions.PARTICIPANTS)
     if not all(has_perm(viewer, code, permissions=perms) for code in codes):
         return None
-    rows = Enrolment.objects.filter(person=person).exclude(status__in=Enrolment.ENDED)
+    rows = Enrolment.objects.filter(person=person)
     if scope_for(viewer, permissions.PARTICIPANTS, permissions=perms) == SCOPE_OWN_SESSIONS:
         taught = Session.objects.filter(cancelled=False, instructors=viewer.person_id)
         rows = rows.filter(status=S.CONFIRMED, activity__in=taught.values("activity"))

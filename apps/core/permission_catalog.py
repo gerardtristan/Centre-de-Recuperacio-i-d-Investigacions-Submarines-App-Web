@@ -1422,6 +1422,13 @@ PERMISSIONS: tuple[Permission, ...] = (
         initial={R.ADMINISTRATOR: _ALL},
         touches_personal_data=True,
     ),
+    _perm(  # decisió 137 (P-1285 B; RN-M06-14; VC-86)
+        "settings.edit.licences.expiry_max_years",
+        "AJ06-8",
+        _("Anys que pot faltar, com a màxim, perquè caduqui una llicència en escriure'n la data"),
+        requires=("settings.section.licences",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
     # --- 02 Activitats (cursos i sortides) --------------------------------------------------
     # T-M02-33 i T-M02-38: la matriu inicial de la 059 («02 Activitats»), cel·la per cel·la.
     # AC1 a AC4 són accions públiques o pròpies i no tenen permís de rol. CF1 i CF2

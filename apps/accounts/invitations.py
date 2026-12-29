@@ -9,10 +9,11 @@ s'apunta algú que no és soci (ENC-140; decisió 134).
   compte personal. Mai el representant (Q-012). Si ja té compte personal, rep un avís sense
   enllaç (`send_for_approved_join`).
 - Qui no és soci (o és de baixa) la rep sola en inscriure'l o en demanar una llicència, amb
-  `accounts.invite_new_users` encès (hi neix) i un text propi, editable (`email_texts`). Una sola
-  per persona: si caduca, es torna a enviar a mà des de la fitxa (`resend`; P-1288). Ho decideix la
-  cua (`invite_new` només hi posa la tasca): així la resposta d'un formulari públic triga igual
-  tant si el correu ja és d'algú com si no.
+  `accounts.invite_new_users` encès (hi neix) i un text propi, editable (`email_texts`). Si
+  l'anterior ja ha caducat, una inscripció nova n'envia una altra (P-1288 B, decisió 137); a mà,
+  sempre es pot des de la fitxa (`resend`). Ho decideix la cua (`invite_new` només hi posa la
+  tasca): així la resposta d'un formulari públic triga igual tant si el correu ja és d'algú com si
+  no.
 - Un correu que també és d'una altra persona activa no en rep cap: el compte quedaria lligat a la
   persona equivocada (`_email_taken`).
 - La campanya de mandats la fa servir al seu correu (`link_for`; P-198 B, decisió 131).
@@ -227,12 +228,15 @@ def invite_new(person) -> None:
 
 @transaction.atomic
 def send_new(person_id: int) -> bool:
-    """La feina de la cua. Cap si l'ajust és apagat, si no toca (`non_members`), si la persona ja
-    en va rebre una (encara que hagi caducat, P-1288) o si el correu no és només seu."""
+    """La feina de la cua. Cap si l'ajust és apagat, si no toca (`non_members`), si el correu no és
+    només seu o si l'última que ha rebut encara no ha arribat a la seva caducitat (P-1288 B), també
+    si s'ha invalidat o fet servir abans. La persona es bloqueja abans de mirar-ho: dues
+    inscripcions alhora n'envien una."""
     person = non_members().select_for_update(of=("self",)).filter(pk=person_id).first()
     if person is None or not business_settings.get(SWITCH) or not eligible(person):
         return False
-    if AccountInvitation.objects.filter(person=person).exists() or _email_taken(person):
+    recent = AccountInvitation.objects.filter(person=person, expires_at__gt=timezone.now())
+    if recent.exists() or _email_taken(person):
         return False
     return send(person, by=NEW_ACTOR, third_party=True)
 

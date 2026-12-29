@@ -14,6 +14,7 @@ from playwright.sync_api import expect
 from apps.accounts import limits
 from apps.core import audit, charges, guest_links
 from apps.core.models import AuditEntry, Charge, GuestLink, OutgoingEmail, Payment, Person
+from apps.payments.tests.test_under_review_enc102 import review as under_review
 
 from .conftest import login_admin, make_admin, menu_entry
 
@@ -162,3 +163,16 @@ def test_invalid_link_new_link_request_and_block(page, live_server, texts, revie
     expect(page.get_by_text("Massa intents seguits")).to_be_visible()
     assert CONCEPT not in page.content()
     review("convidat-bloquejat")
+
+
+def test_no_link_while_a_payment_is_under_review(page, live_server, texts, review):
+    """MAN-80 (ENC-179): en lloc del botó, per què no; revocar-lo encara es pot."""
+    charge = guest_charge(texts)
+    guest_links.create(charge.person, charge, by=audit.system("proves-e2e"))
+    under_review(charge)
+    login_admin(page, live_server.url, texts.login)
+    page.goto(f"{live_server.url}/{ADMIN}/enllacos-convidat/")
+    expect(page.get_by_text("Té un pagament a revisar")).to_be_visible()
+    expect(page.get_by_role("button", name=re.compile("Reenvia"))).to_have_count(0)
+    expect(page.locator("summary", has_text="Revoca l'enllaç")).to_be_visible()
+    review("administracio-pagament-a-revisar")

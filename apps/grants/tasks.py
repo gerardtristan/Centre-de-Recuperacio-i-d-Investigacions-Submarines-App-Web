@@ -13,8 +13,10 @@ def send_reminders(timestamp: int) -> None:
 
 
 # Cada dia, de matinada, després dels proveïdors (`expenses`): els paquets de justificació amb el
-# termini legal vençut (P-1211 A). Amb l'interruptor apagat no fa res.
+# termini legal vençut (P-1211 A) i les resolucions sense cap ingrés (MAN-84). Amb
+# l'interruptor apagat no fa res.
 @app.periodic(cron="5 4 * * *")
 @app.task(name="grants.destroy_expired_packages", queue="maintenance")
 def destroy_expired_packages(timestamp: int) -> None:
     retention.destroy_expired_packages()
+    retention.destroy_expired_resolutions()

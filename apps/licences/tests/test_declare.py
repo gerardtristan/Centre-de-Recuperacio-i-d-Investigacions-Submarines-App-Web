@@ -1,24 +1,32 @@
 """«Ja en tinc una» (T-M06-08; CA-M06-12; RN-M06-14; LC3)."""
 
 import datetime
+import html
 
 import pytest
+from django.core.exceptions import ValidationError
 from django.http import Http404
+from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.models import Account
+from apps.accounts.security import AREA_PERSONAL
+from apps.core import business_settings
 from apps.core.models import AuditEntry, Charge, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
-from apps.licences import services
+from apps.licences import imports, services
 from apps.licences.models import Licence, LicenceType, ValidityRule
 from apps.licences.services import (
     DateInPast,
     DayLicencesDisabled,
+    ExpiryTooFar,
     InvalidFederationNumber,
     NotAvailable,
     WaitingForDate,
     declare_existing,
 )
 from apps.licences.tests.test_request import PASSWORD, TODAY, options, soci  # noqa: F401
+from apps.members import licences as member_licences
 from apps.members.models import LicenceRecord
 from apps.members.tests.test_roster import make_member
 
@@ -129,3 +137,81 @@ def test_nor_when_the_record_has_moved_and_still_has_no_date(options, soci, annu
         declare(soci, soci.person, annual)
     services.declare_expiry(moved, D(2027, 3, 1), actor=soci)
     assert declare(soci, soci.person, annual).origin == "external"
+
+
+# --- MAN-88 (P-1285 B, decisió 137; VC-86): un màxim d'anys, a tot arreu on s'escriu la data ------
+
+REVIEW = "Repassa la data de caducitat: no pot ser d'aquí a més de 10 anys."
+
+
+def in_years(years):
+    day = timezone.localdate()
+    return D(day.year + years, day.month, min(day.day, 28))
+
+
+def test_ten_years_at_most(options, soci, annual):  # noqa: F811
+    limit = TODAY.replace(year=TODAY.year + 10)
+    for wrong in (limit + datetime.timedelta(days=1), D(2999, 12, 31)):
+        with pytest.raises(ExpiryTooFar) as error:
+            declare(soci, soci.person, annual, expires_on=wrong)
+        assert str(error.value) == REVIEW
+    assert not Licence.objects.exists()
+    assert declare(soci, soci.person, annual, expires_on=limit).expires_on == limit
+
+
+def test_the_limit_is_a_setting(options, soci, annual, make_admin):  # noqa: F811
+    business_settings.change("licences.expiry_max_years", 2, make_admin(R.ADMINISTRATOR), "Prova")
+    with pytest.raises(ExpiryTooFar, match="més de 2 anys"):
+        declare(soci, soci.person, annual, expires_on=TODAY.replace(year=TODAY.year + 3))
+
+
+def test_the_same_limit_for_a_licence_without_date(options, soci, annual, make_admin):  # noqa: F811
+    waiting = Licence.objects.create(
+        person=soci.person, licence_type=annual, validity_rule=annual.validity_rule,
+        status="active", origin="imported_m01", expiry_confirmed=False, starts_on=D(2026, 1, 10),
+    )  # fmt: skip
+    with pytest.raises(ExpiryTooFar):
+        services.declare_expiry(waiting, in_years(11), actor=soci)
+    with pytest.raises(ExpiryTooFar):
+        imports.confirm_expiry(waiting, in_years(11), actor=make_admin(R.SECRETARY))
+    waiting.refresh_from_db()
+    assert waiting.expires_on is None and not waiting.expiry_confirmed
+
+
+def test_the_same_limit_for_a_record_of_the_member_file(undated, make_admin):  # noqa: F811
+    record, account = undated
+    Account.objects.filter(pk=account.pk).update(status="active")
+    account.refresh_from_db()
+    with pytest.raises(ValidationError, match="Repassa la data"):
+        member_licences.declare_expiry(record, by=account, expires_on=in_years(11))
+    data = {"licence_type": "Una", "issued_on": D(2026, 1, 10), "expires_on": in_years(11)}
+    with pytest.raises(ValidationError, match="Repassa la data"):
+        member_licences.correct_record(record, by=make_admin(R.SECRETARY), **data)
+    record.refresh_from_db()
+    assert record.expires_on is None
+
+
+def test_a_far_date_already_confirmed_does_not_block_other_corrections(undated, make_admin):  # noqa: F811
+    """El màxim pot haver baixat després: només es mira si la data canvia o si l'ha declarada."""
+    record, _account = undated
+    LicenceRecord.objects.filter(pk=record.pk).update(expires_on=in_years(12))
+    secretary = make_admin(R.SECRETARY)
+    data = {"licence_type": "Una altra", "issued_on": record.issued_on}
+    assert member_licences.correct_record(record, by=secretary, expires_on=in_years(12), **data)
+    record.refresh_from_db()
+    assert (record.licence_type, record.expires_on) == ("Una altra", in_years(12))
+    with pytest.raises(ValidationError, match="Repassa la data"):
+        member_licences.correct_record(record, by=secretary, expires_on=in_years(13), **data)
+    LicenceRecord.objects.filter(pk=record.pk).update(expiry_declared=True)
+    with pytest.raises(ValidationError, match="Repassa la data"):  # desar-la la confirmaria
+        member_licences.correct_record(record, by=secretary, expires_on=in_years(12), **data)
+
+
+def test_the_member_reads_why_and_the_form_keeps_what_was_written(login_as, options, soci, annual):  # noqa: F811
+    Account.objects.filter(pk=soci.pk).update(status="active")
+    client = login_as(soci, AREA_PERSONAL)
+    url, wrong = reverse("licences:mine"), in_years(900)
+    data = {"declara": "1", "j-tipus": annual.pk, "j-numero": "CAT-1", "j-venciment": wrong}
+    page = html.unescape(client.post(url, data).content.decode())
+    assert REVIEW in page and wrong.isoformat() in page
+    assert not Licence.objects.exists()

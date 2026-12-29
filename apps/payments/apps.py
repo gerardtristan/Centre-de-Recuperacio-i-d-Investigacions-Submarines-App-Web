@@ -72,15 +72,16 @@ class PaymentsConfig(AppConfig):
 
         post_migrate.connect(ensure_transit_account, sender=self)
 
-        from apps.core import charges
+        from apps.core import charges, guest_links
         from apps.core.models import Payment, PaymentCancellation
 
-        from . import attempts
+        from . import attempts, checkout
         from .transfers import on_cancellation_saved, on_payment_saved
 
         # P-12: cap pagament a mà amb un intent que potser ja ha cobrat el càrrec.
         charges.register_manual_payment_guard(attempts.clear_manual_payment)
         charges.register_cancel_guard(attempts.ensure_cancel_allowed)  # RN-M05b-22
+        guest_links.register_hold(checkout.under_review)  # MAN-80
 
         # T-M05b-06: una transferència conciliada a la 04 dona l'intent per pagat i el rebut.
         post_save.connect(on_payment_saved, sender=Payment, dispatch_uid="payments.transfer_paid")

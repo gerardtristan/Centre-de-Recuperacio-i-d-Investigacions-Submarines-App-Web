@@ -149,7 +149,8 @@ def _activity_for(request, activity_id):
 @require_GET
 def assignments_view(request):
     """Les activitats amb material per gestionar: les que no han acabat i les que encara tenen
-    material previst o lliurat. Una de cancel·lada només hi surt si ja s'havia enviat una llista de
+    material previst o lliurat. «Avisa el centre» també surt si s'ha tret un lloguer que el centre
+    ja té a la llista (MAN-86). Una de cancel·lada només hi surt si ja s'havia enviat una llista de
     lloguer (cal avisar el centre, RN-M03-22) o si encara té material lliurat, que ha de tornar.
     Només les que el compte pot veure (MT7 per objecte)."""
     perms = request_permissions(request)
@@ -176,6 +177,9 @@ def assignments_view(request):
     activities = [
         a for a in candidates if has_perm(request.user, PARTICIPANTS, a, permissions=perms)
     ]
+    removed = set(rentals.removed().values_list("activity_id", flat=True))
+    for activity in activities:
+        activity.tell_centre = activity.tell_centre or activity.pk in removed
     blocked = assignments.blocked_activities(timezone.localdate())
     context = {"activities": activities, "blocked": blocked}
     return render(request, "equipment/assignments.html", context)

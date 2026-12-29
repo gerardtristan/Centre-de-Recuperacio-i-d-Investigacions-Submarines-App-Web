@@ -3,8 +3,9 @@
 Només es torna a enviar el que el pagador ja havia rebut, d'un càrrec encara pendent i al correu
 que diu `mail.recipient_for` (el representant d'un menor de 14 anys): ningú no hi escriu cap
 adreça. L'enllaç de convidat nou deixa sense efecte l'anterior; un de revocat no es torna a obrir
-des d'aquí (és M5). L'alternativa és la d'un rebut retornat o la d'una targeta guardada que no ha
-pogut cobrar la quota, i no surt si hi ha un pagament que potser ja la cobra."""
+des d'aquí (és M5). Res d'un càrrec amb un pagament «a revisar» (MAN-80). L'alternativa és la d'un
+rebut retornat o la d'una targeta guardada que no ha pogut cobrar la quota, i no surt si hi ha un
+pagament que potser ja la cobra."""
 
 from datetime import timedelta
 
@@ -61,7 +62,7 @@ def _sendable(**only) -> dict[int, tuple[str, dict]]:
     )
     for pk in links.values_list("charge", flat=True):
         found[pk] = (GUEST_LINK, {})
-    for pk in charges.unpayable(found):  # P-1258
+    for pk in charges.unpayable(found) | guest_links.held(found):  # P-1258 i MAN-80
         del found[pk]
     return found
 
@@ -106,6 +107,8 @@ def resend(charge, *, by, request=None) -> bool:
         return False
     kind, how = _sendable(pk=charge.pk).get(charge.pk, (None, None))
     if kind is None:
+        if guest_links.held([charge.pk]):
+            raise ValidationError(guest_links.HELD)
         raise ValidationError(_("D'aquest càrrec ja no hi ha cap enllaç per reenviar."))
     if kind == GUEST_LINK:
         guest_links.create(charge.person, charge, by=ACTOR, request=request)
