@@ -80,7 +80,7 @@ El canvi només compta per a les inscripcions noves: qui ja s'havia inscrit cons
 
 Si l'activitat es cancel·la quan la llista ja s'havia enviat, hi surt la marca «Avisa el centre». Avisa'l tu: la plataforma no li escriu.
 
-**Encara no actiu:** cobrar el lloguer al participant. La funció és feta però apagada, fins que el club decideixi si el participant el paga a part.
+**Encara no actiu:** cobrar al participant el lloguer o el material del club. La funció és feta però apagada, fins que la junta decideixi si el participant el paga a part i n'aprovi els preus.
 
 ## 6. El dia de l'activitat i després
 **On és:** «Material → Material dels participants» i l'activitat. L'instructor hi veu les seves.

@@ -603,6 +603,36 @@ opcions:
       que una d'un.
     data: 2026-12-29
 
+  P-1371:
+    opcions:
+      A: "Sí: un càrrec per cada assignació, pels seus dies, com al lloguer."
+      B: "No: als cursos, el material del club ja va inclòs al preu del curs."
+      C: "Sí, però en un sol càrrec per alumne i curs."
+    recomanada: B
+    perque: >-
+      L'alumne ja paga el curs sencer, i amb la A rebria desenes de càrrecs petits o un de molt gros. Si el club el vol cobrar, la C és
+      més clara, però cal construir-la.
+    data: 2026-12-29
+
+  P-1390:
+    opcions:
+      A: "Sí: el càrrec es queda, com al lloguer."
+      B: "No: si no està pagat, s'anul·la; si ja ho està, el tresorer en rep una proposta de devolució."
+    recomanada: B
+    perque: >-
+      Al club no li ha costat res. La proposta de devolució ja existeix per a quan es cancel·la una assignació, i cap
+      diner no torna sense el tresorer.
+    data: 2026-12-29
+
+  P-1391:
+    opcions:
+      A: "Sí, amb els textos proposats a la fila de la pregunta."
+      B: "No, de moment: el pla no parla del preu d'ús fins a la segona part."
+    recomanada: A
+    perque: >-
+      Només descriu el que ja fa la plataforma. No canvia cap càlcul ni cap permís.
+    data: 2026-12-29
+
 noves:
   P-444:
     opcions:
