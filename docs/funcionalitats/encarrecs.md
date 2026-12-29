@@ -159,7 +159,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-147](../plans/millores-2026-12/lot-e.md#enc-147) | PILOT i DISSENY | Millora | Medi ambient: resultats, projectes i documents | l'ENC-146 | fet: projectes i documents, a la #1251; els resultats, a la #1252; el menú, a les #1247 i #1256 |
 | [ENC-148](../plans/millores-2026-12/lot-f.md#enc-148) | PILOT i DISSENY | Millora | Llistes de material, amb obligatori i opcional | l'ENC-142 | fet a les #1271, #1272 i #1273 |
 | [ENC-149](../plans/millores-2026-12/lot-f.md#enc-149) | PILOT | Millora | Retirar el cost de material previst | l'ENC-148 | fet a les #1274 i #1275 |
-| [ENC-150](../plans/millores-2026-12/lot-f.md#enc-150) | PILOT i DISSENY | Millora | Pestanya «Material» de l'activitat | l'ENC-148 | — |
+| [ENC-150](../plans/millores-2026-12/lot-f.md#enc-150) | PILOT i DISSENY | Millora | Pestanya «Material» de l'activitat | l'ENC-148 | en part: la graella i les accions en bloc, fet a les #1277 i #1278; falta canviar el que es va demanar |
 | [ENC-151](../plans/millores-2026-12/lot-f.md#enc-151) | PILOT i DISSENY | Millora | Costos i preus en bloc, i preu del material del club | l'ENC-150; encendre-ho, la P-1269 (junta) | — |
 | [ENC-152](../plans/millores-2026-12/lot-f.md#enc-152) | DISSENY i PILOT | Millora | Les pantalles del grup Material | l'ENC-148 | — |
 | [ENC-153](../plans/millores-2026-12/lot-h.md#enc-153) | PILOT i DISSENY | Millora | Cerca global amb Ctrl+K | l'ENC-120 | — |
