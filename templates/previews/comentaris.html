@@ -1,0 +1,12 @@
+{% extends "base_admin.html" %}
+{% load i18n static %}
+{% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/fil.css' %}">{% endblock %}
+{% block content %}
+  {# ENC-146 (design-system §6.46): la peça amb dades inventades. En construcció: res no es desa. #}
+  <section class="en-construccio-bloc" aria-describedby="ec-comentaris">
+    {% include "_en_construccio.html" with id="ec-comentaris" %}
+    <h1>{{ screen_title }}</h1>
+    {% include "core/_fil_comentaris.html" %}
+  </section>
+{% endblock %}

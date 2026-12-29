@@ -1,0 +1,11 @@
+/* Comentaris i fitxers (ENC-146; design-system §6.46): el fil amb qui ho diu, quan i què adjunta.
+   Només tokens. */
+.fil-llista, .fil-fitxers { margin: 0; padding: 0; list-style: none; }
+.fil-comentari { display: grid; grid-template-columns: var(--e-7) minmax(0, 1fr); gap: var(--e-3); padding-block: var(--e-4); border-top: var(--v-fina) solid var(--c-linia); }
+.fil-llista { margin-block: var(--e-3) var(--e-4); border-bottom: var(--v-fina) solid var(--c-linia); }
+.fil-inicials { display: grid; place-items: center; inline-size: var(--e-7); block-size: var(--e-7); border-radius: var(--r-pastilla); background: var(--c-info-fons); color: var(--c-info-text); font-size: var(--t-s); font-weight: var(--p-semi); }
+.fil-cos { display: grid; justify-items: start; gap: var(--e-2); overflow-wrap: anywhere; }
+.fil-cos p { margin: 0; }
+.fil-fitxers { display: flex; flex-wrap: wrap; gap: var(--e-2); }
+.fil-fitxer { display: inline-flex; align-items: center; gap: var(--e-2); min-height: var(--tactil); padding-inline: var(--e-3); border: var(--v-fina) solid var(--c-linia-forta); border-radius: var(--r-pastilla); color: var(--c-text); font-size: var(--t-s); font-weight: var(--p-semi); text-decoration: none; }
+.fil-fitxer:hover { background: var(--c-fons); }

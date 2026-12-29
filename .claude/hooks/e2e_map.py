@@ -99,6 +99,15 @@ MAP = {
         "templates/previews/recorregut.html",
         "static/css/tramite.css",
     ),
+    # ENC-146: el fil de comentaris amb fitxers
+    "test_fil_comentaris_enc146.py": (
+        "templates/core/_fil_comentaris.html",
+        "templates/previews/comentaris.html",
+        "apps/previews/screens/comentaris.py",
+        "static/css/fil.css",
+        "static/js/dialeg.js",
+        "static/img/icones.svg",
+    ),
     # ENC-165 (c): la vista de mes i moure
     "test_calendari_mes_enc165.py": (
         "templates/core/calendari/_mes.html",

@@ -980,6 +980,16 @@ Recurs Cartelera. Peces: `core/calendari/_mes.html` (`mes`) i `core/calendari/_m
 - **Buit:** «Aquestes setmanes no hi ha cap activitat.» **Carregant:** el de la finestra comuna. **Error:** si algú ha canviat l'activitat o la data no val, el servidor no la toca i ho diu a dalt (`avis avis-error`, `role="alert"`).
 - **Permisos:** la que no es pot moure (sense permís, feta o cancel·lada) no rep `moure_url`: ni botó ni arrossegament. El servidor ho torna a comprovar en desar.
 
+### 6.46 Comentaris i fitxers (ENC-146, decisió 134)
+
+Peça: `core/_fil_comentaris.html` amb `fil`; cal `fil.css`. Mostra, amb dades inventades: `/en-construccio/comentaris/`.
+
+- **Què es veu:** cada comentari amb les inicials de l'autor (decoratives, el nom hi és al costat), el nom, la data, el text i els fitxers, un enllaç per a cadascun amb el clip o la icona d'imatge. A sota, «Escriu un comentari», «Adjunta fitxers» amb quins s'admeten i «Publica».
+- **Buit:** «Encara no hi ha cap comentari.». **Carregant:** és un formulari normal. **Error:** el servidor diu quin fitxer no s'admet i per què (`avis avis-error`, `role="alert"`) i conserva el text.
+- **Sense text no es publica:** un fitxer sol no diu què és.
+- **Retirar:** a la finestra comuna (§6.39), amb motiu obligatori. El retirat no es torna a passar a la peça.
+- **Permisos:** qui només consulta no rep `pot_publicar` ni `pot_retirar`. Els fitxers es baixen sempre com a adjunt i el servidor comprova el permís a cada descàrrega.
+
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.
 - El **selector de tema** és un control segmentat de tres opcions, **Sistema / Clar / Fosc** (◐ ○ ●), fet amb botons de ràdio dins d'un `fieldset` amb la llegenda «Tema». Funciona amb el teclat (Tab i fletxes). Cada opció es veu de 32 px d'alt, però té una àrea tàctil de 44 × 44 px (§4). Als prototips, al mòbil només es veuen les icones (el text continua disponible per al lector de pantalla) i a partir de tauleta, la icona i el text. **A la plataforma (T-M01-45), la capçalera de comptes, socis i administració mostra la icona i el text a totes les mides**, com demana la revisió de pantalles; a 320 px el selector passa a la seva fila (`comptes.css`).
