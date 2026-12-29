@@ -17,6 +17,8 @@ No és un antivirus. No mira el text: un camp `DDEAUTO` del Word o una fórmula 
 passen (el programa pregunta abans d'executar-los), ni un fragment HTML o RTF inserit (`altChunk`).
 Tampoc un objecte de LibreOffice enllaçat a fora (`xlink:href` al `content.xml`): el programa
 pregunta abans d'actualitzar-lo, i llegir un full de càlcul gran ocuparia el servidor molts segons.
+Ni una imatge enllaçada a fora, una fórmula cap a un altre llibre o l'origen d'una combinació de
+correspondència: no hi entren macros, però en obrir el document el servidor de fora ho pot saber.
 """
 
 import io
@@ -70,12 +72,14 @@ _RELATIONSHIPS = ".rels"  # a què enllaça cada part, dins o fora del paquet
 # Els índexs de les biblioteques Basic: LibreOffice els pot desar encara que no hi hagi cap macro.
 _LIBRARY_INDEXES = {"script-lc.xml", "script-lb.xml"}
 # Una plantilla en aquest mateix ordinador, com la desa el Word: «file:///C:\…», «C:\…» o, al Mac,
-# «file:///Users/…». Res que pugui acabar en un servidor: «\\», escrit o codificat, ni «??».
+# «file:///Users/…». Res que pugui acabar en un servidor: «\\», escrit o codificat, ni «??» ni «..».
 _LOCAL_PATH = re.compile(
-    r"(?!.*(\\\\|%5c|\?\?))((file:///)?[a-z]:[\\/]|file:///Users/)", re.IGNORECASE | re.DOTALL
+    r"(?!.*(\\\\|%5c|\?\?|\.\.))((file:///)?[a-z]:[\\/]|file:///Users/)", re.IGNORECASE | re.DOTALL
 )
 # El que el Word o l'Excel van a buscar fora en obrir el document.
-_LOADED_KINDS = ("/oleobject", "/frame", "/subdocument", "/afchunk")
+_LOADED_KINDS = (
+    "/oleobject", "/frame", "/subdocument", "/afchunk", "/package", "/control", "/vbaproject"
+)  # fmt: skip
 
 # El que aixequen `zipfile` i `defusedxml` (una DTD és un `ValueError`) amb un paquet malmès o fet
 # expressament per fer-los fallar.
@@ -172,16 +176,21 @@ def clean_copy(source, size: int) -> bytes:
     return _rebuild(source)
 
 
+def _open(source) -> zipfile.ZipFile:
+    """Un nom sense la marca d'UTF-8 es llegeix com a UTF-8: si no, a la còpia sortiria canviat."""
+    return zipfile.ZipFile(source, metadata_encoding="utf-8")
+
+
 def _rebuild(source) -> bytes:
     """Mateix ordre, noms i compressió; sense camps extra, dates, comentaris, carpetes ni forats. El
-    `mimetype` d'un ODF va primer i sense comprimir, com demana el format."""
+    `mimetype` d'un ODF va primer i sense comprimir, com demana el format. Amb el nivell de
+    compressió 1: un document fet expressament trigava uns 10 s amb el d'inici, i ara 1."""
     out = io.BytesIO()
-    with zipfile.ZipFile(source) as package, zipfile.ZipFile(out, "w") as copy:
+    with _open(source) as package, zipfile.ZipFile(out, "w", compresslevel=1) as copy:
         for entry in sorted(_entries(package), key=lambda entry: entry.filename != _MIMETYPE):
-            part = zipfile.ZipInfo(entry.filename)
-            if entry.filename != _MIMETYPE:
-                part.compress_type = entry.compress_type
-            with package.open(entry) as content, copy.open(part, "w") as target:
+            stored = entry.filename == _MIMETYPE
+            copy.compression = zipfile.ZIP_STORED if stored else entry.compress_type
+            with package.open(entry) as content, copy.open(entry.filename, "w") as target:
                 chunk = content.read(_CHUNK)
                 if chunk.startswith(ZIP_MAGIC):  # un document de dins
                     chunk = _rebuild(io.BytesIO(chunk + content.read()))
@@ -193,7 +202,7 @@ def _rebuild(source) -> bytes:
 
 def _package_type(source, size, budget, *, nested=False) -> str:
     try:
-        with zipfile.ZipFile(source) as package:
+        with _open(source) as package:
             _check_layout(source, size, package)
             return _inspect(package, budget, nested=nested)
     except _BROKEN:
@@ -229,13 +238,13 @@ def _check_layout(source, size, package) -> None:
 
 def _is_ambiguous(entry) -> bool:
     """Un nom que un altre programa podria llegir diferent: amb un segon nom al camp extra o un NUL
-    (`zipfile` el canvia), amb «\\», amb espais al final, un tros d'una part (`.piece`) o una
+    (`zipfile` el canvia), amb «\\», amb espais als extrems, un tros d'una part (`.piece`) o una
     declaració de tipus que no es diu exactament així."""
     name = entry.orig_filename.lower()
     return (
         entry.filename != entry.orig_filename
         or "\\" in name
-        or any(folder != folder.rstrip() for folder in name.split("/"))
+        or any(folder != folder.strip() for folder in name.split("/"))
         or ".piece" in name
         or (name.startswith(_CONTENT_TYPES) and name != _CONTENT_TYPES)
     )

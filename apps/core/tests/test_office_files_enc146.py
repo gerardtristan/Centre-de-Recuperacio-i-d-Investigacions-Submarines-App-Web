@@ -243,7 +243,8 @@ def _linked(kind, target, mode="External", part="word/_rels/settings.xml.rels"):
 
 
 @pytest.mark.parametrize(
-    "kind", ["attachedTemplate", "oleObject", "frame", "subDocument", "aFChunk"]
+    "kind",
+    ["attachedTemplate", "oleObject", "frame", "subDocument", "aFChunk", "package", "control"],
 )
 @pytest.mark.parametrize(
     "target",
@@ -259,6 +260,8 @@ def _linked(kind, target, mode="External", part="word/_rels/settings.xml.rels"):
         "file:///??/UNC/servidor/p.dotm",
         "file:///C:/%5C%5Cservidor/p.dotm",
         r"file:///C:\\servidor\p.dotm",
+        "file:///Users/..//servidor/p.dotm",
+        "file:///C:/..//servidor/p.dotm",
     ],
 )
 def test_what_is_loaded_from_outside_the_file_is_rejected(kind, target):
@@ -676,6 +679,30 @@ def test_the_copy_of_an_odf_puts_its_type_first_and_uncompressed():
     copy = office_files.clean_copy(io.BytesIO(source), len(source))
     assert copy[30:].startswith(b"mimetype" + ODT.encode())
     assert validate("memoria.odt", copy) == ODT
+
+
+def test_the_copy_keeps_the_accents_of_a_name_without_the_utf8_mark():
+    source = pack(
+        [
+            ("mimetype", ODT),
+            ("META-INF/manifest.xml", "<manifest/>"),
+            ("Pictures/platja_à.png", PNG),
+        ]
+    )
+    unmarked = source.replace(b"\x00\x08\x08\x00", b"\x00\x00\x08\x00")  # sense el bit 11
+    assert unmarked != source
+    copy = office_files.clean_copy(io.BytesIO(unmarked), len(unmarked))
+    with zipfile.ZipFile(io.BytesIO(copy)) as package:
+        assert "Pictures/platja_à.png" in package.namelist()
+
+
+def test_a_declaration_with_a_space_before_is_ambiguous():
+    rejected(
+        "memoria.docx",
+        ooxml(extra=[(" [Content_Types].xml", content_types())]),
+        "damaged",
+        "està malmès",
+    )
 
 
 def test_the_documents_inside_are_copied_too():
