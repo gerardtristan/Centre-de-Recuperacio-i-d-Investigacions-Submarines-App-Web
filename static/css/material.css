@@ -61,3 +61,11 @@
 .canvi-preu dl > div { display: flex; justify-content: space-between; gap: var(--e-3); padding-block: var(--e-2); border-bottom: var(--v-fina) solid var(--c-linia); }
 .canvi-preu dd { margin: 0; font-weight: var(--p-semi); }
 .canvi-preu p { margin: 0; }
+
+/* La fila nova de tarifa d'un centre (ENC-152): a sota de l'última, i els textos a sota de la taula */
+.tarifa-nova { display: grid; gap: var(--e-3); justify-items: start; }
+.tarifa-nova .taula { justify-self: stretch; }
+.tarifa-nova > :is(.camp, p) { margin: 0; inline-size: 100%; max-width: 32rem; }
+@media (max-width: 599.98px) {
+  .tarifa-nova th[data-etiqueta]::before { content: attr(data-etiqueta); display: block; font-size: var(--t-s); font-weight: var(--p-normal); color: var(--c-text-2); }
+}

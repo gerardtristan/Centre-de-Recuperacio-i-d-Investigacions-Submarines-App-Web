@@ -1,5 +1,5 @@
-"""T-DX-341 i 342 (P-1126 A, P-1127 B): «Despeses» i «Tarifes i plantilles» són una entrada amb
-pestanyes, per al tresorer i el responsable de material; l'instructor no en veu cap. Pantalles a
+"""T-DX-341 (P-1126 A) i ENC-152: «Despeses» és una entrada amb pestanyes i cada pantalla del
+material és una entrada; l'instructor no en veu cap. Pantalles a
 1280, 390 i 320 px. Només dades inventades."""
 
 import pytest
@@ -43,24 +43,20 @@ def test_the_treasurer_has_one_expenses_entry_with_three_tabs(
     review("despeses-sense-factura")
 
 
-def test_the_equipment_manager_has_one_prices_entry_with_three_tabs(
-    page, live_server, transactional_db, review
-):
+def test_each_material_screen_is_an_entry_without_tabs(page, live_server, transactional_db, review):
+    """ENC-152 (decisió 134): «Tarifes i plantilles» desapareix."""
     login_admin(page, live_server.url, make_admin("material.prova", "equipment_manager").login)
-    expect(menu_link(page, "Material típic")).to_have_count(0)
-    open_entry(page, live_server, "Tarifes i plantilles")
-    names = ["Cost d'ús", "Centres i tarifes", "Material típic"]
-    expect(tabs(page).get_by_role("link")).to_have_text(names)
-    review("tarifes-cost-us")
-    for name in names[1:]:
-        tabs(page).get_by_role("link", name=name).click()
-        expect(tabs(page).locator("[aria-current=page]")).to_have_text(name)
-        review(f"tarifes-{'centres' if name == names[1] else 'material-tipic'}")
+    expect(menu_link(page, "Tarifes i plantilles")).to_have_count(0)
+    for name, shot in (("Llistes de material", "llistes"), ("Centres de busseig", "centres")):
+        open_entry(page, live_server, name)
+        expect(page.get_by_role("heading", name=name, level=1)).to_be_visible()
+        expect(tabs(page)).to_have_count(0)
+        review(f"material-{shot}")
 
 
 def test_the_instructor_sees_neither_entry(page, live_server, transactional_db, review):
     login_admin(page, live_server.url, make_admin("instructor.prova", "instructor").login)
-    for name in ("Despeses", "Tarifes i plantilles", "Material típic"):
+    for name in ("Despeses", "Llistes de material", "Centres de busseig"):
         expect(menu_link(page, name)).to_have_count(0)
     page.goto(f"{live_server.url}/{ADMIN}/")
     review("instructor-inici")

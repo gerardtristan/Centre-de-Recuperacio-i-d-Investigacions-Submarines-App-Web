@@ -541,3 +541,13 @@ noves:
       No es pot respondre des d'aquí (decisió 110, 06/12/2026): es fa la B (Range i 206, amb proves) i
       la prova en un iPhone real abans d'encendre la pujada de vídeos.
     data: 2026-11-30
+  P-1380:
+    opcions:
+      A: "Es queda al grup «Material», l'última entrada: l'instructor hi arriba com ara."
+      B: "Surt del menú i s'hi arriba només des de la pestanya «Material» de cada activitat."
+      C: "Surt del menú per a tothom menys per a qui no pot obrir l'activitat."
+    recomanada: A
+    perque: >-
+      És l'única entrada del menú de l'instructor cap al material de les seves sessions, i treure-la
+      no dona res mentre la pestanya de l'activitat no hi sigui per a ell.
+    data: 2026-12-29
