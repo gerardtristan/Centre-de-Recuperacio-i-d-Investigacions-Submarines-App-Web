@@ -81,7 +81,15 @@ def test_comments_with_files_before_the_day(
     assert download.value.suggested_filename.endswith("-1.pdf")
 
     thread.get_by_text("Retira el comentari").last.click()
-    page.get_by_role("textbox", name="Motiu").fill("La foto és d'una altra cala (inventat).")
+    reason = page.get_by_role("textbox", name="Motiu")
+    reason.fill("x" * 301)
+    page.get_by_role("button", name="Retira'l").click()
+    expect(thread.get_by_role("alert")).to_contain_text("de 300 caràcters com a màxim")
+    expect(reason).to_have_value("x" * 301)  # obert a la pàgina, sense perdre el text
+    review("motiu-massa-llarg")
+    page.goto(page.url.split("comentaris/")[0])
+    thread.get_by_text("Retira el comentari").last.click()
+    reason.fill("La foto és d'una altra cala (inventat).")
     review("retira")
     page.get_by_role("button", name="Retira'l").click()
     expect(page.get_by_text("Comentari retirat.")).to_be_visible()
