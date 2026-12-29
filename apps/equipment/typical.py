@@ -7,14 +7,18 @@ no demana material. Les llistes són a `lists`."""
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.urls import reverse
+from django.utils.html import format_html
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 from apps.activities import states, traits
 from apps.activities.models import Activity, Enrolment
+from apps.core.permissions import has_perm
 
 from .access import TYPICAL, require
 from .lists import NOT_DIVING, Line, default_lines, effective_lines, merge, owner_of, save_line
-from .models import ActivityTypicalEquipment, EquipmentList
+from .models import ActivityTypicalEquipment, EquipmentList, EquipmentListDefault
 
 ACTIVITY_TYPICAL_CHANGED = "equipment.activity_typical_changed"
 NOT_EDITABLE = _("Una activitat feta o cancel·lada no es canvia.")
@@ -64,9 +68,51 @@ def on_activity_changing(sender, instance, raw=False, update_fields=None, **kwar
     if raw or "outing_type" not in (update_fields or ()):
         return
     old = Activity.objects.select_related("outing_type").get(pk=instance.pk)
-    if _own(old) == initial_lines(old) and not Enrolment.objects.filter(activity=old).exists():
+    before, own = activity_lines(old), _own(old)
+    enrolled = Enrolment.objects.filter(activity=old).exists()
+    replaced = own == initial_lines(old) and not enrolled
+    if replaced:
         ActivityTypicalEquipment.objects.filter(activity=old).delete()
         _write(instance, initial_lines(instance))
+    after = activity_lines(instance)
+    instance.material_notice = _type_notice(instance.outing_type, before, after, replaced, enrolled)
+
+
+def _type_notice(kind, before, after, replaced, enrolled) -> str:
+    """P-1350 (decisió 139): si el material s'ha canviat, i per quina llista, o s'ha conservat, i
+    per què. Buit si ni el tipus d'abans ni el d'ara en porten."""
+    if not kind.is_diving:
+        text = gettext("El tipus nou no porta material: la inscripció ja no en demana.")
+        return text if before else ""
+    if replaced:
+        default = EquipmentListDefault.objects.filter(outing_type=kind).first()
+        if default is None and before:
+            text = gettext("S'ha tret el material: el tipus «%(kind)s» no té cap llista.")
+        elif default is None:
+            text = gettext("Continua sense material: el tipus «%(kind)s» no té cap llista.")
+        elif after == before:
+            text = gettext("El material no canvia: la llista «%(name)s» demana el mateix.")
+        else:
+            text = gettext("El material s'ha canviat: ara és el de la llista «%(name)s».")
+        return text % {"kind": kind.name, "name": default.equipment_list.name if default else ""}
+    if not after and enrolled:
+        return gettext("Continua sense material: ja s'hi ha inscrit algú i no s'hi afegeix sol.")
+    if not after:
+        return gettext("Continua sense material: la llista del tipus nou no s'hi afegeix sola.")
+    if not before:  # ja en tenia, però el tipus d'abans no era de busseig
+        return gettext("L'activitat torna a demanar el material que ja tenia.")
+    if enrolled:
+        return gettext("El material s'ha conservat: ja s'hi ha inscrit algú.")
+    return gettext("El material s'ha conservat: ja no era el de la llista del tipus d'abans.")
+
+
+def follow_type(activity, *, by) -> list[str]:
+    """L'avís d'`on_activity_changing`, amb l'enllaç al material si el compte el pot obrir."""
+    text = activity.material_notice
+    if not text or not has_perm(by, TYPICAL, activity):
+        return [text] if text else []
+    url = reverse("administration:equipment_activity_typical", args=[activity.pk])
+    return [format_html('{} <a href="{}">{}</a>', text, url, gettext("Material de l'activitat"))]
 
 
 def on_activity_duplicated(sender, original, copy, **kwargs) -> None:

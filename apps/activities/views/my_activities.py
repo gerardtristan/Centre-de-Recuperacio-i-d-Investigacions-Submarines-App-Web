@@ -83,12 +83,17 @@ def my_activities_view(request):
         .order_by("-activity__starts_on", "-pk")
     )
     reviews = checkout.under_review([row.charge_id for row in enrolments if row.charge_id])
+    live = {row.activity_id for row in enrolments if row.status in Enrolment.LIVE}
     for row in enrolments:
-        sections = [
-            render_to_string(section.template_name, {**data, "activity": row.activity}, request)
-            for section, data in extensions.detail_sections(
+        found = []
+        # Els blocs són de la persona i l'activitat: si s'hi va tornar a inscriure, un sol cop.
+        if row.status in Enrolment.LIVE or row.activity_id not in live:
+            found = extensions.detail_sections(
                 row.activity, place=extensions.PLACE_PERSONAL, viewer=request.user, person=person
             )
+        sections = [
+            render_to_string(section.template_name, {**data, "activity": row.activity}, request)
+            for section, data in found
         ]
         guest = row.channel == Enrolment.Channel.GUEST
         leave = None if guest else member_cancellation.route(row)

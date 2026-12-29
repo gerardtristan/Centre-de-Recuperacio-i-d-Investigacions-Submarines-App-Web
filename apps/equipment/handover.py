@@ -21,11 +21,12 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from apps.activities.models import Enrolment
 from apps.core import audit, business_settings
 from apps.core.models import AuditEntry
 from apps.core.permissions import has_perm
 
-from . import inventory, rental_charges
+from . import inventory, need_changes, rental_charges
 from .access import require
 from .assignments import blocked, taken
 from .detail import PARTICIPANTS
@@ -107,7 +108,8 @@ def cancel(assignment, *, by, reason="", refused=False) -> EquipmentAssignment:
 
 def refused(activity) -> dict:
     """Quan es va treure cada cosa que la persona ja no volia: `{(inscripció, tipus): moment}`. Ho
-    diu el registre d'activitat, com als lloguers trets (`rentals.removed`)."""
+    diu el registre d'activitat, com als lloguers trets (`rentals.removed`). Si després s'ha tornat
+    a demanar (`need_changes`), ja no hi és."""
     rows = {
         str(pk): place
         for pk, *place in EquipmentAssignment.objects.filter(
@@ -118,7 +120,16 @@ def refused(activity) -> dict:
         target_type=EquipmentAssignment._meta.label_lower, target_id__in=rows,
         action=STATUS_CHANGED, details__refused=True,
     ).order_by("created_at")  # fmt: skip
-    return {tuple(rows[entry.target_id]): entry.created_at for entry in entries}
+    found = {tuple(rows[entry.target_id]): entry.created_at for entry in entries}
+    asked_again = AuditEntry.objects.filter(
+        target_type=Enrolment._meta.label_lower, target_id__in={str(pk) for pk, _kind in found},
+        action=need_changes.CHANGED, details__needed=True,
+    )  # fmt: skip
+    for entry in asked_again:
+        place = (int(entry.target_id), entry.details["equipment_type"])
+        if place in found and entry.created_at > found[place]:
+            del found[place]
+    return found
 
 
 def used_by(person) -> list[dict]:

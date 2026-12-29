@@ -131,13 +131,31 @@ def outing_type(name="Sortida de busseig"):
     return OutingType.objects.get(name=name)
 
 
+def own_type(name="Immersió de prova (inventada)"):
+    """Un tipus de busseig de la prova, sense cap llista de material. Al navegador, la neteja no
+    torna a posar bé les files de les migracions: la llista d'un tipus inicial no s'hi canvia."""
+    return OutingType.objects.get_or_create(name=name, default_department=general())[0]
+
+
 def new_form(client, kind="Sortida de busseig", **fields) -> str:
     """El formulari d'una activitat nova, amb el tipus ja triat i encara sense desar res."""
     data = {"camps_de": "", "outing_type": outing_type(kind).pk, **fields}
     return client.post(reverse("administration:activity_outing_add"), data).content.decode()
 
 
-def an_outing(manager, **fields):
+def without_busseig(activity):
+    """Treu les línies de «Busseig», que els tipus de busseig copien d'inici (P-1348): les proves
+    que no parlen de material no n'han de respondre les preguntes. Una altra llista es queda."""
+    from apps.equipment.models import ActivityTypicalEquipment, EquipmentListDefault
+
+    defaults = EquipmentListDefault.objects.filter(outing_type=activity.outing_type_id)
+    if defaults.filter(equipment_list__name="Busseig").exists():
+        ActivityTypicalEquipment.objects.filter(activity=activity).delete()
+    return activity
+
+
+def an_outing(manager, *, busseig=False, **fields):
+    """Amb `busseig`, porta el material de «Busseig», com una de debò."""
     classification = {
         "outing_type": fields.pop("outing_type", None) or outing_type(),
         "subtype": fields.pop("subtype", None),
@@ -146,7 +164,10 @@ def an_outing(manager, **fields):
     if "place" not in fields:
         fields["place"] = a_place(manager)
     data = {"max_places": 12, **fields}
-    return services.create_outing(by=manager, today=TODAY, **classification, **common_data(**data))
+    outing = services.create_outing(
+        by=manager, today=TODAY, **classification, **common_data(**data)
+    )
+    return outing if busseig else without_busseig(outing)
 
 
 def entries_of(activity, action):

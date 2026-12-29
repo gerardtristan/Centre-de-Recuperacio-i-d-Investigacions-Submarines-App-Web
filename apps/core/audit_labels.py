@@ -371,6 +371,7 @@ ACTION_LABELS = {
     "equipment.item_changed": _("Peça de material canviada"),
     "equipment.item_created": _("Peça de material creada"),
     "equipment.item_status_changed": _("Estat d'una peça de material canviat"),
+    "equipment.need_changed": _("Material que demana un participant canviat"),
     "equipment.rate_created": _("Tarifa d'un centre creada"),
     "equipment.rate_retired": _("Tarifa d'un centre retirada"),
     "equipment.rental_charged": _("Càrrec de material creat"),

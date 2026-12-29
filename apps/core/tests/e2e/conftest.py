@@ -27,6 +27,7 @@ from apps.accounts.sessions import AUTOMATIC_HEADER
 from apps.core import consents
 from apps.core.crypto import encrypt
 from apps.core.models import AccountRole, Person, Role, RolePermission, Setting
+from apps.equipment.models import EquipmentListDefault
 from apps.members.demo_data import _Builder
 from apps.members.models import MembershipNumberCounter
 from conftest import PASSWORD, committed_snapshot, delete_committed_rows
@@ -71,7 +72,12 @@ def transactional_db(_async_unsafe_only_in_e2e, django_db_setup, django_db_block
         # I amb la matriu de permisos: una e2e que treu o estreny una cel·la (`make_admin(...,
         # without=...)`) no la deixa canviada per a la prova següent (RN-RP-23).
         matrix = set(RolePermission.objects.values_list("role_id", "permission_code", "scope"))
+        # I amb la llista de material per defecte dels tipus inicials (P-1348): les dades de
+        # demostració en trien una de nova, que no es podria esborrar si encara la fan servir.
+        defaults = dict(EquipmentListDefault.objects.values_list("pk", "equipment_list"))
         yield
+        for pk, equipment_list in defaults.items():
+            EquipmentListDefault.objects.filter(pk=pk).update(equipment_list=equipment_list)
         delete_committed_rows(tables, start)
         if counter is not None:
             MembershipNumberCounter.objects.filter(pk=1).update(last_number=counter)
