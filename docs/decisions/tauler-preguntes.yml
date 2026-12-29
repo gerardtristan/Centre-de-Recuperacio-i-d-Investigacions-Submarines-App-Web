@@ -393,7 +393,9 @@ opcions:
     recomanada: C
     perque: >-
       El text és de qui l'ha escrit, i té dret a demanar-lo, però pot parlar d'altres persones. Mentre no es
-      respongui, l'exportació diu que hi ha el comentari i no n'ensenya el text.
+      respongui, l'exportació diu que hi ha el comentari i no n'ensenya el text. A més, després d'un esborrat, el
+      nom d'un fitxer, les propietats d'un PDF o els comentaris de dins d'un document encara poden portar un nom:
+      caldria que qui atén l'esborrat també els mirés.
     data: 2026-12-29
 
 noves:
