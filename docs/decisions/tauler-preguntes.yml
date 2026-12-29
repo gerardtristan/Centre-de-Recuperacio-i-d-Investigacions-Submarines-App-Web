@@ -155,6 +155,18 @@ opcions:
       escrit, el club ho pot justificar si algú ho pregunta.
     data: 2026-12-26
 
+  P-1286:
+    opcions:
+      A: "Es queda com ara: Moviments, el CSV i la conciliació amb moviments porten el número de soci."
+      B: "Sense P4, el moviment d'un carnet físic diu només «Carnet físic» i el número de càrrec, a les pantalles i al CSV."
+      C: "Sense P4, s'amaga el número de soci a tots els moviments, també als de quotes, i a «Registra un pagament a mà»."
+      D: "S'amaga a les pantalles, com a la C, però el CSV de la gestoria el continua portant."
+    recomanada: A
+    perque: >-
+      Cap rol d'inici veu la tresoreria sense poder veure els socis, i el tresorer i la gestoria fan servir el número
+      per saber de qui és cada moviment. B deixaria el número a les quotes, que són la majoria. Si algun dia hi ha un
+      rol així, la C és la coherent.
+    data: 2026-12-29
   P-1296:
     opcions:
       A: "Des del 31 de desembre de l'any de l'últim canvi d'estat de la sol·licitud (denegada o tancada)."
