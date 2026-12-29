@@ -35,7 +35,7 @@ def test_manager_finds_an_outing_and_opens_its_page(page, live_server, transacti
     )  # fmt: skip
 
     login_admin(page, live_server.url, manager.login)
-    entry = menu_entry(page, "Cursos i sortides")
+    entry = menu_entry(page, "Activitats")
     entry.click()
     expect(page).to_have_url(f"{live_server.url}{reverse('administration:activities')}")
     expect(entry).to_have_attribute("aria-current", "page")

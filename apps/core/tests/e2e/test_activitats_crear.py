@@ -33,7 +33,7 @@ def test_manager_creates_and_edits_an_outing(page, live_server, transactional_db
     treasurer = make_admin("tresoreria.prova", "treasurer")
 
     login_admin(page, live_server.url, manager.login)
-    entry = menu_entry(page, "Cursos i sortides")
+    entry = menu_entry(page, "Activitats")
     entry.click()
     expect(page).to_have_url(f"{live_server.url}{reverse('administration:activities')}")
     expect(entry).to_have_attribute("aria-current", "page")
