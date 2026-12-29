@@ -201,7 +201,8 @@ def test_enc_013_the_desk_finds_an_existing_member(page, live_server, transactio
 
     for kind in ("Jaquet", "Ampolla", "Ploms"):
         TypicalEquipmentTemplate.objects.create(
-            outing_type=OutingType.objects.get(name="Sortida de busseig"), quantity_per_participant=1,
+            outing_type=OutingType.objects.get(name="Sortida de busseig"),
+            quantity_per_participant=1,
             equipment_type=EquipmentType.objects.get(name=kind),
         )  # fmt: skip
     manager = make_admin("cursos.prova", "courses_manager")
