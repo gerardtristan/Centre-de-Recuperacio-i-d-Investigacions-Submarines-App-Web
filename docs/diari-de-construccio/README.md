@@ -1200,3 +1200,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-146](ENC-146.md) | Comentaris i fitxers: la peça del fil, amb dades inventades | 29/12/2026 01:01 | 94c19452 | 103 i 29 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [ENC-144](ENC-144.md) | Inscripció presencial: els passos i el material, amb dades inventades | 29/12/2026 01:12 | 38a4322d | 102 i 34 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [ENC-142 (a)](ENC-142a.md) | Tipus d'activitat amb característiques: model, migració i serveis | 29/12/2026 02:43 | 9ba4c8bc | Unes 4.500 unitàries i 122 de navegador (les dels fitxers tocats) | [A comprovar] |
+| [ENC-165 (a, servidor)](ENC-165a1.md) | El calendari de l'administració, per setmana i per dia, amb els xocs d'instructor i de lloc | 29/12/2026 04:52 | 810c7385 | 507 unitàries i 7 de navegador (les dels fitxers tocats) | [A comprovar] |
