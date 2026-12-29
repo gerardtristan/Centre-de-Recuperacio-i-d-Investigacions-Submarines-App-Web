@@ -37,6 +37,7 @@ def forwards(apps, schema_editor):
     for name, traits in NEW.items():
         if not types.filter(name__iexact=name).exists():
             types.create(name=name, default_department=general, **traits)
+    schema_editor.connection.check_constraints()  # si no, la migració següent no pot tocar la taula
 
 
 def backwards(apps, schema_editor):
@@ -62,6 +63,7 @@ def backwards(apps, schema_editor):
         )
     types.filter(pk__in=[kind.pk for kind in ours]).delete()
     _rename(types, [(new, old) for old, new in RENAMED.items()])
+    schema_editor.connection.check_constraints()  # si no, la migració següent no pot tocar la taula
 
 
 class Migration(migrations.Migration):
