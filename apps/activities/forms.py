@@ -16,11 +16,22 @@ from apps.core.money import EuroField
 from apps.core.permissions import accounts_with_perm
 from apps.website import clients
 
-from . import catalogue, extensions, guardians, guests, permissions, series, sessions, traits
+from . import (
+    catalogue,
+    custom_fields,
+    extensions,
+    guardians,
+    guests,
+    permissions,
+    series,
+    sessions,
+    traits,
+)
 from .models import (
     Activity,
     CertificationAgency,
     CertificationLevel,
+    CustomField,
     EnvironmentalProject,
     EnvironmentalSubtype,
     OutingType,
@@ -726,6 +737,50 @@ class ProjectForm(forms.ModelForm):
     def __init__(self, data=None):
         super().__init__(data, prefix="projecte")
         self.fields["department"].queryset = Department.objects.filter(active=True)
+
+
+class CustomFieldForm(forms.ModelForm):
+    """Una dada pròpia, nova o que ja hi ha (ENC-164; RN-M02-71; AC6)."""
+
+    class Meta:
+        model = CustomField
+        fields = (
+            "name", "help_text", "kind", "unit", "options", "shown_in", "outing_types", "subtypes",
+            "required", "order",
+        )  # fmt: skip
+        widgets = {
+            "options": _text(4),
+            "outing_types": forms.CheckboxSelectMultiple,
+            "subtypes": forms.CheckboxSelectMultiple,
+        }
+        help_texts = {
+            "help_text": _("Una frase que surt a sota del camp."),
+            "unit": _("Només si és un nombre: m², hores, persones."),
+            "options": _("Només si és una llista. Una per línia."),
+            "shown_in": _(
+                "Els resultats són de les activitats de medi ambient, i els veu qui té accés a "
+                "«Medi ambient». La fitxa, qui gestiona les activitats."
+            ),
+            "outing_types": _("Si no en marques cap, ni cap subtipus, surt a totes."),
+            "subtypes": _("Surt a les que tinguin algun dels tipus o dels subtipus marcats."),
+            "required": _("Només als resultats: sense aquesta dada no es poden desar."),
+            "order": _("Primer surten els nombres més baixos."),
+        }
+
+    def __init__(self, data=None, *, field=None):
+        super().__init__(data, instance=field)
+        for name, model in (("outing_types", OutingType), ("subtypes", EnvironmentalSubtype)):
+            held = getattr(field, name).all() if field else model.objects.none()
+            self.fields[name].queryset = model.objects.filter(
+                Q(active=True) | Q(pk__in=held.values("pk"))
+            )
+        if field and field.values.exists():
+            for name in custom_fields.FIXED:
+                self.fields[name].disabled = True
+                self.fields[name].help_text = _("Ja té valors: no es pot canviar.")
+
+    def _post_clean(self):
+        pass  # sense validar ni tocar el model: les regles són al servei
 
 
 class _PersonChoices(forms.ModelMultipleChoiceField):

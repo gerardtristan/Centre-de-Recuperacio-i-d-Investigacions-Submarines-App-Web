@@ -15,6 +15,7 @@ from .views import (
     attendance,
     calendar,
     card_photos,
+    custom_fields,
     desk_enrolment,
     environment,
     leave_requests,
@@ -68,6 +69,13 @@ urlpatterns = [
     path("activitats/llocs/nou/", places.place_add_view, name="place_add"),
     path("activitats/llocs/afegeix/", places.place_quick_add_view, name="place_quick_add"),
     path("activitats/llocs/<int:pk>/", places.place_detail_view, name="place_detail"),
+    # ENC-164: amb el mateix nom, perquè el menú marqui el catàleg; `catalogue_view`, l'última
+    path(
+        "activitats/cataleg/dades-propies/",
+        custom_fields.custom_fields_view,
+        {"vista": "dades"},
+        name="catalogue",
+    ),
     path("activitats/cataleg/", entries.catalogue_view, name="catalogue"),
     path("activitats/cataleg/nova/", entries.entry_add_view, name="catalogue_entry_add"),
     path("activitats/cataleg/<int:pk>/", entries.entry_detail_view, name="catalogue_entry"),

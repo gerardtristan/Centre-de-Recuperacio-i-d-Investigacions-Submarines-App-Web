@@ -409,6 +409,28 @@ opcions:
       Avui cap rol no té aquest permís limitat. Si algun dia en crees un, la bona és la B, i és una feina petita.
     data: 2026-12-29
 
+  P-1343:
+    opcions:
+      A: "No: es desactiva el camp i se'n crea un de nou amb la unitat bona. Els valors antics es continuen veient."
+      B: "Sí, la unitat, amb un avís: els valors desats passen a dir la unitat nova sense canviar de xifra."
+      C: "Sí, i la plataforma converteix els valors (caldria dir-li la conversió)."
+    recomanada: A
+    perque: >-
+      Una xifra desada en metres quadrats no pot passar a dir hectàrees. I canviar de lloc un camp l'ensenyaria a
+      persones que ara no el poden veure.
+    data: 2026-12-29
+
+  P-1344:
+    opcions:
+      A: "Res: a la fitxa cap camp no pot ser obligatori; només als resultats."
+      B: "Cal omplir-lo per desar la fitxa, però es pot publicar una activitat d'abans sense tenir-lo."
+      C: "No impedeix res, però la fitxa avisa que falta."
+    recomanada: A
+    perque: >-
+      És el que diu l'encàrrec. Si algun dia una dada de la fitxa és imprescindible (l'empresa de la barca, per
+      exemple), la bona és la C: avisa sense aturar ningú.
+    data: 2026-12-29
+
 noves:
   P-444:
     opcions:

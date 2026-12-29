@@ -1112,6 +1112,98 @@ class ActivityCommentFile(models.Model):
         return self.name
 
 
+class CustomField(models.Model):
+    """Dada pròpia (ENC-164; RN-M02-71): un camp que el club afegeix als resultats de medi ambient o
+    a la fitxa de les activitats. Interna: no surt mai a la web. No s'esborra: es desactiva, i els
+    valors es continuen veient. Els serveis són a `custom_fields.py`."""
+
+    class Kind(models.TextChoices):
+        NUMBER = "number", _("Nombre")
+        EUROS = "euros", _("Import en euros")
+        TEXT = "text", _("Text curt")
+        LONG_TEXT = "long_text", _("Text llarg")
+        YES_NO = "yes_no", _("Sí o no")
+        DATE = "date", _("Data")
+        CHOICE = "choice", _("Una opció d'una llista")
+        CHOICES = "choices", _("Una opció o més d'una llista")
+
+    class Place(models.TextChoices):
+        RESULTS = "results", _("Als resultats d'«Impacte ambiental»")
+        ACTIVITY = "activity", _("A la fitxa de l'activitat")
+
+    name = models.CharField(_("nom"), max_length=80, unique=True)
+    help_text = models.CharField(_("ajuda"), max_length=200, blank=True)
+    kind = models.CharField(_("tipus de dada"), max_length=10, choices=Kind.choices)
+    unit = models.CharField(_("unitat"), max_length=20, blank=True)
+    options = models.TextField(_("opcions de la llista"), blank=True)  # una per línia
+    shown_in = models.CharField(_("on surt"), max_length=10, choices=Place.choices)
+    # Sense cap tipus ni subtipus, surt a totes; si n'hi ha, a les que en tenen algun.
+    outing_types = models.ManyToManyField(
+        OutingType, blank=True, related_name="+", verbose_name=_("tipus d'activitat")
+    )
+    subtypes = models.ManyToManyField(
+        EnvironmentalSubtype, blank=True, related_name="+",
+        verbose_name=_("subtipus de medi ambient"),
+    )  # fmt: skip
+    required = models.BooleanField(_("obligatori"), default=False)
+    order = models.PositiveSmallIntegerField(_("ordre"), default=0)
+    active = models.BooleanField(_("actiu"), default=True)
+
+    class Meta:
+        verbose_name = _("dada pròpia")
+        verbose_name_plural = _("dades pròpies")
+        ordering = ["order", "name"]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(unit="") | Q(kind="number"), name="custom_field_unit_only_number"
+            ),
+            models.CheckConstraint(
+                condition=Q(required=False) | Q(shown_in="results"),
+                name="custom_field_required_only_results",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class CustomFieldValue(models.Model):
+    """El valor d'una dada pròpia en una activitat, a la columna del seu tipus: un nombre, un import
+    en cèntims o un text (la data en ISO, «yes» o «no», i les opcions triades, una per línia).
+    Sense valor no hi ha fila."""
+
+    activity = models.ForeignKey(
+        Activity, on_delete=models.PROTECT, related_name="custom_values",
+        verbose_name=_("activitat"),
+    )  # fmt: skip
+    field = models.ForeignKey(
+        CustomField, on_delete=models.PROTECT, related_name="values", verbose_name=_("dada pròpia")
+    )
+    number = models.DecimalField(
+        _("nombre"), max_digits=12, decimal_places=3, null=True, blank=True
+    )
+    cents = models.PositiveIntegerField(_("import (cèntims)"), null=True, blank=True)
+    text = models.TextField(_("text"), blank=True)
+
+    class Meta:
+        verbose_name = _("valor d'una dada pròpia")
+        verbose_name_plural = _("valors de dades pròpies")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["activity", "field"], name="custom_field_value_once_per_activity"
+            ),
+            models.CheckConstraint(
+                condition=(Q(number__isnull=False, cents=None, text=""))
+                | Q(number=None, cents__isnull=False, text="")
+                | (Q(number=None, cents=None) & ~Q(text="")),
+                name="custom_field_value_in_one_column",
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.field}: {self.activity}"
+
+
 class Enrolment(models.Model):
     """Inscripció d'una persona a una activitat (M02-6; RN-M02-03, RN-M02-04 i RN-M02-07). El model
     arriba amb la T-M02-10 (confirmar-la quan es paga el càrrec); inscriure's és de la T-M02-11.
