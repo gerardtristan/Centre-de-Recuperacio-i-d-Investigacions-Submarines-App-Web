@@ -1,0 +1,12 @@
+{% load i18n %}{# ENC-165 (a), Solape (§6.43). `xocs`: llista de {qui, mena (Instructor, Material o Lloc, ja traduït), quan (text), sessions: [{titol, url, hores}]}. Els calcula el servidor; sense cap xoc, no surt res. #}
+{% if xocs %}
+  <section class="avis avis-avis xocs" aria-labelledby="xocs-titol">
+    <h2 id="xocs-titol">{% blocktranslate count n=xocs|length %}{{ n }} xoc{% plural %}{{ n }} xocs{% endblocktranslate %}</h2>
+    <ul>
+      {% for x in xocs %}
+        <li><strong>{{ x.qui }}</strong> <span class="text-2">{{ x.mena }} · {{ x.quan }}</span>
+          <ul>{% for s in x.sessions %}<li><a href="{{ s.url }}">{{ s.titol }}</a> · {{ s.hores }}</li>{% endfor %}</ul></li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
