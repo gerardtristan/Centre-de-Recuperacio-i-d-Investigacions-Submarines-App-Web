@@ -19,7 +19,6 @@
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -27,7 +26,7 @@ from apps.core import audit, files
 from apps.core.models import Department, PrivateFile
 
 from . import environment, permissions
-from .models import Activity, ResearchDocument
+from .models import Activity, OutingType, ResearchDocument
 
 UPLOADED = "activities.research_document.uploaded"
 WITHDRAWN = "activities.research_document.withdrawn"
@@ -98,24 +97,29 @@ def departments():
     return Department.objects.filter(active=True).order_by("name")
 
 
+def default_department():
+    """El departament ja triat al formulari: el del tipus d'activitat de medi ambient."""
+    kind = OutingType.objects.filter(is_environmental=True, active=True).order_by("pk").first()
+    return kind and kind.default_department_id
+
+
+def _attachments():
+    return ResearchDocument.objects.filter(file__deleted_at__isnull=True, withdrawn_at__isnull=True)
+
+
 def for_activity(activity):
     """Els adjunts de la sortida (R18-15), sense els retirats: el més recent primer; cap persona."""
+    return _attachments().filter(activity=activity).select_related("department")
+
+
+def for_project(project):
+    """ENC-147: els adjunts de les activitats del projecte, que AC14 ja veu a cada una."""
+    return _attachments().filter(activity__project=project).select_related("activity")
+
+
+def of_departments():
+    """Els del departament (RN-M02-60). Els adjunts d'una activitat es veuen a la seva fitxa i a la
+    del seu projecte."""
     return ResearchDocument.objects.filter(
-        activity=activity, file__deleted_at__isnull=True, withdrawn_at__isnull=True
+        activity__isnull=True, file__deleted_at__isnull=True
     ).select_related("department")
-
-
-def for_overview() -> list[dict]:
-    """El context `documents` de la consulta (§6.33): títol, enllaç, data i departament. Només
-    els del departament: els adjunts d'una sortida es veuen a la fitxa de la sortida."""
-    return [
-        {
-            "titol": document.title,
-            "url": reverse("administration:private_file", args=[document.file_id]),
-            "data": document.uploaded_at,
-            "departament": document.department.name,
-        }
-        for document in ResearchDocument.objects.select_related("department").filter(
-            activity__isnull=True, file__deleted_at__isnull=True
-        )
-    ]

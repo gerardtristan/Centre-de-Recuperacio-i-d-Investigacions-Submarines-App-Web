@@ -1,0 +1,14 @@
+{% load i18n %}{# ENC-147 (P-545, RN-M02-60): el formulari per pujar un document de recerca (`form`), només per a AC14 amb edició. El fa servir la pestanya «Documents», la fitxa del projecte i la pàgina amb els errors; el servidor torna a comprovar el permís. Cal `js/zona-magnetica.js`. #}
+<form class="formulari" method="post" enctype="multipart/form-data" action="{% url 'administration:research_document_upload' %}" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="avis avis-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+  <p class="text-2">{% translate "Un estudi, un informe o un cens del departament, en PDF. El podrà veure i obrir tothom que té accés a «Medi ambient», i cada obertura queda registrada. No es publica." %}</p>
+  {% for field in form %}
+    {% if field.name == "document" %}{# T-DX-307 (CF3d; T-DX-245): «Tria un fitxer»; sense JavaScript, el camp de sempre #}
+      <div class="zona-magnetica" data-zona-magnetica data-tria="{% translate 'Tria un fitxer' %}">{% include "accounts/_camp.html" %}</div>
+    {% else %}
+      {% include "accounts/_camp.html" %}
+    {% endif %}
+  {% endfor %}
+  <div class="accions"><button class="boto" type="submit">{% translate "Desa el document" %}</button></div>
+</form>

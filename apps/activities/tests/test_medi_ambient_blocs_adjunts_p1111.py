@@ -1,10 +1,9 @@
-"""Sortida de medi ambient: tres blocs, adjunts privats i pàgina agregada filtrada (R18-15; P-1111,
+"""Sortida de medi ambient: tres blocs i adjunts privats (la pàgina agregada, a
+`test_medi_ambient_pestanyes_enc147.py`) (R18-15; P-1111,
 decisió 126; RN-M02-68, RN-M02-60, RN-M02-23; HU-M02-15; AC14). Només dades inventades."""
 
-import datetime
 import html
 import re
-from unittest import mock
 
 import pytest
 from django.core.files.storage import storages
@@ -17,7 +16,7 @@ from apps.core.models import AuditEntry, PrivateFile, Role, Setting
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_guest_links import admin_client
 
-from .helpers import a_project, an_outing
+from .helpers import an_outing
 from .test_card_photos import JPEG
 from .test_environment import env_outing, manager  # noqa: F401 (fixtures)
 
@@ -43,10 +42,6 @@ def text(response):
 def attach(client, activity, follow=False, **extra):
     data = {"title": "Permís inventat", "document": SimpleUploadedFile("permis.pdf", PDF), **extra}
     return client.post(attach_url(activity), data, follow=follow)
-
-
-def on(activity, year, month=6, day=14):
-    Activity.objects.filter(pk=activity.pk).update(starts_on=datetime.date(year, month, day))
 
 
 # --- 1. El formulari, en tres blocs --------------------------------------------------------------
@@ -156,7 +151,8 @@ def test_attachments_do_not_mix_with_the_department_documents(manager, make_admi
     outing = env_outing(manager)
     attach(admin_client(manager), outing)
     board = admin_client(make_admin(Role.Code.BOARD))
-    assert board.get(OVERVIEW).context["documents"] == []  # RN-M02-60: només els del departament
+    documents = board.get(OVERVIEW + "documents/").context["listing"].page
+    assert list(documents) == []  # RN-M02-60: només els del departament
     assert [d.title for d in research_documents.for_activity(outing)] == ["Permís inventat"]
 
 
@@ -174,117 +170,3 @@ def test_photos_stay_behind_their_switch_and_an_attachment_cannot_bypass_it(mana
     Setting.objects.filter(key=environment_photos.SWITCH).update(initial_value=True)
     page = text(client.get(results_url(outing)))
     assert "Fotos de la sortida" in page and "es pugen a part" not in page
-
-
-# --- 3. La pàgina agregada: filtre per projecte i any, ordre i totals ---------------------------
-
-
-@pytest.fixture
-def board(make_admin):  # noqa: F811
-    return admin_client(make_admin(Role.Code.BOARD))
-
-
-@pytest.fixture
-def outings(manager):  # noqa: F811
-    """Tres sortides de medi ambient de dos projectes i dos anys, i una sense resultats."""
-    posidonia, platges = a_project(), a_project()
-    a = env_outing(manager, posidonia, title="Neteja A")
-    b = env_outing(manager, platges, title="Neteja B")
-    c = env_outing(manager, platges, title="Neteja C")
-    d = env_outing(manager, posidonia, title="Neteja D sense resultats")
-    on(a, 2026, 3, 1), on(b, 2026, 9, 1), on(c, 2027, 2, 1), on(d, 2027, 5, 1)
-    environment.record_results(a, by=manager, waste_grams=10000, species="Nacra\nPop roquer")
-    environment.record_results(b, by=manager, waste_grams=2500, species="Nacra")
-    environment.record_results(c, by=manager, waste_grams=30000, species="Gamba")
-    return posidonia, platges
-
-
-def titles(response):
-    return [row["titol"] for row in response.context["activitats"]]
-
-
-def test_the_default_view_is_everything_newest_first_with_totals(board, outings):
-    response = board.get(OVERVIEW)
-    assert titles(response) == ["Neteja D sense resultats", "Neteja C", "Neteja B", "Neteja A"]
-    assert response.context["resum"] == {
-        "kilos": "42,5 kg", "amb_resultats": 3, "total": 4, "especies": 3,
-    }  # fmt: skip
-    assert response.context["filtres"]["actius"] is False
-    assert response.context["filtres"]["anys"] == [2027, 2026]
-    page = text(response)
-    footer = page.split("<tfoot>", 1)[1].split("</tfoot>", 1)[0]
-    assert "Total" in footer and "42,5 kg" in footer and "3 diferents" in footer
-    assert "Registrats: 3 de 4" in footer
-
-
-def test_filter_by_project(board, outings):
-    posidonia, platges = outings
-    response = board.get(OVERVIEW, {"projecte": platges.pk})
-    assert titles(response) == ["Neteja C", "Neteja B"]
-    assert response.context["resum"]["kilos"] == "32,5 kg"
-    assert response.context["filtres"]["actius"] is True
-    page = text(response)
-    assert "Total de les sortides filtrades" in page and "Treu els filtres" in page
-    assert f'<option value="{platges.pk}" selected>' in page
-
-
-def test_filter_by_year_and_both(board, outings):
-    posidonia, platges = outings
-    assert titles(board.get(OVERVIEW, {"any": 2026})) == ["Neteja B", "Neteja A"]
-    both = board.get(OVERVIEW, {"any": 2027, "projecte": platges.pk})
-    assert titles(both) == ["Neteja C"] and both.context["resum"]["kilos"] == "30 kg"
-    assert '<option value="2027" selected>' in text(both)
-
-
-def test_order_by_waste_or_by_project(board, outings):
-    by_waste = board.get(OVERVIEW, {"ordre": "residus"})
-    assert titles(by_waste) == ["Neteja C", "Neteja A", "Neteja B", "Neteja D sense resultats"]
-    by_project = board.get(OVERVIEW, {"ordre": "projecte"})
-    names = [row["projecte"] for row in by_project.context["activitats"]]
-    assert names == sorted(names, key=str.casefold)
-
-
-def test_the_filters_ignore_what_is_not_on_their_lists(board, outings):
-    junk = board.get(OVERVIEW, {"projecte": "9999", "any": "abc", "ordre": "'; drop table"})
-    assert junk.status_code == 200 and len(titles(junk)) == 4
-    assert junk.context["filtres"]["actius"] is False
-    assert len(titles(board.get(OVERVIEW, {"any": "1999"}))) == 4  # un any sense sortides
-
-
-def test_a_filter_with_no_outings_says_so(board, outings):
-    posidonia, _platges = outings
-    Activity.objects.filter(project=posidonia).update(status=S.CANCELLED, cancellation_reason="x")
-    page = text(board.get(OVERVIEW, {"projecte": posidonia.pk}))
-    assert "Cap activitat ni sortida amb aquests filtres." in page
-    assert "<tfoot>" not in page
-
-
-def test_the_filtered_page_still_shows_no_person_and_no_edit_form(board, outings, manager):  # noqa: F811
-    page = text(board.get(OVERVIEW, {"any": 2026}))
-    main = page.split("<main", 1)[-1]
-    assert str(manager.person) not in page
-    assert 'method="post"' not in main.lower()  # l'únic formulari és el de filtres, per GET
-    assert 'method="get"' in main.lower()
-
-
-def test_the_overview_still_needs_ac14(make_admin, outings):  # noqa: F811
-    assert admin_client(make_admin(Role.Code.TREASURER)).get(OVERVIEW).status_code == 404
-
-
-def test_the_service_filters_and_orders(outings):
-    posidonia, platges = outings
-    assert len(environment.overview().outings) == 4
-    assert len(environment.overview(project=posidonia.pk).outings) == 2
-    assert len(environment.overview(year=2027).outings) == 2
-    assert environment.overview(year=2026, project=platges.pk).total_grams == 2500
-    assert environment.overview_years() == [2027, 2026]
-    with pytest.raises(KeyError):
-        environment.overview(order="desconegut")
-
-
-def test_if_the_projects_fail_the_page_still_shows(board):
-    from django.db import DatabaseError
-
-    with mock.patch.object(environment, "overview_years", side_effect=DatabaseError):
-        response = board.get(OVERVIEW)
-    assert response.status_code == 200 and response.context["activitats_error"] is True

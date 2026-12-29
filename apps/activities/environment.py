@@ -25,14 +25,14 @@ from dataclasses import dataclass
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import F
+from django.db.models import Count, F, Sum
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from apps.core import audit
 
 from . import permissions, traits
-from .models import Activity, EnvironmentalResult
+from .models import Activity, EnvironmentalProject, EnvironmentalResult
 
 RESULTS_RECORDED = "activities.environment.results_recorded"
 RESULTS_UPDATED = "activities.environment.results_updated"
@@ -144,59 +144,71 @@ class ProjectSummary:
         return kilos(self.total_grams)
 
 
-# R18-15 (P-1111, RN-M02-68): l'ordre de la pàgina agregada. «data» és el de sempre.
-OVERVIEW_ORDERS = {
-    "data": ("-starts_on", "-pk"),
-    "residus": (F("environmental_result__waste_grams").desc(nulls_last=True), "-starts_on", "-pk"),
-    "projecte": (F("project__name").asc(nulls_last=True), "-starts_on", "-pk"),
-}
-
-
-def _summarise(activities, order=OVERVIEW_ORDERS["data"]) -> ProjectSummary:
-    """Les sortides (per defecte, de la més recent a la més antiga), amb la suma de residus en
-    grams i totes les espècies observades, sense repetir."""
-    activities = activities.select_related(
-        "outing_type", "subtype", "project", "environmental_result"
-    ).order_by(*order)
-    rows, total, with_results, seen, species = [], 0, 0, set(), []
-    for activity in activities:
-        result = getattr(activity, "environmental_result", None)
-        rows.append((activity, result))
-        if result is None:
-            continue
-        with_results += 1
-        total += result.waste_grams or 0
-        for name in result.species.splitlines():
-            if name.casefold() not in seen:
-                seen.add(name.casefold())
-                species.append(name)
-    return ProjectSummary(
-        tuple(rows), total, tuple(sorted(species, key=str.casefold)), with_results
-    )
+def distinct_species(texts) -> tuple[str, ...]:
+    """Les espècies de tots els resultats (una per línia a cada un), sense repetir."""
+    seen = {}
+    for text in texts:
+        for name in (text or "").splitlines():
+            seen.setdefault(name.casefold(), name)
+    return tuple(sorted(seen.values(), key=str.casefold))
 
 
 def project_summary(project) -> ProjectSummary:
-    return _summarise(project.activities.all())
+    """Les sortides del projecte (de la més recent a la més antiga), amb la suma de residus en grams
+    i les espècies de totes."""
+    activities = project.activities.select_related("outing_type", "environmental_result")
+    rows = tuple(
+        (activity, getattr(activity, "environmental_result", None))
+        for activity in activities.order_by("-starts_on", "-pk")
+    )
+    results = [result for _activity, result in rows if result is not None]
+    return ProjectSummary(
+        rows,
+        sum(result.waste_grams or 0 for result in results),
+        distinct_species(result.species for result in results),
+        len(results),
+    )
 
 
-def _overview_scope():
+# --- ENC-147 (RN-M02-60 i 68): les pestanyes de «Medi ambient» ------------------------------------
+
+_TOTALS = {
+    "total": Count("pk"),
+    "with_results": Count("environmental_result"),
+    "grams": Sum("environmental_result__waste_grams"),
+}
+
+
+def overview_rows():
+    """Les activitats de medi ambient que no són esborrany ni cancel·lades. Cap persona."""
     return Activity.objects.filter(traits.having("is_environmental")).exclude(
         status__in=(Activity.Status.DRAFT, Activity.Status.CANCELLED)
     )
 
 
-def overview(*, project=None, year=None, order="data") -> ProjectSummary:
-    """P-545 (decisió 115; T-M02-64): totes les sortides de medi ambient que no són esborrany ni
-    cancel·lades, per a la consulta de la junta. Cap persona. R18-15 (RN-M02-68): amb filtre per
-    projecte (pk) i any, i amb ordre; els totals són els de les sortides que es veuen."""
-    scope = _overview_scope()
-    if project is not None:
-        scope = scope.filter(project=project)
-    if year is not None:
-        scope = scope.filter(starts_on__year=year)
-    return _summarise(scope, OVERVIEW_ORDERS[order])
+def totals(rows) -> dict:
+    """Les xifres de les files que es passen (les que ha deixat el filtre)."""
+    rows = rows.order_by()
+    found = rows.aggregate(**_TOTALS)
+    species = distinct_species(rows.values_list("environmental_result__species", flat=True))
+    return {**found, "kilos": kilos(found["grams"] or 0), "species": len(species)}
 
 
-def overview_years() -> list[int]:
-    """Els anys que tenen alguna sortida a la consulta, el més recent primer (el filtre per any)."""
-    return [day.year for day in _overview_scope().dates("starts_on", "year", order="DESC")]
+def totals_by(rows, field) -> list[dict]:
+    """Les mateixes files, sumades per «project» o per «subtype». Les que no en tenen, en una fila
+    sense nom al final: així tots dos repartiments sumen el mateix."""
+    name = f"{field}__name"
+    groups = rows.order_by().values(name).annotate(**_TOTALS)
+    return [
+        {**group, "name": group[name], "kilos": kilos(group["grams"] or 0)}
+        for group in groups.order_by(F(name).asc(nulls_last=True))
+    ]
+
+
+def projects():
+    """Els projectes amb les mateixes xifres que la seva fitxa (`project_summary`)."""
+    return EnvironmentalProject.objects.annotate(
+        activity_count=Count("activities"),
+        result_count=Count("activities__environmental_result"),
+        grams=Sum("activities__environmental_result__waste_grams"),
+    )

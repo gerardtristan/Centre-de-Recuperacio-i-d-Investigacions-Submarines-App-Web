@@ -1,0 +1,46 @@
+{% extends "base_admin.html" %}
+{% load i18n llistats %}
+{# ENC-147 (AC14; RN-M02-23): els projectes de medi ambient, amb les mateixes xifres que la seva fitxa, on hi ha les activitats, els resultats i els documents. Es creen i s'editen al catàleg (AC6). Cap persona. #}
+{% block title %}{% translate "Projectes de medi ambient" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Medi ambient" %}</p>
+    <h1>{% translate "Projectes de medi ambient" %}</h1>
+    <p class="text-2">{% translate "Obre un projecte per veure'n les activitats, els resultats i els documents." %}</p>
+  </header>
+  {% include "activities/_pestanyes_medi_ambient.html" with vista="projectes" %}
+
+  {% include "core/_llistat_barra.html" %}
+  <p class="llista-resum" id="llistat-resum" role="status">{% blocktranslate count total=listing.page.paginator.count %}{{ total }} projecte{% plural %}{{ total }} projectes{% endblocktranslate %}</p>
+
+  <div id="llistat">
+  <table class="taula taula-ordenable">
+    <caption class="visualment-amagat">{% translate "Projectes de medi ambient" %}</caption>
+    <thead>
+      <tr>
+        {% translate "Projecte" as name_label %}{% translate "Estat" as status_label %}{% translate "Activitats" as activities_label %}{% translate "Residus" as waste_label %}
+        {% ordena "projecte" name_label %}
+        {% ordena "estat" status_label %}
+        {% ordena "activitats" activities_label %}
+        <th scope="col">{% translate "Amb resultats" %}</th>
+        {% ordena "residus" waste_label %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for project in listing.page %}
+        <tr>
+          <th scope="row" class="cel-nom"><a href="{% url 'administration:environmental_project' project.pk %}">{{ project.name }}</a></th>
+          <td data-etiqueta="{{ status_label }}">{% include "activities/_project_status.html" %}</td>
+          <td data-etiqueta="{{ activities_label }}">{{ project.activity_count }}</td>
+          <td data-etiqueta="{% translate 'Amb resultats' %}">{{ project.result_count }}</td>
+          <td data-etiqueta="{{ waste_label }}">{{ project.kilos }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">{% if listing.filtered %}{% translate "Cap projecte coincideix amb la cerca." %}{% else %}{% translate "Encara no hi ha cap projecte de medi ambient." %}{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "core/_llistat_pagines.html" %}
+  </div>
+{% endblock %}
