@@ -26,12 +26,13 @@ from django.db.models import Q
 from django.http import Http404
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from PIL import Image, ImageDraw, ImageFont, ImageOps
+from PIL import Image, ImageDraw, ImageFont
 
 from apps.accounts.models import Account
 from apps.core import audit, business_settings, files
 from apps.core.models import Person, PrivateFile
 from apps.core.permissions import effective_permissions, has_perm
+from apps.core.photos import JPEG, PIL_FORMAT, clean_photo, to_jpeg
 
 from .dates import add_months
 from .models import IN_PROGRESS, Licence, LicenceAttachment, LicenceDocumentType
@@ -46,15 +47,9 @@ ACTION_REMOVED = "licences.document_removed"
 SYSTEM = audit.system("licences.purge_documents")
 Removal = LicenceAttachment.Removal
 
-MAX_SIDE = 2000  # px del costat llarg: prou per llegir el document (mida tècnica)
-# Mida original: un JPEG progressiu guarda tots els coeficients, encara que en surti reduït.
-MAX_SOURCE_PIXELS = 60_000_000
-MAX_PIXELS = 20_000_000  # imatge descodificada: més, i unes quantes alhora esgoten la memòria
 # Quants documents desats alhora, com a màxim (P-1284): per llicència i, a part, del d'identitat.
 MAX_FILES = 10
 MAX_IDENTITY = 2  # el davant i el darrere
-JPEG = "image/jpeg"
-_PIL_FORMAT = {JPEG: "JPEG", "image/png": "PNG", "image/webp": "WEBP"}
 _FONT = settings.BASE_DIR / "static/fonts/source-sans-3/SourceSans3-Semibold.ttf.woff2"
 
 logger = logging.getLogger(__name__)
@@ -156,37 +151,6 @@ def shown(account, person, **where) -> list[dict]:
     ]
 
 
-def _clean_photo(data: bytes, content_type: str) -> bytes:
-    """La imatge sobre un full nou: cap metadada (EXIF, GPS, XMP, comentaris) no hi passa."""
-    try:
-        with Image.open(io.BytesIO(data), formats=[_PIL_FORMAT[content_type]]) as source:
-            if source.width * source.height > MAX_SOURCE_PIXELS:
-                raise Image.DecompressionBombError
-            # Un JPEG gran es descodifica ja reduït. La mida, proporcional: amb un quadrat, una foto
-            # apaïsada no es reduiria.
-            side = max(source.size)
-            source.draft(None, tuple(max(1, n * MAX_SIDE // side) for n in source.size))
-            if source.width * source.height > MAX_PIXELS:
-                raise Image.DecompressionBombError
-            image = ImageOps.exif_transpose(source).convert("RGBA")
-    except Image.DecompressionBombError:
-        raise ValidationError(
-            _("La imatge és massa gran. Torna-la a fer amb menys resolució."), code="big"
-        ) from None
-    except Exception:  # un fitxer malmès fa fallar Pillow de moltes maneres (TypeError, struct…)
-        raise ValidationError(_("No s'ha pogut llegir la imatge."), code="broken") from None
-    image.thumbnail((MAX_SIDE, MAX_SIDE), Image.Resampling.LANCZOS)
-    page = Image.new("RGB", image.size, "white")
-    page.paste(image, mask=image)
-    return _jpeg(page)
-
-
-def _jpeg(image) -> bytes:
-    out = io.BytesIO()
-    image.save(out, "JPEG", quality=90)
-    return out.getvalue()
-
-
 def _watermarked(data: bytes, text: str) -> bytes:
     """El text, en diagonal i repetit per tota la imatge: no es pot retallar."""
     with Image.open(io.BytesIO(data), formats=["JPEG"]) as image:
@@ -204,7 +168,7 @@ def _watermarked(data: bytes, text: str) -> bytes:
         layer = layer.crop((left, top, left + image.width, top + image.height))
         page = image.convert("RGB")
         page.paste(layer, mask=layer)
-    return _jpeg(page)
+    return to_jpeg(page)
 
 
 def _read(uploaded, *, identity: bool) -> tuple[bytes, str]:
@@ -215,13 +179,13 @@ def _read(uploaded, *, identity: bool) -> tuple[bytes, str]:
               "pantalla, i torna-la a pujar."),
             code="heic",
         )  # fmt: skip
-    if identity and content_type not in _PIL_FORMAT:
+    if identity and content_type not in PIL_FORMAT:
         raise ValidationError(_("Del document d'identitat, puja'n una foto (JPG, PNG o WebP)."),
                               code="type")  # fmt: skip
     uploaded.seek(0)
     data = uploaded.read()
-    if content_type in _PIL_FORMAT:
-        return _clean_photo(data, content_type), JPEG
+    if content_type in PIL_FORMAT:
+        return clean_photo(data, content_type), JPEG
     return data, content_type
 
 

@@ -27,7 +27,7 @@ from apps.activities.tests.test_filings import (  # noqa: F401 (fixtures)
     secretary,
     setting,
 )
-from apps.core import audit, files, privacy
+from apps.core import audit, files, photos, privacy
 from apps.core.audit import Action
 from apps.core.models import AuditEntry, PrivateFile, Role, RolePermission, Setting
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
@@ -114,7 +114,7 @@ def test_ca_3_the_saved_photo_has_no_location_and_is_encrypted(licence, holder):
 
 def test_a_big_photo_is_reduced_and_a_pdf_is_kept_as_it_is(licence, holder):
     big = upload(licence, holder, data=jpeg((3000, 100))).file
-    assert Image.open(io.BytesIO(files.read_decrypted(big))).width == documents.MAX_SIDE
+    assert Image.open(io.BytesIO(files.read_decrypted(big))).width == photos.MAX_SIDE
     pdf = upload(licence, holder, name="j.pdf", data=PDF)
     assert documents.open_document(holder, pdf)[0] == PDF
 
@@ -125,7 +125,7 @@ def test_a_photo_is_saved_the_right_way_up_and_a_huge_one_is_rejected(licence, h
     Image.new("RGB", (40, 25)).save(out, "JPEG", exif=exif)
     content = files.read_decrypted(upload(licence, holder, data=out.getvalue()).file)
     assert Image.open(io.BytesIO(content)).size == (25, 40)
-    monkeypatch.setattr(documents, "MAX_PIXELS", 40 * 25 - 1)
+    monkeypatch.setattr(photos, "MAX_PIXELS", 40 * 25 - 1)
     with pytest.raises(ValidationError) as error:
         upload(licence, holder, name="b.png", data=png())
     assert error.value.code == "big"
@@ -133,7 +133,7 @@ def test_a_photo_is_saved_the_right_way_up_and_a_huge_one_is_rejected(licence, h
 
 def test_the_size_limit_also_counts_the_photo_before_it_is_reduced(licence, holder, monkeypatch):
     """Un JPEG progressiu en guarda tots els coeficients, encara que en surti reduït."""
-    monkeypatch.setattr(documents, "MAX_SOURCE_PIXELS", 4000 * 3000 - 1)
+    monkeypatch.setattr(photos, "MAX_SOURCE_PIXELS", 4000 * 3000 - 1)
     with pytest.raises(ValidationError) as error:
         upload(licence, holder, data=jpeg((4000, 3000)))
     assert error.value.code == "big"
@@ -141,11 +141,11 @@ def test_the_size_limit_also_counts_the_photo_before_it_is_reduced(licence, hold
 
 def test_a_wide_photo_from_a_phone_is_accepted(licence, holder):
     content = files.read_decrypted(upload(licence, holder, data=jpeg((6000, 3376))).file)
-    assert Image.open(io.BytesIO(content)).width == documents.MAX_SIDE
+    assert Image.open(io.BytesIO(content)).width == photos.MAX_SIDE
 
 
 def test_a_photo_with_broken_metadata_is_rejected_with_a_message(licence, holder, monkeypatch):
-    monkeypatch.setattr(documents.ImageOps, "exif_transpose", lambda image: int(None))
+    monkeypatch.setattr(photos.ImageOps, "exif_transpose", lambda image: int(None))
     with pytest.raises(ValidationError) as error:
         upload(licence, holder)
     assert error.value.code == "broken"
