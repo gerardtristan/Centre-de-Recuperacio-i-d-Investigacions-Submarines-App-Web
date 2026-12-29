@@ -19,7 +19,8 @@ nucli no n'importa cap.
   tria la variant a partir del context.
 - Textos d'ajuda de les pantalles (T-M00-08e): la resposta d'un plafó «Ajuda». Text pla d'un sol
   bloc, sense assumpte ni variables; la pregunta és al codi. Les plantilles el llegeixen amb
-  `{% text_ajuda %}` (`templatetags/textos.py`).
+  `{% text_ajuda %}` (`templatetags/textos.py`). El text de cada etapa de «Com va» (ENC-172) és
+  igual: la pregunta és el nom de l'etapa.
 """
 
 import logging
@@ -296,6 +297,7 @@ class HelpText:
 # Plafons «Ajuda» de les pantalles fora de pagaments i tresoreria (P-393: només els plafons, no
 # les ajudes de camp). Els textos per defecte són els que ja hi havia (T-DX-65).
 _PROFILE = gettext_lazy("Ajuda d'«El meu perfil»")
+_JOURNEY = gettext_lazy("«Com va»: fer-se soci")
 HELP = {
     f"{SECTION}.ajuda-perfil-nom": HelpText(
         _PROFILE,
@@ -314,6 +316,34 @@ HELP = {
             "Cada canvi queda al registre d'activitat amb el valor anterior. El número de soci no "
             "es pot corregir des de l'aplicació."
         ),
+    ),
+    # ENC-172: les etapes de «Fer-se soci» (`members.journey`). Cada text val tant si l'etapa està
+    # feta com si no: l'estat el diu la peça.
+    f"{SECTION}.recorregut-alta-enviada": HelpText(
+        _JOURNEY, gettext_lazy("Sol·licitud enviada"), gettext_lazy("L'hem rebuda.")
+    ),
+    f"{SECTION}.recorregut-alta-revisada": HelpText(
+        _JOURNEY,
+        gettext_lazy("Revisada"),
+        gettext_lazy("L'administració del C.R.I.S. la revisa i t'avisa per correu."),
+    ),
+    # Sense el motiu: el rebuig es comunica sense (079, P-69; RN-M01-88; P-1289).
+    f"{SECTION}.recorregut-alta-rebutjada": HelpText(
+        _JOURNEY,
+        gettext_lazy("Revisada (si es rebutja)"),
+        gettext_lazy(
+            "L'administració del C.R.I.S. no l'ha pogut aprovar. Per saber què ha passat, respon "
+            "al correu que t'hem enviat. Si cal, pots tornar a enviar la sol·licitud des de "
+            "«Fer-se soci»."
+        ),
+    ),
+    f"{SECTION}.recorregut-alta-quota": HelpText(
+        _JOURNEY,
+        gettext_lazy("Quota pagada"),
+        gettext_lazy("Ets soci actiu des que es confirma el pagament."),
+    ),
+    f"{SECTION}.recorregut-alta-carnet": HelpText(
+        _JOURNEY, gettext_lazy("Carnet"), gettext_lazy("El trobaràs a «El meu carnet».")
     ),
 }
 
@@ -424,6 +454,12 @@ def register_emails(emails: dict) -> None:
     _register_checks(emails)
 
 
+def register_help(entries: dict) -> None:
+    """Com `register_emails`, per als textos de pantalla d'un altre mòdul (ENC-172)."""
+    HELP.update(entries)
+    _register_checks(entries)
+
+
 def _edited(key: str) -> str:
     from . import business_settings
 
@@ -445,8 +481,8 @@ def status(key: str) -> str:
 def help_text(key: str) -> str:
     if key in HELP:
         return _(
-            "La resposta del plafó «Ajuda» de la pantalla. Text pla, sense HTML ni variables. Si "
-            "el deixes buit, torna el text per defecte."
+            "La resposta del plafó «Ajuda» de la pantalla o el text d'una etapa de «Com va». Text "
+            "pla, sense HTML ni variables. Si el deixes buit, torna el text per defecte."
         )
     entry = text_entry(key)
     names = ", ".join(f"{{{n}}} ({v.label})" for n, v in entry.vars.items())

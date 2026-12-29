@@ -168,7 +168,8 @@ Els 20 principis d'animació i les 20 regles de disseny que acompanyen la llista
 | Fer-se soci | Sol·licitud enviada, revisada, quota pagada, carnet |
 | Un curs | Inscripció, pagament, classes (3 de 6), avaluació, homologació, titulació |
 | Una sortida | Inscripció, pagament, material, el dia, feta |
-| Una llicència | Demanada, tramitada, activa |
+| Una llicència | Demanada, pagada, tramitada, activa (sense «pagada» si va inclosa en un curs) |
 
-- **On:** una peça (`templates/members/_recorregut.html`) i, a cada mòdul, un servei que torna les etapes a partir dels estats que ja hi ha. Cap estat ni taula nova. Surt a l'inici del soci, a la fitxa de l'activitat i a la pantalla de després d'enviar la sol·licitud d'alta. L'administració veu la mateixa a la fitxa de la persona.
-- **Criteris d'acceptació:** (1) una etapa només surt feta si el servidor la té feta; el pagament, només confirmat; (2) si una sol·licitud es rebutja, el recorregut ho diu amb el motiu i què es pot fer, i no queda a mitges; (3) si no cal pagar o no cal material, l'etapa no surt; (4) els textos de cada etapa són editables; (5) no mostra cap nota interna ni qui l'ha revisat; (6) un lector de pantalla diu «etapa 3 de 6, ara».
+- **On:** una peça (`templates/members/_recorregut.html`) i, a cada mòdul, un servei que torna les etapes a partir dels estats que ja hi ha. Cap estat ni taula nova. Surt a l'inici del soci, a la fitxa de l'activitat i a la pantalla de després d'enviar la sol·licitud d'alta (només si és «per a mi»: la resposta d'una altra persona no diu res del seu estat, CA-M01-02). L'administració veu la mateixa a la fitxa de la persona, sense l'acció i amb els permisos d'aquella pantalla.
+- **PR:** la peça, #1220; després, una per a fer-se soci, una per a una llicència i una per a un curs i una sortida.
+- **Criteris d'acceptació:** (1) una etapa només surt feta si el servidor la té feta; el pagament, només confirmat; (2) si una sol·licitud es rebutja, el recorregut ho diu amb el que ja es comunica a la persona i què es pot fer, i no queda a mitges (el motiu intern no hi surt: RN-M01-88 i [P-1289](../../decisions/pendents.md)); (3) si no cal pagar o no cal material, l'etapa no surt; (4) els textos de cada etapa són editables; (5) no mostra cap nota interna ni qui l'ha revisat; (6) un lector de pantalla diu «etapa 3 de 6, ara».

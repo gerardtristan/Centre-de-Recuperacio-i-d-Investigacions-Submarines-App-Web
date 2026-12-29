@@ -498,8 +498,9 @@ HELP = f"{AREA}.ajuda-perfil-nom"
 def test_every_help_text_has_its_setting_and_a_valid_default_without_variables():
     # CA-M00-08.5: una ajuda no té cap variable, ni de l'IBAN ni de cap altra dada.
     for key, entry in texts.HELP.items():
-        setting = Setting.objects.get(key=key)  # el crea `core/0051`
-        assert (setting.module, setting.value_type, setting.initial_value) == (AREA, "text", "")
+        setting = Setting.objects.get(key=key)  # el creen `core/0051` i `core/0142`
+        area = key.split(".")[0]
+        assert (setting.module, setting.value_type, setting.initial_value) == (area, "text", "")
         texts.validate(key, str(entry.default))
         assert "{" not in str(entry.default) and texts.current(key) == str(entry.default)
 

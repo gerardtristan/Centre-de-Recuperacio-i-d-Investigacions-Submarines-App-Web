@@ -1,0 +1,3 @@
+{# ENC-172: els recorreguts oberts d'una persona (`members.journey` i `licences.journey`), un bloc per recorregut. #}{% for journey in journeys %}
+  <div class="recorregut-pagina">{% include "members/_recorregut.html" with recorregut=journey id=journey.id %}</div>
+{% endfor %}

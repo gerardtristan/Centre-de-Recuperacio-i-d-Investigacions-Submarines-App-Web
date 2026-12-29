@@ -19,6 +19,7 @@
       <strong>{% translate "Sol·licitud enviada" %}</strong>
       {% blocktranslate %}Si les dades són correctes, rebràs un correu a {{ sent_to }} amb el rebut de la sol·licitud. Encara no és una alta: l'administració del C.R.I.S. la revisarà i t'avisarà per correu.{% endblocktranslate %}
     </div>
+    {% include "members/_journeys.html" %}{# ENC-172 #}
   {% else %}
     <p>{% translate "Omple les teves dades i tria el tipus de soci." %}</p>
     {% include "members/_join_form.html" %}

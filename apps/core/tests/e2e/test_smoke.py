@@ -56,7 +56,7 @@ def test_join_on_the_web(page, live_server, texts, capture):
     )
     before = pending.count()
     page.get_by_role("button", name="Envia la sol·licitud").click()
-    expect(page.get_by_text("Sol·licitud enviada")).to_be_visible()
+    expect(page.get_by_role("status")).to_contain_text("Sol·licitud enviada")
     capture("enviada")
     assert pending.count() == before + 1
 

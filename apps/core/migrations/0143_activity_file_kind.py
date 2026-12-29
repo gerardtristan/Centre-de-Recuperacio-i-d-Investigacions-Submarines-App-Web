@@ -5,7 +5,7 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-    dependencies = [("core", "0141_destroyed_undo_exclusion_reasons")]
+    dependencies = [("core", "0142_journey_texts")]
 
     operations = [
         migrations.RemoveConstraint(
