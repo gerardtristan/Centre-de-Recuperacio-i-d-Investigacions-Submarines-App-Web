@@ -35,8 +35,7 @@ def test_the_manager_records_results_and_sees_the_project(
 
     login_admin(page, live_server.url, manager.login)
     page.goto(f"{live_server.url}{reverse('administration:activity_detail', args=[outing.pk])}")
-    # T-DX-213: el menú també té «Resultats ambientals» (tota la junta); aquí, el de la fitxa.
-    page.get_by_role("main").get_by_role("link", name="Resultats ambientals").click()
+    page.get_by_role("main").get_by_role("link", name="Impacte ambiental").click()
     page.get_by_label("Residus recollits (kg)").fill("12,5")
     page.get_by_label("Espècies observades").fill("Nacra\nPop roquer")
     page.get_by_role("button", name="Desa els resultats").click()
@@ -94,44 +93,11 @@ def test_a_research_document_is_uploaded_and_listed(
     review("documents-amb-un-de-nou")
 
 
-def test_an_attachment_is_uploaded_before_the_outing_and_withdrawn_with_a_reason(
-    page, live_server, transactional_db, review, tmp_path
-):
-    """ENC-078 (P-1133 C; RN-M02-68): un permís es puja amb la sortida encara oberta; retirar-lo
-    demana un motiu i el treu de la llista."""
-    manager = make_admin("cursos.prova", "courses_manager")
-    outing = an_outing(
-        manager, title="Neteja inventada del port",
-        outing_type=OutingType.objects.get(name="Sortida de medi ambient"),
-        subtype=EnvironmentalSubtype.objects.get(name="Neteja"),
-    )  # fmt: skip
-    Activity.objects.filter(pk=outing.pk).update(status=Activity.Status.OPEN)
-    pdf = tmp_path / "permis.pdf"
-    pdf.write_bytes(b"%PDF-1.7\n%permis inventat\n")
-
-    login_admin(page, live_server.url, manager.login)
-    page.goto(
-        f"{live_server.url}{reverse('administration:activity_environment', args=[outing.pk])}"
-    )
-    page.get_by_label("Títol").fill("Permís inventat de l'ajuntament")
-    page.get_by_label("Document (PDF)").set_input_files(pdf)
-    page.get_by_role("button", name="Desa l'adjunt").click()
-    expect(page.get_by_text("Adjunt desat.")).to_be_visible()
-
-    page.get_by_text("Retira el document").click()
-    page.get_by_label("Motiu de la retirada").fill("És el permís de l'any passat (inventat).")
-    review("adjunt-retira")
-    page.get_by_role("button", name="Retira l'adjunt").click()
-    expect(page.get_by_text("Adjunt retirat.")).to_be_visible()
-    expect(page.get_by_text("Encara no hi ha cap adjunt.")).to_be_visible()
-    review("adjunt-retirat")
-
-
 def test_the_tab_of_an_activity_before_and_after_the_day(
     page, live_server, transactional_db, review
 ):
     """ENC-146 (a): la pestanya «Impacte ambiental». Abans del dia diu quan s'hi podran posar els
-    resultats i ja s'hi pot adjuntar; després, els ensenya; la junta només els llegeix."""
+    resultats; després, els ensenya; la junta només els llegeix. Un document d'abans surt al fil."""
     from django.core.files.uploadedfile import SimpleUploadedFile
 
     from apps.activities import environment, research_documents
@@ -157,7 +123,7 @@ def test_the_tab_of_an_activity_before_and_after_the_day(
     tabs.get_by_role("link", name="Impacte ambiental").click()
     expect(tabs.locator("[aria-current=page]")).to_have_text("Impacte ambiental")
     expect(page.get_by_text(f"a partir del {day:%d/%m/%Y}")).to_be_visible()
-    expect(page.get_by_role("link", name="Plànol inventat")).to_be_visible()
+    expect(page.locator(".fil").get_by_text("Plànol inventat")).to_be_visible()
     expect(page.get_by_role("button", name="Desa els resultats")).to_have_count(0)
     review("impacte-abans")
 
@@ -176,7 +142,7 @@ def test_the_tab_of_an_activity_before_and_after_the_day(
         f"{live_server.url}{reverse('administration:activity_environment', args=[outing.pk])}"
     )
     expect(page.locator("main dl")).to_contain_text("12,5 kg")
-    expect(page.get_by_role("link", name="Plànol inventat")).to_be_visible()
+    expect(page.locator(".fil").get_by_text("Plànol inventat")).to_be_visible()
     expect(page.locator("main form")).to_have_count(0)
     expect(tabs).to_have_count(0)
     review("impacte-nomes-lectura")

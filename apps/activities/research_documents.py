@@ -8,11 +8,9 @@
   per la vista de fitxers privats, que torna a comprovar AC14 i ho registra.
 - **Res no es publica** (RN-M02-23) i la consulta no ensenya cap persona.
 - **Adjunts d'una sortida** (R18-15; P-1111, RN-M02-68): el mateix mecanisme, amb `activity`: el
-  departament és el de la sortida. Es pugen abans o després de fer-la (un permís, un projecte;
-  P-1133 C), mai si és cancel·lada. Només documents (PDF): les fotos continuen sent les de
-  `environment_photos`, darrere de l'interruptor `activities.environment_photos_enabled` (AJ02-26,
-  drets d'imatge). No surten a la consulta del departament i només els obre qui té AC14
-  (`files.can_access`).
+  departament és el de la sortida. Des de l'ENC-146 la pantalla ja no en puja cap (un fitxer va
+  amb un comentari, `comments`); els que hi ha es queden aquí i surten al mateix fil. No surten a
+  la consulta del departament i només els obre qui té AC14 (`files.can_access`).
 - **Retirar un adjunt** (`withdraw`; P-1133 C): AC14 amb edició i amb motiu, que queda al registre.
   Ja no surt a la llista i ningú no l'obre (`can_open`); el fitxer no s'esborra.
 """
@@ -109,7 +107,7 @@ def _attachments():
 
 def for_activity(activity):
     """Els adjunts de la sortida (R18-15), sense els retirats: el més recent primer; cap persona."""
-    return _attachments().filter(activity=activity).select_related("department")
+    return _attachments().filter(activity=activity).select_related("department", "file")
 
 
 def for_project(project):

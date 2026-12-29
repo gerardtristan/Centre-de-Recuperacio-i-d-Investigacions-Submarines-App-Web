@@ -1,5 +1,5 @@
-"""ENC-078 (decisió 131): els adjunts d'una sortida de medi ambient es pugen també abans de fer-la i
-es poden retirar amb motiu, sense esborrar el fitxer (P-1133 C; RN-M02-68; AC14), i el servei de
+"""ENC-078 (decisió 131): els adjunts d'una sortida de medi ambient (des de l'ENC-146, al fil) es
+poden retirar amb motiu, sense esborrar el fitxer (P-1133 C; RN-M02-68; AC14), i el servei de
 mapes d'«Obre al mapa» és un ajust (P-1119 B; RN-M02-63; VC-76; AJ02-30). Dades inventades."""
 
 import pytest
@@ -9,7 +9,7 @@ from django.http import Http404
 from django.urls import reverse
 
 from apps.activities import catalogue, research_documents
-from apps.activities.models import Activity, ResearchDocument
+from apps.activities.models import Activity
 from apps.core import business_settings, files
 from apps.core.models import AuditEntry, Role
 from apps.core.permission_catalog import CATALOG
@@ -32,20 +32,7 @@ def withdraw_url(document):
     )
 
 
-def attached(client, activity):
-    assert attach(client, activity).status_code == 303
-    return ResearchDocument.objects.get(activity=activity, withdrawn_at__isnull=True)
-
-
 # --- Adjunts (P-1133 C) -------------------------------------------------------------------------
-
-
-@pytest.mark.parametrize("status", [S.DRAFT, S.OPEN, S.IN_PROGRESS, S.DONE, S.CLOSED])
-def test_an_attachment_can_be_uploaded_before_and_after_the_outing(manager, status):  # noqa: F811
-    outing = env_outing(manager, status=status)
-    client = admin_client(manager)
-    assert "Desa l'adjunt" in text(client.get(results_url(outing)))
-    assert "Permís inventat" in text(attach(client, outing, follow=True))
 
 
 def test_withdrawing_needs_a_reason_and_keeps_the_file_that_nobody_can_open(
@@ -54,14 +41,14 @@ def test_withdrawing_needs_a_reason_and_keeps_the_file_that_nobody_can_open(
 ):
     outing = env_outing(manager, status=S.OPEN)
     client = admin_client(manager)
-    document = attached(client, outing)
+    document = attach(manager, outing)
     file_url = reverse("administration:private_file", args=[document.file_id])
     assert client.get(file_url).status_code == 200
     for wrong in ("", "   ", "x" * 301):
-        page = text(client.post(withdraw_url(document), {"reason": wrong}, follow=True))
+        page = text(client.post(withdraw_url(document), {"motiu": wrong}, follow=True))
         assert "Cal el motiu de la retirada" in page and "Permís inventat" in page
 
-    page = text(client.post(withdraw_url(document), {"reason": REASON}, follow=True))
+    page = text(client.post(withdraw_url(document), {"motiu": REASON}, follow=True))
 
     assert "Adjunt retirat." in page and "Permís inventat" not in page
     document.refresh_from_db()
@@ -81,20 +68,19 @@ def test_withdrawing_needs_a_reason_and_keeps_the_file_that_nobody_can_open(
     with pytest.raises(ValidationError, match="ja s'ha retirat"):
         research_documents.withdraw(document, by=manager, reason=REASON)
     assert AuditEntry.objects.filter(action=research_documents.WITHDRAWN).count() == 1
-    attached(client, outing)  # se'n pot pujar un altre
 
 
 def test_only_ac14_with_edit_withdraws_and_only_from_its_outing(manager, make_admin):  # noqa: F811
     outing, other = env_outing(manager), env_outing(manager, title="Una altra neteja")
-    document = attached(admin_client(manager), outing)
-    data = {"reason": REASON}
+    document = attach(manager, outing)
+    data = {"motiu": REASON}
     for role in (R.BOARD, R.TREASURER, R.INSTRUCTOR):  # la junta hi té «Cons.»
         account = make_admin(role)
         assert admin_client(account).post(withdraw_url(document), data).status_code == 404
         with pytest.raises(Http404):
             research_documents.withdraw(document, by=account, reason=REASON)
     board = text(admin_client(make_admin(R.BOARD)).get(results_url(outing)))
-    assert "Permís inventat" in board and "Retira el document" not in board
+    assert "Permís inventat" in board and "Retira el comentari" not in board
     crossed = reverse(
         "administration:activity_environment_attachment_withdraw", args=[other.pk, document.pk]
     )

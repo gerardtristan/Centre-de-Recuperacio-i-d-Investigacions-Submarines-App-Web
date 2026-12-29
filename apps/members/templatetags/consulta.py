@@ -88,7 +88,7 @@ SCREENS = {
     ),
     "activity_environment": (
         "activities.environment.manage",
-        ("activities.environment.manage",),
+        ("activities.environment.manage", "activities.manage"),  # AC7 comenta al fil (ENC-146)
     ),
     "activity_participants": (
         "activities.participants.view",

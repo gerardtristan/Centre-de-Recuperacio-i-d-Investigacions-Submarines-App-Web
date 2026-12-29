@@ -6,8 +6,10 @@ import html
 import re
 
 import pytest
+from django.core.exceptions import ValidationError
 from django.core.files.storage import storages
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.http import Http404
 from django.urls import reverse
 
 from apps.activities import environment, environment_photos, research_documents
@@ -30,18 +32,14 @@ def results_url(activity):
     return reverse("administration:activity_environment", args=[activity.pk])
 
 
-def attach_url(activity):
-    return reverse("administration:activity_environment_attachment", args=[activity.pk])
-
-
 def text(response):
     assert response.status_code == 200
     return html.unescape(response.content.decode())
 
 
-def attach(client, activity, follow=False, **extra):
-    data = {"title": "Permís inventat", "document": SimpleUploadedFile("permis.pdf", PDF), **extra}
-    return client.post(attach_url(activity), data, follow=follow)
+def attach(by, activity, *, title="Permís inventat", document=None):
+    document = document or SimpleUploadedFile("permis.pdf", PDF)
+    return research_documents.upload(document, title=title, activity=activity, by=by)
 
 
 # --- 1. El formulari, en tres blocs --------------------------------------------------------------
@@ -76,15 +74,12 @@ def test_the_three_blocks_save_as_before(manager):  # noqa: F811
     )  # fmt: skip
 
 
-# --- 2. Adjunts privats --------------------------------------------------------------------------
+# --- 2. Adjunts privats, d'abans dels comentaris (ENC-146) ----------------------------------------
 
 
-def test_ac14_attaches_a_private_pdf_and_only_ac14_opens_it(manager, make_admin):  # noqa: F811
+def test_only_ac14_sees_and_opens_an_attachment(manager, make_admin):  # noqa: F811
     outing = env_outing(manager)
-    response = attach(admin_client(manager), outing)
-
-    assert response.status_code == 303 and response["Location"] == results_url(outing)
-    document = ResearchDocument.objects.get()
+    document = attach(manager, outing)
     assert document.activity == outing and document.department == outing.department
     file = document.file
     assert file.kind == PrivateFile.Kind.RESEARCH_DOCUMENT  # el mecanisme dels documents de recerca
@@ -94,45 +89,26 @@ def test_ac14_attaches_a_private_pdf_and_only_ac14_opens_it(manager, make_admin)
     entry = AuditEntry.objects.get(action=research_documents.UPLOADED, actor_account=manager)
     assert entry.details == {"activity": outing.pk}
 
+    file_url = reverse("administration:private_file", args=[file.pk])
     board_account = make_admin(Role.Code.BOARD)
     board = admin_client(board_account)
-    page = text(board.get(results_url(outing)))  # «Cons.»: el veu...
-    file_url = reverse("administration:private_file", args=[file.pk])
+    page = text(board.get(results_url(outing)))  # «Cons.»
     assert "Permís inventat" in page and file_url in page
-    assert "Desa l'adjunt" not in page  # ...però no el pot pujar
-    opened = board.get(file_url)
-    assert opened.status_code == 200 and opened.content == PDF
+    assert board.get(file_url).content == PDF
     assert AuditEntry.objects.filter(action="files.opened", actor_account=board_account).exists()
-    assert attach(board, outing).status_code == 404
-    assert ResearchDocument.objects.count() == 1
-
-
-def test_without_ac14_it_is_not_found_everywhere(manager, make_admin):  # noqa: F811
-    outing = env_outing(manager)
-    attach(admin_client(manager), outing)
-    file_url = reverse("administration:private_file", args=[ResearchDocument.objects.get().file_id])
-    treasurer = admin_client(make_admin(Role.Code.TREASURER))
-    assert treasurer.get(results_url(outing)).status_code == 404
-    assert attach(treasurer, outing).status_code == 404
+    with pytest.raises(Http404):
+        attach(board_account, outing)
+    treasurer = admin_client(make_admin(Role.Code.TREASURER))  # AC7: el fil, sense els documents
+    page = text(treasurer.get(results_url(outing)))
+    assert "Permís inventat" not in page and file_url not in page
     assert treasurer.get(file_url).status_code == 404
-    assert ResearchDocument.objects.count() == 1
-
-
-def test_an_anonymous_visitor_goes_to_the_login(manager):  # noqa: F811
-    from django.test import Client
-
-    outing = env_outing(manager)
-    response = Client().post(attach_url(outing), {"title": "x"})
-    assert response.status_code == 302 and ResearchDocument.objects.count() == 0
 
 
 def test_the_attachment_is_only_for_an_environmental_outing_not_cancelled(manager):  # noqa: F811
-    client = admin_client(manager)
-    cancelled = env_outing(manager, status=S.CANCELLED)
-    assert "que no són cancel·lades" in text(attach(client, cancelled, follow=True))
-    assert "Desa l'adjunt" not in text(client.get(results_url(cancelled)))
     immersion = an_outing(manager, title="Immersió inventada")  # no és de medi ambient
-    assert attach(client, immersion).status_code == 404
+    for outing in (env_outing(manager, status=S.CANCELLED), immersion):
+        with pytest.raises(ValidationError, match="que no són cancel·lades"):
+            attach(manager, outing)
     assert not ResearchDocument.objects.exists() and not PrivateFile.objects.exists()
 
 
@@ -142,31 +118,24 @@ def test_the_attachment_is_only_for_an_environmental_outing_not_cancelled(manage
     ids=["a-photo-is-not-a-document", "no-title"],
 )
 def test_a_wrong_attachment_stores_nothing(manager, extra):  # noqa: F811
-    outing = env_outing(manager)
-    assert attach(admin_client(manager), outing, **extra).status_code == 303
+    with pytest.raises(ValidationError):
+        attach(manager, env_outing(manager), **extra)
     assert not ResearchDocument.objects.exists() and not PrivateFile.objects.exists()
 
 
 def test_attachments_do_not_mix_with_the_department_documents(manager, make_admin):  # noqa: F811
     outing = env_outing(manager)
-    attach(admin_client(manager), outing)
+    attach(manager, outing)
     board = admin_client(make_admin(Role.Code.BOARD))
     documents = board.get(OVERVIEW + "documents/").context["listing"].page
     assert list(documents) == []  # RN-M02-60: només els del departament
     assert [d.title for d in research_documents.for_activity(outing)] == ["Permís inventat"]
 
 
-def test_photos_stay_behind_their_switch_and_an_attachment_cannot_bypass_it(manager):  # noqa: F811
+def test_photos_for_the_web_stay_behind_their_switch(manager):  # noqa: F811
     outing = env_outing(manager)
     client = admin_client(manager)
     assert not environment_photos.enabled()  # AJ02-26 apagat per defecte
-    page = text(client.get(results_url(outing)))
-    assert "Fotos de la sortida" not in page.split("Adjunts privats", 1)[0]
-    assert "es pugen a part i només quan la junta ho activa" in page
-    # una foto (amb persones o no) no entra com a adjunt: només PDF
-    attach(client, outing, document=SimpleUploadedFile("foto.png", JPEG))
-    assert not ResearchDocument.objects.exists()
-    # i amb l'interruptor encès, el mecanisme de les fotos no canvia
+    assert "Fotos de la sortida" not in text(client.get(results_url(outing)))
     Setting.objects.filter(key=environment_photos.SWITCH).update(initial_value=True)
-    page = text(client.get(results_url(outing)))
-    assert "Fotos de la sortida" in page and "es pugen a part" not in page
+    assert "Fotos de la sortida" in text(client.get(results_url(outing)))

@@ -179,11 +179,17 @@ urlpatterns = [
         environment.photo_upload_view,
         name="activity_environment_photo",
     ),
-    # R18-15 (P-1111, RN-M02-68): adjunts privats (PDF) d'una sortida de medi ambient
+    # ENC-146 (RN-M02-68): el fil de comentaris amb fitxers. Publicar porta el nom de la pestanya:
+    # si un fitxer no val, la torna a ensenyar, i el menú l'ha de continuar marcant
     path(
-        "activitats/<int:pk>/medi-ambient/adjunts/",
-        environment.attachment_upload_view,
-        name="activity_environment_attachment",
+        "activitats/<int:pk>/medi-ambient/comentaris/<uuid:submission>/",
+        environment.comment_publish_view,
+        name="activity_environment",
+    ),
+    path(
+        "activitats/<int:pk>/medi-ambient/comentaris/<int:comment_id>/retira/",
+        environment.comment_withdraw_view,
+        name="activity_comment_withdraw",
     ),
     path(  # ENC-078 (P-1133 C)
         "activitats/<int:pk>/medi-ambient/adjunts/<int:document_id>/retira/",

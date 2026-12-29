@@ -1,5 +1,6 @@
-"""«Impacte ambiental», pestanya de la fitxa d'una activitat (ENC-146 a): resultats, adjunts i
-fotos. I la fitxa de projecte (T-M02-20b; AC14; CA-M02-21; RN-M02-23).
+"""«Impacte ambiental», pestanya de la fitxa d'una activitat (ENC-146): resultats, comentaris amb
+fitxers i fotos. Amb AC7 i sense AC14, només el fil de comentaris (`comments.py`). I la fitxa de
+projecte (T-M02-20b; AC14; CA-M02-21; RN-M02-23).
 
 Amb «Cons.» (la junta) només es veu; amb edició es registra i es corregeix. El servei
 (`environment.py`) torna a comprovar el permís i les regles. No es publica res.
@@ -14,9 +15,11 @@ Si hi surten menors (P-1050 B, decisió 128; ENC-024), AC14 amb edició diu quin
 i veu si cadascuna té el consentiment d'imatges registrat; la junta («Cons.») només veu si en falta
 algun, sense cap nom."""
 
+import uuid
 from decimal import Decimal
 
 from django import forms
+from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.http import Http404, HttpResponse, HttpResponseForbidden, HttpResponseRedirect
@@ -30,14 +33,15 @@ from django.views.decorators.http import require_GET, require_http_methods, requ
 
 from apps.core import business_settings
 from apps.core.listing import Listing, ListingForm, between, by_label, matches
-from apps.core.permissions import permission_required
+from apps.core.permissions import permission_required, require_perm
 from apps.members import services as people
 from apps.members.roster import to_csv
 
-from .. import environment, environment_photos, research_documents, states
+from .. import comments, environment, environment_photos, research_documents, states
 from ..forms import EnvironmentalResultForm
 from ..models import (
     Activity,
+    ActivityComment,
     EnvironmentalPhoto,
     EnvironmentalProject,
     EnvironmentalSubtype,
@@ -115,13 +119,6 @@ class RetireForm(forms.Form):
     reason = forms.CharField(label=gettext_lazy("Motiu de la retirada"), max_length=300)
 
 
-class AttachmentForm(forms.Form):
-    """R18-15 (P-1111, RN-M02-68): un document privat de la sortida (PDF). Les fotos, a part."""
-
-    title = forms.CharField(label=gettext_lazy("Títol"), max_length=200)
-    document = forms.FileField(label=gettext_lazy("Document (PDF)"))
-
-
 def _environmental(pk):
     activity = get_object_or_404(
         Activity.objects.select_related("outing_type", "project", "place"), pk=pk
@@ -131,27 +128,93 @@ def _environmental(pk):
     return activity
 
 
+def _thread(request, activity, text, error) -> dict:
+    """Els comentaris i, amb AC14, els documents d'abans, per ordre de data (sistema de disseny,
+    §6.46). Dels documents no se'n diu qui els va pujar: només el departament."""
+    user = request.user
+    withdraws = can(user, ENVIRONMENT)
+
+    def row(kind, item, autor, data, text, fitxers):
+        return {
+            "id": f"{kind}-{item.pk}", "autor": autor, "data": data, "text": text,
+            "fitxers": [
+                {"nom": name, "imatge": file.content_type.startswith("image/"),
+                 "url": reverse("administration:private_file", args=[file.pk])}
+                for name, file in fitxers
+            ],
+            "pot_retirar": withdraws,
+            "retira_url": reverse(f"administration:{kind}_withdraw", args=[activity.pk, item.pk]),
+        }  # fmt: skip
+
+    rows = [
+        row("activity_comment", comment, str(comment.author.person), comment.created_at,
+            comment.text, [(each.name, each.file) for each in comment.files.all()])
+        for comment in comments.for_activity(activity)
+    ]  # fmt: skip
+    if can(user, ENVIRONMENT, write=False):
+        rows += [
+            row("activity_environment_attachment", document, document.department.name,
+                document.uploaded_at, document.title,
+                [(document.file.download_name, document.file)])
+            for document in research_documents.for_activity(activity)
+        ]  # fmt: skip
+    extensions = comments.extensions()
+    return {
+        "comentaris": sorted(rows, key=lambda each: each["data"]),
+        "pot_publicar": comments.can_publish(user, activity),
+        "publicar_url": reverse(
+            "administration:activity_environment", args=[activity.pk, uuid.uuid4()]
+        ),
+        "accept": ",".join(f".{each}" for each in extensions).replace(".jpg", ".jpg,.jpeg"),
+        "ajuda_fitxers": _(
+            "Fins a %(files)s fitxers, de %(mb)s MB cada un com a màxim: %(types)s. Un vídeo, amb "
+            "un enllaç. Res d'això no es publica. No hi posis cap dada de salut."
+        ) % {"files": comments.MAX_FILES, "mb": settings.UPLOAD_MAX_BYTES // (1024 * 1024),
+             "types": ", ".join(extensions)},
+        "text": text,
+        "error": error,
+    }  # fmt: skip
+
+
 @never_cache
-@permission_required(ENVIRONMENT)
 @require_http_methods(["GET", "POST"])
 def results_view(request, pk):
     activity = _environmental(pk)
+    if request.method == "GET":
+        return _tab(request, activity)
+    require_perm(request, ENVIRONMENT, write=True)
+    form = EnvironmentalResultForm(request.POST)
+    if form.is_valid():
+        try:
+            environment.record_results(
+                activity, by=request.user, request=request, **form.service_data()
+            )
+        except ValidationError as error:
+            form.add_error(None, error)
+        else:
+            messages.success(request, _("Resultats desats."))
+            return see_other("administration:activity_environment", activity.pk)
+    return _tab(request, activity, form=form)
+
+
+def _tab(request, activity, *, form=None, text="", error=""):
+    """La pestanya. Els resultats i les fotos, només amb AC14."""
+    if not comments.can_see(request.user, activity):
+        raise Http404
+    context = {
+        "activity": activity,
+        "activity_link": can(request.user, MANAGE, write=False),  # «Resum» demana AC7
+        "fil": _thread(request, activity, text, error),
+        "reads_results": can(request.user, ENVIRONMENT, write=False),
+    }
+    if context["reads_results"]:
+        context |= _results(request, activity, form)
+    return render(request, "activities/environment_results.html", context)
+
+
+def _results(request, activity, form) -> dict:
     result = environment.results_for(activity)
-    editable = environment.can_record(activity) and can(request.user, ENVIRONMENT)
-    form = None
-    if request.method == "POST":
-        form = EnvironmentalResultForm(request.POST)
-        if form.is_valid():
-            try:
-                environment.record_results(
-                    activity, by=request.user, request=request, **form.service_data()
-                )
-            except ValidationError as error:
-                form.add_error(None, error)
-            else:
-                messages.success(request, _("Resultats desats."))
-                return see_other("administration:activity_environment", activity.pk)
-    elif editable:
+    if form is None and environment.can_record(activity) and can(request.user, ENVIRONMENT):
         initial = {"species": "", "observations": ""}
         if result is not None:
             grams = result.waste_grams
@@ -159,19 +222,13 @@ def results_view(request, pk):
                        "species": result.species, "observations": result.observations}  # fmt: skip
         form = EnvironmentalResultForm(initial=initial)
     context = {
-        "activity": activity,
         "result": result,
         "kilos": environment.kilos(result.waste_grams) if result else "",
-        "form": form if editable or request.method == "POST" else None,
+        "form": form,
         "not_yet": not environment.can_record(activity),
         # El primer dia que es pot marcar com a feta (RN-M02-20), si encara no ha arribat
         "results_from": day if (day := states.last_day(activity)) > timezone.localdate() else None,
-        "attachments": research_documents.for_activity(activity),
-        "activity_link": can(request.user, MANAGE, write=False),  # «Resum» demana AC7
     }
-    context["can_withdraw"] = can(request.user, ENVIRONMENT)
-    if research_documents.can_attach(activity) and context["can_withdraw"]:
-        context["attachment_form"] = AttachmentForm()
     if environment_photos.enabled():
         writer = can(request.user, ENVIRONMENT)
         context["photos"] = list(environment_photos.photos_for(activity))
@@ -189,7 +246,7 @@ def results_view(request, pk):
             for photo in context["photos"]:
                 photo.retire_form = RetireForm(auto_id=f"retira-{photo.pk}-%s")
                 photo.reauthorise_form = ReauthoriseForm(auto_id=f"reautoritza-{photo.pk}-%s")
-    return render(request, "activities/environment_results.html", context)
+    return context
 
 
 @never_cache
@@ -237,29 +294,41 @@ def photo_upload_view(request, pk):
 
 
 @never_cache
+@require_POST
+def comment_publish_view(request, pk, submission):
+    """ENC-146 (RN-M02-68): AC14 o AC7 amb «Sí»; el permís i els fitxers els mira el servei. Si
+    alguna cosa falla, no es desa res i el text escrit es queda al formulari."""
+    activity = _environmental(pk)
+    text = request.POST.get("text", "")
+    try:
+        comments.publish(
+            activity, by=request.user, text=text, uploads=request.FILES.getlist("fitxers"),
+            submission=submission, request=request,
+        )  # fmt: skip
+    except ValidationError as error:
+        message = " ".join(error.messages)
+        if comments.can_publish(request.user, activity):
+            return _tab(request, activity, text=text, error=message)
+        messages.error(request, message)  # cancel·lada: ja no hi ha formulari on dir-ho
+    else:
+        messages.success(request, _("Comentari publicat."))
+    return see_other("administration:activity_environment", activity.pk)
+
+
+@never_cache
 @permission_required(ENVIRONMENT, write=True)
 @require_POST
-def attachment_upload_view(request, pk):
-    """R18-15 (P-1111, RN-M02-68): un adjunt privat de la sortida (PDF, xifrat), amb AC14 amb
-    edició. S'obre per la vista de fitxers privats, que torna a comprovar AC14; no es publica."""
+def comment_withdraw_view(request, pk, comment_id):
     activity = _environmental(pk)
-    form = AttachmentForm(request.POST, request.FILES)
-    if form.is_valid():
-        data = form.cleaned_data
-        try:
-            research_documents.upload(
-                data["document"],
-                title=data["title"],
-                activity=activity,
-                by=request.user,
-                request=request,
-            )
-        except ValidationError as error:
-            messages.error(request, " ".join(error.messages))
-        else:
-            messages.success(request, _("Adjunt desat."))
+    comment = get_object_or_404(ActivityComment, pk=comment_id, activity=activity)
+    try:
+        comments.withdraw(
+            comment, by=request.user, reason=request.POST.get("motiu"), request=request
+        )
+    except ValidationError as error:
+        messages.error(request, " ".join(error.messages))
     else:
-        messages.error(request, " ".join(e for errors in form.errors.values() for e in errors))
+        messages.success(request, _("Comentari retirat."))
     return see_other("administration:activity_environment", activity.pk)
 
 
@@ -270,7 +339,7 @@ def attachment_withdraw_view(request, pk, document_id):
     """ENC-078 (P-1133 C): retira un adjunt de la sortida, amb motiu. El fitxer no s'esborra."""
     activity = _environmental(pk)
     document = get_object_or_404(ResearchDocument, pk=document_id, activity=activity)
-    form = RetireForm(request.POST)
+    form = RetireForm({"reason": request.POST.get("motiu")})  # el camp de la peça del fil
     try:
         if not form.is_valid():
             raise ValidationError(_("Cal el motiu de la retirada, de 300 caràcters com a màxim."))
