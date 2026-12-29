@@ -1006,6 +1006,26 @@ Peces: `core/_passos.html` (`passos`, `etiqueta`) i `core/inscripcio/_material.h
 
 **Impressió:** en imprimir una pantalla no surt cap navegació (barra lateral, pestanyes ni barra del mòbil) i el contingut fa servir tota l'amplada (`comptes.css`).
 
+### 6.48 La graella de material d'una activitat (ENC-150, decisió 134)
+
+Peça: `equipment/_graella_material.html` amb `graella`; cal `material.css`. Mostra, amb dades inventades: `/en-construccio/material-graella/`. Dibuix: `design/wireframes/millores-2026-12/f4.png`.
+
+- **Què es veu:** les accions en bloc i la llista de lloguer a dalt; a sota, una fila per participant i una columna per tipus de material. Amb molts tipus, a partir de 600 px la graella es desplaça de costat (la regió rep el focus del teclat) i el nom es queda a l'esquerra. A 390 px, una targeta per participant.
+- **Cel·la:** l'estat sempre amb paraules, i el color només l'acompanya: «Propi»; «Club» amb el codi i la talla (fons `--c-ok-fons`); «Centre» amb la talla o les unitats (`--c-info-fons`); «! Per assignar» (barra ambre: el daurat ple és només per a l'acció principal, P-981 A); «? Sense resposta» (vora discontínua); «—» si no el demana, que el lector de pantalla diu amb paraules. Amb `url`, la cel·la és un enllaç que s'obre a la finestra comuna (§6.39) i porta el tipus i el participant al nom accessible.
+- **Buit:** «Aquesta activitat no demana cap material.» o «Aquesta activitat encara no té cap participant confirmat.» **Carregant:** la pinta el servidor. **Error:** `avis avis-error` a dalt (una acció en bloc que falla no desa res).
+- **Permisos:** la peça només pinta el que rep; les accions i els `url` hi són només si el compte els pot fer.
+
+### 6.49 Les llistes de material i la tria en inscriure's (ENC-148, decisions 134 i 138)
+
+Peces: `equipment/_llista_material.html` amb `llista` (cal `material.css`) i `core/inscripcio/_material_tria.html` amb `material` (cal `inscripcio.css`). Mostres: `/en-construccio/material-llista/` i `/en-construccio/inscripcio-passos/`. Dibuix: `design/wireframes/millores-2026-12/f3.png`.
+
+- **Llista:** les llistes a un costat (la triada, amb `aria-current` i fons fosc) i, a l'altre, «Parteix de» i una línia per material: què és, quantitat i d'on ve. A 390 px, les llistes a dalt i cada línia apilada.
+- **Línia pròpia:** «Obligatori / Opcional» (`segmentat`), la quantitat i «Treu». **Línia heretada:** només es llegeix (pastilla «● Obligatori» o «○ Opcional») i porta l'enllaç a la llista d'on ve; no té «Treu», perquè una llista filla les rep totes (decisió 138).
+- **Fila nova:** «Afegeix material» demana una fila a sota de l'última, sense sortir de la pantalla.
+- **En inscriure's:** a cada obligatori, «El porto / El necessito» amb la talla o els litres; a cada opcional, la casella «el vull» (i la talla a sota, si en té). Amb `sense_preu`, cap import. La fan servir la inscripció presencial (§6.47) i la del soci.
+- **Buit:** «Encara no hi ha cap llista.», «Aquesta llista encara no té material.» o «Aquesta activitat no demana cap material.» **Carregant:** la pinta el servidor. **Error:** `avis avis-error` a dalt (un cercle entre llistes, un repetit) i, en inscriure's, a la fila.
+- **Permisos:** sense `pot_editar` no surt cap camp ni cap botó. La peça no és cap control: el servidor ho torna a comprovar.
+
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.
 - El **selector de tema** és un control segmentat de tres opcions, **Sistema / Clar / Fosc** (◐ ○ ●), fet amb botons de ràdio dins d'un `fieldset` amb la llegenda «Tema». Funciona amb el teclat (Tab i fletxes). Cada opció es veu de 32 px d'alt, però té una àrea tàctil de 44 × 44 px (§4). Als prototips, al mòbil només es veuen les icones (el text continua disponible per al lector de pantalla) i a partir de tauleta, la icona i el text. **A la plataforma (T-M01-45), la capçalera de comptes, socis i administració mostra la icona i el text a totes les mides**, com demana la revisió de pantalles; a 320 px el selector passa a la seva fila (`comptes.css`).

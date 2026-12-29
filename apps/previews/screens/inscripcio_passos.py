@@ -29,7 +29,10 @@ CONTEXT = {
             _row(4, _("Màscara"), "own"),
             _row(5, _("Aletes"), "own"),
         ],
-        "opcional": [{"id": 6, "nom": _("Llanterna"), "preu_centims": 300, "triat": True}],
+        "opcional": [
+            {"id": 6, "nom": _("Llanterna"), "preu_centims": 300, "triat": True},
+            {"id": 7, "nom": _("Guants"), "preu_centims": 200, "mida_tipus": "size", "mida": ""},
+        ],
         "resum": {
             "linies": [
                 {"concepte": _("Inscripció"), "centims": 3800},
