@@ -1211,3 +1211,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-165 (c1)](ENC-165c1.md) | El calendari de l'administració, de quatre en quatre setmanes | 29/12/2026 05:43 | 3ee6b04a | 500 unitàries i 3 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [ENC-165 (c2)](ENC-165c2.md) | Canviar una activitat de data des del calendari, arrossegant o amb un botó | 29/12/2026 06:36 | 590bf111 | 2.951 unitàries i 7 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [ENC-146 (a)](ENC-146b.md) | La pestanya «Impacte ambiental» de l'activitat | 29/12/2026 07:00 | 707af19d | 833 unitàries i 16 de navegador (les dels fitxers tocats) | [A comprovar] |
+| [ENC-147 (a)](ENC-147.md) | Projectes i documents, pestanyes de «Medi ambient» | 29/12/2026 07:44 | 7966093a | 237 unitàries i 13 de navegador (les dels fitxers tocats) | [A comprovar] |
