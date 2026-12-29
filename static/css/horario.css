@@ -31,7 +31,7 @@
   animation: horario-entra var(--m-panell) var(--m-corba) both;
 }
 .horario-acte strong { font-size: var(--t-s); line-height: var(--a-titol); }
-.horario-acte .estat { white-space: normal; }
+.horario-acte .estat, .horario-dia .estat { white-space: normal; }  /* també el dia tancat */
 .horario-acte.es-xoc { border-color: var(--c-avis); box-shadow: inset var(--v-activa) 0 0 var(--c-avis); }
 .horario-dades { font-size: var(--t-s); color: var(--c-text-2); font-variant-numeric: tabular-nums; }
 .horario-buit { font-size: var(--t-s); color: var(--c-text-2); }

@@ -67,6 +67,11 @@ def test_the_week_the_clashes_and_the_day(page, live_server, transactional_db, r
     assert all(
         cards.nth(i).evaluate("c => c.scrollWidth <= c.clientWidth") for i in range(cards.count())
     )
+    # ENC-143: un nom de festiu llarg parteix línia dins de la columna del dia.
+    closed = days.nth(0).locator(":scope > p .estat")
+    closed.evaluate("e => e.lastChild.textContent = ' Dilluns de Pasqua Granada inventada'")
+    assert closed.evaluate("e => e.getBoundingClientRect().right"
+                           " <= e.closest('li').getBoundingClientRect().right + 1")
     page.set_viewport_size({"width": 390, "height": 844})
     settle(page)
     assert days.nth(1).bounding_box()["y"] > days.nth(0).bounding_box()["y"]

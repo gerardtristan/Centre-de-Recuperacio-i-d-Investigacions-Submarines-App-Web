@@ -51,16 +51,10 @@ STANDALONE = {
     # ENC-170: el calendari d'un camp de data, en una finestra; i el text de sota, un fragment.
     "administration:calendar_month",
     "administration:calendar_day",
-    # ENC-165: el calendari, fins que tingui la seva entrada al menú (DISSENY); llavors, treure-les.
-    "administration:activity_calendar",
-    "administration:activity_calendar_day",
-    "administration:activity_calendar_month",
     "administration:previews:calendari_administracio",  # ENC-165: només hi redirigeix
     "administration:previews:reassignar",  # ENC-165: el mateix
     "administration:previews:calendari_mes",
     "administration:previews:moure_activitat",
-    "administration:activity_move",  # ENC-165 (c), des del mes, a la finestra comuna
-    "administration:session_reassign",  # ENC-165 (b), des d'un dia del calendari
     "administration:notice_read",  # ENC-004, només POST, des de la safata
     "administration:notices_read_all",  # ENC-059, només POST, des de la safata
     "administration:notice_remove",  # ENC-127, només POST, des de la safata
@@ -149,6 +143,40 @@ def test_screens_opened_from_an_activity_mark_its_list(login_as, make_admin):  #
         response = client.get(reverse(f"administration:{name}", args=[activity.pk]))
         assert response.status_code == 200, name
         assert current in response.content.decode(), name
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize(
+    ("without", "shown"), [((), True), (("activities.attendance.record",), False)]
+)
+def test_the_calendar_entry_needs_ac7_or_ac9(login_as, make_admin, without, shown):  # noqa: F811
+    """ENC-143: la segona d'«Activitats»; a l'instructor li arriba per AC9, sense AC7."""
+    admin = make_admin("instructor", without=without)
+    response = login_as(admin, AREA_ADMIN).get(reverse("administration:home"))
+    link = f'href="{reverse("administration:activity_calendar")}"'
+    assert (link in response.content.decode()) is shown
+
+
+def test_every_calendar_screen_hangs_from_the_calendar():
+    """ENC-165: setmana, quatre setmanes, dia, moure i reassignar marquen «Calendari»."""
+    children = {name: kids for name, _label, kids in ENTRIES}["administration:activity_calendar"]
+    assert set(children) == {
+        "administration:activity_calendar_month",
+        "administration:activity_calendar_day",
+        "administration:activity_move",
+        "administration:session_reassign",
+    }
+
+
+@pytest.mark.django_db
+def test_the_day_of_the_calendar_marks_it(login_as, make_admin):  # noqa: F811
+    response = login_as(make_admin("administrator"), AREA_ADMIN).get(
+        reverse("administration:activity_calendar_day")
+    )
+    nav = response.context["admin_nav"]
+    assert [str(e.label) for e in nav.entries if e.current] == ["Calendari"]
+    group = next(g for g in nav.groups if str(g.label) == "Activitats")
+    assert [str(e.label) for e in group.entries][:2] == ["Activitats", "Calendari"]
 
 
 @pytest.mark.django_db
