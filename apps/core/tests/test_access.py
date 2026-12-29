@@ -108,6 +108,9 @@ PUBLIC_ROUTES = {
     "payments:guest_pay_transfer",
     "payments:guest_status",
     "payments:guest_receipt",
+    # Resposta del convidat a un preu del material que puja (ENC-151 b): només POST, amb
+    # el mateix enllaç obert i només el material del seu càrrec; sense, a `core:guest`.
+    "equipment:guest_price_answer",
 }
 
 SAMPLE_VALUES = {
