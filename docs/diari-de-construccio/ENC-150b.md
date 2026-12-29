@@ -23,6 +23,14 @@ Encàrrec: [ENC-150](../plans/millores-2026-12/lot-f.md#enc-150) (decisió [134]
 ## Problemes trobats
 - Una prova d'una altra pantalla (les peces que no es poden lliurar) encara buscava els botons a la graella. Corregida a la primera part.
 
+## Després de la revisió (18:17, 13770c90; 897 unitàries i 19 de navegador)
+- **El bloc assigna totes les unitats que falten**, no una per persona. Amb les peces del club, el que no hi cap es queda per assignar.
+- **Una activitat cancel·lada o tancada econòmicament no té bloc.** Es torna a mirar en desar, amb l'activitat bloquejada. Una de finalitzada, sí.
+- **«Ja no el vol», en treure un material.** És una casella nova: qui la té marcada queda fora del bloc fins que algú n'hi assigna una altra a mà.
+- **El text dels càrrecs és exacte.** Amb preu zero no parla de càrrecs, i diu qui no rebrà l'avís perquè no té correu.
+- **Si falla l'avís d'una sola persona**, no queda cap assignació, càrrec, enllaç ni correu.
+- Trobat: el tancament d'una activitat dona per bona una sola unitat encara que en calguin dues ([P-1358](../decisions/pendents.md)).
+
 ## Seguretat i privacitat
 Cap permís nou: cal poder assignar material a aquella activitat, i el servidor ho torna a comprovar en desar. Els preus només els veu qui ja els veia; el cost del centre no surt enlloc. Si es desfà la transacció, tampoc surt cap correu.
 
@@ -35,6 +43,9 @@ Cap permís nou: cal poder assignar material a aquella activitat, i el servidor 
 ![Peces del club, 390 px](captures/2026-12-29_1610_ENC-150b_bloc-club-390.png)
 ![Lloguer al centre, 1280 px](captures/2026-12-29_1610_ENC-150b_bloc-centre-1280.png)
 ![Lloguer al centre, 390 px](captures/2026-12-29_1610_ENC-150b_bloc-centre-390.png)
-![La graella, un cop fet, 1280 px](captures/2026-12-29_1610_ENC-150b_bloc-fet-1280.png)
+![La graella, un cop fet, 1280 px](captures/2026-12-29_1817_ENC-150b_bloc-fet-1280.png)
+![La graella, un cop fet, 390 px](captures/2026-12-29_1817_ENC-150b_bloc-fet-390.png)
+![Treure un material, 1280 px](captures/2026-12-29_1817_ENC-150b_ja-no-el-vol-1280.png)
+![Treure un material, 390 px](captures/2026-12-29_1817_ENC-150b_ja-no-el-vol-390.png)
 
 *29/12/2026 16:10 (Europa/Madrid) · local, dades inventades · commit 8dc78e72*
