@@ -1,0 +1,12 @@
+{% extends "base_admin.html" %}
+{% load i18n static %}
+{% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/material.css' %}">{% endblock %}
+{% block content %}
+  {# ENC-148 (design-system §6.49): la peça amb dades inventades. En construcció: res no es desa. #}
+  <section class="en-construccio-bloc" aria-describedby="ec-llista">
+    {% include "_en_construccio.html" with id="ec-llista" %}
+    {% include "equipment/_llista_material.html" %}
+  </section>
+{% endblock %}
