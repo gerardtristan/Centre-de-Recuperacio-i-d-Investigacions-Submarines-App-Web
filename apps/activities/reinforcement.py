@@ -255,19 +255,28 @@ def open_proposals():
     )
 
 
+def sees_courses(account) -> bool:
+    """Qui pot obrir les classes de reforç d'algun curs (AC11 o AC10b): veu «Reforços» (ENC-143)."""
+    return permissions.can(account, permissions.REINFORCEMENT_DECIDE) or permissions.can(
+        account, permissions.REINFORCEMENT_PROPOSE, write=False
+    )
+
+
 def courses_to_decide(account):
-    """Els cursos amb alguna proposta per resoldre (ENC-029): «Cursos i sortides» amb el filtre
-    «Amb reforç per resoldre». Demana AC7, com la llista, i AC11, que és qui les resol."""
-    if not (
-        permissions.can(account, permissions.MANAGE, write=False)
-        and permissions.can(account, permissions.REINFORCEMENT_DECIDE)
-    ):
-        return Activity.objects.none()
-    return Activity.objects.filter(pk__in=open_proposals().values("enrolment__activity"))
+    """Els cursos amb alguna proposta per resoldre: el llistat «Reforços» (ENC-143). Els mateixos
+    que el compte pot obrir: amb AC11, tots; amb AC10b, els de les seves sessions."""
+    courses = Activity.objects.filter(pk__in=open_proposals().values("enrolment__activity"))
+    if permissions.can(account, permissions.REINFORCEMENT_DECIDE):
+        return courses
+    own = permissions.sessions_for(account, permissions.REINFORCEMENT_PROPOSE, write=False)
+    return courses.filter(pk__in=own.filter(cancelled=False).values("activity"))
 
 
 def to_decide_count(account) -> int:
-    """Cua de feina de l'Inici (ENC-029): cursos, com les files de la llista, i no propostes."""
+    """Cua de feina de l'Inici (ENC-029), de qui les resol (AC11): cursos, com les files de
+    «Reforços», i no propostes."""
+    if not permissions.can(account, permissions.REINFORCEMENT_DECIDE):
+        return 0
     return courses_to_decide(account).count()
 
 

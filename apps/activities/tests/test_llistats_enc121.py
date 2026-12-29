@@ -52,18 +52,20 @@ def activities(manager, login_as):
     Place.objects.filter(pk=reef.pk).update(name="Cala Àgata (inventada)")
     for title, make, day, status, place in (
         ("Bateig de març", an_outing, D(2027, 3, 1), "draft", reef),
+        ("Matinal d'apnea", an_outing, D(2027, 1, 10), "open", None),
         ("Curs d'apnea", a_course, D(2027, 1, 10), "open", None),
         ("Àncora i cap", an_outing, D(2027, 2, 5), "cancelled", reef),
     ):
         activity = make(manager, title=title)
         Activity.objects.filter(pk=activity.pk).update(
             starts_on=day, ends_on=day, status=status, place=place,
+            place_text="" if place or make is a_course else "Local inventat",
             cancellation_reason="Motiu inventat." if status == "cancelled" else "",
         )  # fmt: skip
     client = login_as(manager, AREA_ADMIN)
 
-    def titles(method="get", headers=None, **data):
-        response = getattr(client, method)(ACTIVITIES, data, headers=headers)
+    def titles(method="get", headers=None, url=ACTIVITIES, **data):
+        response = getattr(client, method)(url, data, headers=headers)
         return found(response, lambda activity: activity.title)
 
     return titles
@@ -78,14 +80,14 @@ def test_activities_search_by_title_and_place(activities):
 
 
 def test_activities_dates_order_and_filters(activities):
-    live = ["Curs d'apnea", "Bateig de març"]
+    live = ["Matinal d'apnea", "Bateig de març"]
     assert activities() == live  # per data d'inici, sense les fetes ni les cancel·lades
-    assert activities(estat="totes") == ["Curs d'apnea", "Àncora i cap", "Bateig de març"]
+    assert activities(estat="totes") == ["Matinal d'apnea", "Àncora i cap", "Bateig de març"]
     assert activities(estat="cancelled") == ["Àncora i cap"]
-    assert activities(classe="course") == ["Curs d'apnea"]
+    assert activities(url=reverse("administration:courses")) == ["Curs d'apnea"]
     assert activities(des_de="2027-03-01", fins_a="2027-03-01") == ["Bateig de març"]
     assert activities(ordre="-inici") == live[::-1]
-    assert activities(ordre="titol", estat="totes")[-1] == "Curs d'apnea"
+    assert activities(ordre="titol", estat="totes")[-1] == "Matinal d'apnea"
     assert activities(ordre="cost") == live
 
 
@@ -181,10 +183,9 @@ def closed_leaves(login_as, secretary, leaves):
 @pytest.mark.parametrize(
     ("listing", "data", "expected"),
     [  # per l'etiqueta que es llegeix, no pel codi; sense lloc, al final en tots dos sentits
-        ("activities", {"ordre": "estat"}, ["Àncora i cap", "Bateig de març", "Curs d'apnea"]),
-        ("activities", {"ordre": "classe"}, ["Curs d'apnea", "Bateig de març", "Àncora i cap"]),
-        ("activities", {"ordre": "lloc"}, ["Bateig de març", "Àncora i cap", "Curs d'apnea"]),
-        ("activities", {"ordre": "-lloc"}, ["Àncora i cap", "Bateig de març", "Curs d'apnea"]),
+        ("activities", {"ordre": "estat"}, ["Àncora i cap", "Bateig de març", "Matinal d'apnea"]),
+        ("activities", {"ordre": "lloc"}, ["Bateig de març", "Àncora i cap", "Matinal d'apnea"]),
+        ("activities", {"ordre": "-lloc"}, ["Àncora i cap", "Bateig de març", "Matinal d'apnea"]),
         ("pending", {"ordre": "estat"}, ["Núria", "Àlex", "Biel"]),
         ("closed_leaves", {"ordre": "estat"}, ["Acceptada", "Ja no cal", "Refusada"]),
     ],

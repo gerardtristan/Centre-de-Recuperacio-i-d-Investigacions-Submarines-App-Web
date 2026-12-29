@@ -51,4 +51,5 @@
   {% empty %}
     <p>{% translate "Cap proposta de reforç en aquest curs." %}</p>
   {% endfor %}
+  <p class="enllacos"><a href="{% url 'administration:reinforcements' %}">{% translate "Tornar als reforços" %}</a></p>
 {% endblock %}

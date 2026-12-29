@@ -12,6 +12,7 @@ from playwright.sync_api import expect
 
 from apps.activities import catalogue, services
 from apps.activities.models import OutingType
+from apps.activities.tests.helpers import a_course
 
 from .conftest import login_admin, make_admin, menu_entry
 
@@ -33,9 +34,21 @@ def test_manager_finds_an_outing_and_opens_its_page(page, live_server, transacti
         price_member_cents=5000, price_non_member_cents=6000,
         price_override_note="Barca més cara (inventat).",
     )  # fmt: skip
+    a_course(manager, title="Curs inventat d'estiu")
 
     login_admin(page, live_server.url, manager.login)
-    entry = menu_entry(page, "Cursos i sortides")
+    courses = menu_entry(page, "Cursos")  # ENC-143: cada classe, al seu llistat
+    courses.click()
+    expect(courses).to_have_attribute("aria-current", "page")
+    table = page.get_by_role("table", name="Cursos")
+    expect(table).to_contain_text("Curs inventat d'estiu")
+    expect(table).not_to_contain_text("Sortida inventada a la cala")
+    review("cursos-llistat")
+    page.get_by_role("link", name=re.compile(r"^Fitxa")).click()
+    expect(courses).to_have_attribute("aria-current", "page")
+    page.get_by_role("link", name="Tornar als cursos").click()
+
+    entry = menu_entry(page, "Activitats")
     entry.click()
     expect(page).to_have_url(f"{live_server.url}{reverse('administration:activities')}")
     expect(entry).to_have_attribute("aria-current", "page")

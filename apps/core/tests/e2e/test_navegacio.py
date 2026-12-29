@@ -151,6 +151,7 @@ def test_admin_menu_groups_and_tablet_rail(page, live_server, review):
     expect(groups.locator("summary")).to_have_text(
         [
             "Persones",
+            "Cursos",
             "Activitats",
             "Material",  # T-DX-322
             "Cobraments",
