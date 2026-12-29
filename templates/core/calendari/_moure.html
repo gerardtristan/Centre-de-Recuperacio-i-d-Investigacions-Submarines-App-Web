@@ -1,0 +1,37 @@
+{% load i18n %}{# ENC-165 (c), canviar una activitat de data (design-system §6.45; es porta a la finestra comuna, §6.39). `moure`: {titol, data (date, la nova), mirar_url, accio_url (buit: no es pot desar), mirat (ja s'ha calculat què passarà per a `data`), avisats (text), xocs: [text], material: [text], cal_motiu (hi ha inscrits), versio, error}. «Mira què passarà» va amb htmx des del botó: no és cap enviament, i la finestra comuna només en deixa passar un, el de confirmar. El servidor torna a comprovar el permís, la versió, l'estat i els xocs en desar. #}
+<div data-dialeg-contingut>
+  <h2 id="moure-titol">{% blocktranslate with title=moure.titol %}Canvia la data de «{{ title }}»{% endblocktranslate %}</h2>
+  {% if moure.error %}<p class="avis avis-error" role="alert">{{ moure.error }}</p>{% endif %}
+  <form class="formulari" method="get" action="{{ moure.mirar_url }}">
+    <div class="camp">
+      <label for="moure-data">{% translate "Nova data" %}</label>
+      <input type="date" id="moure-data" name="data" value="{{ moure.data|date:'Y-m-d' }}" required>
+    </div>
+    <button type="submit" class="boto" id="moure-mira" hx-get="{{ moure.mirar_url }}" hx-include="closest form" hx-target="closest [data-dialeg-contingut]" hx-select="[data-dialeg-contingut]" hx-swap="outerHTML ignoreTitle:true">{% translate "Mira què passarà" %}</button>
+  </form>
+  {% if moure.mirat %}
+  <div class="moure-consequencies">
+    <h3 tabindex="-1" autofocus>{% blocktranslate with date=moure.data|date:"l j/m"|lower %}Si passa a {{ date }}{% endblocktranslate %}</h3>
+    <p>{{ moure.avisats }}</p>
+    {% if moure.xocs %}
+      <div class="avis avis-avis"><strong>{% translate "Xocs" %}</strong><ul>{% for x in moure.xocs %}<li>{{ x }}</li>{% endfor %}</ul></div>
+    {% else %}
+      <p>{% translate "Cap xoc." %}</p>
+    {% endif %}
+    {% if moure.material %}<ul>{% for m in moure.material %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
+    <form class="formulari" method="post" action="{{ moure.accio_url }}">
+      {% csrf_token %}
+      <input type="hidden" name="data" value="{{ moure.data|date:'Y-m-d' }}">
+      <input type="hidden" name="versio" value="{{ moure.versio }}">
+      {% if moure.cal_motiu %}
+        <div class="camp">
+          <label for="moure-motiu">{% translate "Motiu" %}</label>
+          <textarea id="moure-motiu" name="motiu" rows="2" required aria-describedby="moure-motiu-ajuda"></textarea>
+          <p class="ajuda" id="moure-motiu-ajuda">{% translate "Queda al registre d'activitat." %}</p>
+        </div>
+      {% endif %}
+      <div class="accions"><button type="submit" class="boto boto-principal"{% if not moure.accio_url %} disabled{% endif %}>{% translate "Canvia la data" %}</button></div>
+    </form>
+  </div>
+  {% endif %}
+</div>
