@@ -9,6 +9,7 @@ i 058). `on_charge_paid` marca la comanda com a pagada i la secretaria (P21), co
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Case, F, Value, When
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -21,6 +22,7 @@ from . import cards
 from . import settings as member_settings
 from .models import PhysicalCardOrder
 
+KIND = Charge.Kind.CARD
 ORIGIN = "members.card"
 ORDERED = "members.card.physical_ordered"
 PAID = "members.card.physical_paid"
@@ -37,6 +39,21 @@ def card_number(card) -> str | None:
     if card is None or not enabled():
         return None
     return f"{card.member.member_number}-{card.version}"
+
+
+def shown_concept(charge, names) -> str:
+    """P-1295 (B; decisió 137): el concepte del càrrec, per a l'administració. El del carnet físic
+    porta el número de soci, que identifica la persona: sense P4 (`names`), només «Carnet físic».
+    El càrrec desat no canvia. A les plantilles, `{% concepte charge %}` (`fitxes`)."""
+    return charge.concept if names or charge.kind != KIND else str(KIND.label)
+
+
+def concept_field(path, names):
+    """`shown_concept` per buscar-hi i ordenar-hi; `path`, el camí del càrrec (`"charge__"`)."""
+    concept = F(f"{path}concept")
+    if names:
+        return concept
+    return Case(When(**{f"{path}kind": KIND}, then=Value(str(KIND.label))), default=concept)
 
 
 def offer() -> dict | None:
@@ -77,7 +94,7 @@ def order(member, *, by, request=None) -> PhysicalCardOrder:
     with transaction.atomic():
         charge = core_charges.create_charge(
             loaded.person,
-            kind=Charge.Kind.CARD,
+            kind=KIND,
             amount_cents=terms["price_cents"],
             concept=_("Carnet físic %(number)s") % {"number": card_number(card)},
             origin=ORIGIN,

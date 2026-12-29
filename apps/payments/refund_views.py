@@ -41,6 +41,7 @@ from apps.core.permissions import has_perm, permission_required
 from apps.core.views.roles import CODE_USED, ConfirmForm
 from apps.licences import services as licences
 from apps.licences.models import LicenceRefundProposal
+from apps.members.physical_cards import concept_field
 
 from . import refunds
 from .listings import search
@@ -236,14 +237,17 @@ REFUND_ORDERS = {"data": ["created_at", "tipus"], "import": ["amount_cents", "ti
 
 def _found(data, *, names, references):
     """Les files dels filtres, de les quatre taules juntes: el tipus, la clau i el que ordena. El
-    nom del pagador només es busca amb P4; la referència d'una transferència, amb T1."""
+    nom del pagador i el número d'un carnet físic (P-1295) només es busquen amb P4; la referència
+    d'una transferència, amb T1."""
     found = []
     for kind, path in LISTED.items():
         if data.get("tipus") in ("", None, kind):
             rows = search(
-                waiting(kind).filter(between(data, "created_at__date")),
+                waiting(kind)
+                .filter(between(data, "created_at__date"))
+                .alias(shown_concept=concept_field(path, names)),
                 data.get("q"),
-                f"{path}concept",
+                "shown_concept",
                 person=f"{path}person__" if names else None,
                 amount="amount_cents",
                 charges=(lambda pk, path=path: Q(**{f"{path}pk": pk})) if references else None,

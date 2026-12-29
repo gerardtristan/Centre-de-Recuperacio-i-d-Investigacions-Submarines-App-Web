@@ -14,7 +14,7 @@
     <div class="columna-principal">
     <section class="targeta" aria-label="{% translate 'El pagament' %}">
       <dl class="dades-soci">
-        <div><dt>{% translate "Càrrec" %}</dt><dd>{% blocktranslate with concept=charge.concept number=charge.pk %}{{ concept }} (càrrec {{ number }}){% endblocktranslate %}</dd></div>
+        <div><dt>{% translate "Càrrec" %}</dt><dd>{% concepte charge as concept %}{% blocktranslate with number=charge.pk %}{{ concept }} (càrrec {{ number }}){% endblocktranslate %}</dd></div>
         {% if payer %}<div><dt>{% translate "Pagador" %}</dt><dd>{% persona payer %}</dd></div>{% endif %}
         <div><dt>{% translate "Mètode" %}</dt><dd>{{ payment.get_method_display }}</dd></div>
         <div><dt>{% translate "Pagat" %}</dt><dd><span class="import">{{ amount }}</span></dd></div>

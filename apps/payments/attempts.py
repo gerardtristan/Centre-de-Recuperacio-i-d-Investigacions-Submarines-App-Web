@@ -155,17 +155,21 @@ def abandon_waiting_transfer(charge: Charge, by) -> None:
 @transaction.atomic
 def clear_manual_payment(charge: Charge, *, by, deciding=None) -> None:
     """Guarda del pagament a mà (P-12), que la 00 crida abans de crear-lo, amb el càrrec bloquejat
-    (`charges.register_manual_payment_guard`). Una transferència només anunciada queda abandonada si
-    l'extracte no en porta cap línia, ni cap que ho pugui ser (P-1266 A, decisió 133); la resta
-    d'intents, com `ensure_manual_payment_allowed`. Qui la crida posa l'extracte al dia abans de
-    bloquejar el càrrec (`reconciliation.refresh`)."""
+    (`charges.register_manual_payment_guard`). Mai si l'extracte ja en proposa una línia, l'hagin
+    anunciat o no (MAN-76). Una transferència només anunciada queda abandonada si l'extracte
+    tampoc no en porta cap que ho pugui ser (P-1266 A, decisió 133); la resta d'intents, com
+    `ensure_manual_payment_allowed`. Qui la crida posa l'extracte al dia abans de bloquejar
+    el càrrec (`reconciliation.refresh`)."""
     from apps.treasury import reconciliation  # la 04 importa el 05b
 
     waiting = waiting_transfers(charge)
     ensure_manual_payment_allowed(charge, deciding=deciding, ignoring=waiting)
-    if waiting.exists():
-        if reconciliation.may_have_arrived(charge):
-            raise ValidationError(TRANSFER_IN_STATEMENT)
+    announced = waiting.exists()
+    if reconciliation.proposed_charges([charge.pk]) or (
+        announced and reconciliation.may_have_arrived(charge)
+    ):
+        raise ValidationError(TRANSFER_IN_STATEMENT)
+    if announced:
         abandon_waiting_transfer(charge, by)
 
 

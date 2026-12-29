@@ -28,11 +28,11 @@
       <tbody>
         {% for row in rows %}
           <tr>
-            <th scope="row" class="cel-nom">{{ row.charge.concept }}</th>
+            <th scope="row" class="cel-nom">{% concepte row.charge %}</th>
             {% if names %}<td data-etiqueta="{% translate 'Pagador' %}" class="cel-valor">{% persona row.payer %}</td>{% endif %}
             <td data-etiqueta="{% translate 'Què es reenvia' %}" class="cel-valor">{% if row.guest %}{% translate "Enllaç per a qui no té compte" %}{% else %}{% translate "Alternativa de pagament" %}{% endif %}</td>
             <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ row.amount }}</span></td>
-            <td class="cel-accions"><form method="post" class="accions">{% csrf_token %}<button class="boto boto-petit" type="submit" name="carrec" value="{{ row.charge.pk }}">{% translate "Reenvia" %}<span class="visualment-amagat"> · {{ row.charge.concept }}{% if names %} · {{ row.payer }}{% endif %}</span></button></form></td>
+            <td class="cel-accions"><form method="post" class="accions">{% csrf_token %}<button class="boto boto-petit" type="submit" name="carrec" value="{{ row.charge.pk }}">{% translate "Reenvia" %}<span class="visualment-amagat"> · {% concepte row.charge %}{% if names %} · {{ row.payer }}{% endif %}</span></button></form></td>
           </tr>
         {% endfor %}
       </tbody>

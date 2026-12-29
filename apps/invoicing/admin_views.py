@@ -24,8 +24,10 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from apps.core.charges import euros
-from apps.core.permissions import require_perm
+from apps.core.permissions import has_perm, require_perm
 from apps.expenses.views import _cents, _euros
+from apps.members.physical_cards import shown_concept
+from apps.members.roster import LIST as NAMES  # P4
 from apps.treasury.models import Movement
 
 from . import services
@@ -183,11 +185,14 @@ def failed_view(request):
             )
         return _done("administration:invoice_failed")
     S = Invoice.Status
-    invoices = Invoice.objects.filter(status__in=[S.FAILED, S.ABANDONED])
+    names = has_perm(request.user, NAMES)
+    invoices = Invoice.objects.filter(status__in=[S.FAILED, S.ABANDONED]).select_related("charge")
     rows = [
         {
             "invoice": invoice,
-            "concept": ", ".join(line.description for line in invoice.lines.all()),
+            "concept": shown_concept(invoice.charge, names)  # P-1295; la línia en porta el mateix
+            if invoice.charge
+            else ", ".join(line.description for line in invoice.lines.all()),
             "amount": euros(invoice.total_cents),
             "failed": invoice.status == S.FAILED,
         }

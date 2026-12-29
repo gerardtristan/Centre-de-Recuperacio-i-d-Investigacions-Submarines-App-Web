@@ -25,20 +25,22 @@
       </tr>
     </thead>
     <tbody>
-      {% for charge, amount, link in rows %}
+      {% for charge, amount, link, held in rows %}
         <tr>
           <th scope="row" class="cel-nom">{% persona charge.person %}</th>
-          <td data-etiqueta="{% translate 'Concepte' %}">{{ charge.concept }}</td>
+          <td data-etiqueta="{% translate 'Concepte' %}">{% concepte charge %}</td>
           <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ amount }}</span></td>
           <td data-etiqueta="{% translate 'Càrrec' %}">{% if charge.status == "paid" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Pagat" %}</span>{% elif charge.status == "pending" %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {% translate "Pendent" %}</span>{% else %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {% translate "Retornat" %}</span>{% endif %}</td>
           <td data-etiqueta="{% translate 'Enllaç' %}">{% if not link %}<span class="estat estat-neutre"><span aria-hidden="true">–</span> {% translate "Cap" %}</span>{% elif link.revoked_at %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {% translate "Revocat" %}</span>{% elif link.is_live %}<span class="estat estat-ok estat-quota"><span aria-hidden="true">✓</span> {% blocktranslate with date=link.expires_at|date:"d/m/Y" %}Vigent fins al {{ date }}{% endblocktranslate %}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {% translate "Caducat" %}</span>{% endif %}</td>
           <td class="cel-accions">
             <div class="accions">
               {% if charge.status == "pending" %}
-                {% if charge.person.contact_email %}
+                {% if held %}{# MAN-80: el servei tampoc no ho accepta #}
+                  <span class="text-2">{% translate "Té un pagament a revisar: fins que es resolgui, no se'n pot enviar cap enllaç." %}</span>
+                {% elif charge.person.contact_email %}
                   <form method="post" action="{% url 'administration:guest_link_send' charge.pk %}">
                     {% csrf_token %}
-                    <button class="boto boto-petit" type="submit">{% if link %}{% translate "Reenvia" %}{% else %}{% translate "Genera i envia" %}{% endif %}<span class="visualment-amagat">: {{ charge.person }}, {{ charge.concept }}</span></button>
+                    <button class="boto boto-petit" type="submit">{% if link %}{% translate "Reenvia" %}{% else %}{% translate "Genera i envia" %}{% endif %}<span class="visualment-amagat">: {{ charge.person }}, {% concepte charge %}</span></button>
                   </form>
                 {% else %}
                   <span class="text-2">{% translate "Sense correu de contacte" %}</span>
@@ -47,7 +49,7 @@
               {% if link and not link.revoked_at and link.is_live %}
                 {# Mateixa peça desplegable que el rebuig d'una alta (T-M01-14): fa de segon pas. #}
                 <details class="altes-rebuig">
-                  <summary class="boto boto-petit">{% translate "Revoca l'enllaç" %}<span class="visualment-amagat">: {{ charge.person }}, {{ charge.concept }}</span></summary>
+                  <summary class="boto boto-petit">{% translate "Revoca l'enllaç" %}<span class="visualment-amagat">: {{ charge.person }}, {% concepte charge %}</span></summary>
                   <form class="formulari" method="post" action="{% url 'administration:guest_link_revoke' charge.pk %}">
                     {% csrf_token %}
                     <p>{% translate "L'enllaç deixarà de funcionar de seguida. El càrrec no canvia." %}</p>

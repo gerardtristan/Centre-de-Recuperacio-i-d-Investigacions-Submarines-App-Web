@@ -33,11 +33,11 @@
           <tr>
             <th scope="row" class="cel-nom"><time datetime="{{ row.obj.created_at|date:'c' }}">{{ row.obj.created_at|date:"d/m/Y H:i" }}</time></th>
             <td data-etiqueta="{% translate 'Tipus' %}" class="cel-valor">{{ row.label }}</td>
-            <td data-etiqueta="{% translate 'Càrrec' %}" class="cel-valor">{{ row.charge.concept }}</td>
+            <td data-etiqueta="{% translate 'Càrrec' %}" class="cel-valor">{% concepte row.charge %}</td>
             {% if names %}<td data-etiqueta="{% translate 'Pagador' %}" class="cel-valor">{% persona row.payer %}</td>{% endif %}
             <td data-etiqueta="{% translate 'Motiu' %}">{{ row.reason }}</td>
             <td data-etiqueta="{% translate 'Import' %}" class="cel-import"><span class="import">{{ row.amount }}</span></td>
-            <td data-etiqueta="{% translate 'Acció' %}"><a class="boto boto-petit" href="{% url 'administration:payments_refund_decision' row.kind row.obj.pk %}">{% translate "Revisa" %}<span class="visualment-amagat"> · {{ row.label }} · {{ row.charge.concept }}</span></a></td>
+            <td data-etiqueta="{% translate 'Acció' %}"><a class="boto boto-petit" href="{% url 'administration:payments_refund_decision' row.kind row.obj.pk %}">{% translate "Revisa" %}<span class="visualment-amagat"> · {{ row.label }} · {% concepte row.charge %}</span></a></td>
           </tr>
         {% empty %}
           <tr><td colspan="{% if names %}7{% else %}6{% endif %}">{% translate "Cap devolució amb aquests filtres." %}</td></tr>

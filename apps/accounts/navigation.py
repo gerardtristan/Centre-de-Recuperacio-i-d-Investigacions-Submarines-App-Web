@@ -537,6 +537,7 @@ ENTRIES = (
         _("Pagaments"),
         (
             "administration:payments_detail",  # ENC-131
+            "administration:payments_receipt",  # P-1294
             "administration:payments_review_close",
             "administration:payments_charge_review_close",
             "administration:payments_event_review",  # T-DX-266

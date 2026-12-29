@@ -19,6 +19,11 @@ urlpatterns = [
         "pagaments/<int:attempt_id>/", payment_detail_views.payment_view, name="payments_detail"
     ),  # ENC-131: la fitxa d'un intent
     path(
+        "pagaments/<int:attempt_id>/rebut/",
+        payment_detail_views.receipt_view,
+        name="payments_receipt",
+    ),  # P-1294 B (decisió 137)
+    path(
         "pagaments/revisar/<int:attempt_id>/tanca/",
         payment_admin_views.review_close_view,
         name="payments_review_close",
