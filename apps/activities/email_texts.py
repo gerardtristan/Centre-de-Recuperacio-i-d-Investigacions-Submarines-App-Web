@@ -302,8 +302,7 @@ _EMAILS = {
         gettext_lazy(
             "Canvi a «{activitat}»\n\nHola,\n\n"
             "Hi ha canvis a «{activitat}». Ara queda així:\n{dates_i_lloc}\n"
-            "Trobaràs el programa al dia a la fitxa de l'activitat, a «Cursos i sortides» de la "
-            "web del club.\n\n"
+            "Trobaràs el programa al dia a la fitxa de l'activitat, a la web del club.\n\n"
             "Aquest correu només és un avís de la plataforma del club."
         ),
         {

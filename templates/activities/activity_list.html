@@ -1,32 +1,34 @@
 {% extends "base_admin.html" %}
 {% load i18n llistats %}
-{# T-M02-06 (primer tall): llistat d'activitats (AC7). Només dades de l'activitat; cap nom d'inscrit ni cap dada personal. El servidor comprova el permís a la vista; sense, «no trobat». ENC-125: amb AC7 d'edició, «Duplica» a cada fila obre a la finestra comuna el formulari de la fitxa (sense JavaScript, hi porta); el servei torna a demanar el permís. La fila continua portant a la fitxa (`enllac-fila`, B14): «Duplica» és un `boto` i queda per damunt de la capa de la fila. #}
-{% block title %}{% translate "Activitats" %} · C.R.I.S.{% endblock %}
+{# T-M02-06 (primer tall): llistat d'activitats (AC7). Només dades de l'activitat; cap nom d'inscrit ni cap dada personal. El servidor comprova el permís a la vista; sense, «no trobat». ENC-125: amb AC7 d'edició, «Duplica» a cada fila obre a la finestra comuna el formulari de la fitxa (sense JavaScript, hi porta); el servei torna a demanar el permís. ENC-143: la mateixa plantilla fa «Cursos» (`courses`) i «Activitats». La fila continua portant a la fitxa (`enllac-fila`, B14): «Duplica» és un `boto` i queda per damunt de la capa de la fila. #}
+{% block title %}{% if courses %}{% translate "Cursos" %}{% else %}{% translate "Activitats" %}{% endif %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
-    <p class="etiqueta-seccio">{% translate "Activitats" %}</p>
-    <h1>{% translate "Cursos i sortides" %}</h1>
-    <p class="text-2">{% translate "Per defecte, les que encara no s'han fet ni cancel·lat. Una activitat nova es crea en esborrany." %}</p>
+    <p class="etiqueta-seccio">{% if courses %}{% translate "Cursos" %}{% else %}{% translate "Activitats" %}{% endif %}</p>
+    {% if courses %}<h1>{% translate "Cursos" %}</h1>
+    <p class="text-2">{% translate "Per defecte, els que encara no s'han fet ni cancel·lat. Un curs nou es crea en esborrany." %}</p>
+    {% else %}<h1>{% translate "Activitats" %}</h1>
+    <p class="text-2">{% translate "Per defecte, les que encara no s'han fet ni cancel·lat. Una activitat nova es crea en esborrany." %}</p>{% endif %}
   </header>
   {% include "activities/_missatges.html" %}
   <div class="accions">
-    <a class="boto boto-principal" href="{% url 'administration:activity_course_add' %}">{% translate "Curs nou" %}</a>
-    <a class="boto" href="{% url 'administration:activity_outing_add' %}">{% translate "Sortida nova" %}</a>
-    {% if places_link %}<a class="boto boto-text" href="{% url 'administration:places' %}">{% translate "Llocs" %}</a>{% endif %}
+    {% if courses %}<a class="boto boto-principal" href="{% url 'administration:activity_course_add' %}">{% translate "Curs nou" %}</a>
     {% if catalogue_link %}<a class="boto boto-text" href="{% url 'administration:catalogue' %}">{% translate "Catàleg de cursos" %}</a>{% endif %}
+    {% else %}<a class="boto boto-principal" href="{% url 'administration:activity_outing_add' %}">{% translate "Sortida nova" %}</a>{% endif %}
+    {% if places_link %}<a class="boto boto-text" href="{% url 'administration:places' %}">{% translate "Llocs" %}</a>{% endif %}
   </div>
   {% include "core/_llistat_barra.html" %}
-  <p class="llista-resum" id="llistat-resum" role="status">{% blocktranslate count total=listing.page.paginator.count %}{{ total }} activitat{% plural %}{{ total }} activitats{% endblocktranslate %}{% if free_places is not None %} · {% blocktranslate count total=free_places %}{{ total }} plaça lliure{% plural %}{{ total }} places lliures{% endblocktranslate %}{% endif %}</p>
+  <p class="llista-resum" id="llistat-resum" role="status">{% if courses %}{% blocktranslate count total=listing.page.paginator.count %}{{ total }} curs{% plural %}{{ total }} cursos{% endblocktranslate %}{% else %}{% blocktranslate count total=listing.page.paginator.count %}{{ total }} activitat{% plural %}{{ total }} activitats{% endblocktranslate %}{% endif %}{% if free_places is not None %} · {% blocktranslate count total=free_places %}{{ total }} plaça lliure{% plural %}{{ total }} places lliures{% endblocktranslate %}{% endif %}</p>
 
   <div id="llistat" hx-history="false">
   <table class="taula taula-ordenable">
-    <caption class="visualment-amagat">{% translate "Activitats" %}</caption>
+    <caption class="visualment-amagat">{% if courses %}{% translate "Cursos" %}{% else %}{% translate "Activitats" %}{% endif %}</caption>
     <thead>
       <tr>
-        {% translate "Activitat" as title_label %}{% translate "Classe" as kind_label %}{% translate "Dates" as date_label %}{% translate "Lloc" as place_label %}{% translate "Estat" as status_label %}
+        {% if courses %}{% translate "Curs" as title_label %}{% else %}{% translate "Activitat" as title_label %}{% endif %}{% translate "Tipus" as type_label %}{% translate "Dates" as date_label %}{% translate "Lloc" as place_label %}{% translate "Estat" as status_label %}
         {% ordena "titol" title_label %}
-        {% ordena "classe" kind_label %}
+        {% ordena "tipus" type_label %}
         {% ordena "inici" date_label %}
         {% ordena "lloc" place_label %}
         <th scope="col">{% translate "Places" %}</th>
@@ -38,15 +40,15 @@
       {% for activity in listing.page %}
         <tr>
           <th scope="row" class="cel-nom">{{ activity.title }}</th>
-          <td data-etiqueta="{% translate 'Classe' %}"><span class="xip">{{ activity.get_kind_display }}</span></td>
+          <td data-etiqueta="{% translate 'Tipus' %}"><span class="xip">{% if courses %}{{ activity.catalogue_entry.name }}{% else %}{{ activity.outing_type.name }}{% endif %}</span></td>
           <td data-etiqueta="{% translate 'Dates' %}"><span><time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time>{% if activity.ends_on != activity.starts_on %} – <time datetime="{{ activity.ends_on|date:'Y-m-d' }}">{{ activity.ends_on|date:"d/m/Y" }}</time>{% endif %}</span></td>
           <td data-etiqueta="{% translate 'Lloc' %}">{{ activity.place.name|default:"—" }}</td>
           <td data-etiqueta="{% translate 'Places' %}">{{ activity.max_places }}</td>
           <td data-etiqueta="{% translate 'Estat' %}">{% include "activities/_activity_status.html" %}</td>
-          <td class="cel-accions">{% if by_reinforcement %}<a class="boto boto-petit enllac-fila" href="{% url 'administration:reinforcement_list' activity.pk %}">{% translate "Classes de reforç" %}{% else %}<a class="boto boto-petit enllac-fila" href="{% url 'administration:activity_detail' activity.pk %}">{% translate "Fitxa" %}{% endif %}<span class="visualment-amagat">: {{ activity.title }}</span></a>{% if can_duplicate and not by_reinforcement %} <a class="boto boto-petit boto-text" href="{% url 'administration:activity_detail' activity.pk %}?duplica=1#duplica" data-dialeg>{% translate "Duplica" %}<span class="visualment-amagat">: {{ activity.title }}</span></a>{% endif %}</td>
+          <td class="cel-accions"><a class="boto boto-petit enllac-fila" href="{% url 'administration:activity_detail' activity.pk %}">{% translate "Fitxa" %}<span class="visualment-amagat">: {{ activity.title }}</span></a>{% if can_duplicate %} <a class="boto boto-petit boto-text" href="{% url 'administration:activity_detail' activity.pk %}?duplica=1#duplica" data-dialeg>{% translate "Duplica" %}<span class="visualment-amagat">: {{ activity.title }}</span></a>{% endif %}</td>
         </tr>
       {% empty %}
-        <tr><td colspan="7">{% translate "Cap activitat coincideix amb els filtres." %}</td></tr>
+        <tr><td colspan="7">{% if courses %}{% translate "Cap curs coincideix amb els filtres." %}{% else %}{% translate "Cap activitat coincideix amb els filtres." %}{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

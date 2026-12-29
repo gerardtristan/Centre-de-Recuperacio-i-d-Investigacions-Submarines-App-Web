@@ -163,7 +163,7 @@ def test_an_unpaid_reinforcement_is_voided_and_the_course_closes(
     dialog.get_by_role("button", name="Anul·la el càrrec").click()  # sense motiu
     expect(page.get_by_role("alert")).to_contain_text("Per anul·lar un càrrec cal un motiu.")
     expect(page.get_by_role("heading", name="Revisa un càrrec")).to_be_visible()
-    entry = menu_entry(page, "Cursos i sortides")  # ENC-114 (MAN-74): com el marge, d'on s'hi ve
+    entry = menu_entry(page, "Cursos")  # ENC-114 (MAN-74) i ENC-143: un reforç és d'un curs
     expect(entry).to_have_attribute("aria-current", "page")
     review("reforc-anulla")
     page.get_by_label("Motiu per anul·lar-lo").fill("L'alumne no hi va anar (inventat)")

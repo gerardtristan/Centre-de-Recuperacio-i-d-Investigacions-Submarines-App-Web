@@ -370,10 +370,12 @@ def login_visitor(page, base_url, email="visitant.prova@example.org"):
     page.wait_for_load_state()
 
 
-def menu_entry(page, name):
+def menu_entry(page, name, group=None):
     """Una entrada del menú de l'administració, a punt per clicar (T-DX-62): si és dins d'un grup
     plegat, primer s'obre el grup, com faria qui fa servir el menú."""
     sidebar = page.locator("#barra-lateral")
+    if group:  # ENC-143: «Informes» és a dos grups
+        sidebar = sidebar.locator("li.lateral-grup", has=page.locator("summary", has_text=group))
     link = sidebar.get_by_role("link", name=name, exact=True)
     if not link.is_visible():
         # Un enllaç d'un <details> tancat no és a l'arbre d'accessibilitat: el grup, pel text.
