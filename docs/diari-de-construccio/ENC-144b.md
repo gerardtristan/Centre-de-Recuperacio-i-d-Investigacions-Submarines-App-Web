@@ -10,7 +10,7 @@
 - **Una pantalla en lloc de dos formularis.** A la fitxa de l'activitat hi ha el botó «Inscripció presencial». Serveix per a qui ja té fitxa i per a un no soci nou.
 - **El material es pregunta al taulell**, i queda desat amb la inscripció. Abans només el deia qui s'apuntava des del web.
 - **El representant** es demana quan la persona té menys de 14 anys i no és sòcia.
-- **La política de privacitat no l'accepta el club per ningú:** es registra el dia que la persona la va signar en paper.
+- **La política de privacitat no l'accepta el club per ningú:** es registra el dia que la persona la va signar en paper. Fins ara, qui atén marcava una casella en nom seu; el paper és una exigència nova, de l'encàrrec.
 - **Les sessions caducades s'esborren cada hora.** Fins ara no s'esborraven mai.
 
 Regla: [RN-M02-11 i RN-M02-35](../planning.md#M02-7-regles). Encàrrec: [ENC-144](../plans/millores-2026-12/lot-e.md#enc-144), decisió [134](../decisions/134-millores-de-la-plataforma-lots-a-a-j.md). La peça dels passos i del material ja [hi era](ENC-144.md).
