@@ -7,8 +7,9 @@
   5 minuts), que es genera després de comprovar el compte i l'objecte (`can_access`). Sense
   permís, «no trobat».
 - Els tipus d'`ENCRYPTED_KINDS` (documents de justificació de la 051, factures emeses, fotos de
-  titulacions de la 104, fotos de les sortides de medi ambient, la resolució d'un ajut i documents
-  de llicències; T-M09-25a, T-M02-20, T-M09A-20b i ENC-134) es xifren a l'aplicació
+  titulacions de la 104, fotos de les sortides de medi ambient, la resolució d'un ajut, documents
+  de llicències i fitxers dels comentaris d'una activitat; T-M09-25a, T-M02-20, T-M09A-20b, ENC-134
+  i ENC-146) es xifren a l'aplicació
   abans de desar-los, amb la clau pròpia `FILE_ENCRYPTION_KEYS`. No tenen mai URL signada: només
   surten desxifrats per la vista `private_file`, amb `open_decrypted`, que comprova `can_access` i
   deixa cada obertura al registre d'activitat. Els documents de justificació no els torna a obrir
@@ -16,9 +17,11 @@
   no surten per aquí, sinó per la vista del 06, que hi posa la marca d'aigua (RN-M06-29).
 - Clau i identificador aleatoris: cap nom previsible, cap dada personal a la ruta.
 - Els fitxers pujats es comproven pel contingut i per la mida (`validate_upload`; checklist C10).
+  Els de Word, PowerPoint, Excel i LibreOffice només entren si qui crida els demana a `allowed`, i
+  s'obren per comprovar-los (`office_files`; ENC-146).
 - L'exportació RGPD caduca als `GDPR_EXPORT_RETENTION_DAYS` dies i la tasca diària l'esborra.
 - Cada tipus que es desa dins d'una transacció va a la seva carpeta (`KIND_PREFIXES`: comprovants,
-  despeses, titulacions, fotos de l'entorn, documents de recerca i factures emeses); si la
+  despeses, titulacions, fotos de l'entorn, documents de recerca, comentaris…); si la
   transacció es desfà després de desar-ne un, la tasca diària n'esborra el fitxer sense fila
   (`purge_orphan_files`; P-12c, P-900).
 - En un esborrat RGPD, els fitxers de la persona sense obligació legal s'esborren (RN-B8):
@@ -29,7 +32,9 @@
 Fora d'abast ara: els fitxers de cada mòdul (carnet en PDF a la T-M01-19) i les còpies (RN-B6).
 """
 
+import codecs
 import datetime
+import io
 import logging
 import time
 import uuid
@@ -46,7 +51,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext
 
-from . import audit, crypto
+from . import audit, crypto, office_files
 from .models import PrivateFile
 from .permissions import has_perm
 
@@ -57,6 +62,11 @@ IMPORT_TYPES = frozenset({"text/csv"})
 BANK_STATEMENT_TYPES = frozenset({"text/csv", "text/plain"})
 # El fitxer de retornats del banc és XML (pain.002; T-M05b-12b).
 BANK_RETURNS_TYPES = frozenset({"application/xml"})
+# Els formats que es poden admetre als comentaris d'una activitat (ENC-146); els actius són l'ajust
+# `activities.comment_file_types` (VC-87). Sense HEIC: res no en sap treure la ubicació (P-1304 A).
+ACTIVITY_FILE_TYPES = (
+    (UPLOAD_TYPES - {"image/heic"}) | office_files.TYPES | {"text/plain", "text/csv"}
+)
 
 _EXTENSIONS = {
     "application/pdf": {".pdf"},
@@ -67,6 +77,7 @@ _EXTENSIONS = {
     "text/csv": {".csv"},
     "text/plain": {".n43", ".txt"},
     "application/xml": {".xml"},
+    **office_files.EXTENSIONS,
 }
 _HEIC_BRANDS = {b"heic", b"heix", b"hevc", b"hevx", b"heim", b"heis", b"mif1", b"msf1"}
 
@@ -87,7 +98,11 @@ _KIND_PERMISSION = {
     PrivateFile.Kind.RESEARCH_DOCUMENT: "activities.environment.manage",  # AC14 (P-545, RN-M02-60)
     # LC12 (RN-M06-29). El 06 hi registra una condició: només s'obre per la seva vista.
     PrivateFile.Kind.LICENCE_DOCUMENT: "licences.documents",
+    PrivateFile.Kind.ACTIVITY_FILE: "activities.environment.manage",  # AC14 (ENC-146)
 }
+# Un altre permís que també val. Qui gestiona l'activitat comenta al fil (ENC-146); quines
+# activitats són les seves ho diu la comprovació que hi registra el mòdul (`register_access_check`).
+_KIND_ALTERNATIVE_PERMISSION = {PrivateFile.Kind.ACTIVITY_FILE: "activities.manage"}  # AC7
 
 # Xifrats a l'aplicació abans de desar-los (051 i 104): mai URL signada.
 ENCRYPTED_KINDS = frozenset(
@@ -102,8 +117,14 @@ ENCRYPTED_KINDS = frozenset(
         PrivateFile.Kind.ENVIRONMENT_PHOTO,
         PrivateFile.Kind.RESEARCH_DOCUMENT,
         PrivateFile.Kind.LICENCE_DOCUMENT,
+        PrivateFile.Kind.ACTIVITY_FILE,
     }
 )
+# Sempre com a descàrrega, també les imatges: mai dins de la pàgina (ENC-146).
+DOWNLOAD_ONLY_KINDS = frozenset({PrivateFile.Kind.ACTIVITY_FILE})
+# No s'obren fins que un mòdul hi registra la pantalla (`register_access_check`): el permís del
+# tipus no diu si el compte veu aquell comentari (ENC-146).
+_CHECK_REQUIRED_KINDS = frozenset({PrivateFile.Kind.ACTIVITY_FILE})
 # El titular (qui l'ha pujat) no el torna a obrir amb el compte personal (RN-M09-23).
 _ADMIN_ONLY_KINDS = frozenset(
     {
@@ -116,6 +137,7 @@ _ADMIN_ONLY_KINDS = frozenset(
         # el compte personal (T-M02-20; P-41).
         PrivateFile.Kind.ENVIRONMENT_PHOTO,
         PrivateFile.Kind.RESEARCH_DOCUMENT,  # també és del club (P-545)
+        PrivateFile.Kind.ACTIVITY_FILE,  # i el fitxer d'un comentari (ENC-146)
     }
 )
 
@@ -138,6 +160,7 @@ KIND_PREFIXES = {
     PrivateFile.Kind.ISSUED_INVOICE: "factures/",
     PrivateFile.Kind.GRANT_RESOLUTION: "ajuts/",
     PrivateFile.Kind.LICENCE_DOCUMENT: "llicencies/",
+    PrivateFile.Kind.ACTIVITY_FILE: "comentaris/",
 }
 # Marge tècnic d'integritat, no de negoci: mai no es toca un fitxer d'una pujada en curs.
 ORPHAN_MIN_AGE = datetime.timedelta(hours=24)
@@ -172,16 +195,29 @@ def _looks_like_text(head: bytes) -> bool:
     if b"\x00" in head:
         return False
     try:
-        head.decode("utf-8")
+        # Sense `final`: el tall dels primers 64 KB pot caure al mig d'una lletra amb accent.
+        codecs.getincrementaldecoder("utf-8")().decode(head)
     except UnicodeDecodeError:
         return False
     return True
 
 
-def validate_upload(uploaded, *, allowed=UPLOAD_TYPES) -> str:
+def types_of(extensions) -> frozenset:
+    """Els tipus d'unes extensions sense punt («docx»), com les desa l'ajust VC-87."""
+    return frozenset(
+        kind for kind, names in _EXTENSIONS.items() if any(f".{e}" in names for e in extensions)
+    )
+
+
+def validate_upload(uploaded, *, allowed=UPLOAD_TYPES, bank_statement=False) -> str:
     """Comprova la mida i el tipus d'un fitxer pujat i en torna el tipus real.
 
-    El tipus surt del contingut i l'extensió hi ha de correspondre (CA-B1, CA-B2).
+    El tipus surt del contingut i l'extensió hi ha de correspondre (CA-B1, CA-B2). Si `allowed` té
+    algun document d'`office_files`, el paquet s'obre i l'error diu per què es rebutja. D'un
+    d'aquests documents (el tipus és a `office_files.TYPES`), `store` en desa sempre la còpia que en
+    fa `office_files.clean_copy`, mai l'original: només porta el que s'ha comprovat.
+
+    `bank_statement`: només la pantalla de l'extracte del banc, que admet el `.n43`.
     """
     if uploaded.size > settings.UPLOAD_MAX_BYTES:
         raise ValidationError(
@@ -197,14 +233,40 @@ def validate_upload(uploaded, *, allowed=UPLOAD_TYPES) -> str:
     uploaded.seek(0)
     detected = _detect(head)
     extension = Path(uploaded.name or "").suffix.lower()
+    office_allowed = not office_files.TYPES.isdisjoint(allowed)
+    if office_allowed:
+        office_files.check_not_old_or_protected(head)
+        if head.startswith(office_files.ZIP_MAGIC):
+            detected = office_files.package_type(uploaded, uploaded.size)
+            uploaded.seek(0)
     if detected is None and _looks_like_text(head):
         if head.removeprefix(b"\xef\xbb\xbf").lstrip().startswith(b"<"):
             detected = "application/xml"
         else:
             detected = "text/plain" if extension in _EXTENSIONS["text/plain"] else "text/csv"
 
-    if detected not in allowed or extension not in _EXTENSIONS[detected]:
-        raise ValidationError(gettext("Aquest tipus de fitxer no és permès."), code="type")
+    names = {name for kind in allowed for name in _EXTENSIONS[kind]}
+    if not bank_statement:
+        names.discard(".n43")  # és text, però només del banc
+    if detected not in allowed or extension not in _EXTENSIONS[detected] & names:
+        message = gettext("Aquest tipus de fitxer no és permès.")
+        if office_allowed and detected == "image/heic":
+            message = gettext(
+                "Les fotos HEIC no s'admeten aquí. Desa-la com a JPG, o fes-ne una captura de "
+                "pantalla, i torna-la a pujar."
+            )
+        elif office_allowed and extension in names:
+            if detected is None and extension in {".csv", ".txt"}:
+                message = gettext(
+                    "No es pot llegir el text d'aquest fitxer. Torna'l a desar amb la codificació "
+                    "UTF-8 (a l'Excel, «CSV UTF-8») i puja'l un altre cop."
+                )
+            else:
+                message = gettext(
+                    "El contingut d'aquest fitxer no és el que diu el nom (%(extension)s). Obre'l "
+                    "amb el programa amb què el vas fer, torna'l a desar i puja'l un altre cop."
+                ) % {"extension": extension}
+        raise ValidationError(message, code="type")
     return detected
 
 
@@ -215,6 +277,8 @@ def store(
     registra. Els tipus d'`ENCRYPTED_KINDS` es xifren abans d'arribar a l'emmagatzematge.
     `owner=None` només per al PDF d'una factura a una empresa, que és del club (T-M09-32): cap
     compte personal no l'obre, només MG9."""
+    if kind == PrivateFile.Kind.ACTIVITY_FILE and content_type in office_files.TYPES:
+        content = office_files.clean_copy(io.BytesIO(content), len(content))
     key = KIND_PREFIXES.get(kind, "") + uuid.uuid4().hex
     expires_at = None
     if kind == PrivateFile.Kind.GDPR_EXPORT:
@@ -278,10 +342,15 @@ def can_access(account, file: PrivateFile) -> bool:
             and account.person_id == file.owner_id
             and file.kind not in _ADMIN_ONLY_KINDS
         )
-    if not has_perm(account, _KIND_PERMISSION[file.kind], file.owner):
+    alternative = _KIND_ALTERNATIVE_PERMISSION.get(file.kind)
+    if not has_perm(account, _KIND_PERMISSION[file.kind], file.owner) and not (
+        alternative and has_perm(account, alternative, file.owner)
+    ):
         return False
     checks = _ACCESS_CHECKS.get(file.kind)
-    return not checks or any(check(account, file) for check in checks)
+    if not checks:
+        return file.kind not in _CHECK_REQUIRED_KINDS
+    return any(check(account, file) for check in checks)
 
 
 def signed_url(account, file: PrivateFile, *, request=None) -> str:

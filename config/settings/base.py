@@ -58,6 +58,8 @@ MIDDLEWARE = [
     "apps.accounts.middleware.LoginRequiredMiddleware",
     # Importats de Cluber: acceptar les polítiques a la primera entrada (079, A-27; T-M01-25).
     "apps.members.policies.ImportedPoliciesMiddleware",
+    # El menú marca «Cursos» o «Activitats» a les pantalles d'una activitat (ENC-143).
+    "apps.activities.middleware.ActivityKindMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]

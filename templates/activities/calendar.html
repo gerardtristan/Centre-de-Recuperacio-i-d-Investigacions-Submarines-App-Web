@@ -1,0 +1,27 @@
+{% extends "base_admin.html" %}
+{% load i18n static %}
+{# ENC-165: el calendari de l'administració, una setmana (`setmana` i `xocs`), quatre setmanes (`mes`) o un dia (`dia`). El servidor ja ho ha filtrat: amb AC7, tot; l'instructor, només les seves sessions. Només lectura; del dia, «Canvia qui la dona» obre la pantalla de la (b), i del mes, «Canvia de data» o arrossegar, la de la (c), només amb AC7 d'edició. #}
+{% block title %}{% translate "Calendari" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/horario.css' %}">{% if mes %}<script src="{% static 'js/calendari-moure.js' %}" defer></script>{% endif %}{% endblock %}
+{% block content %}
+  <div class="calendari-administracio">
+    <header class="capcalera-pagina">
+      <p class="etiqueta-seccio">{% translate "Activitats" %}</p>
+      <h1>{% translate "Calendari" %}</h1>
+      <p class="text-2">{% if mes and found.manages %}{% translate "Cada activitat, el dia que comença; un curs ja començat, el dia de la sessió següent." %}{% elif mes %}{% translate "Els cursos i activitats on fas classe." %}{% elif found.manages and found.sees_material %}{% translate "Tots els cursos i activitats, amb els xocs d'instructor, de lloc i de material." %}{% elif found.manages %}{% translate "Tots els cursos i activitats, amb els xocs d'instructor i de lloc." %}{% else %}{% translate "Les sessions on fas classe." %}{% endif %}</p>
+      {% if mes_url %}<div class="accions"><a class="boto" href="{{ mes_url }}">{% translate "Quatre setmanes" %}</a></div>{% endif %}
+      {% if setmana_url %}<div class="accions"><a class="boto" href="{{ setmana_url }}">{% translate "Una setmana" %}</a></div>{% endif %}
+    </header>
+    {% include "activities/_missatges.html" %}
+    {% if setmana %}
+      {% include "core/calendari/_xocs.html" %}
+      {% include "core/calendari/_setmana.html" %}
+    {% elif mes %}
+      {% include "core/calendari/_mes.html" %}
+    {% else %}
+      {% if holiday %}<p class="avis avis-avis">{{ holiday }}</p>{% endif %}
+      {% include "core/calendari/_dia.html" %}
+    {% endif %}
+  </div>
+{% endblock %}

@@ -2144,6 +2144,13 @@ PERMISSIONS: tuple[Permission, ...] = (
         initial={R.ADMINISTRATOR: _ALL},
         touches_personal_data=True,
     ),
+    _perm(  # ENC-146 (decisió 134; VC-87)
+        "settings.edit.activities.comment_file_types",
+        "AJ02-33",
+        _("Formats dels fitxers que es poden adjuntar als comentaris d'una activitat"),
+        requires=("settings.section.activities",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
     # --- 07 Web pública (M07-4; T-M07-02) -----------------------------------------------------
     # La matriu inicial de M07-4, amb el Responsable de comunicació de la P-43 (T-M07-38). Les
     # dades personals (contacte, llistat de subscriptors) i els interruptors no hi entren.

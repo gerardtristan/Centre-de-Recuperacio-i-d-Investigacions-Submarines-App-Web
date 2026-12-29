@@ -133,22 +133,26 @@ MAP = {
         "static/js/dialeg.js",
         "static/img/icones.svg",
     ),
-    # ENC-165 (c): la vista de mes i moure
-    "test_calendari_mes_enc165.py": (
+    # ENC-165 (c): canviar una activitat de data des del mes
+    "test_moure_activitat_enc165.py": (
         "templates/core/calendari/_mes.html",
         "templates/core/calendari/_moure.html",
-        "templates/previews/calendari_mes.html",
-        "templates/previews/moure_activitat.html",
-        "apps/previews/screens/calendari_mes.py",
-        "apps/previews/screens/moure_activitat.py",
+        "templates/activities/activity_move.html",
+        "apps/activities/month.py",
+        "apps/activities/moving.py",
+        "apps/activities/views/moving.py",
         "static/js/calendari-moure.js",
         "static/js/dialeg.js",
         "static/css/horario.css",
     ),
     # ENC-165 (a): el calendari de l'administració
-    "test_calendari_peces_enc165.py": (
+    "test_calendari_administracio_enc165.py": (
+        "templates/activities/calendar.html",
         "templates/core/calendari/*.html",
-        "templates/previews/calendari_administracio.html",
+        "apps/activities/calendar.py",
+        "apps/activities/month.py",
+        "apps/activities/views/calendar.py",
+        "apps/equipment/calendar.py",
         "static/css/horario.css",
     ),
     "test_altes_079.py": (
@@ -467,6 +471,7 @@ MAP = {
     "test_activitats_medi_ambient.py": (
         "apps/activities/views/environment.py",
         "templates/activities/environment_results.html",
+        "templates/activities/_pestanyes_activitat.html",  # ENC-146
         "templates/activities/project_detail.html",
         "templates/activities/_project_status.html",  # ENC-108
         "apps/activities/research_documents.py",  # P-545
@@ -670,7 +675,7 @@ MAP = {
         "templates/activities/course_outcomes.html",
         "templates/activities/certificate.html",
         "apps/activities/views/reinforcement.py",
-        "templates/activities/reinforcement_*",
+        "templates/activities/reinforcement*",
     ),
     "test_missatge_activitat.py": (
         "apps/activities/views/message.py",
@@ -1408,9 +1413,12 @@ MAP = {
         "static/css/teletipo.css",
         "apps/previews/screens/xats.py",
     ),
-    "test_reassignar_dx256.py": (
-        "templates/previews/reassignar.html",
+    # ENC-165 (b): canviar qui dona les sessions
+    "test_reassignar_enc165.py": (
+        "templates/activities/session_reassign.html",
         "templates/core/calendari/_reassigna.html",
+        "apps/activities/reassign.py",
+        "apps/activities/views/reassign.py",
         "static/css/reasigna.css",
     ),
     "test_fotos_dx257.py": (

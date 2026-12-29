@@ -13,13 +13,16 @@ from .views import admin_series as series
 from .views import (
     assessment,
     attendance,
+    calendar,
     card_photos,
     desk_enrolment,
     environment,
     leave_requests,
     message,
+    moving,
     outcomes,
     participant_manage,
+    reassign,
     reinforcement,
     reports,
     requirement_acceptance,
@@ -27,6 +30,15 @@ from .views import (
 
 urlpatterns = [
     path("activitats/", activities.activities_view, name="activities"),
+    path("activitats/cursos/", activities.courses_view, name="courses"),  # ENC-143
+    # ENC-165: el calendari (AC7, tot; amb AC9, les sessions on fa classe)
+    path("activitats/calendari/", calendar.week_view, name="activity_calendar"),
+    path("activitats/calendari/mes/", calendar.month_view, name="activity_calendar_month"),
+    path("activitats/calendari/moure/<int:pk>/", moving.move_view, name="activity_move"),
+    path("activitats/calendari/dia/", calendar.day_view, name="activity_calendar_day"),
+    path(
+        "activitats/calendari/reassigna/<int:pk>/", reassign.reassign_view, name="session_reassign"
+    ),
     path("activitats/curs/nou/", activities.activity_course_add_view, name="activity_course_add"),
     path(
         "activitats/sortida/nova/", activities.activity_outing_add_view, name="activity_outing_add"
@@ -213,6 +225,7 @@ urlpatterns = [
         name="research_document_upload",
     ),
     # T-M02-18b: classes de reforç (proposta AC10b, decisió AC11)
+    path("activitats/reforc/", reinforcement.courses_view, name="reinforcements"),  # ENC-143
     path("activitats/<int:pk>/reforc/", reinforcement.list_view, name="reinforcement_list"),
     path(
         "activitats/<int:pk>/reforc/proposa/<int:enrolment_pk>/",

@@ -182,6 +182,11 @@ def test_ca_aj_01_range_limits_are_accepted(treasurer, value):
             [[60, 30, 7], [1]],
             [[], [0, 30], [121], ["60"], 60, [True]],
         ),
+        (
+            {"value_type": T.CHOICE_LIST, "choices": [["pdf", "PDF"], ["csv", "Taula"]]},
+            [["pdf"], ["csv", "pdf"]],
+            [[], ["exe"], ["pdf", "pdf"], "pdf", None],
+        ),
     ],
 )
 def test_every_value_type_checks_type_and_range(definition, valid, invalid):
@@ -439,6 +444,8 @@ def test_display_value():
     assert settings_service.display_value(Setting(value_type=T.DAY_MONTH), "12-01") == "1/12"
     assert settings_service.display_value(Setting(value_type=T.INTEGER_LIST), [60, 7]) == "60, 7"
     assert settings_service.display_value(Setting(value_type=T.BOOLEAN), True) == "sí"
+    formats = Setting(value_type=T.CHOICE_LIST, choices=[["pdf", "PDF (.pdf)"], ["csv", "Taula"]])
+    assert settings_service.display_value(formats, ["pdf", "csv"]) == "PDF (.pdf), Taula"
 
 
 # --- CA-AJ-05: registre d'activitat i historial ------------------------------------------------
