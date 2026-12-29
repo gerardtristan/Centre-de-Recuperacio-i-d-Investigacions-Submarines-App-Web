@@ -222,6 +222,8 @@ def test_the_same_checks_as_when_enrolling(login_as, row, account):
     client = login_as(account, AREA_PERSONAL)
     shown = text(client.post(url(row), typed(row, **{f"size_{jacket_}": ""})))
     assert "Revisa el material" in shown and "Escriu la talla." in shown
+    data = {name: value for name, value in typed(row).items() if name != f"need_{jacket_}"}
+    assert "Falta dir si el portes o el necessites." in text(client.post(url(row), data))
     shown = text(client.post(url(row), typed(row, **{f"need_{tank}": "own"})))
     assert str(need_changes.MOVED) in shown
     assert saved(row) == BEFORE

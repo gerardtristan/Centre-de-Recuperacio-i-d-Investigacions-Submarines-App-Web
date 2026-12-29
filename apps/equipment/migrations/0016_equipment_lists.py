@@ -8,6 +8,8 @@ Enrere: cada llista per defecte torna a ser una plantilla, amb les línies que r
 perd el que abans no existia: els noms, les llistes que ningú no té per defecte i què és opcional.
 Una activitat sense cap línia torna a seguir la plantilla."""
 
+import unicodedata
+
 import django.db.models.deletion
 from django.db import migrations, models
 
@@ -23,11 +25,19 @@ OWNERS = ("catalogue_entry_id", "outing_type_id")
 KINDS = {"course": "curs", "speciality": "especialitat"}
 
 
+def _fold(text) -> str:
+    """Com `apps.core.listing.fold`, amb què `lists` compara els noms: si aquí en quedessin dos
+    d'iguals, cap de les dues llistes no es podria tornar a desar."""
+    straight = text.replace("’", "'").replace("‘", "'")
+    decomposed = unicodedata.normalize("NFKD", " ".join(straight.split()))
+    return "".join(c for c in decomposed if not unicodedata.combining(c)).casefold()
+
+
 def _name(name, kind, taken) -> str:
     """El nom de la fitxa o del tipus; si ja hi és, amb el que és i, si cal, amb un número."""
     options = [name, f"{name} ({kind})", *(f"{name} ({kind} {n})" for n in range(2, 1000))]
-    chosen = next(option for option in options if option.casefold() not in taken)
-    taken.add(chosen.casefold())
+    chosen = next(option for option in options if _fold(option) not in taken)
+    taken.add(_fold(chosen))
     return chosen
 
 
@@ -51,7 +61,7 @@ def templates_to_lists(apps, schema_editor):
         lines[row.equipment_type_id] = max(
             lines.get(row.equipment_type_id, 0), row.quantity_per_participant
         )
-    taken = {BUSSEIG.casefold()}
+    taken = {_fold(BUSSEIG)}
     for (field, pk), lines in templates.items():
         if field == "outing_type_id":
             name = _name(model("OutingType", "activities").get(pk=pk).name, "tipus", taken)

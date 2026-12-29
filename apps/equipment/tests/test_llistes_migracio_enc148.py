@@ -137,6 +137,8 @@ class TestTemplatesToLists(CommittedDataTestCase):
         kinds = self.model("EquipmentType")
         kinds.filter(name="Boia").update(active=False)
         kinds.filter(name="Tub").update(name="Tub respirador (inventat)")
+        # Els noms es comparen com ho fa `lists`: sense accents ni majúscules.
+        self.template(("Ploms", 1), outing_type=self.outing_type("BÚSSEIG"))
         try:
             self.apps = _migrate(AFTER)
             fields = ("equipment_type__name", "is_required", "quantity_per_participant")
@@ -144,7 +146,8 @@ class TestTemplatesToLists(CommittedDataTestCase):
             optional = {name for name, required, _quantity in lines if not required}
             assert optional == {"Llanterna", "Ganivet de seguretat"}
             assert len(lines) == 12 and {quantity for *_rest, quantity in lines} == {1}
-            assert not self.rows("EquipmentListDefault", "pk")
+            defaults = self.rows("EquipmentListDefault", "equipment_list__name")
+            assert defaults == [("BÚSSEIG (tipus)",)]
         finally:
             kinds.filter(name="Boia").update(active=True)
             kinds.filter(name="Tub respirador (inventat)").update(name="Tub")

@@ -68,7 +68,7 @@
           <div><dt>{% translate "Persona" %}</dt><dd>{{ name }}</dd></div>
           {% for label, value in facts %}<div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>{% endfor %}
           {% for m in material.obligatori %}<div><dt>{{ m.nom }}</dt><dd>{% if m.tria == "own" %}{% translate "El porta" %}{% else %}{% translate "El necessita" %}{% endif %}{% if m.mida %} · {% if m.mida_tipus == "litres" %}{% blocktranslate with n=m.mida %}{{ n }} litres{% endblocktranslate %}{% else %}{% blocktranslate with n=m.mida %}talla {{ n }}{% endblocktranslate %}{% endif %}{% endif %}</dd></div>{% endfor %}
-          {% for m in material.opcional %}{% if m.triat %}<div><dt>{{ m.nom }}</dt><dd>{% translate "El vol" %}{% if m.mida %} · {% if m.mida_tipus == "litres" %}{% blocktranslate with n=m.mida %}{{ n }} litres{% endblocktranslate %}{% else %}{% blocktranslate with n=m.mida %}talla {{ n }}{% endblocktranslate %}{% endif %}{% endif %}</dd></div>{% endif %}{% endfor %}
+          {% for m in material.opcional %}{% if m.triat %}<div><dt>{{ m.nom }}</dt><dd>{% translate "En vol" %}{% if m.mida %} · {% if m.mida_tipus == "litres" %}{% blocktranslate with n=m.mida %}{{ n }} litres{% endblocktranslate %}{% else %}{% blocktranslate with n=m.mida %}talla {{ n }}{% endblocktranslate %}{% endif %}{% endif %}</dd></div>{% endif %}{% endfor %}
           {% if not material.obligatori and not material.opcional %}<div><dt>{% translate "Material" %}</dt><dd>{% translate "No en cal" %}</dd></div>{% endif %}
           <div><dt>{% translate "Informació d'activitats" %}</dt><dd>{% if no_information %}{% translate "No en vol rebre" %}{% else %}{% translate "Sense canvis" %}{% endif %}</dd></div>
         </dl>

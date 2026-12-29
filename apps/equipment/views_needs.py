@@ -56,7 +56,7 @@ def change_needs_view(request, pk):
     if sent:
         raw = material_choice.posted(_form(lines, None).fields, request.POST)
     form = _form(lines, raw)
-    material = material_choice.rows(form)
+    material = material_choice.rows(form, speaking=True)
     if not sent:  # el que ja hi ha desat no és cap error de qui obre la pàgina
         for line in (*material["obligatori"], *material["opcional"]):
             line["error"] = ""
