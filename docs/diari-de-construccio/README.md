@@ -1228,3 +1228,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-164](ENC-164.md) | Dades pròpies als resultats de medi ambient i a la fitxa de les activitats | 29/12/2026 11:01 | 85b3e0c3, 0622af08, 465aba7e, a2137f43 | 2.335 unitàries i 30 de navegador; després de la revisió, 1.094 i 21 (les dels fitxers tocats) | [A comprovar] |
 | [ENC-150 (peça)](ENC-150d.md) | La graella de material d'una activitat | 29/12/2026 15:33 | (aquest mateix) | 124 unitàries i 1 de navegador (les de la peça) | [A comprovar] |
 | [ENC-150](ENC-150.md) | La pestanya «Material» de l'activitat: la graella de participants per tipus | 29/12/2026 15:54 | c402351a, 39e5ed00 | 391 unitàries i 23 de navegador (les dels fitxers tocats) | [A comprovar] |
+| [ENC-150 (b)](ENC-150b.md) | Assignar el material que falta en bloc, del centre o del club | 29/12/2026 16:10 | 8dc78e72 | 703 unitàries i 59 de navegador (les dels fitxers tocats) | [A comprovar] |
