@@ -9,7 +9,8 @@ M02-8; CA-M02-06, 12, 13, 28 i 29).
 - Abans d'inscriure's, la persona veu el preu que li toca i els requisits: un requisit que bloqueja
   no deixa enviar res; un avís s'enregistra a la inscripció perquè el revisi el responsable.
 - Amb càrrec, porta a la pantalla de pagament del 05b; gratuïta, confirmada; plena, a la llista
-  d'espera. Les preguntes d'altres mòduls (el material del 03) surten amb `extensions`.
+  d'espera. Les preguntes d'altres mòduls (el material del 03) surten amb `extensions`; el material,
+  amb la peça comuna (`material_choice`, ENC-148).
 - Qui no és soci (convidat amb compte, decisió 108) no s'inscriu sense la data de naixement ni
   sota l'edat mínima el dia que comença (T-M02-63; RN-M02-35; P-458). Si la persona encara no la
   té, se li demana i es desa amb el servei del nucli (`persons.set_birth_date`) en inscriure's.
@@ -35,6 +36,7 @@ from apps.website import clients
 from .. import enrolment, extensions, guardians, guests, public, requirements
 from ..forms import birth_date_field, check_age
 from ..models import Activity, Enrolment
+from . import material_choice
 
 S = Enrolment.Status
 
@@ -87,13 +89,18 @@ def member_enrol_view(request, pk):
         return redirect("activities:public_detail", pk)  # P0-4: tancada, ningú no entra al pas 2
     member = is_member(person)
     ask = not member and person.birth_date is None
-    form = _form(
-        activity, person, request.POST if request.method == "POST" else None, ask_birth_date=ask
-    )
+    form, stale = _form(activity, person, ask_birth_date=ask), False
+    if request.method == "POST":
+        raw = material_choice.posted(form.fields, request.POST)
+        stale = material_choice.is_stale(form.fields, raw)
+        form = _form(activity, person, {**request.POST.dict(), **raw}, ask_birth_date=ask)
+    material = material_choice.rows(form, speaking=True)
     if (
         request.method == "POST"
         and current is None
         and form.is_valid()
+        and not stale
+        and not material_choice.has_errors(material)
         and (member or _old_enough(form, activity, person))
     ):
         try:
@@ -120,8 +127,14 @@ def member_enrol_view(request, pk):
             response = redirect("activities:member_enrol", pk)
             response.status_code = 303
             return response
+    material_choice.take_out(form)
+    if stale:
+        material["error"] = material_choice.CHANGED
+    elif material_choice.has_errors(material):
+        material["error"] = _("Revisa el material: falta alguna resposta o n'hi ha una d'errònia.")
     context = {
         "activity": info,
+        "material": material if material["obligatori"] or material["opcional"] else None,
         "current": current,
         "form": form,
         "price": info.price_member if member else info.price_non_member,

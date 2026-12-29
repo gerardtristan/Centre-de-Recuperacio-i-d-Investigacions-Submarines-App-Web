@@ -18,9 +18,9 @@ from apps.equipment.models import (
     DiveCentre,
     EquipmentItem,
     EquipmentType,
-    TypicalEquipmentTemplate,
     UsageRate,
 )
+from apps.equipment.tests.helpers import default_line
 from apps.margins import calc, closing
 from apps.margins import services as margins
 from apps.treasury import services as treasury
@@ -46,11 +46,9 @@ def test_f2_4_from_the_enrolment_needs_to_the_material_in_the_frozen_margin(make
     treasurer = make_admin(Role.Code.TREASURER)
     jacket, tank = kind("Jaquet"), kind("Ampolla")
     for equipment_type in (jacket, tank):
-        TypicalEquipmentTemplate.objects.create(
-            outing_type=OutingType.objects.get(name="Sortida de busseig"),
-            equipment_type=equipment_type,
-            quantity_per_participant=1,
-        )  # fmt: skip
+        default_line(
+            equipment_type.name, outing_type=OutingType.objects.get(name="Sortida de busseig")
+        )
     UsageRate.objects.create(equipment_type=tank, cost_per_day_cents=175, valid_from=DAY)
     centre = DiveCentre.objects.create(name="Centre inventat")
     CentreRate.objects.create(

@@ -1,5 +1,6 @@
-"""T-M03-06: material típic, còpia en crear i en duplicar una activitat (RN-M03-17; CA-M03-10).
-Només dades inventades."""
+"""T-M03-06: el material d'una activitat, còpia de la llista per defecte en crear-la i de l'original
+en duplicar-la (RN-M03-17; CA-M03-10). Les llistes, a `test_llistes_enc148`. Només dades
+inventades."""
 
 import pytest
 from django.core.exceptions import ValidationError
@@ -8,14 +9,10 @@ from django.http import Http404
 from apps.activities import extensions
 from apps.activities.models import Activity, OutingType, Place
 from apps.activities.tests.helpers import outing_data
-from apps.core.models import AuditEntry
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.equipment import access, typical
-from apps.equipment.models import (
-    ActivityTypicalEquipment,
-    EquipmentType,
-    TypicalEquipmentTemplate,
-)
+from apps.equipment.models import ActivityTypicalEquipment, EquipmentType
+from apps.equipment.tests.helpers import default_line
 
 pytestmark = pytest.mark.django_db
 
@@ -46,63 +43,41 @@ def lines(activity):
     }
 
 
-def test_en_crear_l_activitat_es_copia_la_plantilla(manager, place):
-    typical.set_template_line(kind("Neoprè"), 1, by=manager, outing_type=dive())
-    typical.set_template_line(kind("Ampolla"), 2, by=manager, outing_type=dive())
+def test_en_crear_l_activitat_es_copia_la_llista(place):
+    default_line("Neoprè", 1, outing_type=dive())
+    default_line("Ampolla", 2, outing_type=dive())
     activity = Activity.objects.create(**outing_data(place))
     assert lines(activity) == {("Neoprè", 1), ("Ampolla", 2)}
     assert set(typical.lines_for(activity)) == {(kind("Neoprè"), 1), (kind("Ampolla"), 2)}
 
 
 def test_ca_m03_10_la_copia_te_el_material_de_l_original(manager, place):
-    typical.set_template_line(kind("Neoprè"), 1, by=manager, outing_type=dive())
+    default_line("Neoprè", 1, outing_type=dive())
     original = Activity.objects.create(**outing_data(place))
     changes = {kind("Jaquet"): 1, kind("Neoprè"): 0, kind("Aletes"): 0}  # amb zero, es treu
     typical.set_activity_lines(original, changes, by=manager)
-    copy = Activity.objects.create(**outing_data(place))  # en crear-la, la plantilla
+    copy = Activity.objects.create(**outing_data(place))  # en crear-la, la llista per defecte
     extensions.activity_duplicated.send(sender=Activity, original=original, copy=copy, by=manager)
     assert lines(copy) == {("Jaquet", 1)}
     assert str(ActivityTypicalEquipment.objects.get(activity=copy)) == "Jaquet × 1"
 
 
-def test_una_copia_de_la_plantilla_no_es_repeteix(manager, place):
-    typical.set_template_line(kind("Neoprè"), 1, by=manager, outing_type=dive())
+def test_una_copia_de_la_llista_no_es_repeteix(place):
+    default_line("Neoprè", 1, outing_type=dive())
     activity = Activity.objects.create(**outing_data(place))
-    typical.copy_from_template(activity)
     activity.save()  # desar-la de nou no torna a copiar res
     assert ActivityTypicalEquipment.objects.filter(activity=activity).count() == 1
 
 
-def test_canviar_la_plantilla_queda_al_registre_i_amb_zero_es_treu(manager):
-    typical.set_template_line(kind("Aletes"), 1, by=manager, outing_type=dive())
-    typical.set_template_line(kind("Aletes"), 2, by=manager, outing_type=dive())
-    assert TypicalEquipmentTemplate.objects.get().quantity_per_participant == 2
-    assert typical.set_template_line(kind("Aletes"), 0, by=manager, outing_type=dive()) is None
-    assert typical.set_template_line(kind("Aletes"), 0, by=manager, outing_type=dive()) is None
-    assert not TypicalEquipmentTemplate.objects.exists()
-    values = list(
-        AuditEntry.objects.filter(action=typical.TEMPLATE_CHANGED)
-        .order_by("pk")
-        .values_list("old_value", "new_value")
-    )
-    assert values == [(0, 1), (1, 2), (2, 0), (0, 0)]
-
-
 @pytest.mark.parametrize("quantity", [-1, 101, 1.5, True])
-def test_quantitats_que_no_valen(manager, quantity):
+def test_quantitats_que_no_valen(manager, place, quantity):
+    activity = Activity.objects.create(**outing_data(place))
     with pytest.raises(ValidationError):
-        typical.set_template_line(kind("Aletes"), quantity, by=manager, outing_type=dive())
-
-
-def test_la_plantilla_es_d_una_fitxa_o_d_un_tipus(manager):
-    with pytest.raises(ValidationError):
-        typical.set_template_line(kind("Aletes"), 1, by=manager)
+        typical.set_activity_lines(activity, {kind("Aletes"): quantity}, by=manager)
 
 
 def test_sense_mt5_no_es_toca(make_admin, place):  # noqa: F811
     secretary = make_admin("secretary")
-    with pytest.raises(Http404):
-        typical.set_template_line(kind("Aletes"), 1, by=secretary, outing_type=dive())
     activity = Activity.objects.create(**outing_data(place))
     with pytest.raises(Http404):
         typical.set_activity_lines(activity, {kind("Aletes"): 1}, by=secretary)

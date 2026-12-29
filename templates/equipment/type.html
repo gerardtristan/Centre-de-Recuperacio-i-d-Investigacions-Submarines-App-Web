@@ -12,11 +12,11 @@
   <dl class="dades-soci">
     <div><dt>{% translate "Peces a l'inventari" %}</dt><dd>{{ usage.pieces }}</dd></div>
     <div><dt>{% translate "Peces amb data de la propera revisió" %}</dt><dd>{{ usage.dated }}</dd></div>
-    <div><dt>{% translate "Plantilles de material típic" %}</dt><dd>{{ usage.templates }}</dd></div>
-    <div><dt>{% translate "Activitats per fer amb aquest material típic" %}</dt><dd>{{ usage.activities }}</dd></div>
+    <div><dt>{% translate "Llistes de material" %}</dt><dd>{{ usage.templates }}</dd></div>
+    <div><dt>{% translate "Activitats per fer amb aquest material" %}</dt><dd>{{ usage.activities }}</dd></div>
   </dl>
   {% if usage.dated %}<p class="text-2">{% translate "Si treus «Cal revisió periòdica», les dates de les peces es queden: continuen sortint a «Revisions» i als avisos, i una peça amb la data passada no es pot assignar. La data es treu a la fitxa de cada peça." %}</p>{% endif %}
-  {% if usage.templates or usage.activities %}<p class="text-2">{% translate "Si el desactives, continua comptant al cost previst del material fins que algú el tregui de «Material típic»." %}</p>{% endif %}
+  {% if usage.templates or usage.activities %}<p class="text-2">{% translate "Si el desactives, continua comptant al cost previst del material fins que algú el tregui de «Llistes de material»." %}</p>{% endif %}
   <h2>{% translate "Canviar el tipus" %}</h2>
   <form class="formulari" method="post" novalidate>
     {% csrf_token %}
