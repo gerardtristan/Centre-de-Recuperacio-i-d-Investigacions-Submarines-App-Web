@@ -1,7 +1,10 @@
 """ENC-142 (a) (decisió 134; RN-M02-70): cada sortida (`outing`) passa a ser una activitat
 (`activity`) amb el tipus que ja tenia, i els tipus d'ara queden amb totes les característiques, que
 és el que feien. Es pot desfer: enrere, les taules queden com eren. Si hi ha res que abans no hi
-cabia, s'atura i no canvia res."""
+cabia, s'atura i no canvia res.
+
+Desfer-la **no toca els blocs de la web** desats mentrestant amb el filtre `activity`: el codi d'abans
+no l'entén i caldria tornar-hi a triar «Sortida». Els desats amb `outing` valen sempre."""
 
 from django.db import migrations, models
 from django.db.models import Q

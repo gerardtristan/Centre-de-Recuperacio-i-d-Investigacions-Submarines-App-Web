@@ -9,6 +9,7 @@ import time
 
 import pytest
 from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import IntegrityError, connection, transaction
 from django.db.migrations.executor import MigrationExecutor
 from django.http import Http404
@@ -19,12 +20,14 @@ from apps.activities import (
     catalogue,
     duplicate,
     enrolment,
+    environment,
     guests,
     ics,
     notifications,
     public,
     reports,
     requirements,
+    research_documents,
     services,
     states,
     stats,
@@ -48,9 +51,11 @@ from .helpers import (
     TODAY,
     a_member,
     a_place,
+    a_project,
     an_open_course,
     an_open_outing,
     an_outing,
+    cleaning,
     general,
     opened,
     outing_data,
@@ -214,9 +219,9 @@ def test_nobody_enrols_in_a_type_without_enrolment(manager, admin, login_as):
     assert (shown.registration_open, shown.free_places, shown.place) == (False, 0, "Local del club")
     # Ni als informes ni a les xifres d'ocupació.
     assert reports.occupancy(viewer=manager) == []
+    Activity.objects.filter(pk=meeting.pk).update(max_places=50)  # places d'abans
     assert not stats.with_free_places(today).exists()
     assert not stats.low_occupancy(100, today).exists()
-    Activity.objects.filter(pk=meeting.pk).update(max_places=50)
     assert stats.stats(STARTS, ENDS).places == 0
     page = login_as(manager, AREA_ADMIN).get(reverse("administration:attendance_sessions"))
     assert meeting.title not in page.content.decode()
@@ -263,6 +268,65 @@ def test_ca3_nor_does_an_activity_with_enrolments_change_what_it_does(manager):
     with pytest.raises(ValidationError, match="inscripcions o càrrecs"):
         services.update_activity(outing, by=manager, outing_type=other)
     services.update_activity(outing, by=manager, outing_type=outing_type("Sèniors"))
+
+
+@pytest.mark.parametrize(
+    ("name", "value"),
+    [("has_price", False), ("is_diving", False), ("has_enrolment", True),
+     ("is_environmental", True)],
+)  # fmt: skip
+def test_a_published_activity_has_to_fit_the_change(manager, name, value):
+    if name == "has_enrolment":  # publicada amb 0 places
+        activity = a_meeting(manager, title="Reunió inventada")
+    else:  # amb 45 €, un lloc del catàleg i sense subtipus
+        activity = an_outing(manager, outing_type=a_type(manager), title="Sortida inventada")
+    kind = activity.outing_type
+    opened(manager, activity)
+    with pytest.raises(ValidationError, match=activity.title):
+        catalogue.set_outing_type_traits(kind, by=manager, **{name: value})
+    kind.refresh_from_db()
+    assert getattr(kind, name) is not value
+    # Un esborrany o una de feta no ho aturen.
+    for status in ("draft", "done"):
+        Activity.objects.filter(pk=activity.pk).update(status=status)
+        assert catalogue.set_outing_type_traits(kind, by=manager, **{name: value}) == [name]
+        catalogue.set_outing_type_traits(kind, by=manager, **{name: not value})
+
+
+def test_a_draft_that_no_longer_fits_its_type_is_not_published(manager):
+    meeting = a_meeting(manager)  # sense places
+    catalogue.set_outing_type_traits(meeting.outing_type, by=manager, has_enrolment=True)
+    with pytest.raises(ValidationError, match="Les places"):
+        states.publish(meeting, by=manager, now=BEFORE_DEADLINE)
+
+
+def test_the_material_cost_is_outdated_when_diving_changes(manager):
+    draft = an_outing(manager, outing_type=a_type(manager))
+    for name, outdated in (("on_web", False), ("is_diving", True)):
+        catalogue.set_outing_type_traits(draft.outing_type, by=manager, **{name: False})
+        draft.refresh_from_db()
+        assert draft.material_cost_outdated is outdated
+
+
+@pytest.mark.parametrize("data", ["subtype", "project", "results", "document"])
+def test_environmental_data_is_never_hidden(manager, data):
+    kind = a_type(manager, "Neteges (inventat)", is_environmental=True)
+    outing = an_outing(manager, outing_type=kind, subtype=cleaning())
+    fields = {"status": "done", "subtype": cleaning() if data == "subtype" else None}
+    fields["project"] = a_project() if data == "project" else None
+    Activity.objects.filter(pk=outing.pk).update(**fields)
+    if data == "results":
+        environment.record_results(outing, by=manager, waste_grams=24750)
+    if data == "document":
+        pdf = SimpleUploadedFile("permis.pdf", b"%PDF-1.7\ninventat")
+        research_documents.upload(pdf, title="Permís", by=manager, activity=outing)
+    with pytest.raises(ValidationError, match="medi ambient"):
+        catalogue.set_outing_type_traits(kind, by=manager, is_environmental=False)
+    kind.refresh_from_db()
+    assert kind.is_environmental
+    # Sense cap d'aquestes dades, sí que es pot.
+    empty = a_type(manager, "Buit (inventat)", is_environmental=True)
+    catalogue.set_outing_type_traits(empty, by=manager, is_environmental=False)
 
 
 # --- Criteri 4: el permís del catàleg (AC6) i el registre ----------------------------------------
@@ -394,25 +458,61 @@ class TestTheMigrationCanBeUndone(CommittedDataTestCase):
         assert OutingType.objects.get(pk=kind.pk).is_diving is False
 
 
-class TestATypeAndAnEnrolmentAtOnce(CommittedDataTestCase):
-    def test_the_type_waits_for_whoever_is_enrolling(self):
-        manager = _committed_manager()
-        kind = a_type(manager, "Tipus alhora (inventat)")
-        outing, account = an_open_outing(manager, outing_type=kind), a_member("Primera")
+class TestATypeAndAnActivityAtOnce(CommittedDataTestCase):
+    def setUp(self):
+        super().setUp()
+        self.manager = _committed_manager()
+        self.kind = a_type(self.manager, "Tipus alhora (inventat)")
+
+    def _refused(self, first, second) -> str:
+        """`second` comença amb `first` fet i sense confirmar. Torna per què s'ha rebutjat."""
         inside, refused = threading.Event(), []
 
-        def enrols():
+        def one():
             with transaction.atomic():
-                enrol(outing, account)
+                first()
                 inside.set()
-                time.sleep(0.5)  # encara sense confirmar: qui canvia el tipus s'ha d'esperar
+                time.sleep(0.5)  # l'altre s'ha d'esperar
 
-        def changes():
+        def other():
             inside.wait(20)
             try:
-                catalogue.set_outing_type_traits(kind, by=manager, has_enrolment=False)
-            except ValidationError:
-                refused.append(True)
+                second()
+            except ValidationError as error:
+                refused.extend(error.messages)
 
-        run_together([enrols, changes])
-        assert refused and OutingType.objects.get(pk=kind.pk).has_enrolment
+        run_together([one, other])
+        return " ".join(refused)
+
+    def _change(self, **values):
+        catalogue.set_outing_type_traits(self.kind, by=self.manager, **values)
+
+    def test_the_type_waits_for_whoever_is_enrolling(self):
+        outing, account = an_open_outing(self.manager, outing_type=self.kind), a_member("Primera")
+        why = self._refused(lambda: enrol(outing, account), lambda: self._change(on_web=False))
+        assert "inscripcions" in why and OutingType.objects.get(pk=self.kind.pk).on_web
+
+    def test_whoever_edits_sees_the_type_as_it_is_now(self):
+        outing = an_open_outing(self.manager)  # 45 €, i d'un altre tipus
+        stale = OutingType.objects.get(pk=self.kind.pk)
+        why = self._refused(
+            lambda: self._change(has_price=False),
+            lambda: services.update_activity(outing, by=self.manager, outing_type=stale),
+        )
+        assert "no té preu" in why
+
+    def test_whoever_creates_sees_the_type_as_it_is_now(self):
+        place, stale = a_place(self.manager), OutingType.objects.get(pk=self.kind.pk)
+        why = self._refused(
+            lambda: self._change(is_diving=False),
+            lambda: an_outing(self.manager, place=place, outing_type=stale),
+        )
+        assert "no és de busseig" in why
+
+    def test_the_type_waits_for_whoever_puts_it_on_an_activity(self):
+        outing = an_open_outing(self.manager)
+        why = self._refused(
+            lambda: services.update_activity(outing, by=self.manager, outing_type=self.kind),
+            lambda: self._change(on_web=False),
+        )
+        assert "torna-ho a provar" in why

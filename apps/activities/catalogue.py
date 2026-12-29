@@ -24,7 +24,7 @@ from apps.core.business_settings import notify_money_change
 from apps.core.charges import euros
 from apps.core.models import Department
 
-from . import extensions, permissions, traits
+from . import extensions, material_cost, permissions, states, traits
 from .models import (
     Activity,
     CertificationAgency,
@@ -454,13 +454,14 @@ def set_outing_type_mode(outing_type, mode, *, by, request=None) -> bool:
 @transaction.atomic
 def set_outing_type_traits(outing_type, *, by, request=None, **values) -> list[str]:
     """Canvia característiques d'un tipus (RN-M02-70; AC6). Es rebutja si alguna activitat seva té
-    inscripcions. Bloqueja les activitats i després el tipus, en el mateix ordre que qui les edita:
-    ningú no s'hi pot inscriure mentrestant. Torna les que han canviat."""
+    inscripcions, si una de publicada no hi encaixaria o si amagaria dades de medi ambient. Bloqueja
+    les activitats i després el tipus, en el mateix ordre que qui les edita: ningú no s'hi pot
+    inscriure mentrestant. Torna les que han canviat."""
     permissions.require(by, permissions.CATALOGUE)
     if set(values) - set(traits.NAMES):
         raise ValidationError(_("Aquesta característica no existeix."))
     activities = Activity.objects.filter(outing_type=outing_type).order_by("pk")
-    list(activities.select_for_update(of=("self",)).values_list("pk"))
+    held = set(activities.select_for_update(of=("self",)).values_list("pk", flat=True))
     locked = OutingType.objects.select_for_update().get(pk=outing_type.pk)
     changes = {
         name: (getattr(locked, name), bool(value))
@@ -469,13 +470,36 @@ def set_outing_type_traits(outing_type, *, by, request=None, **values) -> list[s
     }
     if not changes:
         return []
+    if set(activities.values_list("pk", flat=True)) != held:  # una de nova, sense bloquejar
+        raise ValidationError(
+            _("Algú acaba de canviar una activitat d'aquest tipus: torna-ho a provar.")
+        )
     traits.check_unused(activities.order_by())
+    if "is_environmental" in changes and not values["is_environmental"]:
+        traits.check_no_environmental_data(activities)
     for name, (_old, new) in changes.items():
         setattr(locked, name, new)
+    for activity in activities:
+        if states.is_editable(activity) and activity.status != Activity.Status.DRAFT:
+            activity.outing_type = locked
+            _check_still_fits(activity)
+    for name, (_old, new) in changes.items():
         setattr(outing_type, name, new)
     locked.save(update_fields=list(changes))
     audit.record_changes(ENTRY_UPDATED, actor=by, target=locked, changes=changes, request=request)
+    if "is_diving" in changes:  # el material hi compta o deixa de comptar (RN-M02-43)
+        material_cost.mark_outdated(activities.order_by().values("pk"))
     return sorted(changes)
+
+
+def _check_still_fits(activity) -> None:
+    try:
+        traits.check_activity(activity)
+    except ValidationError as error:
+        raise ValidationError(
+            _("«%(title)s» ja és publicada i no encaixaria amb el canvi: %(reason)s")
+            % {"title": activity.title, "reason": " ".join(error.messages)}
+        ) from error
 
 
 @transaction.atomic

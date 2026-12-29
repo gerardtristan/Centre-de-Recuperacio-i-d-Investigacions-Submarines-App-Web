@@ -218,6 +218,12 @@ def _standard(price) -> dict:
     }
 
 
+def _lock_type(outing_type):
+    """El tipus tal com és ara i bloquejat: ningú no el pot canviar fins que acabem (RN-M02-70).
+    Sempre després de l'activitat, com `catalogue.set_outing_type_traits`."""
+    return outing_type and OutingType.objects.select_for_update().get(pk=outing_type.pk)
+
+
 def _place_standard(outing_type, place, today) -> dict:
     """La còpia estàndard d'una sortida: la del seu lloc; buida si no en té o si és gratuïta."""
     if place is None or not outing_type.has_price:
@@ -395,6 +401,7 @@ def create_outing(
     places i sense preu és gratuïta (RN-M02-70)."""
     permissions.require(by, permissions.MANAGE)
     _reject_unknown(data, _COMMON_FIELDS)
+    outing_type = _lock_type(outing_type)
     catalogue.check_outing_classification(outing_type, subtype, project)
     catalogue.check_new_project(project)
     _check_place(data.get("place"))
@@ -453,6 +460,8 @@ def update_activity(
             raise ValidationError(_("El subtipus o el projecte no és vàlid."))
     typed = locked.kind == Activity.Kind.ACTIVITY
     fields = _clean(fields, department=locked.department, min_places=0 if typed else 1)
+    if fields.get("outing_type"):
+        fields["outing_type"] = _lock_type(fields["outing_type"])
     places = fields.get("max_places", locked.max_places)
     if places < locked.max_places and places < (taken := enrolment.occupied(locked)):  # L-M02-03
         raise ValidationError(

@@ -65,11 +65,14 @@ def check(outing_type, values, specialities=()) -> None:
 
 
 def check_activity(activity) -> None:
-    """Tot plegat, abans de publicar-la: el tipus pot haver canviat des que es va desar."""
+    """Tot plegat, abans de publicar-la: el tipus pot haver canviat des que es va desar. I, si ja ho
+    és, abans de canviar el tipus."""
     names = ("min_level", "max_places", "price_member_cents", "price_non_member_cents")
     check_place(activity.outing_type, activity.place, activity.place_text)
     values = {name: getattr(activity, name) for name in names}
     check(activity.outing_type, values, activity.required_specialities.all())
+    if activity.outing_type.is_environmental and activity.subtype_id is None:
+        raise ValidationError(_("Una sortida de medi ambient ha de tenir subtipus."))
 
 
 def check_unused(activities) -> None:
@@ -81,6 +84,21 @@ def check_unused(activities) -> None:
             _(
                 "No es pot canviar què fa aquest tipus: hi ha activitats que ja tenen inscripcions "
                 "o càrrecs. Crea un tipus nou."
+            )
+        )
+
+
+def check_no_environmental_data(activities) -> None:
+    """Un tipus que deixa de ser de medi ambient no pot amagar cap dada ni treure-la dels totals
+    (P-1281)."""
+    data = Q()
+    for name in ("subtype", "project", "environmental_result", "research_documents"):
+        data |= Q(**{f"{name}__isnull": False})
+    if activities.filter(data).exists():
+        raise ValidationError(
+            _(
+                "No es pot treure «és de medi ambient» d'aquest tipus: hi ha activitats amb "
+                "subtipus, projecte, resultats o documents. Crea un tipus nou."
             )
         )
 
