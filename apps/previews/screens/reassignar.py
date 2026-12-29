@@ -1,39 +1,36 @@
-"""T-DX-30 Reasigna: repartir les sessions d'un instructor que falta (mòdul 02, aparcat; D6).
-Contingut d'exemple: instructors amb noms de pila inventats i sessions d'un dia inventat. Quan
-funcioni, la proposta la calcularà el servidor i res no canviarà fins a «Confirma els canvis»."""
+"""ENC-165 (b) Reasigna: repartir les sessions d'un instructor que falta, amb dades inventades i
+fixes. El servidor farà les propostes amb els instructors lliures que compleixen els requisits."""
+
+from datetime import date
 
 from django.utils.translation import gettext_lazy as _
 
 TITLE = _("Reassignar sessions")
 
-ABSENT = "Jordi"
-POOL = _("Pràctica a la piscina")
-SEA = _("Immersió des de la costa")
-THEORY = _("Classe teòrica")
+LAIA, ORIOL = {"id": 1, "nom": "Laia"}, {"id": 2, "nom": "Oriol"}
+
+
+def _session(number, hora, titol, propostes, **extra):
+    base = {"id": number, "hora": hora, "data": date(2027, 4, 17), "titol": titol}
+    return base | {"actual": "Jordi", "versio": 1, "propostes": propostes} | extra
+
 
 CONTEXT = {
-    "day": _("Dissabte 21 de novembre (exemple)"),
-    "absent": ABSENT,
-    "sessions": [
-        {"time": "09:00", "name": THEORY, "instructor": "Laia"},
-        {
-            "time": "10:00",
-            "name": POOL,
-            "instructor": ABSENT,
-            "to": "Laia",
-            "shift": _("mateixa hora"),
-        },
-        {"time": "10:00", "name": SEA, "instructor": "Oriol"},
-        {
-            "time": "11:30",
-            "name": THEORY,
-            "instructor": ABSENT,
-            "to": "Oriol",
-            "shift": _("+30 min"),
-        },
-        {"time": "12:00", "name": SEA, "instructor": ABSENT, "no_place": True},
-        {"time": "16:00", "name": POOL, "instructor": "Laia"},
-    ],
-    "margins": [_("Mateixa hora"), _("± 30 min"), _("± 1 h")],
-    "margin": 1,
+    "reassigna": {
+        "accio_url": "#",
+        "cancel_url": "#",
+        "falta": "Jordi",
+        "avisats": _("S'avisarà Jordi, qui triïs i les persones inscrites."),
+        "sessions": [
+            _session(1, "10:00", _("Pràctica a la piscina"), [LAIA, ORIOL], proposat=1),
+            _session(2, "11:30", _("Classe teòrica"), [ORIOL], proposat=2),
+            _session(
+                3,
+                "12:00",
+                _("Immersió des de la costa"),
+                [],
+                motiu=_("Cap instructor amb llicència vigent lliure a aquesta hora."),
+            ),
+        ],
+    },
 }

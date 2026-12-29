@@ -58,4 +58,7 @@ NAMES = (
     "eye",
     "arrow-up-down",
     "chevron-up",
+    # Comentaris i fitxers (ENC-146, sistema de disseny §6.46)
+    "paperclip",
+    "image",
 )

@@ -1,0 +1,18 @@
+/* La inscripció presencial per passos (ENC-144; design-system §6.47): el material i, al costat, el
+   resum. Només tokens. */
+.cos-compte .formulari.inscripcio-cols { max-width: none; }
+.inscripcio-cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--e-4); align-items: start; }
+.inscripcio-cols > .targeta { min-width: 0; padding: var(--e-5); display: grid; gap: var(--e-3); align-content: start; }
+.inscripcio-cols h2 { margin: 0; font-size: var(--t-l); }
+.inscripcio-tria, .inscripcio-opcional { border: 0; margin: 0; padding: 0; min-width: 0; }
+.inscripcio-tria .segmentat { justify-self: start; flex-wrap: nowrap; }  /* la píndola sencera, mai estirada ni partida */
+.inscripcio-cols td.inscripcio-cel-tria::before { content: none; }  /* la tria ja diu què és */
+.inscripcio-cols .camp input.inscripcio-mida { inline-size: var(--e-8); }
+.inscripcio-opcional legend { padding: 0; font-weight: var(--p-semi); }
+.inscripcio-opcional .casella .import { margin-inline-start: auto; }
+.inscripcio-resum dl { margin: 0; }
+.inscripcio-resum dl > div { display: flex; justify-content: space-between; gap: var(--e-3); padding-block: var(--e-2); border-bottom: var(--v-fina) solid var(--c-linia); }
+.inscripcio-resum dd { margin: 0; }
+.inscripcio-resum .es-total { font-weight: var(--p-negreta); }
+.inscripcio-resum p { margin: 0; }
+@media (min-width: 1024px) { .inscripcio-cols { grid-template-columns: 2fr 1fr; } }

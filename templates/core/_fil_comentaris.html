@@ -1,0 +1,61 @@
+{% load i18n icones %}{# ENC-146 (design-system §6.46), «Comentaris i fitxers». `fil`: {comentaris: [{id, autor, data (date), text, fitxers: [{nom, url, imatge}], pot_retirar, retira_url}], pot_publicar, publicar_url, accept, ajuda_fitxers, text (el que s'havia escrit), error}. Un comentari retirat no s'hi passa. `pot_publicar` i `pot_retirar` els decideix el servidor amb els permisos; sense adreça, el botó queda desactivat. Calen fil.css i fil.js. #}
+<section class="targeta fil" aria-labelledby="fil-titol">
+  <h2 id="fil-titol">{% translate "Comentaris i fitxers" %}</h2>
+  {% if fil.comentaris %}
+    <ol class="fil-llista">
+      {% for c in fil.comentaris %}
+        <li class="fil-comentari">
+          <span class="fil-inicials" aria-hidden="true">{{ c.autor|slice:":2"|upper }}</span>
+          <div class="fil-cos">
+            <p><strong>{{ c.autor }}</strong> <time class="text-2" datetime="{{ c.data|date:'Y-m-d' }}">{{ c.data|date:"d/m/Y" }}</time></p>
+            <p>{{ c.text|linebreaksbr }}</p>
+            {% if c.fitxers %}
+              <ul class="fil-fitxers">
+                {% for f in c.fitxers %}<li><a class="fil-fitxer" href="{{ f.url }}">{% if f.imatge %}{% icona "image" %}{% else %}{% icona "paperclip" %}{% endif %}<span>{{ f.nom }}</span></a></li>{% endfor %}
+              </ul>
+            {% endif %}
+            {% if c.pot_retirar %}
+              <details data-dialeg="{% translate 'Vols retirar el comentari?' %}">
+                <summary>{% translate "Retira el comentari" %}<span class="visualment-amagat">: {{ c.autor }}, {{ c.data|date:"d/m/Y" }}</span></summary>
+                <form class="formulari" method="post" action="{{ c.retira_url }}">
+                  {% csrf_token %}
+                  <p>{% translate "Deixarà de veure's i els seus fitxers ja no s'obriran." %}</p>
+                  <div class="camp">
+                    <label for="fil-motiu-{{ c.id }}">{% translate "Motiu" %}</label>
+                    <textarea id="fil-motiu-{{ c.id }}" name="motiu" rows="2" required aria-describedby="fil-motiu-ajuda-{{ c.id }}"></textarea>
+                    <p class="ajuda" id="fil-motiu-ajuda-{{ c.id }}">{% translate "Queda al registre d'activitat." %}</p>
+                  </div>
+                  <div class="accions"><button type="submit" class="boto boto-perill"{% if not c.retira_url %} disabled{% endif %}>{% translate "Retira'l" %}</button></div>
+                </form>
+              </details>
+            {% endif %}
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+  {% else %}
+    <p>{% translate "Encara no hi ha cap comentari." %}</p>
+  {% endif %}
+  {% if fil.pot_publicar %}
+    <form class="formulari" method="post" action="{{ fil.publicar_url }}" enctype="multipart/form-data" data-tria-fitxers>
+      {% csrf_token %}
+      {% if fil.error %}<p class="avis avis-error" role="alert">{{ fil.error }}</p>{% endif %}
+      <div class="camp">
+        <label for="fil-text">{% translate "Escriu un comentari" %}</label>
+        <textarea id="fil-text" name="text" rows="2" required placeholder="{% translate 'Explica què hi adjuntes' %}">{{ fil.text }}</textarea>
+      </div>
+      <div class="fil-peu">
+        <button type="submit" class="boto boto-principal"{% if not fil.publicar_url %} disabled{% endif %}>{% translate "Publica" %}</button>
+        <div class="camp">
+          <label for="fil-fitxers">{% translate "Adjunta fitxers" %}</label>
+          <span>
+            <span class="boto" aria-hidden="true" data-tria-boto hidden>{% icona "paperclip" %} {% translate "Adjunta fitxers" %}</span>
+            <input type="file" id="fil-fitxers" name="fitxers" multiple accept="{{ fil.accept }}" aria-describedby="fil-fitxers-ajuda">
+          </span>
+        </div>
+      </div>
+      <p class="ajuda" id="fil-fitxers-ajuda">{{ fil.ajuda_fitxers }}</p>
+      <p class="fil-triats" role="status" data-tria-noms></p>
+    </form>
+  {% endif %}
+</section>

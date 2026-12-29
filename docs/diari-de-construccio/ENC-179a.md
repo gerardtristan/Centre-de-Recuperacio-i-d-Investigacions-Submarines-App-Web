@@ -4,7 +4,7 @@
 |---|---|---|---|
 | 29/12/2026 00:12 | b005cb75 | 7.942 unitàries i 72 de navegador (les dels fitxers tocats) | [A comprovar] |
 
-**En tres línies:** la fitxa d'una persona diu també què ha passat amb les inscripcions cancel·lades i caducades. Un any mal escrit ja no fa que una llicència no caduqui mai. I qui torna al club mesos després rep una altra invitació per crear el compte, si no va fer servir la primera.
+**En tres línies:** la fitxa d'una persona diu també què ha passat amb les inscripcions cancel·lades i caducades. Un any mal escrit ja no fa que una llicència no caduqui mai. I si la invitació per crear el compte ha caducat sense fer-se servir, una inscripció nova amb la mateixa fitxa n'envia una altra.
 
 ## Què s'ha fet
 - **Inscripcions acabades a la fitxa** (P-1276 B): surten amb l'estat i sense el motiu, a la fitxa del soci i a la de qui no ho és. La llista de participants no canvia.

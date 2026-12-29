@@ -21,6 +21,7 @@ from apps.core.models import (
     RolePermission,
 )
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
+from apps.invoicing.models import Invoice
 from apps.members import fees
 from apps.members import settings as values
 from apps.members.models import FeeReminder
@@ -48,7 +49,8 @@ from apps.treasury.tests.test_views import client_for
 
 pytestmark = pytest.mark.django_db
 S, C = Attempt.Status, Charge.Status
-NUMBER = "1954-2"
+MEMBER = 9730154  # cap altra xifra de les pantalles no hi pot coincidir
+NUMBER = f"{MEMBER}-2"
 EMAIL = "carnet.prova@example.org"
 REASON = "Efectiu a la seu (inventat)"
 LIST = reverse("administration:payments_list")
@@ -143,10 +145,11 @@ def test_the_button_only_with_a_receipt(paid, fee, treasurer, make_person):
 
 
 @pytest.fixture
-def card(fee, make_person):
-    """El càrrec d'un carnet físic, com el fa `physical_cards.order`."""
+def card(fee):
+    """El càrrec d'un carnet físic d'un soci, com el fa `physical_cards.order`."""
     return charges.create_charge(
-        make_person("Núria", "Coll", contact_email=EMAIL), kind="card", amount_cents=1500,
+        make_member(MEMBER, "Núria", "Coll", contact_email=EMAIL).person,
+        kind="card", amount_cents=1500,
         concept=f"Carnet físic {NUMBER}", origin="members.card",
         department=fee.charge.department, by=SYSTEM,
     )  # fmt: skip
@@ -165,6 +168,7 @@ def of_a_paid_card(card, by):
         reverse("administration:payments_detail", args=[done.pk]),
         receipt_url(done),
         reverse("administration:payments_refund", args=[payment.pk]),
+        reverse("administration:payments_manual_revert", args=[payment.pk]),
     ]
 
 
@@ -185,20 +189,26 @@ def of_a_pending_card(card, by):
     match = reverse("administration:treasury_match_line", args=[other.pk])
     return [
         reverse("administration:payments_resend"),
-        reverse("administration:treasury_manual_payment", args=[card.pk]),
         reverse("administration:treasury_reconciliation"),
         f"{match}?cerca={ref(card)}",
     ]
 
 
 @pytest.mark.parametrize("case", [of_a_paid_card, of_a_card_to_review, of_a_pending_card])
-def test_without_p4_the_number_is_nowhere(card, treasurer, without_p4, case):
+def test_without_p4_the_number_is_nowhere(card, treasurer, without_p4, case, monkeypatch):
+    monkeypatch.setattr("apps.payments.manual_corrections.enabled", lambda: True)
     for url in case(card, treasurer):
         page = shown(without_p4, url)
-        assert "Carnet físic" in page and NUMBER not in page, url
+        assert "Carnet físic" in page and str(MEMBER) not in page, url
         if url != reverse("administration:guest_links"):  # M5, que el tresorer no té
             assert f"Carnet físic {NUMBER}" in shown(treasurer, url), url
     assert Charge.objects.get(pk=card.pk).concept == f"Carnet físic {NUMBER}"
+
+
+def test_the_manual_payment_only_says_who_pays(card, without_p4):
+    """La pantalla ja diu el nom i el número de qui paga (P-12); el concepte no el repeteix."""
+    page = shown(without_p4, reverse("administration:treasury_manual_payment", args=[card.pk]))
+    assert "<dd>Carnet físic</dd>" in page and NUMBER not in page
 
 
 def test_nor_in_the_refunds(card, treasurer, without_p4, monkeypatch):
@@ -207,15 +217,31 @@ def test_nor_in_the_refunds(card, treasurer, without_p4, monkeypatch):
     decision = reverse("administration:payments_refund_decision", args=["carrec", card.pk])
     refunds = reverse("administration:payments_refunds")
     for url in (refunds, decision):
-        assert NUMBER not in shown(without_p4, url) and NUMBER in shown(treasurer, url)
+        assert str(MEMBER) not in shown(without_p4, url) and NUMBER in shown(treasurer, url)
     for text, there in ((NUMBER, False), ("Carnet físic", True)):
         assert (decision in shown(without_p4, refunds, q=text)) == there
         assert decision in shown(treasurer, refunds, q=text)
 
 
+def test_nor_in_the_invoices(card, treasurer, without_p4, monkeypatch):
+    """Una factura que no s'emetrà i una devolució sense factura, amb la facturació encesa."""
+    monkeypatch.setattr("apps.invoicing.services.enabled_kinds", lambda on=None: {"altres"})
+    by_hand(card, treasurer)
+    services.record_refund(Payment.objects.get(), 500, reason="Prova", by=SYSTEM)
+    monkeypatch.setattr("apps.invoicing.services.enabled_kinds", lambda on=None: {"card"})
+    Invoice.objects.create(
+        series="F", status="abandoned", charge=card, base_cents=1500, tax_cents=0, total_cents=1500
+    )
+    for name in ("invoice_failed", "invoice_rectifications"):
+        url = reverse(f"administration:{name}")
+        page = shown(without_p4, url)
+        assert "Carnet físic" in page and str(MEMBER) not in page, url
+        assert f"Carnet físic {NUMBER}" in shown(treasurer, url), url
+
+
 def test_the_search_does_not_let_deduce_it(card, treasurer, without_p4):
     detail = reverse("administration:payments_detail", args=[in_progress(card).pk])
-    for text, there in ((NUMBER, False), ("1954", False), ("Carnet físic", True)):
+    for text, there in ((NUMBER, False), (str(MEMBER), False), ("Carnet físic", True)):
         assert (detail in shown(without_p4, LIST, q=text)) == there, text
         assert detail in shown(treasurer, LIST, q=text), text
 
@@ -279,6 +305,42 @@ def test_not_by_hand_if_the_statement_already_proposes_it(card, treasurer, annou
     assert not Payment.objects.exists() and not Receipt.objects.exists()
 
     reconciliation.exclude(line, reason="Es torna a qui la va fer (inventat)", by=treasurer)
+    by_hand(card, treasurer)
+    assert Charge.objects.get(pk=card.pk).status == C.PAID
+
+
+def test_nor_if_a_line_with_its_reference_has_another_amount(card, treasurer):
+    attempts.transition(in_progress(card, "transfer"), S.EXPIRED, by=SYSTEM)
+    (line,) = lines(treasurer, (card.amount_cents + 50, f"TRANSF {ref(card)}"))
+    refused_until_excluded(card, line, StatementLineState.ReviewReason.AMOUNT_MISMATCH, treasurer)
+
+
+def test_nor_with_the_line_of_an_undone_reconciliation(card, treasurer):
+    """Casada a mà, sense la referència: només la conciliació desfeta diu que és d'aquest càrrec."""
+    (line,) = lines(treasurer, (card.amount_cents, "TRANSF SENSE REFERENCIA"))
+    done = reconciliation.match(line, [card.pk], reason="És seva (inventat)", by=treasurer)
+    reconciliation.undo(done, reason="Per error (inventat)", by=treasurer)
+    refused_until_excluded(card, line, StatementLineState.ReviewReason.UNDONE, treasurer)
+
+
+def refused_until_excluded(card, line, reason, treasurer):
+    """El refús diu la sortida, i la sortida funciona des de la pantalla que diu."""
+    before = Payment.objects.count()
+    with pytest.raises(ValidationError, match=IN_BANK) as refusal:
+        by_hand(card, treasurer)
+    assert "exclou-la amb «Exclou la línia»" in refusal.value.messages[0]
+    assert StatementLineState.objects.get(statement_line=line).review_reason == reason
+    assert Payment.objects.count() == before
+
+    exclude = reverse("administration:treasury_exclude_line", args=[line.pk])
+    page = shown(treasurer, reverse("administration:treasury_reconciliation"))
+    assert exclude in page and "Exclou la línia" in page
+    client_for(treasurer).post(exclude, {"motiu": "Es torna (inventat)", "des_de": "conciliacio"})
+    by_hand(Charge.objects.get(pk=card.pk), treasurer)
+    assert Charge.objects.get(pk=card.pk).status == C.PAID
+
+
+def test_cash_with_nothing_in_the_statement_goes_through(card, treasurer):
     by_hand(card, treasurer)
     assert Charge.objects.get(pk=card.pk).status == C.PAID
 

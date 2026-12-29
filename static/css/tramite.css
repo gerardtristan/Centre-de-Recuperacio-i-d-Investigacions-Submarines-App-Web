@@ -1,6 +1,7 @@
 /* Tramite (T-DX-10; recurs a design/extern/; design-system §6.13): els passos d'un pagament. Del
    recurs: la línia que s'omple d'un pas al següent, l'etapa en groc quan el proveïdor no completa
    el pagament i el segell en confirmar-se. Només tokens; sense temps simulat ni animació contínua. */
+.tramite.tramite-columnes { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }  /* ENC-144 (§6.47): tants passos com n'hi hagi */
 .tramite { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 0 var(--e-4); padding: 0; list-style: none; counter-reset: none; }
 .tramite-pas {
   position: relative; display: grid; justify-items: center; gap: var(--e-1); padding-top: var(--e-1);

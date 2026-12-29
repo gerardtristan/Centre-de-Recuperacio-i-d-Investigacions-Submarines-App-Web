@@ -961,6 +961,46 @@ Recursos Horario, Solape i Asueto. Mostra, amb dades inventades: `/en-construcci
 - **Carregant** i **error:** les pinta el servidor; no hi ha cap estat propi.
 - **Permisos:** la peça només pinta el que rep. Qui no en pot canviar l'instructor no rep `reassigna_url`, i sense permís de material no rep `material`.
 
+### 6.44 Canviar qui dona una sessió (ENC-165 b, decisió 134)
+
+Recurs Reasigna. Peça: `core/calendari/_reassigna.html` amb `reassigna`; cal `reasigna.css`. Mostra, amb dades inventades i desactivada: `/en-construccio/reassignar/`.
+
+- **Què es veu:** una `taula` amb l'hora, la sessió, qui la dona ara i un desplegable «Qui la donarà» amb els instructors lliures que compleixen els requisits («Sense canvis» per deixar-ho igual). A la dreta (a sota al mòbil), a qui s'avisarà, «Confirma els canvis» i «Cancel·la».
+- **Buit:** «No hi ha cap sessió per repartir.». Sense ningú lliure, la sessió ho diu i per què.
+- **Error:** si algú ha canviat la sessió mentrestant, el servidor no la trepitja i ho diu a dalt (`avis avis-error`, `role="alert"`). **Carregant:** és un formulari normal.
+- **Permisos:** només qui gestiona activitats; l'instructor no reassigna. El servidor torna a comprovar cada tria en desar.
+
+### 6.45 La vista de mes i canviar una data (ENC-165 c, decisió 134)
+
+Recurs Cartelera. Peces: `core/calendari/_mes.html` (`mes`) i `core/calendari/_moure.html` (`moure`); calen `horario.css` i `calendari-moure.js`. Mostres, amb dades inventades: `/en-construccio/calendari-mes/` i `/en-construccio/moure-activitat/`.
+
+- **Què es veu:** quatre setmanes. Quan el cos fa 52rem o més, graella de dilluns a diumenge; si no, una agenda sense els dies buits. Cada activitat porta el tipus (`xip tipus-curs|activitat`) i l'estat amb signe i nom: «○ Esborrany», «● Oberta», «■ Plena», «✓ Feta».
+- **Moure:** arrossegar-la a un altre dia i «Canvia de data» obren el mateix a la finestra comuna (§6.39). El dia que la rep s'il·lumina. Amb el teclat o en pantalla tàctil, el botó.
+- **Abans de desar:** «Mira què passarà» diu a qui s'avisa, els xocs i el material reservat; amb inscrits, cal un motiu. Sense haver-ho vist no hi ha cap botó per desar.
+- **Buit:** «Aquestes setmanes no hi ha cap activitat.» **Carregant:** el de la finestra comuna. **Error:** si algú ha canviat l'activitat o la data no val, el servidor no la toca i ho diu a dalt (`avis avis-error`, `role="alert"`).
+- **Permisos:** la que no es pot moure (sense permís, feta o cancel·lada) no rep `moure_url`: ni botó ni arrossegament. El servidor ho torna a comprovar en desar.
+
+### 6.46 Comentaris i fitxers (ENC-146, decisió 134)
+
+Peça: `core/_fil_comentaris.html` amb `fil`; calen `fil.css` i `fil.js`. Mostra, amb dades inventades: `/en-construccio/comentaris/`.
+
+- **Què es veu:** cada comentari amb les inicials de l'autor (decoratives, el nom hi és al costat), el nom, la data, el text i els fitxers, un enllaç per a cadascun amb el clip o la icona d'imatge. A sota, «Escriu un comentari» a tota l'amplada, «Publica» i «Adjunta fitxers» de costat, quins s'admeten i els noms triats. El camp de fitxer és el de debò, sobre el botó (`zm-tria-fitxer`, T-DX-120); sense JavaScript, el camp natiu.
+- **Buit:** «Encara no hi ha cap comentari.». **Carregant:** és un formulari normal. **Error:** el servidor diu quin fitxer no s'admet i per què (`avis avis-error`, `role="alert"`) i conserva el text.
+- **Sense text no es publica:** un fitxer sol no diu què és.
+- **Retirar:** a la finestra comuna (§6.39), amb motiu obligatori. El retirat no es torna a passar a la peça.
+- **Permisos:** qui només consulta no rep `pot_publicar` ni `pot_retirar`. Els fitxers es baixen sempre com a adjunt i el servidor comprova el permís a cada descàrrega.
+
+### 6.47 Inscripció presencial per passos (ENC-144, decisió 134)
+
+Peces: `core/_passos.html` (`passos`, `etiqueta`) i `core/inscripcio/_material.html` (`material`); cal `inscripcio.css`. Mostra, amb dades inventades: `/en-construccio/inscripcio-passos/`.
+
+- **Què es veu:** els quatre passos (Persona, Material, Opcions, Resum) en columnes amb la línia de Tramite (§6.13): ✓ als fets i el nom del que s'ha triat a sota. Al pas del material, una `taula` amb «El porto / El necessito» (`segmentat`), la talla o els litres i el preu; l'opcional amb caselles; i al costat (a sota al mòbil) el resum amb «El pagament queda pendent… Aquí no es cobra» i «Continua».
+- **Buit:** «Aquesta activitat no demana cap material.». **Carregant:** és un formulari normal. **Error:** a dalt (`avis avis-error`) i a la fila (`camp-error`).
+- **Imports:** els calcula el servidor i es posen al dia en continuar.
+- **Permisos i dades:** la peça només pinta el que rep; res no es desa fins a «Confirma la inscripció». Les talles són dades de la persona.
+
+**Impressió:** en imprimir una pantalla no surt cap navegació (barra lateral, pestanyes ni barra del mòbil) i el contingut fa servir tota l'amplada (`comptes.css`).
+
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.
 - El **selector de tema** és un control segmentat de tres opcions, **Sistema / Clar / Fosc** (◐ ○ ●), fet amb botons de ràdio dins d'un `fieldset` amb la llegenda «Tema». Funciona amb el teclat (Tab i fletxes). Cada opció es veu de 32 px d'alt, però té una àrea tàctil de 44 × 44 px (§4). Als prototips, al mòbil només es veuen les icones (el text continua disponible per al lector de pantalla) i a partir de tauleta, la icona i el text. **A la plataforma (T-M01-45), la capçalera de comptes, socis i administració mostra la icona i el text a totes les mides**, com demana la revisió de pantalles; a 320 px el selector passa a la seva fila (`comptes.css`).
@@ -1246,11 +1286,8 @@ Del recurs Marcador ([pla dels recursos externs](plans/recursos-disseny-extern.m
 - **Quan funcioni:** per als socis, el que guarden es desa al servidor; per als no socis, només els identificadors de les activitats al `localStorage`, sense cap dada personal i sense compte (pla dels recursos externs, §3.6). Les places que queden les diu el servidor i mai qui hi va. El canvi de «Guarda» a «Guardada» farà el canvi d'icona amb desenfocament (C4).
 - **Del recurs no s'hi fa:** la cinta (T-DX-252), amb la física de cadena, el balanceig, la tinta que l'amara i l'enrotllament en treure-la; el butlletí «avisa'm quan s'obri» és de la web pública.
 ### T-DX-30 Reasigna: reassignar sessions
-Del recurs Reasigna ([pla dels recursos externs](plans/recursos-disseny-extern.md)): marcar qui falta, la proposta de cada sessió («→ qui» o «sense lloc»), el marge d'hora i confirmar-ho tot alhora. Lloc: el calendari de l'administració, sessions d'un instructor que falta (mòdul 02, aparcat, D6).
-- **Peça:** `static/css/reasigna.css`. L'agenda del dia és una `taula` (apilada al mòbil) amb les sessions de qui falta marcades amb una vora ambre i «! Falta» (`es-afectada`); la columna «Proposta» diu «→ nom (marge)», «✕ Sense lloc» (`estat-error`) o «—». Al costat a l'escriptori (la taula, dos terços i l'hora sense salt de línia; el tauler, un terç; sense fons al voltant, T-DX-256) i a sota al mòbil, la `targeta` «Què es mou»: el marge d'hora amb el `segmentat` (mateixa hora, ± 30 min, ± 1 h), la llista dels moviments en frases i «Confirma els canvis» i «Desfés», desactivats.
-- **Pantalla:** `/en-construccio/reassignar/`, «Reassignar sessions», a l'administració, amb un dia i tres instructors inventats.
-- **Quan funcioni:** només qui gestiona activitats; l'instructor només veu les seves sessions. La proposta la calcularà el servidor (qui pot fer la mateixa sessió i té l'hora lliure) i res no canviarà fins a «Confirma els canvis»; reassignar avisarà els afectats i quedarà al registre d'activitat. El marge d'hora serà un ajust.
-- **Del recurs no s'hi fa:** el vol de les cites d'una columna a l'altra (moviment sense funció, D6 de la taula D), canviar cada proposta a mà ni passar una sessió a un altre dia (caldria el calendari, T-DX-23).
+Del recurs Reasigna ([pla dels recursos externs](plans/recursos-disseny-extern.md)). Des de l'ENC-165 (b) la mostra és la peça de §6.44, a `/en-construccio/reassignar/`. **Del recurs no s'hi fa:** el vol de les cites d'una columna a l'altra, ni el marge d'hora (moure sessions de data és la vista de mes, ENC-165 c).
+
 ### T-DX-36 Probador i Pregon: editor de la web
 Dels recursos Probador i Pregon ([pla dels recursos externs](plans/recursos-disseny-extern.md)): la galeria de plantilles com a miniatures vives, el marc d'escriptori amb els botons de dispositiu i el color d'accent (Probador), i la vista en compartir amb el comptador de caràcters en anell i les tres targetes que es reescriuen alhora (Pregon). Lloc: l'editor i la configuració de la web pública a l'administració (07).
 - **Peça:** `static/css/probador.css` (`probador-miniatura`, `probador-mini` i la variant gran `es-gran` dins de `probador-marc`, `probador-color` amb `probador-mostra-<token>`) i `static/css/pregon.css` (`pregon-compte`, `pregon-targeta` en tres formes: `pregon-bombolla`, `pregon-caixa`, `pregon-fila`). Peces de plantilla: `_probador_mini.html` (blocs genèrics, cap imatge), `_pregon_compte.html` (anell amb `pathLength=100`) i `_pregon_imatge.html` (il·lustració decorativa amb els tokens). El dispositiu és un `segmentat`; el color triat porta anella i negreta, mai només el color.
