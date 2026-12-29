@@ -87,7 +87,7 @@ Si l'activitat es cancel·la quan la llista ja s'havia enviat, hi surt la marca 
 
 El cost nou és el que compta al marge, en lloc de l'estimat. El llogat el canvia qui edita les tarifes dels centres; el del club, qui edita el cost d'ús.
 
-**Encara no actiu:** cobrar al participant el lloguer o el material del club. La funció és feta però apagada, fins que la junta decideixi si el participant el paga a part i n'aprovi els preus.
+**Encara no actiu:** cobrar al participant el lloguer o el material del club. La funció és feta però apagada, fins que la junta decideixi si el participant el paga a part i n'aprovi els preus. Quan s'encengui, un preu que pugi després d'assignar el material l'haurà d'acceptar el participant, des del seu espai o amb l'enllaç del correu. Fins que no ho faci, valdrà el d'abans; si no el vol, el material es treu sol de la seva llista. A qui ja té el material, no se li pot pujar.
 
 ## 6. El dia de l'activitat i després
 **On és:** «Material → Material dels participants» i l'activitat. L'instructor hi veu les seves.
