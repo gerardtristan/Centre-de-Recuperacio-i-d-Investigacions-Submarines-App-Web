@@ -27,7 +27,7 @@ pytestmark = pytest.mark.django_db
 A, R = EquipmentAssignment.Status, Role.Code
 WHY = "Era per a una altra persona (inventat)."
 TELL, NO_TELL = "Avisa el centre", "No cal avisar el centre"
-CHARGE = "Què passa amb el càrrec del lloguer"
+CHARGE = "Què passa amb el càrrec"
 
 
 def treu(row):
