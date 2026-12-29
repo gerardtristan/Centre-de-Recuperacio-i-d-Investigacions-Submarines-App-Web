@@ -32,6 +32,7 @@
 - **Què cal fer:** grup **Cursos** (Cursos, Catàleg de cursos, Passar llista, Reforços, Homologacions, Importació de titulacions) i grup **Activitats** (Activitats, Medi ambient, Llocs, Sol·licituds de baixa, Informes). Cada llistat amb la columna «Tipus» i el seu filtre.
 - **On:** `apps/accounts/navigation.py` i els llistats. Les adreces antigues continuen funcionant.
 - **Criteris d'acceptació:** (1) cap permís no canvia: qui veia una pantalla la continua veient; (2) cada pantalla filla marca l'entrada bona; (3) els enllaços desats i els dels correus continuen valent; (4) un curs no surt a «Activitats» ni al revés, i la cerca global els troba tots.
+- **Com s'ha fet (29/12/2026):** tres adreces: `activitats/` (Activitats), `activitats/cursos/` (Cursos) i `activitats/reforc/` (Reforços, que abans era un filtre). Els permisos són els d'abans: AC7 als dos llistats i, a «Reforços», AC11 per a tots els cursos o AC10b per als que fa cadascú. El «Tipus» d'una activitat és el tipus de sortida; el d'un curs, la fitxa del catàleg. Una adreça desada amb `classe` o amb `estat=reforc` porta al llistat bo amb els altres filtres. Una xifra del dashboard que suma cursos i activitats enllaça als dos llistats. La plataforma no té cerca global, vistes desades ni exportació d'aquests llistats: no hi havia res per adaptar.
 
 <a id="enc-144"></a>
 ## ENC-144 · Inscripció presencial completa · PILOT i DISSENY · L, en dues PR · `risc:alt` (dades personals)

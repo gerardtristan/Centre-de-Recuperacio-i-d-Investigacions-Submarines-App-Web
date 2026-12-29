@@ -13,7 +13,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.activities.models import Activity, Enrolment
-from apps.activities.tests.helpers import a_person, a_place, outing_data
+from apps.activities.tests.helpers import a_person, a_place, an_open_course, outing_data
 from apps.activities.tests.test_stats import enrol
 from apps.core import privacy
 from apps.core.charges import euros
@@ -207,6 +207,34 @@ def test_free_places_and_low_occupancy(make_admin):  # noqa: F811
     board = admin_client(make_admin(R.BOARD))
     for code in ("free_places", "low_occupancy"):
         assert links(card(board, code)) == []
+
+
+def test_places_open_the_courses_and_the_activities(make_admin):  # noqa: F811
+    """ENC-143: són dos llistats; cada enllaç diu els seus i, junts, fan la xifra."""
+    manager = make_admin(R.COURSES_MANAGER)
+    day = TODAY + DAY
+    course = an_open_course(manager)
+    Activity.objects.filter(pk=course.pk).update(starts_on=day, ends_on=day, max_places=6)
+    client = admin_client(manager)
+    ((url, text),) = links(card(client, "low_occupancy"))  # només cursos: un sol enllaç
+    assert url.startswith(reverse("administration:courses")) and text == "Veure 1 curs"
+    cache.clear()
+    for _n in range(2):
+        outing(course.place or a_place(manager, prices=None), places=4)
+    section = card(client, "low_occupancy")
+    assert figure(section) == "3"
+    found = links(section)
+    assert [text for _url, text in found] == ["Veure 1 curs", "Veure les 2 activitats"]
+    assert [total(client, url) for url, _text in found] == ["1", "2"]
+    section = card(client, "free_places")
+    assert figure(section) == "14"
+    found = links(section)
+    assert [text for _url, text in found] == [
+        "Veure els cursos amb places", "Veure les activitats amb places",
+    ]  # fmt: skip
+    pages = [main_of(client.get(url).content.decode()) for url, _text in found]
+    assert "1 curs · 6 places lliures</p>" in pages[0]
+    assert "2 activitats · 8 places lliures</p>" in pages[1]
 
 
 def test_equipment_to_review(make_admin):  # noqa: F811

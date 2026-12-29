@@ -282,5 +282,5 @@
       </details>
     {% endif %}
   </section>
-  <p class="enllacos"><a href="{% url 'administration:activities' %}">{% translate "Tornar a les activitats" %}</a></p>
+  <p class="enllacos">{% if activity.kind == "course" %}<a href="{% url 'administration:courses' %}">{% translate "Tornar als cursos" %}</a>{% else %}<a href="{% url 'administration:activities' %}">{% translate "Tornar a les activitats" %}</a>{% endif %}</p>
 {% endblock %}

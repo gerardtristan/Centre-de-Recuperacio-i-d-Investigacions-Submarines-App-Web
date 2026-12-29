@@ -5,6 +5,7 @@
 - **Classes de reforç del curs**: les propostes de l'activitat. Qui té AC11 (el responsable) les
   confirma, amb una sessió per classe (data, hores, lloc i instructor) i el càrrec del preu de
   reforç de la fitxa, o les rebutja amb motiu. Qui només té AC10b les veu.
+- **«Reforços»** (ENC-143): els cursos amb alguna proposta per resoldre que el compte pot obrir.
 - Els serveis de `reinforcement` tornen a comprovar els permisos; sense, «no trobat».
 """
 
@@ -12,6 +13,8 @@ import datetime
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.db.models import Count, Q
+from django.http import Http404
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -20,6 +23,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from apps.core import money
+from apps.core.listing import Listing, ListingForm, matches
 from apps.core.models import Person
 
 from .. import permissions, reinforcement, sessions
@@ -38,6 +42,30 @@ def _course(pk, user, request):
     if not can(user, REINFORCEMENT_DECIDE):
         permissions.require(user, REINFORCEMENT_PROPOSE, activity, write=False, request=request)
     return activity
+
+
+@never_cache
+@require_http_methods(["GET", "POST"])  # el POST només porta la cerca (ENC-120)
+def courses_view(request):
+    if not reinforcement.sees_courses(request.user):
+        raise Http404
+    form = ListingForm(request, search_label=_("Curs"))
+    waiting = Q(enrolments__reinforcement_requests__status=ReinforcementRequest.Status.PROPOSED)
+    courses = (
+        reinforcement.courses_to_decide(request.user)
+        .select_related("catalogue_entry")
+        .annotate(waiting=Count("enrolments__reinforcement_requests", filter=waiting))
+    )
+    if form.filters.get("q"):
+        courses = courses.filter(matches(form.filters["q"], "title"))
+    orders = {
+        "titol": ["title"],
+        "tipus": ["catalogue_entry__name"],
+        "inici": ["starts_on"],
+        "propostes": ["waiting"],
+    }
+    found = Listing(request, form, courses, orders=orders, default="inici")
+    return found.render("activities/reinforcements.html", {})
 
 
 @never_cache

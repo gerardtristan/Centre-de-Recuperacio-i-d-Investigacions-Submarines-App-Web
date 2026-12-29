@@ -37,7 +37,7 @@ def test_manager_creates_and_edits_an_outing(page, live_server, transactional_db
     entry.click()
     expect(page).to_have_url(f"{live_server.url}{reverse('administration:activities')}")
     expect(entry).to_have_attribute("aria-current", "page")
-    expect(page.get_by_role("heading", name="Cursos i sortides")).to_be_visible()
+    expect(page.get_by_role("heading", name="Activitats", exact=True)).to_be_visible()
 
     page.get_by_role("link", name="Sortida nova").click()
     expect(page.get_by_role("heading", name="Sortida nova")).to_be_visible()

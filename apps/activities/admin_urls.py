@@ -26,6 +26,7 @@ from .views import (
 
 urlpatterns = [
     path("activitats/", activities.activities_view, name="activities"),
+    path("activitats/cursos/", activities.courses_view, name="courses"),  # ENC-143
     path("activitats/curs/nou/", activities.activity_course_add_view, name="activity_course_add"),
     path(
         "activitats/sortida/nova/", activities.activity_outing_add_view, name="activity_outing_add"
@@ -201,6 +202,7 @@ urlpatterns = [
         name="research_document_upload",
     ),
     # T-M02-18b: classes de reforç (proposta AC10b, decisió AC11)
+    path("activitats/reforc/", reinforcement.courses_view, name="reinforcements"),  # ENC-143
     path("activitats/<int:pk>/reforc/", reinforcement.list_view, name="reinforcement_list"),
     path(
         "activitats/<int:pk>/reforc/proposa/<int:enrolment_pk>/",
