@@ -1,6 +1,6 @@
-"""ENC-151 (b): les dues portes per respondre un preu que puja (criteris 1 i 6; RN-M03-11): el
-compte de cada persona i l'enllaç de convidat. Els càrrecs, encesos només dins de la prova. Només dades
-inventades."""
+"""ENC-151 (b): les dues portes per respondre un preu que puja (criteris 1 i 6; RN-M03-11).
+El compte de cada persona i l'enllaç de convidat. Els càrrecs, encesos només dins de la prova.
+Només dades inventades."""
 
 import time
 
