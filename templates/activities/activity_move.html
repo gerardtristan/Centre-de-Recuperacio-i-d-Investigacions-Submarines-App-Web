@@ -1,0 +1,13 @@
+{% extends "base_admin.html" %}
+{% load i18n static %}
+{# ENC-165 (c) (design-system §6.45; AC7 amb edició): canviar una activitat de data. El tros `data-dialeg-contingut` de la peça va a la finestra comuna; sense JavaScript, és aquesta pàgina. Primer es mira què passarà i després es confirma; el servidor torna a mirar-ho tot en desar (`moving.move`). Cap nom de participant. #}
+{% block title %}{% translate "Canvia de data" %} · {{ moure.titol }} · C.R.I.S.{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/horario.css' %}">{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Calendari" %}</p>
+    <h1>{% translate "Canvia de data" %}</h1>
+  </header>
+  {% include "core/calendari/_moure.html" %}
+  <p><a href="{{ month_url }}">{% translate "Torna al calendari" %}</a></p>
+{% endblock %}
