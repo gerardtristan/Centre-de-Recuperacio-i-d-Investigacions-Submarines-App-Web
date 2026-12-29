@@ -980,6 +980,27 @@ Recurs Cartelera. Peces: `core/calendari/_mes.html` (`mes`) i `core/calendari/_m
 - **Buit:** «Aquestes setmanes no hi ha cap activitat.» **Carregant:** el de la finestra comuna. **Error:** si algú ha canviat l'activitat o la data no val, el servidor no la toca i ho diu a dalt (`avis avis-error`, `role="alert"`).
 - **Permisos:** la que no es pot moure (sense permís, feta o cancel·lada) no rep `moure_url`: ni botó ni arrossegament. El servidor ho torna a comprovar en desar.
 
+### 6.46 Comentaris i fitxers (ENC-146, decisió 134)
+
+Peça: `core/_fil_comentaris.html` amb `fil`; calen `fil.css` i `fil.js`. Mostra, amb dades inventades: `/en-construccio/comentaris/`.
+
+- **Què es veu:** cada comentari amb les inicials de l'autor (decoratives, el nom hi és al costat), el nom, la data, el text i els fitxers, un enllaç per a cadascun amb el clip o la icona d'imatge. A sota, «Escriu un comentari» a tota l'amplada, «Publica» i «Adjunta fitxers» de costat, quins s'admeten i els noms triats. El camp de fitxer és el de debò, sobre el botó (`zm-tria-fitxer`, T-DX-120); sense JavaScript, el camp natiu.
+- **Buit:** «Encara no hi ha cap comentari.». **Carregant:** és un formulari normal. **Error:** el servidor diu quin fitxer no s'admet i per què (`avis avis-error`, `role="alert"`) i conserva el text.
+- **Sense text no es publica:** un fitxer sol no diu què és.
+- **Retirar:** a la finestra comuna (§6.39), amb motiu obligatori. El retirat no es torna a passar a la peça.
+- **Permisos:** qui només consulta no rep `pot_publicar` ni `pot_retirar`. Els fitxers es baixen sempre com a adjunt i el servidor comprova el permís a cada descàrrega.
+
+### 6.47 Inscripció presencial per passos (ENC-144, decisió 134)
+
+Peces: `core/_passos.html` (`passos`, `etiqueta`) i `core/inscripcio/_material.html` (`material`); cal `inscripcio.css`. Mostra, amb dades inventades: `/en-construccio/inscripcio-passos/`.
+
+- **Què es veu:** els quatre passos (Persona, Material, Opcions, Resum) en columnes amb la línia de Tramite (§6.13): ✓ als fets i el nom del que s'ha triat a sota. Al pas del material, una `taula` amb «El porto / El necessito» (`segmentat`), la talla o els litres i el preu; l'opcional amb caselles; i al costat (a sota al mòbil) el resum amb «El pagament queda pendent… Aquí no es cobra» i «Continua».
+- **Buit:** «Aquesta activitat no demana cap material.». **Carregant:** és un formulari normal. **Error:** a dalt (`avis avis-error`) i a la fila (`camp-error`).
+- **Imports:** els calcula el servidor i es posen al dia en continuar.
+- **Permisos i dades:** la peça només pinta el que rep; res no es desa fins a «Confirma la inscripció». Les talles són dades de la persona.
+
+**Impressió:** en imprimir una pantalla no surt cap navegació (barra lateral, pestanyes ni barra del mòbil) i el contingut fa servir tota l'amplada (`comptes.css`).
+
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.
 - El **selector de tema** és un control segmentat de tres opcions, **Sistema / Clar / Fosc** (◐ ○ ●), fet amb botons de ràdio dins d'un `fieldset` amb la llegenda «Tema». Funciona amb el teclat (Tab i fletxes). Cada opció es veu de 32 px d'alt, però té una àrea tàctil de 44 × 44 px (§4). Als prototips, al mòbil només es veuen les icones (el text continua disponible per al lector de pantalla) i a partir de tauleta, la icona i el text. **A la plataforma (T-M01-45), la capçalera de comptes, socis i administració mostra la icona i el text a totes les mides**, com demana la revisió de pantalles; a 320 px el selector passa a la seva fila (`comptes.css`).
