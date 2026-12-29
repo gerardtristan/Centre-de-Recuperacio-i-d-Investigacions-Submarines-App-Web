@@ -3,7 +3,7 @@ dades que reben. No toquen la base de dades."""
 
 from django.template.loader import render_to_string
 
-from apps.previews.screens import material_graella, material_llista
+from apps.previews.screens import material_costos, material_graella, material_llista
 
 
 def _render(template, **context):
@@ -59,3 +59,26 @@ def test_an_optional_piece_with_a_size_asks_for_it_and_no_price_is_shown_when_of
     html = render_to_string("core/inscripcio/_material_tria.html", {"material": material})
     assert 'name="size_7"' in html and "el vull" in html
     assert "€" not in html and "Preu" not in html
+
+
+def test_a_price_below_the_cost_is_said_before_saving():
+    html = _render("_costos_material", costos=material_costos.CONTEXT["costos"])
+    assert "El club hi perd 2,00" in html and "El club hi guanya 5,00" in html
+    assert "Desa igualment" in html and "no es cobren ni els veu cap participant" in html
+
+
+def test_a_locked_line_cannot_be_typed_in():
+    line = {"id": 1, "material": "Jaquet", "origen": "Club", "bloqueig": "Càrrec pagat"}
+    html = _render("_costos_material", costos={"linies": [line]})
+    assert html.count(" disabled>") == 3  # el cost, el preu i «Desa» sense adreça
+
+
+def test_without_material_there_is_no_form():
+    html = _render("_costos_material", costos={"linies": []})
+    assert "Encara no hi ha material llogat" in html and "<form" not in html
+
+
+def test_the_new_price_says_both_amounts_and_both_answers():
+    html = _render("_canvi_preu", **{"canvi": material_costos.CONTEXT["canvi"]})
+    for text in ("15,00", "18,00", "Accepto pagar", "No el vull llogar", "val el preu d"):
+        assert text in html

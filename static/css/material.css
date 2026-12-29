@@ -41,3 +41,18 @@
 .llista-material .camp input.llista-material-quantitat { inline-size: var(--e-8); }
 @media (max-width: 599.98px) { .llista-material td .camp { justify-items: end; } }
 @media (min-width: 1024px) { .llista-material-cols { grid-template-columns: 16rem minmax(0, 1fr); } }
+
+/* Costos i preus (ENC-151): el que hi guanya el club va sota el preu */
+.costos-material { padding: var(--e-5); display: grid; gap: var(--e-3); }
+.costos-material h2, .canvi-preu h2 { margin: 0; font-size: var(--t-l); }
+.costos-material form { display: grid; gap: var(--e-3); max-width: none; }
+.costos-material .camp { justify-items: start; }
+.costos-material .camp .camp-import input { inline-size: 9rem; }
+.costos-guany { margin: 0; font-size: var(--t-s); color: var(--c-text-2); }
+.costos-guany.es-perdua { color: var(--c-avis-text); font-weight: var(--p-semi); }
+.costos-motiu { max-width: 32rem; }
+.canvi-preu { padding: var(--e-5); display: grid; gap: var(--e-3); max-width: 32rem; }
+.canvi-preu dl { margin: 0; }
+.canvi-preu dl > div { display: flex; justify-content: space-between; gap: var(--e-3); padding-block: var(--e-2); border-bottom: var(--v-fina) solid var(--c-linia); }
+.canvi-preu dd { margin: 0; font-weight: var(--p-semi); }
+.canvi-preu p { margin: 0; }
