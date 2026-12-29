@@ -14,6 +14,11 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 - Cada activitat de medi ambient té la pestanya «Impacte ambiental», amb els resultats i un fil de comentaris on es poden adjuntar documents, fulls de càlcul, fotos i PDF. Es guarden xifrats i sense la ubicació de les fotos (#1230, #1234, #1248, #1257 i #1258, [ENC-146 (b)](../diari-de-construccio/ENC-146c.md)).
 - Hi ha tipus d'activitat nous: conferència, reunió, assemblea i fira. Per a cada tipus es diu si és de busseig, si té inscripció, si té preu, si és de medi ambient i si surt a la web (#1232, #1235 i #1246, [ENC-142 (a)](../diari-de-construccio/ENC-142a.md)).
 - El club pot afegir les dades que li calguin a les activitats o als resultats de medi ambient, sense programar res: per exemple, «Superfície netejada», en m². Es creen al catàleg de cursos, a «Dades pròpies». Els nombres i els imports se sumen sols a «Medi ambient» i surten al fitxer que es descarrega. No surten mai a la web (#1260, #1261 i #1262, [ENC-164](../diari-de-construccio/ENC-164.md)).
+- El material de cada activitat surt d'una llista amb nom, com «MINKA». Cada línia diu si és obligatori i quants en calen, i una llista pot partir d'una altra. Substitueix el «material típic» (#1271, #1272 i #1273, [ENC-148](../diari-de-construccio/ENC-148.md)).
+- La fitxa d'una activitat de busseig té la pestanya «Material»: una graella amb tots els participants, on es veu què porta cadascú i què falta. S'hi assigna, un a un o tots de cop, es lliura i es retorna (#1277 i #1278, [ENC-150 (b)](../diari-de-construccio/ENC-150b.md)).
+- Qui s'ha inscrit pot canviar el material que va demanar fins a uns dies abans. Després, ho fa qui porta el material (#1281, [ENC-150 (c)](../diari-de-construccio/ENC-150c.md)).
+- «Costos i preus»: el tresorer o el responsable de material canvien, amb un motiu, què costa el material d'una activitat i què en paga el participant. L'app avisa si el club hi perd (#1284 i #1285, [ENC-151 (b)](../diari-de-construccio/ENC-151b2.md)).
+- El material del club pot tenir un preu d'ús per dia, de soci i de no soci. De moment no es cobra (#1280, [ENC-151 (a)](../diari-de-construccio/ENC-151a.md)).
 
 **Millores de la interfície**
 - El menú separa «Cursos» i «Activitats», i cada un té el seu llistat. Els reforços per decidir també tenen el seu (#1237 i #1241, [ENC-143](../diari-de-construccio/ENC-143.md)).
@@ -22,6 +27,7 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 - En crear una activitat, el formulari només demana el que toca al seu tipus: una reunió no demana ni preu ni places (#1249 i #1254, [ENC-142 (b2)](../diari-de-construccio/ENC-142b2.md)).
 - El tresorer pot obrir el rebut des de la fitxa del pagament (#1227, [ENC-179 (b)](../diari-de-construccio/ENC-179b.md)).
 - En imprimir una pantalla d'administració ja no surt el menú (#1229, [ENC-144](../diari-de-construccio/ENC-144.md)).
+- El menú «Material» té una entrada per a cada cosa, i «Tarifes i plantilles» desapareix. El «Catàleg de material» reuneix els tipus, el cost i el preu en una sola taula, i la tarifa nova d'un centre s'escriu a la mateixa taula (#1276 i #1283, [ENC-152](../diari-de-construccio/ENC-152.md)).
 
 **Canvis de com funciona**
 - Amb un pagament «a revisar», ja no s'envia el recordatori de la quota ni cap enllaç per pagar (#1227, [ENC-179 (b)](../diari-de-construccio/ENC-179b.md)).
@@ -38,6 +44,13 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 - Els PDF de la web surten sense la ubicació de les fotos també quan una foto en porta una altra d'amagada. Pujar-ne continua apagat (#1259, [ENC-065 (b)](../diari-de-construccio/ENC-065b.md)).
 - Als resultats de medi ambient, «1.250» quilos ja es desen com a 1.250. Abans, el punt es llegia com una coma i en quedaven 1,25. Els resultats que ja hi havia no canvien sols: si algun es va escriure amb punt, cal mirar-lo (#1262, [ENC-164](../diari-de-construccio/ENC-164.md)).
 - El registre d'activitat diu el nom de cada dada pròpia i el valor que tenia aquell dia (#1263, [ENC-164](../diari-de-construccio/ENC-164.md)).
+- El cost de material previst d'una activitat es calcula sol, amb el que cadascú té assignat o necessita. Ja no s'escriu a mà, i si falta algun cost, ho diu (#1274 i #1275, [ENC-149](../diari-de-construccio/ENC-149.md)).
+- En inscriure's, s'ha de dir si es porta o es necessita cada material obligatori; l'opcional es demana només si es vol (#1273, [ENC-148](../diari-de-construccio/ENC-148.md)).
+- «Busseig» és la llista de material de sortida de les activitats de busseig. En canviar el tipus d'una activitat, un avís diu si el material ha canviat (#1279, [ENC-148 (c)](../diari-de-construccio/ENC-148c.md)).
+
+**Coses que s'han apagat o encès**
+- Cobrar al participant el material del club, a més del llogat: fet i apagat. Falten els preus i el sí de la junta i del tresorer (#1282, [ENC-151 (a, 2)](../diari-de-construccio/ENC-151a2.md)).
+- Si el preu del material d'algú puja, l'ha d'acceptar abans de pagar-lo; si no, val el d'abans. Fet i apagat, amb el mateix interruptor (#1286 i #1287, [ENC-151 (b, 3)](../diari-de-construccio/ENC-151b3.md)).
 
 ## 28/12/2026
 
@@ -523,6 +536,6 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 
 ---
 
-No s'hi apunten les PR que només són de documentació, de proves, de dades de demostració, del servidor de proves, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964, #981, #994, #998, #999, #1004 a #1014, #1019, #1021 a #1024, #1033, #1042, #1047, #1049, #1051, #1053, #1054, #1076, #1079, #1100, #1103, #1104, #1105, #1122, #1123, #1124, #1132, #1133, #1134, #1163, #1166, #1202, #1217, #1219, #1220, #1221, #1222, #1224, #1225, #1226) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980, #996, #997, #1016, #1017, #1029, #1034, #1038, #1043, #1048, #1052, #1060, #1072, #1078, #1085, #1094, #1099, #1111, #1120, #1131, #1144, #1152, #1153, #1157).
+No s'hi apunten les PR que només són de documentació, de proves, de dades de demostració, del servidor de proves, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964, #981, #994, #998, #999, #1004 a #1014, #1019, #1021 a #1024, #1033, #1042, #1047, #1049, #1051, #1053, #1054, #1076, #1079, #1100, #1103, #1104, #1105, #1122, #1123, #1124, #1132, #1133, #1134, #1163, #1166, #1202, #1217, #1219, #1220, #1221, #1222, #1224, #1225, #1226, #1264 a #1270) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980, #996, #997, #1016, #1017, #1029, #1034, #1038, #1043, #1048, #1052, #1060, #1072, #1078, #1085, #1094, #1099, #1111, #1120, #1131, #1144, #1152, #1153, #1157).
 
-**Revisat fins a la PR #1263, commit `5caa979b`** (29/12/2026; amb la #1218 i totes les PR de la #1219 a la #1262).
+**Revisat fins a la PR #1287, commit `3e7535a0`** (29/12/2026).
