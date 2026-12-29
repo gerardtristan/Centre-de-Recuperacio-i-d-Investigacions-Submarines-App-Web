@@ -373,6 +373,17 @@ opcions:
       un curs oblidat no hi quedaria per sempre, però tampoc no ho veuria ningú.
     data: 2026-12-29
 
+  P-1335:
+    opcions:
+      A: "L'activitat, la data i quants fitxers porta cada comentari, sense el text."
+      B: "També el text, tal com es va escriure."
+      C: "També el text, però només si qui atén la sol·licitud l'ha revisat, com les notes de l'administració."
+    recomanada: C
+    perque: >-
+      El text és de qui l'ha escrit, i té dret a demanar-lo, però pot parlar d'altres persones. Mentre no es
+      respongui, l'exportació diu que hi ha el comentari i no n'ensenya el text.
+    data: 2026-12-29
+
 noves:
   P-444:
     opcions:

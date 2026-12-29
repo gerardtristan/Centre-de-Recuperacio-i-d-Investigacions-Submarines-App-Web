@@ -38,9 +38,13 @@ fa classe** i les **activitats de què és responsable**.
   altra persona, com el representant d'una alta (CA-M01-18). En anonimitzar el menor, s'esborren;
   l'autorització (quan i qui la va registrar) es queda, i els valors del registre passen a la
   referència (`audit_targets`).
+- **Comentaris al fil d'una activitat** (ENC-146): a l'exportació, l'activitat, la data i quants
+  fitxers porta, sense el text: l'escriu l'administració i pot parlar d'altres persones (P-1335).
+  En anonimitzar, el comentari i els fitxers es queden, perquè són del club; l'autor surt amb la
+  referència, i el motiu d'haver-lo retirat (text lliure) es neutralitza, també al registre.
 """
 
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
@@ -51,6 +55,7 @@ from . import environment_photos, public, states
 from .attendance import day_of
 from .models import (
     Activity,
+    ActivityComment,
     Attendance,
     CertificationCardPhoto,
     CertificationFiling,
@@ -200,6 +205,19 @@ def export(person) -> dict:
             .select_related("result__activity")
             .order_by("uploaded_at", "pk")
         ],  # fmt: skip
+        # ENC-146 (P-1335)
+        "comentaris_a_les_activitats": [
+            {
+                "activitat": c.activity.title,
+                "publicat_el": c.created_at,
+                "fitxers": c.file_count,
+                "retirat_el": c.withdrawn_at,
+            }
+            for c in ActivityComment.objects.filter(author__person=person)
+            .select_related("activity")
+            .annotate(file_count=Count("files"))
+            .order_by("created_at", "pk")
+        ],  # fmt: skip
         "activitats_de_que_es_responsable": [
             {"activitat": a.title, "data_d_inici": a.starts_on, "estat": a.get_status_display()}
             for a in Activity.objects.filter(responsible=person)
@@ -232,6 +250,7 @@ def audit_targets(person) -> dict:
         "activities.courseoutcome": _pks(CourseOutcome, enrolment__person=person),
         "activities.certificationfiling": _pks(CertificationFiling, person=person),
         "activities.leaverequest": _pks(LeaveRequest, enrolment__person=person),  # ENC-076
+        "activities.activitycomment": _pks(ActivityComment, author__person=person),  # ENC-146
     }
     return {label: pks for label, pks in targets.items() if pks}
 
@@ -296,6 +315,17 @@ def describe(person) -> list[str]:
             )
             % {"count": count}
         )
+    if count := ActivityComment.objects.filter(author__person=person).count():
+        lines.append(
+            ngettext(
+                "Ha escrit %(count)s comentari en una activitat: es queda, amb la referència en "
+                "lloc del nom.",
+                "Ha escrit %(count)s comentaris en activitats: es queden, amb la referència en "
+                "lloc del nom.",
+                count,
+            )
+            % {"count": count}
+        )
     live = Activity.objects.filter(responsible=person, status__in=states.EDITABLE_STATUSES)
     if count := live.count():
         lines.append(
@@ -331,6 +361,7 @@ def anonymise(person, *, by, request=None) -> None:
         (LeaveRequest.objects.filter(enrolment__person=person), "reason"),
         (LeaveRequest.objects.filter(enrolment__person=person), "decision_reason"),
         (EnvironmentalPhoto.objects.filter(own_photos), "retired_reason"),
+        (ActivityComment.objects.filter(author__person=person), "withdrawn_reason"),
     ):
         rows.exclude(**{field: ""}).update(**{field: neutral})
     # ENC-025: les dades del representant s'esborren; que hi va haver autorització, i quan, no.

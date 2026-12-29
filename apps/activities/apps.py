@@ -71,6 +71,10 @@ class ActivitiesConfig(AppConfig):
         from . import research_documents
 
         files.register_access_guard(PrivateFile.Kind.RESEARCH_DOCUMENT, research_documents.can_open)
+        # ENC-146: el fitxer d'un comentari només s'obre a qui veu el fil de l'activitat.
+        from . import comments
+
+        files.register_access_check(PrivateFile.Kind.ACTIVITY_FILE, comments.can_open)
         # ENC-024 (P-1050 B): retirar el consentiment d'imatges retira les fotos amb menors.
         from django.db.models.signals import post_save
 
