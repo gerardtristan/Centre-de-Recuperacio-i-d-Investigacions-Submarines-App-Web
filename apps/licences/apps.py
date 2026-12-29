@@ -51,3 +51,4 @@ class LicencesConfig(AppConfig):
         from . import email_texts
 
         texts.register_emails(email_texts.EMAILS)
+        texts.register_help(email_texts.HELP)  # ENC-172

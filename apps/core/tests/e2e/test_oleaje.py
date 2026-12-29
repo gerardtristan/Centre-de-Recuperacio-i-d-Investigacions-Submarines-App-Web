@@ -7,6 +7,7 @@ import re
 import pytest
 from playwright.sync_api import expect
 
+from apps.members.models import Member
 from conftest import PASSWORD
 
 from .conftest import CAPTURES, settle
@@ -113,6 +114,8 @@ def test_a_pending_fee_shows_the_flat_strip_with_pay_now(
             membership_terms=True,
         )
     )
+    # Un soci actiu: la quota d'una alta oberta és a «Com va» (`test_com_va_enc172.py`).
+    Member.objects.filter(pk=member.pk).update(status=Member.Status.ACTIVE)
     account = builder.personal(member.person)
     page.goto(f"{live_server.url}/entrar/")
     page.get_by_label("Correu electrònic").fill(account.login)

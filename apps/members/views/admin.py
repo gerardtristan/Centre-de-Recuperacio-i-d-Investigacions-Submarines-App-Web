@@ -478,6 +478,7 @@ def member_detail_view(request, pk):
         "payment_method": _payment_method(member, request.user, perms),
         # ENC-123: les seccions plegades que aquest compte pot veure, cadascuna amb el seu permís.
         "sections": admin_member_sections.sections_for(request, member, vis, perms),
+        "journeys": admin_member_sections.journeys(request.user, member.person, perms),
         "document": roster.document_label(member.person) if vis.identity else "",
         # Sense C1, només la franja d'edat; la data no arriba a la plantilla (RN-M01-48).
         "birth_date": member.person.birth_date if vis.birth_date else None,
