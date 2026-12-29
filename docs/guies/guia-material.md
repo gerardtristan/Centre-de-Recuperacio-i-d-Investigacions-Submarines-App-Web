@@ -135,4 +135,4 @@ Els canvia el tresorer:
 
 - **«Sense preu»** vol dir que encara no se n'ha decidit cap. **«Gratuït»** (0,00 €) vol dir que s'ha decidit que no costa res. En cap dels dos casos es cobra.
 - **«Treu-li el preu»** torna a deixar el tipus sense preu, a partir de la data que hi posis.
-- Mentre «Cobrar al participant el material» és apagat, aquests preus no es cobren ni els veu cap participant.
+- Mentre els càrrecs al participant són apagats, aquests preus no es cobren ni els veu cap participant.
