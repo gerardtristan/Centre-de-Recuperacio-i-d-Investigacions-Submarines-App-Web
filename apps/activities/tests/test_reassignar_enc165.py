@@ -107,6 +107,10 @@ def test_nobody_free_says_why(staff, manager, pool, world):
     lesson(course(manager, "Curs C"), pool, (10, 11), laia, oriol)
     html = page(staff, address(first))
     assert "Ningú lliure" in html and "Cap altre instructor" in html
+    assert html.count("Confirma els canvis</button>") == 1  # l'altra sessió sí que en té
+    lesson(course(manager, "Curs D"), pool, (12, 13), laia, oriol)
+    html = page(staff, address(first))
+    assert "Confirma els canvis</button>" not in html and "Cancel·la" in html
 
 
 def test_confirm_changes_only_who_is_absent(staff, world):

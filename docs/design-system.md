@@ -967,19 +967,19 @@ Recursos Horario, Solape i Asueto. Pantalla: `administration:activity_calendar`,
 
 ### 6.44 Canviar qui dona una sessió (ENC-165 b, decisió 134)
 
-Recurs Reasigna. Peça: `core/calendari/_reassigna.html` amb `reassigna`; cal `reasigna.css`. Mostra, amb dades inventades i desactivada: `/en-construccio/reassignar/`.
+Recurs Reasigna. Peça: `core/calendari/_reassigna.html` amb `reassigna`; cal `reasigna.css`. Pantalla: s’obre des d’un dia del calendari (`administration:session_reassign`).
 
 - **Què es veu:** una `taula` amb l'hora, la sessió, qui la dona ara i un desplegable «Qui la donarà» amb els instructors lliures que compleixen els requisits («Sense canvis» per deixar-ho igual). A la dreta (a sota al mòbil), a qui s'avisarà, «Confirma els canvis» i «Cancel·la».
-- **Buit:** «No hi ha cap sessió per repartir.». Sense ningú lliure, la sessió ho diu i per què.
+- **Buit:** «No hi ha cap sessió per repartir.». Sense ningú lliure, la sessió ho diu i per què; si no en té cap, no surt «Confirma els canvis» (ENC-143).
 - **Error:** si algú ha canviat la sessió mentrestant, el servidor no la trepitja i ho diu a dalt (`avis avis-error`, `role="alert"`). **Carregant:** és un formulari normal.
 - **Permisos:** només qui gestiona activitats; l'instructor no reassigna. El servidor torna a comprovar cada tria en desar.
 
 ### 6.45 La vista de mes i canviar una data (ENC-165 c, decisió 134)
 
-Recurs Cartelera. Peces: `core/calendari/_mes.html` (`mes`) i `core/calendari/_moure.html` (`moure`); calen `horario.css` i `calendari-moure.js`. Mostres, amb dades inventades: `/en-construccio/calendari-mes/` i `/en-construccio/moure-activitat/`.
+Recurs Cartelera. Peces: `core/calendari/_mes.html` (`mes`) i `core/calendari/_moure.html` (`moure`); calen `horario.css` i `calendari-moure.js`. Pantalles: `administration:activity_calendar_month` i, des d’una activitat, `administration:activity_move`.
 
 - **Què es veu:** quatre setmanes. Quan el cos fa 52rem o més, graella de dilluns a diumenge; si no, una agenda sense els dies buits. Cada activitat porta el tipus (`xip tipus-curs|activitat`) i l'estat amb signe i nom: «○ Esborrany», «● Oberta», «■ Plena», «✓ Feta».
-- **Moure:** arrossegar-la a un altre dia i «Canvia de data» obren el mateix a la finestra comuna (§6.39). El dia que la rep s'il·lumina. Amb el teclat o en pantalla tàctil, el botó.
+- **Moure:** la frase que ho explica surt només si alguna es pot moure (ENC-143). Arrossegar-la a un altre dia i «Canvia de data» obren el mateix a la finestra comuna (§6.39). El dia que la rep s'il·lumina. Amb el teclat o en pantalla tàctil, el botó.
 - **Abans de desar:** «Mira què passarà» diu a qui s'avisa, els xocs i el material reservat; amb inscrits, cal un motiu. Sense haver-ho vist no hi ha cap botó per desar.
 - **Buit:** «Aquestes setmanes no hi ha cap activitat.» **Carregant:** el de la finestra comuna. **Error:** si algú ha canviat l'activitat o la data no val, el servidor no la toca i ho diu a dalt (`avis avis-error`, `role="alert"`).
 - **Permisos:** la que no es pot moure (sense permís, feta o cancel·lada) no rep `moure_url`: ni botó ni arrossegament. El servidor ho torna a comprovar en desar.
@@ -1290,7 +1290,7 @@ Del recurs Marcador ([pla dels recursos externs](plans/recursos-disseny-extern.m
 - **Quan funcioni:** per als socis, el que guarden es desa al servidor; per als no socis, només els identificadors de les activitats al `localStorage`, sense cap dada personal i sense compte (pla dels recursos externs, §3.6). Les places que queden les diu el servidor i mai qui hi va. El canvi de «Guarda» a «Guardada» farà el canvi d'icona amb desenfocament (C4).
 - **Del recurs no s'hi fa:** la cinta (T-DX-252), amb la física de cadena, el balanceig, la tinta que l'amara i l'enrotllament en treure-la; el butlletí «avisa'm quan s'obri» és de la web pública.
 ### T-DX-30 Reasigna: reassignar sessions
-Del recurs Reasigna ([pla dels recursos externs](plans/recursos-disseny-extern.md)). Des de l'ENC-165 (b) la mostra és la peça de §6.44, a `/en-construccio/reassignar/`. **Del recurs no s'hi fa:** el vol de les cites d'una columna a l'altra, ni el marge d'hora (moure sessions de data és la vista de mes, ENC-165 c).
+Del recurs Reasigna ([pla dels recursos externs](plans/recursos-disseny-extern.md)). Des de l'ENC-165 (b) és la peça de §6.44, a la pantalla real. **Del recurs no s'hi fa:** el vol de les cites d'una columna a l'altra, ni el marge d'hora (moure sessions de data és la vista de mes, ENC-165 c).
 
 ### T-DX-36 Probador i Pregon: editor de la web
 Dels recursos Probador i Pregon ([pla dels recursos externs](plans/recursos-disseny-extern.md)): la galeria de plantilles com a miniatures vives, el marc d'escriptori amb els botons de dispositiu i el color d'accent (Probador), i la vista en compartir amb el comptador de caràcters en anell i les tres targetes que es reescriuen alhora (Pregon). Lloc: l'editor i la configuració de la web pública a l'administració (07).

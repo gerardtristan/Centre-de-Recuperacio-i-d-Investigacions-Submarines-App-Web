@@ -74,8 +74,7 @@ def week_view(request):
                 "data": day,
                 "url": _url("activity_calendar_day", day),
                 "avui": day == today,
-                # Sense el nom, que a la columna estreta se surt del dia: es llegeix en obrir-lo.
-                "tancat": marked[day].get_kind_display() if day in marked else "",
+                "tancat": marked[day].reason if day in marked else "",
                 "sessions": [calendar.shown(found, e) for e in found.entries if e.day == day],
             }
             for day in days
@@ -102,7 +101,7 @@ def month_view(request):
         {
             "data": day,
             "avui": day == today,
-            "tancat": marked[day].get_kind_display() if day in marked else "",
+            "tancat": marked[day].reason if day in marked else "",
             "activitats": activities.get(day, []),
         }
         for day in days
@@ -114,6 +113,7 @@ def month_view(request):
         "avui_url": reverse("administration:activity_calendar_month"),
         "despres_url": _url("activity_calendar_month", monday + 4 * WEEK),
         "total": sum(len(rows) for rows in activities.values()),
+        "es_mou": any(a["moure_url"] for rows in activities.values() for a in rows),
         "setmanes": [shown[n : n + 7] for n in range(0, 28, 7)],
     }
     context = {"mes": weeks, "found": found, "setmana_url": _url("activity_calendar", monday)}

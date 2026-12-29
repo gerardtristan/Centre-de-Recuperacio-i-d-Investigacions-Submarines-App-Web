@@ -51,7 +51,8 @@ def test_each_activity_once_on_its_day_with_its_status(staff, manager, pool):
     assert html.count(">Curs llarg</a>") == 1
     assert "Una suspesa" not in html and "Una altra" not in html
     first = cell(html, MONDAY)
-    assert "Festiu" in first and "Curs llarg" in first and "○</span> Esborrany" in first
+    assert "Festiu: Festa inventada" in first and "Curs llarg" in first
+    assert "○</span> Esborrany" in first and "arrossega-la" in html
     assert "■</span> Plena" in first and "✓</span> Feta" in first
     assert "●</span> Oberta" in cell(html, MONDAY + WEEK)
     assert reverse("administration:activity_detail", args=[full.pk]) in first
@@ -82,6 +83,7 @@ def test_the_teacher_sees_their_activities_on_their_days(login_as, make_admin, m
     html = page(login_as(own, AREA_ADMIN), MONTH)
     assert "Curs meu" in cell(html, MONDAY + WEEK) and html.count("Curs meu") == 1
     assert "altri" not in html and "Esborrany meu" not in html
+    assert "arrossega-la" not in html  # no en pot moure cap
     assert reverse("administration:attendance_roll_session", args=[shared.pk, mine.pk]) in html
 
 

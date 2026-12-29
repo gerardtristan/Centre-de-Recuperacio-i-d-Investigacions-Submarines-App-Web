@@ -1,4 +1,4 @@
-{% load i18n %}{# ENC-165 (c), Cartelera (design-system §6.45). `mes`: {titol, abans_url, avui_url, despres_url, total (quantes activitats), setmanes: [[{data (date), avui, tancat (motiu o buit), activitats: [{titol, url, tipus: curs|activitat, tipus_nom, estat: esborrany|oberta|plena|feta, estat_nom, moure_url (buit: no es mou)}]}]]}. Només pinta el que el servidor hi passa, ja filtrat pels permisos del compte: sense permís de moure-la, o feta o cancel·lada, no rep `moure_url`. Arrossegar obre el mateix que «Canvia de data», i res no es desa sense confirmar. Cal horario.css i calendari-moure.js. #}
+{% load i18n %}{# ENC-165 (c), Cartelera (design-system §6.45). `mes`: {titol, abans_url, avui_url, despres_url, total (quantes activitats), es_mou (alguna porta moure_url), setmanes: [[{data (date), avui, tancat (motiu o buit), activitats: [{titol, url, tipus: curs|activitat, tipus_nom, estat: esborrany|oberta|plena|feta, estat_nom, moure_url (buit: no es mou)}]}]]}. Només pinta el que el servidor hi passa, ja filtrat pels permisos del compte: sense permís de moure-la, o feta o cancel·lada, no rep `moure_url`. Arrossegar obre el mateix que «Canvia de data», i res no es desa sense confirmar. Cal horario.css i calendari-moure.js. #}
 <section class="horario cartelera" aria-labelledby="mes-titol">
   <header class="horario-cap">
     <h2 id="mes-titol">{{ mes.titol }}</h2>
@@ -8,8 +8,8 @@
       <a class="boto boto-petit" href="{{ mes.despres_url }}">{% translate "Següent" %} <span aria-hidden="true">→</span></a>
     </nav>
   </header>
-  {% if mes.total %}<p class="ajuda">{% translate "Per canviar la data d'una activitat, arrossega-la a un altre dia o fes servir «Canvia de data»." %}</p>
-  {% else %}<p>{% translate "Aquestes setmanes no hi ha cap activitat." %}</p>{% endif %}
+  {% if mes.es_mou %}<p class="ajuda">{% translate "Per canviar la data d'una activitat, arrossega-la a un altre dia o fes servir «Canvia de data»." %}</p>
+  {% elif not mes.total %}<p>{% translate "Aquestes setmanes no hi ha cap activitat." %}</p>{% endif %}
   <ol class="cartelera-dies">
     {% for setmana in mes.setmanes %}{% for d in setmana %}
       <li class="horario-dia cartelera-dia{% if not d.activitats and not d.tancat %} es-buit{% endif %}" data-dia="{{ d.data|date:'Y-m-d' }}">

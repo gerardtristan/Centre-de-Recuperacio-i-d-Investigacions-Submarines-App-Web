@@ -44,7 +44,7 @@ def test_the_week_the_clashes_and_the_day(page, live_server, transactional_db, r
     lesson(photo, "theory", wednesday, (20, 22), pool, laia)
     saturday = MONDAY + datetime.timedelta(days=5)
     an_open_outing(manager, title="Sortida a les Medes", starts_on=saturday, ends_on=saturday)
-    ClubDay.objects.create(date=MONDAY, name="Festa inventada", kind="holiday")
+    ClubDay.objects.create(date=MONDAY, name="Dilluns de Pasqua Granada inventada", kind="holiday")
     kind = EquipmentType.objects.get(name="Jaquet")
     item = EquipmentItem.objects.create(type=kind, code="MAT-9001", size="M")
     EquipmentAssignment.objects.create(
@@ -69,9 +69,10 @@ def test_the_week_the_clashes_and_the_day(page, live_server, transactional_db, r
     )
     # ENC-143: un nom de festiu llarg parteix línia dins de la columna del dia.
     closed = days.nth(0).locator(":scope > p .estat")
-    closed.evaluate("e => e.lastChild.textContent = ' Dilluns de Pasqua Granada inventada'")
-    assert closed.evaluate("e => e.getBoundingClientRect().right"
-                           " <= e.closest('li').getBoundingClientRect().right + 1")
+    expect(closed).to_contain_text("Festiu: Dilluns de Pasqua Granada inventada")
+    assert closed.evaluate(
+        "e => e.getBoundingClientRect().right <= e.closest('li').getBoundingClientRect().right + 1"
+    )
     page.set_viewport_size({"width": 390, "height": 844})
     settle(page)
     assert days.nth(1).bounding_box()["y"] > days.nth(0).bounding_box()["y"]
