@@ -4,15 +4,17 @@ aquí mateix, amb dades inventades: cap binari al repositori."""
 
 import io
 import zipfile
+from importlib import import_module
 
 import pytest
+from django.apps import apps as django_apps
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile, TemporaryUploadedFile
 from django.http import Http404
 from django.urls import reverse
 
-from apps.core import files, office_files
-from apps.core.models import AuditEntry, PrivateFile, Role
+from apps.core import business_settings, files, office_files
+from apps.core.models import AuditEntry, PrivateFile, Role, RolePermission, Setting
 from apps.members.tests.test_roster import admin_client
 
 DOCX, PPTX, XLSX = (
@@ -131,7 +133,6 @@ def test_a_large_upload_kept_on_disk_is_checked_too():
 @pytest.mark.parametrize(
     ("name", "content", "expected"),
     [
-        ("foto.heic", b"\x00\x00\x00\x18ftypheic" + b"\x00" * 8, "image/heic"),
         ("foto.png", PNG, "image/png"),
         ("acta.pdf", b"%PDF-1.7\n", "application/pdf"),
         ("notes.txt", "Aigua tèrbola".encode(), "text/plain"),
@@ -254,6 +255,38 @@ def test_any_other_zip_is_rejected(name, content):
 @pytest.mark.parametrize("name", ["memoria.docx", "dades.xlsx", "memoria.odt", "foto.png"])
 def test_a_program_with_the_name_of_a_document_is_rejected(name):
     rejected(name, EXE, "type", "no és el que diu el nom")
+
+
+def test_a_heic_photo_is_rejected_and_asks_for_a_jpg():
+    """P-1304 A: res no en sap treure la ubicació. On ja s'admetia, com sempre."""
+    heic = b"\x00\x00\x00\x18ftypheic" + b"\x00" * 8
+    rejected("foto.heic", heic, "type", "Desa-la com a JPG")
+    assert validate("foto.heic", heic, allowed=files.UPLOAD_TYPES) == "image/heic"
+
+
+def _linked(kind, target, mode="External"):
+    office = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+    rels = (
+        '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        f'<Relationship Id="rId1" Type="{office}/{kind}" Target="{target}" TargetMode="{mode}"/>'
+        "</Relationships>"
+    )
+    return ooxml(extra=[("word/_rels/settings.xml.rels", rels)])
+
+
+@pytest.mark.parametrize(
+    "target", ["https://exemple.invalid/p.dotm", "file://servidor/p.dotm", "file:///C:/p.dotx"]
+)
+def test_a_template_outside_the_file_is_rejected(target):
+    document = _linked("attachedTemplate", target)
+    rejected("memoria.docx", document, "remote_template", "una plantilla que és fora del fitxer")
+    chart = ooxml(PPTX, [("ppt/embeddings/a.docx", document)])
+    rejected("x.pptx", chart, "remote_template", "una plantilla que és fora del fitxer")
+
+
+def test_a_normal_link_passes():
+    assert validate("memoria.docx", _linked("hyperlink", "https://cris1954.cat/")) == DOCX
+    assert validate("memoria.docx", _linked("image", "media/image1.png", "Internal")) == DOCX
 
 
 def test_the_name_must_match_the_document():
@@ -379,9 +412,74 @@ def test_with_a_screen_it_is_always_a_download_and_each_one_is_recorded(
     entry = AuditEntry.objects.get(target_type="core.privatefile", target_id=str(photo.pk))
     assert (entry.actor_account, entry.details) == (manager, {"kind": KIND})
     assert files.can_access(make_admin(Role.Code.BOARD), photo)  # AC14 «Cons.»
-    # Sense AC14, i qui l'ha pujat amb el compte personal, no.
-    assert not files.can_access(make_admin(Role.Code.TREASURER), photo)
+    # Sense cap dels dos permisos, no; tampoc el compte personal de qui l'ha pujat.
+    assert not files.can_access(make_admin(Role.Code.SECRETARY), photo)
     assert not files.can_access(personal_account, photo)
+
+
+@pytest.mark.django_db
+def test_who_manages_the_activity_opens_it_only_where_the_screen_says(
+    photo, make_admin, monkeypatch
+):
+    """AC7 val com AC14; de quines activitats, ho decideix la comprovació del mòdul."""
+    monkeypatch.setattr(files, "_ACCESS_CHECKS", {})
+    without = ["activities.environment.manage"]
+    manager = make_admin(Role.Code.COURSES_MANAGER, without=without)
+    assert not files.can_access(manager, photo)  # cap pantalla registrada
+    mine = [photo]
+    files.register_access_check(KIND, lambda account, file: file in mine)
+    assert files.can_access(manager, photo)
+    mine.clear()
+    assert not files.can_access(manager, photo)
+    mine.append(photo)
+    make_admin(Role.Code.COURSES_MANAGER, without=["activities.manage"])  # al rol sencer
+    assert not files.can_access(manager, photo)
+
+
+# --- L'ajust dels formats actius (VC-87, AJ02-33) ---------------------------------------------
+
+SETTING = "activities.comment_file_types"
+
+
+@pytest.mark.django_db
+def test_the_setting_starts_with_every_format_and_only_the_administrator_edits_it(make_admin):
+    setting = Setting.objects.get(key=SETTING)
+    codes = business_settings.get(SETTING)
+    assert codes == [code for code, _label in setting.choices]
+    assert files.types_of(codes) == files.ACTIVITY_FILE_TYPES
+    assert not any("/" in label for _code, label in setting.choices)  # noms, no tipus MIME
+    editors = [r for r in Role.Code.values if business_settings.can_edit(make_admin(r), setting)]
+    assert editors == [Role.Code.ADMINISTRATOR]
+
+
+@pytest.mark.django_db
+def test_the_administrator_ticks_the_active_formats(make_admin):
+    admin = make_admin(Role.Code.ADMINISTRATOR)
+    client = admin_client(admin)
+    url = reverse("administration:setting_detail", args=["activities", SETTING])
+    html = client.get(url).content.decode()
+    assert html.count('type="checkbox"') == html.count(" checked") == 12
+    assert "Word (.docx)" in html and "vnd." not in html
+    assert "una opció o més de la llista" in html
+    for wrong in ([], ["exe"], ["heic"]):
+        assert client.post(url, {"value": wrong}).status_code == 200
+    assert len(business_settings.get(SETTING)) == 12  # no s'ha desat res
+    assert client.post(url, {"value": ["pdf", "docx"]}).status_code == 302
+    allowed = files.types_of(business_settings.get(SETTING))
+    assert validate("memoria.docx", ooxml(), allowed=allowed) == DOCX
+    rejected("dades.xlsx", ooxml(XLSX), "type", "no és permès", allowed=allowed)
+    assert "PDF (.pdf), Word (.docx)" in client.get(url).content.decode()
+
+
+@pytest.mark.django_db
+def test_the_migration_of_the_setting_can_be_undone():
+    migration = import_module("apps.core.migrations.0144_comment_file_types")
+    cells = RolePermission.objects.filter(permission_code=migration.CODE)
+    migration.unload(django_apps, None)
+    assert not Setting.objects.filter(key=SETTING).exists() and not cells.exists()
+    migration.load(django_apps, None)
+    migration.load(django_apps, None)
+    assert Setting.objects.filter(key=SETTING).count() == cells.count() == 1
 
 
 @pytest.mark.django_db

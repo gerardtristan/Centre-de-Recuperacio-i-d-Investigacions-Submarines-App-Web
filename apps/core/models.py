@@ -1438,6 +1438,7 @@ class Setting(models.Model):
         URL = "url", _("URL")
         DAY_MONTH = "day_month", _("Dia i mes")
         INTEGER_LIST = "integer_list", _("Llista d'enters")
+        CHOICE_LIST = "choice_list", _("Una o més opcions")
 
     key = models.CharField(_("clau"), max_length=60, unique=True)
     module = models.CharField(_("mòdul"), max_length=30)

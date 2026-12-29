@@ -2,8 +2,9 @@
 
 Són paquets ZIP. `package_type` els obre en memòria, sense desar res al disc, i en torna el tipus
 real segons el que declara el mateix paquet; no se'n refia del nom ni de les mides de la capçalera.
-Rebutja les macros, els objectes executables o binaris incrustats, els paquets xifrats o malmesos,
-un ZIP qualsevol i els que en desfer-se passen dels límits. No és un antivirus.
+Rebutja les macros, les plantilles de fora del fitxer (en poden portar), els objectes executables o
+binaris incrustats, els paquets xifrats o malmesos, un ZIP qualsevol i els que en desfer-se passen
+dels límits. No és un antivirus.
 
 Un gràfic d'un document és un altre document a dins (`embeddings/*.xlsx`): es comprova igual, amb el
 mateix pressupost, i no en pot portar cap més.
@@ -49,6 +50,7 @@ _CONTENT_TYPES = "[content_types].xml"
 _MIMETYPE = "mimetype"
 _MANIFEST = "meta-inf/manifest.xml"
 _DECLARATIONS = {_CONTENT_TYPES, _MIMETYPE, _MANIFEST}
+_RELATIONSHIPS = ".rels"  # a què enllaça cada part, dins o fora del paquet
 
 # El que aixequen `zipfile` i `defusedxml` (una DTD és un `ValueError`) amb un paquet malmès o fet
 # expressament per fer-los fallar.
@@ -63,6 +65,11 @@ def _error(code: str) -> ValidationError:
         "macros": gettext(
             "Aquest document porta macros (petits programes) i no es pot adjuntar. Desa'l sense "
             "macros, com a .docx, .pptx, .xlsx, .odt, .odp o .ods, i torna'l a pujar."
+        ),
+        "remote_template": gettext(
+            "Aquest document es basa en una plantilla que és fora del fitxer, i per aquí hi "
+            "podrien entrar macros. Copia'n el contingut en un document nou, o desa'l com a PDF, i "
+            "torna'l a pujar."
         ),
         "active_content": gettext(
             "Aquest document porta a dins un programa o un objecte incrustat que no es pot "
@@ -148,6 +155,8 @@ def _inspect(package, budget, *, nested) -> str:
         content = _read_part(package, entry, name, budget)
         if name in _DECLARATIONS:
             declared[name] = content
+        elif name.endswith(_RELATIONSHIPS):
+            _check_relationships(content)
         elif content.startswith(ZIP_MAGIC):
             if nested:
                 raise _error("active_content")
@@ -163,7 +172,7 @@ def _read_part(package, entry, name, budget) -> bytes:
     with package.open(entry) as part:
         content = part.read(_CHUNK)
         budget.spend(len(content))
-        if name in _DECLARATIONS:
+        if name in _DECLARATIONS or name.endswith(_RELATIONSHIPS):
             limit = MAX_DECLARATION_BYTES
         else:
             limit = MAX_NESTED_BYTES if content.startswith(ZIP_MAGIC) else 0
@@ -175,6 +184,14 @@ def _read_part(package, entry, name, budget) -> bytes:
                 if len(kept) * _CHUNK > limit:
                     raise _error("unpacks_too_large")
     return b"".join(kept)
+
+
+def _check_relationships(content: bytes) -> None:
+    """El Word baixa sol la plantilla de fora en obrir el document. Un enllaç normal hi va."""
+    for node in fromstring(content, forbid_dtd=True):
+        kind, mode = node.get("Type", "").lower(), node.get("TargetMode", "").lower()
+        if kind.endswith("/attachedtemplate") and mode == "external":
+            raise _error("remote_template")
 
 
 def _ooxml_type(declared) -> str:

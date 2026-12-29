@@ -61,8 +61,11 @@ IMPORT_TYPES = frozenset({"text/csv"})
 BANK_STATEMENT_TYPES = frozenset({"text/csv", "text/plain"})
 # El fitxer de retornats del banc és XML (pain.002; T-M05b-12b).
 BANK_RETURNS_TYPES = frozenset({"application/xml"})
-# Els formats que el codi sap comprovar per als comentaris d'una activitat (ENC-146).
-ACTIVITY_FILE_TYPES = UPLOAD_TYPES | office_files.TYPES | {"text/plain", "text/csv"}
+# Els formats que es poden admetre als comentaris d'una activitat (ENC-146); els actius són l'ajust
+# `activities.comment_file_types` (VC-87). Sense HEIC: res no en sap treure la ubicació (P-1304 A).
+ACTIVITY_FILE_TYPES = (
+    (UPLOAD_TYPES - {"image/heic"}) | office_files.TYPES | {"text/plain", "text/csv"}
+)
 
 _EXTENSIONS = {
     "application/pdf": {".pdf"},
@@ -96,6 +99,9 @@ _KIND_PERMISSION = {
     PrivateFile.Kind.LICENCE_DOCUMENT: "licences.documents",
     PrivateFile.Kind.ACTIVITY_FILE: "activities.environment.manage",  # AC14 (ENC-146)
 }
+# Un altre permís que també val. Qui gestiona l'activitat comenta al fil (ENC-146); quines
+# activitats són les seves ho diu la comprovació que hi registra el mòdul (`register_access_check`).
+_KIND_ALTERNATIVE_PERMISSION = {PrivateFile.Kind.ACTIVITY_FILE: "activities.manage"}  # AC7
 
 # Xifrats a l'aplicació abans de desar-los (051 i 104): mai URL signada.
 ENCRYPTED_KINDS = frozenset(
@@ -195,6 +201,13 @@ def _looks_like_text(head: bytes) -> bool:
     return True
 
 
+def types_of(extensions) -> frozenset:
+    """Els tipus d'unes extensions sense punt («docx»), com les desa l'ajust VC-87."""
+    return frozenset(
+        kind for kind, names in _EXTENSIONS.items() if any(f".{e}" in names for e in extensions)
+    )
+
+
 def validate_upload(uploaded, *, allowed=UPLOAD_TYPES) -> str:
     """Comprova la mida i el tipus d'un fitxer pujat i en torna el tipus real.
 
@@ -229,7 +242,12 @@ def validate_upload(uploaded, *, allowed=UPLOAD_TYPES) -> str:
 
     if detected not in allowed or extension not in _EXTENSIONS[detected]:
         message = gettext("Aquest tipus de fitxer no és permès.")
-        if office_allowed and extension in {e for kind in allowed for e in _EXTENSIONS[kind]}:
+        if office_allowed and detected == "image/heic":
+            message = gettext(
+                "Les fotos HEIC no s'admeten aquí. Desa-la com a JPG, o fes-ne una captura de "
+                "pantalla, i torna-la a pujar."
+            )
+        elif office_allowed and extension in {e for kind in allowed for e in _EXTENSIONS[kind]}:
             if detected is None and extension in {".csv", ".txt"}:
                 message = gettext(
                     "No es pot llegir el text d'aquest fitxer. Torna'l a desar amb la codificació "
@@ -314,7 +332,10 @@ def can_access(account, file: PrivateFile) -> bool:
             and account.person_id == file.owner_id
             and file.kind not in _ADMIN_ONLY_KINDS
         )
-    if not has_perm(account, _KIND_PERMISSION[file.kind], file.owner):
+    alternative = _KIND_ALTERNATIVE_PERMISSION.get(file.kind)
+    if not has_perm(account, _KIND_PERMISSION[file.kind], file.owner) and not (
+        alternative and has_perm(account, alternative, file.owner)
+    ):
         return False
     checks = _ACCESS_CHECKS.get(file.kind)
     if not checks:
