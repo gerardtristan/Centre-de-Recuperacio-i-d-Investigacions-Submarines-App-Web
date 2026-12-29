@@ -7,7 +7,7 @@
 .inscripcio-tria, .inscripcio-opcional { border: 0; margin: 0; padding: 0; min-width: 0; }
 .inscripcio-tria .segmentat { justify-self: start; flex-wrap: nowrap; }  /* la píndola sencera, mai estirada ni partida */
 .inscripcio-cols td.inscripcio-cel-tria::before { content: none; }  /* la tria ja diu què és */
-.inscripcio-cols .camp input.inscripcio-mida { inline-size: var(--e-8); }
+.camp input.inscripcio-mida { inline-size: var(--e-8); }  /* també a la pàgina del soci */
 .inscripcio-opcional legend { padding: 0; font-weight: var(--p-semi); }
 .inscripcio-opcional .casella .import { margin-inline-start: auto; }
 .inscripcio-opcio .camp { justify-items: start; margin-inline-start: var(--e-6); }  /* la talla d'un opcional, sota la seva casella */
