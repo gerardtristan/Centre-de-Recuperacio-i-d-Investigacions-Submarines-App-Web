@@ -189,12 +189,12 @@ urlpatterns = [
     path(
         "activitats/<int:pk>/medi-ambient/comentaris/<int:comment_id>/retira/",
         environment.comment_withdraw_view,
-        name="activity_comment_withdraw",
+        name="activity_environment",
     ),
     path(  # ENC-078 (P-1133 C)
         "activitats/<int:pk>/medi-ambient/adjunts/<int:document_id>/retira/",
         environment.attachment_withdraw_view,
-        name="activity_environment_attachment_withdraw",
+        name="activity_environment",
     ),
     # T-M02-61 (P-880 B): el selector de l'autor de la foto
     path(

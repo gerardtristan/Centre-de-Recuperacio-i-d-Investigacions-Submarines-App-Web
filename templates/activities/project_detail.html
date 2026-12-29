@@ -44,14 +44,14 @@
           <td data-etiqueta="{% translate 'Sortida' %}"><a href="{% url 'administration:activity_environment' document.activity_id %}">{{ document.activity.title }}</a></td>
         </tr>
       {% empty %}
-        <tr><td colspan="3">{% translate "Cap sortida del projecte no té cap document adjunt." %}</td></tr>
+        <tr><td colspan="3">{% translate "Cap. Els fitxers dels comentaris es veuen a la pestanya «Impacte ambiental» de cada sortida." %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
   {% if upload_form %}
     <section class="targeta" aria-labelledby="titol-puja">
       <h2 id="titol-puja">{% translate "Puja un document de recerca" %}</h2>
-      <p>{% translate "El document queda al departament, a la pestanya «Documents». Si és d'una sola sortida, adjunta'l a la fitxa de la sortida i sortirà en aquesta llista." %}</p>
+      <p>{% translate "El document queda al departament, a la pestanya «Documents». Si és d'una sola sortida, adjunta'l a un comentari, a la pestanya «Impacte ambiental» de la sortida: no sortirà en aquesta llista." %}</p>
       {% include "activities/_puja_document.html" with form=upload_form %}
     </section>
   {% endif %}

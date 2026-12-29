@@ -4,14 +4,17 @@ sense la pantalla (`test_fil_comentaris_enc146.py`). «CA-n» és el criteri n d
 dades inventades."""
 
 import io
+import threading
 import uuid
+from unittest.mock import patch
 
 import pytest
 from django.core.exceptions import ValidationError
 from django.core.files.storage import storages
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.db import IntegrityError, transaction
+from django.db import IntegrityError, connection, transaction
 from django.http import Http404
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from PIL import Image
 
@@ -22,9 +25,11 @@ from apps.core.models import AuditEntry, PrivateFile, Role, RolePermission
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_guest_links import admin_client
 from apps.core.tests.test_office_files_enc146 import EXE, ooxml, pack
+from conftest import CommittedDataTestCase, run_together
 
 from .helpers import an_outing
 from .test_card_photos import GPS, PNG, jpeg
+from .test_enrolment import _committed_manager
 from .test_environment import env_outing, manager  # noqa: F401 (fixtures)
 
 pytestmark = pytest.mark.django_db
@@ -101,7 +106,7 @@ def test_ca_1_a_wrong_file_is_rejected_with_its_name_and_the_reason(manager, out
             outing, by=manager, text=TEXT,
             uploads=[a_file(name, content) for name, (content, _why) in wrong.items()],
         )  # fmt: skip
-    assert len(error.value.messages) == 4  # tots alhora; la foto malmesa es veu en desar-la
+    assert len(error.value.messages) == len(wrong)  # tots alhora, també la foto malmesa
     assert not ActivityComment.objects.exists() and not PrivateFile.objects.exists()  # tot o res
 
 
@@ -109,14 +114,89 @@ def test_ca_2_a_file_without_text_asks_what_it_is(manager, outing):
     for text, uploads, message in (
         ("  ", [a_file()], "Escriu què hi adjuntes."),
         ("", [], "Escriu el comentari."),
-        ("x" * (comments.MAX_TEXT + 1), [], "massa llarg"),
+        ("x" * 2001, [], "massa llarg"),
         (TEXT, [a_file()] * (comments.MAX_FILES + 1), "10 fitxers com a màxim"),
+        ("Cala\x00", [a_file()], "caràcters nuls"),
     ):
         with pytest.raises(ValidationError, match=message):
             comments.publish(outing, by=manager, text=text, uploads=uploads)
     assert not ActivityComment.objects.exists() and not PrivateFile.objects.exists()
     with pytest.raises(IntegrityError), transaction.atomic():
         ActivityComment.objects.create(activity=outing, text="", author=manager)
+
+
+def stored_files():
+    folder = files.KIND_PREFIXES[PrivateFile.Kind.ACTIVITY_FILE]
+    try:
+        return set(storages["private"].listdir(folder)[1])
+    except FileNotFoundError:
+        return set()
+
+
+def test_the_activity_is_not_locked_while_the_files_go_up(manager, outing):
+    with CaptureQueriesContext(connection) as queries:
+        comments.publish(outing, by=manager, text=TEXT, uploads=[a_file(), a_file("b.pdf")])
+    sql = [query["sql"] for query in queries]
+    (lock,) = (n for n, each in enumerate(sql) if "FOR NO KEY UPDATE" in each)
+    saved = [n for n, each in enumerate(sql) if each.startswith('INSERT INTO "core_privatefile"')]
+    assert len(saved) == 2 and max(saved) < lock
+
+
+@pytest.mark.parametrize("problem", ["broken", "cancelled", "changed"])
+def test_all_or_nothing_also_in_the_storage(manager, outing, monkeypatch, problem):
+    before, store = stored_files(), files.store
+    expected = {"broken": OSError, "cancelled": ValidationError, "changed": Http404}[problem]
+    immersion = an_outing(manager)
+
+    def interrupted(*args, **kwargs):
+        if kwargs["download_name"].endswith("-2.pdf"):  # mentre es puja el segon
+            if problem == "broken":
+                raise OSError
+            changed = (
+                {"status": S.CANCELLED, "cancellation_reason": "Mala mar"}
+                if problem == "cancelled"
+                else {"outing_type": immersion.outing_type, "subtype": None}
+            )
+            Activity.objects.filter(pk=outing.pk).update(**changed)
+        return store(*args, **kwargs)
+
+    monkeypatch.setattr(files, "store", interrupted)
+    with pytest.raises(expected):
+        comments.publish(outing, by=manager, text=TEXT, uploads=[a_file(), a_file("b.pdf")])
+    assert not ActivityComment.objects.exists() and not PrivateFile.objects.exists()
+    assert stored_files() == before
+
+
+class TestTwoClicksAtOnce(CommittedDataTestCase):
+    def test_two_equal_requests_at_once_save_one(self):
+        manager = _committed_manager()
+        outing = env_outing(manager, status=S.OPEN)
+        before, store, key = stored_files(), files.store, uuid.uuid4()
+        both, saved = threading.Barrier(2), []
+
+        def together(*args, **kwargs):  # cap dels dos ha desat res quan l'altre puja el fitxer
+            both.wait(20)
+            return store(*args, **kwargs)
+
+        def click():
+            saved.append(comments.publish(
+                outing, by=manager, text=TEXT, uploads=[a_file()], submission=key
+            ))  # fmt: skip
+
+        with patch.object(files, "store", together):
+            run_together([click, click])
+
+        assert saved[0] == saved[1]
+        assert ActivityComment.objects.count() == PrivateFile.objects.count() == 1
+        assert len(stored_files() - before) == 1
+        assert AuditEntry.objects.filter(action=comments.PUBLISHED).count() == 1
+
+
+def test_the_same_page_with_other_files_saves_them_too(manager, outing):
+    key = uuid.uuid4()
+    for upload in (a_file(), a_file(content=PDF + b"una altra versio"), a_file("b.pdf")):
+        comments.publish(outing, by=manager, text=TEXT, uploads=[upload], submission=key)
+    assert ActivityComment.objects.count() == PrivateFile.objects.count() == 3
 
 
 def test_a_double_click_saves_one_and_an_old_page_with_another_text_saves_two(manager, outing):
@@ -211,9 +291,11 @@ def test_ca_3_withdrawing_asks_why_and_nobody_opens_the_file_again(
     manager, board, treasurer, outing, comment
 ):
     each = comment.files.get()
-    for wrong in (None, "  ", "x" * (comments.MAX_REASON + 1)):
+    for wrong in (None, "  ", "x" * 301):
         with pytest.raises(ValidationError, match="Cal el motiu de la retirada"):
             comments.withdraw(comment, by=manager, reason=wrong)
+    with pytest.raises(ValidationError, match="caràcters nuls"):
+        comments.withdraw(comment, by=manager, reason="Cala\x00")
     comments.withdraw(comment, by=manager, reason=REASON)
     assert not comments.for_activity(outing).exists()
     for account in (manager, board, treasurer):

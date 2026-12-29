@@ -15,10 +15,12 @@
   Ja no surt a la llista i ningú no l'obre (`can_open`); el fitxer no s'esborra.
 """
 
+from django import forms
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 from apps.core import audit, files
 from apps.core.models import Department, PrivateFile
@@ -29,6 +31,11 @@ from .models import Activity, OutingType, ResearchDocument
 UPLOADED = "activities.research_document.uploaded"
 WITHDRAWN = "activities.research_document.withdrawn"
 DOCUMENT_TYPES = frozenset({"application/pdf"})
+# El motiu de retirar un document o un comentari (`comments`).
+_REASON_NEEDED = gettext_lazy("Cal el motiu de la retirada, de 300 caràcters com a màxim.")
+REASON = forms.CharField(
+    max_length=300, error_messages={"required": _REASON_NEEDED, "max_length": _REASON_NEEDED}
+)
 
 
 def can_attach(activity) -> bool:
@@ -71,15 +78,13 @@ def upload(
 def withdraw(document, *, by, reason: str, now=None, request=None) -> None:
     """Retira l'adjunt d'una sortida (P-1133 C). No s'esborra res."""
     permissions.require(by, permissions.ENVIRONMENT, document.activity, request=request)
-    reason = (reason or "").strip()
-    if not reason:
-        raise ValidationError(_("Cal el motiu de la retirada."))
+    reason = REASON.clean(reason)
     with transaction.atomic():
         live = ResearchDocument.objects.filter(
             pk=document.pk, activity__isnull=False, withdrawn_at__isnull=True
         )
         if not live.update(withdrawn_at=now or timezone.now()):
-            raise ValidationError(_("Aquest adjunt ja s'ha retirat."))
+            raise ValidationError(_("Aquest adjunt ja s'ha retirat."), code="withdrawn")
         audit.record(
             WITHDRAWN, actor=by, target=document, reason=reason,
             details={"activity": document.activity_id}, request=request,

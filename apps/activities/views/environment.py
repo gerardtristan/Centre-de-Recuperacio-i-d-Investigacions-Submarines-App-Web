@@ -128,7 +128,7 @@ def _environmental(pk):
     return activity
 
 
-def _thread(request, activity, text, error) -> dict:
+def _thread(request, activity, text, error, wrong) -> dict:
     """Els comentaris i, amb AC14, els documents d'abans, per ordre de data (sistema de disseny,
     §6.46). Dels documents no se'n diu qui els va pujar: només el departament."""
     user = request.user
@@ -142,18 +142,22 @@ def _thread(request, activity, text, error) -> dict:
                  "url": reverse("administration:private_file", args=[file.pk])}
                 for name, file in fitxers
             ],
+            "document": kind == "document",
             "pot_retirar": withdraws,
-            "retira_url": reverse(f"administration:{kind}_withdraw", args=[activity.pk, item.pk]),
-        }  # fmt: skip
+            "retira_url": reverse(
+                "administration:activity_environment",
+                kwargs={"pk": activity.pk, f"{kind}_id": item.pk},
+            ),
+        } | (wrong if wrong.get("id") == f"{kind}-{item.pk}" else {})  # fmt: skip
 
     rows = [
-        row("activity_comment", comment, str(comment.author.person), comment.created_at,
+        row("comment", comment, str(comment.author.person), comment.created_at,
             comment.text, [(each.name, each.file) for each in comment.files.all()])
         for comment in comments.for_activity(activity)
     ]  # fmt: skip
     if can(user, ENVIRONMENT, write=False):
         rows += [
-            row("activity_environment_attachment", document, document.department.name,
+            row("document", document, document.department.name,
                 document.uploaded_at, document.title,
                 [(document.file.download_name, document.file)])
             for document in research_documents.for_activity(activity)
@@ -197,14 +201,14 @@ def results_view(request, pk):
     return _tab(request, activity, form=form)
 
 
-def _tab(request, activity, *, form=None, text="", error=""):
-    """La pestanya. Els resultats i les fotos, només amb AC14."""
+def _tab(request, activity, *, form=None, text="", error="", wrong=None):
+    """La pestanya. Els resultats i les fotos, només amb AC14. `wrong`: la retirada que no val."""
     if not comments.can_see(request.user, activity):
         raise Http404
     context = {
         "activity": activity,
         "activity_link": can(request.user, MANAGE, write=False),  # «Resum» demana AC7
-        "fil": _thread(request, activity, text, error),
+        "fil": _thread(request, activity, text, error, wrong or {}),
         "reads_results": can(request.user, ENVIRONMENT, write=False),
     }
     if context["reads_results"]:
@@ -315,42 +319,44 @@ def comment_publish_view(request, pk, submission):
     return see_other("administration:activity_environment", activity.pk)
 
 
+def _withdraw(request, activity, item, kind, withdraw, done):
+    """Retira un comentari o un document del fil. Si el motiu no val, el text no es perd."""
+    reason = request.POST.get("motiu", "")
+    try:
+        withdraw(item, by=request.user, reason=reason, request=request)
+    except ValidationError as error:
+        message = " ".join(error.messages)
+        if getattr(error, "code", None) != "withdrawn":
+            wrong = {"id": f"{kind}-{item.pk}", "motiu": reason, "error": message}
+            return _tab(request, activity, wrong=wrong)
+        messages.error(request, message)  # ja no és al fil: no hi ha on dir-ho
+    else:
+        messages.success(request, done)
+    return see_other("administration:activity_environment", activity.pk)
+
+
 @never_cache
 @permission_required(ENVIRONMENT, write=True)
 @require_POST
 def comment_withdraw_view(request, pk, comment_id):
     activity = _environmental(pk)
     comment = get_object_or_404(ActivityComment, pk=comment_id, activity=activity)
-    try:
-        comments.withdraw(
-            comment, by=request.user, reason=request.POST.get("motiu"), request=request
-        )
-    except ValidationError as error:
-        messages.error(request, " ".join(error.messages))
-    else:
-        messages.success(request, _("Comentari retirat."))
-    return see_other("administration:activity_environment", activity.pk)
+    return _withdraw(
+        request, activity, comment, "comment", comments.withdraw, _("Comentari retirat.")
+    )
 
 
 @never_cache
 @permission_required(ENVIRONMENT, write=True)
 @require_POST
 def attachment_withdraw_view(request, pk, document_id):
-    """ENC-078 (P-1133 C): retira un adjunt de la sortida, amb motiu. El fitxer no s'esborra."""
+    """ENC-078 (P-1133 C): retira un document d'abans, amb motiu. El fitxer no s'esborra."""
     activity = _environmental(pk)
     document = get_object_or_404(ResearchDocument, pk=document_id, activity=activity)
-    form = RetireForm({"reason": request.POST.get("motiu")})  # el camp de la peça del fil
-    try:
-        if not form.is_valid():
-            raise ValidationError(_("Cal el motiu de la retirada, de 300 caràcters com a màxim."))
-        research_documents.withdraw(
-            document, by=request.user, reason=form.cleaned_data["reason"], request=request
-        )
-    except ValidationError as error:
-        messages.error(request, " ".join(error.messages))
-    else:
-        messages.success(request, _("Adjunt retirat."))
-    return see_other("administration:activity_environment", activity.pk)
+    return _withdraw(
+        request, activity, document, "document", research_documents.withdraw,
+        _("Document retirat."),
+    )  # fmt: skip
 
 
 @never_cache

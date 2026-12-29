@@ -27,8 +27,8 @@ REASON = "S'ha pujat el document equivocat (inventat)."
 
 def withdraw_url(document):
     return reverse(
-        "administration:activity_environment_attachment_withdraw",
-        args=[document.activity_id, document.pk],
+        "administration:activity_environment",
+        kwargs={"pk": document.activity_id, "document_id": document.pk},
     )
 
 
@@ -50,7 +50,7 @@ def test_withdrawing_needs_a_reason_and_keeps_the_file_that_nobody_can_open(
 
     page = text(client.post(withdraw_url(document), {"motiu": REASON}, follow=True))
 
-    assert "Adjunt retirat." in page and "Permís inventat" not in page
+    assert "Document retirat." in page and "Permís inventat" not in page
     document.refresh_from_db()
     assert document.withdrawn_at and document.file.deleted_at is None
     assert storages["private"].exists(document.file.storage_key)  # no s'esborra res
@@ -82,7 +82,8 @@ def test_only_ac14_with_edit_withdraws_and_only_from_its_outing(manager, make_ad
     board = text(admin_client(make_admin(R.BOARD)).get(results_url(outing)))
     assert "Permís inventat" in board and "Retira el comentari" not in board
     crossed = reverse(
-        "administration:activity_environment_attachment_withdraw", args=[other.pk, document.pk]
+        "administration:activity_environment",
+        kwargs={"pk": other.pk, "document_id": document.pk},
     )
     assert admin_client(manager).post(crossed, data).status_code == 404
     assert admin_client(manager).get(withdraw_url(document)).status_code == 405

@@ -11,14 +11,19 @@
 - Tot és intern: ni la web, ni la consulta «Medi ambient» (RN-M02-60), ni el fitxer CSV.
 """
 
+import hashlib
 import uuid
 from pathlib import PurePath
 
+from django import forms
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.core.files.base import ContentFile
+from django.core.files.storage import storages
+from django.db import IntegrityError, transaction
 from django.http import Http404
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 from apps.core import audit, business_settings, files, photos
 from apps.core.models import PrivateFile
@@ -32,8 +37,13 @@ PUBLISHED = "activities.comment.published"
 WITHDRAWN = "activities.comment.withdrawn"
 TYPES_KEY = "activities.comment_file_types"  # VC-87
 MAX_FILES = 10  # per comentari: un límit tècnic, com el de `licences.documents`
-MAX_TEXT = 2000
-MAX_REASON = 300
+# Un camp de Django treu els espais i rebutja un caràcter NUL, que PostgreSQL no admet.
+_TEXT = forms.CharField(
+    required=False, max_length=2000,
+    error_messages={
+        "max_length": gettext_lazy("El text és massa llarg (màxim, %(limit_value)s caràcters).")
+    },
+)  # fmt: skip
 
 
 def _comments(account, activity) -> bool:
@@ -70,102 +80,116 @@ def extensions() -> list[str]:
     return business_settings.get(TYPES_KEY)
 
 
-@transaction.atomic
-def publish(activity, *, by, text, uploads=(), submission=None, request=None) -> ActivityComment:
-    """`submission`: la clau del formulari. Un segon enviament igual torna el comentari desat."""
+def _check_open(activity, by) -> None:
     if not environment.is_environmental(activity) or not _comments(by, activity):
         raise Http404
-    # Bloquejada: un doble clic s'espera i troba el comentari que ha fet el primer.
-    activity = (
-        Activity.objects.select_for_update(of=("self",), no_key=True)
-        .select_related("outing_type")
-        .get(pk=activity.pk)
-    )
     if not research_documents.can_attach(activity):
         raise ValidationError(_("L'activitat s'ha cancel·lat: ja no s'hi pot comentar."))
-    text = (text or "").strip()
+
+
+def publish(activity, *, by, text, uploads=(), submission=None, request=None) -> ActivityComment:
+    """`submission`: la clau del formulari. Un segon enviament igual torna el comentari desat.
+
+    Els fitxers es miren i es pugen abans de bloquejar l'activitat, perquè una inscripció no s'hagi
+    d'esperar. Si després res no es pot desar, s'esborren; si el procés cau, ho fa
+    `files.purge_orphan_files`."""
+    _check_open(activity, by)
+    text = _TEXT.clean(text)
     if not text:
         raise ValidationError(
             _("Escriu què hi adjuntes.") if uploads else _("Escriu el comentari.")
-        )
-    if len(text) > MAX_TEXT:
-        raise ValidationError(
-            _("El text és massa llarg (màxim, %(max)s caràcters).") % {"max": MAX_TEXT}
         )
     if len(uploads) > MAX_FILES:
         raise ValidationError(
             _("Hi pots adjuntar %(max)s fitxers com a màxim. La resta, en un altre comentari.")
             % {"max": MAX_FILES}
         )
-    if saved := ActivityComment.objects.filter(submission=submission).first():
-        if (saved.activity_id, saved.author_id, saved.text) == (activity.pk, by.pk, text):
-            return saved
-        submission = None  # un text nou des d'una pàgina antiga: és un altre comentari
-    content_types = _check(uploads)
-    comment = ActivityComment.objects.create(
-        activity=activity, text=text, author=by, submission=submission or uuid.uuid4()
-    )
-    for number, (uploaded, content_type) in enumerate(zip(uploads, content_types, strict=True), 1):
-        _save(comment, number, uploaded, content_type, by)
-    audit.record(
-        PUBLISHED, actor=by, target=comment, request=request,
-        details={"activity": activity.pk, "files": len(uploads)},
-    )  # fmt: skip
+    ready = _ready(uploads)
+    key = _key(submission or uuid.uuid4(), activity, by, text, uploads)
+    if saved := ActivityComment.objects.filter(submission=key).first():
+        return saved
+    stored = []
+    try:
+        with transaction.atomic():
+            for number, (source, content_type, name) in enumerate(ready, 1):
+                source.seek(0)
+                stored.append(files.store(
+                    source.read(), owner=by.person, kind=PrivateFile.Kind.ACTIVITY_FILE,
+                    content_type=content_type,
+                    download_name=f"comentari-{key.hex[:8]}-{number}{name.suffix.lower()}",
+                ))  # fmt: skip
+            # Mentre es pujaven, algú la pot haver cancel·lat o canviat de tipus.
+            _check_open(
+                Activity.objects.select_for_update(of=("self",), no_key=True)
+                .select_related("outing_type")
+                .get(pk=activity.pk),
+                by,
+            )
+            comment = ActivityComment.objects.create(
+                activity=activity, text=text, author=by, submission=key
+            )
+            for file, (_source, _type, name) in zip(stored, ready, strict=True):
+                ActivityCommentFile.objects.create(comment=comment, file=file, name=str(name))
+            audit.record(
+                PUBLISHED, actor=by, target=comment, request=request,
+                details={"activity": activity.pk, "files": len(stored)},
+            )  # fmt: skip
+    except Exception as error:
+        for file in stored:
+            storages["private"].delete(file.storage_key)
+        if isinstance(error, IntegrityError):  # l'altre clic ha acabat abans: la clau és única
+            if saved := ActivityComment.objects.filter(submission=key).first():
+                return saved
+        raise
     return comment
 
 
-def _of_file(uploaded, error) -> list[str]:
-    return [f"«{uploaded.name}»: {message}" for message in error.messages]
-
-
-def _check(uploads) -> list[str]:
-    """Els tipus dels fitxers o, si algun no val, tots els errors alhora, cada un amb el nom."""
-    allowed, found, errors = files.types_of(extensions()), [], []
+def _key(submission, activity, by, text, uploads) -> uuid.UUID:
+    """La clau del formulari amb tot el que s'hi envia: des d'una pàgina antiga, un altre text o uns
+    altres fitxers són un altre comentari."""
+    digest = hashlib.sha256(repr((activity.pk, by.pk, text)).encode())
     for uploaded in uploads:
+        digest.update(repr((uploaded.name, uploaded.size)).encode())
+        for chunk in uploaded.chunks():
+            digest.update(chunk)
+    return uuid.uuid5(submission, digest.hexdigest())
+
+
+def _ready(uploads) -> list:
+    """El contingut per desar, el tipus i el nom de cada fitxer o, si algun no val, tots els errors
+    alhora, cada un amb el nom. Una foto ja hi és neta; un document el refà `files.store`, amb la
+    mateixa comprovació que ha passat aquí."""
+    allowed, ready, errors = files.types_of(extensions()), [], []
+    for uploaded in uploads:
+        source, name = uploaded, PurePath(uploaded.name)
         try:
-            found.append(files.validate_upload(uploaded, allowed=allowed))
+            content_type = files.validate_upload(uploaded, allowed=allowed)
+            uploaded.seek(0)
+            if content_type == "image/jpeg":
+                source = ContentFile(strip_jpeg(uploaded.read()))
+            elif content_type == "image/png":
+                source = ContentFile(strip_png(uploaded.read()))
+            elif content_type == "image/webp":  # es desa com a JPG
+                source = ContentFile(photos.clean_photo(uploaded.read(), content_type))
+                content_type, name = photos.JPEG, name.with_suffix(".jpg")
         except ValidationError as error:
-            errors += _of_file(uploaded, error)
+            errors += [f"«{uploaded.name}»: {message}" for message in error.messages]
+        else:
+            ready.append((source, content_type, name))
     if errors:
         raise ValidationError(errors)
-    return found
-
-
-def _save(comment, number, uploaded, content_type, by) -> None:
-    uploaded.seek(0)
-    content, name = uploaded.read(), PurePath(uploaded.name)
-    try:
-        if content_type == "image/jpeg":
-            content = strip_jpeg(content)
-        elif content_type == "image/png":
-            content = strip_png(content)
-        elif content_type == "image/webp":  # es desa com a JPG
-            content, content_type = photos.clean_photo(content, content_type), photos.JPEG
-            name = name.with_suffix(".jpg")
-        file = files.store(
-            content, owner=by.person, kind=PrivateFile.Kind.ACTIVITY_FILE,
-            content_type=content_type,
-            download_name=f"comentari-{comment.pk}-{number}{name.suffix.lower()}",
-        )  # fmt: skip
-    except ValidationError as error:
-        raise ValidationError(_of_file(uploaded, error)) from None
-    ActivityCommentFile.objects.create(comment=comment, file=file, name=str(name))
+    return ready
 
 
 @transaction.atomic
 def withdraw(comment, *, by, reason: str, request=None) -> None:
     """AC14 amb «Sí». No s'esborra res."""
     require(by, ENVIRONMENT, comment.activity, request=request)
-    reason = (reason or "").strip()
-    if not reason or len(reason) > MAX_REASON:
-        raise ValidationError(
-            _("Cal el motiu de la retirada, de %(max)s caràcters com a màxim.")
-            % {"max": MAX_REASON}
-        )
+    reason = research_documents.REASON.clean(reason)
     if not ActivityComment.objects.filter(pk=comment.pk, withdrawn_at=None).update(
         withdrawn_at=timezone.now(), withdrawn_by=by, withdrawn_reason=reason
     ):
-        raise ValidationError(_("Aquest comentari ja s'ha retirat."))
+        raise ValidationError(_("Aquest comentari ja s'ha retirat."), code="withdrawn")
     audit.record(
         WITHDRAWN, actor=by, target=comment, reason=reason,
         details={"activity": comment.activity_id}, request=request,

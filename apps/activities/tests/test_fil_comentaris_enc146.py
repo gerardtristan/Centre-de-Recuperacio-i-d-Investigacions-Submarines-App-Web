@@ -3,6 +3,7 @@
 servei té les seves proves a `test_comentaris_enc146.py`. Només dades inventades."""
 
 import html
+import re
 import uuid
 
 import pytest
@@ -15,7 +16,7 @@ from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_guest_links import admin_client
 from apps.core.tests.test_office_files_enc146 import EXE
 
-from .helpers import an_outing
+from .helpers import a_project, an_outing
 from .test_card_photos import PNG
 from .test_comentaris_enc146 import (  # noqa: F401 (fixtures)
     PDF,
@@ -47,8 +48,12 @@ def send(client, activity, *uploads, text=TEXT, follow=True):
     return client.post(url, {"text": text, "fitxers": uploads}, follow=follow)
 
 
+def withdraw_url(activity, **item):
+    return reverse("administration:activity_environment", kwargs={"pk": activity.pk} | item)
+
+
 def withdraw(client, activity, comment, reason=REASON):
-    url = reverse("administration:activity_comment_withdraw", args=[activity.pk, comment.pk])
+    url = withdraw_url(activity, comment_id=comment.pk)
     return client.post(url, {"motiu": reason}, follow=True)
 
 
@@ -141,6 +146,41 @@ def test_ca_3_withdrawing_from_the_thread(manager, outing, comment):
     assert "Comentari retirat." in page and TEXT not in page and "transsecte.pdf" not in page
 
 
+@pytest.mark.parametrize("wrong", ["x" * 301, "Cala\x00 inventada"])
+def test_a_wrong_reason_is_not_lost_and_the_menu_stays_on_activities(
+    manager, outing, comment, wrong
+):
+    old = research_documents.upload(a_file(), title="Permís antic", activity=outing, by=manager)
+    client, current = admin_client(manager), r'aria-current="page">[^<]*'
+    for item in ({"comment_id": comment.pk}, {"document_id": old.pk}):
+        page = text_of(client.post(withdraw_url(outing, **item), {"motiu": wrong}))
+        assert page.count(f">{wrong}</textarea>") == 1 and page.count('?" open>') == 1
+        assert 'role="alert"' in page and TEXT in page and "Permís antic" in page
+        assert re.findall(current, page) == re.findall(current, text_of(client.get(tab(outing))))
+
+
+def test_a_text_that_cannot_be_saved_is_not_lost(manager, outing):
+    page = text_of(send(admin_client(manager), outing, a_file(), text="Cala\x00 inventada"))
+    assert "caràcters nuls" in page and ">Cala\x00 inventada</textarea>" in page
+
+
+def test_withdrawing_warns_about_personal_data(manager, outing, comment):
+    page = text_of(admin_client(manager).get(tab(outing)))
+    assert "No hi escriguis dades personals ni de salut." in page
+
+
+def test_the_project_says_where_the_files_of_an_activity_are(manager, outing):
+    project = a_project()
+    client = admin_client(manager)
+    for url in (
+        reverse("administration:environmental_project", args=[project.pk]),
+        reverse("administration:environment_overview", kwargs={"vista": "documents"}),
+    ):
+        page = text_of(client.get(url))
+        assert "«Impacte ambiental»" in page
+        assert "i sortirà en aquesta" not in page and "i a la del seu projecte" not in page
+
+
 def test_the_old_documents_are_in_the_thread_in_order(manager, board, outing, comment):
     old = research_documents.upload(a_file(), title="Permís antic", activity=outing, by=manager)
     ResearchDocument.objects.filter(pk=old.pk).update(uploaded_at="2026-01-01T10:00Z")
@@ -148,10 +188,9 @@ def test_the_old_documents_are_in_the_thread_in_order(manager, board, outing, co
     page = text_of(client.get(tab(outing)))
     assert page.index("Permís antic") < page.index(TEXT)
     assert "Permís antic" in text_of(admin_client(board).get(tab(outing)))
-    url = reverse(
-        "administration:activity_environment_attachment_withdraw", args=[outing.pk, old.pk]
-    )
+    url = withdraw_url(outing, document_id=old.pk)
     assert f'action="{url}"' in page
+    assert "Vols retirar el document?" in page and page.count("Retira el comentari") == 1
     assert "Permís antic" not in text_of(client.post(url, {"motiu": REASON}, follow=True))
 
 
