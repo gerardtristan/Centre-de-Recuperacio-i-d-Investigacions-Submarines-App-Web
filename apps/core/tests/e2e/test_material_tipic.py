@@ -8,7 +8,7 @@ from django.urls import reverse
 from playwright.sync_api import expect
 
 from apps.activities import states
-from apps.activities.tests.helpers import a_personal_account, an_outing, outing_type
+from apps.activities.tests.helpers import a_personal_account, an_outing, own_type
 from apps.core.models import LegalText
 from apps.equipment import lists
 from apps.equipment.models import EquipmentList, EquipmentType
@@ -36,6 +36,7 @@ def test_a_list_makes_the_enrolment_ask_for_material(page, live_server, transact
     for name, required in (("Jaquet", True), ("Llanterna", False)):
         kind = EquipmentType.objects.get(name=name)
         lists.set_line(base, kind, 1, by=keeper, is_required=required)
+    diving = own_type()
     login_admin(page, live_server.url, keeper.login)
 
     page.goto(f"{live_server.url}{reverse('administration:equipment_typical')}")
@@ -67,7 +68,7 @@ def test_a_list_makes_the_enrolment_ask_for_material(page, live_server, transact
     expect(table.get_by_role("row", name="Boia")).to_have_count(0)
 
     page.get_by_role("link", name="Tria a quines activitats es posa sola").click()
-    page.get_by_label("Sortida de busseig").select_option(label="MINKA (inventada)")
+    page.get_by_label(diving.name).select_option(label="MINKA (inventada)")
     page.get_by_role("button", name="Desa les llistes per defecte").click()
     expect(page.get_by_text("Llistes per defecte desades.")).to_be_visible()
     page.get_by_role("link", name="MINKA (inventada)", exact=True).click()
@@ -78,7 +79,7 @@ def test_a_list_makes_the_enrolment_ask_for_material(page, live_server, transact
 
     LegalText.objects.create(kind="privacy", version=1, content="Política inventada.")
     manager = make_admin("cursos.prova", "courses_manager")
-    outing = an_outing(manager, open_to_non_members=True)
+    outing = an_outing(manager, outing_type=diving, open_to_non_members=True)
     states.publish(outing, by=manager)
     account = a_personal_account()
     account.set_password(PASSWORD)
@@ -106,8 +107,8 @@ def test_the_material_of_one_activity_is_edited_apart_from_the_list(
     # Un tipus propi: desactivar-ne un dels inicials no es desfaria en acabar la prova.
     buoy = EquipmentType.objects.create(name="Boia inventada", sizing="none")
     for name, quantity in (("Jaquet", 1), ("Ploms", 2), (buoy.name, 1)):
-        default_line(name, quantity, outing_type=outing_type())
-    outing = an_outing(manager, title="Sortida inventada")
+        default_line(name, quantity, outing_type=own_type())
+    outing = an_outing(manager, title="Sortida inventada", outing_type=own_type())
     states.publish(outing, by=manager)
     EquipmentType.objects.filter(pk=buoy.pk).update(active=False)
 
@@ -134,3 +135,24 @@ def test_the_material_of_one_activity_is_edited_apart_from_the_list(
     review("fitxa-activitat")
     page.get_by_role("main").get_by_role("link", name="Llista de material").click()
     expect(page.get_by_label("Aletes: obligatori o opcional")).to_have_value("0")
+
+
+def test_another_type_says_what_happened_to_the_material(
+    page, live_server, transactional_db, review
+):
+    """P-1350 (decisió 139)."""
+    manager = make_admin("cursos.prova", "courses_manager")
+    default_line("Jaquet", outing_type=own_type())
+    outing = an_outing(manager, title="Sortida inventada", busseig=True)
+    login_admin(page, live_server.url, manager.login)
+    page.goto(f"{live_server.url}{reverse('administration:activity_edit', args=[outing.pk])}")
+    page.get_by_label("Tipus d'activitat").select_option(label=own_type().name)
+    # El formulari del tipus nou arriba sol: fins llavors, el botó encara és el de l'altre.
+    asked = page.locator('[name="camps_de"]')
+    expect(asked).to_have_value(str(own_type().pk), timeout=15_000)
+    page.get_by_role("button", name="Desa l'activitat").click()
+    notice = page.get_by_role("status").filter(has_text="El material s'ha canviat")
+    expect(notice).to_be_visible()
+    review("avis-canvi-de-tipus")
+    notice.get_by_role("link", name="Material de l'activitat").click()
+    expect(page.get_by_label("Jaquet: quantitat")).to_have_value("1")

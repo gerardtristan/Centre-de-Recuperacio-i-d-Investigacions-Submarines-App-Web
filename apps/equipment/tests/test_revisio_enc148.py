@@ -125,7 +125,7 @@ def test_the_same_default_changed_by_two_is_told_and_nothing_is_saved(client_, k
     response = client_.post(LIST, data)
     assert response.status_code == 200 and "Una altra persona" in text(response)
     assert f"{first.name} (ara, Base (inventada))" in text(response)
-    assert EquipmentListDefault.objects.get().equipment_list == base
+    assert EquipmentListDefault.objects.get(outing_type=first).equipment_list == base
     # Ho ha llegit i torna a desar: ara sí que val el seu canvi.
     again = fields(response, "defecte-") | {"per_defecte": "1"}
     assert client_.post(LIST, again).status_code == 303

@@ -460,35 +460,6 @@ opcions:
       És poc probable que dues persones apuntin els mateixos resultats alhora, i res no es perd del tot. Però qui desa
       no sap que ha tapat el que ha escrit una altra persona. Afecta tots els resultats, no només les dades pròpies.
     data: 2026-12-29
-  P-1348:
-    opcions:
-      A: "A cap: el responsable de material tria a quines, des de «Llistes de material»."
-      B: "Als tipus d'activitat de busseig que avui no en tenen cap."
-      C: "A tots els tipus i fitxes de busseig, en lloc del que tenen ara."
-    recomanada: B
-    perque: >-
-      Avui una activitat d'un tipus sense llista no demana cap material a qui s'hi inscriu. B ho arregla sense canviar
-      res del que ja s'havia triat. Es fa en un minut a la pantalla, quan el responsable n'hagi repassat les línies.
-    data: 2026-12-29
-  P-1349:
-    opcions:
-      A: "Qui ja la fa servir la conserva; només deixa de poder-se triar de nou."
-      B: "No es pot arxivar mentre algú la faci servir: abans cal triar-ne una altra."
-      C: "En arxivar-la, qui la feia servir es queda sense llista."
-    recomanada: A
-    perque: >-
-      Cap activitat nova no es queda sense material per sorpresa, i la pantalla diu abans qui la fa servir. C deixaria
-      inscripcions sense preguntar res.
-    data: 2026-12-29
-  P-1350:
-    opcions:
-      A: "No: el material es veu a la pàgina de material de l'activitat."
-      B: "Sí: en desar el tipus nou, un avís diu si el material s'ha canviat o s'ha conservat, amb l'enllaç."
-    recomanada: B
-    perque: >-
-      Canviar el tipus passa poques vegades, però qui ho fa espera el material del tipus nou. Un avís evita que la gent
-      s'hi inscrigui amb la llista d'abans.
-    data: 2026-12-29
   P-1351:
     opcions:
       A: "Sí, amb el text proposat: el glossari, la RN-M02-21, el pas de la inscripció i les entitats del 03 parlen de llistes de material."

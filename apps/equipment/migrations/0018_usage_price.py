@@ -7,7 +7,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("equipment", "0016_equipment_lists"),
+        ("equipment", "0017_busseig_by_default"),
     ]
 
     operations = [
