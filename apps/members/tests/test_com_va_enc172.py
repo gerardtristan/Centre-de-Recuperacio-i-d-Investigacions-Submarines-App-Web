@@ -152,6 +152,17 @@ def test_the_stage_texts_are_editable(secretary):
     assert join_journey(join.person)["etapes"][1]["detall"] == "Ho mirem cada dilluns."
 
 
+def test_the_preview_of_a_stage_text_looks_like_the_stage(make_admin):
+    """A «Ajustos», una etapa es veu com al recorregut, no com el plafó «Ajuda»."""
+    key = "texts-members.recorregut-alta-revisada"
+    url = reverse("administration:setting_detail", args=["texts-members", key])
+    client = admin_client(make_admin("secretary"))
+    response = client.post(url, {"value": "Ho mirem cada dilluns.", "preview": ""})
+    html = main_of(response.content.decode())
+    assert "recorregut-etapes" in html and "recoveco" not in html
+    assert "<strong>Revisada</strong>" in html and "Ho mirem cada dilluns." in html
+
+
 # --- L'inici ------------------------------------------------------------------------------------
 
 
