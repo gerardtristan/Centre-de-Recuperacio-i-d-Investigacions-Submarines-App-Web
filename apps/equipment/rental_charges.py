@@ -1,12 +1,13 @@
-"""Càrrec del lloguer al participant (T-M03-11 i la part de càrrecs de la T-M03-16; RN-M03-11
-[A validar: junta i tresorer, S-M03-03]; CA-M03-13, 14 i 19).
+"""Càrrec del material, llogat o del club, al participant (T-M03-11, ENC-151 i la part de
+càrrecs de la T-M03-16; RN-M03-11 [A validar: junta i tresorer, S-M03-03]; CA-M03-13, 14 i 19).
 
 Tot va darrere de l'interruptor `equipment.rental_charges_enabled`, **apagat** (D2: diners que veu
-un soci). Apagat, un lloguer no crea cap càrrec i res d'aquí no fa res.
+un soci). Apagat, no es crea cap càrrec i res d'aquí no fa res. El del material del club
+(ENC-151) segueix el mateix camí, també en cancel·lar-lo.
 
-- `charge_for(assignment)`: en confirmar un lloguer amb preu per al participant, un càrrec a part
-  de tipus «inscripció» amb aquest preu i el departament i el centre de cost de l'activitat. El
-  cobra el 05b com qualsevol càrrec d'inscripció.
+- `charge_for(assignment)`: en confirmar un lloguer, o en assignar una peça del club, amb preu per
+  al participant, un càrrec a part de tipus «inscripció» amb aquest preu i el departament i el
+  centre de cost de l'activitat. El cobra el 05b com qualsevol càrrec d'inscripció.
   El participant en rep l'avís per la cua (`notify`): amb un compte personal actiu, el correu
   `avis-carrec-lloguer` amb l'enllaç a la pantalla de pagament; sense (un convidat web o del
   taulell), l'enllaç de convidat del càrrec (00).
@@ -17,8 +18,10 @@ un soci). Apagat, un lloguer no crea cap càrrec i res d'aquí no fa res.
   entra, l'anul·la la cua (`retry_voids`).
 - `unpayable(ids)`: el d'un lloguer cancel·lat que encara és pendent no el pot pagar ningú, i el
   tresorer el veu a «Devolucions» (P-1258 A, decisió 132; RN-T19).
-- `unpaid(activity)`: els càrrecs de lloguer pendents, motiu per no tancar l'activitat (CA-M03-19).
+- `unpaid(activity, origin)`: els càrrecs pendents, motiu per no tancar l'activitat (CA-M03-19).
 """
+
+from collections import Counter
 
 from django.conf import settings
 from django.db import transaction
@@ -45,18 +48,15 @@ def enabled() -> bool:
 
 
 @transaction.atomic
-def charge_for(assignment, *, by) -> Charge | None:
-    if (
-        not enabled()
-        or assignment.origin != EquipmentAssignment.Origin.RENTED
-        or not assignment.participant_price_cents
-        or assignment.charge_id
-    ):
+def charge_for(assignment, *, by, tell=True) -> Charge | None:
+    # Ni sense preu ni amb un preu de zero no hi ha càrrec; el propi no té mai preu.
+    if not enabled() or not assignment.participant_price_cents or assignment.charge_id:
         return None
     activity = assignment.activity
-    concept = _("Lloguer de material: %(type)s (%(activity)s)") % {
-        "type": assignment.equipment_type.name, "activity": activity.title,
-    }  # fmt: skip
+    concept = _("Lloguer de material: %(type)s (%(activity)s)")
+    if assignment.origin == EquipmentAssignment.Origin.CLUB:
+        concept = _("Material del club: %(type)s (%(activity)s)")
+    concept %= {"type": assignment.equipment_type.name, "activity": activity.title}
     charge = charges.create_charge(
         assignment.enrolment.person,
         kind=Charge.Kind.ENROLMENT,
@@ -73,24 +73,40 @@ def charge_for(assignment, *, by) -> Charge | None:
         CHARGED, actor=by, target=assignment,
         details={"charge": charge.pk, "amount_cents": charge.amount_cents},
     )  # fmt: skip
-    notify(assignment, charge)
+    if tell:
+        notify([assignment])
     return charge
 
 
-def notify(assignment, charge) -> bool:
-    """L'avís del càrrec al participant, a la cua i dins de la mateixa transacció."""
-    person = assignment.enrolment.person
+def notify_all(charged) -> None:
+    """Unes quantes assignacions alhora (ENC-150 b): un sol avís per participant."""
+    by_person: dict[int, list] = {}
+    for row in charged:
+        if row.charge_id:
+            by_person.setdefault(row.enrolment.person_id, []).append(row)
+    for rows in by_person.values():
+        notify(rows)
+
+
+def notify(rows) -> bool:
+    """L'avís dels càrrecs d'un participant en una activitat, a la cua i dins de la mateixa
+    transacció. Amb més d'un, l'enllaç va a l'inici del seu espai, on els té tots; sense compte,
+    un enllaç de convidat per càrrec, que és el que el deixa pagar (P-1357)."""
+    person = rows[0].enrolment.person
     to = mail.recipient_for(person)  # d'un menor de 14 anys, el del representant (ENC-025)
     if not to:
         return False
     if not has_active_personal_account(person):  # el canal no ho diu: el taulell és DESK
-        guest_links.create(person, charge, by=NOTICE_ACTOR)  # envia l'enllaç per pagar-lo
+        for row in rows:
+            guest_links.create(person, row.charge, by=NOTICE_ACTOR)  # envia l'enllaç per pagar-lo
         return True
+    one = reverse("payments:charge", args=[rows[0].charge_id])
+    names = Counter(row.equipment_type.name for row in rows)
     context = {
-        "title": assignment.activity.title,
-        "equipment": assignment.equipment_type.name,
-        "amount": charges.euros(charge.amount_cents),
-        "link": settings.PUBLIC_SITE_URL + reverse("payments:charge", args=[charge.pk]),
+        "title": rows[0].activity.title,
+        "equipment": ", ".join(name if n == 1 else f"{n} × {name}" for name, n in names.items()),
+        "amount": charges.euros(sum(row.charge.amount_cents for row in rows)),
+        "link": settings.PUBLIC_SITE_URL + (one if len(rows) == 1 else reverse("core:home")),
     }
     return mail.queue_email(NOTICE_TEMPLATE, to=to, person=person, context=context) is not None
 
@@ -150,7 +166,7 @@ def retry_voids() -> int:
     return sum(void_for(row, reason, by=NOTICE_ACTOR) for row in rows)
 
 
-def unpaid(activity):
+def unpaid(activity, origin):
     return EquipmentAssignment.objects.filter(
-        activity=activity, charge__status=Charge.Status.PENDING
+        activity=activity, origin=origin, charge__status=Charge.Status.PENDING
     ).exclude(status=EquipmentAssignment.Status.CANCELLED)

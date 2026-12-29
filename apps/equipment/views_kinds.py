@@ -89,7 +89,7 @@ class UsageRateForm(forms.Form):
     )  # fmt: skip
     preu_general = EuroField(
         label=gettext_lazy("Preu per dia per a un no soci"), required=False, min_cents=0,
-        max_cents=9_999_999,
+        max_cents=9_999_999, help_text=gettext_lazy("El de qui s\'inscriu amb el preu de no soci."),
     )  # fmt: skip
     sense_preu = forms.BooleanField(
         label=gettext_lazy("Treu-li el preu"), required=False,

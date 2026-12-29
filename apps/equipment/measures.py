@@ -42,3 +42,8 @@ def clean_measure(
     if size:
         raise ValidationError(_("Aquest tipus no porta talla."))
     return "", None
+
+
+def same_measure(item, need) -> bool:
+    """La peça és de la mida que va demanar la persona, que l'escriu a mà («m» és «M»)."""
+    return (item.size.casefold(), item.litres) == (need.size.casefold(), need.litres)

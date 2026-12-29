@@ -13,18 +13,17 @@ s'omplia el formulari.
 - La talla (o els litres) només cal quan es necessita la peça: és el que farà servir l'assignació
   (T-M03-08). Si es porta la pròpia, es pot donar però no s'exigeix.
 - Una resposta d'un tipus que l'activitat no demana, o no d'aquella manera, es rebutja.
-- Un obligatori afegit quan ja hi ha gent inscrita no s'inventa cap resposta: `unanswered`.
+- Un obligatori afegit quan ja hi ha gent inscrita no s'inventa cap resposta: a la graella hi surt
+  «sense resposta» (`grid`).
 - Són dades de la persona (talles): les veuen ella mateixa, el responsable de material i, per a les
   seves sessions, l'instructor (M03-4). Cap dada de salut.
 
-**Fora d'aquesta peça:** canviar les necessitats després d'inscriure's i el RGPD del 03 (L-M03-07).
+Canviar-les després d'inscriure's és a `need_changes`; el RGPD, a `privacy`.
 """
 
 from django import forms
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext_lazy as _
-
-from apps.activities.models import Enrolment
 
 from .measures import clean_measure
 from .models import EquipmentNeed, EquipmentType
@@ -36,16 +35,20 @@ OWN, NEED = "own", "need"
 CHOICES = ((OWN, _("El porto")), (NEED, _("El necessito")))
 
 
-def _asked(activity) -> list:
+def asked(activity) -> list:
     """Les línies que es demanen: les dels tipus actius (un de desactivat no es podria assignar;
     P-1085)."""
     return [line for line in activity_lines(activity) if line.equipment_type.active]
 
 
 def section_fields(activity, person=None) -> dict:
+    return fields_for(asked(activity))
+
+
+def fields_for(lines) -> dict:
     """Camps del bloc del 03: per a cada tipus, la tria i la mida que porta el tipus."""
     fields = {}
-    for line in _asked(activity):
+    for line in lines:
         equipment_type = line.equipment_type
         pk = equipment_type.pk
         if line.is_required:
@@ -67,10 +70,11 @@ def section_fields(activity, person=None) -> dict:
     return fields
 
 
-def _answers(activity, data: dict) -> list[EquipmentNeed]:
+def answers(lines, data: dict) -> list[EquipmentNeed]:
+    """Les respostes a `lines`, comprovades i encara sense desar ni inscripció."""
     asked = {
         f"{'need' if line.is_required else 'want'}_{line.equipment_type.pk}": line.equipment_type
-        for line in _asked(activity)
+        for line in lines
     }
     if any(data[key] and key not in asked for key in data if key.startswith(("need_", "want_"))):
         raise ValidationError(
@@ -100,25 +104,11 @@ def _answers(activity, data: dict) -> list[EquipmentNeed]:
 
 def section_save(enrolment, data: dict) -> list[EquipmentNeed]:
     """Desa les necessitats de la inscripció. Torna a escriure-les totes si ja n'hi havia."""
-    needs = _answers(enrolment.activity, data)
+    needs = answers(asked(enrolment.activity), data)
     EquipmentNeed.objects.filter(enrolment=enrolment).delete()
     for need in needs:
         need.enrolment = enrolment
     return EquipmentNeed.objects.bulk_create(needs)
-
-
-def unanswered(activity, needs) -> dict[int, list]:
-    """{inscripció confirmada: noms dels obligatoris sense resposta}: els que s'han afegit a
-    l'activitat quan ja s'havia inscrit. `needs`: les de `needs_of`."""
-    required = [line.equipment_type for line in _asked(activity) if line.is_required]
-    if not required:
-        return {}
-    answered = {(need.enrolment_id, need.equipment_type_id) for need in needs}
-    confirmed = activity.enrolments.filter(status=Enrolment.Status.CONFIRMED)
-    return {
-        pk: [kind.name for kind in required if (pk, kind.pk) not in answered]
-        for pk in confirmed.values_list("pk", flat=True)
-    }
 
 
 def needs_of(activity):

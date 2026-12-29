@@ -1872,15 +1872,22 @@ PERMISSIONS: tuple[Permission, ...] = (
         initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
     ),
-    # T-M03-11: l'interruptor del càrrec del lloguer al participant (RN-M03-11 [A validar]). El pla
+    # T-M03-11 i ENC-151: l'interruptor del càrrec del material al participant (RN-M03-11). El pla
     # no diu qui el canvia: d'inici, l'administrador i el tresorer (P-662).
     _perm(
         "settings.edit.equipment.rental_charges_enabled",
         "AJ03-4",
-        _("Cobrar al participant el material llogat"),
+        _("Cobrar al participant el material llogat i el del club"),
         requires=("settings.section.equipment",),
         initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
+    ),
+    _perm(  # decisió 134 (ENC-150, criteri 3; VC-88)
+        "settings.edit.equipment.needs_edit_until_days",
+        "AJ03-5",
+        _("Dies abans de l'activitat fins als quals el participant canvia el material que demana"),
+        requires=("settings.section.equipment",),
+        initial={R.EQUIPMENT_MANAGER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
     # Facturació (09; T-M09-26): VC-34 l'activa l'administrador per decisió de la junta, quan es
     # responguin la P-02 i la P-47 (RN-M09-19).

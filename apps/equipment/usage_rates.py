@@ -1,6 +1,6 @@
 """Cost d'ús del material del club per tipus (T-M03-22b; VC-28; RN-M03-08 i RN-AJ-04) i preu d'ús
-per al participant (`UsagePrice`; ENC-151; RN-M03-11): de soci i general, per dia (P-1370), amb els
-mateixos permisos i versions. No tenir preu no és el mateix que un preu de 0 €.
+per al participant (`UsagePrice`; ENC-151; RN-M03-11): de soci i de no soci, per dia (P-1370), amb
+els mateixos permisos i versions. No tenir preu no és el mateix que un preu de 0 €.
 
 - Qui el canvia: `settings.edit.equipment.usage_rates` (el tresorer, `core/0071`); qui el veu:
   l'apartat «Material» dels ajustos (`settings.section.equipment`). Sense permís, «no trobat».
@@ -21,7 +21,7 @@ from apps.core.charges import euros
 from apps.core.permissions import has_perm
 
 from .centres import _cents, _check_version
-from .costs import usage_cost_on
+from .costs import usage_cost_on, usage_costs_on
 from .models import EquipmentType, UsagePrice, UsageRate
 
 EDIT = "settings.edit.equipment.usage_rates"  # VC-28
@@ -54,11 +54,12 @@ def rates(*, viewer, today=None) -> list[dict]:
     if not business_settings.can_view(viewer, SECTION):
         raise Http404
     today = today or timezone.localdate()
-    rows = []
-    for kind in EquipmentType.objects.filter(active=True).order_by("name"):
+    rows, kinds = [], list(EquipmentType.objects.filter(active=True).order_by("name"))
+    costs = usage_costs_on(kinds, today)
+    for kind in kinds:
         rows.append({
             "type": kind,
-            "cents": usage_cost_on(kind, today),
+            "cents": costs.get(kind.pk),  # `None`: ningú no n'ha posat cap
             "upcoming": _upcoming(UsageRate, kind, today),
             "price": price_on(kind, today),
             "upcoming_price": _upcoming(UsagePrice, kind, today),
@@ -98,7 +99,7 @@ def set_rate(equipment_type, *, cost_per_day_cents, valid_from, note, by, today=
 def _show(price) -> str:
     if price is None or price.member_price_cents is None:
         return _("sense preu")
-    return _("%(member)s soci / %(general)s general, per dia") % {
+    return _("%(member)s de soci / %(general)s de no soci, per dia") % {
         "member": euros(price.member_price_cents), "general": euros(price.non_member_price_cents),
     }  # fmt: skip
 
@@ -116,8 +117,10 @@ def set_price(
         "non_member_price_cents": _cents(non_member_price_cents, optional=True),
     }
     if (new["member_price_cents"] is None) != (new["non_member_price_cents"] is None):
-        raise ValidationError(_("Calen els dos preus: el de soci i el general."))
+        raise ValidationError(_("Calen els dos preus: el de soci i el de no soci."))
     previous = price_on(equipment_type, valid_from)
+    if previous is None and new["member_price_cents"] is None:
+        raise ValidationError(_("Aquest tipus no té cap preu aquell dia: no hi ha res a treure."))
     try:
         with transaction.atomic():
             price = UsagePrice.objects.create(

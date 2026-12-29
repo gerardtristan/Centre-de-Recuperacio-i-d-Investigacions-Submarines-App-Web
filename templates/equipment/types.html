@@ -33,12 +33,12 @@
         <tr>
           <th scope="row" class="cel-nom">{{ type.name }}
             {% if usage.upcoming %}<span class="ajuda">{% blocktranslate with amount=usage.upcoming.cost_per_day_cents|euros date=usage.upcoming.valid_from|date:"d/m/Y" %}Cost: {{ amount }} des del {{ date }}{% endblocktranslate %}</span>{% endif %}
-            {% with next=usage.upcoming_price %}{% if next.member_price_cents is not None %}<span class="ajuda">{% blocktranslate with member=next.member_price_cents|preu other=next.non_member_price_cents|preu date=next.valid_from|date:"d/m/Y" %}Preu: {{ member }} soci i {{ other }} no soci des del {{ date }}{% endblocktranslate %}</span>{% elif next %}<span class="ajuda">{% blocktranslate with date=next.valid_from|date:"d/m/Y" %}Sense preu des del {{ date }}{% endblocktranslate %}</span>{% endif %}{% endwith %}
+            {% with next=usage.upcoming_price %}{% if next.member_price_cents is not None %}<span class="ajuda">{% blocktranslate with member=next.member_price_cents|preu other=next.non_member_price_cents|preu date=next.valid_from|date:"d/m/Y" %}Preu: {{ member }} de soci i {{ other }} de no soci des del {{ date }}{% endblocktranslate %}</span>{% elif next %}<span class="ajuda">{% blocktranslate with date=next.valid_from|date:"d/m/Y" %}Sense preu des del {{ date }}{% endblocktranslate %}</span>{% endif %}{% endwith %}
           </th>
           <td data-etiqueta="{% translate 'Mida' %}">{% if type.sizing == "none" %}—{% else %}{{ type.get_sizing_display }}{% endif %}</td>
           <td data-etiqueta="{% translate 'Revisió periòdica' %}">{% if type.requires_review %}{% translate "Sí" %}{% else %}—{% endif %}</td>
           {% if sees_prices %}
-            <td data-etiqueta="{% translate 'Cost per dia' %}" class="cel-import">{% if usage %}<span class="import">{{ usage.cents|euros }}</span>{% else %}—{% endif %}</td>
+            <td data-etiqueta="{% translate 'Cost per dia' %}" class="cel-import">{% if not usage %}—{% elif usage.cents is None %}{% translate "Sense cost" %}{% else %}<span class="import">{{ usage.cents|euros }}</span>{% endif %}</td>
             <td data-etiqueta="{% translate 'Preu de soci' %}" class="cel-import">{% if usage.price %}<span class="import">{{ usage.price.member_price_cents|preu }}</span>{% elif usage %}{% translate "Sense preu" %}{% else %}—{% endif %}</td>
             <td data-etiqueta="{% translate 'Preu de no soci' %}" class="cel-import">{% if usage.price %}<span class="import">{{ usage.price.non_member_price_cents|preu }}</span>{% elif usage %}{% translate "Sense preu" %}{% else %}—{% endif %}</td>
           {% endif %}

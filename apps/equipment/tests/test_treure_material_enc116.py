@@ -27,7 +27,7 @@ pytestmark = pytest.mark.django_db
 A, R = EquipmentAssignment.Status, Role.Code
 WHY = "Era per a una altra persona (inventat)."
 TELL, NO_TELL = "Avisa el centre", "No cal avisar el centre"
-CHARGE = "Què passa amb el càrrec del lloguer"
+CHARGE = "Què passa amb el càrrec"
 
 
 def treu(row):
@@ -36,6 +36,11 @@ def treu(row):
 
 def read(client, url):
     return html.unescape(main_of(client.get(url).content.decode()))
+
+
+def cell(row):
+    """La casella de la graella, on ara hi ha «Treu-la» (ENC-150)."""
+    return f"{page(row.activity)}?casella={row.enrolment_id}-{row.equipment_type_id}"
 
 
 @pytest.fixture
@@ -48,7 +53,7 @@ def row(manager, keeper):  # noqa: F811
 
 def test_the_keeper_takes_out_a_wrong_assignment_with_a_reason(login_as, keeper, row):  # noqa: F811
     client = login_as(keeper, AREA_ADMIN)
-    assert treu(row) in read(client, page(row.activity))
+    assert treu(row) in read(client, cell(row))
     shown = read(client, treu(row))
     assert row.item.code in shown and "Ana" in shown
     for text in (TELL, NO_TELL, CHARGE):  # només d'un lloguer
@@ -60,7 +65,10 @@ def test_the_keeper_takes_out_a_wrong_assignment_with_a_reason(login_as, keeper,
     assert row.status == A.PLANNED
 
     response = client.post(treu(row), {"motiu": WHY})
-    assert (response.status_code, response["Location"]) == (303, page(row.activity))
+    assert (response.status_code, response["Location"]) == (
+        303,
+        f"{page(row.activity)}#participant-{row.enrolment_id}",
+    )
     row.refresh_from_db()
     assert row.status == A.CANCELLED
     entry = AuditEntry.objects.get(action=handover.STATUS_CHANGED)
@@ -69,14 +77,15 @@ def test_the_keeper_takes_out_a_wrong_assignment_with_a_reason(login_as, keeper,
     )  # fmt: skip
     assert row.item in assignments.available_items(row.activity, row.equipment_type)
     shown = read(client, page(row.activity))
-    assert "Sense material assignat" in shown and treu(row) not in shown
+    assert "Ana" in shown and row.item.code not in shown.split("Assigna material")[0]
 
 
 @pytest.mark.parametrize("status", [A.DELIVERED, A.RETURNED, A.NOT_USED, A.CANCELLED])
 def test_only_what_is_not_given_out_yet(login_as, keeper, row, status):  # noqa: F811
     EquipmentAssignment.objects.filter(pk=row.pk).update(status=status)
     client = login_as(keeper, AREA_ADMIN)
-    assert treu(row) not in read(client, page(row.activity))
+    where = page(row.activity) if status == A.CANCELLED else cell(row)
+    assert treu(row) not in read(client, where)
     for response in (client.get(treu(row)), client.post(treu(row), {"motiu": WHY})):
         assert response.status_code == 303
         said = [str(message) for message in get_messages(response.wsgi_request)]

@@ -5,6 +5,7 @@ les protegeix. Sense P24, el responsable de cursos només obre la de qui és a l
 Només dades inventades."""
 
 import datetime
+import re
 from itertools import product
 
 import pytest
@@ -135,7 +136,8 @@ def test_every_combination_of_permissions_shows_its_pieces_and_no_other(make_adm
         page = html(client, guest)
         for texts, on in zip(pieces.values(), chosen, strict=True):
             assert missing(page, texts) == ([] if on else list(texts)), chosen
-        assert "1990" not in page
+        # Els microsegons d'una data també poden portar «1990».
+        assert not re.search(r"(?<!\d)1990(?!\d)", page)
 
 
 def test_a_section_without_its_permission_is_not_found_either(make_admin, guest):

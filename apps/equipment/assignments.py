@@ -23,9 +23,9 @@ CA-M03-02, 03, 04 i 06; MT6).
 - Només per a inscripcions confirmades. Amb l'abast «les seves sessions» (instructor), només a les
   activitats on fa classe. Cada assignació queda al registre.
 
-`available_items` dona les peces que es poden oferir (CA-M03-06). El càrrec del lloguer al
-participant (RN-M03-11, T-M03-11) el crea `rental_charges.charge_for`, només amb l'interruptor
-encès.
+`available_items` dona les peces que es poden oferir (CA-M03-06). El càrrec al
+participant (RN-M03-11; T-M03-11 i ENC-151) el crea `rental_charges.charge_for`, només amb
+l'interruptor encès.
 """
 
 import datetime
@@ -189,7 +189,7 @@ def _club_cost(equipment_type, activity, session=None) -> int:
 
 def club_price(enrolment, equipment_type, session=None) -> int | None:
     """RN-M03-11 (ENC-151): el que pagaria el participant per una peça del club, i l'única manera
-    de saber-ho. Els dies de l'assignació × el preu d'ús, de soci o general com el de la inscripció,
+    de saber-ho. Els dies × el preu d'ús, de soci o de no soci com el de la inscripció,
     de la versió vigent el primer dia de l'activitat. `None`: el tipus no té preu."""
     activity = enrolment.activity
     price = price_on(equipment_type, activity.starts_on)
@@ -212,7 +212,8 @@ def follow_dates(activity, *, by, session=None, request=None) -> list[str]:
     només els dies. Es registra al 02 (`register_date_follower`), que hi crida amb l'activitat ja
     bloquejada. Torna els avisos de quantes cal tornar a assignar, quantes de lliurades no hi han
     cabut i quants lloguers cal revisar."""
-    period, today, stuck, kept, rented = period_of(activity, session), timezone.localdate(), 0, 0, 0
+    period, today = period_of(activity, session), timezone.localdate()
+    stuck = kept = rented = charged = owing = 0
     live = EquipmentAssignment.objects.filter(
         activity=activity, session=session, status__in=EquipmentAssignment.LIVE
     )
@@ -230,6 +231,7 @@ def follow_dates(activity, *, by, session=None, request=None) -> list[str]:
                 rented += row.origin == ORIGIN.RENTED
             elif not taken(row, period):
                 row.period = period
+                charged += bool(row.charge_id)  # el preu i el càrrec es queden, com al lloguer
                 row.cost_cents = _club_cost(row.item.type, activity, session)
             elif row.status != DELIVERED:
                 row.period = NO_DAYS
@@ -239,6 +241,7 @@ def follow_dates(activity, *, by, session=None, request=None) -> list[str]:
                 DAYS_CHANGED, actor=by, target=row, request=request,
                 changes={name: (old[name], new[name]) for name in old},
             )  # fmt: skip
+        owing += bool(row.charge_id) and row.period != period  # no s'anul·la cap càrrec sol
         if row.status == DELIVERED:
             kept += row.period != period
         else:
@@ -270,11 +273,31 @@ def follow_dates(activity, *, by, session=None, request=None) -> list[str]:
             rented,
         )
         notices.append(text % {"count": rented})
+    if charged:
+        text = ngettext(
+            "Cal revisar %(count)s peça del club que es cobra: té els dies nous, però el càrrec no "
+            "ha canviat.",
+            "Cal revisar %(count)s peces del club que es cobren: tenen els dies nous, però els "
+            "càrrecs no han canviat.",
+            charged,
+        )
+        notices.append(text % {"count": charged})
+    if owing:
+        text = ngettext(
+            "Cal revisar el càrrec de %(count)s peça del club que no pot tenir els dies nous: no "
+            "s'ha anul·lat i encara es cobra.",
+            "Cal revisar els càrrecs de %(count)s peces del club que no poden tenir els dies "
+            "nous: no s'han anul·lat i encara es cobren.",
+            owing,
+        )
+        notices.append(text % {"count": owing})
     return notices
 
 
 @transaction.atomic
-def assign_club(enrolment, item, *, by, session=None, note="") -> EquipmentAssignment:
+def assign_club(enrolment, item, *, by, session=None, note="", tell=True) -> EquipmentAssignment:
+    """Amb els càrrecs encesos i un preu d'ús, el participant en té un càrrec (`tell`, com al
+    lloguer). Apagats, l'assignació no guarda cap preu: enlloc no pot sortir-ne cap."""
     enrolment = _confirmed(enrolment, by, session)
     item = lock_item(item.pk)
     if why := unusable(item, days_of(enrolment.activity, session)[1]):
@@ -284,21 +307,32 @@ def assign_club(enrolment, item, *, by, session=None, note="") -> EquipmentAssig
         raise ValidationError(
             _("Aquesta peça ja és lliurada: no és lliure fins que s'acabin els seus dies.")
         )
-    return _create(
+    price = club_price(enrolment, item.type, session) if rental_charges.enabled() else None
+    assignment = _create(
         enrolment, by=by, session=session, equipment_type=item.type, origin=ORIGIN.CLUB, item=item,
-        cost_cents=_club_cost(item.type, enrolment.activity, session), participant_price_cents=0,
-        note=note,
+        cost_cents=_club_cost(item.type, enrolment.activity, session),
+        participant_price_cents=price or 0, note=note,
     )  # fmt: skip
+    rental_charges.charge_for(assignment, by=by, tell=tell)
+    return assignment
+
+
+def participant_price(enrolment, rate) -> int:
+    """El que paga pel lloguer: el preu de no soci, si la tarifa en té."""
+    if enrolment.price_kind == Enrolment.PriceKind.NON_MEMBER and rate.non_member_price_cents:
+        return rate.non_member_price_cents
+    return rate.member_price_cents
 
 
 @transaction.atomic
 def assign_rented(
-    enrolment, equipment_type, centre=None, *, by, session=None, note="", cost_cents=None
+    enrolment, equipment_type, centre=None, *, by, session=None, note="", cost_cents=None, tell=True
 ) -> EquipmentAssignment:
     """Sense centre, el proposat pel lloc (RN-M03-24, T-M03-26); es pot triar qualsevol altre.
     Amb `cost_cents`, és un lloguer puntual (MT6b; CA-M03-20): el cost és el que ha cobrat el
     centre i el preu per al participant, el de la tarifa. Sense tarifa, encara no es pot
-    registrar (el «sense preu» de l'addenda de la 059 és [A validar])."""
+    registrar (el «sense preu» de l'addenda de la 059 és [A validar]). Sense `tell`, l'avís del
+    càrrec l'envia qui el crida (`rental_charges.notify_all`)."""
     adhoc = cost_cents is not None
     enrolment = _confirmed(enrolment, by, session, ADHOC if adhoc else ASSIGN)
     centre = centre or proposed_centre_for(enrolment.activity, session)
@@ -307,17 +341,26 @@ def assign_rented(
     rate = rate_on(centre, equipment_type, days_of(enrolment.activity, session)[0])
     if rate is None:
         raise ValidationError(_("Aquest centre no té cap tarifa vigent per a aquest material."))
-    price = rate.member_price_cents
-    if enrolment.price_kind == Enrolment.PriceKind.NON_MEMBER and rate.non_member_price_cents:
-        price = rate.non_member_price_cents
     assignment = _create(
         enrolment, by=by, session=session, equipment_type=equipment_type, origin=ORIGIN.RENTED,
         centre=centre, rate=rate, cost_cents=cost_cents if adhoc else rate.cost_cents,
-        participant_price_cents=price, note=note,
+        participant_price_cents=participant_price(enrolment, rate), note=note,
         details={"rate_cost_cents": rate.cost_cents} if adhoc else None,
     )  # fmt: skip
-    rental_charges.charge_for(assignment, by=by)  # RN-M03-11, amb l'interruptor
+    rental_charges.charge_for(assignment, by=by, tell=tell)  # RN-M03-11, amb l'interruptor
     return assignment
+
+
+def charge_ahead(enrolment, *, item=None, equipment_type=None, centre=None) -> int:
+    """El càrrec que es crearia en assignar-l'hi, per dir-ho abans; 0, si no n'hi hauria cap."""
+    activity = enrolment.activity
+    if not rental_charges.enabled():
+        return 0
+    if item:
+        return club_price(enrolment, item.type) or 0
+    centre = centre or proposed_centre_for(activity)
+    rate = rate_on(centre, equipment_type, days_of(activity)[0]) if centre else None
+    return participant_price(enrolment, rate) if rate else 0
 
 
 @transaction.atomic

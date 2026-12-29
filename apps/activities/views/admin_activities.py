@@ -36,7 +36,6 @@ from apps.members import services as people
 from .. import (
     cancellation,
     closing,
-    comments,
     custom_fields,
     duplicate,
     enrolment,
@@ -46,6 +45,7 @@ from .. import (
     sessions,
     states,
     stats,
+    tabs,
     traits,
 )
 from ..forms import (
@@ -508,8 +508,7 @@ def _detail(
         "typical_link": has_perm(request.user, TYPICAL_EQUIPMENT, activity),  # ENC-036
         "participants_link": has_perm(request.user, PARTICIPANTS, activity),  # AC8 (P-1080 B)
         "schedule_link": has_perm(request.user, REPORTS, activity),  # AC20 (T-M02-24b)
-        # T-M02-20b i ENC-146: la pestanya «Impacte ambiental» (AC14, o AC7 pels comentaris)
-        "environment_link": comments.can_see(request.user, activity),
+        "tabs": tabs.of(request.user, activity, "activity_detail"),  # ENC-146 i 150
         # T-M02-21c: el missatge als inscrits (AC15)
         "can_message": has_perm(request.user, MESSAGE, activity, write=True),
         "material": _material_cost(request, activity),
@@ -584,7 +583,7 @@ def activity_edit_view(request, pk):
             form.add_error(None, error)
         else:
             messages.success(request, SAVED if changed else UNCHANGED)
-            for notice in activity.date_notices:  # ENC-095
+            for notice in (*activity.date_notices, *activity.type_notices):  # ENC-095, P-1350
                 messages.warning(request, notice)
             _warn_days(request, form)
             return _to_detail(activity)

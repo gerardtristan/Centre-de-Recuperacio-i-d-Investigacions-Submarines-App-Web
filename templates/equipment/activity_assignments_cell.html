@@ -1,0 +1,64 @@
+{% extends "base_admin.html" %}
+{% load i18n payments_money %}
+{# ENC-150: una casella de la graella (`cell`), a la finestra comuna (§6.39) o, sense JavaScript, en una pàgina. Els mateixos permisos que la graella: MT7 per veure-la; MT6, MT6b i MT10 per a cada acció, que els serveis tornen a comprovar. Canviar una peça és treure-la, amb motiu, i assignar-ne una altra. Del material del centre es veu el preu per al participant només amb C4; mai el cost ni el marge (MT12). #}
+{% block title %}{{ cell.type.name }} · {{ cell.enrolment.person }} · C.R.I.S.{% endblock %}
+{% block content %}
+  <div data-dialeg-contingut>
+    <header class="capcalera-pagina">
+      <p class="etiqueta-seccio">{{ activity.title }}</p>
+      <h1 data-dialeg-titol>{{ cell.type.name }} · {{ cell.enrolment.person }}</h1>
+    </header>
+    <p>{{ cell.answer }}.</p>
+    {% if need_form %}{# ENC-150 (criteri 3): MT6 canvia el que la persona va demanar; `vist`, el que s'ensenya. #}
+      <details class="alternatives"{% if need_form.errors %} open{% endif %}>
+        <summary>{% translate "Canvia el que va demanar" %}</summary>
+        <form class="formulari" method="post" novalidate>
+          {% csrf_token %}
+          <input type="hidden" name="vist" value="{{ need_seen }}">
+          {% if need_form.non_field_errors %}<div class="avis avis-error" role="alert">{{ need_form.non_field_errors }}</div>{% endif %}
+          {% if cell.rows %}<p class="text-2">{% translate "Ja té material assignat: canviar el que va demanar no el treu ni toca cap càrrec." %}</p>{% endif %}
+          {% for field in need_form %}{% include "accounts/_camp.html" %}{% endfor %}
+          <div class="accions"><button class="boto" type="submit">{% translate "Desa el que demana" %}</button></div>
+        </form>
+      </details>
+    {% endif %}
+    {% for row in cell.rows %}
+      <section class="targeta">
+        <h2>{% if row.origin == "rented" %}{% translate "Del centre" %}{% else %}{{ row.get_origin_display }}{% endif %}</h2>
+        {% if row.what %}<p>{{ row.what }}{% if row.centre and can_see_price or row.charge_id and can_see_price %} · {% translate "preu per al participant:" %} <span class="import">{{ row.participant_price_cents|euros }}</span>{% endif %}</p>{% endif %}
+        <p>{% include "equipment/_assignment_status.html" %}</p>
+        {% if row.status == status.PLANNED or row.status == status.DELIVERED %}
+          <div class="accions">
+          <form method="post" class="accions">
+            {% csrf_token %}
+            {% if can_assign and row.status == status.PLANNED and not row.blocked %}<button class="boto boto-petit" type="submit" name="lliura" value="{{ row.pk }}">{% translate "Lliura" %}</button>{% endif %}
+            {% if can_assign and row.status == status.DELIVERED %}<button class="boto boto-petit" type="submit" name="retorna" value="{{ row.pk }}">{% translate "Retorna" %}</button>{% endif %}
+            {% if can_mark %}<button class="boto boto-petit" type="submit" name="no_fet_servir" value="{{ row.pk }}">{% translate "No s'ha fet servir" %}</button>{% endif %}
+            {% if can_assign and row.status == status.PLANNED %}<a class="boto boto-petit" href="{% url 'administration:equipment_assignment_cancel' activity.pk row.pk %}">{% translate "Treu-la" %}</a>{% endif %}{# ENC-116 #}
+          </form>
+          {% if can_assign and row.item and row.status == status.DELIVERED %}
+            <form method="post" class="accions">
+              {% csrf_token %}
+              <input type="hidden" name="revisio" value="1">
+              <button class="boto boto-petit" type="submit" name="retorna" value="{{ row.pk }}">{% translate "Retorna i posa-la en revisió" %}</button>
+            </form>
+          {% endif %}
+          </div>
+        {% endif %}
+      </section>
+    {% endfor %}
+    {% if form and can_add %}
+      <h2>{% if cell.rows %}{% translate "Assigna'n una altra" %}{% else %}{% translate "Assigna el material" %}{% endif %}</h2>
+      {% if cell.rows %}<p class="text-2">{% translate "Per canviar la que té, treu-la o recull-la primer." %}</p>{% endif %}
+      <form class="formulari" method="post" novalidate>
+        {% csrf_token %}
+        {% include "_errata.html" %}{% include "equipment/_carrec_abans.html" %}
+        {% for field in form.hidden_fields %}{{ field }}{% endfor %}
+        {% for field in form.visible_fields %}{% include "accounts/_camp.html" %}{% endfor %}
+        <div class="accions"><button class="boto boto-principal" type="submit">{% if form.charge %}{% translate "Assigna i crea el càrrec" %}{% else %}{% translate "Assigna" %}{% endif %}</button><a class="boto" href="{% url 'administration:equipment_activity_assignments' activity.pk %}" data-tanca>{% translate "Torna al material de l'activitat" %}</a></div>
+      </form>
+    {% else %}
+      <div class="accions"><a class="boto" href="{% url 'administration:equipment_activity_assignments' activity.pk %}" data-tanca>{% translate "Torna al material de l'activitat" %}</a></div>
+    {% endif %}
+  </div>
+{% endblock %}

@@ -7,7 +7,7 @@ from django.db import migrations, models
 
 class Migration(migrations.Migration):
     dependencies = [
-        ("equipment", "0016_equipment_lists"),
+        ("equipment", "0017_busseig_by_default"),
     ]
 
     operations = [
@@ -29,7 +29,7 @@ class Migration(migrations.Migration):
                 (
                     "non_member_price_cents",
                     models.PositiveIntegerField(
-                        blank=True, null=True, verbose_name="preu general per dia (cèntims)"
+                        blank=True, null=True, verbose_name="preu de no soci per dia (cèntims)"
                     ),
                 ),
                 ("valid_from", models.DateField(verbose_name="vigent des de")),

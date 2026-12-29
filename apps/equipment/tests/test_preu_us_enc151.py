@@ -16,7 +16,7 @@ from apps.activities.tests.test_attendance import a_session, enrolled
 from apps.core.models import AuditEntry, OutgoingEmail, Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.equipment import assignments, usage_rates
-from apps.equipment.models import UsagePrice, UsageRate
+from apps.equipment.models import EquipmentType, UsagePrice, UsageRate
 
 from .test_assignments import JUNE, keeper, kind, manager, outing  # noqa: F401 (fixtures)
 from .test_usage_rates import treasurer  # noqa: F401 (fixture)
@@ -54,8 +54,8 @@ def test_a_version_has_a_date_a_note_a_log_and_a_notice(treasurer):  # noqa: F81
     }
     assert {e.details["type"] for e in entries} == {"Jaquet"}
     mail = OutgoingEmail.objects.filter(to_address="tresor@example.org").latest("pk")
-    assert "3,00\xa0€ soci / 4,50\xa0€ general" in mail.body_text
-    assert "3,50\xa0€ soci / 5,00\xa0€ general" in mail.body_text
+    assert "3,00\xa0€ de soci / 4,50\xa0€ de no soci" in mail.body_text
+    assert "3,50\xa0€ de soci / 5,00\xa0€ de no soci" in mail.body_text
 
 
 def test_no_price_is_not_a_price_of_zero(treasurer):  # noqa: F811
@@ -64,6 +64,17 @@ def test_no_price_is_not_a_price_of_zero(treasurer):  # noqa: F811
     assert shown(TODAY) == (0, 0)
     price(treasurer, None, None, valid_from=JUNE)  # se li treu el preu
     assert shown(JUNE - DAY) == (0, 0) and shown(JUNE) is None
+
+
+def test_taking_away_a_price_there_is_not_saves_nothing(treasurer):  # noqa: F811
+    with pytest.raises(ValidationError, match="no té cap preu"):
+        price(treasurer, None, None)
+    price(treasurer, 300, 450, valid_from=JUNE)
+    price(treasurer, None, None, valid_from=JUNE + DAY)
+    sent = OutgoingEmail.objects.count()
+    with pytest.raises(ValidationError, match="no té cap preu"):  # ja l'hi havien tret
+        price(treasurer, None, None, valid_from=JUNE + 2 * DAY)
+    assert UsagePrice.objects.count() == 2 and OutgoingEmail.objects.count() == sent
 
 
 def test_what_is_rejected(treasurer, keeper):  # noqa: F811
@@ -135,9 +146,17 @@ def test_the_treasurer_sets_the_cost_and_the_price_at_once(login_as, treasurer):
     assert UsageRate.objects.get().cost_per_day_cents == 125
     tomorrow = timezone.localdate() + DAY
     html = sent(client, preu_soci="0", preu_general="0", des_de=tomorrow)
-    assert "Preu: Gratuït soci i Gratuït no soci des del" in html
+    assert "Preu: Gratuït de soci i Gratuït de no soci des del" in html
     html = sent(client, sense_preu="on", des_de=tomorrow + DAY)
     assert UsagePrice.objects.count() == 3 and UsageRate.objects.count() == 1
+
+
+def test_no_cost_is_not_a_cost_of_zero(login_as, treasurer):  # noqa: F811
+    client = login_as(treasurer, AREA_ADMIN)
+    kinds = client.get(RATES).content.decode().count("Sense cost")
+    assert kinds == EquipmentType.objects.filter(active=True).count()
+    html = sent(client, cost="0")
+    assert html.count("Sense cost") == kinds - 1 and "0,00\xa0€" in html
 
 
 def test_a_half_written_change_saves_nothing(login_as, treasurer):  # noqa: F811

@@ -21,10 +21,12 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from apps.activities.models import Enrolment
 from apps.core import audit, business_settings
+from apps.core.models import AuditEntry
 from apps.core.permissions import has_perm
 
-from . import inventory, rental_charges
+from . import inventory, need_changes, rental_charges
 from .access import require
 from .assignments import blocked, taken
 from .detail import PARTICIPANTS
@@ -33,6 +35,7 @@ from .models import EquipmentAssignment, EquipmentItem
 ASSIGN = "equipment.assignments.manage"  # MT6
 ACTUAL = "equipment.actual_quantities"  # MT10
 STATUS_CHANGED = "equipment.assignment_status_changed"
+REFUSED = _("Ja no el vol")
 S = EquipmentAssignment.Status
 TRANSITIONS = {
     S.PLANNED: {S.DELIVERED, S.NOT_USED, S.CANCELLED},
@@ -41,7 +44,7 @@ TRANSITIONS = {
 USED = (S.DELIVERED, S.RETURNED)
 
 
-def _move(assignment, to, *, by, code, reason="", **fields) -> EquipmentAssignment:
+def _move(assignment, to, *, by, code, reason="", details=None, **fields) -> EquipmentAssignment:
     require(by, code, assignment.session or assignment.activity)
     with transaction.atomic():
         # La peça abans que l'assignació, com qui assigna: si no, s'esperarien l'un a l'altre.
@@ -55,8 +58,9 @@ def _move(assignment, to, *, by, code, reason="", **fields) -> EquipmentAssignme
             setattr(row, name, value)
         row.save()
         audit.record(
-            STATUS_CHANGED, actor=by, target=row, field="status", old=old, new=to, reason=reason
-        )
+            STATUS_CHANGED, actor=by, target=row, field="status", old=old, new=to, reason=reason,
+            details=details,
+        )  # fmt: skip
     return row
 
 
@@ -90,13 +94,42 @@ def mark_not_used(assignment, *, by) -> EquipmentAssignment:
 
 
 @transaction.atomic
-def cancel(assignment, *, by, reason) -> EquipmentAssignment:
-    reason = (reason or "").strip()
+def cancel(assignment, *, by, reason="", refused=False) -> EquipmentAssignment:
+    """`refused`: la persona ja no el vol. Queda al registre i les accions en bloc no n'hi tornen a
+    assignar (ENC-150 b)."""
+    reason = (reason or "").strip() or (str(REFUSED) if refused else "")
     if not reason:
         raise ValidationError(_("Cal el motiu de la cancel·lació."))
-    assignment = _move(assignment, S.CANCELLED, by=by, code=ASSIGN, reason=reason)
+    assignment = _move(assignment, S.CANCELLED, by=by, code=ASSIGN, reason=reason,
+                       details={"refused": True} if refused else None)  # fmt: skip
     rental_charges.void_for(assignment, reason, by=by)  # T-M03-16
     return assignment
+
+
+def refused(activity) -> dict:
+    """Quan es va treure cada cosa que la persona ja no volia: `{(inscripció, tipus): moment}`. Ho
+    diu el registre d'activitat, com als lloguers trets (`rentals.removed`). Si després s'ha tornat
+    a demanar (`need_changes`), ja no hi és."""
+    rows = {
+        str(pk): place
+        for pk, *place in EquipmentAssignment.objects.filter(
+            activity=activity, session=None, status=S.CANCELLED
+        ).values_list("pk", "enrolment", "equipment_type")
+    }
+    entries = AuditEntry.objects.filter(
+        target_type=EquipmentAssignment._meta.label_lower, target_id__in=rows,
+        action=STATUS_CHANGED, details__refused=True,
+    ).order_by("created_at")  # fmt: skip
+    found = {tuple(rows[entry.target_id]): entry.created_at for entry in entries}
+    asked_again = AuditEntry.objects.filter(
+        target_type=Enrolment._meta.label_lower, target_id__in={str(pk) for pk, _kind in found},
+        action=need_changes.CHANGED, details__needed=True,
+    )  # fmt: skip
+    for entry in asked_again:
+        place = (int(entry.target_id), entry.details["equipment_type"])
+        if place in found and entry.created_at > found[place]:
+            del found[place]
+    return found
 
 
 def used_by(person) -> list[dict]:

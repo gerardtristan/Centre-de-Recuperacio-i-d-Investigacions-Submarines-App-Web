@@ -23,7 +23,7 @@
       {% endif %}
     {% endif %}
     {% if row.charge_id %}
-      <div class="avis avis-avis" role="note"><strong>{% translate "Què passa amb el càrrec del lloguer" %}</strong>{% translate "Si encara no s'ha pagat, s'anul·la. Si ja s'ha pagat, el tresorer rep una proposta de devolució i decideix: no es torna res sol." %}</div>
+      <div class="avis avis-avis" role="note"><strong>{% translate "Què passa amb el càrrec" %}</strong>{% translate "Si encara no s'ha pagat, s'anul·la. Si ja s'ha pagat, el tresorer rep una proposta de devolució i decideix: no es torna res sol." %}</div>
     {% endif %}
     <p>{% translate "No es pot desfer. Si cal, després pots tornar a assignar el material." %}</p>
     {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
