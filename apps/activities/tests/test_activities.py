@@ -342,7 +342,6 @@ WRONG = {
     "duplicada de": {"duplicated_from": None},
     "motiu de cancel·lació": {"cancellation_reason": REASON},
     "còpia estàndard": {"standard_price_member_cents": 1},
-    "cost de material": {"material_cost_cents": 1},
     "centre de cost que no ho és": {"cost_centre": 1},
 }
 

@@ -38,7 +38,6 @@ MATRIX = {
     "activities.field.student_for_instructor": (OWN_S, *(None,) * 8),  # C3 (protegit)
     "activities.places.view": (None, None, Y, Y, Y, None, Y, Y, None),  # AC21
     "activities.places.manage": (None, None, Y, None, Y, None, Y, Y, None),  # AC22
-    "activities.material_cost.edit": (None, None, OWN_A, None, Y, None, Y, None, None),  # AC23
     "activities.field.material_cost": (None, None, OWN_A, Y, Y, None, Y, Y, CONS),  # C7
     # Addenda de la 104 (T-M02-48).
     "activities.card_photos.view": (None, Y, None, None, None, None, Y, None, CONS),  # AC24
@@ -96,26 +95,37 @@ def test_p1080_only_the_board_loses_the_names():
     assert names == reports
 
 
-def test_p1081_the_unused_refund_permission_leaves_the_matrix_and_can_come_back(make_admin):  # noqa: F811
-    """P-1081 B (decisió 130): la migració treu les cel·les, també una d'editada, i deixa la versió
-    de la matriu; desfer-la les torna tal com eren. Una fila perduda no fa petar cap compte."""
-    migration = importlib.import_module(
-        "apps.core.migrations.0118_remove_refund_propose_permission"
-    )
+@pytest.mark.parametrize(
+    ("name", "initial"),
+    [
+        (
+            "0118_remove_refund_propose_permission",  # AC17, P-1081 B (decisió 130)
+            {
+                (R.COURSES_MANAGER, Y), (R.TREASURER, Y), (R.ADMINISTRATOR, Y), (R.PRESIDENT, Y),
+            },
+        ),
+        (
+            "0146_remove_material_cost_permission",  # AC23, ENC-149 (decisions 134 i 138)
+            {(R.COURSES_MANAGER, OWN_A), (R.TREASURER, Y), (R.ADMINISTRATOR, Y)},
+        ),
+    ],
+)  # fmt: skip
+def test_a_retired_permission_leaves_the_matrix_and_can_come_back(make_admin, name, initial):  # noqa: F811
+    """La migració treu les cel·les, també una d'editada, i deixa la versió de la matriu; desfer-la
+    les torna tal com eren. Una fila perduda no fa petar cap compte."""
+    migration = importlib.import_module(f"apps.core.migrations.{name}")
     assert migration.CODE not in CATALOG
     cells = RolePermission.objects.filter(permission_code=migration.CODE)
     assert not cells.exists()
     migration.unload(django_apps, None)
     before = set(cells.values_list("role__code", "scope"))
-    assert before == {
-        (r, Y) for r in (R.COURSES_MANAGER, R.TREASURER, R.ADMINISTRATOR, R.PRESIDENT)
-    }
+    assert before == initial
     cells.create(role=Role.objects.get(code=R.BOARD), permission_code=migration.CODE, scope=CONS)
     assert migration.CODE not in effective_permissions(make_admin(R.BOARD))
     migration.load(django_apps, None)
     assert not cells.exists()
     version = PermissionMatrixVersion.objects.order_by("-number").first()
     edited = {"role": R.BOARD, "permission": migration.CODE, "before": CONS, "after": None}
-    assert edited in version.diff and len(version.diff) == 5
+    assert edited in version.diff and len(version.diff) == len(initial) + 1
     migration.unload(django_apps, None)
     assert set(cells.values_list("role__code", "scope")) == before | {(R.BOARD, CONS)}

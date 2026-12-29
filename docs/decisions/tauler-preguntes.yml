@@ -470,6 +470,70 @@ opcions:
       existeix, al costat de la regla que la va substituir.
     data: 2026-12-29
 
+  P-1364:
+    opcions:
+      A: "El cost del material per totes les places i cap ingrés, amb una frase que ho explica."
+      B: "Cost i ingressos per totes les places, al preu de soci: el marge «si s'omple»."
+      C: "Res de material fins que hi hagi la primera inscripció."
+    recomanada: B
+    perque: >-
+      Comparar el cost de deu places amb els ingressos de cap no diu si l'activitat surt a compte. Amb la B, abans de
+      publicar-la ja es veu què hi guanya el club si s'omple.
+    data: 2026-12-29
+
+  P-1365:
+    opcions:
+      A: "Compta com si el necessités, i la pantalla diu quantes persones falten per respondre."
+      B: "No compta fins que respon, i la pantalla ho diu."
+    recomanada: A
+    perque: >-
+      És la més prudent: quan arriben les respostes, el marge previst puja i no baixa. Amb la B, l'avís de marge baix
+      podria arribar tard.
+    data: 2026-12-29
+
+  P-1366:
+    opcions:
+      A: "Sí: tots els dies, del primer a l'últim, com diu la regla d'ara."
+      B: "No: només els dies amb alguna pràctica programada; si encara no n'hi ha cap, els del calendari."
+      C: "No: un sol dia per curs."
+    recomanada: B
+    perque: >-
+      El material es gasta els dies que es fa servir. Abans d'escollir-la, el responsable de material hauria de dir si
+      l'alumne es queda l'equip entre una pràctica i l'altra.
+    data: 2026-12-29
+
+  P-1367:
+    opcions:
+      A: "Sí, totes sis, amb els textos proposats a la fila de la pregunta."
+      B: "Només les regles (RN-M03-25 i RN-M02-44); els criteris d'acceptació es queden com estan."
+      C: "No, de moment: el pla continua dient el d'abans."
+    recomanada: A
+    perque: >-
+      Són textos que ja no expliquen el que fa la plataforma, i qui els llegeixi s'equivocarà. No canvia cap càlcul ni
+      cap permís.
+    data: 2026-12-29
+
+  P-1368:
+    opcions:
+      A: "Com ara: amb la primera assignació, només compta el que està assignat."
+      B: "El més alt dels dos: el que es va demanar per a tot el curs o el que ja està assignat."
+      C: "Es compta sessió per sessió: l'assignat de les que en tenen i el demanat de les altres."
+    recomanada: B
+    perque: >-
+      El previst no baixa de cop quan s'assigna la primera sessió, i és senzill d'explicar. La C és més exacta, però
+      només val la pena si a la P-1366 es decideix comptar els dies de pràctica.
+    data: 2026-12-29
+
+  P-1369:
+    opcions:
+      A: "Sí, compta fins que l'activitat es tanca."
+      B: "No: un cop feta, només compta el que es va assignar."
+    recomanada: B
+    perque: >-
+      Si l'activitat ja s'ha fet i ningú no va assignar una peça, no hi haurà cap cost. Amb la B, el previst d'una
+      activitat feta s'acosta al real abans de tancar-la.
+    data: 2026-12-29
+
 noves:
   P-444:
     opcions:

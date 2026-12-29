@@ -29,8 +29,8 @@ class EquipmentConfig(AppConfig):
         events.subscribe(events.CHARGE_PAID, rental_charges.on_charge_paid)
         charges.register_unpayable_check(rental_charges.unpayable)  # P-1258
 
-        # RN-M02-43 i RN-M03-25: el 02 copia aquest cost a l'activitat que es crea.
-        extensions.register_material_cost_calculator(costs.standard_material_cost)
+        # RN-M09-06 (ENC-149): la fitxa de l'activitat ensenya el cost de material previst.
+        extensions.register_material_forecast(costs.forecast_material_cost)
 
         # RN-M02-61: el preu base del centre habitual és el tercer nivell del preu d'una sortida.
         extensions.register_base_price_provider(centre_prices.base_price_for_place)

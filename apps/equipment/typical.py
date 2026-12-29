@@ -12,7 +12,7 @@ from django.utils.html import format_html
 from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
-from apps.activities import material_cost, states, traits
+from apps.activities import states, traits
 from apps.activities.models import Activity, Enrolment
 from apps.core.permissions import has_perm
 
@@ -75,8 +75,6 @@ def on_activity_changing(sender, instance, raw=False, update_fields=None, **kwar
         ActivityTypicalEquipment.objects.filter(activity=old).delete()
         _write(instance, initial_lines(instance))
     after = activity_lines(instance)
-    if after != before:
-        material_cost.mark_outdated([instance.pk])
     instance.material_notice = _type_notice(instance.outing_type, before, after, replaced, enrolled)
 
 
@@ -122,8 +120,7 @@ def on_activity_duplicated(sender, original, copy, **kwargs) -> None:
 def set_activity_lines(activity, quantities, *, by) -> None:
     """MT5 sobre l'activitat: `{tipus: quantitat}` o `{tipus: (quantitat, obligatori)}`; amb 0, el
     tipus es treu, i un tipus que no hi surt es queda igual. Cada canvi va al registre amb el valor
-    anterior. No toca les necessitats de qui ja està inscrit, el cost de material previst ni cap
-    càrrec: si les línies han canviat, el 02 n'avisa a la fitxa (`mark_outdated`; P-1072 C)."""
+    anterior. No toca les necessitats de qui ja està inscrit ni cap càrrec."""
     require(by, TYPICAL, activity)
     locked = Activity.objects.select_for_update().get(pk=activity.pk)
     if not states.is_editable(locked):
@@ -140,8 +137,6 @@ def set_activity_lines(activity, quantities, *, by) -> None:
         )
         save_line(rows, *value, by=by, action=ACTIVITY_TYPICAL_CHANGED, target=locked,
                   activity=locked, equipment_type=equipment_type)  # fmt: skip
-    if _own(locked) != list(before.values()):
-        material_cost.mark_outdated([locked.pk])
 
 
 @transaction.atomic
