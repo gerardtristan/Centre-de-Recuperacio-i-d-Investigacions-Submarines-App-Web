@@ -85,7 +85,11 @@ urlpatterns = [
     # ENC-148: el llistat i cada llista es diuen igual perquè el menú marqui la mateixa entrada.
     path("material/llistes/", views_lists.lists_view, name="equipment_typical"),
     path("material/llistes/<int:list_id>/", views_lists.list_view, name="equipment_typical"),
-    path("material/material-tipic/", views_lists.old_address_view),  # les adreces d'abans
+    path(  # les adreces d'abans
+        "material/material-tipic/",
+        views_lists.old_address_view,
+        name="equipment_typical_old",
+    ),
     path(
         "material/material-tipic/<str:owner>/<int:owner_id>/",
         views_lists.old_address_view,
