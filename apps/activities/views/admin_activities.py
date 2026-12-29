@@ -7,6 +7,8 @@ preu estàndard i el motiu del preu diferent (06b; vistes de la T-M02-40, RN-M02
 - **Dades personals:** la fitxa només mostra el nom de la persona responsable i el dels
   instructors; cap inscrit. La llista de responsables només ofereix qui pot gestionar activitats.
 - Publicar, tancar, cancel·lar, sessions, programa i duplicar són de la T-M02-06c.
+- **Dos llistats** (ENC-143): «Cursos» i «Activitats», la mateixa vista per a cada classe. Una
+  adreça desada d'abans (`?classe=…`, `?estat=reforc`) porta al llistat bo amb els altres filtres.
 """
 
 import datetime
@@ -16,7 +18,7 @@ from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import Http404, HttpResponse, HttpResponseForbidden
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -53,7 +55,7 @@ from ..forms import (
     MaterialCostForm,
     SessionForm,
 )
-from ..models import Activity, SpecialitiesRule
+from ..models import Activity, OutingType, SpecialitiesRule, TrainingCatalogueEntry
 from ..permissions import (
     CATALOGUE,
     ENROL_IN_PERSON,
@@ -64,7 +66,6 @@ from ..permissions import (
     MESSAGE,
     PARTICIPANTS,
     PLACES_VIEW,
-    REINFORCEMENT_DECIDE,
     REPORTS,
     can,
     require,
@@ -91,16 +92,20 @@ FILTERS = (
     (ALL, _("Totes")),
     *((status.value, status.label) for status in S),
 )
-REINFORCEMENT = "reforc"  # ENC-029: només s'ofereix a qui resol les propostes (AC11)
-REINFORCEMENT_FILTER = (REINFORCEMENT, _("Amb reforç per resoldre"))
 FREE, LOW = "lliures", "poques"  # ENC-129: les mateixes consultes que les xifres del dashboard
 
 
+# ENC-143: d'on surt el «Tipus» de cada llistat.
+TYPES = {K.COURSE: TrainingCatalogueEntry, K.ACTIVITY: OutingType}
+TYPE_FIELDS = {K.COURSE: "catalogue_entry", K.ACTIVITY: "outing_type"}
+LISTS = {K.COURSE: "administration:courses", K.ACTIVITY: "administration:activities"}
+
+
 class ActivityFilterForm(ListingForm):
-    classe = forms.ChoiceField(
-        label=_("Classe"), required=False, choices=[("", _("Cursos i sortides")), *K.choices]
+    tipus = forms.ModelChoiceField(
+        label=_("Tipus"), required=False, empty_label=_("Tots"), queryset=None
     )
-    estat = forms.ChoiceField(label=_("Estat"), required=False)
+    estat = forms.ChoiceField(label=_("Estat"), required=False, choices=FILTERS)
     places = forms.ChoiceField(
         label=_("Places a les properes"), required=False,
         choices=[
@@ -110,20 +115,17 @@ class ActivityFilterForm(ListingForm):
         ],
     )  # fmt: skip
 
-    def __init__(self, request, *, decides):
+    def __init__(self, request, kind):
         super().__init__(request, search_label=_("Títol o lloc"), date_label=_("Inici"))
-        self.fields["estat"].choices = (*FILTERS, REINFORCEMENT_FILTER) if decides else FILTERS
+        # També els desactivats: les activitats d'abans els conserven.
+        self.fields["tipus"].queryset = TYPES[kind].objects.order_by("name")
         if request.method == "GET" and self.data.get("estat") == "vives":
             del self.data["estat"]  # una adreça desada d'abans de l'ENC-121: ara és el filtre buit
-        if self.data.get("classe") == "outing":  # i una d'abans de l'ENC-142
-            self.data = self.data.copy()
-            self.data["classe"] = K.read("outing")
 
 
 ORDERS = {
     "inici": ["starts_on"],
     "titol": ["title"],
-    "classe": [by_label("kind", K.choices)],
     "lloc": ["place__name"],
     "estat": [by_label("status", S.choices)],
 }
@@ -140,22 +142,30 @@ def _to_detail(activity):
     return see_other("administration:activity_detail", activity.pk)
 
 
-@never_cache
-@permission_required(MANAGE)
-@require_http_methods(["GET", "POST"])  # el POST només porta la cerca (ENC-120)
-def activities_view(request):
-    form = ActivityFilterForm(request, decides=can(request.user, REINFORCEMENT_DECIDE))
+def _moved(request, kind):
+    """On és ara una adreça desada d'abans de l'ENC-143, si no és aquest llistat."""
+    data = request.GET.copy()
+    if data.get("estat") == "reforc" and reinforcement.sees_courses(request.user):
+        return reverse("administration:reinforcements")
+    asked = K.read(data.pop("classe", [""])[-1])
+    if asked in ("", kind):
+        return None
+    return reverse(LISTS[asked]) + (f"?{data.urlencode()}" if data else "")
+
+
+def _list(request, kind):
+    if request.method == "GET" and (url := _moved(request, kind)):
+        return redirect(url)
+    form = ActivityFilterForm(request, kind)
     data = form.filters
     state = data.get("estat")
-    activities = Activity.objects.select_related("catalogue_entry", "outing_type", "place")
-    if state == REINFORCEMENT:
-        activities = activities.filter(pk__in=reinforcement.courses_to_decide(request.user))
-    elif state in S.values:
+    activities = Activity.objects.filter(kind=kind).select_related(TYPE_FIELDS[kind], "place")
+    if state in S.values:
         activities = activities.filter(status=state)
     elif state != ALL:
         activities = activities.filter(status__in=states.EDITABLE_STATUSES)
-    if data.get("classe"):
-        activities = activities.filter(kind=data["classe"])
+    if data.get("tipus"):
+        activities = activities.filter(**{TYPE_FIELDS[kind]: data["tipus"]})
     if data.get("q"):
         activities = activities.filter(matches(data["q"], "title", "place__name"))
     activities = activities.filter(between(data, "starts_on"))
@@ -166,9 +176,10 @@ def activities_view(request):
     elif data.get("places") == LOW:
         low = stats.low_occupancy(business_settings.get(stats.LOW_OCCUPANCY))
         activities = activities.filter(pk__in=low.values("pk"))
-    found = Listing(request, form, activities, orders=ORDERS, default="inici")
+    orders = ORDERS | {"tipus": [f"{TYPE_FIELDS[kind]}__name"]}
+    found = Listing(request, form, activities, orders=orders, default="inici")
     context = {
-        "by_reinforcement": state == REINFORCEMENT,
+        "courses": kind == K.COURSE,
         "free_places": free_places,
         "places_link": has_perm(request.user, PLACES_VIEW),
         "catalogue_link": has_perm(request.user, CATALOGUE, write=True),
@@ -176,6 +187,20 @@ def activities_view(request):
         "can_duplicate": has_perm(request.user, MANAGE, write=True),
     }
     return found.render("activities/activity_list.html", context)
+
+
+@never_cache
+@permission_required(MANAGE)
+@require_http_methods(["GET", "POST"])  # el POST només porta la cerca (ENC-120)
+def courses_view(request):
+    return _list(request, K.COURSE)
+
+
+@never_cache
+@permission_required(MANAGE)
+@require_http_methods(["GET", "POST"])
+def activities_view(request):
+    return _list(request, K.ACTIVITY)
 
 
 def _offer(request, form):
@@ -215,7 +240,7 @@ def _create(request, kind):
             messages.success(request, ADDED)
             _warn_days(request, form)
             return _to_detail(activity)
-    context = {"form": form, "title": ADD_TITLES[kind], "activity": None}
+    context = {"form": form, "title": ADD_TITLES[kind], "activity": None, "list_url": LISTS[kind]}
     return render(request, "activities/activity_form.html", context)
 
 

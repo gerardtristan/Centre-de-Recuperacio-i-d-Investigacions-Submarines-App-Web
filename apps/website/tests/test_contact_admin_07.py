@@ -40,7 +40,8 @@ def test_rn_m07_07_the_inbox_lists_only_the_reasons_of_the_account(make_admin): 
     secretary = admin_client(make_admin(R.SECRETARY))
     page = secretary.get(INBOX).content.decode()
     assert "Quotes" in page and _url("message", courses.pk) not in page
-    assert "Cursos" not in page  # ni a la llista ni al filtre
+    # ni a la llista ni al filtre; el menú sí que té una entrada «Cursos» (ENC-143)
+    assert "Cursos" not in page.partition("<main")[2]
     assert secretary.get(_url("message", courses.pk)).status_code == 404
 
 

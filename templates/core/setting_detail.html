@@ -28,7 +28,10 @@
     </form>
     {% if preview %}
       <section class="targeta text-llarg" aria-labelledby="previa-titol">
-        {% if is_help %}{# T-M00-08e: com el plafó «Ajuda» de la pantalla #}
+        {% if "recorregut-" in row.setting.key %}{# ENC-172: una etapa, com al recorregut (design-system §6.42) #}
+          <h2 id="previa-titol">{% translate "Vista prèvia" %}</h2>
+          <ol class="tramite historial-estats recorregut-etapes"><li class="tramite-pas es-actual"><span class="tramite-marca" aria-hidden="true">1</span><span class="historial-estats-text"><strong>{{ preview.0 }}</strong><span class="text-2">{{ preview.1|linebreaksbr }}</span></span></li></ol>
+        {% elif is_help %}{# T-M00-08e: com el plafó «Ajuda» de la pantalla #}
           <h2 id="previa-titol">{% translate "Vista prèvia" %}</h2>
           <details class="recoveco-p" open><summary><span>{{ preview.0 }}</span><span class="recoveco-mes" aria-hidden="true"></span></summary><div class="recoveco-resp"><p>{{ preview.1|linebreaksbr }}</p></div></details>
         {% else %}

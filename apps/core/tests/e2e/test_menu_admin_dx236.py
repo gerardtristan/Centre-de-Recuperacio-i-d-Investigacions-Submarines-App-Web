@@ -23,7 +23,7 @@ def test_the_menu_marks_where_a_screen_opens_from(page, live_server, transaction
         f"{live_server.url}{reverse('administration:activity_participants', args=[activity.pk])}"
     )
     current = sidebar.locator('[aria-current="page"]')
-    expect(current).to_have_text("Cursos i sortides")
+    expect(current).to_have_text("Activitats")
     review("menu-participants")
 
     page.goto(f"{live_server.url}{reverse('administration:settings')}")

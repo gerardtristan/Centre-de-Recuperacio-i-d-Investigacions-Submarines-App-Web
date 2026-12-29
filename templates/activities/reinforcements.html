@@ -1,0 +1,45 @@
+{% extends "base_admin.html" %}
+{% load i18n llistats %}
+{# ENC-143 (AC11, o AC10b amb els seus cursos): els cursos amb alguna proposta de reforç per resoldre. Només el curs i quantes; de qui són i el motiu, a «Classes de reforç». El servidor torna a comprovar el permís i l'abast. #}
+{% block title %}{% translate "Reforços" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Cursos" %}</p>
+    <h1>{% translate "Reforços" %}</h1>
+    <p class="text-2">{% translate "Els cursos amb alguna proposta de classes de reforç per resoldre." %}</p>
+  </header>
+  {% include "activities/_missatges.html" %}
+  {% include "core/_llistat_barra.html" %}
+  <p class="llista-resum" id="llistat-resum" role="status">{% blocktranslate count total=listing.page.paginator.count %}{{ total }} curs{% plural %}{{ total }} cursos{% endblocktranslate %}</p>
+
+  <div id="llistat" hx-history="false">
+  <table class="taula taula-ordenable">
+    <caption class="visualment-amagat">{% translate "Reforços" %}</caption>
+    <thead>
+      <tr>
+        {% translate "Curs" as title_label %}{% translate "Tipus" as type_label %}{% translate "Dates" as date_label %}{% translate "Propostes per resoldre" as waiting_label %}
+        {% ordena "titol" title_label %}
+        {% ordena "tipus" type_label %}
+        {% ordena "inici" date_label %}
+        {% ordena "propostes" waiting_label %}
+        <th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for course in listing.page %}
+        <tr>
+          <th scope="row" class="cel-nom">{{ course.title }}</th>
+          <td data-etiqueta="{% translate 'Tipus' %}"><span class="xip">{{ course.catalogue_entry.name }}</span></td>
+          <td data-etiqueta="{% translate 'Dates' %}"><span><time datetime="{{ course.starts_on|date:'Y-m-d' }}">{{ course.starts_on|date:"d/m/Y" }}</time>{% if course.ends_on != course.starts_on %} – <time datetime="{{ course.ends_on|date:'Y-m-d' }}">{{ course.ends_on|date:"d/m/Y" }}</time>{% endif %}</span></td>
+          <td data-etiqueta="{% translate 'Propostes per resoldre' %}">{{ course.waiting }}</td>
+          <td class="cel-accions"><a class="boto boto-petit enllac-fila" href="{% url 'administration:reinforcement_list' course.pk %}">{% translate "Classes de reforç" %}<span class="visualment-amagat">: {{ course.title }}</span></a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5">{% if listing.filtered %}{% translate "Cap curs coincideix amb la cerca." %}{% else %}{% translate "Cap reforç per resoldre." %}{% endif %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% include "core/_llistat_pagines.html" %}
+  </div>
+{% endblock %}
