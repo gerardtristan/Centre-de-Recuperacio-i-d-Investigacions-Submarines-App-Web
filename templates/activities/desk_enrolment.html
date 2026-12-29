@@ -31,7 +31,9 @@
       {% else %}
         {% url 'administration:activity_desk_person_search' activity.pk as person_search %}
         {% include "_selector_persones.html" with id="persona-presencial" nom="persona" etiqueta=_("Persona") url=person_search triada=chosen %}
-        {% if guardian %}<input type="hidden" name="representant_de" value="{{ chosen.id }}">{% include "activities/_representant.html" with fields=guardian %}{% endif %}
+        {% if born or guardian %}<input type="hidden" name="dades_de" value="{{ chosen.id }}">{% endif %}
+        {% for field in born %}{% include "accounts/_camp.html" %}{% endfor %}
+        {% if guardian %}{% include "activities/_representant.html" with fields=guardian %}{% endif %}
       {% endif %}
       <div class="accions">
         <button class="boto boto-principal" type="submit">{% translate "Continua" %}</button>

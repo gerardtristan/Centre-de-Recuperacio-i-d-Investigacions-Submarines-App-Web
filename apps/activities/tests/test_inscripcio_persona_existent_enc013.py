@@ -3,6 +3,7 @@ persona amb el selector del 00; si hi és, s'inscriu amb el seu preu (RN-M02-04)
 de nova; si no, el formulari de convidat (T-M02-14). AC5 amb edició, comprovat al servidor. Només
 dades inventades."""
 
+import datetime
 import html
 
 import pytest
@@ -33,10 +34,11 @@ def enrol(client, activity, person_pk):
     return at_the_desk(client, activity, person_pk)
 
 
-def a_guest(email="guest.enc013@example.org"):
+def a_guest(email="guest.enc013@example.org", birth_date=datetime.date(1990, 5, 1)):
     return Person.objects.create(
-        first_name="Nil", last_name="Convidat Inventat", contact_email=email, origin="guest"
-    )
+        first_name="Nil", last_name="Convidat Inventat", contact_email=email, origin="guest",
+        birth_date=birth_date,
+    )  # fmt: skip
 
 
 def test_an_existing_member_is_enrolled_at_member_price_without_a_new_person(login_as, manager):
@@ -65,7 +67,7 @@ def test_a_member_can_be_enrolled_at_the_desk_in_a_members_only_activity(login_a
 
 def test_a_non_member_is_refused_in_a_members_only_activity(login_as, manager):
     outing = an_open_outing(manager, open_to_non_members=False)
-    response = enrol(login_as(manager, AREA_ADMIN), outing, a_guest().pk)
+    response = enrol(login_as(manager, AREA_ADMIN), outing, a_guest(birth_date=None).pk)
     assert response.status_code == 200
     assert "només per a socis" in html.unescape(response.content.decode())
     assert not Enrolment.objects.exists()

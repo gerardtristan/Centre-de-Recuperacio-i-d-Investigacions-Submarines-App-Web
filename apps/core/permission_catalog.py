@@ -1438,6 +1438,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         "AC5",
         _("Inscriure presencialment una altra persona"),
         initial=dict.fromkeys(_ACTIVITY_MANAGERS, _ALL),
+        allowed_scopes=(SCOPE_ALL, SCOPE_OWN_ACTIVITIES),
         touches_personal_data=True,
         touches_money=True,
     ),

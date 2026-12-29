@@ -347,6 +347,12 @@ def check_age(form, activity, birth_date, field="birth_date") -> bool:
     return not message
 
 
+class BirthDateForm(forms.Form):
+    """La data de naixement d'un no soci que ja té fitxa i no en té cap (RN-M02-35)."""
+
+    birth_date = birth_date_field()
+
+
 class GuardianForm(forms.Form):
     """El representant d'un convidat menor de 14 anys i la seva autorització per a l'activitat
     (ENC-025; P-1052 B, decisió 128). El servei (`guardians.clean`) ho torna a comprovar."""

@@ -66,6 +66,7 @@ ADULT_PROPOSAL = (
 )
 LINK_ACTOR = audit.system("activities.guest_enrolment")
 FIELDS = ("first_name", "last_name", "contact_email", "phone", "birth_date")
+BIRTH_DATE_SOURCE = "activity_enrolment"  # d'on ve la data, al registre d'activitat (mai la data)
 BIRTH_DATE_REQUIRED = _lazy("Escriu la data de naixement.")
 PRIVACY_SIGNED_REQUIRED = _lazy(
     "Escriu el dia que ha signat en paper la política de privacitat. No pot ser posterior a avui."
@@ -85,6 +86,10 @@ def check_signed_on(signed_on, now=None) -> None:
             _("Aquesta versió de la política de privacitat és del %(day)s; cal signar-la de nou.")
             % {"day": short_date(published)}
         )
+
+
+class BirthDateNeeded(enrolments.EnrolmentError):
+    """RN-M02-35: un no soci que ja té fitxa, sense data de naixement."""
 
 
 def too_young(activity, birth_date) -> str:
@@ -174,15 +179,35 @@ def enrol_guest(
 
 
 def enrol_existing(
-    activity, person_pk, *, by, guardian=None, answers=None, draft="", request=None
+    activity,
+    person_pk,
+    *,
+    by,
+    birth_date=None,
+    guardian=None,
+    answers=None,
+    draft="",
+    request=None,
 ) -> Enrolment:
     """ENC-013: inscriu al taulell la persona `person_pk` del selector. No es refia de l'id del
-    navegador: ha de ser una persona activa i no tècnica (`selectable_person`)."""
+    navegador: ha de ser una persona activa i no tècnica (`selectable_person`). Un no soci ha de
+    tenir l'edat mínima (RN-M02-35); `birth_date`, només si no en té cap: s'hi desa."""
     permissions.require(by, permissions.ENROL_IN_PERSON, activity, request=request)
     person = members.selectable_person(person_pk)
     if person is None:
         raise ValidationError(_("Tria la persona de la llista de la cerca."))
     with transaction.atomic():
+        activity = enrolments.lock(activity)
+        # Si l'activitat és només per a socis, ho diu `enrol` sense demanar cap dada.
+        if activity.open_to_non_members and not members.is_member(person):
+            if person.birth_date is None:
+                if birth_date is None:
+                    raise BirthDateNeeded(BIRTH_DATE_REQUIRED)
+                persons.set_birth_date(
+                    person, birth_date, by=by, request=request, source=BIRTH_DATE_SOURCE
+                )
+            if message := too_young(activity, person.birth_date):
+                raise ValidationError(message)
         row = enrolments.enrol(
             activity, person, channel=Enrolment.Channel.DESK, actor=by, answers=answers,
             guardian=guardian, draft=draft, request=request,

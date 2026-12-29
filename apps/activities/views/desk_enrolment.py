@@ -38,7 +38,7 @@ from apps.members import services as people
 from apps.website import clients
 
 from .. import enrolment, guests
-from ..forms import GuardianForm, GuestEnrolmentForm, date_field
+from ..forms import BirthDateForm, GuardianForm, GuestEnrolmentForm, date_field
 from ..models import Enrolment
 from ..permissions import ENROL_IN_PERSON, MANAGE, require
 from . import see_other
@@ -144,7 +144,11 @@ def _enrol(request, activity, draft) -> Enrolment:
     else:
         guardian = GuardianForm(draft["guardian"]) if draft.get("guardian") else None
         given = guardian.cleaned_data if guardian and guardian.is_valid() else None
-        row = guests.enrol_existing(activity, draft["pk"], guardian=given, **how)
+        born = BirthDateForm(draft) if draft.get("birth_date") else None
+        birth_date = born.cleaned_data["birth_date"] if born and born.is_valid() else None
+        row = guests.enrol_existing(
+            activity, draft["pk"], birth_date=birth_date, guardian=given, **how
+        )
     if draft.get(OPTIONS, {}).get(clients.FIELD):
         if "new" in draft:  # T-M07-36; d'un menor de 14 anys, el correu del representant
             email = "guardian_email" if form.child else "contact_email"
@@ -222,7 +226,7 @@ def _person_step(request, activity, draft):
     written = None if asked == "1" else draft.get("new")  # «Crea un no soci»: un altre, en blanc
     creating = activity.open_to_non_members and (asked == "1" or bool(written and asked != "0"))
     data = request.POST if request.method == "POST" else None
-    form = guardian = given = None
+    form = born = guardian = given = None
     chosen, error = draft.get("pk", ""), ""
     if creating:
         form = NewPersonForm(data or written, activity=activity)
@@ -235,13 +239,20 @@ def _person_step(request, activity, draft):
         shown = request.session.get(SHOWN_PEOPLE, [])
         if not kept and not (chosen.isdecimal() and int(chosen) in shown):
             chosen, error = "", _("Tria la persona de la llista de la cerca.") if data else ""
-        # El representant és el d'aquesta persona, mai el que s'havia escrit per a una altra.
-        if chosen and data and "guardian_name" in data and data.get("representant_de") == chosen:
-            guardian = GuardianForm(data)
+        # La data i el representant són els d'aquesta persona, mai els escrits per a una altra.
+        theirs = data if chosen and data and data.get("dades_de") == chosen else {}
+        if "birth_date" in theirs:
+            born = BirthDateForm(theirs)
+        elif kept and draft.get("birth_date"):
+            born = BirthDateForm(draft)
+        if "guardian_name" in theirs:
+            guardian = GuardianForm(theirs)
         elif kept and draft.get("guardian"):
             guardian = GuardianForm(draft["guardian"])
-        if chosen and data:
+        if chosen and data and (born is None or born.is_valid()):
             given = {"pk": chosen}
+            if born:
+                given |= {"birth_date": born.data["birth_date"]}
             if guardian:
                 names = GuardianForm.base_fields
                 given |= {"guardian": {name: guardian.data.get(name, "") for name in names}}
@@ -249,6 +260,8 @@ def _person_step(request, activity, draft):
         rest = {name: draft[name] for name in (MATERIAL, OPTIONS, "key") if kept and name in draft}
         try:
             return _advance(request, activity, {**rest, **given}, PERSON)
+        except guests.BirthDateNeeded as problem:
+            born, error = BirthDateForm(), problem.messages[0]
         except enrolment.GuardianNeeded as problem:
             guardian, error = guardian or GuardianForm(), problem.messages[0]
         except ValidationError as problem:
@@ -257,7 +270,7 @@ def _person_step(request, activity, draft):
             form.add_error(None, error)
     return _page(
         request, activity, draft, PERSON, creating=creating, form=form, error=error,
-        guardian=guardian, chosen=people.person_choice(chosen) if chosen else None,
+        born=born, guardian=guardian, chosen=people.person_choice(chosen) if chosen else None,
     )  # fmt: skip
 
 
@@ -341,6 +354,10 @@ def _facts(activity, draft) -> list[tuple]:
             (_("Política de privacitat signada en paper"), short_date(data["privacy_signed_on"])),
         ]
     else:
+        if draft.get("birth_date"):
+            born = BirthDateForm(draft)
+            born.is_valid()
+            facts = [(_("Data de naixement"), short_date(born.cleaned_data["birth_date"]))]
         email = mail.recipient_for(people.selectable_person(draft["pk"]))
         email = email and mask_email(email)
     if guardian:

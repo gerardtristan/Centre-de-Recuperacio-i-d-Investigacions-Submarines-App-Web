@@ -164,7 +164,7 @@ def _check_canceller(enrolment, by) -> None:
         if by.person_id != enrolment.person_id:
             raise Http404
         return
-    permissions.require(by, permissions.ENROL_IN_PERSON)
+    permissions.require(by, permissions.ENROL_IN_PERSON, enrolment.activity)
 
 
 def _registration_open(activity, row, now) -> None:

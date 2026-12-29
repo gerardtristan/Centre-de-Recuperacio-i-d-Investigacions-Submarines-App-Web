@@ -128,7 +128,7 @@ def _price(activity, person, today) -> tuple[str, int]:
     return Enrolment.PriceKind.NON_MEMBER, non_member
 
 
-def _check_actor(channel, actor, person) -> None:
+def _check_actor(channel, actor, person, activity) -> None:
     if channel == Enrolment.Channel.ACCOUNT:
         own = (
             isinstance(actor, Account)
@@ -138,7 +138,7 @@ def _check_actor(channel, actor, person) -> None:
         if not own:
             raise Http404
     elif channel == Enrolment.Channel.DESK:
-        permissions.require(actor, permissions.ENROL_IN_PERSON)
+        permissions.require(actor, permissions.ENROL_IN_PERSON, activity)
     elif channel == Enrolment.Channel.GUEST:
         # Només des de `guests.enrol_guest`, que acaba de crear la persona del formulari públic.
         if actor != audit.ANONYMOUS:
@@ -196,7 +196,7 @@ def enrol(
     preguntes d'altres mòduls, per clau de secció (`extensions.register_enrolment_section`).
     `guardian`: les dades del representant (`guardians.clean`); si no en cal, no es desen.
     `draft`: l'esborrany del taulell d'on surt, per no fer-ne dues (ENC-144); queda al registre."""
-    _check_actor(channel, actor, person)
+    _check_actor(channel, actor, person, activity)
     now = now or timezone.now()
     locked = lock(activity)
     if not is_open(locked, now):

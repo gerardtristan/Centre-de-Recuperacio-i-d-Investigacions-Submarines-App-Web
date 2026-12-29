@@ -17,7 +17,7 @@ from playwright.sync_api import expect
 from apps.activities import catalogue, services, states
 from apps.activities.models import Enrolment, OutingType, Place
 from apps.activities.tests.helpers import POLICY_PUBLISHED, a_personal_account
-from apps.core.models import LegalText, OutgoingEmail
+from apps.core.models import LegalText, OutgoingEmail, Person
 from conftest import PASSWORD, send_new_invitations
 
 from .conftest import login_admin, make_admin
@@ -197,7 +197,6 @@ def test_enc_013_the_desk_finds_an_existing_member(page, live_server, transactio
     """ENC-013 (P-1203 = A) i ENC-144: primer es busca la persona; una sòcia que ja existeix
     s'inscriu amb el preu de soci i no se'n crea cap de nova. Pas a pas, amb el material."""
     from apps.activities.tests.helpers import a_member
-    from apps.core.models import Person
     from apps.equipment.models import EquipmentNeed, EquipmentType, TypicalEquipmentTemplate
 
     for kind in ("Jaquet", "Ampolla", "Ploms"):
@@ -295,3 +294,22 @@ def test_enc_144_a_full_activity_offers_the_waitlist(page, live_server, transact
     page.get_by_role("button", name="Apunta-la a la llista d'espera").click()
     expect(page.get_by_text("La persona és a la llista d'espera.")).to_be_visible()
     assert Enrolment.objects.get(person__first_name="Berta").status == "waitlisted"
+
+    # ENC-144 (c): un no soci que ja té fitxa, però sense data de naixement (RN-M02-35).
+    guest = Person.objects.create(
+        first_name="Nil", last_name="Convidat Inventat", contact_email="nil@example.org",
+        origin="guest",
+    )  # fmt: skip
+    page.get_by_label("Nom o número de soci").fill("convidat")
+    page.get_by_role("button", name=re.compile("Nil Convidat")).click()
+    page.get_by_role("button", name="Continua").click()
+    expect(page.get_by_text("Escriu la data de naixement.")).to_be_visible()
+    review("inscripcio-pas-persona-data")
+    page.get_by_label("Data de naixement").fill("1992-03-08")
+    for step in ("Material", "Opcions", "Resum"):
+        go_on(page, step)
+    review("inscripcio-pas-resum-data")
+    page.get_by_role("button", name="Apunta-la a la llista d'espera").click()
+    expect(page.get_by_text("La persona és a la llista d'espera.")).to_be_visible()
+    guest.refresh_from_db()
+    assert guest.birth_date == datetime.date(1992, 3, 8)

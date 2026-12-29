@@ -28,6 +28,7 @@ from .helpers import POLICY_PUBLISHED, a_member, an_open_outing, at_the_desk, de
 from .test_enrolment import _committed_manager
 from .test_guests import EMAIL, data
 
+BORN = datetime.date(1990, 5, 1)
 TEMPLATE = invitations.NON_MEMBER_TEMPLATE
 
 
@@ -45,7 +46,13 @@ def outing(manager):
 
 
 def a_guest(**fields):
-    fields = {"first_name": "Nil", "last_name": "Inventat", "contact_email": EMAIL, **fields}
+    fields = {
+        "first_name": "Nil",
+        "last_name": "Inventat",
+        "contact_email": EMAIL,
+        "birth_date": BORN,
+        **fields,
+    }
     return Person.objects.create(origin="guest", **fields)
 
 
@@ -262,7 +269,7 @@ def test_a_minor_with_the_email_of_the_guardian_gets_none(manager, outing):
 def test_an_administrator_without_personal_account_gets_none(manager, outing, make_admin):  # noqa: F811
     """P-1118: la mateixa exclusió que en tornar-la a enviar."""
     person = make_admin(Role.Code.SECRETARY).person
-    Person.objects.filter(pk=person.pk).update(contact_email=EMAIL)
+    Person.objects.filter(pk=person.pk).update(contact_email=EMAIL, birth_date=BORN)
     guests.enrol_existing(outing, person.pk, by=manager)
     assert not sent().exists()
 
@@ -271,7 +278,7 @@ def test_an_administrator_without_personal_account_gets_none(manager, outing, ma
 @pytest.mark.parametrize("status", Member.Status.values)
 def test_only_a_former_member_gets_it(manager, outing, status):
     person = a_member(account=False)
-    Person.objects.filter(pk=person.pk).update(contact_email=EMAIL)
+    Person.objects.filter(pk=person.pk).update(contact_email=EMAIL, birth_date=BORN)
     Member.objects.filter(person=person).update(status=status)
     guests.enrol_existing(outing, person.pk, by=manager)
     assert sent().count() == (status == Member.Status.LEFT)

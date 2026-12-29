@@ -2,7 +2,6 @@
 cada persona són a `test_guest_enrolment_views`, `test_inscripcio_persona_existent_enc013` i
 `test_convidats_menors_enc025`. Només dades inventades."""
 
-import dataclasses
 import datetime
 import html
 import time
@@ -19,10 +18,9 @@ from procrastinate.contrib.django.models import ProcrastinateJob
 from apps.accounts.security import AREA_ADMIN
 from apps.accounts.sessions import AREA_SESSION_KEY, AUTH_AT_SESSION_KEY
 from apps.accounts.tasks import forget_expired_sessions
-from apps.activities import enrolment, guests
+from apps.activities import cancellation, deadlines, enrolment, guests
 from apps.activities.models import Activity, Enrolment, OutingType
 from apps.activities.permissions import AC5
-from apps.core import permissions as core_permissions
 from apps.core.models import (
     AuditEntry,
     Charge,
@@ -113,7 +111,8 @@ def to_the_summary(client, activity, person=None, **data):
     """Tots els passos menys confirmar: el que ha d'enviar el botó."""
     if person:
         desk_shows(client, person)
-        done = desk_post(client, activity, "", {"persona": person}, "?nou=0")
+        data = {"persona": person, "dades_de": person, **data}
+        done = desk_post(client, activity, "", data, "?nou=0")
         assert done.status_code == 303, done.context["error"]
     else:
         assert desk_post(client, activity, "", {**NEW, **data}, "?nou=1").status_code == 303
@@ -271,14 +270,16 @@ def test_a_closed_activity_says_so(desk, outing):
 
 
 def test_6_with_ac5_for_own_activities_only_those(
-    login_as, manager, make_admin, monkeypatch  # noqa: F811
+    login_as, manager, make_admin  # noqa: F811
 ):  # fmt: skip
-    # El catàleg encara no deixa donar AC5 amb aquest abast: la prova l'hi afegeix.
-    own_too = dataclasses.replace(CATALOG[AC5], allowed_scopes=(SCOPE_ALL, SCOPE_OWN_ACTIVITIES))
-    monkeypatch.setattr(core_permissions, "CATALOG", {**CATALOG, AC5: own_too})
+    assert CATALOG[AC5].allowed_scopes == (SCOPE_ALL, SCOPE_OWN_ACTIVITIES)
+    assert set(CATALOG[AC5].initial.values()) == {SCOPE_ALL}  # ningú no canvia d'abast
     helper = make_admin(Role.Code.COURSES_MANAGER)
     own = an_open_outing(manager, open_to_non_members=True, responsible=helper.person)
     other = an_open_outing(manager, open_to_non_members=True)
+    data = {**NEW, "birth_date": datetime.date(1990, 5, 1),
+            "privacy_signed_on": datetime.date(2026, 12, 1)}  # fmt: skip
+    row = guests.enrol_guest(other, data, by=manager)  # quan encara era per a totes
     RolePermission.objects.filter(
         role__code=Role.Code.COURSES_MANAGER, permission_code=AC5
     ).update(scope=SCOPE_OWN_ACTIVITIES)  # fmt: skip
@@ -290,12 +291,22 @@ def test_6_with_ac5_for_own_activities_only_those(
     for step in ("", "material", "opcions", "resum"):
         assert client.get(desk_url(other, step)).status_code == 404
         assert client.post(desk_url(other, step), NEW).status_code == 404
-    data = {**NEW, "birth_date": datetime.date(1990, 5, 1),
-            "privacy_signed_on": datetime.date(2026, 12, 1)}  # fmt: skip
     with pytest.raises(Http404):
         guests.enrol_guest(other, data, by=helper)
     assert at_the_desk(client, own, **NEW).status_code == 303
-    assert Enrolment.objects.get().activity == own
+    assert Enrolment.objects.filter(activity=own).count() == 1
+
+    # Els altres serveis amb AC5 també miren l'activitat, no només la pantalla.
+    with pytest.raises(Http404):
+        cancellation.cancel_enrolment(row, by=helper, reason="Motiu inventat.")
+    with pytest.raises(Http404):
+        enrolment.enrol(other, a_member(account=False), channel="desk", actor=helper)
+    Enrolment.objects.filter(pk=row.pk).update(
+        status=S.OFFERED, offer_expires_at=timezone.now() + datetime.timedelta(days=1)
+    )
+    for answer in (deadlines.accept_offer, deadlines.decline_offer):
+        with pytest.raises(Http404):
+            answer(row, actor=helper)
 
 
 # --- Consentiments: només signats en paper, amb la data ------------------------------------------
@@ -364,7 +375,7 @@ def test_an_id_written_by_hand_says_nothing_of_the_person(desk, outing):
 def test_another_child_never_gets_the_representative_of_the_previous_one(desk, outing):
     first, second = a_child("Pol"), a_child("Nil")
     desk_shows(desk, first.pk, second.pk)
-    sent = {"persona": first.pk, "representant_de": first.pk, **GUARDIAN}
+    sent = {"persona": first.pk, "dades_de": first.pk, **GUARDIAN}
     for _with_a_draft in range(2):  # mentre es tria i, després, corregint l'esborrany
         page = desk_post(desk, outing, "", {**sent, "persona": second.pk})
         assert page.status_code == 200 and "Nil" in text(page)
@@ -427,6 +438,75 @@ def test_the_summary_says_who_and_where_the_emails_go(desk, outing):
     to_the_summary(desk, outing, known.pk)
     page = text(desk.get(desk_url(outing, "resum")))
     assert "m***@example.org" in page and "martina@example.org" not in page
+
+
+# --- L'edat d'un no soci que ja té fitxa (RN-M02-35) ----------------------------------------------
+
+
+def a_guest(birth_date=None):
+    return Person.objects.create(
+        first_name="Nil", last_name="Convidat Inventat", contact_email="nil@example.org",
+        origin="guest", birth_date=birth_date,
+    )  # fmt: skip
+
+
+def test_a_known_non_member_without_a_birth_date_has_to_give_it(desk, outing, manager):
+    guest = a_guest()
+    with pytest.raises(ValidationError, match="Escriu la data de naixement"):
+        guests.enrol_existing(outing, guest.pk, by=manager)
+    page = at_the_desk(desk, outing, guest.pk, material=material())
+    assert page.status_code == 200 and "Escriu la data de naixement." in text(page)
+    assert 'name="birth_date"' in text(page)
+    bad = at_the_desk(desk, outing, guest.pk, material=material(), birth_date="2099-01-01")
+    assert bad.status_code == 200 and 'name="birth_date"' in text(bad)
+    to_the_summary(desk, outing, guest.pk, birth_date="1990-05-01")
+    assert "01/05/1990" in text(desk.get(desk_url(outing, "resum")))
+    guest.refresh_from_db()
+    assert guest.birth_date is None and not Enrolment.objects.exists()
+    assert (
+        at_the_desk(desk, outing, guest.pk, material=material(), birth_date="1990-05-01")
+    ).status_code == 303
+    guest.refresh_from_db()
+    assert guest.birth_date == datetime.date(1990, 5, 1)
+    assert Enrolment.objects.get().person == guest
+    row = AuditEntry.objects.get(action="persons.birth_date_set")
+    assert row.actor_account == manager and "1990" not in repr(row.details)
+
+
+def test_a_known_non_member_below_the_minimum_age_is_not_enrolled(desk, outing, manager):
+    Activity.objects.filter(pk=outing.pk).update(min_age=18)
+    outing.refresh_from_db()
+    guest = a_guest(datetime.date(2011, 5, 1))
+    with pytest.raises(ValidationError, match="com a mínim 18 anys"):
+        guests.enrol_existing(outing, guest.pk, by=manager)
+    page = at_the_desk(desk, outing, guest.pk, material=material())
+    assert page.status_code == 200 and "com a mínim 18 anys" in text(page)
+    late = a_guest()  # i amb la data que s'escriu ara, que tampoc no es desa
+    page = at_the_desk(desk, outing, late.pk, material=material(), birth_date="2011-05-01")
+    assert page.status_code == 200 and "com a mínim 18 anys" in text(page)
+    late.refresh_from_db()
+    assert late.birth_date is None and not Enrolment.objects.exists()
+
+
+def test_the_new_birth_date_can_ask_for_the_representative(desk, outing):
+    child, other = a_guest(), a_guest()
+    date = {"birth_date": "2016-05-01"}
+    page = at_the_desk(desk, outing, child.pk, material=material(), **date)
+    assert page.status_code == 200 and 'name="guardian_name"' in text(page)
+    assert 'value="2016-05-01"' in text(page)
+    # La data tampoc no passa d'una persona a una altra.
+    page = at_the_desk(desk, outing, other.pk, dades_de=child.pk, **date)
+    assert page.status_code == 200 and "2016-05-01" not in text(page)
+    done = at_the_desk(desk, outing, child.pk, material=material(), **date, **GUARDIAN)
+    assert (
+        done.status_code == 303 and Enrolment.objects.get().guardian.email == "montse@example.org"
+    )
+
+
+def test_a_member_is_never_asked_for_the_birth_date(desk, outing):
+    member = a_member(account=False)
+    assert member.birth_date is None
+    assert at_the_desk(desk, outing, member.pk, material=material()).status_code == 303
 
 
 # --- Dues pulsacions -----------------------------------------------------------------------------

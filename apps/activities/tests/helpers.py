@@ -245,7 +245,7 @@ def at_the_desk(client, activity, person=None, *, material=None, options=None, *
     de nova. Torna la primera resposta amb errors o la de «Confirma la inscripció»."""
     if person:
         desk_shows(client, person)
-        data = {"persona": person, "representant_de": person, **data}
+        data = {"persona": person, "dades_de": person, **data}
     response = desk_post(client, activity, "", data, "?nou=0" if person else "?nou=1")
     if response.status_code != 303:
         return response

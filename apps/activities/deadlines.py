@@ -100,7 +100,7 @@ def _locked_offer(enrolment, actor):
         if actor.person_id != enrolment.person_id:
             raise Http404
     else:
-        permissions.require(actor, permissions.ENROL_IN_PERSON)
+        permissions.require(actor, permissions.ENROL_IN_PERSON, enrolment.activity)
     activity = enrolments.lock(enrolment.activity)
     row = Enrolment.objects.select_for_update(of=("self",)).get(pk=enrolment.pk)
     if row.status != S.OFFERED:
