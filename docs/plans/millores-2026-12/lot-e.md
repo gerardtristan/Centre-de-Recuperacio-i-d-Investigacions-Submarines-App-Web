@@ -48,7 +48,7 @@
   - **El que s'escriu viatja a la sessió del servidor,** mai a l'adreça, i s'esborra en confirmar, en descartar-ho o quan la sessió caduca. Cada pas fa la inscripció amb el servei de sempre i la desfà: el preu, els errors i la llista d'espera són els que sortiran en confirmar.
   - **El material surt sense preu.** Inscriure's només crea el càrrec de la inscripció; el d'un lloguer neix quan es confirma (RN-M03-11, apagat). El resum de la imatge, amb 45 € de material, diria un import que no es cobra.
   - **Consentiments:** només «signat en paper», amb la data, que va al registre d'activitat. Enviar-los amb la invitació no es pot fer encara, perquè en crear el compte no s'accepta res ([P-1306](../../decisions/pendents.md)). La declaració de salut no té on desar-se i no surt ([P-1305](../../decisions/pendents.md)).
-  - **Queda per al nucli i el menú:** AC5 encara no es pot donar amb l'abast «les seves activitats» (`apps/core/permission_catalog.py` només hi admet «tot»). Tots els passos i la cerca ja el compleixen. I la pantalla encara no marca cap entrada del menú (`apps/accounts/navigation.py`).
+  - **AC5 es pot donar amb l'abast «les seves activitats»** (part (c)); cap rol no canvia d'abast. **Queda per al menú:** la pantalla encara no marca cap entrada (`apps/accounts/navigation.py`).
 
 <a id="enc-145"></a>
 ## ENC-145 · Historial de baixes · PILOT · S · `risc:baix`
