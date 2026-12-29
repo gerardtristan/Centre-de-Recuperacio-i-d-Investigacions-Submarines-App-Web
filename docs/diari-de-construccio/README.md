@@ -1202,3 +1202,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-142 (a)](ENC-142a.md) | Tipus d'activitat amb característiques: model, migració i serveis | 29/12/2026 02:43 | 9ba4c8bc | Unes 4.500 unitàries i 122 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [ENC-165 (a, servidor)](ENC-165a1.md) | El calendari de l'administració, per setmana i per dia, amb els xocs d'instructor i de lloc | 29/12/2026 04:52 | 810c7385 | 507 unitàries i 7 de navegador (les dels fitxers tocats) | [A comprovar] |
 | [ENC-165 (a2)](ENC-165a2.md) | El calendari de l'administració: el material que surt i torna, i els xocs de peces | 29/12/2026 04:57 | b774a57b | 684 unitàries i 36 de navegador (les dels fitxers tocats) | [A comprovar] |
+| [ENC-165 (b, servidor)](ENC-165b1.md) | Canviar qui dona les sessions d'un dia quan un instructor falta | 29/12/2026 05:39 | 3db3d48e | 2.445 unitàries i 4 de navegador (les dels fitxers tocats) | [A comprovar] |
