@@ -164,6 +164,26 @@ Agència FECDAS: B1E (rang 1), B2E (2), B3E (3), IN1E (4), IN2E (5), IN3E (6). A
 | Tècnic (any natural) | 90,00 € | 90,00 € | 20,00 € |
 | Aficionat (un dia) | 12,00 € | 12,00 € | 20,00 € (tipus inactiu, com ara) |
 
+### 3.8 Cost i preu d'ús del material del club (inventats: la junta no n'ha aprovat cap)
+Per dia, vigents des del 01/09/2025. «—» és sense preu; 0,00 € és gratuït. Els càrrecs al participant són apagats: cap preu no es cobra ni surt a cap participant.
+
+| Tipus | Cost | Preu soci | Preu general |
+|---|---|---|---|
+| Aletes | 0,50 € | 1,00 € | 1,50 € |
+| Ampolla | 2,00 € | 4,00 € | 6,00 € |
+| Boia | 0,50 € | — | — |
+| Brúixola | 0,50 € | — | — |
+| Escarpins | 0,50 € | 1,00 € | 1,50 € |
+| Ganivet de seguretat | 0,30 € | — | — |
+| Jaquet | 2,00 € | 5,00 € | 7,00 € |
+| Llanterna | 1,00 € | 2,00 € | 3,00 € |
+| Màscara | 0,50 € | 1,00 € | 1,50 € |
+| Neoprè | 2,00 € | 4,00 € | 6,00 € |
+| Ordinador | 3,00 € | 6,00 € | 8,00 € |
+| Ploms | 0,20 € | 0,00 € | 0,00 € |
+| Regulador | 2,50 € | 5,00 € | 7,00 € |
+| Tub | 0,20 € | 0,00 € | 0,00 € |
+
 Comptes de tresoreria: «Banc principal» i «Caixa» (ja existeixen).
 
 ## 4. Socis
@@ -1259,3 +1279,5 @@ Les devolucions (S06, i una inscripció de S11 i una de S20, en total 304,00 €
 | C12 | 1.900,00 € | 0,00 € | 1.900,00 € |
 
 Les de l'ANERIS i la de posidònia surten en negatiu a propòsit: les cobreix l'ajut J1, a nivell de departament. Als cursos B1E falta el cost de la llicència inclosa, que l'app hi suma com a despesa.
+
+La taula tampoc no resta el cost d'ús del material del club (3.8), que l'app sí que resta: 374,00 € a la C01, 365,50 € a la C04, 17,00 € a cada una de la S11, la S20, la S24 i la S28, i 5,00 € a la S29.
