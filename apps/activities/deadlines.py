@@ -95,12 +95,16 @@ def offer_free_places(activity, *, now) -> list[Enrolment]:
 # --- La persona respon l'oferta ------------------------------------------------------------------
 
 
-def _locked_offer(enrolment, actor):
+def _check_answerer(enrolment, actor) -> None:
+    """Fora de la transacció: si no, el 404 desfaria la fila de l'intent (CA-M02-16)."""
     if isinstance(actor, Account) and actor.kind == Account.Kind.PERSONAL:
         if actor.person_id != enrolment.person_id:
             raise Http404
     else:
         permissions.require(actor, permissions.ENROL_IN_PERSON, enrolment.activity)
+
+
+def _locked_offer(enrolment):
     activity = enrolments.lock(enrolment.activity)
     row = Enrolment.objects.select_for_update(of=("self",)).get(pk=enrolment.pk)
     if row.status != S.OFFERED:
@@ -108,46 +112,52 @@ def _locked_offer(enrolment, actor):
     return activity, row
 
 
-@transaction.atomic
 def accept_offer(enrolment, *, actor, now=None, request=None) -> Enrolment:
     """`offered → pending_payment` (o `confirmed`, si és gratuïta)."""
+    _check_answerer(enrolment, actor)
     now = now or timezone.now()
-    activity, row = _locked_offer(enrolment, actor)
-    if row.offer_expires_at <= now:
-        raise ValidationError(_("El termini per acceptar aquesta plaça ja ha passat."))
-    if not enrolments.is_open(activity, now):
-        raise enrolments.ActivityNotOpen(_("Aquesta activitat no té les inscripcions obertes."))
-    if guardians.missing(row, now):
-        own = isinstance(actor, Account) and actor.kind == Account.Kind.PERSONAL
-        raise ValidationError(guardians.CONTACT_CLUB if own else guardians.REQUIRED)
-    row.offer_expires_at = None
-    target = enrolments.take_place(row, activity, actor=actor, now=now)
-    enrolments.change_status(
-        row, target, actor=actor, details={"charge": row.charge_id}, request=request
-    )
-    row.save()
-    if row.charge_id and not has_active_personal_account(row.person):
-        # Sense compte (convidat web o del taulell): l'enllaç de convidat (P-457).
-        guest_links.create(row.person, row.charge, by=SYSTEM, request=request)
-    if row.status == S.CONFIRMED:
-        extensions.enrolment_confirmed.send(sender=Enrolment, enrolment=row)
-    elif row.status == S.PENDING_PAYMENT:
-        notifications.notify_payment(row)  # T-M02-21b
-    return row
+    with transaction.atomic():
+        activity, row = _locked_offer(enrolment)
+        if row.offer_expires_at <= now:
+            raise ValidationError(_("El termini per acceptar aquesta plaça ja ha passat."))
+        if not enrolments.is_open(activity, now):
+            raise enrolments.ActivityNotOpen(_("Aquesta activitat no té les inscripcions obertes."))
+        if guardians.missing(row, now):
+            own = isinstance(actor, Account) and actor.kind == Account.Kind.PERSONAL
+            raise ValidationError(guardians.CONTACT_CLUB if own else guardians.REQUIRED)
+        row.offer_expires_at = None
+        target = enrolments.take_place(row, activity, actor=actor, now=now)
+        enrolments.change_status(
+            row, target, actor=actor, details={"charge": row.charge_id}, request=request
+        )
+        row.save()
+        if row.charge_id and not has_active_personal_account(row.person):
+            # Sense compte (convidat web o del taulell): l'enllaç de convidat (P-457).
+            guest_links.create(row.person, row.charge, by=SYSTEM, request=request)
+        if row.status == S.CONFIRMED:
+            extensions.enrolment_confirmed.send(sender=Enrolment, enrolment=row)
+        elif row.status == S.PENDING_PAYMENT:
+            notifications.notify_payment(row)  # T-M02-21b
+        return row
 
 
-@transaction.atomic
 def decline_offer(enrolment, *, actor, now=None, request=None) -> Enrolment:
     """`offered → expired`: no la vol. La plaça passa al següent de la llista."""
+    _check_answerer(enrolment, actor)
     now = now or timezone.now()
-    activity, row = _locked_offer(enrolment, actor)
-    enrolments.change_status(
-        row, S.EXPIRED, actor=actor, reason=_("No ha acceptat la plaça oferta."), request=request
-    )
-    row.offer_expires_at = None
-    row.save(update_fields=["status", "offer_expires_at", "updated_at"])
-    offer_free_places(activity, now=now)
-    return row
+    with transaction.atomic():
+        activity, row = _locked_offer(enrolment)
+        enrolments.change_status(
+            row,
+            S.EXPIRED,
+            actor=actor,
+            reason=_("No ha acceptat la plaça oferta."),
+            request=request,
+        )
+        row.offer_expires_at = None
+        row.save(update_fields=["status", "offer_expires_at", "updated_at"])
+        offer_free_places(activity, now=now)
+        return row
 
 
 # --- La cua --------------------------------------------------------------------------------------
