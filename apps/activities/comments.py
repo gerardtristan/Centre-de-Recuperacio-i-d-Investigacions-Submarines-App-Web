@@ -12,6 +12,7 @@
 """
 
 import hashlib
+import logging
 import uuid
 from pathlib import PurePath
 
@@ -32,6 +33,8 @@ from . import environment, research_documents
 from .card_photos import strip_jpeg, strip_png
 from .models import Activity, ActivityComment, ActivityCommentFile
 from .permissions import ENVIRONMENT, MANAGE, can, require
+
+logger = logging.getLogger(__name__)
 
 PUBLISHED = "activities.comment.published"
 WITHDRAWN = "activities.comment.withdrawn"
@@ -91,8 +94,9 @@ def publish(activity, *, by, text, uploads=(), submission=None, request=None) ->
     """`submission`: la clau del formulari. Un segon enviament igual torna el comentari desat.
 
     Els fitxers es miren i es pugen abans de bloquejar l'activitat, perquè una inscripció no s'hagi
-    d'esperar. Si després res no es pot desar, s'esborren; si el procés cau, ho fa
-    `files.purge_orphan_files`."""
+    d'esperar. Si després una comprovació falla, s'esborren. Amb qualsevol altre error, no: la base
+    de dades pot haver confirmat el comentari encara que la resposta no arribi. Els que quedin
+    sense cap registre els esborra `files.purge_orphan_files`."""
     _check_open(activity, by)
     text = _TEXT.clean(text)
     if not text:
@@ -118,7 +122,9 @@ def publish(activity, *, by, text, uploads=(), submission=None, request=None) ->
                     content_type=content_type,
                     download_name=f"comentari-{key.hex[:8]}-{number}{name.suffix.lower()}",
                 ))  # fmt: skip
-            # Mentre es pujaven, algú la pot haver cancel·lat o canviat de tipus.
+            # Mentre es pujaven, algú la pot haver cancel·lat o canviat de tipus, o haver
+            # desactivat el compte.
+            by.refresh_from_db(fields=["status"])
             _check_open(
                 Activity.objects.select_for_update(of=("self",), no_key=True)
                 .select_related("outing_type")
@@ -134,14 +140,23 @@ def publish(activity, *, by, text, uploads=(), submission=None, request=None) ->
                 PUBLISHED, actor=by, target=comment, request=request,
                 details={"activity": activity.pk, "files": len(stored)},
             )  # fmt: skip
-    except Exception as error:
-        for file in stored:
-            storages["private"].delete(file.storage_key)
-        if isinstance(error, IntegrityError):  # l'altre clic ha acabat abans: la clau és única
-            if saved := ActivityComment.objects.filter(submission=key).first():
-                return saved
+    except (ValidationError, Http404):
+        _discard(stored)
+        raise
+    except IntegrityError:  # l'altre clic ha acabat abans: la clau és única
+        _discard(stored)
+        if saved := ActivityComment.objects.filter(submission=key).first():
+            return saved
         raise
     return comment
+
+
+def _discard(stored) -> None:
+    for file in stored:
+        try:
+            storages["private"].delete(file.storage_key)
+        except Exception:  # no ha de tapar l'error de debò
+            logger.warning("No s'ha pogut esborrar un fitxer: ho farà `purge_orphan_files`.")
 
 
 def _key(submission, activity, by, text, uploads) -> uuid.UUID:

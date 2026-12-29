@@ -66,7 +66,7 @@ _CHUNK = 64 * 1024
 
 # Les propietats del document (Office i LibreOffice) i, d'elles, les que diuen qui l'ha fet. El
 # títol i la resta es queden: una portada del Word els ensenya.
-_PROPERTIES = {"docprops/core.xml", "docprops/app.xml", "meta.xml"}
+_PROPERTIES = ("docprops/core.xml", "docprops/app.xml", ".psmdcp", "meta.xml")
 _AUTHOR = re.compile(
     rb"(<(?:[\w.-]+:)?(?:creator|lastModifiedBy|Manager|initial-creator|printed-by)"
     rb"(?:\s[^<>]*)?>)[^<]+(?=</)"
@@ -203,7 +203,7 @@ def _rebuild(source) -> bytes:
                 chunk = content.read(_CHUNK)
                 if chunk.startswith(ZIP_MAGIC):  # un document de dins
                     chunk = _rebuild(io.BytesIO(chunk + content.read()))
-                elif entry.filename.lstrip("/").lower() in _PROPERTIES:
+                elif entry.filename.lstrip("/").lower().endswith(_PROPERTIES):
                     # shortcut: només els primers 64 KB; unes propietats de debò en són 1 o 2
                     chunk = _AUTHOR.sub(rb"\1", chunk)
                 while chunk:
