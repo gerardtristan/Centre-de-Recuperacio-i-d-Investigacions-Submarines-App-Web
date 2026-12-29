@@ -208,11 +208,15 @@ def types_of(extensions) -> frozenset:
     )
 
 
-def validate_upload(uploaded, *, allowed=UPLOAD_TYPES) -> str:
+def validate_upload(uploaded, *, allowed=UPLOAD_TYPES, bank_statement=False) -> str:
     """Comprova la mida i el tipus d'un fitxer pujat i en torna el tipus real.
 
     El tipus surt del contingut i l'extensió hi ha de correspondre (CA-B1, CA-B2). Si `allowed` té
-    algun document d'`office_files`, el paquet s'obre i l'error diu per què es rebutja.
+    algun document d'`office_files`, el paquet s'obre i l'error diu per què es rebutja. D'un
+    d'aquests documents (el tipus és a `office_files.TYPES`) es desa sempre la còpia que en fa
+    `office_files.clean_copy`, mai l'original: només porta el que s'ha comprovat.
+
+    `bank_statement`: només la pantalla de l'extracte del banc, que admet el `.n43`.
     """
     if uploaded.size > settings.UPLOAD_MAX_BYTES:
         raise ValidationError(
@@ -241,7 +245,7 @@ def validate_upload(uploaded, *, allowed=UPLOAD_TYPES) -> str:
             detected = "text/plain" if extension in _EXTENSIONS["text/plain"] else "text/csv"
 
     names = {name for kind in allowed for name in _EXTENSIONS[kind]}
-    if allowed != BANK_STATEMENT_TYPES:
+    if not bank_statement:
         names.discard(".n43")  # és text, però només del banc
     if detected not in allowed or extension not in _EXTENSIONS[detected] & names:
         message = gettext("Aquest tipus de fitxer no és permès.")

@@ -5,6 +5,7 @@ aquí mateix, amb dades inventades: cap binari al repositori."""
 import io
 import struct
 import zipfile
+import zlib
 from importlib import import_module
 
 import pytest
@@ -231,17 +232,19 @@ def test_an_empty_basic_library_passes_and_one_with_a_module_or_a_link_does_not(
         rejected("memoria.odt", odf(extra=[bad]), "macros", "porta macros")
 
 
-def _linked(kind, target, mode="External"):
+def _linked(kind, target, mode="External", part="word/_rels/settings.xml.rels"):
     office = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
     rels = (
         '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
         f'<Relationship Id="rId1" Type="{office}/{kind}" Target="{target}" TargetMode="{mode}"/>'
         "</Relationships>"
     )
-    return ooxml(extra=[("word/_rels/settings.xml.rels", rels)])
+    return ooxml(extra=[(part, rels)])
 
 
-@pytest.mark.parametrize("kind", ["attachedTemplate", "oleObject"])
+@pytest.mark.parametrize(
+    "kind", ["attachedTemplate", "oleObject", "frame", "subDocument", "aFChunk"]
+)
 @pytest.mark.parametrize(
     "target",
     [
@@ -252,6 +255,10 @@ def _linked(kind, target, mode="External"):
         "file://servidor/p.dotm",
         "file:///%5C%5Cservidor/p.dotm",
         "file:////servidor/p.dotm",
+        "file:///servidor/p.dotm",
+        "file:///??/UNC/servidor/p.dotm",
+        "file:///C:/%5C%5Cservidor/p.dotm",
+        r"file:///C:\\servidor\p.dotm",
     ],
 )
 def test_what_is_loaded_from_outside_the_file_is_rejected(kind, target):
@@ -261,6 +268,11 @@ def test_what_is_loaded_from_outside_the_file_is_rejected(kind, target):
     rejected("xerrada.pptx", chart, "external", "que és fora del fitxer")
 
 
+def test_everything_in_a_rels_folder_is_read_as_links():
+    document = _linked("oleObject", "http://exemple.invalid/a", part="word/_rels/settings.xml")
+    rejected("memoria.docx", document, "external", "que és fora del fitxer")
+
+
 @pytest.mark.parametrize(
     ("kind", "target", "mode"),
     [
@@ -268,6 +280,8 @@ def test_what_is_loaded_from_outside_the_file_is_rejected(kind, target):
         ("oleObject", "embeddings/a.xlsx", "Internal"),
         ("attachedTemplate", "file:///C:/Users/anna/Plantilles/memoria.dotx", "External"),
         ("attachedTemplate", r"C:\Plantilles\memoria.dotx", "External"),
+        ("attachedTemplate", r"file:///C:\Users\anna\La%20meva.dotx", "External"),
+        ("attachedTemplate", "file:///Users/anna/Plantilles/memoria.dotx", "External"),
     ],
 )
 def test_normal_links_and_the_template_of_the_author_pass(kind, target, mode):
@@ -435,6 +449,21 @@ def _zip64(start=None):
     return parts + index + record + locator + end
 
 
+def _hidden_zip64(count=3):
+    """El final de sempre diu el mateix lloc i la seva llargada tapa el registre ZIP64, que
+    `zipfile` llegeix sense mirar on diu el localitzador que és."""
+    package = _zip64()
+    _, index, _ = _split(ooxml())
+    start = len(_split(ooxml())[0])
+    end = _end(package[-22:], len(index) + 76, start)
+    return package[:-22] + end[:8] + struct.pack("<2H", count, count) + end[12:]
+
+
+def _wrong_count():
+    package = ooxml()
+    return package[:-14] + struct.pack("<2H", 1, 1) + package[-10:]
+
+
 def _far_part():
     """L'última part diu que comença al byte 2⁶⁴-1."""
     parts, index, end = _split(ooxml())
@@ -459,6 +488,9 @@ LAYOUTS = [
     _zip64(),
     _zip64(2**64 - 1),
     _far_part(),
+    _hidden_zip64(),
+    _hidden_zip64(count=1),
+    _wrong_count(),
 ]
 
 
@@ -467,6 +499,37 @@ def test_only_one_whole_zip_and_nothing_else_is_accepted(content):
     rejected("memoria.docx", content, "damaged", "està malmès")
     chart = ooxml(PPTX, [("ppt/embeddings/a.docx", content)])
     rejected("xerrada.pptx", chart, "active_content", "un programa o un objecte")
+
+
+def _named(name, extra=b"", kind=DOCX):
+    """Un document amb una part que es diu exactament així (`ZipInfo` en canviaria el nom)."""
+    part = zipfile.ZipInfo("a")
+    part.filename, part.extra = name, extra
+    return ooxml(kind, [(part, "<a/>")])
+
+
+def _other_name(crc):
+    """El camp 0x7075: un segon nom per a la mateixa part, que no tots els programes llegeixen."""
+    other = b"word/vbaProject.bin"
+    return struct.pack("<2HBL", 0x7075, 5 + len(other), 1, crc) + other
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        _named("word/document2.xml/[0].piece"),
+        _named("word/_rels/settings.xml.rels/[0].last.piece"),
+        _named("[Content_Types].xml/a"),
+        _named("[Content_Types].xml "),
+        _named("word/vbaData.xml "),
+        _named("word/_rels /a.xml"),
+        _named("word\\a.xml"),
+        _named("word/a.xml\0.bin"),
+        _named("word/a.xml", _other_name(zlib.crc32(b"word/a.xml"))),
+    ],
+)
+def test_names_that_another_program_would_read_differently_are_rejected(content):
+    rejected("memoria.docx", content, "damaged", "està malmès")
 
 
 @pytest.mark.filterwarnings("ignore:Duplicate name")
@@ -507,6 +570,30 @@ def test_a_declaration_too_long_is_rejected(monkeypatch):
     rejected("memoria.docx", content, "unpacks_too_large", "ocupa massa")
 
 
+def test_a_workbook_with_thousands_of_links_passes_and_the_limit_says_what_it_is(monkeypatch):
+    link = (
+        '<Relationship Id="rId{0}" Type="http://schemas.openxmlformats.org/officeDocument/2006/'
+        'relationships/hyperlink" Target="https://cris1954.cat/especie/{0}" TargetMode="External"/>'
+    )
+    links = "".join(link.format(n) for n in range(6000))
+    rels = ("xl/worksheets/_rels/sheet1.xml.rels", f"<Relationships>{links}</Relationships>")
+    assert len(rels[1]) > office_files.MAX_DECLARATION_BYTES
+    assert validate("dades.xlsx", ooxml(XLSX, [rels])) == XLSX
+    monkeypatch.setattr(office_files, "MAX_RELATIONSHIPS_BYTES", 1_000_000)
+    book = ooxml(XLSX, [rels])
+    chart = ooxml(PPTX, [("ppt/embeddings/a.xlsx", book)], compression=zipfile.ZIP_STORED)
+    for name, content in (("dades.xlsx", book), ("x.pptx", chart)):
+        rejected(name, content, "too_many_links", "massa enllaços")
+
+
+def test_a_document_of_an_old_openoffice_says_to_save_it_again():
+    old = '<!DOCTYPE m:manifest PUBLIC "-//OpenOffice.org//DTD Manifest 1.0//EN" "Manifest.dtd">'
+    content = pack(
+        [("mimetype", ODT), ("META-INF/manifest.xml", f'{old}<m:manifest xmlns:m="urn:m"/>')]
+    )
+    rejected("memoria.odt", content, "old_document", "torna'l a desar")
+
+
 def test_too_many_parts_are_rejected(monkeypatch):
     monkeypatch.setattr(office_files, "MAX_ENTRIES", 3)
     rejected("memoria.docx", ooxml(extra=[("a.xml", "")]), "too_many_parts", "massa parts")
@@ -530,8 +617,80 @@ def test_the_limits_are_shared_with_the_documents_inside(monkeypatch):
 
 def test_a_bank_file_is_not_a_comment_file():
     content = b"11 extracte inventat\n"
-    rejected("extracte.n43", content, "type", "Aquest tipus de fitxer no és permès.")
-    assert validate("extracte.n43", content, allowed=files.BANK_STATEMENT_TYPES) == "text/plain"
+    for allowed in (files.ACTIVITY_FILE_TYPES, {"text/plain", "text/csv"}):
+        rejected("extracte.n43", content, "type", "no és permès.", allowed=allowed)
+    upload = SimpleUploadedFile("extracte.n43", content)
+    allowed = files.BANK_STATEMENT_TYPES
+    assert files.validate_upload(upload, allowed=allowed, bank_statement=True) == "text/plain"
+
+
+# --- La còpia que es desa ---------------------------------------------------------------------
+
+
+def _gap():
+    """Bytes entre l'última part i l'índex, que cap índex no anomena."""
+    parts, index, end = _split(ooxml())
+    hidden = b"word/vbaProject.bin"
+    return parts + hidden + index + _end(end, len(index), len(parts) + len(hidden))
+
+
+@pytest.mark.parametrize(
+    ("content", "hidden"),
+    [
+        (_two_indexes(), b"vbaProject.bin"),
+        (_named("word/a.xml", _other_name(0)), b"vbaProject.bin"),
+        (_gap(), b"vbaProject.bin"),
+        (_hidden_zip64(), b"PK\x06\x06"),
+    ],
+)
+def test_the_copy_only_has_what_was_checked(content, hidden):
+    assert hidden in content
+    copy = office_files._rebuild(io.BytesIO(content))
+    assert hidden not in copy
+    assert validate("memoria.docx", copy) == DOCX
+
+
+def test_the_copy_is_the_same_document():
+    from openpyxl import Workbook, load_workbook
+
+    out, book = io.BytesIO(), Workbook()
+    book.active.append(["Cala Montgó", 12.5])
+    book.save(out)
+    copy = office_files.clean_copy(out, out.tell())
+    assert [cell.value for cell in load_workbook(io.BytesIO(copy)).active[1]] == [
+        "Cala Montgó",
+        12.5,
+    ]
+
+    def parts(package):
+        with zipfile.ZipFile(io.BytesIO(package)) as opened:
+            return [(e.filename, e.compress_type, opened.read(e)) for e in opened.infolist()]
+
+    assert parts(copy) == parts(out.getvalue())
+
+
+def test_the_copy_of_an_odf_puts_its_type_first_and_uncompressed():
+    source = pack(
+        [("content.xml", "<c/>"), ("META-INF/manifest.xml", "<manifest/>"), ("mimetype", ODT)]
+    )
+    copy = office_files.clean_copy(io.BytesIO(source), len(source))
+    assert copy[30:].startswith(b"mimetype" + ODT.encode())
+    assert validate("memoria.odt", copy) == ODT
+
+
+def test_the_documents_inside_are_copied_too():
+    inner = _named("xl/a.xml", _other_name(0), XLSX)
+    source = ooxml(PPTX, [("ppt/embeddings/a.xlsx", inner)], compression=zipfile.ZIP_STORED)
+    assert b"vbaProject.bin" in source
+    copy = office_files.clean_copy(io.BytesIO(source), len(source))
+    assert b"vbaProject.bin" not in copy
+    assert validate("xerrada.pptx", copy) == PPTX
+
+
+def test_nothing_is_copied_without_checking_it():
+    content = ooxml(extra=[("word/vbaProject.bin", OLE)])
+    with pytest.raises(ValidationError):
+        office_files.clean_copy(io.BytesIO(content), len(content))
 
 
 # --- El tipus de fitxer privat ----------------------------------------------------------------
