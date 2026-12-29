@@ -28,6 +28,7 @@ from apps.grants.tests.test_resolution import RESOLVED, submitted  # noqa: F401 
 from apps.grants.tests.test_second_department_enc107 import receive
 from apps.grants.tests.test_supplier_retention import finish
 from apps.members.tests.test_roster import admin_client
+from apps.treasury import services as treasury
 
 pytestmark = pytest.mark.django_db
 SENT = date(2027, 9, 1)
@@ -142,6 +143,21 @@ def test_man82_the_links_are_read_with_the_expense_locked(granted, treasurer):  
     assert lock < read < save
 
 
+def test_man82_who_cannot_see_the_grants_is_not_told_which(granted, treasurer, make_admin):  # noqa: F811
+    """El president corregeix despeses (MG1) però no veu els ajuts (AJ3)."""
+    president = make_admin("president")
+    client = admin_client(president)
+    assert client.get(reverse("administration:grants")).status_code == 404
+    item = expense(treasurer, amount=10000, invoice_date=date(2026, 5, 10))
+    j.link_expense(granted, item, 5000, by=treasurer)
+    with pytest.raises(j.OverImputed) as error:
+        expenses.update_expense(item, by=president, amount_cents=4999)
+    text = error.value.messages[0]
+    assert euros(5000) in text and "Demana-ho al tresorer" in text
+    for hidden in (granted.call.name, granted.call.body, "sol·licitud", "núm."):
+        assert hidden not in text
+
+
 def test_man82_the_screen_says_which_grant(granted, treasurer):  # noqa: F811
     item = expense(treasurer, amount=10000, invoice_date=date(2026, 5, 10))
     j.link_expense(granted, item, 5000, by=treasurer)
@@ -225,16 +241,37 @@ def test_man84_with_an_income_the_other_service_decides(submitted, treasurer, on
     assert expenses_retention.destroy_income_documents(today=date(2099, 1, 1)) == 1
 
 
-def test_man84_a_replaced_resolution_goes_too(submitted, treasurer, make_admin, on):  # noqa: F811
+@pytest.mark.parametrize("final", [S.DENIED, S.GRANTED])
+def test_man84_a_replaced_resolution_goes_too(submitted, treasurer, make_admin, on, final):  # noqa: F811
     """L'administrador desfà la denegació i es torna a resoldre: la primera ja no surt enlloc."""
+    application, first = resolve(submitted, treasurer, S.DENIED)
+    services.undo_last_transition(application, reason="Error", by=make_admin("administrator"))
+    application, second = resolve(application, treasurer, final)
+    finish(application, treasurer)
+    assert retention.destroy_expired_resolutions(today=date(2033, 12, 31)) == 0
+    assert retention.destroy_expired_resolutions(today=date(2034, 1, 1)) == 2
+    assert not is_stored(first) and not is_stored(second)
+
+
+@pytest.mark.parametrize("annulled", [False, True])
+def test_man84_with_an_income_a_replaced_resolution_stays(
+    submitted,  # noqa: F811
+    treasurer,
+    make_admin,  # noqa: F811
+    on,
+    annulled,
+):
+    """P-1297: el propietari només ha dit que es destrueixi la d'un ajut sense cap ingrés."""
     application, first = resolve(submitted, treasurer, S.DENIED)
     services.undo_last_transition(application, reason="Error", by=make_admin("administrator"))
     assert retention.destroy_expired_resolutions(today=date(2099, 1, 1)) == 0  # torna a ser viva
     application, second = resolve(application, treasurer, S.GRANTED)
-    receive(application, treasurer, Department.objects.get(name="General"))
+    received = receive(application, treasurer, Department.objects.get(name="General"))
+    if annulled:
+        treasury.reverse(received.movement, reason="Error", by=treasurer)
     finish(application, treasurer)
-    assert retention.destroy_expired_resolutions(today=date(2099, 1, 1)) == 1
-    assert (is_stored(first), is_stored(second)) == (False, True)
+    assert retention.destroy_expired_resolutions(today=date(2099, 1, 1)) == 0
+    assert is_stored(first) and is_stored(second)
 
 
 def test_man84_a_failure_leaves_it_whole(submitted, treasurer, on, monkeypatch, caplog):  # noqa: F811

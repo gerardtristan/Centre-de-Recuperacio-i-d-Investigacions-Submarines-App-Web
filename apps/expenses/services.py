@@ -49,8 +49,9 @@ _AMOUNT_CHECKS: list = []
 
 
 def register_amount_check(check) -> None:
-    """El crida un mòdul que fa servir una part de l'import d'una despesa: `check(expense)`, amb
-    l'import nou, més baix, i la fila bloquejada, aixeca un `ValidationError` si no hi arriba."""
+    """El crida un mòdul que fa servir una part de l'import d'una despesa: `check(expense, by)`,
+    amb l'import nou, més baix, i la fila bloquejada, aixeca un `ValidationError` si no hi arriba.
+    El missatge només diu el que `by` pot veure."""
     _AMOUNT_CHECKS.append(check)
 
 
@@ -172,7 +173,7 @@ def update_expense(expense: Expense, *, by, **changes) -> Expense:
     _validate(expense)
     if expense.amount_cents < before.get("amount_cents", 0):
         for check in _AMOUNT_CHECKS:
-            check(expense)
+            check(expense, by)
     _save(expense)
     audit.record_changes(
         EXPENSE_CHANGED,

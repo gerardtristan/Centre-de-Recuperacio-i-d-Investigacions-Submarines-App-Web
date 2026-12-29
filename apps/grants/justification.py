@@ -13,6 +13,7 @@ from apps.core.permissions import has_perm
 from apps.expenses.models import Expense
 
 from .models import GrantApplication, GrantExpenseLink, GrantRequirement
+from .reminders import VIEW
 from .requirements import RequirementNotOpen, is_open
 from .services import GrantError, require
 
@@ -90,10 +91,10 @@ def income_term(incomes) -> tuple:
     return _term(GrantApplication.objects.filter(incomes__in=incomes))
 
 
-def check_amount(expense) -> None:
+def check_amount(expense, by) -> None:
     """L'import d'una despesa no baixa de la suma que ja té imputada als ajuts (RN-M09A-10; MAN-82,
     decisió 137). El crida el 09 en corregir-la, amb la fila bloquejada: `link_expense` alhora
-    s'espera."""
+    s'espera. Quins ajuts ho impedeixen, només a qui els pot veure (AJ3)."""
     links = list(
         GrantExpenseLink.objects.filter(expense=expense, removed_at__isnull=True)
         .select_related("application__call")
@@ -102,6 +103,14 @@ def check_amount(expense) -> None:
     imputed = sum(link.amount_cents for link in links)
     if expense.amount_cents >= imputed:
         return
+    if not has_perm(by, VIEW):
+        raise OverImputed(
+            _(
+                "L'import no pot baixar de %(imputed)s, que és el que té imputat a ajuts. "
+                "Demana-ho al tresorer."
+            )
+            % {"imputed": euros(imputed)}
+        )
     grants = "; ".join(
         _("«%(call)s» (%(body)s), sol·licitud núm. %(ref)s: %(amount)s")
         % {

@@ -6,9 +6,10 @@ quan la sol·licitud és tancada o denegada, ha vençut el termini comptat des d
 tercer que hi surt no li queda termini (`expenses.retention.documents_expired`). Els totals, les
 despeses, els imports i les versions enviades es queden. Un paquet només d'empreses no es toca.
 
-La resolució amb algun ingrés, també anul·lat, és de `expenses.retention.destroy_income_documents`.
-La d'un ajut denegat, o tancat sense cap ingrés, es destrueix aquí, amb el termini comptat des de
-l'últim canvi d'estat de la sol·licitud. Mentre no és tancada ni denegada, no es toca mai.
+La resolució que és el document d'un ingrés és de `expenses.retention.destroy_income_documents`. La
+d'un ajut denegat o tancat sense cap ingrés, ni anul·lat, es destrueix aquí, amb el termini comptat
+des de l'últim canvi d'estat de la sol·licitud. Mentre no és tancada ni denegada, no es toca mai. Si
+té algun ingrés, aquí no se'n destrueix cap, tampoc una de substituïda (P-1297).
 
 Apagat per defecte: no es pot desfer (`EXPIRED_THIRD_PARTY_IDENTITY_DESTROY_ENABLED`).
 """
@@ -22,7 +23,7 @@ from django.utils import timezone
 
 from apps.core import audit, files
 from apps.core.models import PrivateFile
-from apps.expenses.models import Expense, OtherIncome
+from apps.expenses.models import Expense
 from apps.expenses.retention import documents_expired, limit_after
 
 from .justification import FINISHED
@@ -60,15 +61,13 @@ def destroy_expired_packages(today=None) -> int:
 
 
 def _resolutions(application):
-    """Les que cap ingrés no fa servir: la vigent i la d'una resolució desfeta, que cap camp ja no
+    """La vigent i, si se'n va desfer alguna, la substituïda, que cap camp ja no
     apunta (`services.resolve` posa el número de la sol·licitud al nom)."""
     return PrivateFile.objects.filter(
         Q(pk=application.resolution_file_id)
         | Q(download_name__startswith=f"resolucio-ajut-{application.pk}."),
         kind=PrivateFile.Kind.GRANT_RESOLUTION,
         deleted_at__isnull=True,
-    ).exclude(
-        pk__in=OtherIncome.objects.filter(document_file__isnull=False).values("document_file")
     )
 
 
@@ -80,7 +79,8 @@ def destroy_expired_resolutions(today=None) -> int:
     today = today or timezone.localdate()
     destroyed = 0
     finished = GrantApplication.objects.filter(status__in=FINISHED)
-    for application in finished.annotate(finished_at=Max("transitions__at")).order_by("pk"):
+    without_income = finished.filter(incomes__isnull=True)
+    for application in without_income.annotate(finished_at=Max("transitions__at")).order_by("pk"):
         at = application.finished_at
         if at is None or today <= limit_after(timezone.localdate(at)):
             continue
