@@ -1,6 +1,6 @@
 # A. Base, comptes, socis i carnet
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 3ca70a6f (28/12/2026). Mòduls: 00 Base comuna i 01 Socis i carnet. Apps: `core`, `accounts`, `members`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` f45ad6c0 (29/12/2026). Mòduls: 00 Base comuna i 01 Socis i carnet. Apps: `core`, `accounts`, `members`.
 
 Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…) i l'abast de la configuració inicial; l'administrador la pot canviar a «Rols i permisos» (F). Les rutes d'administració comencen per `/gestio/` (es pot canviar a la instal·lació). Els menús són els de la configuració inicial. Sense permís, cada pantalla respon «no trobat»: amagar un enllaç no és el control.
 
@@ -193,15 +193,15 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 <a id="a-14"></a>
 ### A-14 · Neteja de peticions per correu i de comptes sense confirmar
 
-- **Qui:** El sistema (tasques: cada 5 minuts i cada dia a les 03:20).
+- **Qui:** El sistema (tasques: cada 5 minuts, cada hora i cada dia a les 03:20).
 - **On:** —
-- **Entra i surt:** esborra les peticions d'enllaços de més de 24 hores (i treu la IP de les de recuperació als 30 minuts); anonimitza els comptes de «Crea el compte» que no s'han verificat a temps i deixa lliure l'adreça.
+- **Entra i surt:** esborra les peticions d'enllaços de més de 24 hores (i treu la IP de les de recuperació als 30 minuts); anonimitza els comptes de «Crea el compte» que no s'han verificat a temps i deixa lliure l'adreça. Des de la #1242, una altra tasca, cada hora, esborra les sessions que ja han caducat (`accounts.forget_expired_sessions`): una inscripció presencial a mig fer (C-23) hi guarda el que s'ha escrit d'una persona que potser no s'arriba a inscriure.
 - **Estats:** compte personal pendent → anonimitzat (amb la persona, si no té res més).
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** — (registre de l'aplicació).
 - **Estat:** funciona.
-- **Depèn de:** A-08.
+- **Depèn de:** A-08; C-23 (una inscripció presencial a mig fer).
 - **Alimenta:** —
 
 ## Comptes d'administrador
@@ -469,7 +469,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 
 - **Qui:** Secretaria i Administrador (M5, veure i editar; la Secretaria des de la #886, P-1124 A).
 - **On:** Cobraments → Pagaments de persones sense compte (`/gestio/enllacos-convidat/`; el nom i el lloc al menú són de la #1216, ENC-140; abans, a Persones i amb el nom «Enllaços de convidat»; l'adreça no ha canviat; enviar `/<id>/envia/`, revocar `/<id>/revoca/`).
-- **Entra i surt:** llista dels càrrecs pendents de persones sense compte → generar o reenviar l'enllaç (7 dies; el nou anul·la l'anterior) o revocar-lo. Des de la #1115, no se'n pot enviar cap d'un càrrec que ja no s'ha de pagar. D'un càrrec amb un pagament «a revisar» encara se'n pot enviar; la pàgina ja diu que no es pagui ([MAN-80](../mancances.md#millora)). Des de la #1216, la norma és el compte: el nom porta a la fitxa (A-93, amb P24; o a la del soci, amb P4), on hi ha la invitació per crear-lo, i l'enllaç de pagament és per a qui encara no en té. «Sense compte» vol dir el mateix aquí que al filtre d'A-86.
+- **Entra i surt:** llista dels càrrecs pendents de persones sense compte → generar o reenviar l'enllaç (7 dies; el nou anul·la l'anterior) o revocar-lo. Des de la #1115, no se'n pot enviar cap d'un càrrec que ja no s'ha de pagar. Des de la #1227 (ENC-179, MAN-80), tampoc d'un càrrec amb un pagament «a revisar»: la pantalla diu que potser ja s'ha cobrat i que cal esperar que el tresorer el resolgui; si qui el demana és el convidat, la resposta és la mateixa de sempre i no se li envia res. Des de la #1216, la norma és el compte: el nom porta a la fitxa (A-93, amb P24; o a la del soci, amb P4), on hi ha la invitació per crear-lo, i l'enllaç de pagament és per a qui encara no en té. «Sense compte» vol dir el mateix aquí que al filtre d'A-86.
 - **Estats:** enllaç viu → substituït, revocat o caducat.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** `enllac-convidat` al correu de contacte; si la persona té menys de 14 anys, al representant (des de la #938; el d'un convidat, C-94, des de la #959; sense adreça, no s'envia).
@@ -503,7 +503,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 - **Avisos i correus:** —
 - **Registre d'activitat:** `files.url_issued`, `files.opened`.
 - **Estat:** funciona.
-- **Depèn de:** C-53 (un adjunt retirat no s'obre); A-23; B, C i D (fitxers pujats); D-35 (quins documents pot obrir la junta); A-26.
+- **Depèn de:** C-53 (un adjunt retirat no s'obre); A-23; B, C i D (fitxers pujats); D-35 (quins documents pot obrir la junta); A-26; C-105 (els fitxers d'un comentari, amb AC14 o AC7).
 - **Alimenta:** A-23; C-55.
 
 <a id="a-36"></a>
@@ -562,7 +562,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 - **Registre d'activitat:** `members.people_search`, `members.people_search_refused`.
 - **Estat:** funciona.
 - **Depèn de:** —
-- **Alimenta:** A-16; C-23 (inscripció presencial d'una persona que ja existeix); C-62 (la llicència que algú ja té); C-55 (documents de recerca); C (Resultats ambientals).
+- **Alimenta:** A-16; C-23 (inscripció presencial d'una persona que ja existeix); C-62 (la llicència que algú ja té); C-55 (documents de recerca); C (Impacte ambiental).
 
 <a id="a-89"></a>
 ### A-89 · Safata d'avisos
@@ -575,7 +575,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 - **Avisos i correus:** no envia cap correu: l'avís surt a més del correu, que no canvia. En creen disset funcions. Quatre des de la #923 (ENC-004 b): la renovació de la quota (A-67), l'últim recordatori de la campanya de mandats (B-23), cada correu d'una activitat a l'alumne (inscripció, termini per pagar, plaça oferta, canvi de programa, de dates o de lloc, missatge, reforç, resultat, certificat, recordatori i cancel·lació; l'avís només diu el títol de l'activitat i porta a «Les meves activitats») i el material per revisar (C-87). Tres més des de la #951 (ENC-026): l'homologació tramitada, feta o rebutjada, al titular (C-46); un text legal nou, a qui en té donat el consentiment (F-21, porta al perfil i no cal acceptar res); i un canvi d'un valor de diners, al Tresorer i a la Junta (F-15; des de la #1087, també el preu d'una activitat diferent de l'estàndard, C-09, C-10 i C-14). I des de la #971 (ENC-030 d), una publicació o una retirada programada que no s'ha pogut fer, a qui la va programar (E-16). Quatre més des de les #984 i #985 (ENC-035): el marge baix d'una activitat (D-12) i, dels ajuts, els terminis (D-43), les despeses que queden fora d'un paquet de justificació (D-36) i els canvis en un paquet ja enviat (D-44); arriben al compte d'administrador del responsable i als qui porten els diners o els ajuts, també si no tenen correu de notificació. Des de la #1063 (ENC-075), una titulació declarada que l'administració rebutja (C-49); des de la #1067 (ENC-070), els avisos de les quotes al Tresorer i a l'Administrador (A-77, A-78), que abans només eren correu; i des de la #1070 (ENC-076), la resposta a una baixa d'activitat, al soci (C-98). Dues més del 24/12/2026: «Ja pots tornar a pagar», a qui paga, quan el tresorer tanca una revisió com a «Fallit» (B-13, #1119); i la conciliació desfeta d'una inscripció o una llicència, a qui les gestiona (B-50, #1115). Quatre més n'hi deixaran quan s'encenguin: una factura que falla el primer cop, a qui paga les despeses (D-45, des de la #1084); un pagament a mà anul·lat d'una inscripció o una llicència, a qui les gestiona (B-56); i les dades antigues que no s'han pogut destruir, d'un mandat (B-58, a qui pot revocar mandats) o d'un proveïdor o client (D-53, a qui paga les despeses).
 - **Registre d'activitat:** — (cap esdeveniment propi).
 - **Estat:** funciona.
-- **Depèn de:** A-67; A-77; A-78; B-13; B-23; B-50; C-10; C-11; C-13; C-16; C-21; C-26; C-27; C-28; C-29; C-30; C-31; C-39; C-40; C-41; C-42; C-46; C-49; C-87; C-98; D-12; D-36; D-43; D-44; E-16; F-15; F-21; B-56, B-58, D-45 i D-53 (apagades); A-25 (en esborrar la persona, n'esborra els avisos); C-99 (sessions d'una sèrie).
+- **Depèn de:** A-67; A-77; A-78; B-13; B-23; B-50; C-10; C-11; C-13; C-16; C-21; C-26; C-27; C-28; C-29; C-30; C-31; C-39; C-40; C-41; C-42; C-46; C-49; C-87; C-98; D-12; D-36; D-43; D-44; E-16; F-15; F-21; B-56, B-58, D-45 i D-53 (apagades); A-25 (en esborrar la persona, n'esborra els avisos); C-99 (sessions d'una sèrie); C-103 (un canvi d'instructor); C-104 (una activitat canviada de data).
 - **Alimenta:** A-23 (els avisos surten a les dades de la persona); A-36; A-40; F-28; F-30; F-31 (nombre i punt del menú).
 
 ## Inici i perfil del soci
@@ -585,14 +585,28 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 
 - **Qui:** El soci i el no soci amb compte, a la seva àrea.
 - **On:** Inici (`/`).
-- **Entra i surt:** soci: «Què has de fer ara» (càrrecs pendents o retornats amb «Paga ara», sol·licituds obertes, baixa programada, pas a simpatitzant), quota i quan es renova, carnet, pagaments recents, anys de soci i llicència; avís si falta la data de naixement. No soci (des de la #882, P-1123 A): «Què has de fer ara» amb els seus càrrecs pendents o retornats i «Paga ara» (llavors «Fes-te soci» deixa de ser el botó principal), «Encara no ets soci» amb «Fes-te soci» i «Els meus pagaments» (només els càrrecs de la seva persona: inscripcions, llicències, el que va pagar com a convidat). Des de la #1114 (ENC-102), un càrrec amb un pagament «a revisar» hi diu «No tornis a pagar: ho revisem», sense botó, i des de la #1115 un que ja no s'ha de pagar no hi surt. El compte d'administrador no en veu res. Tots dos hi veuen la targeta «Avisos» amb els tres més nous sense llegir (A-89, des de la #921).
+- **Entra i surt:** soci: «Què has de fer ara» (càrrecs pendents o retornats amb «Paga ara», sol·licituds obertes, baixa programada, pas a simpatitzant), quota i quan es renova, carnet, pagaments recents, anys de soci i llicència; avís si falta la data de naixement. No soci (des de la #882, P-1123 A): «Què has de fer ara» amb els seus càrrecs pendents o retornats i «Paga ara» (llavors «Fes-te soci» deixa de ser el botó principal), «Encara no ets soci» amb «Fes-te soci» i «Els meus pagaments» (només els càrrecs de la seva persona: inscripcions, llicències, el que va pagar com a convidat). Des de la #1114 (ENC-102), un càrrec amb un pagament «a revisar» hi diu «No tornis a pagar: ho revisem», sense botó, i des de la #1115 un que ja no s'ha de pagar no hi surt. El compte d'administrador no en veu res. Tots dos hi veuen la targeta «Avisos» amb els tres més nous sense llegir (A-89, des de la #921). Des de les #1231, #1233 i #1247 (ENC-172), a dalt hi surt «Com va» (A-96) mentre hi ha una alta, una llicència o una inscripció en marxa; el càrrec que ja s'hi paga no es repeteix a «Què has de fer ara», i amb una alta per revisar «Fes-te soci» no hi surt.
 - **Estats:** —
 - **Ajustos i interruptors:** `members.classic_member_years` (0: sense insígnia).
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
-- **Depèn de:** A-76; A-79; A-59; A-60; A-89 (targeta «Avisos»); B (mètode de pagament, estat del pagament); A-06; A-13; A-01, A-05 i A-07 (entrar); A-32; A-58 (la llicència); A-77.
+- **Depèn de:** A-76; A-79; A-59; A-60; A-89 (targeta «Avisos»); B (mètode de pagament, estat del pagament); A-06; A-13; A-01, A-05 i A-07 (entrar); A-32; A-58 (la llicència); A-77; A-96 («Com va»).
 - **Alimenta:** B (Pagar la quota); A-42.
+
+<a id="a-96"></a>
+### A-96 · «Com va»: el recorregut d'una alta, d'una llicència o d'una inscripció
+
+- **Qui:** El soci i el no soci amb compte, del que és seu. A l'administració, qui obre la fitxa sencera d'una persona, amb el permís de cada dada: l'alta, P3a; la quota, P10; les llicències, LC4; les activitats, AC7 i AC8; el pagament d'una inscripció, B6; els resultats i la titulació, AC12 o AC13, AC26 i AC29.
+- **On:** des de les #1231, #1233, #1247 i #1255 (ENC-172): Inici del soci (`/`), a dalt; després d'enviar «Fer-se soci» «per a mi» (`/fer-se-soci/`); la fitxa pública d'una activitat on la persona ja té plaça (`/activitats/<id>/`), en lloc d'«Inscriu-te»; i la fitxa del soci i la d'un no soci (A-49, A-93).
+- **Entra i surt:** cap entrada: es calcula cada vegada amb el que ja hi ha desat. Surt un bloc per tràmit obert, amb les etapes fetes (i la data), la d'ara amb una frase que diu què passa, i les que falten. **Fer-se soci:** enviada, revisada, quota pagada, carnet; un rebuig s'hi diu, sense el motiu, fins que la persona n'envia una altra (P-1289 i P-1298, opcions per defecte). **Llicència del club:** demanada, pagada (si no va inclosa en un curs), tramitada, activa; una de cancel·lada no hi surt (P-1299). **Curs:** inscripció, pagament, classes, avaluació, homologació (si dona titulació oficial) i titulació (P-1307, P-1308 i P-1334). **Activitat:** inscripció, pagament, material (feta quan és lliurat, P-1309), el dia i feta; deixa de sortir l'endemà, si no queda res per pagar. «Paga la quota», «Paga la llicència» o «Paga la inscripció» porten al pagament; si n'hi ha més d'un, només el primer té el botó. A l'administració no hi ha cap botó.
+- **Estats:** —
+- **Ajustos i interruptors:** els 20 textos de les etapes, a Ajustos (F-19): cinc a `texts-members.recorregut-alta-…`, quatre a `texts-licences.recorregut-…` i onze a `texts-activities.recorregut-…`.
+- **Avisos i correus:** —
+- **Registre d'activitat:** —
+- **Estat:** funciona.
+- **Depèn de:** A-44 i A-45 (l'alta); B-01 i B-02 (el càrrec i el pagament); C-61, C-66 i C-68 (la llicència); C-21 i C-26 (la inscripció); C-40, C-41 i C-46 (el resultat i la titulació); C-83 (el material lliurat); F-19 (els textos).
+- **Alimenta:** A-40, A-42, A-49, A-93 i C-20 (on surt); B-17 (el botó de pagar).
 
 <a id="a-41"></a>
 ### A-41 · El meu perfil
@@ -615,13 +629,13 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 
 - **Qui:** Visitant o no soci amb compte personal (P1). Sense sessió, només l'anunci amb «Entra» i «Crea el compte».
 - **On:** Web → «Fes-te soci» (`/fer-se-soci/`).
-- **Entra i surt:** «per a mi» o per a una altra persona; dades, document, data de naixement (que calcula tipus i quota), representant si és menor, acceptacions dels textos legals, butlletí i imatges (opcionals; si també es marca «No vull rebre informació d'activitats», val el «no», des de la #1032; si l'adreça rebia el butlletí, li ho diu un correu, des de la #1064) → sol·licitud d'alta pendent amb les acceptacions. Cap soci, número, quota ni carnet encara. Resposta igual si el document ja existia.
+- **Entra i surt:** «per a mi» o per a una altra persona; dades, document, data de naixement (que calcula tipus i quota), representant si és menor, acceptacions dels textos legals, butlletí i imatges (opcionals; si també es marca «No vull rebre informació d'activitats», val el «no», des de la #1032; si l'adreça rebia el butlletí, li ho diu un correu, des de la #1064) → sol·licitud d'alta pendent amb les acceptacions. Cap soci, número, quota ni carnet encara. Resposta igual si el document ja existia. Des de la #1231 (ENC-172), després d'enviar-la «per a mi», la pantalla ensenya «Com va» (A-96).
 - **Estats:** sol·licitud d'alta → pendent.
 - **Ajustos i interruptors:** — (límits per origen i destinatari del rebut, de seguretat; preu de la quota de A-65).
 - **Avisos i correus:** `rebut-sollicitud-alta` (text editable) a l'adreça escrita, amb l'avís de dades d'una altra persona si no és «per a mi»; `butlleti-aturat`, si toca (E-41).
 - **Registre d'activitat:** `members.join_request.created`, `members.join_request.limited`; amb el butlletí, `consents.granted`.
 - **Estat:** funciona.
-- **Depèn de:** A-08; A-65; F (Textos legals vigents); A-40.
+- **Depèn de:** A-08; A-65; F (Textos legals vigents); A-40; A-96 («Com va», en enviar-la).
 - **Alimenta:** A-44; E (Alta al butlletí; correus de benvinguda i seguiment; E-41, el «no»).
 
 <a id="a-43"></a>
@@ -650,7 +664,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 - **Registre d'activitat:** —
 - **Estat:** funciona.
 - **Depèn de:** A-42; A-43; A-45 i A-46 (l'historial); A-93 (l'enllaç des de la fitxa d'un no soci).
-- **Alimenta:** A-45; A-46; F-29 (xifra «altes pendents»); A-49 (l'enllaç des de l'historial).
+- **Alimenta:** A-45; A-46; F-29 (xifra «altes pendents»); A-49 (l'enllaç des de l'historial); A-96 («Com va»).
 
 <a id="a-45"></a>
 ### A-45 · Aprovar una alta
@@ -664,7 +678,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 - **Registre d'activitat:** `members.join_request.approved`, `members.member_created`, `charges.created`, `members.status_changed`, `consents.granted`, `accounts.invitation.created`.
 - **Estat:** funciona.
 - **Depèn de:** A-44; A-65.
-- **Alimenta:** A-13; A-76; A-77 (en pagar); B (càrrec de la quota per pagar); A-79 (exempt); A-47; B-01 (el càrrec); A-44 (l'historial, des de la #1174).
+- **Alimenta:** A-13; A-76; A-77 (en pagar); B (càrrec de la quota per pagar); A-79 (exempt); A-47; B-01 (el càrrec); A-44 (l'historial, des de la #1174); A-96 («Com va»).
 
 <a id="a-46"></a>
 ### A-46 · Rebutjar una alta
@@ -715,13 +729,13 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 
 - **Qui:** Secretaria i Administrador (P4, veure i editar); Tresorer (P4, veure dades mínimes: número, nom, tipus, estat, quota i historial).
 - **On:** Persones → Llistat de socis → fitxa (`/gestio/socis/<id>/`).
-- **Entra i surt:** dades, carnet, sol·licituds i titulacions; des de les #1175 i #1178 (ENC-123), vuit apartats plegats (el de documents, des de la #1212), cadascun amb una línia de resum i només amb el seu permís: «Quotes» (P10), «Activitats» (AC7 i AC8, i només les inscripcions vives, P-1276), «Llicència» (P19), «Documents de les llicències» (LC12, i només si té alguna llicència de C-61, C-62 o C-64; la Secretaria i l'Administrador; C-100), «Pagaments» (B6; tots els intents, amb l'enllaç a B-61), «Historial d'estats i tipus» (P4), «Correccions de la data d'alta» (P4 sencer, i només si n'hi ha) i «Consentiments» (C2). Cada apartat ensenya les primeres files i «Carrega'n més». Amb la matriu inicial, «Activitats» i «Pagaments» els veuen el Tresorer i l'Administrador; la Secretaria, no. Botons de les accions A-50 a A-55, A-62, A-72 a A-75, A-82, A-90, A-26 i A-27, i «Registra un pagament a mà» (B). Des de la #1068, a «Quotes», «Reenvia l'alternativa» (B-57) a la fila d'una quota pendent que ja la va rebre, per a qui veu les quotes i té B7. Des de la #1145 (ENC-122), el nom d'un soci hi porta des dels mandats (B-21), els pagaments (B-12), les quotes (A-69), les llicències (C-67, C-70), les homologacions (C-46) i les baixes d'activitat (C-98), si qui ho mira té P4; des de la #1190, també des de les remeses (B-27), els retornats (B-30, B-32), les devolucions (B-33), «Reenvia un enllaç» (B-57), la conciliació (B-47) i el pagament a mà (B-16) (P-1293 = B, decisió 135). Des de la #1193 (ENC-132), un soci actiu hi té la línia «Mètode de pagament», amb l'enllaç als mandats (B-21); qui només té A4 «veure» (la Secretaria) hi llegeix «Sí» o «No», i si el mandat ja no val s'hi diu «mandat caducat». Des de la #1204 (ENC-157), el contingut d'un apartat baixa en obrir-se; el gest espera el sí del propietari.
+- **Entra i surt:** dades, carnet, sol·licituds i titulacions; des de les #1175 i #1178 (ENC-123), vuit apartats plegats (el de documents, des de la #1212), cadascun amb una línia de resum i només amb el seu permís: «Quotes» (P10), «Activitats» (AC7 i AC8; des de la #1228, també les inscripcions cancel·lades i caducades, amb l'estat i sense el motiu, P-1276 = B), «Llicència» (P19), «Documents de les llicències» (LC12, i només si té alguna llicència de C-61, C-62 o C-64; la Secretaria i l'Administrador; C-100), «Pagaments» (B6; tots els intents, amb l'enllaç a B-61), «Historial d'estats i tipus» (P4), «Correccions de la data d'alta» (P4 sencer, i només si n'hi ha) i «Consentiments» (C2). Cada apartat ensenya les primeres files i «Carrega'n més». Amb la matriu inicial, «Activitats» i «Pagaments» els veuen el Tresorer i l'Administrador; la Secretaria, no. Botons de les accions A-50 a A-55, A-62, A-72 a A-75, A-82, A-90, A-26 i A-27, i «Registra un pagament a mà» (B). Des de la #1068, a «Quotes», «Reenvia l'alternativa» (B-57) a la fila d'una quota pendent que ja la va rebre, per a qui veu les quotes i té B7. Des de la #1145 (ENC-122), el nom d'un soci hi porta des dels mandats (B-21), els pagaments (B-12), les quotes (A-69), les llicències (C-67, C-70), les homologacions (C-46) i les baixes d'activitat (C-98), si qui ho mira té P4; des de la #1190, també des de les remeses (B-27), els retornats (B-30, B-32), les devolucions (B-33), «Reenvia un enllaç» (B-57), la conciliació (B-47) i el pagament a mà (B-16) (P-1293 = B, decisió 135). Des de la #1193 (ENC-132), un soci actiu hi té la línia «Mètode de pagament», amb l'enllaç als mandats (B-21); qui només té A4 «veure» (la Secretaria) hi llegeix «Sí» o «No», i si el mandat ja no val s'hi diu «mandat caducat». Des de la #1204 (ENC-157), el contingut d'un apartat baixa en obrir-se (acceptat a la decisió 137). Des de la #1231, a dalt hi surt «Com va» (A-96), sense cap botó i amb el permís de cada dada.
 - **Estats:** —
 - **Ajustos i interruptors:** `members.detail_rows` (5, d'1 a 50; VC-80, AJ01-21): les files de cada apartat.
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona.
-- **Depèn de:** A-47; C-21 i C-23 (les inscripcions); B-57; A-44 (l'enllaç des de l'historial d'altes); C-100 (els documents); C-101 (l'avís que falta la còpia del DNI); E-47 (l'enllaç del correu d'un subscriptor).
+- **Depèn de:** A-47; C-21 i C-23 (les inscripcions); B-57; A-44 (l'enllaç des de l'historial d'altes); C-100 (els documents); C-101 (l'avís que falta la còpia del DNI); E-47 (l'enllaç del correu d'un subscriptor); A-96 («Com va»).
 - **Alimenta:** A-50 a A-55; A-62; A-72 a A-75; A-82; A-90; A-26; A-27; B (Pagament a mà; B-57); C (Titulacions d'una persona); C-62 («Afegeix una llicència», des de la #1137); B-61 (l'apartat «Pagaments»); B-21 (la línia «Mètode de pagament»).
 
 <a id="a-50"></a>
@@ -820,7 +834,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 - **Registre d'activitat:** `core.club_day.added`, `core.club_day.removed`; l'intent sense permís, `core.club_day.edit_denied`.
 - **Estat:** funciona.
 - **Depèn de:** F-11 (l'entrada a l'índex d'ajustos).
-- **Alimenta:** C-09, C-10 i C-11 (l'avís en triar o desar la data); A-22; C-99 (els dies que se salta).
+- **Alimenta:** C-09, C-10 i C-11 (l'avís en triar o desar la data); A-22; C-99 (els dies que se salta); C-102 (els dies marcats); C-104 (l'avís d'un dia festiu o tancat).
 
 <a id="a-92"></a>
 ### A-92 · «Afegeix-ne un de nou» als desplegables de catàleg
@@ -841,9 +855,9 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 
 - **Qui:** afegir-ne una: Secretaria, Tresorer i Administrador (LC3, veure i editar, i P4). Corregir o confirmar un registre de la fitxa: Secretaria i Administrador (P19, veure i editar, i P4). Tresorer (P19, veure) i Responsable de cursos i sortides (P19, veure, però sense P4 no obre la fitxa).
 - **On:** Fitxa del soci → Llicència → «Afegeix una llicència», que des de la #1137 (ENC-133) obre «Ja en té una» amb el soci posat (`/gestio/llicencies/ja-en-te/?soci=<fitxa>`, C-62); «Corregeix» o «Confirma o corregeix» (`/gestio/socis/<id>/llicencies/<id>/`). L'adreça antiga (`/gestio/socis/<id>/llicencies/nova/`) hi redirigeix.
-- **Entra i surt:** afegir: un tipus del catàleg actiu, el número i una caducitat que no hagi passat (P-1292) → una llicència del 06, que surt de seguida a la fitxa (A-58). Ningú no afegeix la seva. Corregir (només els registres que encara no són al 06, P-1291): tipus, data d'alta i de caducitat (pot ser desconeguda). Res s'esborra. Des de les #1178 i #1182, a la fitxa la secció «Llicència» és plegada: la línia de resum diu quantes n'hi ha per confirmar, i una llicència cancel·lada s'hi veu com a cancel·lada.
+- **Entra i surt:** afegir: un tipus del catàleg actiu, el número i una caducitat que no hagi passat (P-1292) → una llicència del 06, que surt de seguida a la fitxa (A-58). Ningú no afegeix la seva. Corregir (només els registres que encara no són al 06, P-1291): tipus, data d'alta i de caducitat (pot ser desconeguda). Res s'esborra. Des de les #1178 i #1182, a la fitxa la secció «Llicència» és plegada: la línia de resum diu quantes n'hi ha per confirmar, i una llicència cancel·lada s'hi veu com a cancel·lada. Des de la #1228 (P-1285 = B), una caducitat que s'escriu no pot ser d'aquí a més de 10 anys; la que ja era confirmada i no canvia s'accepta.
 - **Estats:** —
-- **Ajustos i interruptors:** —
+- **Ajustos i interruptors:** `licences.expiry_max_years` (10; VC-86, AJ06-8).
 - **Avisos i correus:** —
 - **Registre d'activitat:** `members.licence_record.corrected`; en afegir, els de C-62. `members.licence_record.added` només queda per a les dades de demostració.
 - **Estat:** funciona.
@@ -1029,7 +1043,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 
 - **Qui:** El sistema (tasca diària, 06:00).
 - **On:** —
-- **Entra i surt:** per a cada quota o termini pendent, el recordatori més recent que toca i que no s'ha enviat (els perduts no s'envien tard). També surt si la quota té un pagament «a revisar»: el correu diu que no consta com a pagada, i la pantalla, que no es torni a pagar ([MAN-75](../mancances.md#important)).
+- **Entra i surt:** per a cada quota o termini pendent, el recordatori més recent que toca i que no s'ha enviat (els perduts no s'envien tard). Des de la #1227 (ENC-179, MAN-75), si la quota té un pagament «a revisar» no s'envia; quan es resol, surt si encara toca.
 - **Estats:** —
 - **Ajustos i interruptors:** `members.fee_reminder_offsets` (−15, −1, 0, 15 i 30 dies respecte del venciment).
 - **Avisos i correus:** `recordatori-quota` (text editable; variant de vençuda) al soci o al representant.
@@ -1299,13 +1313,13 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 
 - **Qui:** Secretaria, Tresorer i Administrador (P24, veure). Responsable de cursos i sortides (P25, només les seves activitats): només la de qui hi té una inscripció viva. Cada dada i cada apartat demana, a més, el seu permís.
 - **On:** Persones → No socis → el nom (`/gestio/no-socis/<fitxa>/`), des de les #1211 i #1214 (ENC-138). També des del nom de la persona als altres llistats (pagaments, llicències, homologacions, baixes…), amb P24, i des de Participants (C-57).
-- **Entra i surt:** nom, correu, data d'alta i si té compte (A-95); telèfon i adreça (P25: la Secretaria i l'Administrador; el Tresorer, no); document (C2); data de naixement (C1; sense aquest permís, només la franja d'edat). Apartats plegats, com els de la fitxa del soci: «Activitats i cursos» (AC7 i AC8), «Pagaments» (B6: el que té per pagar i tots els intents), «Llicències» (LC4; la caducitat i el número, C6), «Titulacions» (AC29) i «Consentiments» (C2). Amb la matriu inicial, la Secretaria hi veu llicències, titulacions i consentiments; el Tresorer, activitats, pagaments i llicències. La línia «Butlletí» només surt amb el butlletí encès i WP7 (P-1279, opció per defecte). El Responsable de cursos hi veu el nom, el correu, el telèfon, l'adreça i les inscripcions a les seves activitats, i res més; qualsevol altra persona és «no trobat» i l'intent queda al registre. Qui ja és soci porta a la fitxa del soci. Una alta pendent s'hi diu, a qui la pot veure (P3a). Una persona esborrada hi surt amb la referència i sense cap acció.
+- **Entra i surt:** nom, correu, data d'alta i si té compte (A-95); telèfon i adreça (P25: la Secretaria i l'Administrador; el Tresorer, no); document (C2); data de naixement (C1; sense aquest permís, només la franja d'edat). Apartats plegats, com els de la fitxa del soci: «Activitats i cursos» (AC7 i AC8; des de la #1228, també les inscripcions acabades sense motiu, P-1276 = B), «Pagaments» (B6: el que té per pagar i tots els intents), «Llicències» (LC4; la caducitat i el número, C6), «Titulacions» (AC29) i «Consentiments» (C2). Amb la matriu inicial, la Secretaria hi veu llicències, titulacions i consentiments; el Tresorer, activitats, pagaments i llicències. La línia «Butlletí» només surt amb el butlletí encès i WP7 (P-1279, opció per defecte). El Responsable de cursos hi veu el nom, el correu, el telèfon, l'adreça i les inscripcions a les seves activitats, i res més; qualsevol altra persona és «no trobat» i l'intent queda al registre. Qui ja és soci porta a la fitxa del soci. Una alta pendent s'hi diu, a qui la pot veure (P3a). Una persona esborrada hi surt amb la referència i sense cap acció. Des de la #1218, si encara no té compte, un avís ho diu a dalt amb el botó per enviar-li la invitació, i amb B6 s'hi veu el total que té per pagar i de què és. Des de les #1231, #1233 i #1247, qui la veu sencera hi té també «Com va» (A-96), sense cap botó.
 - **Estats:** —
 - **Ajustos i interruptors:** `members.detail_rows` (5: les files de cada apartat, com a A-49); `website.newsletter_enabled` (apagat: sense la línia «Butlletí»).
 - **Avisos i correus:** —
 - **Registre d'activitat:** `activities.out_of_scope` (un responsable de cursos que n'obre una que no li toca).
 - **Estat:** funciona.
-- **Depèn de:** A-86 (el nom); A-33 (el nom); C-57 (l'enllaç des de Participants); C-21 (les inscripcions); C-23 (les inscripcions); C-67 (les llicències); E-47 (la línia «Butlletí»).
+- **Depèn de:** A-86 (el nom); A-33 (el nom); C-57 (l'enllaç des de Participants); C-21 (les inscripcions); C-23 (les inscripcions); C-67 (les llicències); E-47 (la línia «Butlletí»); A-96 («Com va»).
 - **Alimenta:** A-94; A-43 («Fes-lo soci»); A-44 (l'alta pendent); A-95 (el botó); B-16 (el que té per pagar); B-61 (l'apartat «Pagaments»); C-49 (l'enllaç).
 
 <a id="a-94"></a>
@@ -1327,7 +1341,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 
 - **Qui:** El sistema, sol; i Secretaria i Administrador, a mà (M2, veure i editar, i P24).
 - **On:** sol, en inscriure algú al taulell (C-23) o quan demana una llicència sense ser soci (C-64, apagada), des de la #1213 (ENC-140); a mà, a la fitxa d'un no soci (A-93) → «Envia la invitació del compte» o «Torna a enviar la invitació del compte», des de la #1216.
-- **Entra i surt:** un correu amb l'enllaç per crear el compte (48 hores, un sol ús; A-13), a part del de pagar. Sola se n'envia una per persona, encara que hagi caducat (P-1288, opció per defecte). No la rep un menor de 14 anys, qui no té correu, un soci (tret d'un de baixa), qui té un compte d'administrador, ni si el correu ja obre un compte, és d'una altra persona o és el d'un representant. La fitxa diu si té compte, quin dia es va enviar l'última i si ja no serveix; i, a qui la pot enviar, per què no es pot. A mà també es pot amb l'ajust apagat: tres cada hora i sis cada dia per persona, com a màxim; dos clics seguits (en menys d'un minut) envien un sol correu. Sense C1, el motiu no diu que és per l'edat. La resposta del formulari no diu mai si el correu ja era d'algú.
+- **Entra i surt:** un correu amb l'enllaç per crear el compte (48 hores, un sol ús; A-13), a part del de pagar. Sola no se n'envia cap altra mentre l'última no hagi arribat a la seva caducitat; des de la #1228 (P-1288 = B), si ja ha caducat i la persona encara no té compte, una inscripció nova n'envia una altra. No la rep un menor de 14 anys, qui no té correu, un soci (tret d'un de baixa), qui té un compte d'administrador, ni si el correu ja obre un compte, és d'una altra persona o és el d'un representant. La fitxa diu si té compte, quin dia es va enviar l'última i si ja no serveix; i, a qui la pot enviar, per què no es pot. A mà també es pot amb l'ajust apagat: tres cada hora i sis cada dia per persona, com a màxim; dos clics seguits (en menys d'un minut) envien un sol correu. Sense C1, el motiu no diu que és per l'edat. La resposta del formulari no diu mai si el correu ja era d'algú.
 - **Estats:** invitació nova → l'anterior deixa de valer.
 - **Ajustos i interruptors:** `accounts.invite_new_users` (encès; Administrador, AJ01-22; VC-85): la que s'envia sola.
 - **Avisos i correus:** `invitacio-no-soci` (text editable, a l'àrea de socis; provisional).
