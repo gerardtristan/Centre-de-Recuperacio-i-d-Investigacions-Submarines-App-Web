@@ -1,22 +1,29 @@
-"""ENC-172, primera part: «Com va» de l'alta de soci i d'una llicència, a les pantalles de debò:
-l'inici, després d'enviar la sol·licitud i la fitxa de l'administració. La peça sola és a
+"""ENC-172: «Com va» de l'alta de soci, una llicència, un curs i una activitat, a les pantalles de
+debò: l'inici, després d'enviar la sol·licitud i la fitxa de l'administració. La peça sola és a
 `test_recorregut_enc172.py`. Només dades inventades."""
 
 import datetime
 
 import pytest
 from django.conf import settings
+from django.db import transaction
 from django.urls import reverse
 from django.utils import timezone
 from playwright.sync_api import expect
 
+from apps.activities import enrolment
+from apps.activities.models import CertificationLevel, Enrolment
+from apps.activities.tests.helpers import a_member, an_open_course, an_open_outing
+from apps.activities.tests.test_attendance import a_session, opened
 from apps.core import audit, charges
-from apps.core.models import Charge, Department, Person
+from apps.core.models import Charge, Department, Payment, Person
+from apps.equipment.models import EquipmentNeed, EquipmentType
 from apps.licences.models import Licence, LicenceType, ValidityRule
 from apps.members import admissions
 from apps.members.models import MemberRequest
+from conftest import PASSWORD
 
-from .conftest import login_admin, login_visitor
+from .conftest import login_admin, login_visitor, make_admin
 from .test_carnet_079 import login_personal
 
 pytestmark = pytest.mark.e2e
@@ -145,3 +152,60 @@ def test_after_sending_my_request(page, live_server, texts, review):
     expect(page.get_by_role("status")).to_contain_text("Sol·licitud enviada")
     expect(now(page)).to_contain_text("Etapa 2 de 4, ara: Revisada")
     review("sollicitud-enviada")
+
+
+def a_course_halfway(manager, account):
+    """Pagat, amb 3 classes fetes de 6 i titulació oficial."""
+    course = an_open_course(manager, title="Bussejador inventat 1 estrella")
+    entry = course.catalogue_entry
+    entry.official_level = CertificationLevel.objects.create(name="Una estrella inventada", rank=99)
+    entry.save()
+    for days in (-21, -14, -7, 7, 14, 21):
+        a_session(manager, course, timezone.localdate() + datetime.timedelta(days=days))
+    with transaction.atomic():
+        row = enrolment.enrol(course, account.person, channel="account", actor=account)
+        payment = Payment.objects.create(
+            charge=row.charge, method=Payment.Method.CARD, amount_cents=row.charge.amount_cents,
+            paid_at=timezone.now(),
+        )  # fmt: skip
+        charges.mark_paid(row.charge, payment, origin="provider", by=audit.system("proves"))
+    Enrolment.objects.filter(pk=row.pk).update(status=Enrolment.Status.CONFIRMED)
+    opened(course)  # ja ha començat
+
+
+def test_a_course_and_an_activity(page, live_server, transactional_db, review):
+    base = live_server.url
+    manager = make_admin("cursos.prova", "courses_manager")
+    account = a_member("Alumna")
+    account.set_password(PASSWORD)
+    account.save()
+    a_course_halfway(manager, account)
+    login_personal(page, base, account)
+    page.goto(f"{base}/")
+    expect(now(page)).to_contain_text("Etapa 3 de 6, ara: Classes")
+    expect(now(page)).to_contain_text("3 de 6 fetes. La pròxima:")
+    review("inici-curs")
+
+    outing = an_open_outing(manager, title="Immersió inventada", price_member_cents=4500)
+    with transaction.atomic():
+        row = enrolment.enrol(outing, account.person, channel="account", actor=account)
+    EquipmentNeed.objects.create(
+        enrolment=row, equipment_type=EquipmentType.objects.get(name="Jaquet"), brings_own=False
+    )
+    page.goto(f"{base}/")
+    expect(now(page).filter(has_text="Pagament")).to_contain_text("Etapa 2 de 5, ara: Pagament")
+    expect(page.locator("main .boto-principal")).to_have_count(1)  # D19
+    review("inici-curs-i-activitat")
+
+    page.context.clear_cookies()
+    login_admin(page, base, make_admin("administracio.prova", "administrator").login)
+    page.goto(f"{base}/{ADMIN}/socis/{account.person.member.pk}/")
+    expect(page.locator(".recorregut")).to_have_count(2)
+    expect(page.locator(".recorregut-accio")).to_have_count(0)
+    review("fitxa-curs-i-activitat")
+
+    page.context.clear_cookies()
+    login_personal(page, base, account)
+    page.goto(f"{base}/")
+    page.get_by_role("link", name="Paga la inscripció").click()
+    expect(page).to_have_url(base + reverse("payments:charge", args=[row.charge_id]))

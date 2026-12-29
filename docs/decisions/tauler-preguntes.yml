@@ -247,6 +247,39 @@ opcions:
       seria cert.
     data: 2026-12-29
 
+  P-1307:
+    opcions:
+      A: "Quan ja ha passat i no s'ha cancel·lat, hi fos o no la persona."
+      B: "Quan la persona consta com a present a la llista."
+      C: "Quan s'ha passat llista, hi fos o no."
+    recomanada: A
+    perque: >-
+      «Com va» diu per on va el curs, no qui hi ha vingut. Amb la B, qui falta a una classe no acabaria mai
+      l'etapa, i amb la C, tampoc si algú s'oblida de passar llista.
+    data: 2026-12-29
+
+  P-1308:
+    opcions:
+      A: "No: el recorregut deixa de sortir. El «no apte» ja el diu el correu, i la resta la diu el club."
+      B: "Sí, amb una etapa «No apte» que diu amb qui parlar, i el mateix si la federació la rebutja."
+      C: "Només el «no apte», durant uns dies, amb un ajust nou."
+    recomanada: A
+    perque: >-
+      La peça avui només sap dir «Rebutjada», que és dur i no és cert per a un «no apte». És una notícia que
+      dona millor l'instructor. La B demana una etiqueta nova al disseny.
+    data: 2026-12-29
+
+  P-1309:
+    opcions:
+      A: "Quan el club ha lliurat tot el que li ha de deixar."
+      B: "Quan ja té assignat tot el que necessita, encara que no el tingui."
+      C: "Dues etapes: «Material preparat» i «Material lliurat»."
+    recomanada: A
+    perque: >-
+      És l'estat que consta quan la persona ja té el material a les mans. El que té assignat ja ho veu a «Les
+      meves activitats».
+    data: 2026-12-29
+
 noves:
   P-444:
     opcions:

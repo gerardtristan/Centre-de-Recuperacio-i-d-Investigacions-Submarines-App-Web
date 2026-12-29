@@ -22,6 +22,8 @@ des del seu `AppConfig.ready()`; el 02 només llegeix el que hi ha registrat.
 - `register_base_price_provider(provider)`: qui dona el preu base per sortida del centre habitual
   d'un lloc, tercer nivell del preu estàndard d'una sortida (el 03, RN-M02-61; R18-06). Sense
   proveïdor, el tercer nivell no hi és. Només n'hi pot haver un.
+- `register_journey_material(provider)`: l'etapa «Material» de «Com va» d'unes inscripcions (el
+  03; ENC-172). Sense proveïdor, l'etapa no hi és. Només n'hi pot haver un.
 
 **Senyals** (de Django, enviats dins la mateixa transacció que el canvi)
 
@@ -111,6 +113,7 @@ _closing_checks: list[Callable[..., list[str]]] = []
 _date_followers: list[Callable[..., list[str]]] = []
 _material_cost: list[Callable[..., int]] = []
 _base_price: list[Callable[..., object]] = []
+_journey_material: list[Callable[..., dict]] = []
 
 
 def _is_a(section, kind) -> None:
@@ -227,3 +230,21 @@ def register_base_price_provider(provider: Callable[..., object]) -> None:
 def base_price(place, on):
     """RN-M02-61, nivell 3: el preu base del centre habitual del lloc, o `None` sense proveïdor."""
     return _base_price[0](place, on) if _base_price else None
+
+
+def register_journey_material(provider: Callable[..., dict]) -> None:
+    """`provider(enrolments, viewer, permissions)` torna, per clau d'inscripció, (tot lliurat,
+    quan). Les que no en necessiten o que `viewer` no pot veure no hi són (`viewer` és `None` si
+    qui mira és la mateixa persona)."""
+    if not callable(provider):
+        raise ImproperlyConfigured("El proveïdor del material ha de ser una funció.")
+    if _journey_material and _journey_material[0] is not provider:
+        raise ImproperlyConfigured("Ja hi ha un proveïdor del material de «Com va».")
+    _journey_material[:] = [provider]
+
+
+def journey_material(enrolments, *, viewer=None, permissions=None) -> dict:
+    """ENC-172: (tot lliurat, quan) del material, per clau d'inscripció."""
+    if not _journey_material:
+        return {}
+    return _journey_material[0](enrolments, viewer=viewer, permissions=permissions)
