@@ -127,6 +127,27 @@ MAP = {
         "templates/base.html",
         "templates/base_admin.html",
     ),
+    # Onada 5: les peces del material
+    "test_material_enc148.py": (
+        "templates/core/inscripcio/_material_tria.html",
+        "templates/equipment/_llista_material.html",
+        "templates/previews/material_llista.html",
+        "apps/previews/screens/material_llista.py",
+        "static/css/material.css",
+    ),
+    "test_material_enc150.py": (
+        "templates/equipment/_graella_material.html",
+        "templates/previews/material_graella.html",
+        "apps/previews/screens/material_graella.py",
+        "static/css/material.css",
+    ),
+    "test_material_enc151.py": (
+        "templates/equipment/_canvi_preu.html",
+        "templates/equipment/_costos_material.html",
+        "templates/previews/material_costos.html",
+        "apps/previews/screens/material_costos.py",
+        "static/css/material.css",
+    ),
     # ENC-146: el fil de comentaris amb fitxers
     "test_fil_comentaris_enc146.py": (
         "templates/core/_fil_comentaris.html",
@@ -674,12 +695,6 @@ MAP = {
         "apps/activities/views/*",
         "apps/activities/admin_urls.py",
         "templates/activities/*",
-    ),
-    "test_material_enc150.py": (  # la mostra de la graella (§6.48)
-        "static/css/material.css",
-        "templates/equipment/_graella_material.html",
-        "apps/previews/screens/material_graella.py",
-        "templates/previews/material_graella.html",
     ),
     "test_material.py": (
         "apps/equipment/views*.py",
