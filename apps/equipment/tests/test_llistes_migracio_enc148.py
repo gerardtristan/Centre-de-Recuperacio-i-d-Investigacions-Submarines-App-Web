@@ -6,7 +6,6 @@ import datetime
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 
-from apps.accounts.models import Account
 from apps.activities.tests.helpers import general
 from apps.core.models import Person
 from conftest import CommittedDataTestCase
@@ -28,8 +27,7 @@ class TestTemplatesToLists(CommittedDataTestCase):
     def setUp(self):
         super().setUp()
         self.department = general().pk
-        person = Person.objects.create(first_name="Marta (inventada)", origin="in_person")
-        self.manager = Account.objects.create_admin(person, "marta-inventada").pk
+        self.manager = Person.objects.create(first_name="Marta (inventada)", origin="in_person").pk
         leaves = MigrationExecutor(connection).loader.graph.leaf_nodes()
         self.addCleanup(lambda: MigrationExecutor(connection).migrate(leaves))
         self.apps = _migrate(BEFORE)
