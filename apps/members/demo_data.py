@@ -56,10 +56,14 @@ class _Builder:
         self.secretary, self.treasurer, self.admin = secretary, treasurer, admin
         self.password = password
         self.system = audit.system(ORIGIN)
-        self.today = timezone.localdate()
         self.full = MembershipType.objects.get(code="full")
         self.supporter = MembershipType.objects.get(code="supporter")
         self.n = 0
+
+    @property
+    def today(self) -> datetime.date:
+        # No es desa: si la càrrega passa per la mitjanit, l'alta quedaria després de la baixa.
+        return timezone.localdate()
 
     def born(self, age, month=3, day=15) -> datetime.date:
         return datetime.date(self.today.year - age, month, day)
@@ -279,7 +283,7 @@ def create(*, secretary, treasurer, admin, password, with_cluber_batch=True) -> 
     services.mark_unpaid(
         member,
         by=treasurer,
-        effective_on=today,
+        effective_on=b.today,
         reason="Quota retornada pel banc (dada de prova).",
     )
     add("Impagat (quota retornada)", member)
@@ -330,7 +334,7 @@ def create(*, secretary, treasurer, admin, password, with_cluber_batch=True) -> 
         member, by=staff, reason="Ho demana per escrit (dada de prova)."
     )
     # Avui: estat «baixa», carnet revocat i la quota de l'any vinent anul·lada (RN-M01-20).
-    member_requests.approve_leave(leave, by=staff, effective_on=today)
+    member_requests.approve_leave(leave, by=staff, effective_on=b.today)
     member.refresh_from_db()
     add("De baixa (carnet revocat, quota de l'any vinent anul·lada)", member)
 
