@@ -96,7 +96,7 @@ def create_usage_rates(year):
         if row["Preu soci"]:
             usage_rates.set_price(
                 kind, member_price_cents=demo_year.cents(row["Preu soci"]),
-                non_member_price_cents=demo_year.cents(row["Preu general"]), **version,
+                non_member_price_cents=demo_year.cents(row["Preu no soci"]), **version,
             )  # fmt: skip
 
 

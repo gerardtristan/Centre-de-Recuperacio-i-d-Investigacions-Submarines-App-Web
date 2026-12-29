@@ -54,8 +54,8 @@ def test_a_version_has_a_date_a_note_a_log_and_a_notice(treasurer):  # noqa: F81
     }
     assert {e.details["type"] for e in entries} == {"Jaquet"}
     mail = OutgoingEmail.objects.filter(to_address="tresor@example.org").latest("pk")
-    assert "3,00\xa0€ soci / 4,50\xa0€ general" in mail.body_text
-    assert "3,50\xa0€ soci / 5,00\xa0€ general" in mail.body_text
+    assert "3,00\xa0€ de soci / 4,50\xa0€ de no soci" in mail.body_text
+    assert "3,50\xa0€ de soci / 5,00\xa0€ de no soci" in mail.body_text
 
 
 def test_no_price_is_not_a_price_of_zero(treasurer):  # noqa: F811
@@ -135,7 +135,7 @@ def test_the_treasurer_sets_the_cost_and_the_price_at_once(login_as, treasurer):
     assert UsageRate.objects.get().cost_per_day_cents == 125
     tomorrow = timezone.localdate() + DAY
     html = sent(client, preu_soci="0", preu_general="0", des_de=tomorrow)
-    assert "Preu: Gratuït soci i Gratuït general des del" in html
+    assert "Preu: Gratuït de soci i Gratuït de no soci des del" in html
     html = sent(client, sense_preu="on", des_de=tomorrow + DAY)
     assert UsagePrice.objects.count() == 3 and UsageRate.objects.count() == 1
 

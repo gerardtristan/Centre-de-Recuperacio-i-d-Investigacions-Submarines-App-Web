@@ -167,7 +167,7 @@ Agència FECDAS: B1E (rang 1), B2E (2), B3E (3), IN1E (4), IN2E (5), IN3E (6). A
 ### 3.8 Cost i preu d'ús del material del club (inventats: la junta no n'ha aprovat cap)
 Per dia, vigents des del 01/09/2025. «—» és sense preu; 0,00 € és gratuït. Els càrrecs al participant són apagats: cap preu no es cobra ni surt a cap participant.
 
-| Tipus | Cost | Preu soci | Preu general |
+| Tipus | Cost | Preu soci | Preu no soci |
 |---|---|---|---|
 | Aletes | 0,50 € | 1,00 € | 1,50 € |
 | Ampolla | 2,00 € | 4,00 € | 6,00 € |
