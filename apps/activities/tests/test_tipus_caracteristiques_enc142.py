@@ -421,7 +421,7 @@ def test_a_change_of_the_written_place_is_told(manager, monkeypatch):
 def _tables():
     """Files (amb les columnes), restriccions i índexs de les dues taules."""
     queries = (
-        "SELECT row_to_json(t)::text FROM {0} t ORDER BY id",
+        "SELECT to_jsonb(t)::text FROM {0} t ORDER BY id",  # les columnes, en qualsevol ordre
         "SELECT conname, pg_get_constraintdef(oid) FROM pg_constraint "
         "WHERE conrelid = '{0}'::regclass ORDER BY conname",
         "SELECT indexname, indexdef FROM pg_indexes WHERE tablename = '{0}' ORDER BY indexname",
