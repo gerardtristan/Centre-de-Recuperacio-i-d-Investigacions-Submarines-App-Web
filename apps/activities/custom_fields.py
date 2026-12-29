@@ -36,6 +36,7 @@ COLUMNS = {K.NUMBER: "number", K.EUROS: "cents"}  # els altres, al text
 YES_NO = {"yes": _lazy("Sí"), "no": _lazy("No")}
 MAX_LENGTH = {K.TEXT: 200, K.LONG_TEXT: 2000}
 MAX_DIGITS, DECIMALS = 12, 3  # com la columna
+MAX_ORDER = 32767  # com la columna
 FIXED = ("kind", "unit", "shown_in")  # amb valors, no canvien
 
 
@@ -53,6 +54,10 @@ def _clean(data: dict) -> dict:
         raise ValidationError(_("Escriu les opcions, una per línia, només si és una llista."))
     if data.get("required") and data["shown_in"] != RESULTS:  # P-1344
         raise ValidationError(_("Només pot ser obligatori un camp dels resultats."))
+    if not 0 <= data.get("order", 0) <= MAX_ORDER:
+        raise ValidationError(
+            _("L'ordre ha de ser un nombre del 0 al %(max)s.") % {"max": MAX_ORDER}
+        )
     return data
 
 
@@ -286,6 +291,8 @@ def initial(activity, shown_in) -> dict:
         value = raw(each)
         if each.field.kind == K.NUMBER:
             value = Decimal(_logged(value))
+        elif each.field.kind == K.DATE:
+            value = datetime.date.fromisoformat(value)
         found[each.field_id] = value.splitlines() if each.field.kind == K.CHOICES else value
     return found
 
@@ -295,5 +302,8 @@ def copy(original, new) -> None:
     CustomFieldValue.objects.bulk_create(
         CustomFieldValue(activity=new, field_id=v.field_id, number=v.number, cents=v.cents,
                          text=v.text)
-        for v in original.custom_values.filter(field__in=asked_of(new, ACTIVITY))
+        # Per identificador, com `save`: dues persones alhora no es bloquegen.
+        for v in original.custom_values.filter(
+            field__in=asked_of(new, ACTIVITY)
+        ).order_by("field_id")
     )  # fmt: skip

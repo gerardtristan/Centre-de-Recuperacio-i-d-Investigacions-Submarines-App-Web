@@ -48,7 +48,7 @@ from ..models import (
     ResearchDocument,
 )
 from ..permissions import ENVIRONMENT, MANAGE, can
-from . import see_other
+from . import see_other, warn_unsaved
 
 AUTHOR_HELP = gettext_lazy(
     "Si la foto es publica a la web, hi sortirà «Foto: nom de l'autor». Si no se sap, deixa-ho "
@@ -188,6 +188,7 @@ def results_view(request, pk):
         return _tab(request, activity)
     require_perm(request, ENVIRONMENT, write=True)
     form = EnvironmentalResultForm(request.POST, activity=activity)
+    warn_unsaved(request, form)
     if form.is_valid():
         try:
             environment.record_results(
@@ -213,6 +214,7 @@ def _tab(request, activity, *, form=None, text="", error="", wrong=None):
     }
     if context["reads_results"]:
         context |= _results(request, activity, form)
+        context["fil"]["secundari"] = context["form"] is not None  # D19: un sol botó principal
     return render(request, "activities/environment_results.html", context)
 
 

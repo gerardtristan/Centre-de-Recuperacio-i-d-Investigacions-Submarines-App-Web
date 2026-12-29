@@ -2,6 +2,8 @@
 desats en cèntims); els serveis tornen a comprovar totes les regles. Els desplegables només
 ofereixen el que es pot triar, mai tot el cens."""
 
+import re
+
 from django import forms
 from django.core.exceptions import ValidationError
 from django.db.models import Q
@@ -118,6 +120,21 @@ def _keep(queryset, model, pk):
 
 
 CUSTOM = "propi_"  # el nom dels camps de les dades pròpies: «propi_12»
+SHOWN = "propis"  # amagat: els noms dels que s'han ensenyat
+_THOUSANDS = re.compile(r"-?[1-9]\d{0,2}(\.\d{3})+(,\d+)?")
+
+
+class QuantityField(forms.DecimalField):
+    """Un nombre com s'escriu aquí: «1.234» són mil dos-cents trenta-quatre, i «12.5», dotze i
+    mig. «0.500» no pot ser cap miler: és mig."""
+
+    def __init__(self, **kwargs):
+        super().__init__(localize=True, **kwargs)
+
+    def to_python(self, value):
+        if isinstance(value, str) and _THOUSANDS.fullmatch(value.strip()):
+            value = value.replace(".", "")
+        return super().to_python(value)
 
 
 def _custom_field(field) -> forms.Field:
@@ -125,10 +142,9 @@ def _custom_field(field) -> forms.Field:
     kinds = CustomField.Kind
     more = {"label": field.label, "help_text": field.help_text, "required": field.required}
     if field.kind == kinds.NUMBER:
-        return forms.DecimalField(
-            max_digits=custom_fields.MAX_DIGITS, decimal_places=custom_fields.DECIMALS,
-            localize=True, **more,
-        )  # fmt: skip
+        return QuantityField(
+            max_digits=custom_fields.MAX_DIGITS, decimal_places=custom_fields.DECIMALS, **more
+        )
     if field.kind == kinds.EUROS:
         return EuroField(**more)
     if field.kind == kinds.DATE:
@@ -148,11 +164,40 @@ def _custom_field(field) -> forms.Field:
     return forms.ChoiceField(choices=[("", "—"), *options], **more)
 
 
-def _add_custom(form, fields, values) -> None:
-    """Hi afegeix els camps, amb el valor que tenen ({id: valor})."""
-    for field in fields:
-        form.fields[f"{CUSTOM}{field.pk}"] = _custom_field(field)
-        form.initial[f"{CUSTOM}{field.pk}"] = values.get(field.pk)
+class CustomFieldsMixin:
+    """Un formulari amb les dades pròpies d'una activitat (RN-M02-71)."""
+
+    unsaved = ()  # els camps que ja no es demanen i on s'ha escrit alguna cosa que no es desa
+
+    def custom(self):
+        return [field for field in self if field.name.startswith(CUSTOM)]
+
+    def _add_custom(self, place, asked, held, typed=None) -> None:
+        """`held`, el que hi ha desat ({id: valor}); `typed`, el que ha enviat el navegador. D'un
+        camp que no s'havia ensenyat no se'n sap res: buit no vol dir esborrat. No es toca, tret
+        que sigui obligatori i no tingui valor: llavors surt i s'ha d'omplir."""
+        typed = typed or {}
+        shown = set(forms.MultipleHiddenInput().value_from_datadict(typed, {}, SHOWN) or ())
+        for field in asked:
+            name, value = f"{CUSTOM}{field.pk}", held.get(field.pk)
+            if self.is_bound and name not in shown and not (field.required and value is None):
+                continue
+            self.fields[name] = made = _custom_field(field)
+            if name in shown and not self.is_bound:  # es redibuixa: el que ja s'havia escrit
+                value = made.widget.value_from_datadict(typed, {}, name)
+            self.initial[name] = value
+        ids = {name.removeprefix(CUSTOM) for name in shown - self.fields.keys()}
+        gone = CustomField.objects.filter(
+            pk__in=[int(pk) for pk in ids if pk.isdecimal() and len(pk) < 10], shown_in=place
+        )
+        self.unsaved = [f.name for f in gone if self._was_typed(f, held.get(f.pk), typed)]
+
+    @staticmethod
+    def _was_typed(field, value, typed) -> bool:
+        made = _custom_field(field)
+        return made.has_changed(
+            value, made.widget.value_from_datadict(typed, {}, f"{CUSTOM}{field.pk}")
+        )
 
 
 def _take_custom(data: dict) -> dict:
@@ -203,7 +248,7 @@ def hidden_fields(outing_type) -> set[str]:
     return hidden.union(*(f for name, f in ASKED_BY.items() if not getattr(outing_type, name)))
 
 
-class ActivityForm(forms.Form):
+class ActivityForm(CustomFieldsMixin, forms.Form):
     """Crear o editar un curs o una activitat. En una de nova, les places i els preus es poden
     deixar en blanc: es copien de la fitxa del catàleg (curs) o del lloc (sortida de busseig).
 
@@ -311,7 +356,7 @@ class ActivityForm(forms.Form):
             )
         elif user is not None:
             initial = {"responsible": user.person_id}
-        typed = data if redraw else None
+        typed = data
         if redraw:
             initial |= self._typed(data)
             data = None
@@ -391,10 +436,7 @@ class ActivityForm(forms.Form):
                 pass  # l'error surt al camp
         held = custom_fields.initial(self.activity, custom_fields.ACTIVITY) if self.activity else {}
         fields = custom_fields.asked(custom_fields.ACTIVITY, self.chosen_type, subtype)
-        _add_custom(self, fields, held)
-        for name in self.fields.keys() & (typed or {}).keys():  # el que ja s'havia escrit
-            if name.startswith(CUSTOM):
-                self.initial[name] = self.fields[name].widget.value_from_datadict(typed, {}, name)
+        self._add_custom(custom_fields.ACTIVITY, fields, held, typed)
 
     def _typed(self, data) -> dict:
         """El que s'ha escrit als camps que es veien (els del tipus `camps_de`), sense validar."""
@@ -975,14 +1017,14 @@ class BlockForm(forms.Form):
         self.fields["place"].queryset = Place.objects.filter(active=True).order_by("name")
 
 
-class EnvironmentalResultForm(forms.Form):
+class EnvironmentalResultForm(CustomFieldsMixin, forms.Form):
     """Resultats d'una sortida de medi ambient (T-M02-20b; S-M02-14). Els quilos, amb fins a tres
     decimals, es desen en grams; `environment.record_results` ho torna a comprovar. Hi ha també les
     dades pròpies del club que toquen a l'activitat (RN-M02-71)."""
 
-    kilos = forms.DecimalField(
+    kilos = QuantityField(
         label=_("Residus recollits (kg)"), required=False, min_value=0, max_digits=9,
-        decimal_places=3, localize=True,
+        decimal_places=3,
     )  # fmt: skip
     species = forms.CharField(
         label=_("Espècies observades"), required=False, help_text=_("Una per línia."),
@@ -996,10 +1038,8 @@ class EnvironmentalResultForm(forms.Form):
     def __init__(self, data=None, *, activity, initial=None):
         super().__init__(data, initial=initial)
         fields = custom_fields.asked_of(activity, custom_fields.RESULTS)
-        _add_custom(self, fields, custom_fields.initial(activity, custom_fields.RESULTS))
-
-    def custom(self):
-        return [field for field in self if field.name.startswith(CUSTOM)]
+        held = custom_fields.initial(activity, custom_fields.RESULTS)
+        self._add_custom(custom_fields.RESULTS, fields, held, data)
 
     def service_data(self) -> dict:
         kilos = self.cleaned_data["kilos"]

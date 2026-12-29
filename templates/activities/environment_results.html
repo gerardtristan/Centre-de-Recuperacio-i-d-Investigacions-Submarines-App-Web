@@ -55,7 +55,7 @@
           <div class="targeta formulari">
             <h3>{% translate "Dades pròpies del club" %}</h3>
             <p class="text-2">{% translate "Els camps que hi ha afegit el club. No es publiquen. Cap dada de salut ni de persones concretes." %}</p>
-            {% for field in form.custom %}{% include "accounts/_camp.html" %}{% endfor %}
+            {% for field in form.custom %}<input type="hidden" name="propis" value="{{ field.name }}">{% include "accounts/_camp.html" %}{% endfor %}
           </div>
           {% endif %}
           <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa els resultats" %}</button></div>

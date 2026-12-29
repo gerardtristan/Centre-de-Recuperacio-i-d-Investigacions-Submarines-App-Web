@@ -68,7 +68,7 @@ from ..permissions import (
     can,
     require,
 )
-from . import see_other
+from . import see_other, warn_unsaved
 from .admin_catalogue import LEVEL, OUTING_TYPE, PROJECT, SUBTYPE
 from .admin_places import PLACE
 
@@ -241,6 +241,8 @@ def _form(request, kind, activity=None):
             form = ActivityForm(post, kind=kind, activity=activity, user=request.user, redraw=True)
             if shown and not htmx:
                 messages.warning(request, OTHER_TYPE % {"name": form.chosen_type})
+    if save:
+        warn_unsaved(request, form)
     _offer(request, form)
     return form, save
 

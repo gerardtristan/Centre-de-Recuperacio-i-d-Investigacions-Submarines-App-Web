@@ -15,6 +15,7 @@ from django.urls import reverse
 
 from apps.accounts.security import AREA_ADMIN
 from apps.activities import catalogue, custom_fields, duplicate, environment, services
+from apps.activities.forms import EnvironmentalResultForm
 from apps.activities.models import Activity, CustomField, CustomFieldValue, EnvironmentalSubtype
 from apps.core.models import AuditEntry, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
@@ -59,6 +60,11 @@ def key(field):
     return f"propi_{field.pk}"
 
 
+def sent(data):
+    """El que envia el navegador: el formulari diu, amagat, quins camps ha ensenyat."""
+    return data | {"propis": [name for name in data if name.startswith("propi_")]}
+
+
 def results(activity):
     return reverse("administration:activity_environment", args=[activity.pk])
 
@@ -91,7 +97,7 @@ def test_criterion_1_a_new_field_is_asked_saved_and_read(desk, manager):  # noqa
     fields = one_of_each(manager)
     page = text(desk.get(results(outing)))
     assert "Dades pròpies del club" in page and "Superfície (m²)" in page
-    data = {key(field): typed for field, typed, _kept, _read in fields}
+    data = sent({key(field): typed for field, typed, _kept, _read in fields})
     assert desk.post(results(outing), data).status_code == 303
     assert held(outing) == {field: kept for field, _typed, kept, _read in fields}
     page = text(desk.get(results(outing)))
@@ -100,7 +106,7 @@ def test_criterion_1_a_new_field_is_asked_saved_and_read(desk, manager):  # noqa
         assert read in shown.replace("\xa0", " ")
     # Tornar a desar el que ensenya el formulari no canvia res.
     form = desk.get(results(outing)).context["form"]
-    again = {field.html_name: field.value() for field in form if field.value() is not None}
+    again = sent({field.html_name: field.value() for field in form if field.value() is not None})
     before = AuditEntry.objects.count()
     assert desk.post(results(outing), again | {key(fields[0][0]): "1234,5"}).status_code == 303
     assert AuditEntry.objects.count() == before
@@ -156,7 +162,7 @@ def test_criterion_6_a_required_field_only_stops_the_results(desk, manager):  # 
     assert response.status_code == 200 and response.context["form"].errors.keys() == {key(field)}
     outing.environmental_result.refresh_from_db()
     assert outing.environmental_result.waste_grams == 1000
-    assert desk.post(results(outing), {"kilos": "2", key(field): "0"}).status_code == 303
+    assert desk.post(results(outing), sent({"kilos": "2", key(field): "0"})).status_code == 303
 
 
 def test_criterion_3_a_deactivated_field_is_read_but_not_asked(desk, manager):  # noqa: F811
@@ -165,7 +171,8 @@ def test_criterion_3_a_deactivated_field_is_read_but_not_asked(desk, manager):  
     catalogue.set_active(field, False, by=manager)
     response = desk.get(results(outing))
     assert "12,5 m²" in text(response) and key(field) not in response.context["form"].fields
-    assert desk.post(results(outing), {"kilos": "2", key(field): "99"}).status_code == 303
+    data = sent({"kilos": "2", key(field): "99"})
+    assert "Resultats desats." in text(desk.post(results(outing), data, follow=True))
     assert held(outing) == {field: Decimal("12.5")}  # ni es perd ni es canvia
     with pytest.raises(ValidationError, match="no es demana"):
         record(outing, manager, {field: Decimal("1")})
@@ -186,7 +193,7 @@ def test_a_field_is_asked_only_where_it_belongs(desk, manager):  # noqa: F811
     asked = [field.label for field in desk.get(results(outing)).context["form"].custom()]
     assert sorted(asked) == sorted(f"{f.name} (m²)" for f in (everywhere, mine, kind, both))
     for wrong in (other, card):
-        desk.post(results(outing), {key(wrong): "5"})  # al formulari, s'ignora
+        desk.post(results(outing), sent({key(wrong): "5"}))  # al formulari, s'ignora
         with pytest.raises(ValidationError, match="no es demana"):
             record(outing, manager, {wrong: Decimal("5")})
     assert not CustomFieldValue.objects.exists()
@@ -199,7 +206,7 @@ def test_the_values_follow_the_permission_of_the_results(make_admin, login_as, m
     board = login_as(make_admin(Role.Code.BOARD), AREA_ADMIN)
     page = text(board.get(results(outing)))
     assert "12,5 m²" in page and key(field) not in page
-    assert board.post(results(outing), {key(field): "1"}).status_code in (403, 404)
+    assert board.post(results(outing), sent({key(field): "1"})).status_code in (403, 404)
     secretary = login_as(make_admin(Role.Code.SECRETARY), AREA_ADMIN)
     response = secretary.get(results(outing))
     assert field.name not in response.content.decode()
@@ -214,10 +221,12 @@ def test_the_activity_form_asks_for_the_fields_of_its_type(desk, manager):  # no
     room = a_field(manager, name="Sala", kind="text", unit="", **CARD, outing_types=[meeting, talk])
     seats = a_field(manager, name="Cadires", unit="", **CARD, outing_types=[talk])
     assert key(room) not in desk.get(ADD).context["form"].fields  # encara no hi ha tipus
-    data = meeting_data(manager, **{key(room): "Sala gran"})
+    data = sent(meeting_data(manager, **{key(room): "Sala gran"}))
     form = desk.post(ADD, data | {"outing_type": talk.pk}, **HTMX).context["form"]
     assert form[key(room)].value() == "Sala gran" and key(seats) in form.fields
-    assert desk.post(ADD, data | {key(seats): "30"}).status_code == 303  # la cadira no hi toca
+    assert (
+        desk.post(ADD, sent(data | {key(seats): "30"})).status_code == 303
+    )  # la cadira no hi toca
     activity = Activity.objects.get()
     assert held(activity) == {room: "Sala gran"}
     assert log(room, services.ACTIVITY_CREATED) == [(None, "Sala gran")]
@@ -288,6 +297,123 @@ def test_criterion_7_duplicating_copies_the_card_and_not_the_results(manager):  
     copy = duplicate.duplicate(outing, datetime.date(2028, 6, 14), by=manager)
     assert held(copy) == {field: kept for field, _typed, kept, _read in cards}
     assert held(outing)[result] == 9
+
+
+def test_the_copy_locks_the_fields_in_the_same_order_as_saving(manager):  # noqa: F811
+    outing = an_outing(manager, custom={a_field(manager, **CARD).pk: Decimal("1")})
+    with CaptureQueriesContext(connection) as found:
+        duplicate.duplicate(outing, datetime.date(2028, 6, 14), by=manager)
+    (read,) = [q["sql"] for q in found if 'FROM "activities_customfieldvalue"' in q["sql"]]
+    assert read.endswith('ORDER BY "activities_customfieldvalue"."field_id" ASC')
+
+
+# --- El que s'escriu i el que s'ha ensenyat (revisió de l'ENC-164) -------------------------------
+
+
+@pytest.mark.parametrize(
+    ("typed", "number"),
+    [
+        ("1.234", "1234"), ("1.234,5", "1234.5"), ("1.234.567", "1234567"), ("12.5", "12.5"),
+        ("-1.234", "-1234"), ("12,5", "12.5"), ("1234", "1234"),
+        ("0.500", "0.5"),  # cap nombre no comença amb zero milers
+    ],
+)  # fmt: skip
+def test_a_dot_can_be_for_thousands(manager, typed, number):  # noqa: F811
+    field, outing = a_field(manager), env_outing(manager)
+    data = sent({key(field): typed, "kilos": typed if len(typed) < 8 else ""})
+    form = EnvironmentalResultForm(data, activity=outing)
+    assert form.is_valid() or list(form.errors) == ["kilos"]  # els quilos, mai negatius
+    assert form.cleaned_data[key(field)] == Decimal(number)
+    if form.cleaned_data.get("kilos") is not None:
+        assert form.service_data()["waste_grams"] == Decimal(number) * 1000
+
+
+def as_shown(client, url, **changes):
+    """Torna a enviar el formulari tal com es veu a la pantalla, amb aquests canvis."""
+    form = client.get(url).context["form"]
+    data = {name: form[name].value() for name in form.fields}
+    data = {n: v for n, v in data.items() if v not in (None, False, "", [])}
+    if closes := data.get("registration_closes_at"):
+        data["registration_closes_at"] = closes.strftime("%Y-%m-%dT%H:%M")
+    if kind := getattr(form, "chosen_type", None):
+        data["camps_de"] = kind.pk
+    return data | {"propis": [n for n in form.fields if n.startswith("propi_")]} | changes
+
+
+def test_a_card_field_nobody_saw_keeps_its_value(desk, manager):  # noqa: F811
+    """Sense JavaScript, en tornar a posar el subtipus, el camp no era al formulari enviat."""
+    bags = a_field(manager, name="Bosses", kind="text", unit="", **CARD, subtypes=[cleaning()])
+    outing = env_outing(manager, custom={bags.pk: "vint"})
+    census = EnvironmentalSubtype.objects.create(name="Cens inventat")
+    Activity.objects.filter(pk=outing.pk).update(subtype=census, status="draft")
+    edit = reverse("administration:activity_edit", args=[outing.pk])
+    response = desk.post(edit, as_shown(desk, edit, subtype=cleaning().pk))
+    assert response.status_code == 303, response.context["form"].errors
+    outing.refresh_from_db()
+    assert outing.subtype == cleaning() and held(outing) == {bags: "vint"}
+    # Ara ja es veu, i es pot buidar.
+    assert desk.post(edit, as_shown(desk, edit, **{key(bags): ""})).status_code == 303
+    assert held(outing) == {}
+
+
+def test_a_result_nobody_saw_keeps_its_value(desk, manager):  # noqa: F811
+    field, outing = a_field(manager), env_outing(manager)
+    record(outing, manager, {field: Decimal("12.5")})
+    strange = {"propis": ["propi_99999999999999999999", "propi_x", "kilos"], "kilos": "2"}
+    for data in ({"kilos": "2"}, strange):
+        assert desk.post(results(outing), data).status_code == 303
+        assert held(outing) == {field: Decimal("12.5")}
+    # En tornar a pintar un formulari amb un error, tampoc: no hi surt buit.
+    response = desk.post(results(outing), {"kilos": "molts"})
+    assert response.status_code == 200 and not response.context["form"].custom()
+    change(field, manager, required=True)  # obligatori i ja en té: no cal ensenyar-lo
+    assert desk.post(results(outing), {"kilos": "3"}).status_code == 303
+
+
+def test_a_required_field_nobody_saw_is_asked(desk, manager):  # noqa: F811
+    outing = env_outing(manager)
+    field = a_field(manager, required=True)  # creat mentre el formulari era obert
+    response = desk.post(results(outing), {"kilos": "2", "species": "Nacra"})
+    form = response.context["form"]
+    assert response.status_code == 200 and form.errors.keys() == {key(field)}
+    assert f'name="propis" value="{key(field)}"' in text(response)
+    assert form["species"].value() == "Nacra" and not hasattr(outing, "environmental_result")
+
+
+def test_unchecking_every_box_empties_the_value(desk, manager):  # noqa: F811
+    turns = {"kind": "choices", "unit": "", "options": "Matí\nTarda"}
+    result, card = a_field(manager, name="R", **turns), a_field(manager, name="F", **turns, **CARD)
+    outing = env_outing(manager, custom={card.pk: ["Matí"]})
+    record(outing, manager, {result: ["Tarda"]})
+    assert desk.post(results(outing), {"propis": key(result)}).status_code == 303
+    assert held(outing) == {card: "Matí"}
+    Activity.objects.filter(pk=outing.pk).update(status="draft")
+    edit = reverse("administration:activity_edit", args=[outing.pk])
+    data = as_shown(desk, edit)
+    del data[key(card)]
+    form = desk.post(edit, data, **HTMX).context["form"]  # tampoc en redibuixar-lo
+    assert not form[key(card)].value()
+    assert desk.post(edit, data).status_code == 303 and held(outing) == {}
+
+
+def test_a_value_for_a_field_that_was_closed_meanwhile_is_not_lost_in_silence(desk, manager):  # noqa: F811
+    day = {"kind": "date", "unit": ""}
+    result, other = a_field(manager), a_field(manager, name="Dia del cens", **day)
+    card, outing = a_field(manager, name="Bosses", **CARD), env_outing(manager)
+    record(outing, manager, {other: datetime.date(2027, 6, 14)})
+    data = as_shown(desk, results(outing), **{key(result): "99"})
+    for field in (result, other):
+        catalogue.set_active(field, False, by=manager)
+    page = text(desk.post(results(outing), data, follow=True))
+    assert "«Superfície netejada» no s'ha desat" in page
+    assert "«Dia del cens» no" not in page  # no s'havia canviat
+    assert held(outing) == {other: "2027-06-14"}
+
+    Activity.objects.filter(pk=outing.pk).update(status="draft")
+    edit = reverse("administration:activity_edit", args=[outing.pk])
+    data = as_shown(desk, edit, **{key(card): "12"})
+    catalogue.set_active(card, False, by=manager)
+    assert "«Bosses» no s'ha desat" in text(desk.post(edit, data, follow=True))
 
 
 # --- Interns, i dues persones alhora -------------------------------------------------------------

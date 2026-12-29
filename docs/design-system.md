@@ -992,6 +992,7 @@ Peça: `core/_fil_comentaris.html` amb `fil`; calen `fil.css` i `fil.js`. Mostra
 - **Buit:** «Encara no hi ha cap comentari.». **Carregant:** és un formulari normal. **Error:** el servidor diu quin fitxer no s'admet i per què (`avis avis-error`, `role="alert"`) i conserva el text.
 - **Sense text no es publica:** un fitxer sol no diu què és.
 - **Retirar:** a la finestra comuna (§6.39), amb motiu obligatori. El retirat no es torna a passar a la peça.
+- **Claus opcionals del `fil`:** a cada comentari, `document` (un document sol, sense comentari: canvia els textos de retirar) i `motiu` i `error` (la retirada que el servidor ha rebutjat: la finestra arriba oberta, amb el que s'havia escrit). Al fil, `error` (el que ha fallat en publicar) i `secundari`: «Publica» és un `boto` normal, perquè la pantalla ja té un altre botó principal (a «Impacte ambiental», «Desa els resultats»).
 - **Permisos:** qui només consulta no rep `pot_publicar` ni `pot_retirar`. Els fitxers es baixen sempre com a adjunt i el servidor comprova el permís a cada descàrrega.
 
 ### 6.47 Inscripció presencial per passos (ENC-144, decisió 134)

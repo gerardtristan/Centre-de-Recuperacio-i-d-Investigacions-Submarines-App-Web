@@ -1,4 +1,4 @@
-{% load i18n icones %}{# ENC-146 (design-system §6.46), «Comentaris i fitxers». `fil`: {comentaris: [{id, autor, data (date), text, fitxers: [{nom, url, imatge}], document (un document sol, sense comentari), pot_retirar, retira_url, motiu i error (la retirada que el servidor ha rebutjat: arriba oberta)}], pot_publicar, publicar_url, accept, ajuda_fitxers, text (el que s'havia escrit), error}. Un comentari retirat no s'hi passa. `pot_publicar` i `pot_retirar` els decideix el servidor amb els permisos; sense adreça, el botó queda desactivat. Calen fil.css i fil.js. #}
+{% load i18n icones %}{# ENC-146 (design-system §6.46), «Comentaris i fitxers». `fil`: {comentaris: [{id, autor, data (date), text, fitxers: [{nom, url, imatge}], document (un document sol, sense comentari), pot_retirar, retira_url, motiu i error (la retirada que el servidor ha rebutjat: arriba oberta)}], pot_publicar, publicar_url, accept, ajuda_fitxers, text (el que s'havia escrit), error, secundari («Publica» no és el botó principal: la pantalla ja en té un)}. Un comentari retirat no s'hi passa. `pot_publicar` i `pot_retirar` els decideix el servidor amb els permisos; sense adreça, el botó queda desactivat. Calen fil.css i fil.js. #}
 <section class="targeta fil" aria-labelledby="fil-titol">
   <h2 id="fil-titol">{% translate "Comentaris i fitxers" %}</h2>
   {% if fil.comentaris %}
@@ -46,7 +46,7 @@
         <textarea id="fil-text" name="text" rows="2" required placeholder="{% translate 'Explica què hi adjuntes' %}">{{ fil.text }}</textarea>
       </div>
       <div class="fil-peu">
-        <button type="submit" class="boto boto-principal"{% if not fil.publicar_url %} disabled{% endif %}>{% translate "Publica" %}</button>
+        <button type="submit" class="boto{% if not fil.secundari %} boto-principal{% endif %}"{% if not fil.publicar_url %} disabled{% endif %}>{% translate "Publica" %}</button>
         <div class="camp">
           <label for="fil-fitxers">{% translate "Adjunta fitxers" %}</label>
           <span>

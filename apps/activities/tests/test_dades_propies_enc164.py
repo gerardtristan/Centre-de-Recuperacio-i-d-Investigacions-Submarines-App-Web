@@ -125,6 +125,20 @@ def test_a_definition_that_makes_no_sense_is_refused(manager, wrong):  # noqa: F
     assert CustomField.objects.count() == 1
 
 
+@pytest.mark.parametrize("order", [32768, -1])
+def test_an_order_that_does_not_fit_is_refused(manager, order):  # noqa: F811
+    field, client = a_field(manager), admin_client(manager)
+    with pytest.raises(ValidationError, match="32767"):
+        a_field(manager, name="Un altre", order=order)
+    with pytest.raises(ValidationError, match="32767"):
+        change(field, manager, order=order)
+    data = {**SURFACE, "name": "Un altre", "order": "32768"}
+    for url in (PAGE, f"{PAGE}?camp={field.pk}"):
+        response = client.post(url, data)
+        assert response.status_code == 200 and "32767" in response.content.decode()
+    assert change(field, manager, order=32767) == ["order"]
+
+
 def test_two_fields_cannot_have_the_same_name(manager):  # noqa: F811
     a_field(manager)
     other = a_field(manager, name="Hores")
