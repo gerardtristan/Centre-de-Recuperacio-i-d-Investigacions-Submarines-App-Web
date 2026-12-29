@@ -53,19 +53,16 @@ def test_the_material_group_has_its_two_entries(page, live_server, transactional
         "Informes",
         "Tarifes i plantilles",  # T-DX-342: tres pestanyes
     ]
-    assert "Informes" not in menu["Activitats"]
-    expect(sidebar.locator("details summary").nth(2)).to_have_text("Material")
+    expect(sidebar.locator("details summary").nth(3)).to_have_text("Material")
 
 
-def test_the_certification_import_is_an_activities_entry(
-    page, live_server, transactional_db, request
-):
-    """T-DX-323: «Importació de titulacions» és a «Activitats», no a «Persones»."""
+def test_the_certification_import_is_a_courses_entry(page, live_server, transactional_db, request):
+    """T-DX-323 i ENC-143: «Importació de titulacions» és a «Cursos», no a «Persones»."""
     admin = make_admin("admin.fasea", "administrator", "treasurer")
     login_admin(page, live_server.url, admin.login)
     sidebar = shoot_menu(page, live_server, request, "menu-titulacions")
     menu = groups_and_entries(sidebar)
-    assert "Importació de titulacions" in menu["Activitats"]
+    assert "Importació de titulacions" in menu["Cursos"]
     assert "Importació de titulacions" not in menu["Persones"]
 
 
@@ -150,12 +147,13 @@ def test_three_clearer_names(page, live_server, transactional_db, request):
 
 
 def test_the_final_menu_of_phase_a(page, live_server, transactional_db, request):
-    """T-DX-328: els nou grups, en l'ordre de la proposta, amb tots els grups oberts."""
+    """T-DX-328: els deu grups, en l'ordre de la proposta, amb tots els grups oberts."""
     admin = make_admin("admin.fasea", "administrator", "treasurer")
     login_admin(page, live_server.url, admin.login)
     sidebar = shoot_menu(page, live_server, request, "menu-final")
     assert list(groups_and_entries(sidebar)) == [
         "Persones",
+        "Cursos",
         "Activitats",
         "Material",
         "Cobraments",

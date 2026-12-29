@@ -167,6 +167,17 @@ opcions:
       per saber de qui és cada moviment. B deixaria el número a les quotes, que són la majoria. Si algun dia hi ha un
       rol així, la C és la coherent.
     data: 2026-12-29
+  P-1304:
+    opcions:
+      A: "Es rebutja, i el missatge demana la foto en JPG, com als documents de les llicències."
+      B: "S'admet i es converteix a JPG sense la ubicació; cal una dependència nova (pillow-heif)."
+      C: "S'admet tal com és, amb la ubicació, i la pantalla ho avisa."
+      D: "Una altra opció: la dius tu."
+    recomanada: A
+    perque: >-
+      No desa mai cap ubicació i no afegeix cap dependència. Moltes vegades l'iPhone ja converteix la foto a JPG
+      quan es puja des del navegador. Si a la pràctica se'n rebutgen moltes, la B ho resol.
+    data: 2026-12-29
   P-1296:
     opcions:
       A: "Des del 31 de desembre de l'any de l'últim canvi d'estat de la sol·licitud (denegada o tancada)."

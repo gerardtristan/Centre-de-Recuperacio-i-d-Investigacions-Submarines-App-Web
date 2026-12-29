@@ -22,7 +22,7 @@ from apps.activities.tests.helpers import a_course, a_licence
 from apps.activities.tests.test_attendance import a_session, enrolled, opened
 from apps.core.models import Person
 
-from .conftest import login_admin, make_admin
+from .conftest import login_admin, make_admin, menu_entry
 
 pytestmark = pytest.mark.e2e
 
@@ -270,11 +270,15 @@ def test_past_sessions_without_a_roll_and_courses_with_a_proposal(
 
     page.context.clear_cookies()
     login_admin(page, live_server.url, manager.login)
-    page.goto(f"{live_server.url}{reverse('administration:activities')}")
-    page.get_by_label("Estat").select_option(label="Amb reforç per resoldre")
-    page.get_by_role("button", name="Filtra").click()
+    entry = menu_entry(page, "Reforços")  # ENC-143: abans, un filtre de «Cursos i sortides»
+    entry.click()
+    expect(page.get_by_role("heading", name="Reforços")).to_be_visible()
+    expect(entry).to_have_attribute("aria-current", "page")
     link = page.get_by_role("link", name=f"Classes de reforç : {activity.title}")
     expect(link).to_be_visible()
     review("activitats-reforc-per-resoldre")
     link.click()
     expect(page.get_by_text("Repetir la flotabilitat (inventat).")).to_be_visible()
+    expect(entry).to_have_attribute("aria-current", "page")
+    page.get_by_role("link", name="Tornar als reforços").click()
+    expect(link).to_be_visible()

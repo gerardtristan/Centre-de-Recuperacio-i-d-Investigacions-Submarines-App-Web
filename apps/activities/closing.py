@@ -39,7 +39,7 @@ class ClosingBlocked(ValidationError):
 
 def to_close_count(account) -> int:
     """Cua de feina de l'Inici (ENC-029): les activitats fetes i encara no tancades, les mateixes
-    que «Cursos i sortides» amb l'estat «feta». Sense AC7, 0."""
+    que «Cursos» i «Activitats» amb l'estat «feta». Sense AC7, 0."""
     if not permissions.can(account, permissions.MANAGE, write=False):
         return 0
     return Activity.objects.filter(status=Activity.Status.DONE).count()

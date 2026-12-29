@@ -671,7 +671,7 @@ MAP = {
         "templates/activities/course_outcomes.html",
         "templates/activities/certificate.html",
         "apps/activities/views/reinforcement.py",
-        "templates/activities/reinforcement_*",
+        "templates/activities/reinforcement*",
     ),
     "test_missatge_activitat.py": (
         "apps/activities/views/message.py",
