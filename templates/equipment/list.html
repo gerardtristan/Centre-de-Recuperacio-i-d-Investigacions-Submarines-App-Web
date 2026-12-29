@@ -1,0 +1,63 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-148: una llista de material (RN-M03-17; MT5; dibuix f3). Tot el formulari es desa alhora: el nom, de quina llista parteix, les línies pròpies i la fila nova. Una línia que ve d'una altra llista no es pot treure (decisió 138): diu d'on ve i hi porta. Arxivar demana confirmació i diu abans qui la fa servir. Els serveis tornen a comprovar el permís, el nom i els cercles. Cap dada personal. #}
+{% block title %}{{ list.name }} · {% translate "Llistes de material" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Material · Llistes de material" %}</p>
+    <h1>{{ list.name }}</h1>
+    {% if not list.active %}<p><span class="estat estat-neutre"><span aria-hidden="true">■</span> {% translate "Arxivada" %}</span></p>{% endif %}
+    <p class="text-2">{% if used_by.owners %}{% translate "Es posa sola a les activitats noves de:" %} {{ used_by.owners|join:", " }}.{% else %}{% translate "No es posa sola a cap activitat." %} <a href="{% url 'administration:equipment_typical' %}#per-defecte">{% translate "Tria a quines" %}</a>.{% endif %}</p>
+  </header>
+  {% include "activities/_missatges.html" %}
+  <form class="formulari" method="post" novalidate>
+    {% csrf_token %}
+    {% include "_errata.html" %}
+    <fieldset>
+      <legend class="visualment-amagat">{% translate "La llista" %}</legend>
+      {% with field=form.nom %}{% include "accounts/_camp.html" %}{% endwith %}
+      {% with field=form.parteix_de %}{% include "accounts/_camp.html" %}{% endwith %}
+      <table class="taula" id="material">
+        <caption>{% translate "Material per participant" %}</caption>
+        <thead>
+          <tr>
+            <th scope="col">{% translate "Material" %}</th>
+            <th scope="col">{% translate "És" %}</th>
+            <th scope="col">{% translate "Quantitat" %}</th>
+            <th scope="col">{% translate "Ve de la llista" %}</th>
+            <th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for line in inherited %}
+            <tr>
+              <th scope="row" class="cel-nom">{{ line.equipment_type.name }}{% if not line.equipment_type.active %} <span class="text-2">({% translate "desactivat: no es demana a les inscripcions noves" %})</span>{% endif %}</th>
+              <td data-etiqueta="{% translate 'És' %}">{% if line.is_required %}{% translate "Obligatori" %}{% else %}{% translate "Opcional" %}{% endif %}</td>
+              <td data-etiqueta="{% translate 'Quantitat' %}">{{ line.quantity_per_participant }}</td>
+              <td data-etiqueta="{% translate 'Ve de la llista' %}"><span>{% for source in line.sources %}<a href="{% url 'administration:equipment_typical' source.pk %}">{{ source.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</span></td>
+              <td></td>
+            </tr>
+          {% endfor %}
+          {% include "equipment/_linies_taula.html" with origin=list %}
+          {% include "equipment/_linia_nova.html" with origin=list %}
+        </tbody>
+      </table>
+    </fieldset>
+    <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa la llista" %}</button></div>
+  </form>
+  {% if list.active %}
+    <details data-dialeg="{% translate 'Vols arxivar la llista?' %}">
+      <summary class="boto">{% translate "Arxiva la llista" %}</summary>
+      <p>{% translate "Ja no es podrà triar. Les activitats creades no canvien, i qui ja la fa servir la conserva:" %}</p>
+      <ul>
+        <li>{% if used_by.owners %}{% translate "Es continuarà posant sola a les activitats noves de:" %} {{ used_by.owners|join:", " }}. <a href="{% url 'administration:equipment_typical' %}#per-defecte">{% translate "Tria'n una altra" %}</a>.{% else %}{% translate "Cap fitxa ni cap tipus d'activitat la té per defecte." %}{% endif %}</li>
+        <li>{% if used_by.children %}{% translate "En continuaran rebent les línies:" %} {% for child in used_by.children %}<a href="{% url 'administration:equipment_typical' child.pk %}">{{ child.name }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.{% else %}{% translate "Cap llista no en parteix." %}{% endif %}</li>
+      </ul>
+      <form method="post" class="accions">{% csrf_token %}<button class="boto boto-perill" type="submit" name="activa" value="0">{% translate "Arxiva-la" %}</button></form>
+    </details>
+  {% else %}
+    <form method="post" class="accions">{% csrf_token %}<button class="boto" type="submit" name="activa" value="1">{% translate "Recupera la llista" %}</button></form>
+  {% endif %}
+  <p class="enllacos"><a href="{% url 'administration:equipment_typical' %}">{% translate "Torna a les llistes" %}</a></p>
+{% endblock %}

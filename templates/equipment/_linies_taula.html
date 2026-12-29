@@ -1,0 +1,10 @@
+{% load i18n %}{# ENC-148: les línies que es poden canviar i la fila nova, a sota de l'última. `rows` i `form` (`views_lists.LinesMixin`); `origin`: la columna «Ve de la llista». #}
+{% for row in rows %}
+  <tr>
+    <th scope="row" class="cel-nom">{{ row.line.equipment_type.name }}{% if not row.line.equipment_type.active %} <span class="text-2">({% translate "desactivat: no es demana a les inscripcions noves" %})</span>{% endif %}</th>
+    <td data-etiqueta="{% translate 'És' %}"><span class="camp"><label class="visualment-amagat" for="{{ row.required.id_for_label }}">{{ row.required.label }}</label>{{ row.required }}{{ row.required.errors }}</span></td>
+    <td data-etiqueta="{% translate 'Quantitat' %}"><span class="camp"><label class="visualment-amagat" for="{{ row.amount.id_for_label }}">{{ row.amount.label }}</label>{{ row.amount }}{{ row.amount.errors }}</span></td>
+    {% if origin %}<td data-etiqueta="{% translate 'Ve de la llista' %}"><span><strong>{% blocktranslate with name=origin.name %}Pròpia de {{ name }}{% endblocktranslate %}</strong>{% for other in row.others %}, <a href="{% url 'administration:equipment_typical' other.pk %}">{{ other.name }}</a>{% endfor %}</span></td>{% endif %}
+    <td class="cel-accions"><label class="casella" for="{{ row.remove.id_for_label }}">{{ row.remove }} <span>{% translate "Treu" %}<span class="visualment-amagat">: {{ row.line.equipment_type.name }}</span></span></label></td>
+  </tr>
+{% endfor %}

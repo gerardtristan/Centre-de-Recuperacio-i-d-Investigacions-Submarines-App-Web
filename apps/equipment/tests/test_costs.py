@@ -7,18 +7,19 @@ import pytest
 from django.db import IntegrityError, transaction
 
 from apps.activities import extensions
-from apps.activities.models import Activity, OutingType, Place
+from apps.activities.models import Activity, Place
 from apps.activities.tests.helpers import outing_data
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.equipment import costs
 from apps.equipment.models import (
+    ActivityTypicalEquipment,
     CentreRate,
     DiveCentre,
     EquipmentType,
     PlaceUsualCentre,
-    TypicalEquipmentTemplate,
     UsageRate,
 )
+from apps.equipment.tests.helpers import default_line
 
 pytestmark = pytest.mark.django_db
 START = datetime.date(2027, 6, 14)
@@ -43,16 +44,16 @@ def suit():
     return EquipmentType.objects.get(name="Neoprè")
 
 
-def typical(quantity=1, equipment_type=None):
-    return TypicalEquipmentTemplate.objects.create(
-        outing_type=OutingType.objects.get(name="Sortida de busseig"),
+def typical(activity, quantity=1, equipment_type=None):
+    return ActivityTypicalEquipment.objects.create(
+        activity=activity,
         equipment_type=equipment_type or suit(),
         quantity_per_participant=quantity,
     )
 
 
 def test_ca_m03_24_amb_la_tarifa_del_centre_habitual(activity, place, admin):
-    typical()
+    typical(activity)
     centre = DiveCentre.objects.create(name="Centre A")
     PlaceUsualCentre.objects.create(place=place, centre=centre, changed_by=admin)
     CentreRate.objects.create(centre=centre, label="Equip complet", equipment_type=suit(),
@@ -62,7 +63,7 @@ def test_ca_m03_24_amb_la_tarifa_del_centre_habitual(activity, place, admin):
 
 
 def test_ca_m03_24_sense_tarifa_el_cost_d_us_per_dies(activity):
-    typical()
+    typical(activity)
     UsageRate.objects.create(equipment_type=suit(), cost_per_day_cents=200, valid_from=START)
     assert costs.standard_material_cost(activity) == 200
     Activity.objects.filter(pk=activity.pk).update(ends_on=START + datetime.timedelta(days=1))
@@ -76,8 +77,8 @@ def test_ca_m03_24_sense_material_tipic_zero(activity):
 
 
 def test_sense_cost_d_us_vigent_zero_i_es_suma_per_linia(activity):
-    typical(quantity=2)
-    typical(equipment_type=EquipmentType.objects.get(name="Ampolla"))
+    typical(activity, quantity=2)
+    typical(activity, equipment_type=EquipmentType.objects.get(name="Ampolla"))
     UsageRate.objects.create(
         equipment_type=suit(), cost_per_day_cents=150, valid_from=START + datetime.timedelta(days=1)
     )  # encara no vigent
@@ -98,19 +99,14 @@ def test_un_curs_fa_servir_el_material_de_la_seva_fitxa(place):
         price_non_member_cents=0,
         department=data["department"],
     )
+    default_line("Neoprè", catalogue_entry=entry)
     course = Activity.objects.create(**{**data, "catalogue_entry": entry})
-    TypicalEquipmentTemplate.objects.create(
-        catalogue_entry=entry, equipment_type=suit(), quantity_per_participant=1
-    )
     UsageRate.objects.create(equipment_type=suit(), cost_per_day_cents=300, valid_from=START)
     assert costs.standard_material_cost(course) == 300  # sense lloc: el cost d'ús
 
 
-def test_restriccions(admin):
-    with pytest.raises(IntegrityError), transaction.atomic():
-        TypicalEquipmentTemplate.objects.create(equipment_type=suit(), quantity_per_participant=1)
-    typical_row = typical()
-    assert str(typical_row) == "Neoprè × 1"
+def test_restriccions(activity):
+    assert str(typical(activity)) == "Neoprè × 1"
     rate = UsageRate.objects.create(equipment_type=suit(), cost_per_day_cents=1, valid_from=START)
     assert str(rate) == "Neoprè: 1 c/dia"
     with pytest.raises(IntegrityError), transaction.atomic():

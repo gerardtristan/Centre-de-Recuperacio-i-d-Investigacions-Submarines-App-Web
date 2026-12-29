@@ -1,0 +1,10 @@
+{% load i18n %}{# ENC-148: la fila nova, a sota de l'última. `form`: el de `views_lists.LinesMixin`. Amb un error, el que s'ha escrit s'hi queda. #}
+{% with row=form.new_row %}
+  <tr id="fila-nova">
+    <td data-etiqueta="{% translate 'Material' %}"><span class="camp"><label class="visualment-amagat" for="{{ row.kind.id_for_label }}">{{ row.kind.label }}</label>{{ row.kind }}{{ row.kind.errors }}</span></td>
+    <td data-etiqueta="{% translate 'És' %}"><span class="camp"><label class="visualment-amagat" for="{{ row.required.id_for_label }}">{{ row.required.label }}</label>{{ row.required }}{{ row.required.errors }}</span></td>
+    <td data-etiqueta="{% translate 'Quantitat' %}"><span class="camp"><label class="visualment-amagat" for="{{ row.amount.id_for_label }}">{{ row.amount.label }}</label>{{ row.amount }}{{ row.amount.errors }}</span></td>
+    {% if origin %}<td></td>{% endif %}
+    <td class="cel-accions"><button class="boto boto-petit" type="submit">{% translate "Afegeix material" %}</button></td>
+  </tr>
+{% endwith %}

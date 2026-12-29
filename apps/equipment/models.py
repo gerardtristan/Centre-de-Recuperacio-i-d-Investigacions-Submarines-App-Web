@@ -173,11 +173,75 @@ class PlaceUsualCentre(models.Model):
         return f"{self.place_id}: {self.centre}"
 
 
-class TypicalEquipmentTemplate(models.Model):
-    """Material típic d'una fitxa del catàleg o d'un tipus de sortida del 02 (M03-6; RN-M03-17):
-    el que fa servir cada participant. La còpia a l'activitat és de la T-M03-06."""
+class EquipmentList(models.Model):
+    """Llista de material (ENC-148; RN-M03-17). Pot partir d'una altra: en rep les línies i els
+    canvis. Cap cercle: ho comprova `lists.update_list` amb bloqueig. En ús, no s'esborra: s'arxiva
+    (`active`)."""
 
-    catalogue_entry = models.ForeignKey(
+    name = models.CharField(_("nom"), max_length=150, unique=True)
+    based_on = models.ForeignKey(
+        "self",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="children",
+        verbose_name=_("parteix de"),
+    )
+    active = models.BooleanField(_("activa"), default=True)
+
+    class Meta:
+        verbose_name = _("llista de material")
+        verbose_name_plural = _("llistes de material")
+        ordering = ["name"]
+        constraints = [
+            models.CheckConstraint(condition=~Q(name=""), name="equipment_list_name"),
+            models.CheckConstraint(
+                condition=Q(based_on__isnull=True) | ~Q(based_on=models.F("id")),
+                name="equipment_list_not_own_base",
+            ),
+        ]
+
+    def __str__(self):
+        return self.name
+
+
+class EquipmentListLine(models.Model):
+    """Línia pròpia d'una llista. Les que rep de la llista de què parteix no s'hi copien: les
+    ajunta `lists.effective_lines`."""
+
+    equipment_list = models.ForeignKey(
+        EquipmentList, on_delete=models.CASCADE, related_name="lines", verbose_name=_("llista")
+    )
+    equipment_type = models.ForeignKey(
+        EquipmentType, on_delete=models.PROTECT, related_name="+", verbose_name=_("tipus")
+    )
+    is_required = models.BooleanField(_("obligatori"), default=True)
+    quantity_per_participant = models.PositiveSmallIntegerField(_("quantitat per participant"))
+
+    class Meta:
+        verbose_name = _("línia d'una llista de material")
+        verbose_name_plural = _("línies de les llistes de material")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["equipment_list", "equipment_type"], name="equipment_list_line_unique"
+            ),
+            models.CheckConstraint(
+                condition=Q(quantity_per_participant__gt=0), name="equipment_list_line_quantity"
+            ),
+        ]
+
+    def __str__(self):
+        return f"{self.equipment_type} × {self.quantity_per_participant}"
+
+
+class EquipmentListDefault(models.Model):
+    """La llista per defecte d'una fitxa del catàleg o d'un tipus d'activitat del 02 (ENC-148;
+    RN-M03-17): una fila per propietari. El 03 no escriu mai als models del 02."""
+
+    equipment_list = models.ForeignKey(
+        EquipmentList, on_delete=models.PROTECT, related_name="defaults", verbose_name=_("llista")
+    )
+    catalogue_entry = models.OneToOneField(
         "activities.TrainingCatalogueEntry",
         on_delete=models.PROTECT,
         null=True,
@@ -185,35 +249,28 @@ class TypicalEquipmentTemplate(models.Model):
         related_name="+",
         verbose_name=_("fitxa del catàleg"),
     )
-    outing_type = models.ForeignKey(
+    outing_type = models.OneToOneField(
         "activities.OutingType",
         on_delete=models.PROTECT,
         null=True,
         blank=True,
         related_name="+",
-        verbose_name=_("tipus de sortida"),
+        verbose_name=_("tipus d'activitat"),
     )
-    equipment_type = models.ForeignKey(
-        EquipmentType, on_delete=models.PROTECT, related_name="+", verbose_name=_("tipus")
-    )
-    quantity_per_participant = models.PositiveSmallIntegerField(_("quantitat per participant"))
 
     class Meta:
-        verbose_name = _("material típic")
-        verbose_name_plural = _("material típic")
+        verbose_name = _("llista de material per defecte")
+        verbose_name_plural = _("llistes de material per defecte")
         constraints = [
             models.CheckConstraint(
                 condition=Q(catalogue_entry__isnull=False, outing_type__isnull=True)
                 | Q(catalogue_entry__isnull=True, outing_type__isnull=False),
-                name="typical_equipment_one_owner",
-            ),
-            models.CheckConstraint(
-                condition=Q(quantity_per_participant__gt=0), name="typical_equipment_quantity"
+                name="equipment_list_default_one_owner",
             ),
         ]
 
     def __str__(self):
-        return f"{self.equipment_type} × {self.quantity_per_participant}"
+        return f"{self.catalogue_entry or self.outing_type}: {self.equipment_list}"
 
 
 class UsageRate(models.Model):
@@ -240,8 +297,9 @@ class UsageRate(models.Model):
 
 
 class ActivityTypicalEquipment(models.Model):
-    """Material típic d'una activitat (M03-6; RN-M03-17): es copia de la plantilla en crear-la i
-    de l'original en duplicar-la. El 03 no escriu mai a l'activitat."""
+    """Material d'una activitat (M03-6; RN-M03-17): es copia de la llista per defecte en crear-la i
+    de l'original en duplicar-la. Cap línia vol dir cap material: res no segueix la llista després.
+    El 03 no escriu mai a l'activitat."""
 
     activity = models.ForeignKey(
         "activities.Activity",
@@ -252,6 +310,7 @@ class ActivityTypicalEquipment(models.Model):
     equipment_type = models.ForeignKey(
         EquipmentType, on_delete=models.PROTECT, related_name="+", verbose_name=_("tipus")
     )
+    is_required = models.BooleanField(_("obligatori"), default=True)
     quantity_per_participant = models.PositiveSmallIntegerField(_("quantitat per participant"))
 
     class Meta:

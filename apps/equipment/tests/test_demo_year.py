@@ -15,7 +15,7 @@ from apps.activities.tests.test_demo_year import APPS, PASSWORD, SECRET, TODAY
 from apps.core import demo_year
 from apps.core.models import AuditEntry, Notice
 from apps.equipment import demo_year as equipment_year
-from apps.equipment import handover
+from apps.equipment import handover, lists
 from apps.equipment.models import (
     CentreRate,
     DiveCentre,
@@ -24,7 +24,6 @@ from apps.equipment.models import (
     EquipmentNeed,
     EquipmentReview,
     RentalList,
-    TypicalEquipmentTemplate,
 )
 from apps.margins import demo_year as margins_year
 from apps.margins.models import MarginSnapshot
@@ -126,10 +125,9 @@ def test_el_lloguer_al_centre_i_l_equip_propi(year):
 
 
 def test_el_material_tipic(year):
-    lines = TypicalEquipmentTemplate.objects.all()
-    pool = lines.filter(catalogue_entry=year.get("entry", "BATEIG"))
-    sea = lines.filter(outing_type=OutingType.objects.get(name="Sortida de busseig"))
-    assert (pool.count(), sea.count()) == (8, 9)
+    pool = lists.default_lines(catalogue_entry=year.get("entry", "BATEIG"))
+    sea = lists.default_lines(outing_type=OutingType.objects.get(name="Sortida de busseig"))
+    assert (len(pool), len(sea)) == (8, 9)
 
 
 def test_el_registre_porta_la_data_dels_fets(year):

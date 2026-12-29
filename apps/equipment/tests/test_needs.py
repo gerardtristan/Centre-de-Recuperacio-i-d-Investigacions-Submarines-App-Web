@@ -10,7 +10,8 @@ from apps.activities.tests.helpers import BEFORE_DEADLINE, a_member, an_open_out
 from apps.core.models import Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.equipment import needs
-from apps.equipment.models import EquipmentNeed, EquipmentType, TypicalEquipmentTemplate
+from apps.equipment.models import EquipmentNeed, EquipmentType
+from apps.equipment.tests.helpers import default_line
 
 pytestmark = pytest.mark.django_db
 
@@ -23,11 +24,7 @@ def kind(name):
 def outing(make_admin):  # noqa: F811
     """Sortida d'immersió amb jaquet (talla), ampolla (litres) i ploms (sense mida) típics."""
     for name in ("Jaquet", "Ampolla", "Ploms"):
-        TypicalEquipmentTemplate.objects.create(
-            outing_type=OutingType.objects.get(name="Sortida de busseig"),
-            equipment_type=kind(name),
-            quantity_per_participant=1,
-        )  # fmt: skip
+        default_line(name, outing_type=OutingType.objects.get(name="Sortida de busseig"))
     return an_open_outing(make_admin(Role.Code.COURSES_MANAGER))
 
 

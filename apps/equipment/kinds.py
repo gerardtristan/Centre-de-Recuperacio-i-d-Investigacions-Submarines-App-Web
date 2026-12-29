@@ -17,9 +17,9 @@ from .models import (
     ActivityTypicalEquipment,
     EquipmentAssignment,
     EquipmentItem,
+    EquipmentListLine,
     EquipmentNeed,
     EquipmentType,
-    TypicalEquipmentTemplate,
 )
 
 CREATED = "equipment.type_created"
@@ -30,12 +30,13 @@ _GONE = (Enrolment.Status.CANCELLED, Enrolment.Status.EXPIRED)
 
 
 def in_use(kind) -> bool:
-    """Si res hi apunta: peces, assignacions, tarifes, costos, material típic o necessitats."""
+    """Si res hi apunta: peces, assignacions, tarifes, costos, el material d'una activitat o
+    necessitats. Una línia d'una llista de material no compta: no porta cap mida."""
     relations = EquipmentType._meta.get_fields(include_hidden=True)
     return any(
         relation.related_model.objects.filter(**{relation.field.name: kind}).exists()
         for relation in relations
-        if relation.one_to_many
+        if relation.one_to_many and relation.related_model is not EquipmentListLine
     )
 
 
@@ -53,7 +54,7 @@ def usage(kind) -> dict:
     return {
         "pieces": pieces.count(),
         "dated": pieces.filter(next_review_on__isnull=False).count(),
-        "templates": TypicalEquipmentTemplate.objects.filter(equipment_type=kind).count(),
+        "templates": EquipmentListLine.objects.filter(equipment_type=kind).count(),
         "activities": typical.exclude(activity__status__in=_OVER).count(),
         "asked": asked.exclude(Exists(given)).count(),
     }
