@@ -1,0 +1,57 @@
+# ENC-146 (b) · Comentaris amb fitxers a «Impacte ambiental»
+
+| Data i hora (Europa/Madrid) | Commit | Proves | CI |
+|---|---|---|---|
+| 29/12/2026 09:31 | 9fa2da7f, 315803b0 | 8.123 unitàries i 23 de navegador (les dels fitxers tocats) | [A comprovar] |
+
+**En tres línies:** a la pestanya «Impacte ambiental» d'una sortida ara s'hi pot escriure un comentari i adjuntar-hi fitxers: fotos, PDF, Word, PowerPoint, Excel i més. Serveix abans de la sortida, per repartir un plànol, i després, per desar-ne el material. Tot és intern i no surt a la web.
+
+## Què s'ha fet
+- **Un fil de comentaris** al costat dels resultats, amb qui ho ha escrit, el dia i els fitxers. Fins a 10 fitxers per comentari.
+- **Si un fitxer no val, es diu quin i per què.** No es desa res a mitges i el text escrit no es perd.
+- **Retirar un comentari** demana un motiu. Deixa de veure's i ningú no en pot tornar a obrir els fitxers, però no s'esborra res.
+- **Els PDF que ja hi havia** surten al mateix fil. Ja no hi ha un formulari a part per pujar-ne.
+- **Fora el botó «Resultats ambientals»** de la fitxa: la pestanya ja hi porta.
+
+Encàrrec: [ENC-146](../plans/millores-2026-12/lot-e.md#enc-146) (decisió [134](../decisions/134-millores-de-la-plataforma-lots-a-a-j.md)).
+
+## Decisions i perquè
+- **Qui gestiona l'activitat però no té accés als resultats** hi entra i només veu els comentaris: ni els resultats, ni les fotos, ni els documents d'abans.
+- **La junta els llegeix i n'obre els fitxers,** però no hi escriu, com amb la resta de la pestanya.
+- **El nom del fitxer només es veu al fil.** Pot portar el nom d'una persona, i per això no va al registre d'activitat ni al nom del fitxer que es baixa.
+- **El límit de 10 fitxers va al codi,** com el dels documents d'una llicència: protegeix el servidor, no és una decisió del club.
+- **Quan una persona demana les seves dades,** se li diu quins comentaris ha fet, però no el text, que pot parlar d'altres. És la pregunta [P-1335](../decisions/pendents.md).
+
+## Problemes trobats
+- **Alguns mòbils enganxen una segona foto o un vídeo al final d'un JPG,** i allà hi pot haver el lloc on s'ha fet. La neteja que ja teníem no hi arribava. Ara talla el fitxer on s'acaba la imatge, i també val per als carnets i les fotos de les sortides.
+- **Quan un fitxer es rebutjava, el menú deixava de marcar «Activitats».** Vist a les captures i corregit.
+- **28 proves de la inscripció presencial (ENC-144) donen error en aquesta base,** no per aquesta feina: busquen el tipus «Immersió», que des de l'ENC-142 es diu «Sortida de busseig».
+
+## Com se sap que funciona
+- Cada criteri de l'encàrrec té la seva prova: macros, un programa disfressat de Word, un ZIP, el motiu en retirar, el registre de cada descàrrega, la consulta de la junta i l'esborrat de les dades de qui ha escrit.
+- Una prova al navegador fa el camí sencer amb tres comptes: qui gestiona les sortides, la junta i la tresoreria.
+
+## Evidències
+- ![Abans de la sortida, sense comentaris, a 1280 px](captures/2026-12-29_0857_ENC-146c_abans-buida-1280.png)
+- ![Abans de la sortida, sense comentaris, a 390 px](captures/2026-12-29_0857_ENC-146c_abans-buida-390.png)
+- ![Amb comentaris i fitxers, a 1280 px](captures/2026-12-29_0857_ENC-146c_amb-comentaris-1280.png)
+- ![Amb comentaris i fitxers, a 390 px](captures/2026-12-29_0857_ENC-146c_amb-comentaris-390.png)
+- ![Un fitxer rebutjat, a 1280 px](captures/2026-12-29_0857_ENC-146c_fitxer-rebutjat-1280.png)
+- ![Un fitxer rebutjat, a 390 px](captures/2026-12-29_0857_ENC-146c_fitxer-rebutjat-390.png)
+- ![Retirar un comentari, a 1280 px](captures/2026-12-29_0857_ENC-146c_retira-1280.png)
+- ![Retirar un comentari, a 390 px](captures/2026-12-29_0857_ENC-146c_retira-390.png)
+- ![Només lectura, amb un compte de la junta, a 1280 px](captures/2026-12-29_0857_ENC-146c_nomes-lectura-1280.png)
+- ![Només lectura, amb un compte de la junta, a 390 px](captures/2026-12-29_0857_ENC-146c_nomes-lectura-390.png)
+- ![Només el fil, amb un compte de tresoreria, a 1280 px](captures/2026-12-29_0857_ENC-146c_nomes-fil-1280.png)
+- ![Només el fil, amb un compte de tresoreria, a 390 px](captures/2026-12-29_0857_ENC-146c_nomes-fil-390.png)
+  *29/12/2026 08:57 (Europa/Madrid) · entorn de proves, dades inventades · commit 315803b0*
+- Sortida de proves · commit 315803b0 · executada el 29/12/2026 en local (PostgreSQL 16):
+  ```
+  $ pytest -q (activitats, plantilles, permisos, RGPD i fitxers)
+  8123 passed, 28 errors
+  $ pytest -m e2e (medi ambient, fotos, fil, crear i cursos)
+  23 passed
+  ```
+
+## Termes nous
+Cap.
