@@ -595,7 +595,9 @@ MAP = {
     "test_dades_propies_enc164.py": (
         "apps/activities/custom_fields.py",
         "apps/activities/views/custom_fields.py",
+        "templates/activities/activity_form.html",
         "templates/activities/custom_fields.html",
+        "templates/activities/environment_results.html",
     ),
     "test_activitats_cataleg.py": (
         "apps/activities/views/admin_catalogue.py",

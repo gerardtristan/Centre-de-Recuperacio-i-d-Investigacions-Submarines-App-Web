@@ -117,6 +117,50 @@ def _keep(queryset, model, pk):
     return (queryset | model.objects.filter(pk=pk)).distinct() if pk else queryset
 
 
+CUSTOM = "propi_"  # el nom dels camps de les dades pròpies: «propi_12»
+
+
+def _custom_field(field) -> forms.Field:
+    """El camp del formulari d'una dada pròpia (RN-M02-71); el servei la torna a comprovar."""
+    kinds = CustomField.Kind
+    more = {"label": field.label, "help_text": field.help_text, "required": field.required}
+    if field.kind == kinds.NUMBER:
+        return forms.DecimalField(
+            max_digits=custom_fields.MAX_DIGITS, decimal_places=custom_fields.DECIMALS,
+            localize=True, **more,
+        )  # fmt: skip
+    if field.kind == kinds.EUROS:
+        return EuroField(**more)
+    if field.kind == kinds.DATE:
+        label = more.pop("label")
+        return date_field(label, **more)
+    if field.kind in custom_fields.MAX_LENGTH:
+        widget = _text(3) if field.kind == kinds.LONG_TEXT else forms.TextInput
+        return forms.CharField(
+            max_length=custom_fields.MAX_LENGTH[field.kind], widget=widget, **more
+        )
+    options = [(option, option) for option in field.options.splitlines()]
+    if field.kind == kinds.CHOICES:
+        widget = forms.CheckboxSelectMultiple
+        return forms.MultipleChoiceField(choices=options, widget=widget, **more)
+    if field.kind == kinds.YES_NO:
+        options = list(custom_fields.YES_NO.items())
+    return forms.ChoiceField(choices=[("", "—"), *options], **more)
+
+
+def _add_custom(form, fields, values) -> None:
+    """Hi afegeix els camps, amb el valor que tenen ({id: valor})."""
+    for field in fields:
+        form.fields[f"{CUSTOM}{field.pk}"] = _custom_field(field)
+        form.initial[f"{CUSTOM}{field.pk}"] = values.get(field.pk)
+
+
+def _take_custom(data: dict) -> dict:
+    """Treu les dades pròpies de `data` i les torna com les espera el servei."""
+    names = [name for name in data if name.startswith(CUSTOM)]
+    return {int(name.removeprefix(CUSTOM)): data.pop(name) for name in names}
+
+
 COPIED_REQUIREMENT = _("Si no hi poses res, es copia de la fitxa del catàleg.")
 
 
@@ -267,6 +311,7 @@ class ActivityForm(forms.Form):
             )
         elif user is not None:
             initial = {"responsible": user.person_id}
+        typed = data if redraw else None
         if redraw:
             initial |= self._typed(data)
             data = None
@@ -333,6 +378,23 @@ class ActivityForm(forms.Form):
                 EnvironmentalProject, activity and activity.project_id,
             )  # fmt: skip
             self._ask_for(types)
+        if course or self.chosen_type:
+            self._ask_custom(typed)
+
+    def _ask_custom(self, typed) -> None:
+        """Les dades pròpies de la fitxa que toquen al tipus i al subtipus triats (RN-M02-71)."""
+        subtype = None
+        if "subtype" in self.fields:
+            try:
+                subtype = self.fields["subtype"].clean(self["subtype"].value())
+            except ValidationError:
+                pass  # l'error surt al camp
+        held = custom_fields.initial(self.activity, custom_fields.ACTIVITY) if self.activity else {}
+        fields = custom_fields.asked(custom_fields.ACTIVITY, self.chosen_type, subtype)
+        _add_custom(self, fields, held)
+        for name in self.fields.keys() & (typed or {}).keys():  # el que ja s'havia escrit
+            if name.startswith(CUSTOM):
+                self.initial[name] = self.fields[name].widget.value_from_datadict(typed, {}, name)
 
     def _typed(self, data) -> dict:
         """El que s'ha escrit als camps que es veien (els del tipus `camps_de`), sense validar."""
@@ -403,6 +465,7 @@ class ActivityForm(forms.Form):
         if self.chosen_type and self.activity:
             data |= {n: v for n, v in NOT_ASKED.items() if n in hidden_fields(self.chosen_type)}
         data["required_specialities"] = list(data.get("required_specialities") or ())
+        data["custom"] = _take_custom(data)
         return data
 
 
@@ -914,7 +977,8 @@ class BlockForm(forms.Form):
 
 class EnvironmentalResultForm(forms.Form):
     """Resultats d'una sortida de medi ambient (T-M02-20b; S-M02-14). Els quilos, amb fins a tres
-    decimals, es desen en grams; `environment.record_results` ho torna a comprovar."""
+    decimals, es desen en grams; `environment.record_results` ho torna a comprovar. Hi ha també les
+    dades pròpies del club que toquen a l'activitat (RN-M02-71)."""
 
     kilos = forms.DecimalField(
         label=_("Residus recollits (kg)"), required=False, min_value=0, max_digits=9,
@@ -929,8 +993,17 @@ class EnvironmentalResultForm(forms.Form):
         widget=forms.Textarea(attrs={"rows": 3}),
     )  # fmt: skip
 
+    def __init__(self, data=None, *, activity, initial=None):
+        super().__init__(data, initial=initial)
+        fields = custom_fields.asked_of(activity, custom_fields.RESULTS)
+        _add_custom(self, fields, custom_fields.initial(activity, custom_fields.RESULTS))
+
+    def custom(self):
+        return [field for field in self if field.name.startswith(CUSTOM)]
+
     def service_data(self) -> dict:
         kilos = self.cleaned_data["kilos"]
         grams = None if kilos is None else int(kilos * 1000)
         return {"waste_grams": grams, "species": self.cleaned_data["species"],
-                "observations": self.cleaned_data["observations"]}  # fmt: skip
+                "observations": self.cleaned_data["observations"],
+                "custom": _take_custom(dict(self.cleaned_data))}  # fmt: skip

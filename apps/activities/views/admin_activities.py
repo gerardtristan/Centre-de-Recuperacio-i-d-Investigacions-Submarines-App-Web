@@ -37,6 +37,7 @@ from .. import (
     cancellation,
     closing,
     comments,
+    custom_fields,
     duplicate,
     enrolment,
     material_cost,
@@ -515,6 +516,7 @@ def _detail(
     context = {
         "activity": activity,
         "type_label": traits.label(activity),
+        "custom": custom_fields.shown(activity, custom_fields.ACTIVITY),  # RN-M02-71
         "has": traits.of(activity),  # RN-M02-70: el que no té no surt
         "price_member": money.price(activity.price_member_cents),
         "price_non_member": money.price(activity.price_non_member_cents),

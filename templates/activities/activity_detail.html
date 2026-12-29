@@ -104,6 +104,8 @@
       <div><dt>{% translate "Persona responsable" %}</dt><dd>{{ activity.responsible }}</dd></div>
       <div><dt>{% translate "Departament" %}</dt><dd>{{ activity.department.name }}</dd></div>
       {% if activity.forecast_url %}<div><dt>{% translate "Previsió marítima" %}</dt><dd><a href="{{ activity.forecast_url }}" rel="noopener noreferrer">{% translate "Obre la previsió" %}</a></dd></div>{% endif %}
+      {% for field, text in custom %}<div><dt>{{ field.name }}</dt><dd>{{ text|linebreaksbr|default:"—" }}</dd></div>
+      {% endfor %}
     </dl>
     {% if activity.description %}<p>{{ activity.description|linebreaksbr }}</p>{% endif %}
     {% if standard %}

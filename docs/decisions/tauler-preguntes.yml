@@ -431,6 +431,16 @@ opcions:
       exemple), la bona és la C: avisa sense aturar ningú.
     data: 2026-12-29
 
+  P-1346:
+    opcions:
+      A: "No: val el que desa l'última persona, i el que hi havia queda al registre d'activitat."
+      B: "Sí: no es desa, i la pantalla diu que algú ho ha canviat i ensenya el que hi ha ara."
+    recomanada: B
+    perque: >-
+      És poc probable que dues persones apuntin els mateixos resultats alhora, i res no es perd del tot. Però qui desa
+      no sap que ha tapat el que ha escrit una altra persona. Afecta tots els resultats, no només les dades pròpies.
+    data: 2026-12-29
+
 noves:
   P-444:
     opcions:

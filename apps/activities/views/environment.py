@@ -37,7 +37,7 @@ from apps.core.permissions import permission_required, require_perm
 from apps.members import services as people
 from apps.members.roster import to_csv
 
-from .. import comments, environment, environment_photos, research_documents, states
+from .. import comments, custom_fields, environment, environment_photos, research_documents, states
 from ..forms import EnvironmentalResultForm
 from ..models import (
     Activity,
@@ -187,7 +187,7 @@ def results_view(request, pk):
     if request.method == "GET":
         return _tab(request, activity)
     require_perm(request, ENVIRONMENT, write=True)
-    form = EnvironmentalResultForm(request.POST)
+    form = EnvironmentalResultForm(request.POST, activity=activity)
     if form.is_valid():
         try:
             environment.record_results(
@@ -224,9 +224,10 @@ def _results(request, activity, form) -> dict:
             grams = result.waste_grams
             initial = {"kilos": None if grams is None else Decimal(grams) / 1000,
                        "species": result.species, "observations": result.observations}  # fmt: skip
-        form = EnvironmentalResultForm(initial=initial)
+        form = EnvironmentalResultForm(activity=activity, initial=initial)
     context = {
         "result": result,
+        "custom": custom_fields.shown(activity, custom_fields.RESULTS),
         "kilos": environment.kilos(result.waste_grams) if result else "",
         "form": form,
         "not_yet": not environment.can_record(activity),

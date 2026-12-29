@@ -5,22 +5,37 @@ res, als resultats de medi ambient o a la fitxa de les activitats.
   amb el valor anterior. No s'esborren: es desactiven.
 - **Amb algun valor desat**, no canvien de tipus de dada, d'unitat ni de lloc (P-1343): una suma no
   barreja mai unitats i ningú no passa a veure el que no podia. Tampoc no perden cap opció triada.
-- Són internes: no surten a la web, ni als correus, ni al dashboard.
+- **Els valors** (`save`) es desen amb els resultats o amb la fitxa, dins de la seva transacció, que
+  ja ha comprovat el permís (AC14 o AC7) i ha bloquejat l'activitat. Un camp desactivat, o que ja no
+  és d'aquell tipus, no es demana, però el valor que té es continua veient (`shown`).
+- Són internes: no surten a la web, ni als correus, ni al dashboard. Com les observacions, no són a
+  les dades d'una persona (`privacy.py`): no s'hi escriuen persones.
 """
+
+import datetime
+from decimal import Decimal
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Q
+from django.utils.dateformat import format as format_date
+from django.utils.formats import number_format
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _lazy
 
-from apps.core import audit
+from apps.core import audit, money
 
 from . import catalogue, permissions
-from .models import CustomField, OutingType
+from .models import CustomField, CustomFieldValue, OutingType
 
 K = CustomField.Kind
 RESULTS, ACTIVITY = CustomField.Place.RESULTS, CustomField.Place.ACTIVITY
 LISTS = (K.CHOICE, K.CHOICES)
 FIELDS = ("name", "help_text", "kind", "unit", "options", "shown_in", "required", "order")
+COLUMNS = {K.NUMBER: "number", K.EUROS: "cents"}  # els altres, al text
+YES_NO = {"yes": _lazy("Sí"), "no": _lazy("No")}
+MAX_LENGTH = {K.TEXT: 200, K.LONG_TEXT: 2000}
+MAX_DIGITS, DECIMALS = 12, 3  # com la columna
 FIXED = ("kind", "unit", "shown_in")  # amb valors, no canvien
 
 
@@ -93,3 +108,139 @@ def update(field, *, by, outing_types, subtypes, request=None, **data) -> list[s
         catalogue.ENTRY_UPDATED, actor=by, target=locked, changes=changes, request=request
     )
     return sorted(changes)
+
+
+# --- Els valors -----------------------------------------------------------------------------------
+
+
+def asked(shown_in, outing_type=None, subtype=None):
+    """Els camps que es demanen a una activitat d'aquest tipus i subtipus (cap, si és un curs)."""
+    scope = Q(outing_types=None, subtypes=None)
+    if outing_type:
+        scope |= Q(outing_types=outing_type)
+    if subtype:
+        scope |= Q(subtypes=subtype)
+    return CustomField.objects.filter(scope, active=True, shown_in=shown_in).distinct()
+
+
+def asked_of(activity, shown_in):
+    return asked(shown_in, activity.outing_type, activity.subtype)
+
+
+def raw(value):
+    """El que hi ha desat: `Decimal`, cèntims o text; sense fila, `None`."""
+    return value and getattr(value, COLUMNS.get(value.field.kind, "text"))
+
+
+def _check(field, value):
+    """El valor tal com es desa, o `None` si no n'hi ha."""
+    if value in (None, "", []):
+        return None
+    kind, valid = field.kind, True
+    if kind == K.NUMBER:
+        valid = isinstance(value, Decimal) and value.is_finite()
+        valid = valid and abs(value) < 10 ** (MAX_DIGITS - DECIMALS)
+        valid = valid and value == round(value, DECIMALS)
+    elif kind == K.EUROS:
+        valid = catalogue._cents(value) <= money.MAX_CENTS
+    elif kind == K.DATE:
+        valid = isinstance(value, datetime.date) and not isinstance(value, datetime.datetime)
+        value = value.isoformat() if valid else value
+    elif kind == K.YES_NO:
+        valid = value in YES_NO
+    elif kind in LISTS:
+        chosen = value if isinstance(value, list) else [value]
+        options = field.options.splitlines()
+        valid = set(chosen) <= set(options) and (kind == K.CHOICES or len(chosen) == 1)
+        value = "\n".join(option for option in options if option in chosen)
+    else:
+        value = value.strip()
+        valid = len(value) <= MAX_LENGTH[kind]
+    if not valid:
+        raise ValidationError(_("«%(name)s» té un valor que no val.") % {"name": field.name})
+    return value if value != "" else None
+
+
+def save(activity, shown_in, values: dict, *, by, action, request=None) -> bool:
+    """Desa els valors ({id del camp: valor}); torna si n'ha canviat cap. El que no hi ve es queda
+    com és. S'ha de cridar amb l'activitat bloquejada i el permís comprovat."""
+    # Bloquejats: ningú no en pot canviar el tipus ni les opcions fins que acabem.
+    fields = CustomField.objects.filter(
+        pk__in=asked_of(activity, shown_in).values("pk"), active=True, shown_in=shown_in
+    )
+    fields = {field.pk: field for field in fields.select_for_update().order_by("pk")}
+    if set(values) - set(fields):
+        raise ValidationError(_("Hi ha una dada que no es demana en aquesta activitat."))
+    held = {v.field_id: raw(v) for v in _values(activity, shown_in)}
+    new = {pk: _check(fields[pk], value) for pk, value in values.items()}
+    if missing := [
+        f.name for pk, f in fields.items() if f.required and new.get(pk, held.get(pk)) is None
+    ]:
+        raise ValidationError(_("Falten dades obligatòries: %(fields)s.")
+                              % {"fields": ", ".join(missing)})  # fmt: skip
+    changes = {pk: (held.get(pk), value) for pk, value in new.items() if held.get(pk) != value}
+    for pk, (_old, value) in changes.items():
+        if value is None:
+            activity.custom_values.filter(field=pk).delete()
+        else:
+            column = COLUMNS.get(fields[pk].kind, "text")
+            activity.custom_values.update_or_create(field=fields[pk], defaults={column: value})
+    audit.record_changes(
+        action, actor=by, target=activity, request=request,
+        changes={f"custom_field_{pk}": tuple(map(_logged, pair)) for pk, pair in changes.items()},
+    )  # fmt: skip
+    return bool(changes)
+
+
+def _logged(value):
+    """Un nombre va al registre com a text («12.5»): el JSON no té decimals exactes."""
+    return format(value.normalize(), "f") if isinstance(value, Decimal) else value
+
+
+def _values(activity, shown_in):
+    return activity.custom_values.filter(field__shown_in=shown_in).select_related("field")
+
+
+def display(field, value) -> str:
+    """El valor (`raw`) o la suma, com es llegeix; sense valor, buit."""
+    if value is None:
+        return ""
+    if field.kind == K.NUMBER:
+        text = number_format(value.normalize(), force_grouping=True)
+        return f"{text} {field.unit}".strip()
+    if field.kind == K.EUROS:
+        return money.euros(value)
+    if field.kind == K.YES_NO:
+        return str(YES_NO[value])
+    if field.kind == K.DATE:
+        return format_date(datetime.date.fromisoformat(value), "d/m/Y")
+    return ", ".join(value.splitlines()) if field.kind in LISTS else value
+
+
+def shown(activity, shown_in) -> list[tuple]:
+    """(camp, text) per llegir: el que es demana i el que té valor encara que ja no es demani."""
+    values = {
+        value.field: display(value.field, raw(value)) for value in _values(activity, shown_in)
+    }
+    fields = {*asked_of(activity, shown_in), *values}
+    return [(f, values.get(f, "")) for f in sorted(fields, key=lambda f: (f.order, f.name))]
+
+
+def initial(activity, shown_in) -> dict:
+    """{id del camp: valor} per omplir el formulari."""
+    found = {}
+    for each in _values(activity, shown_in):
+        value = raw(each)
+        if each.field.kind == K.NUMBER:
+            value = Decimal(_logged(value))
+        found[each.field_id] = value.splitlines() if each.field.kind == K.CHOICES else value
+    return found
+
+
+def copy(original, new) -> None:
+    """Duplicar (criteri 7): els de la fitxa que encara es demanen; els dels resultats, no."""
+    CustomFieldValue.objects.bulk_create(
+        CustomFieldValue(activity=new, field_id=v.field_id, number=v.number, cents=v.cents,
+                         text=v.text)
+        for v in original.custom_values.filter(field__in=asked_of(new, ACTIVITY))
+    )  # fmt: skip

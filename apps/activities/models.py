@@ -1166,6 +1166,11 @@ class CustomField(models.Model):
     def __str__(self):
         return self.name
 
+    @property
+    def label(self) -> str:
+        """El nom amb la unitat: «Superfície netejada (m²)»."""
+        return f"{self.name} ({self.unit})" if self.unit else self.name
+
 
 class CustomFieldValue(models.Model):
     """El valor d'una dada pròpia en una activitat, a la columna del seu tipus: un nombre, un import
