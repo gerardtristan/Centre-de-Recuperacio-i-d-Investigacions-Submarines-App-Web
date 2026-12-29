@@ -115,6 +115,11 @@ def test_a_requested_licence_and_the_administration(
         page.goto(f"{base}/{ADMIN}/{path}")
         expect(now(page)).to_contain_text(stage)
         expect(page.locator(".recorregut-accio")).to_have_count(0)
+        # Sense res que s'esperi, la targeta no deixa la columna dreta buida
+        widths = page.locator(".recorregut").first.evaluate(
+            "card => [card.offsetWidth, card.parentElement.clientWidth]"
+        )
+        assert widths[0] == widths[1], (path, widths)
         review(shot)
 
 
