@@ -227,15 +227,17 @@ opcions:
 
   P-1306:
     opcions:
-      A: "No: cal el paper signat, i se'n desa la data."
+      A: "No: cal el paper signat de la versió vigent de la política, i se'n desa la data."
       B: "Sí: l'accepta en activar el compte des de la invitació; fins llavors, la inscripció surt marcada."
       C: "Sí, i la pot acceptar també des de l'enllaç per pagar, per a qui no crea el compte."
+      D: "No, com A, però també val un paper d'una versió anterior de la política."
     recomanada: A
     perque: >-
       Fins ara, qui atén marcava una casella en nom de la persona. El paper amb la data és nou, de
       l'ENC-144: així el club no accepta res per ningú, però sense paper no es pot inscriure al taulell cap
       no soci nou. B demana canviar la pàgina de la invitació i decidir què passa si la persona no crea mai
-      el compte; es pot afegir després sense tocar cap inscripció feta.
+      el compte; es pot afegir després sense tocar cap inscripció feta. D estalvia tornar a signar quan canvia
+      la política, però la persona hauria signat un text que ja no és el que s'aplica.
     data: 2026-12-29
 
   P-1298:

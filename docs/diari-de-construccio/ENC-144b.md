@@ -3,6 +3,7 @@
 | Data i hora (Europa/Madrid) | Commit | Proves | CI |
 |---|---|---|---|
 | 29/12/2026 05:20 | de0c5c1b (a), 445bb6cb (b) | 1.021 unitàries i 25 de navegador (les dels fitxers tocats) | [A comprovar] |
+| 29/12/2026 06:45 | 249c6441 (b, arreglos de la revisió) | 2.851 unitàries i 4 de navegador (les dels fitxers tocats) | [A comprovar] |
 
 **En tres línies:** qui atén al club inscriu una persona en quatre passos: qui és, quin material porta o necessita, les opcions i un resum. No es desa res fins que ho confirma. Si l'activitat és plena, li ofereix la llista d'espera.
 
@@ -31,15 +32,35 @@ Regla: [RN-M02-11 i RN-M02-35](../planning.md#M02-7-regles). Encàrrec: [ENC-144
 - `test_inscripcio_per_passos_enc144.py`: el mateix resultat que des del web, tornar enrere sense perdre res, res desat abans de confirmar, plena, un canvi de preu o de places a mig fer, i dues pulsacions alhora amb una sola persona i una sola inscripció.
 - `test_convidats_menors_enc025.py`: el representant.
 
+## Arreglos després de la revisió
+Una revisió independent hi va trobar vuit coses. De cada una es va escriure primer la prova, que fallava, i després l'arreglo.
+
+- **Un número escrit a mà ja no ensenya qui és ningú.** Només es pot triar una persona que la cerca hagi ensenyat a la mateixa sessió. Abans, provar números deia el nom i si calia representant.
+- **El representant és el de la persona triada.** En canviar un menor per un altre, el formulari conservava la tutora i l'autorització del primer.
+- **«Crea un no soci» comença de zero.** Corregir una dada conserva la resta. Si en canvien dues o més de les que diuen qui és (nom, cognoms, data de naixement), és una altra persona.
+- **Dues pestanyes no es barregen.** Si l'esborrany ja no és el de la pàgina, avisa i no desa res.
+- **Un esborrany ja confirmat que torna no fa cap altra inscripció.** El registre d'activitat guarda de quin esborrany surt cada una.
+- **El paper signat ha de ser de la versió vigent de la política.** Si val un d'anterior és un dubte nou, a la [P-1306](../decisions/pendents.md).
+- **Si l'activitat es tanca a mig fer**, l'esborrany s'esborra.
+- **El resum diu qui és i on aniran els correus** abans de confirmar: data de naixement, representant i correu. El correu de qui ja té fitxa surt tapat (`m***@…`), perquè qui atén no té accés a les seves dades de contacte.
+
+**Límit conegut:** dos germans bessons amb els mateixos cognoms només es diferencien pel nom. Si s'escriu l'un damunt de l'altre, es conserva el material del primer; amb «Crea un no soci» comença de zero.
+
 ## Evidències
 ![Material, 1280 px](captures/2026-12-29_0515_ENC-144b_material-1280.png)
 ![Material, 390 px](captures/2026-12-29_0515_ENC-144b_material-390.png)
 ![Resum d'una activitat plena, 1280 px](captures/2026-12-29_0516_ENC-144b_resum-plena-1280.png)
 
-*29/12/2026 05:16 (Europa/Madrid) · local, dades inventades · commit 445bb6cb*
+*29/12/2026 05:16 (Europa/Madrid) · local, dades inventades · commit 445bb6cb; el resum, del 29/12/2026 06:41, commit 249c6441*
 
 Sortida de proves · commit 445bb6cb · executada el 29/12/2026 en local (PostgreSQL 16):
 ```
 1021 passed   (activitats i les que hi tenen a veure)
 25 passed     (navegador)
+```
+Després dels arreglos · commit 249c6441 · executada el 29/12/2026 en local:
+```
+8 failed, 18 passed   (les proves noves, abans dels arreglos)
+2851 passed           (activitats i les que hi tenen a veure)
+4 passed              (navegador, inscripció)
 ```
