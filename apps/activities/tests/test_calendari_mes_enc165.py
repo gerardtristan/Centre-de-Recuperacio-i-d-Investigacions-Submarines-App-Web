@@ -48,7 +48,8 @@ def test_each_activity_once_on_its_day_with_its_status(staff, manager, pool):
 
     html = page(staff, MONTH)
     assert "Del 14/06 al 11/07/2027" in html and html.count("data-dia=") == 28
-    assert html.count(">Curs llarg</a>") == 1 and "Una suspesa" not in html and "Una altra" not in html
+    assert html.count(">Curs llarg</a>") == 1
+    assert "Una suspesa" not in html and "Una altra" not in html
     first = cell(html, MONDAY)
     assert "Festiu" in first and "Curs llarg" in first and "○</span> Esborrany" in first
     assert "■</span> Plena" in first and "✓</span> Feta" in first
