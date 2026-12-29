@@ -21,6 +21,9 @@ def test_the_grid(page, live_server, builder, member, settings, review):
     page.set_viewport_size({"width": 1280, "height": 900})
     settle(page)
     assert len({round(cells.nth(i).bounding_box()["y"]) for i in range(cells.count())}) == 1
+    # amb els botons, les cinc columnes continuen cabent sense desplaçar la graella
+    grid = page.locator(".graella-material")
+    assert grid.evaluate("g => g.scrollWidth <= g.clientWidth")
     for width in (390, 320):
         page.set_viewport_size({"width": width, "height": 844})
         settle(page)

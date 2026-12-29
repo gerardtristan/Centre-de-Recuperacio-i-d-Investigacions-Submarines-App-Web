@@ -15,8 +15,9 @@ def _row(name, *cells, note=""):
             "estat": state,
             "detall": detail,
             "url": "" if state in ("propi", "no_demanat") else "#",
+            **(extra[0] if extra else {}),
         }
-        for kind, (state, detail) in zip(TYPES, cells, strict=True)
+        for kind, (state, detail, *extra) in zip(TYPES, cells, strict=True)
     ]
     return {"nom": name, "url": "#", "nota": note, "celles": celles}
 
@@ -24,6 +25,9 @@ def _row(name, *cells, note=""):
 OWN = ("propi", "")
 NOT_ASKED = ("no_demanat", "")
 ONE = ("centre", _("1 unitat"))
+DELIVER = {"accio": {"text": _("Lliura"), "url": "#"}}
+TAKE_BACK = {"accio": {"text": _("Retorna"), "url": "#"}}
+BLOCKED = {"alerta": True, "nota": _("en revisió")}
 
 CONTEXT = {
     "graella": {
@@ -34,21 +38,21 @@ CONTEXT = {
         ],
         "tipus": [{"nom": name} for name in TYPES],
         "files": [
-            _row("Teresa Roca Vidal", OWN, OWN, OWN, ("club", "ORD-02"), NOT_ASKED),
+            _row("Teresa Roca Vidal", OWN, OWN, OWN, ("club", "ORD-02", TAKE_BACK), NOT_ASKED),
             _row(
                 "Dolors Arnau Peris",
-                ("club", "NEO-04 · M"),
+                ("club", "NEO-04 · M", DELIVER),
                 ("centre", _("talla M")),
                 ONE,
                 OWN,
-                ("club", "LLA-01"),
+                ("club", "LLA-01", DELIVER),
             ),
             _row(
                 "Emma Batalla Vives",
                 ("per_assignar", _("talla S")),
                 ("centre", _("talla S")),
                 ONE,
-                ("club", "ORD-05"),
+                ("club", "ORD-05", BLOCKED),
                 NOT_ASKED,
             ),
             _row(
@@ -63,3 +67,5 @@ CONTEXT = {
         ],
     }
 }
+for number, row in enumerate(CONTEXT["graella"]["files"], 1):
+    row["id"] = number
