@@ -8,7 +8,7 @@ from django.db import IntegrityError, transaction
 
 from apps.activities import extensions
 from apps.activities.models import Activity, Place
-from apps.activities.tests.helpers import outing_data
+from apps.activities.tests.helpers import outing_data, without_busseig
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.equipment import costs
 from apps.equipment.models import (
@@ -37,7 +37,8 @@ def place(admin):
 
 @pytest.fixture
 def activity(place):
-    return Activity.objects.create(**outing_data(place))  # sortida d'un dia (14/6/2027)
+    # Una sortida d'un dia (14/6/2027), sense material.
+    return without_busseig(Activity.objects.create(**outing_data(place)))
 
 
 def suit():
