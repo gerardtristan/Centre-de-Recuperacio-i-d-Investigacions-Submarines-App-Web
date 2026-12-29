@@ -5,10 +5,11 @@
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
-    <p class="etiqueta-seccio">{% translate "Material dels participants" %}</p>
+    <p class="etiqueta-seccio">{{ type_label }}</p>
     <h1>{{ activity.title }}</h1>
     <p class="text-2">{{ activity.starts_on|date:"d/m/Y" }}{% if activity.ends_on != activity.starts_on %} – {{ activity.ends_on|date:"d/m/Y" }}{% endif %} · {{ activity.get_status_display }}</p>
   </header>
+  {% include "activities/_pestanyes_activitat.html" %}
   {% mode_consulta activity %}
   {% include "activities/_missatges.html" %}
   {% if can_rent %}<div class="accions"><a class="boto" href="{% url 'administration:equipment_rental_list' activity.pk %}">{% translate "Llista de lloguer" %}</a></div>{% endif %}

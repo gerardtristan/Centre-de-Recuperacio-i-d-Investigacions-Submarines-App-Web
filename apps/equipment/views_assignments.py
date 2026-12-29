@@ -25,6 +25,7 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods
 
+from apps.activities import tabs, traits
 from apps.activities.models import Activity, Enrolment
 from apps.core.money import EuroField
 from apps.core.permissions import has_perm, request_permissions
@@ -291,6 +292,8 @@ def activity_assignments_view(request, activity_id):
         "can_rent": can_rent,
         "can_see_price": has_perm(request.user, STUDENT_PRICE, activity, permissions=perms),
         "status": A,
+        "type_label": traits.label(activity),
+        "tabs": tabs.of(request.user, activity, "equipment_activity_assignments"),
     }
     return render(request, "equipment/activity_assignments.html", context)
 

@@ -485,6 +485,7 @@ MAP = {
         "apps/activities/views/environment.py",
         "templates/activities/environment_results.html",
         "templates/activities/_pestanyes_activitat.html",  # ENC-146
+        "apps/activities/tabs.py",  # ENC-150
         "templates/activities/project_detail.html",
         "templates/activities/_project_status.html",  # ENC-108
         "apps/activities/research_documents.py",  # P-545
