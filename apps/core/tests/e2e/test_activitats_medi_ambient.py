@@ -139,7 +139,7 @@ def test_the_tab_of_an_activity_before_and_after_the_day(
     day = timezone.localdate() + datetime.timedelta(days=20)
     outing = an_outing(
         manager, title="Cens inventat a la Llosa",
-        outing_type=OutingType.objects.get(name="Medi ambient"),
+        outing_type=OutingType.objects.get(name="Sortida de medi ambient"),
         subtype=EnvironmentalSubtype.objects.get(name="Neteja"),
     )  # fmt: skip
     row = Activity.objects.filter(pk=outing.pk)
