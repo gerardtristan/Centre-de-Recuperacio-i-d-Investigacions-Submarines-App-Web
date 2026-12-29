@@ -5,6 +5,7 @@
   <div><dt>{% translate "Altres ingressos directes" %}</dt><dd><span class="import">{{ lines.other_income }}</span></dd></div>
   <div><dt>{% translate "Costos directes" %}</dt><dd><span class="import">{{ lines.costs }}</span></dd></div>
   {% for name, amount in lines.categories %}<div><dt>{% blocktranslate %}· {{ name }}{% endblocktranslate %}</dt><dd><span class="import">{{ amount }}</span></dd></div>{% endfor %}
+  {% if lines.rental %}<div><dt>{% translate "· Lloguer de material" %}</dt><dd><span class="import">{{ lines.rental }}</span></dd></div>{% endif %}
   <div><dt>{% translate "Cost de material" %}</dt><dd><span class="import">{{ lines.material }}</span></dd></div>
   <div><dt>{% translate "Marge" %}</dt><dd><span class="import">{{ lines.margin }}</span>{% if lines.negative %} <span class="estat estat-error"><span aria-hidden="true">✕</span> {% translate "Pèrdua" %}</span>{% endif %}</dd></div>
   <div><dt>{% translate "Percentatge" %}</dt><dd>{% if lines.pct %}{{ lines.pct }} %{% else %}—{% endif %}</dd></div>

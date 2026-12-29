@@ -15,7 +15,7 @@ AFTER = [("equipment", "0016_equipment_lists")]
 MONEY = {"price_member_cents": 0, "price_non_member_cents": 0}
 
 
-ACTIVITIES = ("activities", "0053_custom_fields")  # els models del 02, tal com són aleshores
+ACTIVITIES = ("activities", "0054_remove_material_cost")  # els models del 02, tal com són aleshores
 
 
 def _migrate(target):
