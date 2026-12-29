@@ -4,7 +4,6 @@ de `typical` ho tornen a comprovar i deixen el registre amb el valor anterior.""
 
 from django import forms
 from django.contrib import messages
-from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
@@ -20,7 +19,7 @@ from apps.core.permissions import has_perm, require_perm
 
 from . import typical
 from .access import TYPICAL, allowed
-from .line_form import LinesForm
+from .line_form import LinesForm, saved
 from .models import ActivityTypicalEquipment, EquipmentList
 
 
@@ -60,21 +59,23 @@ def activity_typical_view(request, pk):
     )
     post = request.POST if request.method == "POST" else None
     require_perm(request, TYPICAL, activity, write=post is not None)
-    lines = typical.activity_lines(activity)
-    form = ActivityLinesForm(post, request=request, lines=lines)
-    if form.is_valid():
-        try:
-            with transaction.atomic():
-                typical.set_activity_lines(activity, form.changes(), by=request.user)
-                if chosen := form.cleaned_data["llista_nova"]:
-                    typical.add_list(activity, chosen, by=request.user)
-        except ValidationError as error:
-            form.add_error(None, error)
-        else:
-            messages.success(request, _("Material de l'activitat desat."))
-            response = redirect("administration:equipment_activity_typical", activity.pk)
-            response.status_code = 303
-            return response
+    with transaction.atomic():
+        if post is not None:  # abans de llegir les línies: el que es compara és el que es desa
+            Activity.objects.select_for_update().get(pk=activity.pk)
+        lines = typical.activity_lines(activity)
+        form = ActivityLinesForm(post, request=request, lines=lines)
+
+        def save():
+            typical.set_activity_lines(activity, form.changes(), by=request.user)
+            if chosen := form.cleaned_data["llista_nova"]:
+                typical.add_list(activity, chosen, by=request.user)
+
+        done = saved(form, save)
+    if done:
+        messages.success(request, _("Material de l'activitat desat."))
+        response = redirect("administration:equipment_activity_typical", activity.pk)
+        response.status_code = 303
+        return response
     editable = states.is_editable(activity)
     context = {
         "activity": activity,

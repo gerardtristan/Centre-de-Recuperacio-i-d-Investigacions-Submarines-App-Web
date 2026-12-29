@@ -1022,8 +1022,9 @@ Peces: `equipment/_llista_material.html` amb `llista` (cal `material.css`) i `co
 
 - **Llista:** les llistes a un costat (la triada, amb `aria-current` i fons fosc) i, a l'altre, «Parteix de» i una línia per material: què és, quantitat i d'on ve. A 390 px, les llistes a dalt i cada línia apilada.
 - **Línia pròpia:** «Obligatori / Opcional» (`segmentat`), la quantitat i «Treu». **Línia heretada:** només es llegeix (pastilla «● Obligatori» o «○ Opcional») i porta l'enllaç a la llista d'on ve; no té «Treu», perquè una llista filla les rep totes (decisió 138).
-- **Fila nova:** «Afegeix material» demana una fila a sota de l'última, sense sortir de la pantalla.
-- **En inscriure's:** a cada obligatori, «El porto / El necessito» amb la talla o els litres; a cada opcional, la casella «el vull» (i la talla a sota, si en té). Amb `sense_preu`, cap import. La fan servir la inscripció presencial (§6.47) i la del soci.
+- **Fila nova:** «Afegeix material» demana una fila a sota de l'última, sense sortir de la pantalla. Amb un error, `fila_nova` torna el que s'havia escrit (`triat`, `obligatori` i `quantitat`).
+- **`vistos` (opcional):** `[{nom, valor}]`, camps amagats amb el que s'ha ensenyat; el servidor hi veu si una altra persona ho ha canviat mentrestant.
+- **En inscriure's:** a cada obligatori, «El porto / El necessito» amb la talla o els litres; a cada opcional, la casella «en vull», que val per a noms en singular i en plural (i la talla a sota, si en té). Amb `sense_preu`, cap import. La fan servir la inscripció presencial (§6.47) i la del soci.
 - **Buit:** «Encara no hi ha cap llista.», «Aquesta llista encara no té material.» o «Aquesta activitat no demana cap material.» **Carregant:** la pinta el servidor. **Error:** `avis avis-error` a dalt (un cercle entre llistes, un repetit) i, en inscriure's, a la fila.
 - **Permisos:** sense `pot_editar` no surt cap camp ni cap botó. La peça no és cap control: el servidor ho torna a comprovar.
 

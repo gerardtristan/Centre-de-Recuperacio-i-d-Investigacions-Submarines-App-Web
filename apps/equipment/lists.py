@@ -24,7 +24,7 @@ from .inventory import lock_codes
 from .models import EquipmentList, EquipmentListDefault, EquipmentListLine, EquipmentType
 
 CHANGED = "equipment.typical_template_changed"
-MAX_QUANTITY = 99  # per participant; la peça `equipment/_llista_material.html` en diu el mateix
+MAX_QUANTITY = 100  # per participant; la peça `equipment/_llista_material.html` en diu el mateix
 NOT_DIVING = gettext_lazy("Aquest tipus no és de busseig: no porta material.")
 
 
