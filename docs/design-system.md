@@ -922,7 +922,7 @@ Una sola finestra (`<dialog>`, `templates/core/_dialeg.html` i `static/js/dialeg
 | Hojaldre: la finestra de sota s'enfonsa | `dialeg-enfonsat` (§6.39) | en obrir la segona finestra (`--m-rapid`) |
 
 - Tots són només CSS: sense JavaScript hi són igual, i amb el moviment reduït `tokens.css` els atura.
-- **Els gestos, per mirar-los** (`/en-construccio/recursos-comparacio/`): els nostres, funcionant. No s'hi posa cap captura dels originals: el repositori és públic (el propietari, 27/12/2026). Cap recurs es dona per fet fins que el propietari l'hi ha vist i ha dit que sí.
+- **Els gestos, per mirar-los** (`/en-construccio/recursos-comparacio/`): els nostres, funcionant. No s'hi posa cap captura dels originals: el repositori és públic (el propietari, 27/12/2026). Cap recurs es dona per fet fins que el propietari l'hi ha vist i ha dit que sí. Acceptats: Solapas, Trámite i Teletipo (decisió 135); Retorno (28/12/2026); Recoveco i Hojaldre (decisió 137).
 - **Buit, carregant i error:** els de la peça on el gest viu; el gest no n'afegeix cap.
 
 ### 6.41 La barra del soci recorda on eres (Retorno, ENC-174)
@@ -935,6 +935,31 @@ Adaptació del recurs Retorno damunt del Ramillete (§6.12), per a l'àrea del s
 - **Estats.** Buit: al principi de l'apartat no hi ha fletxa. Carregant: el botó tocat diu `aria-busy` mentre es comprova que la pantalla desada encara s'obre. Error: si ja no s'obre, s'obre el principi de l'apartat.
 - **Formulari a mitges:** abans de marxar amb la barra o la fletxa, la finestra comuna (§6.39) ho pregunta.
 - **Sense JavaScript** no canvia res. No s'hi mou res, per tant el moviment reduït no hi afegeix cap cas.
+
+### 6.42 «Com va»: el recorregut (ENC-172, decisió 134)
+
+Del recurs Taller: en quin punt ets, què s'ha fet i quan, què ve ara i què s'espera de tu. Dibuix: `design/wireframes/millores-2026-12/i_recorregut.png`. Mostra, amb dades inventades: `/en-construccio/recorregut/`.
+
+- **Peça:** `templates/members/_recorregut.html` amb `recorregut`: `etapes` (`titol`, `estat` `feta`, `ara`, `pendent` o `rebutjada`, `data` i `detall`) i, si s'espera res, `accio_text`, `accio_url` i `accio_detall` (opcional). `recorregut.titol` (si no, «Com va») i `id` són opcionals.
+- **Què es veu:** primer «Esperem una cosa teva», una `targeta` amb la barra daurada i un `boto-principal`; després la línia de Tramite en vertical (`tramite historial-estats recorregut-etapes`, §6.13): ✓ i línia verda a les fetes, el número a la d'ara (la marca plena amb l'accent, amb «Ara» i `aria-current="step"`) i a les pendents (línia clara), i ✕ amb «Rebutjada» en paraules. La data, a la dreta del nom.
+- **Lector de pantalla:** cada etapa diu «Etapa 3 de 6, ara».
+- **A la pàgina:** dins de `recorregut-pagina`, quan el cos fa 56rem o més el recorregut va a l'esquerra i la resta a la dreta; si no, una columna amb l'acció a dalt.
+- **Estats:** buit (sense etapes ni acció), no surt res; carregant, no n'hi ha: la pinta el servidor; rebutjada, el motiu va a `detall` i què es pot fer, a l'acció; després d'una etapa rebutjada no se n'envien de pendents.
+- **Límits:** la peça no calcula res. Una etapa només surt feta si el servidor la té feta, i no porta notes internes ni qui l'ha revisada.
+
+### 6.43 El calendari de l'administració: setmana, xocs i dia (ENC-165 a, decisió 134)
+
+Recursos Horario, Solape i Asueto. Mostra, amb dades inventades: `/en-construccio/calendari-administracio/`. Cal `horario.css` al bloc `estils`.
+
+| Peça | Què és | Buit |
+|---|---|---|
+| `core/calendari/_setmana.html` (`setmana`) | una entrada per dia, que porta al dia. Quan el cos fa 52rem o més, graella de dilluns a diumenge amb la targeta compacta (sense instructors, que són al dia); si no, un dia sota l'altre. El dia tancat porta el motiu | «Cap sessió» a cada dia sense |
+| `core/calendari/_xocs.html` (`xocs`) | un `avis avis-avis` amb quants n'hi ha i, per a cadascun, qui o què, quan i les sessions | no surt |
+| `core/calendari/_dia.html` (`dia`) | les sessions del dia amb qui hi ha, quants inscrits (els noms, a l'activitat), els xocs i «Canvia qui la dona»; a sota, el material que surt i torna | «Aquest dia no hi ha cap sessió.» i «Res» |
+
+- **Tipus:** `xip tipus-curs` o `xip tipus-activitat`, sempre amb el nom: el color no és l'únic senyal. Els xocs es diuen amb «! Xoc», a més de la vora.
+- **Carregant** i **error:** les pinta el servidor; no hi ha cap estat propi.
+- **Permisos:** la peça només pinta el que rep. Qui no en pot canviar l'instructor no rep `reassigna_url`, i sense permís de material no rep `material`.
 
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.

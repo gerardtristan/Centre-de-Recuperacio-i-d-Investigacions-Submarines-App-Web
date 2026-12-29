@@ -422,3 +422,17 @@ def test_enc_116_the_keeper_takes_out_a_wrong_assignment(
     page.get_by_label("Motiu").fill("Porta el seu (inventat).")
     page.get_by_role("button", name="Treu-la").click()
     expect(page.get_by_role("row", name="Benet")).to_contain_text("Sense material assignat")
+
+    # MAN-86 (decisió 137): l'avís es queda fins que el centre té una llista nova.
+    page.goto(f"{live_server.url}{reverse('administration:equipment_assignments')}")
+    expect(page.get_by_role("row", name=activity.title)).to_contain_text("Avisa el centre")
+    review("material-treu-lloguer-llistat")
+    page.get_by_role("link", name=f"Material de {activity.title}").click()
+    page.get_by_role("link", name="Llista de lloguer").click()
+    expect(page.get_by_text("S'ha tret material que aquest centre ja té")).to_be_visible()
+    review("material-treu-lloguer-avisa")
+    page.get_by_role("button", name="Genera la llista: Centre inventat").click()
+    expect(page.get_by_text("Aquest centre no té cap lloguer")).to_be_visible()
+    page.get_by_role("button", name="Marca-la enviada").click()
+    expect(page.get_by_text("Llista marcada com a enviada.")).to_be_visible()
+    expect(page.get_by_text("Avisa el centre.")).to_have_count(0)

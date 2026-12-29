@@ -1,0 +1,15 @@
+{% extends "base_admin.html" %}
+{% load i18n static %}
+{% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/horario.css' %}">{% endblock %}
+{% block content %}
+  {# ENC-165 (a) (design-system §6.43): les peces del calendari amb dades inventades. En construcció: cap enllaç no porta enlloc i res no es desa. #}
+  <section class="en-construccio-bloc calendari-administracio" aria-describedby="ec-calendari-admin">
+    {% include "_en_construccio.html" with id="ec-calendari-admin" %}
+    <h1>{{ screen_title }}</h1>
+    {% include "core/calendari/_xocs.html" %}
+    {% include "core/calendari/_setmana.html" %}
+    {% include "core/calendari/_dia.html" %}
+  </section>
+{% endblock %}

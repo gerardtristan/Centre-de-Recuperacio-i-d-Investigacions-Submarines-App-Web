@@ -47,6 +47,11 @@ def a_guest(**fields):
     return Person.objects.create(origin="guest", **fields)
 
 
+def five_weeks_later():
+    past = timezone.now() - datetime.timedelta(weeks=5)
+    AccountInvitation.objects.update(created_at=past, expires_at=past + invitations.VALIDITY)
+
+
 def sent(to=EMAIL):
     send_new_invitations()
     return OutgoingEmail.objects.filter(template=TEMPLATE, to_address=to)
@@ -70,13 +75,47 @@ def test_1_two_activities_the_same_day_send_one_invitation(manager, outing):
 
 
 @pytest.mark.django_db
-def test_1_an_unused_invitation_is_not_sent_again_weeks_later(manager, outing):
+def test_p_1288_once_the_last_one_has_expired_a_new_enrolment_sends_another(manager, outing):
+    """P-1288 B (decisió 137): mai dues de vigents alhora."""
     person = a_guest()
     invitations.create(person)
-    past = timezone.now() - datetime.timedelta(weeks=5)
-    AccountInvitation.objects.update(created_at=past, expires_at=past + invitations.VALIDITY)
     guests.enrol_existing(outing, person.pk, by=manager)
-    assert not sent().exists()  # P-1288: es torna a enviar a mà, des de la fitxa
+    assert not sent().exists()  # la primera encara val
+    five_weeks_later()
+    other = an_open_outing(manager, title="Una altra", open_to_non_members=True)
+    guests.enrol_existing(other, person.pk, by=manager)
+    third = an_open_outing(manager, title="La tercera", open_to_non_members=True)
+    guests.enrol_existing(third, person.pk, by=manager)
+    assert sent().count() == 1
+    now = timezone.now()
+    live = AccountInvitation.objects.filter(invalidated_at=None, used_at=None, expires_at__gt=now)
+    assert live.count() == 1 and AccountInvitation.objects.count() == 2
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("field", ["invalidated_at", "used_at"])
+def test_p_1288_one_no_longer_good_counts_until_its_date(manager, outing, field):
+    person = a_guest()
+    invitations.create(person)
+    AccountInvitation.objects.update(**{field: timezone.now()})
+    guests.enrol_existing(outing, person.pk, by=manager)
+    assert not sent().exists()
+
+
+@pytest.mark.django_db
+def test_p_1288_the_exclusions_are_the_same_after_it_expires(manager, outing):
+    born = timezone.localdate() - datetime.timedelta(days=365 * 10)
+    child, shared, with_account = (a_guest(first_name=n) for n in ("Ona", "Berta", "Cesc"))
+    for person in (child, shared, with_account):
+        invitations.create(person)
+    five_weeks_later()
+    Person.objects.filter(pk=child.pk).update(contact_email="ona@example.org", birth_date=born)
+    Person.objects.filter(pk=with_account.pk).update(contact_email="cesc@example.org")
+    Account.objects.create_personal(with_account, "cesc@example.org", PASSWORD)
+    a_guest(first_name="Un altre")  # el mateix correu que la Berta
+    for person in (child, shared, with_account):
+        tasks.invite_new(person.pk)
+    assert not OutgoingEmail.objects.filter(template=TEMPLATE).exists()
 
 
 class TestAtTheSameTime(CommittedDataTestCase):
@@ -97,6 +136,9 @@ class TestAtTheSameTime(CommittedDataTestCase):
         assert Enrolment.objects.count() == 2
         run_together([lambda: tasks.invite_new(person.pk)] * 4)
         assert sent().count() == 1
+        five_weeks_later()  # P-1288 B: caducada, quatre feines alhora n'envien una altra, no quatre
+        run_together([lambda: tasks.invite_new(person.pk)] * 4)
+        assert sent().count() == 2
 
 
 @pytest.mark.django_db

@@ -121,8 +121,9 @@ def _positive(value, message) -> int:
     return value
 
 
-def _clean(data: dict) -> dict:
-    """Valida i normalitza els camps comuns que hi hagi a `data` (crear i editar)."""
+def _clean(data: dict, *, department=None) -> dict:
+    """Valida i normalitza els camps comuns que hi hagi a `data` (crear i editar). `department`: el
+    que l'activitat ja té, que s'hi queda encara que ara estigui desactivat (MAN-85)."""
     out = dict(data)
     for name in _TEXT_FIELDS:
         if name in out:
@@ -171,8 +172,8 @@ def _clean(data: dict) -> dict:
         if not isinstance(person, Person) or person.status != Person.Status.ACTIVE:
             raise ValidationError(_("Cal triar la persona responsable de l'activitat."))
     if "department" in out:
-        department = out["department"]
-        if not isinstance(department, Department) or not department.active:
+        chosen = out["department"]
+        if not isinstance(chosen, Department) or not (chosen.active or chosen == department):
             raise ValidationError(_("Cal triar un departament actiu."))
     if "forecast_url" in out:
         out["forecast_url"] = (out["forecast_url"] or "").strip()
@@ -436,7 +437,7 @@ def update_activity(
         value = fields.get(name)
         if value is not None and not isinstance(value, _FOREIGN_KEYS[name]):
             raise ValidationError(_("El subtipus o el projecte no és vàlid."))
-    fields = _clean(fields)
+    fields = _clean(fields, department=locked.department)
     places = fields.get("max_places", locked.max_places)
     if places < locked.max_places and places < (taken := enrolment.occupied(locked)):  # L-M02-03
         raise ValidationError(
@@ -471,7 +472,7 @@ def update_activity(
         for name in (*EDITABLE_FIELDS[locked.kind], *STANDARD_FIELDS)
     }
     _check_dates(merged["starts_on"], merged["ends_on"], merged["registration_closes_at"])
-    if {"cost_centre", "department"} & set(fields):
+    if any(merged[name] != getattr(locked, name) for name in ("cost_centre", "department")):
         _check_cost_centre(merged["cost_centre"], merged["department"])
     if locked.kind == Activity.Kind.OUTING and {"outing_type", "subtype", "project"} & set(fields):
         catalogue.check_outing_classification(

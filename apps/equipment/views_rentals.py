@@ -4,13 +4,15 @@
   (l'instructor, les seves sessions); sense, «no trobat».
 - Veure la pàgina no genera res. «Genera la llista» i «Descarrega el CSV» en generen una (el
   contingut no es desa: només l'empremta, qui i quan). Cap nom: número d'inscripció i inicials.
-- Si l'activitat s'ha cancel·lat i ja s'havia enviat una llista, la pàgina demana avisar el centre
-  (RN-M03-22).
+- Si l'activitat s'ha cancel·lat i ja s'havia enviat una llista, o si se n'ha tret material que el
+  centre ja té a la llista (MAN-86), la pàgina demana avisar-lo (RN-M03-22). En el segon cas, se li
+  pot generar la llista nova encara que hagi quedat buida: en marcar-la enviada, l'avís marxa.
 - El CSV és el de `rentals.to_csv`, protegit contra fórmules. La impressió és la del navegador.
 """
 
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.db import models
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
@@ -46,7 +48,11 @@ def rental_list_view(request, activity_id):
     perms = request_permissions(request)
     if not has_perm(request.user, rentals.MANAGE, activity, write=True, permissions=perms):
         raise Http404
-    centres = _centres(activity)
+    centres, to_warn = _centres(activity), rentals.centres_to_warn(activity)
+    cancelled = activity.status == Activity.Status.CANCELLED
+    if to_warn and not cancelled:
+        kept = models.Q(pk__in=centres) | models.Q(pk__in=[centre.pk for centre in to_warn])
+        centres = DiveCentre.objects.filter(kept).order_by("name")
     content = None
     post = request.POST
     if "csv" in post or "genera" in post:
@@ -76,6 +82,7 @@ def rental_list_view(request, activity_id):
             "centre", "generated_by", "sent_by"
         ),
         "unsent": {row.pk for row in rentals.unsent(activity)},
-        "to_warn": rentals.centres_to_warn(activity),
+        "to_warn": to_warn,
+        "cancelled": cancelled,
     }
     return render(request, "equipment/rental_list.html", context)

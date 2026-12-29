@@ -220,7 +220,9 @@ class ActivityForm(forms.Form):
             del self.fields[name]
         keep = activity.responsible_id if activity else None
         self.fields["responsible"].queryset = _keep(responsible_people(), Person, keep)
-        self.fields["department"].queryset = Department.objects.filter(active=True)
+        self.fields["department"].queryset = _keep(
+            Department.objects.filter(active=True), Department, activity and activity.department_id
+        )
         place = self.fields["place"]
         place.queryset = _keep(
             Place.objects.filter(active=True), Place, activity and activity.place_id

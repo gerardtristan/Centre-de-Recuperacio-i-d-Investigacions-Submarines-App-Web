@@ -7,7 +7,8 @@
 - `to_csv(content)`: CSV per enviar pel canal del club, protegit contra fórmules.
 - `mark_sent(rental_list, by=…)`: «enviada», una sola vegada.
 - `centres_to_warn(activity)`: si l'activitat s'ha cancel·lat, els centres que ja tenien la llista
-  (RN-M03-22; L-M03-05; CA-M03-22). El que cobrin per la cancel·lació no es cobra als
+  (RN-M03-22; L-M03-05; CA-M03-22); si no, els que hi tenen material que ja no cal (`removed`;
+  MAN-86). El que cobrin per la cancel·lació no es cobra als
   participants: és una despesa de l'activitat al 09.
 """
 
@@ -18,16 +19,18 @@ import json
 from dataclasses import dataclass
 
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.db import models, transaction
+from django.db.models.functions import Cast
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
 from apps.activities.models import Activity
 from apps.core import audit
+from apps.core.models import AuditEntry
 
 from .access import require
 from .costs import rentals_for
-from .models import DiveCentre, EquipmentNeed, RentalList
+from .models import DiveCentre, EquipmentAssignment, EquipmentNeed, RentalList
 
 MANAGE = "equipment.rental_lists.manage"  # MT9
 GENERATED = "equipment.rental_list_generated"
@@ -111,10 +114,31 @@ def mark_sent(rental_list, *, by, now=None) -> RentalList:
     return row
 
 
+def removed():
+    """Els lloguers trets que encara són a la darrera llista enviada al seu centre (MAN-86): hi eren
+    quan es va generar i s'han cancel·lat després, a mà o perquè s'ha cancel·lat la inscripció o la
+    classe. Quan es va treure cadascun ho diu el registre d'activitat. Deixen de sortir quan
+    s'envia una llista nova, que ja no els porta."""
+    cancelled = EquipmentAssignment.Status.CANCELLED
+    last = RentalList.objects.filter(
+        activity=models.OuterRef("activity"), centre=models.OuterRef("centre"),
+        sent_at__isnull=False,
+    ).order_by("-generated_at", "-pk")  # fmt: skip
+    taken_out = AuditEntry.objects.filter(
+        target_type=EquipmentAssignment._meta.label_lower,
+        target_id=Cast(models.OuterRef("pk"), models.CharField()),
+        field="status", new_value=cancelled, created_at__gt=models.OuterRef("listed_at"),
+    )  # fmt: skip
+    rows = EquipmentAssignment.objects.filter(status=cancelled, centre__isnull=False)
+    rows = rows.annotate(listed_at=models.Subquery(last.values("generated_at")[:1]))
+    return rows.filter(models.Exists(taken_out), created_at__lte=models.F("listed_at"))
+
+
 def centres_to_warn(activity) -> list[DiveCentre]:
-    if activity.status != Activity.Status.CANCELLED:
-        return []
-    sent = RentalList.objects.filter(activity=activity, sent_at__isnull=False)
+    if activity.status == Activity.Status.CANCELLED:
+        sent = RentalList.objects.filter(activity=activity, sent_at__isnull=False)
+    else:
+        sent = removed().filter(activity=activity)
     return list(DiveCentre.objects.filter(pk__in=sent.values("centre_id")).order_by("name"))
 
 

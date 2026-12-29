@@ -5,6 +5,7 @@ import datetime
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.models import Account
 from apps.accounts.security import AREA_PERSONAL
@@ -16,6 +17,7 @@ from apps.members.models import LicenceRecord, Member
 from apps.members.tests.test_admissions import a_type
 
 URL = reverse("licences:mine")
+NEXT_YEAR = f"{timezone.localdate().year + 1}-12-31"
 PASSWORD = "contrasenya-de-proves-1954"  # noqa: S105 (dada inventada de proves)
 
 
@@ -85,7 +87,7 @@ def test_a_non_member_gets_no_offer_while_the_option_is_off(client_of, member, p
 
 def test_declare_an_existing_one(client_of, member, priced):
     account, client = client_of()
-    data = {"j-tipus": priced.pk, "j-numero": "F-31", "j-venciment": "2099-12-31", "declara": "1"}
+    data = {"j-tipus": priced.pk, "j-numero": "F-31", "j-venciment": NEXT_YEAR, "declara": "1"}
     response = client.post(URL, data, follow=True)
     licence = Licence.objects.get(person=account.person)
     assert (licence.origin, licence.status, licence.federation_number) == (
@@ -107,7 +109,7 @@ def test_the_one_waiting_for_its_date_cannot_be_registered_again(client_of, memb
         licence_type=priced.name, issued_on=datetime.date(2026, 1, 10), source="cluber",
     )  # fmt: skip
     assert client.get(URL).content.decode().count(note) == 1  # al bloc «Ja en tinc una»
-    data = {"j-tipus": priced.pk, "j-numero": "F-31", "j-venciment": "2099-12-31", "declara": "1"}
+    data = {"j-tipus": priced.pk, "j-numero": "F-31", "j-venciment": NEXT_YEAR, "declara": "1"}
     html = client.post(URL, data).content.decode()
     assert html.count(note) == 2  # i l'error del formulari
     assert not Licence.objects.exists()

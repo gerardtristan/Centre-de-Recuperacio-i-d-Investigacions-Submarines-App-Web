@@ -7,7 +7,7 @@
   vista. Sense permís, «no trobat». Ningú no ho fa amb el seu propi soci (S-M01-22): l'intent
   queda registrat.
 - Validació de dates: `expires_on ≥ issued_on` quan hi ha data (addenda de la 058); la base de
-  dades ho torna a comprovar (`licencerecord_expires_after_issue`).
+  dades ho torna a comprovar (`licencerecord_expires_after_issue`). I no massa lluny (`too_far`).
 - Registre d'activitat: una entrada per camp, amb el valor anterior.
 - Res s'esborra (RN-M01-36). Els registres nous tenen l'origen `manual`; corregir-ne un de Cluber
   no en canvia l'origen ni el lot.
@@ -34,7 +34,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from apps.accounts.models import Account
-from apps.core import audit
+from apps.core import audit, business_settings
 from apps.core.models import Person
 from apps.core.permissions import effective_permissions, has_perm
 
@@ -49,6 +49,7 @@ from .services import (
 
 MANAGE = "members.licence_record.manage"  # P19
 DECLARE = "licences.declare_existing"  # LC3: el codi, sense importar el 06 (052)
+EXPIRY_MAX_YEARS = "licences.expiry_max_years"  # VC-86, del 06
 ADDED = "members.licence_record.added"
 CORRECTED = "members.licence_record.corrected"
 OWN_MEMBER = _("És el teu soci: no pots canviar-ne la llicència des de l'administració.")
@@ -105,6 +106,19 @@ def _is_date(value) -> bool:
     return isinstance(value, datetime.date) and not isinstance(value, datetime.datetime)
 
 
+def too_far(expires_on, today=None) -> str:
+    """RN-M06-14 (P-1285 B): el missatge si una caducitat que escriu una persona és d'aquí a més
+    anys que els de l'ajust; si no, buit. El 06 també el fa servir."""
+    today = today or timezone.localdate()
+    years = business_settings.get(EXPIRY_MAX_YEARS)
+    moved = (expires_on.year - years, expires_on.month, expires_on.day)
+    if moved <= (today.year, today.month, today.day):
+        return ""
+    return _("Repassa la data de caducitat: no pot ser d'aquí a més de %(years)s anys.") % {
+        "years": years
+    }
+
+
 def _clean(licence_type, issued_on, expires_on, *, expires_optional=False):
     licence_type = (licence_type or "").strip()
     if not licence_type:
@@ -120,6 +134,8 @@ def _clean(licence_type, issued_on, expires_on, *, expires_optional=False):
         raise ValidationError(EXPIRES_REQUIRED)
     elif expires_on < issued_on:
         raise ValidationError(EXPIRES_BEFORE_ISSUE)
+    elif message := too_far(expires_on):
+        raise ValidationError(message)
     return licence_type
 
 

@@ -100,8 +100,7 @@ def _activities(request, who, vis, perms, shown):
         return None
     if not vis.full:
         found = found.filter(activity__responsible=request.user.person)
-    found = list(found)
-    return {"rows": found[:shown], "total": len(found)}
+    return shared._enrolments(found, shown)
 
 
 def _payments(request, who, vis, perms, shown):
