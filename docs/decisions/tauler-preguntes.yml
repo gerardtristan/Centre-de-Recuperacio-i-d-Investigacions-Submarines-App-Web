@@ -498,7 +498,46 @@ opcions:
       La graella ja diu «1 de 2», i és estrany que la mateixa pantalla ho doni per pendent i el tancament per bo. Amb la
       B, una activitat antiga amb unitats de menys pot demanar un repàs abans de tancar-la.
     data: 2026-12-29
-
+  P-1359:
+    opcions:
+      A: "No: la pantalla li diu que escrigui al club, i ho canvia qui porta el material."
+      B: "Sí, amb un avís a la pantalla. Qui porta el material ho veu quan mira la graella."
+      C: "Sí, i qui porta el material en rep un correu."
+    recomanada: A
+    perque: >-
+      Si ja hi ha una peça apartada, o el centre ja té la llista, algú ha de fer alguna cosa. Amb l'A, qui porta el
+      material sempre ho sap, perquè ho canvia ell mateix. La C també ho resol, però amb més correus.
+    data: 2026-12-29
+  P-1360:
+    opcions:
+      A: "No: ho demanen al club, i ho canvia qui porta el material. Un menor amb compte propi sí que ho canvia ell mateix, com s'inscriu."
+      B: "El convidat sí, amb un enllaç segur; el representant d'un menor, no."
+      C: "Tots dos, amb un enllaç segur al correu que va donar cadascú."
+      D: "No, i un menor amb compte propi tampoc: ho demana al club."
+    recomanada: A
+    perque: >-
+      Són pocs casos, i un enllaç nou obre dades d'una altra persona a qui tingui el correu. Un menor que ja es pot
+      inscriure sol també pot dir quina talla porta. Es pot canviar més endavant si el club rep moltes peticions.
+    data: 2026-12-29
+  P-1361:
+    opcions:
+      A: "Sí, amb el text proposat: una regla nova del M03 i un pas més a «Necessitats a la inscripció»."
+      B: "No: el pla es queda com és, i val el que diu l'encàrrec."
+    recomanada: A
+    perque: >-
+      La plataforma ja ho fa. Sense la regla escrita, qui llegeixi el pla no sabrà qui pot canviar el material ni fins
+      quan. És només text i no canvia cap funció.
+    data: 2026-12-29
+  P-1362:
+    opcions:
+      A: "Ningú, fins que la inscripció es confirma. La pantalla li diu que escrigui al club."
+      B: "Qui porta el material: la graella també ensenya les inscripcions pendents de pagament i les places ofertes."
+      C: "El mateix participant: per a ell, el termini no compta fins que la inscripció és confirmada."
+    recomanada: A
+    perque: >-
+      Són pocs dies i pocs casos, i qui no té la plaça confirmada encara no necessita cap peça. Quan es confirma, ja surt
+      a la graella. La B hi afegeix gent que potser no hi anirà.
+    data: 2026-12-29
   P-1364:
     opcions:
       A: "El cost del material per totes les places i cap ingrés, amb una frase que ho explica."

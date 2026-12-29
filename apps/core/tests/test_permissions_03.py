@@ -68,6 +68,7 @@ SETTINGS = {
     "settings.edit.equipment.usage_rates": (_, _, _, _, Y, _, Y, _, _),  # AJ03-3, VC-28
     # AJ03-4, T-M03-11: interruptor del càrrec del lloguer (P-662).
     "settings.edit.equipment.rental_charges_enabled": (_, _, _, _, Y, _, Y, _, _),
+    "settings.edit.equipment.needs_edit_until_days": (_, _, _, Y, _, _, Y, _, _),  # AJ03-5, VC-88
 }
 SETTINGS_CELLS = [
     (code, role, row[i]) for code, row in SETTINGS.items() for i, role in enumerate(ROLES)

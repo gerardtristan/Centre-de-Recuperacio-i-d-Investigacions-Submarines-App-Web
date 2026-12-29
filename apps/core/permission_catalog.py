@@ -1882,6 +1882,13 @@ PERMISSIONS: tuple[Permission, ...] = (
         initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
     ),
+    _perm(  # decisió 134 (ENC-150, criteri 3; VC-88)
+        "settings.edit.equipment.needs_edit_until_days",
+        "AJ03-5",
+        _("Dies abans de l'activitat fins als quals el participant canvia el material que demana"),
+        requires=("settings.section.equipment",),
+        initial={R.EQUIPMENT_MANAGER: _ALL, R.ADMINISTRATOR: _ALL},
+    ),
     # Facturació (09; T-M09-26): VC-34 l'activa l'administrador per decisió de la junta, quan es
     # responguin la P-02 i la P-47 (RN-M09-19).
     _perm(

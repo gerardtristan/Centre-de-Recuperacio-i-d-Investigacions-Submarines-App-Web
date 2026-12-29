@@ -703,7 +703,10 @@ MAP = {
         "apps/equipment/bulk.py",
         "apps/equipment/usage_rates.py",  # ENC-151
         "apps/equipment/rental_charges.py",
+        "apps/equipment/need_changes.py",
+        "apps/equipment/detail.py",
         "apps/equipment/admin_urls.py",
+        "apps/equipment/urls.py",
         "templates/equipment/*",
     ),
     "test_material_centres.py": (
