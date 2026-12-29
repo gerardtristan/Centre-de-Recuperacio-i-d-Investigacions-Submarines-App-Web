@@ -683,7 +683,14 @@ def test_the_copy_does_not_say_who_wrote_it_and_keeps_the_title():
     book.save(out)
     manager = f"<Properties><Company>Club</Company><Manager>{author}</Manager></Properties>"
     word = ooxml(  # el full de dins és el d'un gràfic
-        extra=[("docProps/app.xml", manager), ("word/embeddings/full.xlsx", out.getvalue())]
+        extra=[
+            ("docProps/app.xml", manager),
+            (
+                "package/services/metadata/core-properties/0a1b.psmdcp",
+                f"<c:coreProperties><dc:creator>{author}</dc:creator></c:coreProperties>",
+            ),
+            ("word/embeddings/full.xlsx", out.getvalue()),
+        ]
     )
     meta = "".join(
         f"<{tag}>{author}</{tag}>" for tag in ("dc:creator", "meta:initial-creator", "dc:title")
