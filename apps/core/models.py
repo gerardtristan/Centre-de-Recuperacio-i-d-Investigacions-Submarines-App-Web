@@ -1113,6 +1113,7 @@ class PrivateFile(models.Model):
         # T-M09A-20b: la resolució de l'organisme sobre una sol·licitud d'ajut (P-1040).
         GRANT_RESOLUTION = "grant_resolution", _("Resolució d'un ajut")
         LICENCE_DOCUMENT = "licence_document", _("Document d'una llicència")  # ENC-134
+        ACTIVITY_FILE = "activity_file", _("Fitxer d'un comentari d'una activitat")  # ENC-146
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     storage_key = models.CharField(_("clau a l'emmagatzematge"), max_length=100, unique=True)
@@ -1151,6 +1152,7 @@ class PrivateFile(models.Model):
                         "research_document",
                         "grant_resolution",
                         "licence_document",
+                        "activity_file",
                     ]
                 ),
                 name="private_file_kind_valid",
