@@ -1,41 +1,130 @@
-"""Cost de material estàndard d'una activitat, per participant (T-M03-27; RN-M03-25; CA-M03-24).
-El 02 el copia a l'activitat com a cost de material previst (RN-M02-43); no crea cap assignació
-ni cap càrrec. La fórmula és una proposta [A validar: tresorer].
+"""Quant costa el material d'una activitat. Lectura: cap funció no crea assignacions ni càrrecs.
 
-Es registra al 02 com a calculador (`extensions.register_material_cost_calculator`)."""
+- `forecast_material_cost`: el **previst** (RN-M09-06; ENC-149), per al marge previst del 09.
+- `activity_material_cost`: el **real**, el de les assignacions (RN-M03-07 a 10).
+- `standard_material_cost`: el cost d'una unitat de cada línia, per participant (RN-M03-25). La
+  fórmula és una proposta [A validar: tresorer]."""
 
+from collections import Counter
 from dataclasses import dataclass, field
 
-from .centres import rate_on
-from .models import EquipmentAssignment, UsageRate
+from apps.activities import states, traits
+from apps.activities.models import Enrolment
+
+from .centres import rates_on
+from .models import EquipmentAssignment, EquipmentNeed, EquipmentType, UsageRate
 from .places import proposed_centre
-from .typical import lines_for
+from .typical import activity_lines, lines_for
+
+# Les inscripcions que compten al marge previst: les pendents de pagament i les confirmades.
+ALIVE = (Enrolment.Status.PENDING_PAYMENT, Enrolment.Status.CONFIRMED)
 
 
 def usage_cost_on(equipment_type, on) -> int:
     """RN-M03-08: el cost d'ús per dia vigent en una data; sense cap fila, 0."""
-    rate = (
-        UsageRate.objects.filter(equipment_type=equipment_type, valid_from__lte=on)
-        .order_by("-valid_from")
-        .first()
+    return usage_costs_on([equipment_type], on).get(equipment_type.pk, 0)
+
+
+def usage_costs_on(types, on) -> dict[int, int]:
+    """El mateix per a uns quants tipus, en una consulta. Un tipus sense cap cost d'ús no hi és: no
+    és el mateix que un cost de 0 €."""
+    last = (
+        UsageRate.objects.filter(equipment_type__in=types, valid_from__lte=on)
+        .order_by("equipment_type_id", "-valid_from")
+        .distinct("equipment_type_id")
     )
-    return rate.cost_per_day_cents if rate else 0
+    return dict(last.values_list("equipment_type", "cost_per_day_cents"))
+
+
+def unit_costs(activity, types) -> tuple[dict[int, int], dict[int, int]]:
+    """RN-M03-25, per tipus i per unitat: la tarifa del centre habitual del lloc, vigent el primer
+    dia, i el cost d'ús del club × els dies. La del centre passa davant. Un tipus sense cap dels
+    dos costos no surt enlloc."""
+    centre, on = proposed_centre(activity.place), activity.starts_on
+    rates = rates_on(centre, types, on) if centre else {}
+    days = (activity.ends_on - on).days + 1
+    return (
+        {pk: rate.cost_cents for pk, rate in rates.items()},
+        {pk: cents * days for pk, cents in usage_costs_on(types, on).items()},
+    )
 
 
 def standard_material_cost(activity) -> int:
     """Per a cada línia del material típic: quantitat × preu de cost de la tarifa vigent el
     primer dia al centre habitual del lloc; si no n'hi ha, quantitat × cost d'ús del club × dies.
     Sense material típic, 0."""
-    centre = proposed_centre(activity.place)
-    days = (activity.ends_on - activity.starts_on).days + 1
-    total = 0
-    for equipment_type, quantity in lines_for(activity):
-        rate = rate_on(centre, equipment_type, activity.starts_on) if centre else None
-        if rate is not None:
-            total += quantity * rate.cost_cents
+    lines = lines_for(activity)
+    centre, club = unit_costs(activity, [kind.pk for kind, _quantity in lines])
+    unit = club | centre
+    return sum(quantity * unit.get(kind.pk, 0) for kind, quantity in lines)
+
+
+@dataclass(frozen=True)
+class MaterialForecast:
+    """El cost de material previst d'una activitat (RN-M09-06)."""
+
+    club_cents: int  # material del club
+    rental_cents: int  # lloguers, assignats o demanats: fora amb la factura (RN-M03-10)
+    missing: tuple[str, ...] = ()  # tipus sense cap cost posat: mai un zero en silenci
+    unanswered: int = 0  # participants que no han dit si porten algun material obligatori
+    places: int = 0  # encara no hi ha cap inscripció: per quantes places s'ha multiplicat
+
+    @property
+    def total_cents(self) -> int:
+        return self.club_cents + self.rental_cents
+
+
+def forecast_material_cost(activity) -> MaterialForecast:
+    """RN-M09-06. Per a cada participant i tipus, una sola font: el que té assignat; si no té res
+    assignat, el que ha dit que necessita, i si no ha contestat un obligatori, una línia com si el
+    necessités. Sense cap inscripció, els obligatoris per les places, si encara s'ha de fer."""
+    A = EquipmentAssignment
+    club = rental = places = 0
+    settled, free, open_lines = set(), set(), []
+    for row in A.objects.filter(activity=activity).exclude(status=A.Status.CANCELLED):
+        settled.add((row.enrolment_id, row.equipment_type_id))
+        if row.status == A.Status.NOT_USED:  # ja se sap que no costa res (RN-M03-09)
+            continue
+        if row.origin == A.Origin.RENTED:
+            rental += row.cost_cents
+        elif row.origin == A.Origin.CLUB:
+            club += row.cost_cents
+            if not row.cost_cents:
+                free.add(row.equipment_type_id)
+    lines = {line.equipment_type.pk: line for line in activity_lines(activity)}
+    unanswered = []
+    if traits.has(activity, "is_diving"):
+        # Un tipus desactivat no es demana ni es pot assignar (P-1085).
+        required = [pk for pk, x in lines.items() if x.is_required and x.equipment_type.active]
+        alive = Enrolment.objects.filter(activity=activity, status__in=ALIVE)
+        people = list(alive.values_list("pk", flat=True))
+        said = {
+            (need.enrolment_id, need.equipment_type_id): need.brings_own
+            for need in EquipmentNeed.objects.filter(enrolment__in=people)
+        }
+        unanswered = [
+            (who, pk) for who in people for pk in required if (who, pk) not in settled | said.keys()
+        ]
+        open_lines = [key for key, own in said.items() if not own and key not in settled]
+        open_lines += unanswered
+        if required and not people and states.is_editable(activity):
+            places = activity.max_places
+            open_lines = [(None, pk) for pk in required] * places
+    units = Counter()
+    for _who, pk in open_lines:
+        units[pk] += lines[pk].quantity_per_participant if pk in lines else 1
+    centre_costs, club_costs = unit_costs(activity, {*units, *free})
+    for pk, quantity in units.items():
+        if pk in centre_costs:
+            rental += quantity * centre_costs[pk]
         else:
-            total += quantity * usage_cost_on(equipment_type, activity.starts_on) * days
-    return total
+            club += quantity * club_costs.get(pk, 0)
+    missing = (units.keys() - centre_costs.keys() | free) - club_costs.keys()
+    names = EquipmentType.objects.filter(pk__in=missing).order_by("name")
+    return MaterialForecast(
+        club, rental, tuple(names.values_list("name", flat=True)),
+        unanswered=len({who for who, _pk in unanswered}), places=places,
+    )  # fmt: skip
 
 
 @dataclass(frozen=True)

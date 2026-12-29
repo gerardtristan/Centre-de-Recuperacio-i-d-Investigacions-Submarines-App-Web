@@ -89,4 +89,4 @@ def test_ca_m09_08_the_centre_invoice_replaces_the_estimate(medes, treasurer):
     assert margin.margin_cents == 13050 - 300 == 12750
     forecast = margins.activity_margin(medes)
     assert forecast.breakdown["rental"]["cents"] == 7800
-    assert forecast.material_cost_cents == 2450  # el real del club, no el previst del 02
+    assert forecast.material_cost_cents == 2450  # les set ampolles assignades

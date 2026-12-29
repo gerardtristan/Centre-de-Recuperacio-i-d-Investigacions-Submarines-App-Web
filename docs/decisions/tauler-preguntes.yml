@@ -461,6 +461,38 @@ opcions:
       no sap que ha tapat el que ha escrit una altra persona. Afecta tots els resultats, no només les dades pròpies.
     data: 2026-12-29
 
+  P-1364:
+    opcions:
+      A: "El cost del material per totes les places i cap ingrés, amb una frase que ho explica."
+      B: "Cost i ingressos per totes les places, al preu de soci: el marge «si s'omple»."
+      C: "Res de material fins que hi hagi la primera inscripció."
+    recomanada: B
+    perque: >-
+      Comparar el cost de deu places amb els ingressos de cap no diu si l'activitat surt a compte. Amb la B, abans de
+      publicar-la ja es veu què hi guanya el club si s'omple.
+    data: 2026-12-29
+
+  P-1365:
+    opcions:
+      A: "Compta com si el necessités, i la pantalla diu quantes persones falten per respondre."
+      B: "No compta fins que respon, i la pantalla ho diu."
+    recomanada: A
+    perque: >-
+      És la més prudent: quan arriben les respostes, el marge previst puja i no baixa. Amb la B, l'avís de marge baix
+      podria arribar tard.
+    data: 2026-12-29
+
+  P-1366:
+    opcions:
+      A: "Sí: tots els dies, del primer a l'últim, com diu la regla d'ara."
+      B: "No: només els dies amb alguna pràctica programada; si encara no n'hi ha cap, els del calendari."
+      C: "No: un sol dia per curs."
+    recomanada: B
+    perque: >-
+      El material es gasta els dies que es fa servir. Abans d'escollir-la, el responsable de material hauria de dir si
+      l'alumne es queda l'equip entre una pràctica i l'altra.
+    data: 2026-12-29
+
 noves:
   P-444:
     opcions:
