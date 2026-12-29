@@ -22,13 +22,14 @@ from apps.core.models import Setting
 from apps.core.permissions import permission_required, request_permissions
 from apps.core.quick_add import DEPARTMENT, Catalogue, offer
 
-from .. import catalogue
+from .. import catalogue, traits
 from ..forms import (
     AgencyForm,
     CataloguePriceForm,
     EntryForm,
     LevelForm,
     OutingTypeForm,
+    OutingTypeTraitsForm,
     ProjectForm,
     QuickOutingTypeForm,
     SubtypeForm,
@@ -62,7 +63,7 @@ def _quick(title, model, form, create, key, **more) -> Catalogue:
 
 
 OUTING_TYPE = _quick(
-    _("Tipus de sortida nou"), OutingType, QuickOutingTypeForm, catalogue.create_outing_type,
+    _("Tipus d'activitat nou"), OutingType, QuickOutingTypeForm, catalogue.create_outing_type,
     "outing_type",
 )  # fmt: skip
 SUBTYPE = _quick(
@@ -75,6 +76,15 @@ PROJECT = _quick(
     usable=lambda project: project.status == EnvironmentalProject.Status.ACTIVE,
 )  # fmt: skip
 LEVEL = _quick(_("Nivell nou"), CertificationLevel, LevelForm, catalogue.create_level, "level")
+
+
+LABELS = {
+    "is_diving": _("Busseig"),
+    "has_enrolment": _("Inscripció"),
+    "has_price": _("Preu"),
+    "is_environmental": _("Medi ambient"),
+    "on_web": _("Web"),
+}
 
 
 def _prices(row) -> dict:
@@ -104,11 +114,11 @@ def _attempt(request, form, action, success) -> bool:
 @permission_required(CATALOGUE, write=True)
 @require_http_methods(["GET", "POST"])
 def catalogue_view(request):
-    """Les fitxes i, a la mateixa pàgina, els tipus de sortida, els subtipus de medi ambient, els
+    """Les fitxes i, a la mateixa pàgina, els tipus d'activitat, els subtipus de medi ambient, els
     projectes (T-M02-05c), les agències (ENC-045; VC-55) i la llista de nivells (RN-M02-64):
     crear-ne, activar o desactivar tipus, subtipus, agències i nivells, acabar o tornar a obrir un
-    projecte (decisió 132) i canviar el mode de requisits d'un tipus (RN-M02-29; les sortides ja
-    creades no canvien)."""
+    projecte (decisió 132), canviar el mode de requisits d'un tipus (RN-M02-29; les activitats ja
+    creades no canvien) i, amb `?tipus=`, les seves característiques (RN-M02-70)."""
     post = request.POST if request.method == "POST" else None
     general_mode = _general_mode(request)
     forms_ = {
@@ -120,6 +130,11 @@ def catalogue_view(request):
         "agencia": AgencyForm(post if post and "nou_agencia" in post else None),
         "nivell": LevelForm(post if post and "nou_nivell" in post else None),
     }
+    if request.GET.get("tipus"):  # ENC-142 (b): el tipus que s'edita
+        pk = request.GET["tipus"]
+        edited = get_object_or_404(OutingType, pk=int(pk) if pk.isdecimal() else 0)
+        sent = post if post and "desa_tipus" in post else None
+        forms_["canvia"] = OutingTypeTraitsForm(sent, instance=edited, prefix="canvia")
     if post is not None and _post_classification(request, post, forms_):
         return see_other("administration:catalogue")
     today = timezone.localdate()
@@ -130,7 +145,10 @@ def catalogue_view(request):
     ]
     context = {
         "rows": rows,
-        "types": OutingType.objects.select_related("default_department").order_by("name"),
+        "types": [
+            {"type": kind, "traits": [LABELS[name] for name in traits.NAMES if getattr(kind, name)]}
+            for kind in OutingType.objects.select_related("default_department").order_by("name")
+        ],
         "subtypes": EnvironmentalSubtype.objects.order_by("name"),
         "projects": EnvironmentalProject.objects.select_related("department").order_by("name"),
         "project_links": can(request.user, ENVIRONMENT, write=False),  # la fitxa demana AC14
@@ -180,7 +198,7 @@ def _post_classification(request, post, forms_) -> bool:
         except ValidationError as error:
             messages.error(request, " ".join(error.messages))
         else:
-            done = _("Desat. Les sortides ja creades no canvien.")
+            done = _("Desat. Les activitats ja creades no canvien.")
             if model is CertificationAgency:
                 done = _("Desat. Les titulacions que ja la tenen no canvien.")
             messages.success(request, done)
@@ -203,8 +221,16 @@ def _post_classification(request, post, forms_) -> bool:
         except ValidationError as error:
             messages.error(request, " ".join(error.messages))
         else:
-            messages.success(request, _("Mode desat per a les sortides noves d'aquest tipus."))
+            messages.success(request, _("Mode desat per a les activitats noves d'aquest tipus."))
         return True
+    if "desa_tipus" in post and "canvia" in forms_:
+        form = forms_["canvia"]
+        chosen_type = OutingType.objects.get(pk=form.instance.pk)  # el formulari canvia el seu
+        return _attempt(
+            request, form,
+            lambda data: catalogue.set_outing_type_traits(chosen_type, **who, **data),
+            _("Tipus desat. El canvi queda al registre d'activitat."),
+        )  # fmt: skip
     actions = {
         "tipus": lambda data: catalogue.create_outing_type(**who, **data),
         "subtipus": lambda data: catalogue.create_subtype(**who, **data),

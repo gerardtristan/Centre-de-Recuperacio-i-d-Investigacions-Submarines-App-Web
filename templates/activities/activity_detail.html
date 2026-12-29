@@ -84,7 +84,7 @@
     <h2 id="dades-titol">{% translate "Dades" %}</h2>
     <dl class="dades-soci">
       {% if activity.catalogue_entry %}<div><dt>{% translate "Fitxa del catàleg" %}</dt><dd>{{ activity.catalogue_entry.name }}</dd></div>{% endif %}
-      {% if activity.outing_type %}<div><dt>{% translate "Tipus de sortida" %}</dt><dd>{{ activity.outing_type.name }}{% if activity.subtype %} · {{ activity.subtype.name }}{% endif %}</dd></div>{% endif %}
+      {% if activity.outing_type %}<div><dt>{% translate "Tipus" %}</dt><dd>{{ activity.outing_type.name }}{% if activity.subtype %} · {{ activity.subtype.name }}{% endif %}</dd></div>{% endif %}
       {% if activity.project %}<div><dt>{% translate "Projecte" %}</dt><dd>{{ activity.project.name }}</dd></div>{% endif %}
       <div><dt>{% translate "Dates" %}</dt><dd><time datetime="{{ activity.starts_on|date:'Y-m-d' }}">{{ activity.starts_on|date:"d/m/Y" }}</time>{% if activity.ends_on != activity.starts_on %} – <time datetime="{{ activity.ends_on|date:'Y-m-d' }}">{{ activity.ends_on|date:"d/m/Y" }}</time>{% endif %}</dd></div>
       <div><dt>{% translate "Data límit d'inscripció" %}</dt><dd><time datetime="{{ activity.registration_closes_at|date:'c' }}">{{ activity.registration_closes_at|date:"d/m/Y H:i" }}</time></dd></div>

@@ -83,6 +83,10 @@ def closed(_year):
 # --- Catàlegs (3.2, 3.3 i 3.6) ----------------------------------------------------------------
 
 
+# El document diu aquests dos tipus amb el nom curt que tenien abans de l'ENC-142 (b).
+SHORT_NAMES = {"Sortida de busseig": "Immersió", "Sortida de medi ambient": "Medi ambient"}
+
+
 def create_catalogue(year):
     by = year.get("admin", "cursos-demo")
     # Els cursos de gener es publiquen abans que l'instructor tingui la llicència de l'any vinent.
@@ -98,7 +102,7 @@ def create_catalogue(year):
         if "(ja hi és)" not in name:
             catalogue.create_subtype(by=by, name=name)
     for kind in OutingType.objects.all():
-        year.put("outing_type", kind.name, kind)
+        year.put("outing_type", SHORT_NAMES.get(kind.name, kind.name), kind)
     for subtype in EnvironmentalSubtype.objects.all():
         year.put("subtype", subtype.name, subtype)
     environment = year.get("department", ENVIRONMENT)

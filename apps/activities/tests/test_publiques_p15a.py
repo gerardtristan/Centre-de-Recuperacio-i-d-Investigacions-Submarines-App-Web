@@ -36,13 +36,13 @@ def detail(activity):
 
 
 def test_the_filter_says_tipus_and_the_chip_shows_the_same_field(client, manager):
-    an_open_outing(manager, title="Sortida inventada")  # tipus de sortida «Immersió»
+    an_open_outing(manager, title="Sortida inventada")  # tipus de sortida «Sortida de busseig»
     page = text(client, LIST)
     assert '<label for="filtre-tipus">Tipus</label>' in page and ">Classe<" not in page
     chips = re.findall(r'<span class="xip">([^<]*)</span>', page)
     options = re.findall(r'<option value="\w+"[^>]*>([^<]*)</option>', page)
-    assert chips == ["Sortida"] and set(chips) <= set(options)
-    assert "Immersió" not in chips
+    assert chips == ["Activitat"] and set(chips) <= set(options)
+    assert "Sortida de busseig" not in chips
 
 
 def test_the_list_shows_free_places_of_total(client, manager):
@@ -71,7 +71,9 @@ def test_the_detail_never_repeats_the_type(client, manager):
     page = text(client, detail(course))
     assert "Curs · Curs" not in page and '<p class="etiqueta-seccio">Curs</p>' in page
     outing = an_open_outing(manager)
-    assert '<p class="etiqueta-seccio">Sortida · Immersió</p>' in text(client, detail(outing))
+    assert '<p class="etiqueta-seccio">Activitat · Sortida de busseig</p>' in text(
+        client, detail(outing)
+    )
 
 
 def test_the_day_programme_has_a_single_accessible_name(client, manager):

@@ -87,7 +87,7 @@ def test_a_finished_project_is_not_chosen_for_another_outing(login_as, manager, 
     for url in (ADD_OUTING, edit_url(other)):
         assert finished not in client.get(url).context["form"].fields["project"].queryset
     data = outing_post(
-        manager, a_place(manager), outing_type=outing_type("Medi ambient").pk,
+        manager, a_place(manager), outing_type=outing_type("Sortida de medi ambient").pk,
         subtype=cleaning().pk, project=finished.pk,
     )  # fmt: skip
     assert client.post(ADD_OUTING, data).status_code == 200

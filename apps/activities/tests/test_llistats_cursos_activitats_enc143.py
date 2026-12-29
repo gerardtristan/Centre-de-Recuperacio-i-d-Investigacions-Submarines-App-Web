@@ -14,7 +14,7 @@ from apps.activities.models import OutingType, TrainingCatalogueEntry
 from apps.core.models import Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 
-from .helpers import a_course, an_entry, an_outing
+from .helpers import a_course, an_entry, an_outing, outing_type
 from .test_attendance import a_session, manager, opened  # noqa: F401 (fixture)
 from .test_comptadors_enc029 import propose
 
@@ -62,7 +62,7 @@ def test_the_new_list_asks_for_the_same_permission(login_as, make_admin, role):
 
 def test_activities_have_the_type_as_a_column_a_filter_and_an_order(desk, manager):
     dive = an_outing(manager, title="Immersió inventada")
-    other = OutingType.objects.exclude(pk=dive.outing_type_id).order_by("-name").first()
+    other = outing_type("Jornada oberta")
     an_outing(manager, title="Una altra d'inventada", outing_type=other)
     OutingType.objects.filter(pk=other.pk).update(active=False)  # el filtre el conserva
     assert titles(desk, ACTIVITIES, {"tipus": other.pk}) == ["Una altra d'inventada"]

@@ -21,7 +21,7 @@ pytestmark = pytest.mark.e2e
 def _outing(manager, title, project, year, month):
     outing = an_outing(
         manager, title=title, project=project,
-        outing_type=OutingType.objects.get(name="Medi ambient"),
+        outing_type=OutingType.objects.get(name="Sortida de medi ambient"),
         subtype=EnvironmentalSubtype.objects.get(name="Neteja"),
     )  # fmt: skip
     Activity.objects.filter(pk=outing.pk).update(

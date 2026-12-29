@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n %}
-{# T-M02-05b i 05c: catàlegs de cursos i d'especialitats, tipus de sortida, subtipus, projectes i, des de l'ENC-045, agències de titulació (AC6; RN-M02-01 i 29; CA-M02-03; VC-55). El servidor comprova AC6 a cada acció. Preus d'avui de cada fitxa; el detall, els preus nous amb data i l'historial són a la fitxa. Una fitxa no s'esborra: es desactiva. #}
+{# T-M02-05b i 05c: catàlegs de cursos i d'especialitats, tipus d'activitat, subtipus, projectes i, des de l'ENC-045, agències de titulació (AC6; RN-M02-01 i 29; CA-M02-03; VC-55). El servidor comprova AC6 a cada acció. Preus d'avui de cada fitxa; el detall, els preus nous amb data i l'historial són a la fitxa. Una fitxa no s'esborra: es desactiva. #}
 {% block title %}{% translate "Catàleg de cursos" %} · {% translate "Activitats" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
@@ -39,26 +39,27 @@
     </tbody>
   </table>
 
-  <h2 id="tipus">{% translate "Tipus de sortida" %}</h2>
-  <p class="text-2">{% translate "El mode de requisits d'un tipus el copien les sortides noves; les ja creades no canvien." %}</p>
+  <h2 id="tipus">{% translate "Tipus d'activitat" %}</h2>
+  <p class="text-2">{% translate "El tipus diu què demana cada activitat. El mode de requisits el copien les activitats noves; les ja creades no canvien." %}</p>
   <p class="text-2">{% blocktranslate with mode=general_mode.label %}L'ajust general ara és: <strong>{{ mode }}</strong>.{% endblocktranslate %}{% if general_mode.url %} <a href="{{ general_mode.url }}#valor">{% if general_mode.can_edit %}{% translate "Canvia'l" %}{% else %}{% translate "Mira'l" %}{% endif %}</a>{% endif %}</p>
   <table class="taula">
-    <caption class="visualment-amagat">{% translate "Tipus de sortida" %}</caption>
+    <caption class="visualment-amagat">{% translate "Tipus d'activitat" %}</caption>
     <thead>
       <tr>
         <th scope="col">{% translate "Tipus" %}</th>
         <th scope="col">{% translate "Departament" %}</th>
-        <th scope="col">{% translate "Medi ambient" %}</th>
+        <th scope="col">{% translate "Què té" %}</th>
         <th scope="col">{% translate "Si algú no compleix els requisits" %}</th>
         <th scope="col">{% translate "Estat" %}</th>
+        <th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>
       </tr>
     </thead>
     <tbody>
-      {% for type in types %}
+      {% for row in types %}{% with type=row.type %}
         <tr>
           <th scope="row" class="cel-nom">{{ type.name }}</th>
           <td data-etiqueta="{% translate 'Departament' %}">{{ type.default_department.name }}</td>
-          <td data-etiqueta="{% translate 'Medi ambient' %}">{% if type.is_environmental %}{% translate "Sí" %}{% else %}{% translate "No" %}{% endif %}</td>
+          <td data-etiqueta="{% translate 'Què té' %}">{% for label in row.traits %}{{ label }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "Només data i lloc" %}{% endfor %}</td>
           <td data-etiqueta="{% translate 'Si algú no compleix els requisits' %}">
             <form method="post" class="accions">
               {% csrf_token %}<input type="hidden" name="id" value="{{ type.pk }}">
@@ -75,15 +76,26 @@
               {% else %}<button class="boto boto-petit" type="submit" name="actiu" value="1">{% translate "Activa" %}<span class="visualment-amagat">: {{ type.name }}</span></button>{% endif %}
             </form>
           </td>
+          <td class="cel-accions"><a class="boto boto-petit" href="?tipus={{ type.pk }}#canvia-tipus">{% translate "Canvia" %}<span class="visualment-amagat">: {{ type.name }}</span></a></td>
         </tr>
-      {% endfor %}
+      {% endwith %}{% endfor %}
     </tbody>
   </table>
+  {% if forms.canvia %}
+  <h3 id="canvia-tipus">{% blocktranslate with name=forms.canvia.instance.name %}Què té «{{ name }}»{% endblocktranslate %}</h3>
+  <p class="text-2">{% translate "Només es pot canviar mentre cap activitat d'aquest tipus no té inscripcions ni càrrecs." %}</p>
+  <form class="formulari" method="post" action="?tipus={{ forms.canvia.instance.pk }}#canvia-tipus" novalidate>
+    {% csrf_token %}
+    {% with form=forms.canvia %}{% include "_errata.html" %}{% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}{% endwith %}
+    <div class="accions"><button class="boto boto-principal" type="submit" name="desa_tipus" value="1">{% translate "Desa el tipus" %}</button> <a class="boto boto-text" href="{% url 'administration:catalogue' %}#tipus">{% translate "Cancel·la" %}</a></div>
+  </form>
+  {% else %}
   <form class="formulari" method="post" action="#tipus" novalidate>
     {% csrf_token %}
     {% with form=forms.tipus %}{% include "_errata.html" %}{% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}{% endwith %}
     <div class="accions"><button class="boto" type="submit" name="nou_tipus" value="1">{% translate "Crea el tipus" %}</button></div>
   </form>
+  {% endif %}
 
   <h2 id="subtipus">{% translate "Subtipus de medi ambient" %}</h2>
   <table class="taula">

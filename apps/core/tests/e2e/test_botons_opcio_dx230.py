@@ -27,7 +27,7 @@ def test_the_equipment_choice_is_a_small_radio_next_to_its_text(
     LegalText.objects.create(kind="privacy", version=1, content="Política inventada.")
     manager = make_admin("cursos.prova", "courses_manager")
     outing = services.create_outing(
-        by=manager, outing_type=OutingType.objects.get(name="Immersió"),
+        by=manager, outing_type=OutingType.objects.get(name="Sortida de busseig"),
         title="Sortida inventada amb material", starts_on=datetime.date(2027, 6, 14),
         ends_on=datetime.date(2027, 6, 14), max_places=10, responsible=manager.person,
         registration_closes_at=timezone.make_aware(datetime.datetime(2027, 6, 10, 20)),

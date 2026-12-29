@@ -25,7 +25,7 @@ def test_the_manager_records_results_and_sees_the_project(
     )  # fmt: skip
     outing = an_outing(
         manager, title="Neteja inventada del port", project=project,
-        outing_type=OutingType.objects.get(name="Medi ambient"),
+        outing_type=OutingType.objects.get(name="Sortida de medi ambient"),
         subtype=EnvironmentalSubtype.objects.get(name="Neteja"),
     )  # fmt: skip
     Activity.objects.filter(pk=outing.pk).update(status=Activity.Status.DONE)
@@ -52,7 +52,7 @@ def test_the_board_reads_the_environmental_results(page, live_server, transactio
     manager = make_admin("cursos.prova", "courses_manager")
     outing = an_outing(
         manager, title="Neteja inventada del port",
-        outing_type=OutingType.objects.get(name="Medi ambient"),
+        outing_type=OutingType.objects.get(name="Sortida de medi ambient"),
         subtype=EnvironmentalSubtype.objects.get(name="Neteja"),
     )  # fmt: skip
     Activity.objects.filter(pk=outing.pk).update(status=Activity.Status.DONE)
@@ -98,7 +98,7 @@ def test_an_attachment_is_uploaded_before_the_outing_and_withdrawn_with_a_reason
     manager = make_admin("cursos.prova", "courses_manager")
     outing = an_outing(
         manager, title="Neteja inventada del port",
-        outing_type=OutingType.objects.get(name="Medi ambient"),
+        outing_type=OutingType.objects.get(name="Sortida de medi ambient"),
         subtype=EnvironmentalSubtype.objects.get(name="Neteja"),
     )  # fmt: skip
     Activity.objects.filter(pk=outing.pk).update(status=Activity.Status.OPEN)

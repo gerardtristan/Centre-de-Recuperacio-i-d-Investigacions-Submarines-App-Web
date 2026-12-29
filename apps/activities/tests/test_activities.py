@@ -256,7 +256,7 @@ def test_rn_m02_40_changing_the_place_of_an_open_outing_touches_no_price(manager
 
 
 def test_ca_m02_03_saving_an_outing_checks_the_subtype(manager):
-    environment = outing_type("Medi ambient")
+    environment = outing_type("Sortida de medi ambient")
     project = a_project()
     for wrong in (
         {"outing_type": environment},
@@ -275,7 +275,7 @@ def test_ca_m02_03_saving_an_outing_checks_the_subtype(manager):
 
 
 def test_ca_m02_03_editing_an_outing_checks_the_subtype_too(manager):
-    environment = outing_type("Medi ambient")
+    environment = outing_type("Sortida de medi ambient")
     dive = an_outing(manager)
     with pytest.raises(ValidationError):
         services.update_activity(dive, by=manager, subtype=cleaning())

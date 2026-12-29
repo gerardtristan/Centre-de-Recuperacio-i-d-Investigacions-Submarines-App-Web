@@ -25,7 +25,7 @@ def manager(make_admin):  # noqa: F811
 def with_typical_material(cost_per_day=1250):  # sortida de dos dies: 2500
     suit = EquipmentType.objects.get(name="Neoprè")
     TypicalEquipmentTemplate.objects.create(
-        outing_type=OutingType.objects.get(name="Immersió"), equipment_type=suit,
+        outing_type=OutingType.objects.get(name="Sortida de busseig"), equipment_type=suit,
         quantity_per_participant=1,
     )  # fmt: skip
     UsageRate.objects.create(equipment_type=suit, cost_per_day_cents=cost_per_day, valid_from=TODAY)

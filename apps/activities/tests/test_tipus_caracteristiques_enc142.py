@@ -99,11 +99,11 @@ def enrol(activity, account):
 
 
 def test_the_types_there_were_keep_doing_the_same(manager):
-    rows = OutingType.objects.values_list("name", *NOTHING, "is_environmental")
-    assert {name: set(new) for name, *new, _env in rows} == {
-        name: {True} for name in ("Immersió", "Medi ambient", "Sèniors", "Jornada oberta")
-    }
-    assert [name for name, *_new, env in rows if env] == ["Medi ambient"]
+    names = ("Sortida de busseig", "Sortida de medi ambient", "Sèniors", "Jornada oberta")
+    rows = OutingType.objects.filter(name__in=names)
+    rows = rows.values_list("name", *NOTHING, "is_environmental")
+    assert {name: set(new) for name, *new, _env in rows} == {name: {True} for name in names}
+    assert [name for name, *_new, env in rows if env] == ["Sortida de medi ambient"]
     course, outing = an_open_course(manager), an_outing(manager)
     for activity, environmental in ((course, False), (outing, False)):
         assert {name: traits.has(activity, name) for name in traits.NAMES} == (
@@ -369,7 +369,7 @@ def test_the_old_name_still_works_in_links_blocks_and_settings(client, manager, 
     outing, course = an_open_outing(manager), an_open_course(manager, title="Curs inventat")
     listing = client.get(reverse("activities:public_list") + "?classe=outing").content.decode()
     assert outing.title in listing and "Curs inventat" not in listing
-    assert '<option value="activity" selected>Sortida</option>' in listing
+    assert '<option value="activity" selected>Activitat</option>' in listing
     admin_list = reverse("administration:activities") + "?classe=outing"
     listing = login_as(manager, AREA_ADMIN).get(admin_list).content.decode()
     assert outing.title in listing and "Curs inventat" not in listing  # ENC-143: un llistat propi
@@ -382,14 +382,14 @@ def test_the_old_name_still_works_in_links_blocks_and_settings(client, manager, 
              "filters": {"type": "outing"}, "layout": "cards"}  # fmt: skip
     blocks.validate([block], publishing=True)
     form = editor_forms.BlockForm("upcoming_activities", block=block)
-    assert form["filters_type"].value() == "activity"  # el selector ensenya «Sortida», triat
+    assert form["filters_type"].value() == "activity"  # el selector ensenya «Activitat», triat
     assert len(form.fields["filters_type"].choices) == 3
     data = {name: form[name].value() or "" for name in form.fields}
     form = editor_forms.BlockForm("upcoming_activities", data, block=block)
     assert form.is_valid() and form.to_block(block) == block  # sense tocar-lo, ni una lletra
 
     key = f"{CANCELLATION_TEXT}.outing"
-    assert business_settings.setting_label(key).endswith("Sortida")
+    assert business_settings.setting_label(key).endswith("Activitat")
     Setting.objects.filter(key=key).update(initial_value="Text inventat")
     assert public.get_activity(outing.pk).cancellation_text == "Text inventat"
 
@@ -423,14 +423,16 @@ def _tables():
 
 class TestTheMigrationCanBeUndone(CommittedDataTestCase):
     BEFORE = [("activities", "0049_filing_identity_copy")]
+    AFTER = [("activities", "0050_activity_kind_and_traits")]  # la 0051 té les seves proves
 
     def test_both_ways_leave_the_tables_as_they_were(self):
         place = Place.objects.create(name="Lloc inventat de la migració")
         outing = Activity.objects.create(**outing_data(place))
         draft = Activity.objects.create(**outing_data(None))
         leaves = MigrationExecutor(connection).loader.graph.leaf_nodes()
-        new = _tables()
         try:
+            MigrationExecutor(connection).migrate(self.AFTER)
+            new = _tables()
             MigrationExecutor(connection).migrate(self.BEFORE)
             old = _tables()
             rows = {row["id"]: row for row in (json.loads(text) for (text,) in old[0])}
@@ -438,7 +440,7 @@ class TestTheMigrationCanBeUndone(CommittedDataTestCase):
                 outing.pk: "outing", draft.pk: "outing",
             }  # fmt: skip
             assert "place_text" not in rows[outing.pk]
-            MigrationExecutor(connection).migrate(leaves)
+            MigrationExecutor(connection).migrate(self.AFTER)
             assert _tables() == new
             MigrationExecutor(connection).migrate(self.BEFORE)
             assert _tables() == old
@@ -450,11 +452,17 @@ class TestTheMigrationCanBeUndone(CommittedDataTestCase):
         kind = OutingType.objects.create(
             name="Reunió (inventada)", default_department=general(), is_diving=False
         )
-        new = _tables()
-        with pytest.raises(RuntimeError, match=f"«Reunió .inventada.».*activitat {activity.pk}"):
-            MigrationExecutor(connection).migrate(self.BEFORE)
-        assert _tables() == new
-        assert OutingType.objects.get(pk=kind.pk).is_diving is False
+        leaves = MigrationExecutor(connection).loader.graph.leaf_nodes()
+        try:
+            MigrationExecutor(connection).migrate(self.AFTER)
+            new = _tables()
+            message = f"«Reunió .inventada.».*activitat {activity.pk}"
+            with pytest.raises(RuntimeError, match=message):
+                MigrationExecutor(connection).migrate(self.BEFORE)
+            assert _tables() == new
+            assert OutingType.objects.get(pk=kind.pk).is_diving is False
+        finally:
+            MigrationExecutor(connection).migrate(leaves)
 
 
 class TestATypeAndAnActivityAtOnce(CommittedDataTestCase):

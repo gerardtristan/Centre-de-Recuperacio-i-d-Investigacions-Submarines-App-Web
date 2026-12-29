@@ -47,7 +47,7 @@ def test_the_board_reads_all_outings_no_person(login_as, make_admin, manager, pr
     assert rows["Neteja inventada"] == {
         "titol": "Neteja inventada",
         "url": reverse("administration:activity_environment", args=[done.pk]),
-        "data": done.starts_on, "tipus": "Sortida", "projecte": project.name,
+        "data": done.starts_on, "tipus": "Activitat", "projecte": project.name,
         "kilos": "12,5 kg", "especies": 2, "registrats": True,
     }  # fmt: skip
     assert rows["Sortida inventada sense resultats"]["registrats"] is False

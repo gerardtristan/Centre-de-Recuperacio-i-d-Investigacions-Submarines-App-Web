@@ -47,7 +47,7 @@ def frozen(activity, margin, by, day=datetime.date(2026, 10, 20), **fields):
 
 def environmental(manager, project):
     return opened(
-        an_outing(manager, outing_type=outing_type("Medi ambient"), subtype=cleaning(),
+        an_outing(manager, outing_type=outing_type("Sortida de medi ambient"), subtype=cleaning(),
                   project=project),
         Activity.Status.CLOSED,
     )  # fmt: skip

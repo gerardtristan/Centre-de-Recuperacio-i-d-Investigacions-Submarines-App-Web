@@ -25,7 +25,7 @@ def outing_data(default_place, **fields):
     data = {
         "kind": Activity.Kind.ACTIVITY,
         "title": "Sortida inventada",
-        "outing_type": OutingType.objects.get(name="Immersió"),
+        "outing_type": OutingType.objects.get(name="Sortida de busseig"),
         "department": Department.objects.get(name=Department.GENERAL),
         "starts_on": START,
         "ends_on": START,
@@ -126,7 +126,7 @@ def a_licence(person, day, status="active"):
     )  # fmt: skip
 
 
-def outing_type(name="Immersió"):
+def outing_type(name="Sortida de busseig"):
     return OutingType.objects.get(name=name)
 
 

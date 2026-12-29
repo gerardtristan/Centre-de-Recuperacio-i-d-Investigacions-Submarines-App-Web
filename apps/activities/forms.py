@@ -16,7 +16,7 @@ from apps.core.money import EuroField
 from apps.core.permissions import accounts_with_perm
 from apps.website import clients
 
-from . import catalogue, extensions, guardians, guests, permissions, series, sessions
+from . import catalogue, extensions, guardians, guests, permissions, series, sessions, traits
 from .models import (
     Activity,
     CertificationAgency,
@@ -124,7 +124,7 @@ class ActivityForm(forms.Form):
         help_text=_("Se'n copien les places, els preus vigents avui i el departament."),
     )
     outing_type = forms.ModelChoiceField(
-        label=_("Tipus de sortida"), queryset=OutingType.objects.none()
+        label=_("Tipus d'activitat"), queryset=OutingType.objects.none()
     )
     subtype = forms.ModelChoiceField(
         label=_("Subtipus"), queryset=EnvironmentalSubtype.objects.none(), required=False,
@@ -571,12 +571,34 @@ class LevelForm(forms.ModelForm):
         pass  # sense validar ni tocar el model: les regles són al servei
 
 
-class OutingTypeForm(forms.ModelForm):
-    """Tipus de sortida nou (AC6). El servei `catalogue.create_outing_type` ho torna a comprovar."""
+TRAIT_HELP = {
+    "is_diving": _(
+        "Demana un lloc del catàleg i pot demanar nivell, especialitats, llicència i material. "
+        "Si no n'és, el lloc s'escriu."
+    ),
+    "has_enrolment": _("Té places i data límit, i la gent s'hi pot apuntar."),
+    "has_price": _("Qui s'hi apunta paga. Si no en té, és gratuïta."),
+    "is_environmental": _("Demana un subtipus i pot tenir projecte, resultats i documents."),
+    "on_web": _("En publicar-la, surt a la web del club."),
+}
+
+
+class OutingTypeTraitsForm(forms.ModelForm):
+    """Les característiques d'un tipus que ja hi ha (RN-M02-70; AC6)."""
 
     class Meta:
         model = OutingType
-        fields = ("name", "default_department", "is_environmental", "default_requirements_mode")
+        fields = traits.NAMES
+        help_texts = TRAIT_HELP
+
+
+class OutingTypeForm(forms.ModelForm):
+    """Tipus d'activitat nou (AC6). El servei `catalogue.create_outing_type` ho torna a mirar."""
+
+    class Meta:
+        model = OutingType
+        fields = ("name", "default_department", *traits.NAMES, "default_requirements_mode")
+        help_texts = TRAIT_HELP
 
     def __init__(self, data=None, *, general_choice=None):
         super().__init__(data, prefix="tipus")
@@ -589,7 +611,7 @@ class QuickOutingTypeForm(OutingTypeForm):
     """Un tipus nou des d'un desplegable (ENC-126): el mode de requisits, el de l'ajust general."""
 
     class Meta(OutingTypeForm.Meta):
-        fields = ("name", "default_department", "is_environmental")
+        fields = ("name", "default_department", *traits.NAMES)
 
 
 class SubtypeForm(forms.ModelForm):

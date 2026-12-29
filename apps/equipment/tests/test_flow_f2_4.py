@@ -47,7 +47,8 @@ def test_f2_4_from_the_enrolment_needs_to_the_material_in_the_frozen_margin(make
     jacket, tank = kind("Jaquet"), kind("Ampolla")
     for equipment_type in (jacket, tank):
         TypicalEquipmentTemplate.objects.create(
-            outing_type=OutingType.objects.get(name="Immersió"), equipment_type=equipment_type,
+            outing_type=OutingType.objects.get(name="Sortida de busseig"),
+            equipment_type=equipment_type,
             quantity_per_participant=1,
         )  # fmt: skip
     UsageRate.objects.create(equipment_type=tank, cost_per_day_cents=175, valid_from=DAY)

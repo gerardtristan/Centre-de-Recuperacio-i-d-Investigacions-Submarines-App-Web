@@ -32,7 +32,7 @@ def place(manager):
 
 
 def dive():
-    return OutingType.objects.get(name="Immersió")
+    return OutingType.objects.get(name="Sortida de busseig")
 
 
 def kind(name):

@@ -41,7 +41,7 @@ def test_manager_creates_and_edits_an_outing(page, live_server, transactional_db
 
     page.get_by_role("link", name="Sortida nova").click()
     expect(page.get_by_role("heading", name="Sortida nova")).to_be_visible()
-    page.get_by_label("Tipus de sortida").select_option(label="Immersió")
+    page.get_by_label("Tipus d'activitat").select_option(label="Sortida de busseig")
     page.get_by_label("Títol").fill("Sortida inventada a la cala")
     page.get_by_label("Data d'inici").fill("2027-06-14")
     page.get_by_label("Data de final").fill("2027-06-14")
@@ -109,7 +109,7 @@ def test_an_outing_with_a_deactivated_type_is_still_edited(
 
     page.goto(f"{live_server.url}{reverse('administration:activity_detail', args=[outing.pk])}")
     page.get_by_role("link", name="Edita", exact=True).click()
-    picked = page.get_by_label("Tipus de sortida")
+    picked = page.get_by_label("Tipus d'activitat")
     expect(picked.locator("option:checked")).to_have_text(kind.name)
     expect(page.get_by_label("Subtipus").locator("option:checked")).to_have_text(subtype.name)
     page.get_by_label("Títol").fill("Neteja inventada (canviada)")
@@ -126,5 +126,5 @@ def test_an_outing_with_a_deactivated_type_is_still_edited(
 
     # En una sortida nova, no es poden triar.
     page.goto(f"{live_server.url}{reverse('administration:activity_outing_add')}")
-    expect(page.get_by_label("Tipus de sortida")).not_to_contain_text(kind.name)
+    expect(page.get_by_label("Tipus d'activitat")).not_to_contain_text(kind.name)
     expect(page.get_by_label("Subtipus")).not_to_contain_text(subtype.name)

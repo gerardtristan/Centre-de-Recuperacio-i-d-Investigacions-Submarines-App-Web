@@ -22,6 +22,7 @@ from . import assessment, attendance, certificates, environment, services, sessi
 from .demo_data import _at, _desk, _paid, _teachers
 from .models import Activity, Enrolment, EnvironmentalSubtype, Session
 
+DIVE = "Sortida de busseig"
 POOL, SEA, THEORY = Session.Kind.POOL, Session.Kind.SEA, Session.Kind.THEORY
 
 
@@ -104,7 +105,7 @@ def _past_outing(m, outing, offset, *, base=10):
 
 def _environmental(m, title, subtype, offset, grams, species, people):
     outing = m.outing(
-        title, "Medi ambient", 10, place="Platja de prova, fons de sorra",
+        title, "Sortida de medi ambient", 10, place="Platja de prova, fons de sorra",
         subtype=EnvironmentalSubtype.objects.get(name=subtype), price_member_cents=0,
         price_non_member_cents=0, price_override_note="Dada de prova: les sortides són gratuïtes.",
     )  # fmt: skip
@@ -165,10 +166,8 @@ def create(*, manager, instructor, cat, members, guests, today=None) -> dict:
 
     # Sortides: obertes, una de plena amb llista d'espera, una de tancada, una d'esborrany, una de
     # cancel·lada, una de feta i dues de medi ambient fetes.
-    m.enrol(
-        m.outing("Immersió a mar obert (prova)", "Immersió", 14, place=sea), p[:5], paid=3, on=on
-    )
-    full = m.outing("Immersió a la cala (prova), plena", "Immersió", 16, place=cove, max_places=3)
+    m.enrol(m.outing("Immersió a mar obert (prova)", DIVE, 14, place=sea), p[:5], paid=3, on=on)
+    full = m.outing("Immersió a la cala (prova), plena", DIVE, 16, place=cove, max_places=3)
     m.enrol(full, p[:5], paid=2, on=on)
     m.enrol(
         m.outing("Sortida de sèniors (prova)", "Sèniors", 21, place=port), p[5:7], paid=1, on=on
@@ -181,13 +180,13 @@ def create(*, manager, instructor, cat, members, guests, today=None) -> dict:
         "Bateig de mar (prova)", "Bateig de mar (prova)", 7, place=port, open_to_non_members=True
     )
     m.enrol(baptism, [g[3], p[8]], on=on)
-    closed = m.outing("Immersió tancada a inscripcions (prova)", "Immersió", 5, place=sea)
+    closed = m.outing("Immersió tancada a inscripcions (prova)", DIVE, 5, place=sea)
     m.enrol(closed, p[:3], paid=3, on=on)
     states.close_registration(closed, by=manager, now=_at(on, 12))
-    m.outing("Sortida en esborrany (prova)", "Immersió", 60, place=cove, publish=None)
-    cancelled = m.outing("Immersió cancel·lada per mala mar (prova)", "Immersió", 9, place=sea)
+    m.outing("Sortida en esborrany (prova)", DIVE, 60, place=cove, publish=None)
+    cancelled = m.outing("Immersió cancel·lada per mala mar (prova)", DIVE, 9, place=sea)
     states.cancel(cancelled, by=manager, reason="Dada de prova: mala mar.", now=_at(on, 9))
-    done = m.outing("Immersió feta (prova)", "Immersió", 10, place=sea)
+    done = m.outing("Immersió feta (prova)", DIVE, 10, place=sea)
     m.enrol(done, p[:4], paid=4, on=on)
     _past_outing(m, done, -12)
     _environmental(

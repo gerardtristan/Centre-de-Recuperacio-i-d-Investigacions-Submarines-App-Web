@@ -46,6 +46,7 @@ from .. import (
     sessions,
     states,
     stats,
+    traits,
 )
 from ..forms import (
     ActivityForm,
@@ -364,11 +365,12 @@ def _state_actions(request, activity) -> list[tuple[str, str]]:
     comprovar el permís i les condicions; aquí només es decideix quins botons surten. AC7 només
     té l'abast «tot»: qui veu la fitxa també pot canviar l'estat."""
     targets, actions = states.allowed_targets(activity), []
+    enrols = traits.has(activity, "has_enrolment")
     if activity.status == S.DRAFT:
         actions.append(("publica", _("Publica")))
-    if activity.status == S.OPEN:
+    if activity.status == S.OPEN and enrols:
         actions.append(("tanca", _("Tanca les inscripcions")))
-    if activity.status == S.REGISTRATION_CLOSED:
+    if activity.status == S.REGISTRATION_CLOSED and enrols:
         actions.append(("reobre", _("Reobre les inscripcions")))
     if S.DONE in targets:
         actions.append(("feta", _("Marca-la com a feta")))

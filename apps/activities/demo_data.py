@@ -221,7 +221,7 @@ def create(*, manager, instructor, department, today=None, participants=()) -> R
         today=days(-60),
     )
     responsible = manager.person
-    dive = OutingType.objects.get(name="Immersió")
+    dive = OutingType.objects.get(name="Sortida de busseig")
 
     draft_course = services.create_course(
         by=manager,
@@ -280,7 +280,7 @@ def create(*, manager, instructor, department, today=None, participants=()) -> R
 
     done_outing = services.create_outing(
         by=manager,
-        outing_type=OutingType.objects.get(name="Medi ambient"),
+        outing_type=OutingType.objects.get(name="Sortida de medi ambient"),
         subtype=EnvironmentalSubtype.objects.get(name="Neteja"),
         project=project,
         today=days(-45),

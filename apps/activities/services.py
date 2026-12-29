@@ -231,6 +231,12 @@ def _place_standard(outing_type, place, today) -> dict:
     return _standard(catalogue.standard_price_on(place, today or timezone.localdate()))
 
 
+def _no_deadline(starts_on):
+    """Sense inscripció ningú no tria cap data límit, però la fila en porta una: el dia d'inici a
+    les 00:00. El rellotge no la mira (`states`)."""
+    return starts_on and states.start_of(starts_on)
+
+
 def _check_dates(starts_on, ends_on, registration_closes_at) -> None:
     if ends_on < starts_on:
         raise ValidationError(_("La data de final no pot ser anterior a la d'inici."))
@@ -409,6 +415,7 @@ def create_outing(
     data.setdefault("department", outing_type.default_department)
     if not outing_type.has_enrolment:
         data.setdefault("max_places", 0)
+        data["registration_closes_at"] = _no_deadline(data.get("starts_on"))
     for price, copy in zip(PRICE_FIELDS, STANDARD_FIELDS, strict=True):
         data.setdefault(price, standard[copy] if outing_type.has_price else 0)
     traits.check_place(outing_type, data.get("place"), (data.get("place_text") or "").strip())
@@ -493,6 +500,8 @@ def update_activity(
                 )
     if typed and not new_type.has_price:  # gratuïta: cap preu estàndard per comparar
         fields |= _standard(None)
+    if typed and not new_type.has_enrolment:
+        fields["registration_closes_at"] = _no_deadline(fields.get("starts_on", locked.starts_on))
     merged = {
         name: fields.get(name, getattr(locked, name))
         for name in (*EDITABLE_FIELDS[locked.kind], *STANDARD_FIELDS)
