@@ -60,3 +60,20 @@ El butlletí, els correus, el JavaScript, el marge i el dashboard no en guarden 
 
 ## Termes nous
 - **Característica** (*trait*, al codi): una casella d'un tipus d'activitat que decideix què demana i què fa.
+
+## Arreglos després de la revisió
+29/12/2026 03:49 · commit cf05ad7c
+
+- **Canviar un tipus podia deixar activitats publicades incoherents:** amb un preu de 45 € que ningú no pagaria, o obertes amb 0 places. Ara es rebutja i es diu quina activitat no hi encaixa. Un esborrany no ho atura: es comprova en publicar-lo.
+- **Editar o crear una activitat podia fer servir un tipus llegit abans d'un canvi.** Ara es rellegeix i es bloqueja després de l'activitat. Si algú posa el tipus a una activitat just mentre es canvia, es demana tornar-ho a provar.
+- **Duplicar no es toca:** la còpia és un esborrany i no es publica si no encaixa.
+- **En canviar «és busseig», el cost de material queda per recalcular.**
+- **«És de medi ambient» no es treu si hi ha dades ambientals:** amagava els resultats i restava els residus dels totals. És més estricte que l'encàrrec, i per això és la [P-1281](../decisions/pendents.md).
+- **Límit de desfer la migració:** no toca els blocs de la web desats mentrestant amb `activity`. El codi d'abans no els entén i caldria tornar-hi a triar «Sortida».
+- **Dues proves fluixes, reforçades:** ara fallen si es treu la comprovació de les places lliures o la de publicar.
+
+Dotze casos nous fallaven abans de l'arreglo. Després, al commit cf05ad7c, en local (PostgreSQL 16):
+```
+2509 passed   (activitats, material, marge, demostració i registre)
+13 passed     (navegador)
+```
