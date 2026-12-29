@@ -168,7 +168,7 @@ Els 20 principis d'animació i les 20 regles de disseny que acompanyen la llista
 | Fer-se soci | Sol·licitud enviada, revisada, quota pagada, carnet |
 | Un curs | Inscripció, pagament, classes (3 de 6), avaluació, homologació, titulació |
 | Una sortida | Inscripció, pagament, material, el dia, feta |
-| Una llicència | Demanada, tramitada, activa |
+| Una llicència | Demanada, pagada, tramitada, activa (sense «pagada» si va inclosa en un curs) |
 
 - **On:** una peça (`templates/members/_recorregut.html`) i, a cada mòdul, un servei que torna les etapes a partir dels estats que ja hi ha. Cap estat ni taula nova. Surt a l'inici del soci, a la fitxa de l'activitat i a la pantalla de després d'enviar la sol·licitud d'alta (només si és «per a mi»: la resposta d'una altra persona no diu res del seu estat, CA-M01-02). L'administració veu la mateixa a la fitxa de la persona, sense l'acció i amb els permisos d'aquella pantalla.
 - **PR:** la peça, #1220; després, una per a fer-se soci, una per a una llicència i una per a un curs i una sortida.

@@ -1,5 +1,5 @@
-"""ENC-172, primera part: «Com va» de l'alta de soci, a les pantalles de debò: l'inici,
-després d'enviar la sol·licitud i la fitxa de l'administració. La peça sola és a
+"""ENC-172, primera part: «Com va» de l'alta de soci i d'una llicència, a les pantalles de debò:
+l'inici, després d'enviar la sol·licitud i la fitxa de l'administració. La peça sola és a
 `test_recorregut_enc172.py`. Només dades inventades."""
 
 import datetime
@@ -7,9 +7,12 @@ import datetime
 import pytest
 from django.conf import settings
 from django.urls import reverse
+from django.utils import timezone
 from playwright.sync_api import expect
 
-from apps.core.models import Person
+from apps.core import audit, charges
+from apps.core.models import Charge, Department, Person
+from apps.licences.models import Licence, LicenceType, ValidityRule
 from apps.members import admissions
 from apps.members.models import MemberRequest
 
@@ -31,6 +34,25 @@ def a_join(builder, person):
     return MemberRequest.objects.create(
         kind=MemberRequest.Kind.JOIN, person=person, requested_type=builder.full,
         channel=MemberRequest.Channel.WEB, birth_date=datetime.date(1990, 5, 20),
+    )  # fmt: skip
+
+
+def a_licence(person):
+    today = timezone.localdate()
+    general = Department.objects.get(name=Department.GENERAL)
+    charge = charges.create_charge(
+        person, kind=Charge.Kind.LICENCE, amount_cents=9000, origin="licences",
+        concept=f"Llicència anual inventada ({today.year})", department=general,
+        cost_centre=general.cost_centres.get(name="Llicències"), by=audit.system("proves"),
+    )  # fmt: skip
+    kind = LicenceType.objects.create(
+        name="anual inventada", category=LicenceType.Category.AMATEUR,
+        validity_rule=ValidityRule.DAYS_365,
+    )  # fmt: skip
+    return Licence.objects.create(
+        person=person, licence_type=kind, validity_rule=kind.validity_rule, starts_on=today,
+        expires_on=today + datetime.timedelta(days=365), status=Licence.Status.REQUESTED,
+        origin=Licence.Origin.CLUB, price_kind="member", price_cents=9000, charge=charge,
     )  # fmt: skip
 
 
@@ -69,15 +91,24 @@ def test_a_rejected_join(page, live_server, builder, secretary, review):
     review("inici-alta-rebutjada")
 
 
-def test_the_administration_sees_it_without_the_action(
-    page, live_server, builder, secretary, review
+def test_a_requested_licence_and_the_administration(
+    page, live_server, builder, secretary, member, review
 ):
     base = live_server.url
+    a_licence(member.person)
+    login_personal(page, base, builder.personal(member.person))
+    page.goto(f"{base}/")
+    expect(now(page)).to_contain_text("Etapa 2 de 4, ara: Pagada")
+    expect(page.get_by_role("link", name="Paga la llicència")).to_be_visible()
+    review("inici-llicencia-demanada")
+
+    page.context.clear_cookies()
     waiting = someone("Clara")
     a_join(builder, waiting)
     to_pay = builder.approve(a_join(builder, someone("Dora")))
     login_admin(page, base, secretary.login)
     for path, stage, shot in (
+        (f"socis/{member.pk}/", "Etapa 2 de 4, ara: Pagada", "fitxa-llicencia"),
         (f"socis/{to_pay.pk}/", "Etapa 3 de 4, ara: Quota pagada", "fitxa-alta-per-pagar"),
         (f"no-socis/{waiting.pk}/", "Etapa 2 de 4, ara: Revisada", "fitxa-no-soci"),
     ):

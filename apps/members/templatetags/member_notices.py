@@ -118,13 +118,18 @@ def _with_journeys(person, todo) -> dict:
     """ENC-172: els recorreguts oberts («Com va»). Un sol botó principal a la pantalla (D19): el
     primer que espera un pagament porta «Esperem una cosa teva», i aquell càrrec ja no surt a «Què
     has de fer ara», que es queda la resta."""
+    from apps.licences.journey import licence_journeys  # el 06 importa el 01
+
     from ..journey import join_journey
 
     payable = {row["charge"].pk: row for row in _payable(todo["charges"])}
     join = join_journey(person, payable=payable)
-    journeys = [join] if join else []
+    journeys = [*([join] if join else []), *licence_journeys(person, payable=payable)]
     waiting = next((j for j in journeys if j.get("accio_url")), None)
     if waiting:
+        for other in journeys:
+            if other is not waiting:
+                other.pop("accio_url", None)
         todo["charges"] = [
             row | {"primary": False}
             for row in todo["charges"]

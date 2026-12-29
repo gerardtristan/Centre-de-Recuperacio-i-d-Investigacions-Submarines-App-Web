@@ -214,6 +214,17 @@ opcions:
       No demana cap dada ni cap ajust nou, i qui no és soci hi té al costat el botó «Fes-te soci».
     data: 2026-12-29
 
+  P-1299:
+    opcions:
+      A: "No: l'estat és a «La meva llicència»."
+      B: "Sí, com una etapa «Cancel·lada», fins que en demana una altra."
+      C: "Sí, durant uns dies, amb un ajust nou."
+    recomanada: A
+    perque: >-
+      Moltes cancel·lacions les demana la mateixa persona, i la peça només sap dir «Rebutjada», que no
+      seria cert.
+    data: 2026-12-29
+
 noves:
   P-444:
     opcions:
