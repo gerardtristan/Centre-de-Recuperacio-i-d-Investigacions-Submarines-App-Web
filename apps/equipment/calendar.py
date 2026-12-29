@@ -22,20 +22,27 @@ from .models import EquipmentAssignment
 STATUS = EquipmentAssignment.Status
 
 
-def day_material(account, day, *, permissions=None) -> dict | None:
-    """El material del club i el llogat que surt (primer dia) i que torna (últim), per activitat.
-    Demana MT7; amb «les seves sessions», només el d'on fa classe. Sense el permís, `None`."""
+def _visible(account, permissions):
+    """Les assignacions que el compte pot veure. Demana MT7; amb «les seves sessions», només les
+    d'on fa classe. Sense el permís, `None`."""
     scope = scope_for(account, PARTICIPANTS, permissions=permissions)
     if scope is None:
         return None
-    rows = EquipmentAssignment.objects.exclude(origin=ORIGIN.OWN).exclude(
-        status__in=(STATUS.NOT_USED, STATUS.CANCELLED)
+    if scope != SCOPE_OWN_SESSIONS:
+        return EquipmentAssignment.objects.all()
+    taught = Session.objects.filter(cancelled=False, instructors=account.person_id)
+    return EquipmentAssignment.objects.filter(
+        Q(session__isnull=True, activity__in=taught.values("activity")) | Q(session__in=taught)
     )
-    if scope == SCOPE_OWN_SESSIONS:
-        taught = Session.objects.filter(cancelled=False, instructors=account.person_id)
-        rows = rows.filter(
-            Q(session__isnull=True, activity__in=taught.values("activity")) | Q(session__in=taught)
-        )
+
+
+def day_material(account, day, *, permissions=None) -> dict | None:
+    """El material del club i el llogat que surt (primer dia) i que torna (últim), per activitat,
+    del que el compte pot veure (`_visible`). Sense el permís, `None`."""
+    rows = _visible(account, permissions)
+    if rows is None:
+        return None
+    rows = rows.exclude(origin=ORIGIN.OWN).exclude(status__in=(STATUS.NOT_USED, STATUS.CANCELLED))
 
     def listed(**edge):
         found = rows.filter(Q(session__isnull=True, **edge) | Q(session__starts_at__date=day))
@@ -63,11 +70,14 @@ def _held(row) -> DateRange:
     return row.period
 
 
-def clashes(start, end) -> list[MaterialClash]:
-    """Les peces que falten a una activitat perquè són d'una altra, entre `start` i `end`."""
-    live = EquipmentAssignment.objects.filter(
-        item__isnull=False, status__in=EquipmentAssignment.LIVE
-    ).select_related("item__type", "activity", "session")
+def clashes(account, start, end, *, permissions=None) -> list[MaterialClash] | None:
+    """Les peces que falten a una activitat perquè són d'una altra, entre `start` i `end`, si el
+    compte pot veure els dos costats (`_visible`). Sense el permís, `None`."""
+    rows = _visible(account, permissions)
+    if rows is None:
+        return None
+    live = rows.filter(item__isnull=False, status__in=EquipmentAssignment.LIVE)
+    live = live.select_related("item__type", "activity", "session")
     near = live.filter(
         Q(session__isnull=True, activity__starts_on__lte=end, activity__ends_on__gte=start)
         | Q(session__starts_at__date__range=(start, end))

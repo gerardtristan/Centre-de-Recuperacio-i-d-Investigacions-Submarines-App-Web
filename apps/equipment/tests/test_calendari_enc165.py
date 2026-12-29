@@ -11,7 +11,7 @@ from django.utils import timezone
 from apps.accounts.security import AREA_ADMIN
 from apps.activities.tests.helpers import a_course
 from apps.activities.tests.test_attendance import a_session, enrolled, opened
-from apps.core.models import Role
+from apps.core.models import Role, RolePermission
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.equipment import assignments, calendar
 from apps.equipment.models import EquipmentAssignment
@@ -40,10 +40,10 @@ def stuck(manager, keeper):
 
 def test_a_piece_wanted_in_two_places_is_a_clash(login_as, manager, keeper):
     item, first, second = stuck(manager, keeper)
-    (clash,) = calendar.clashes(JUNE, JUNE + 6 * DAY)
+    (clash,) = calendar.clashes(manager, JUNE, JUNE + 6 * DAY)
     assert (clash.first, clash.last) == (JUNE + DAY, JUNE + DAY)
     assert {side[0].pk for side in clash.sides} == {first.activity_id, second.activity_id}
-    assert calendar.clashes(JUNE, JUNE) == []  # el 14 encara no
+    assert calendar.clashes(manager, JUNE, JUNE) == []  # el 14 encara no
 
     html = page(login_as(manager, AREA_ADMIN), WEEK)
     assert "1 xoc" in html and f"Jaquet {item.code}" in html and "Material · 15/06" in html
@@ -51,7 +51,23 @@ def test_a_piece_wanted_in_two_places_is_a_clash(login_as, manager, keeper):
     assert day.count(f"Jaquet {item.code} també és per a «") == 2
 
     EquipmentAssignment.objects.filter(pk=first.pk).update(status="cancelled")
-    assert calendar.clashes(JUNE, JUNE + 6 * DAY) == []
+    assert calendar.clashes(manager, JUNE, JUNE + 6 * DAY) == []
+
+
+def test_the_clash_of_a_piece_needs_the_material_permission(login_as, manager, keeper):
+    """Com `day_material`: amb AC7 i sense MT7, cap xoc de peces, ni al recompte."""
+    item, *_rows = stuck(manager, keeper)
+    staff = login_as(manager, AREA_ADMIN)
+    urls = (WEEK, f"{ONE_DAY}2027-06-15")
+    assert all(
+        item.code in page(staff, url) and "i de material" in page(staff, url) for url in urls
+    )
+    RolePermission.objects.filter(permission_code="equipment.participants.view").delete()
+    assert calendar.clashes(manager, JUNE, JUNE + 6 * DAY) is None
+    for url in urls:
+        html = page(staff, url)
+        assert item.code not in html and "Xoc" not in html and "xocs-titol" not in html
+        assert "Tots els cursos i activitats" in html and "material" not in html
 
 
 def test_a_delivered_piece_that_keeps_its_days_is_a_clash_too(manager, keeper):
@@ -59,7 +75,7 @@ def test_a_delivered_piece_that_keeps_its_days_is_a_clash_too(manager, keeper):
     assert not EquipmentAssignment.objects.get(pk=second.pk).period.lower  # sense dies
     given = timezone.make_aware(datetime.datetime.combine(JUNE, datetime.time(9)))
     EquipmentAssignment.objects.filter(pk=first.pk).update(status="delivered", delivered_at=given)
-    assert len(calendar.clashes(JUNE, JUNE + 6 * DAY)) == 1
+    assert len(calendar.clashes(manager, JUNE, JUNE + 6 * DAY)) == 1
 
 
 def test_what_goes_out_and_comes_back(login_as, manager, keeper):

@@ -125,7 +125,8 @@ class CalendarMaterial:
 
     - `day(account, day, permissions=…)`: `{"surt": […], "torna": […]}` amb el que el compte pot
       veure, sense cap nom de persona, o `None` sense permís.
-    - `clashes(start, end)`: tots els xocs (`MaterialClash`); qui el crida en tria els que mostra.
+    - `clashes(account, start, end, permissions=…)`: els xocs (`MaterialClash`) que el compte pot
+      veure, o `None` sense permís.
     """
 
     day: Callable[..., Mapping | None]

@@ -9,7 +9,7 @@
     <header class="capcalera-pagina">
       <p class="etiqueta-seccio">{% translate "Activitats" %}</p>
       <h1>{% translate "Calendari" %}</h1>
-      <p class="text-2">{% if manages %}{% translate "Tots els cursos i activitats, amb els xocs d'instructor, de lloc i de material." %}{% else %}{% translate "Les sessions on fas classe." %}{% endif %}</p>
+      <p class="text-2">{% if found.manages and found.sees_material %}{% translate "Tots els cursos i activitats, amb els xocs d'instructor, de lloc i de material." %}{% elif found.manages %}{% translate "Tots els cursos i activitats, amb els xocs d'instructor i de lloc." %}{% else %}{% translate "Les sessions on fas classe." %}{% endif %}</p>
     </header>
     {% if setmana %}
       {% include "core/calendari/_xocs.html" %}

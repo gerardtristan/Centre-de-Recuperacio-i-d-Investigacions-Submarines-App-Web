@@ -63,7 +63,7 @@ def week_view(request):
             for day in days
         ],
     }
-    context = {"setmana": week, "xocs": found.clashes, "manages": found.manages}
+    context = {"setmana": week, "xocs": found.clashes, "found": found}
     return render(request, "activities/calendar.html", context)
 
 
@@ -89,5 +89,5 @@ def day_view(request):
     }
     # Un festiu no vol dir que el club tanqui: es diu a part.
     holiday = club_day.reason if club_day and not closed else ""
-    context = {"dia": shown, "holiday": holiday, "manages": found.manages}
+    context = {"dia": shown, "holiday": holiday, "found": found}
     return render(request, "activities/calendar.html", context)

@@ -4,9 +4,9 @@
   no són un curs; també els esborranys. Sense AC7 i amb AC9, l'instructor: només les sessions on
   fa classe, sense cap esborrany. El que és cancel·lat no hi surt mai.
 - **Xocs:** un instructor, un lloc o una peça que fan falta a dues bandes alhora. Avisen i prou. Els
-  de les peces els dona el 03 (RN-M03-02). Dues sessions de la mateixa activitat poden compartir
-  lloc. Una activitat d'un sol dia ocupa el seu programa; si no en té, o si dura més d'un dia, el
-  dia sencer (P-1330).
+  de les peces els dona el 03 (RN-M03-02), a qui té MT7. Dues sessions de la mateixa
+  activitat poden compartir lloc. Una activitat d'un sol dia ocupa el seu programa; si no en té, o
+  si dura més d'un dia, el dia sencer (P-1330).
 - **Abast d'objecte.** L'instructor hi veu els xocs entre sessions seves; d'un company o d'una
   activitat d'altri no en surt res, ni el nom ni que hi sigui.
 
@@ -82,6 +82,7 @@ class Calendar:
         self.account, self.start, self.end, self.permissions = account, start, end, permissions
         self.manages = has_perm(account, MANAGE, permissions=permissions)
         self.allowed = self.manages or has_perm(account, ATTENDANCE, permissions=permissions)
+        self.sees_material = False
         self.entries = self._entries() if self.allowed else []
         self.clashes = self._clashes() if self.allowed else []
 
@@ -168,7 +169,11 @@ class Calendar:
 
     def _material(self) -> list[tuple]:
         material, found = extensions.calendar_material(), []
-        for clash in material.clashes(self.start, self.end) if material else ():
+        if material is None:
+            return found
+        clashes = material.clashes(self.account, self.start, self.end, permissions=self.permissions)
+        self.sees_material = clashes is not None
+        for clash in clashes or ():
             if not self.manages and not all(self._entries_of(*side) for side in clash.sides):
                 continue
             for side, (other, _session) in zip(clash.sides, reversed(clash.sides), strict=True):
