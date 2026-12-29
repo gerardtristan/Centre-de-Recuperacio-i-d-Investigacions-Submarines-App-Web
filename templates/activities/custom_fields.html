@@ -1,0 +1,63 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-164 (RN-M02-71): les dades pròpies del club, amb AC6. Cap botó no esborra: un camp es desactiva i els valors es continuen veient. Amb valors, el tipus de dada, la unitat i on surt surten bloquejats, i el servidor ho torna a comprovar. #}
+{% block title %}{% translate "Dades pròpies" %} · {% translate "Catàleg de cursos" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block content %}
+  {% url 'administration:catalogue' vista='dades' as here %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Catàleg de cursos" %}</p>
+    <h1>{% translate "Dades pròpies" %}</h1>
+    <p class="text-2">{% translate "Els camps que el club afegeix als resultats de medi ambient o a la fitxa de les activitats. Són interns: no surten mai a la web." %}</p>
+  </header>
+  {% include "activities/_missatges.html" %}
+  <table class="taula">
+    <caption class="visualment-amagat">{% translate "Dades pròpies" %}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{% translate "Camp" %}</th>
+        <th scope="col">{% translate "Tipus de dada" %}</th>
+        <th scope="col">{% translate "On surt" %}</th>
+        <th scope="col">{% translate "A quines activitats" %}</th>
+        <th scope="col">{% translate "Ordre" %}</th>
+        <th scope="col">{% translate "Estat" %}</th>
+        <th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for field in fields %}
+        <tr>
+          <th scope="row" class="cel-nom">{{ field.name }}</th>
+          <td data-etiqueta="{% translate 'Tipus de dada' %}"><span>{{ field.get_kind_display }}{% if field.unit %} ({{ field.unit }}){% endif %}{% if field.required %}, {% translate "obligatori" %}{% endif %}</span></td>
+          <td data-etiqueta="{% translate 'On surt' %}">{{ field.get_shown_in_display }}</td>
+          <td data-etiqueta="{% translate 'A quines activitats' %}"><span>{% for kind in field.outing_types.all %}{{ kind }}{% if not forloop.last or field.subtypes.all %}, {% endif %}{% endfor %}{% for kind in field.subtypes.all %}{{ kind }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if not field.outing_types.all and not field.subtypes.all %}{% translate "Totes" %}{% endif %}</span></td>
+          <td data-etiqueta="{% translate 'Ordre' %}">{{ field.order }}</td>
+          <td data-etiqueta="{% translate 'Estat' %}">
+            <form method="post" action="{{ here }}" class="accions">
+              {% csrf_token %}<input type="hidden" name="id" value="{{ field.pk }}">
+              {% include "activities/_place_status.html" with place=field %}
+              {% if field.active %}<button class="boto boto-petit" type="submit" name="actiu" value="0">{% translate "Desactiva" %}<span class="visualment-amagat">: {{ field.name }}</span></button>
+              {% else %}<button class="boto boto-petit" type="submit" name="actiu" value="1">{% translate "Activa" %}<span class="visualment-amagat">: {{ field.name }}</span></button>{% endif %}
+            </form>
+          </td>
+          <td class="cel-accions"><a class="boto boto-petit" href="?camp={{ field.pk }}#camp">{% translate "Canvia" %}<span class="visualment-amagat">: {{ field.name }}</span></a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7">{% translate "Encara no hi ha cap camp. Afegeix-hi el primer aquí sota." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <h2 id="camp">{% if edited %}{% blocktranslate with name=edited.name %}Canvia «{{ name }}»{% endblocktranslate %}{% else %}{% translate "Camp nou" %}{% endif %}</h2>
+  <div class="avis avis-avis"><strong>{% translate "Cap dada de salut ni de persones concretes." %}</strong> {% translate "No facis un camp per a noms, telèfons, lesions o malalties." %}</div>
+  <form class="formulari" method="post" action="{{ here }}{% if edited %}?camp={{ edited.pk }}{% endif %}" novalidate>
+    {% csrf_token %}
+    {% include "_errata.html" %}
+    {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+    <div class="accions">
+      <button class="boto boto-principal" type="submit">{% if edited %}{% translate "Desa el camp" %}{% else %}{% translate "Crea el camp" %}{% endif %}</button>
+      {% if edited %}<a class="boto boto-text" href="{{ here }}">{% translate "Cancel·la" %}</a>{% endif %}
+    </div>
+  </form>
+  <p class="enllacos"><a href="{% url 'administration:catalogue' %}">{% translate "Tornar al catàleg" %}</a></p>
+{% endblock %}

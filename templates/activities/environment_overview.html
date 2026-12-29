@@ -20,6 +20,8 @@
       <div><dt>{% translate "Residus recollits" %}</dt><dd>{{ totals.kilos }}</dd></div>
       <div><dt>{% translate "Activitats amb resultats" %}</dt><dd>{{ totals.with_results }} / {{ totals.total }}</dd></div>
       <div><dt>{% translate "Espècies diferents observades" %}</dt><dd>{{ totals.species }}</dd></div>
+      {% for field, value, text in totals.custom %}<div><dt>{{ field.name }}</dt><dd>{{ text }}</dd></div>
+      {% endfor %}
     </dl>
     <form class="exporta" method="post">
       {% csrf_token %}
@@ -32,7 +34,7 @@
   {% if shown %}
     <table class="taula">
       <caption class="visualment-amagat">{% if shown == "projecte" %}{% translate "Resultats per projecte" %}{% else %}{% translate "Resultats per subtipus" %}{% endif %}</caption>
-      <thead><tr><th scope="col">{% if shown == "projecte" %}{{ project_label }}{% else %}{{ subtype_label }}{% endif %}</th><th scope="col">{% translate "Activitats" %}</th><th scope="col">{% translate "Amb resultats" %}</th><th scope="col">{{ waste_label }}</th></tr></thead>
+      <thead><tr><th scope="col">{% if shown == "projecte" %}{{ project_label }}{% else %}{{ subtype_label }}{% endif %}</th><th scope="col">{% translate "Activitats" %}</th><th scope="col">{% translate "Amb resultats" %}</th><th scope="col">{{ waste_label }}</th>{% for field, value, text in totals.custom %}<th scope="col">{{ field.name }}</th>{% endfor %}</tr></thead>
       <tbody>
         {% for group in groups %}
           <tr>
@@ -40,6 +42,7 @@
             <td data-etiqueta="{% translate 'Activitats' %}">{{ group.total }}</td>
             <td data-etiqueta="{% translate 'Amb resultats' %}">{{ group.with_results }}</td>
             <td data-etiqueta="{{ waste_label }}">{{ group.kilos }}</td>
+            {% for field, value, text in group.custom %}<td data-etiqueta="{{ field.name }}">{{ text|default:"—" }}</td>{% endfor %}
           </tr>
         {% empty %}
           <tr><td colspan="4">{% translate "Cap activitat coincideix amb la cerca i els filtres." %}</td></tr>
@@ -52,6 +55,7 @@
             <td data-etiqueta="{% translate 'Activitats' %}">{{ totals.total }}</td>
             <td data-etiqueta="{% translate 'Amb resultats' %}">{{ totals.with_results }}</td>
             <td data-etiqueta="{{ waste_label }}">{{ totals.kilos }}</td>
+            {% for field, value, text in totals.custom %}<td data-etiqueta="{{ field.name }}">{{ text }}</td>{% endfor %}
           </tr>
         </tfoot>
       {% endif %}

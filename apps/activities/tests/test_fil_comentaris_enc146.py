@@ -101,6 +101,17 @@ def test_who_only_manages_the_activity_comments_but_does_not_see_the_results(
     assert withdraw(client, outing, comment).status_code == 404
 
 
+def test_the_tab_has_one_main_button(manager, treasurer, outing):
+    """D19: amb el formulari dels resultats, el principal és «Desa els resultats»."""
+    publish = '<button type="submit" class="boto boto-principal">Publica</button>'
+    assert publish in text_of(admin_client(manager).get(tab(outing)))  # encara sense formulari
+    Activity.objects.filter(pk=outing.pk).update(status=S.DONE)
+    page = text_of(admin_client(manager).get(tab(outing)))
+    assert page.count("boto-principal") == 1 and 'boto-principal" type="submit">Desa els' in page
+    assert '<button type="submit" class="boto">Publica</button>' in page
+    assert publish in text_of(admin_client(treasurer).get(tab(outing)))  # només hi té el fil
+
+
 def test_the_board_reads_and_opens_but_changes_nothing(board, outing, comment):
     client = admin_client(board)
     page = text_of(client.get(tab(outing)))

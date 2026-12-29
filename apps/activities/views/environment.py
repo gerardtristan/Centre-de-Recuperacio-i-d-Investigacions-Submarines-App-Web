@@ -37,7 +37,7 @@ from apps.core.permissions import permission_required, require_perm
 from apps.members import services as people
 from apps.members.roster import to_csv
 
-from .. import comments, environment, environment_photos, research_documents, states
+from .. import comments, custom_fields, environment, environment_photos, research_documents, states
 from ..forms import EnvironmentalResultForm
 from ..models import (
     Activity,
@@ -48,7 +48,7 @@ from ..models import (
     ResearchDocument,
 )
 from ..permissions import ENVIRONMENT, MANAGE, can
-from . import see_other
+from . import see_other, warn_unsaved
 
 AUTHOR_HELP = gettext_lazy(
     "Si la foto es publica a la web, hi sortirà «Foto: nom de l'autor». Si no se sap, deixa-ho "
@@ -187,7 +187,8 @@ def results_view(request, pk):
     if request.method == "GET":
         return _tab(request, activity)
     require_perm(request, ENVIRONMENT, write=True)
-    form = EnvironmentalResultForm(request.POST)
+    form = EnvironmentalResultForm(request.POST, activity=activity)
+    warn_unsaved(request, form)
     if form.is_valid():
         try:
             environment.record_results(
@@ -213,6 +214,7 @@ def _tab(request, activity, *, form=None, text="", error="", wrong=None):
     }
     if context["reads_results"]:
         context |= _results(request, activity, form)
+        context["fil"]["secundari"] = context["form"] is not None  # D19: un sol botó principal
     return render(request, "activities/environment_results.html", context)
 
 
@@ -224,9 +226,10 @@ def _results(request, activity, form) -> dict:
             grams = result.waste_grams
             initial = {"kilos": None if grams is None else Decimal(grams) / 1000,
                        "species": result.species, "observations": result.observations}  # fmt: skip
-        form = EnvironmentalResultForm(initial=initial)
+        form = EnvironmentalResultForm(activity=activity, initial=initial)
     context = {
         "result": result,
+        "custom": custom_fields.shown(activity, custom_fields.RESULTS),
         "kilos": environment.kilos(result.waste_grams) if result else "",
         "form": form,
         "not_yet": not environment.can_record(activity),
@@ -515,23 +518,31 @@ def _results_csv(listing, shown, groups) -> HttpResponse:
         name = _("Projecte") if shown == "projecte" else _("Subtipus")
         none = _("Sense projecte") if shown == "projecte" else _("Sense subtipus")
         headers = [name, _("Activitats"), _("Amb resultats"), _("Residus (kg)")]
+        if groups:
+            headers += [custom_fields.header(field) for field, *_rest in groups[0]["custom"]]
         rows = [
             [group["name"] or none, group["total"], group["with_results"],
-             environment.kilos(group["grams"] or 0).removesuffix(" kg")]
+             environment.kilos(group["grams"] or 0).removesuffix(" kg"),
+             *(custom_fields.cell(field, value) for field, value, _text in group["custom"])]
             for group in groups
         ]  # fmt: skip
     else:
         headers = [_("Activitat"), _("Data"), _("Lloc"), _("Subtipus"), _("Projecte"),
                    _("Resultats"), _("Residus (kg)"), _("Espècies")]  # fmt: skip
+        listed = listing.page.paginator.object_list
+        columns, values = custom_fields.columns(), custom_fields.results_of(listed)
+        headers += [custom_fields.header(field) for field in columns]
         rows = []
-        for activity in listing.page.paginator.object_list.select_related("place"):
+        for activity in listed.select_related("place"):
+            held = values.get(activity.pk, {})
             result = getattr(activity, "environmental_result", None)
             rows.append(
                 [activity.title, activity.starts_on.strftime("%d/%m/%Y"), activity.place_name,
                  activity.subtype or "", activity.project or "",
                  _("Registrats") if result else _("Pendents"),
                  environment.kilos(result.waste_grams).removesuffix(" kg") if result else "",
-                 ", ".join(result.species.splitlines()) if result else ""]
+                 ", ".join(result.species.splitlines()) if result else "",
+                 *(custom_fields.cell(field, held.get(field)) for field in columns)]
             )  # fmt: skip
     response = HttpResponse(to_csv(headers, rows), content_type="text/csv; charset=utf-8")
     response["Content-Disposition"] = 'attachment; filename="resultats-ambientals.csv"'

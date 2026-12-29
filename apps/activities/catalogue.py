@@ -29,6 +29,7 @@ from .models import (
     Activity,
     CertificationAgency,
     CertificationLevel,
+    CustomField,
     EnvironmentalProject,
     EnvironmentalSubtype,
     OutingType,
@@ -276,15 +277,15 @@ def update_entry(entry, *, by, request=None, **fields) -> list[str]:
 
 
 def set_active(obj, active: bool, *, by, request=None) -> bool:
-    """Activa o desactiva una fitxa, un tipus, un subtipus, un nivell, una agència o un lloc.
-    Torna si ha canviat."""
+    """Activa o desactiva una fitxa, un tipus, un subtipus, un nivell, una agència, un lloc o una
+    dada pròpia. Torna si ha canviat."""
     if isinstance(obj, Place):
         permissions.require(by, permissions.PLACES_MANAGE)
     else:
         permissions.require(by, permissions.CATALOGUE)
     kinds = (
         TrainingCatalogueEntry | OutingType | EnvironmentalSubtype | CertificationLevel | Place
-        | CertificationAgency
+        | CertificationAgency | CustomField
     )  # fmt: skip
     if not isinstance(obj, kinds):
         raise ValidationError(_("Això no es pot activar ni desactivar."))

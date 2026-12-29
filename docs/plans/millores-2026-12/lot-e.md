@@ -90,12 +90,13 @@
 
 - **Què cal fer:** que el club pugui afegir la informació que li calgui sense programar res: «Superfície netejada (m²)», «Hores de voluntariat», «Transparència de l'aigua», «Empresa de la barca»…
 - **Dades (02):** `CustomField` (nom, ajuda, tipus, unitat, obligatori, ordre, actiu, on surt i per a quins tipus d'activitat o subtipus) i `CustomFieldValue` (activitat, camp, valor). **Tipus:** nombre amb unitat, import en euros (ENC-163), text curt, text llarg, sí o no, data, i una opció o més d'una llista. **On surt:** als resultats o a la fitxa de l'activitat.
-- **On:** «Catàleg d'activitats › Dades pròpies» (AC6, amb registre). Surten a la pestanya «Impacte ambiental» (AC14) o a la fitxa (AC7), a l'exportació i, els nombres, sumats a la taula de resultats de l'ENC-147.
+- **On:** «Catàleg de cursos › Dades pròpies» (AC6, amb registre). Surten a la pestanya «Impacte ambiental» (AC14) o a la fitxa (AC7), a l'exportació i, els nombres, sumats a la taula de resultats de l'ENC-147.
 - **El que ja hi ha es queda igual:** residus, espècies i observacions no es toquen, perquè en depenen el dashboard i els informes.
 - **Dades d'inici:** cap. El club hi afegeix les que demani cada ajut.
 - **Límits:** en crear un camp, la pantalla recorda que no s'hi poden posar dades de salut ni de persones concretes. Aquests camps són interns i no surten mai a la web.
 - **Regla del pla (RN-M02-71, nova):** aquests punts.
 - **Criteris d'acceptació:** (1) un camp nou surt a l'activitat sense desplegar res; (2) canviar-ne el nom no perd cap valor; (3) un camp amb valors es desactiva, no s'esborra, i els valors antics es continuen veient; (4) el tipus d'un camp amb valors no es pot canviar; (5) una suma mai no barreja unitats; (6) un camp obligatori només bloqueja el desament dels resultats, no la publicació de l'activitat; (7) duplicar una activitat copia els camps de la fitxa i no els resultats.
+- **Com s'ha fet (29/12/2026), en tres PR:** el catàleg; els valors, als resultats i a la fitxa; i les sumes amb el fitxer. AC6 només pot ser «Sí» o «No» (no té «Cons.»), i per això només entra a «Dades pròpies» qui les pot canviar. Un camp sense cap tipus ni subtipus marcat surt a totes les activitats, també als cursos. Amb valors, tampoc no en canvien la unitat ni el lloc ([P-1343](../../decisions/pendents.md)). Els camps de la fitxa no poden ser obligatoris ([P-1344](../../decisions/pendents.md)) ni surten al fitxer ([P-1345](../../decisions/pendents.md)).
 
 <a id="enc-170"></a>
 ## ENC-170 · Triar dates amb el calendari del club (Hábil) · PILOT i DISSENY · M, en quatre PR · `risc:alt` (migració i permís)

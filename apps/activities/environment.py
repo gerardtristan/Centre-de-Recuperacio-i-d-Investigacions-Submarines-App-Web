@@ -31,7 +31,7 @@ from django.utils.translation import gettext as _
 
 from apps.core import audit
 
-from . import permissions, traits
+from . import custom_fields, permissions, traits
 from .models import Activity, EnvironmentalProject, EnvironmentalResult
 
 RESULTS_RECORDED = "activities.environment.results_recorded"
@@ -77,9 +77,11 @@ def results_for(activity) -> EnvironmentalResult | None:
 
 @transaction.atomic
 def record_results(
-    activity, *, by, waste_grams=None, species="", observations="", now=None, request=None
-) -> EnvironmentalResult:
-    """Desa els resultats de la sortida, o els corregeix si ja n'hi havia."""
+    activity, *, by, waste_grams=None, species="", observations="", custom=None, now=None,
+    request=None,
+) -> EnvironmentalResult:  # fmt: skip
+    """Desa els resultats de la sortida, o els corregeix si ja n'hi havia. `custom`: les dades
+    pròpies (`custom_fields.save`)."""
     permissions.require(by, permissions.ENVIRONMENT)
     locked = (
         Activity.objects.select_for_update(of=("self",))
@@ -106,6 +108,10 @@ def record_results(
             _("El text és massa llarg (màxim, %(max)s caràcters).") % {"max": MAX_TEXT}
         )
     result = EnvironmentalResult.objects.select_for_update().filter(activity=locked).first()
+    changed = custom_fields.save(
+        locked, custom_fields.RESULTS, custom or {}, by=by, request=request,
+        action=RESULTS_RECORDED if result is None else RESULTS_UPDATED,
+    )  # fmt: skip
     if result is None:
         result = EnvironmentalResult.objects.create(
             activity=locked, recorded_by=by, recorded_at=now or timezone.now(), **new
@@ -119,8 +125,10 @@ def record_results(
         )
         return result
     changes = {name: (getattr(result, name), new[name]) for name in FIELDS}
-    changed = audit.record_changes(
-        RESULTS_UPDATED, actor=by, target=result, changes=changes, request=request
+    changed |= bool(
+        audit.record_changes(
+            RESULTS_UPDATED, actor=by, target=result, changes=changes, request=request
+        )
     )
     if changed:
         for name in FIELDS:
@@ -191,7 +199,9 @@ def totals(rows) -> dict:
     rows = rows.order_by()
     found = rows.aggregate(**_TOTALS)
     species = distinct_species(rows.values_list("environmental_result__species", flat=True))
-    return {**found, "kilos": kilos(found["grams"] or 0), "species": len(species)}
+    held = custom_fields.sums(rows).get("", {})
+    return {**found, "kilos": kilos(found["grams"] or 0), "species": len(species),
+            "custom": custom_fields.row(held, held)}  # fmt: skip
 
 
 def totals_by(rows, field) -> list[dict]:
@@ -199,8 +209,15 @@ def totals_by(rows, field) -> list[dict]:
     sense nom al final: així tots dos repartiments sumen el mateix."""
     name = f"{field}__name"
     groups = rows.order_by().values(name).annotate(**_TOTALS)
+    sums = custom_fields.sums(rows.order_by(), name)
+    fields = {f for held in sums.values() for f in held}  # els mateixos que `totals`
     return [
-        {**group, "name": group[name], "kilos": kilos(group["grams"] or 0)}
+        {
+            **group,
+            "name": group[name],
+            "kilos": kilos(group["grams"] or 0),
+            "custom": custom_fields.row(fields, sums.get(group[name], {})),
+        }
         for group in groups.order_by(F(name).asc(nulls_last=True))
     ]
 

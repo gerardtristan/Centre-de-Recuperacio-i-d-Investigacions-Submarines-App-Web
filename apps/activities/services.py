@@ -47,6 +47,7 @@ from apps.core.models import Department, Person
 
 from . import (
     catalogue,
+    custom_fields,
     enrolment,
     extensions,
     material_cost,
@@ -298,6 +299,13 @@ def _create(*, by, request, details: bool, **fields) -> Activity:
     return activity
 
 
+def _save_custom(activity, custom, by, action, request) -> bool:
+    """Les dades pròpies de la fitxa (RN-M02-71): {id del camp: valor}."""
+    return bool(custom) and custom_fields.save(
+        activity, custom_fields.ACTIVITY, custom, by=by, action=action, request=request
+    )
+
+
 def _defaults(data: dict, source_mode: str = "") -> dict:
     """El mode de requisits és el de la fitxa o del tipus i, si no en té, l'ajust general
     (RN-M02-29; CA-M02-34)."""
@@ -347,7 +355,7 @@ def _reject_unknown(data: dict, allowed) -> None:
 
 @transaction.atomic
 def create_course(
-    *, by, catalogue_entry, today=None, request=None, required_specialities=(), **data
+    *, by, catalogue_entry, today=None, request=None, required_specialities=(), custom=None, **data
 ) -> Activity:
     """Crea un curs en esborrany a partir d'una fitxa del catàleg. El que no es doni es copia de
     la fitxa: places, preus vigents avui, si és oberta a no socis, departament i els requisits
@@ -394,13 +402,14 @@ def create_course(
         **data,
     )
     activity.required_specialities.set(specialities)
+    _save_custom(activity, custom, by, ACTIVITY_CREATED, request)
     return activity
 
 
 @transaction.atomic
 def create_outing(
     *, by, outing_type, subtype=None, project=None, today=None, request=None,
-    required_specialities=(), **data,
+    required_specialities=(), custom=None, **data,
 ) -> Activity:  # fmt: skip
     """Crea una sortida en esborrany. El subtipus i el projecte, només si el tipus és de medi
     ambient (CA-M02-03). El departament, si no es dona, és el del tipus. Sense inscripció no calen
@@ -438,6 +447,7 @@ def create_outing(
         **data,
     )
     activity.required_specialities.set(specialities)
+    _save_custom(activity, custom, by, ACTIVITY_CREATED, request)
     return activity
 
 
@@ -447,8 +457,9 @@ def _logged(name, value):
 
 @transaction.atomic
 def update_activity(
-    activity, *, by, today=None, request=None, required_specialities=None, reason="", **fields
-) -> list[str]:
+    activity, *, by, today=None, request=None, required_specialities=None, custom=None, reason="",
+    **fields,
+) -> list[str]:  # fmt: skip
     """Canvia dades d'una activitat que encara no s'ha fet ni cancel·lat. Torna els camps que han
     canviat; el registre en guarda el valor anterior. Si canvien les dates, deixa a
     `activity.date_notices` els avisos dels altres mòduls (`extensions.follow_dates`). `reason` va
@@ -565,6 +576,8 @@ def update_activity(
             new=wanted,
             request=request,
         )
+    if _save_custom(locked, custom, by, ACTIVITY_UPDATED, request):
+        changes["custom"] = None
     if {"starts_on", "ends_on"} & set(changes):  # RN-M03-02 (ENC-095)
         activity.date_notices = extensions.follow_dates(locked, by=by, request=request)
     if moved or {"meeting_point", "place_text"} & set(changes):

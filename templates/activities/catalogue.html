@@ -10,7 +10,7 @@
     <p class="text-2">{% translate "Els cursos i les especialitats que es poden programar. Un canvi de preu no toca les activitats ja creades." %}</p>
   </header>
   {% include "activities/_missatges.html" %}
-  <div class="accions"><a class="boto boto-principal" href="{% url 'administration:catalogue_entry_add' %}">{% translate "Fitxa nova" %}</a></div>
+  <div class="accions"><a class="boto boto-principal" href="{% url 'administration:catalogue_entry_add' %}">{% translate "Fitxa nova" %}</a> <a class="boto" href="{% url 'administration:catalogue' vista='dades' %}">{% translate "Dades pròpies" %}</a></div>
   <table class="taula">
     <caption>{% blocktranslate count total=rows|length %}{{ total }} fitxa, amb els preus d'avui{% plural %}{{ total }} fitxes, amb els preus d'avui{% endblocktranslate %}</caption>
     <thead>
