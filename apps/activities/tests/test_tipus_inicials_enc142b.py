@@ -12,9 +12,9 @@ from django.db import connection
 from django.urls import reverse
 
 from apps.accounts.security import AREA_ADMIN
-from apps.activities import services, states, traits
+from apps.activities import catalogue, services, states, traits
 from apps.activities.models import Activity, OutingType
-from apps.core.models import AuditEntry, Role
+from apps.core.models import AuditEntry, OutgoingEmail, Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 
 from .helpers import an_open_outing, an_outing, general, outing_type
@@ -168,3 +168,74 @@ def test_ca4_without_ac6_the_type_is_not_found(make_admin, login_as):  # noqa: F
 def test_an_unknown_type_is_not_found(desk):
     for odd in ("999999", "x"):
         assert desk.get(f"{CATALOGUE}?tipus={odd}").status_code == 404
+
+
+# --- El que un canvi de tipus no pot deixar a mitges (revisió) -----------------------------------
+
+
+def a_talk(manager, status, **fields):
+    """Una conferència inventada, sense ningú inscrit, en l'estat que es digui."""
+    data = {
+        "place": None,
+        "place_text": "Local del club",
+        "outing_type": outing_type("Conferència"),
+    }
+    talk = an_open_outing(manager, **(data | fields))
+    Activity.objects.filter(pk=talk.pk).update(status=status)
+    talk.refresh_from_db()
+    return talk
+
+
+@pytest.mark.parametrize("status", ["open", "registration_closed", "done", "closed"])
+def test_a_type_is_not_put_on_the_web_with_published_activities(desk, manager, status):
+    """P-1283 A: marcar «Surt a la web» no publica de cop una assemblea interna."""
+    assembly = outing_type("Assemblea")
+    talk = a_talk(manager, status, outing_type=assembly)
+    a_talk(manager, "draft", outing_type=assembly)
+    with pytest.raises(ValidationError, match="hi ha 1 activitat"):
+        catalogue.set_outing_type_traits(assembly, by=manager, on_web=True)
+    data = {"desa_tipus": "1", "canvia-has_enrolment": "on", "canvia-on_web": "on"}
+    response = desk.post(edit_type(assembly), data)
+    assert response.status_code == 200
+    assert "hi ha 1 activitat" in html.unescape(response.content.decode())
+    assembly.refresh_from_db()
+    assert not assembly.on_web
+    a_talk(manager, status, outing_type=assembly)
+    with pytest.raises(ValidationError, match="hi ha 2 activitats"):
+        catalogue.set_outing_type_traits(assembly, by=manager, on_web=True)
+    # Treure-la es pot sempre, i un esborrany o una de cancel·lada no ho aturen.
+    talks = talk.outing_type.activities
+    talks.update(status="cancelled", cancellation_reason="Motiu inventat.")
+    assert catalogue.set_outing_type_traits(assembly, by=manager, on_web=True) == ["on_web"]
+    talks.update(status=status)
+    assert catalogue.set_outing_type_traits(assembly, by=manager, on_web=False) == ["on_web"]
+
+
+def by_the_type(talk, manager):
+    catalogue.set_outing_type_traits(talk.outing_type, by=manager, has_enrolment=False)
+
+
+def by_the_activity(talk, manager):
+    services.update_activity(talk, by=manager, outing_type=outing_type("Fira"), max_places=0)
+    assert talk.status == "open"  # també l'objecte que té qui crida
+
+
+@pytest.mark.parametrize("change", [by_the_type, by_the_activity])
+def test_without_enrolment_a_closed_activity_opens_again(manager, change):
+    talk = a_talk(manager, "registration_closed")
+    OutgoingEmail.objects.all().delete()
+    change(talk, manager)
+    talk.refresh_from_db()
+    assert talk.status == "open"
+    entry = AuditEntry.objects.filter(action=states.STATUS_CHANGED, target_id=talk.pk).latest("pk")
+    assert (entry.actor_account, entry.field) == (manager, "status")
+    assert (entry.old_value, entry.new_value) == ("registration_closed", "open")
+    assert not OutgoingEmail.objects.exists()
+
+
+def test_with_enrolment_a_closed_activity_stays_closed(manager):
+    talk = a_talk(manager, "registration_closed")
+    catalogue.set_outing_type_traits(talk.outing_type, by=manager, on_web=False)
+    services.update_activity(talk, by=manager, outing_type=outing_type("Assemblea"))
+    talk.refresh_from_db()
+    assert talk.status == "registration_closed"

@@ -365,6 +365,7 @@ class ActivityForm(forms.Form):
             self.activity is None
             and self.kind == Activity.Kind.ACTIVITY
             and place is not None
+            and "price_member_cents" in self.fields  # RN-M02-70: un tipus pot no tenir preu
             and blank
             and catalogue.standard_price_on(place, timezone.localdate()) is None
         ):

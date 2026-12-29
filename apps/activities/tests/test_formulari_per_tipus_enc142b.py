@@ -2,19 +2,20 @@
 de tipus no perd el que s'ha escrit. Només dades inventades."""
 
 import html
+import itertools
 import re
 
 import pytest
 from django.urls import reverse
 
 from apps.accounts.security import AREA_ADMIN
-from apps.activities import catalogue, services
+from apps.activities import catalogue, services, traits
 from apps.activities.forms import ActivityForm
 from apps.activities.models import Activity
 from apps.core.models import Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 
-from .helpers import a_place, an_outing, general, new_form, outing_type
+from .helpers import a_place, an_outing, cleaning, general, new_form, outing_type
 
 pytestmark = pytest.mark.django_db
 ADD = reverse("administration:activity_outing_add")
@@ -99,6 +100,39 @@ def test_a_type_with_a_price_and_no_diving_asks_for_both_prices(manager):
     assert form.is_valid(), form.errors
     activity = services.create_outing(by=manager, **form.service_data())
     assert (activity.price_member_cents, activity.price_non_member_cents) == (1000, 1250)
+
+
+COMBINATIONS = list(itertools.product((False, True), repeat=len(traits.NAMES)))
+
+
+@pytest.mark.parametrize("values", COMBINATIONS)
+def test_every_type_the_catalogue_allows_can_be_used(desk, manager, values):
+    """Les 32 combinacions, en un lloc sense preu estàndard: ni un error del servidor."""
+    has = dict(zip(traits.NAMES, values, strict=True))
+    kind = catalogue.create_outing_type(
+        by=manager, name="Tipus inventat", default_department=general(), **has
+    )
+    assert desk.post(ADD, {"camps_de": kind.pk, "outing_type": kind.pk}).status_code == 200
+    data = meeting_data(
+        manager, outing_type=kind.pk, camps_de=kind.pk, place=a_place(manager, prices=None).pk,
+        max_places="8", registration_closes_at="2027-06-10T20:00", subtype=cleaning().pk,
+    )  # fmt: skip
+    if has["has_price"]:
+        response = desk.post(ADD, data)
+        assert (
+            response.status_code == 200 and "price_member_cents" in response.context["form"].errors
+        )
+        data |= {"price_member_cents": "10", "price_non_member_cents": "12"}
+    response = desk.post(ADD, data)
+    assert response.status_code == 303, response.context["form"].errors
+    activity = Activity.objects.get()
+    assert (activity.price_member_cents, activity.max_places) == (
+        1000 if has["has_price"] else 0, 8 if has["has_enrolment"] else 0,
+    )  # fmt: skip
+    edit = reverse("administration:activity_edit", args=[activity.pk])
+    data |= {"payment_window_hours": "72", "requirements_mode": "warn"}
+    response = desk.post(edit, data | {"title": "Títol nou", "department": general().pk})
+    assert response.status_code == 303, response.context["form"].errors
 
 
 def test_a_meeting_is_created_with_a_title_a_day_and_a_place(desk, manager):
