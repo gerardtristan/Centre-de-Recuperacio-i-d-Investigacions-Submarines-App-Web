@@ -654,6 +654,35 @@ opcions:
       del club, n'hi ha prou de donar-li el permís del cost d'ús.
     data: 2026-12-29
 
+  P-1393:
+    opcions:
+      A: "No: només mentre el material no s'ha lliurat."
+      B: "Sí, però també ha d'acceptar-lo; si no, val el d'abans."
+    recomanada: A
+    perque: >-
+      Qui ja té el material no pot triar no llogar-lo, i la decisió 134 li dona aquesta tria.
+    data: 2026-12-29
+
+  P-1394:
+    opcions:
+      A: "Cap termini: mentre no respon, val el preu d'abans."
+      B: "Fins al dia abans de l'activitat; després, val el d'abans."
+      C: "Un nombre de dies que es posa als ajustos; si no respon, val el d'abans."
+    recomanada: A
+    perque: >-
+      És el més simple i mai no cobra de més. Si la gent no respon, C es pot afegir després.
+    data: 2026-12-29
+
+  P-1395:
+    opcions:
+      A: "Es queda sense càrrec, tret que se'n pugi el preu i el participant l'accepti."
+      B: "En encendre, el responsable de material tria quines assignacions es cobren, i s'avisa cada participant."
+      C: "Mai no es cobra, encara que se'n pugi el preu."
+    recomanada: A
+    perque: >-
+      Ningú no rep un càrrec que no esperava, i el club pot cobrar-ho si la persona hi està d'acord.
+    data: 2026-12-29
+
   P-1396:
     opcions:
       A: "Es queda pendent, com ara: s'ha de pagar per poder tancar l'activitat."
