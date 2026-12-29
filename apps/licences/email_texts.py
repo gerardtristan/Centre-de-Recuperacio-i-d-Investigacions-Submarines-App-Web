@@ -1,4 +1,5 @@
-"""Textos editables dels correus de les llicències (ENC-018; T-M00-08, `apps/core/texts.py`).
+"""Textos editables de les llicències (ENC-018; T-M00-08, `apps/core/texts.py`): els correus i, a
+`HELP`, les etapes de «Com va» (ENC-172; `journey`), amb l'ajust buit de `core/0142`.
 
 Només l'avís al titular: els avisos interns a l'administració no s'editen (la P-383, decisió 130, no
 els hi inclou). El text per defecte és el que ja hi havia, PROVISIONAL [A validar: secretaria].
@@ -7,7 +8,7 @@ Sense el número federatiu. L'ajust buit el crea `licences/0011`.
 
 from django.utils.translation import gettext_lazy
 
-from apps.core.texts import EmailText, Var
+from apps.core.texts import EmailText, HelpText, Var
 
 EMAILS = {
     "texts-licences.avis-venciment-llicencia": EmailText(
@@ -32,5 +33,25 @@ EMAILS = {
             ),
         },
         required=("data", "enllac"),
+    ),
+}
+
+_JOURNEY = gettext_lazy("«Com va»: una llicència")
+HELP = {
+    "texts-licences.recorregut-demanada": HelpText(
+        _JOURNEY, gettext_lazy("Demanada"), gettext_lazy("Hem rebut la petició.")
+    ),
+    "texts-licences.recorregut-pagada": HelpText(
+        _JOURNEY,
+        gettext_lazy("Pagada"),
+        gettext_lazy("La secretaria la tramita quan es confirma el pagament."),
+    ),
+    "texts-licences.recorregut-tramitada": HelpText(
+        _JOURNEY, gettext_lazy("Tramitada"), gettext_lazy("La secretaria l'envia a la federació.")
+    ),
+    "texts-licences.recorregut-activa": HelpText(
+        _JOURNEY,
+        gettext_lazy("Activa"),
+        gettext_lazy("La veuràs a «La meva llicència» quan la federació la confirmi."),
     ),
 }

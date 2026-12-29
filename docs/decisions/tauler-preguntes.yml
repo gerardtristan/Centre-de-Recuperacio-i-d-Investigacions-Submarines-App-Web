@@ -191,6 +191,40 @@ opcions:
       que el que encara pot demanar una inspecció.
     data: 2026-12-29
 
+  P-1289:
+    opcions:
+      A: "No: diu que no s'ha pogut aprovar i què pot fer. El motiu el sap si respon al correu, com ara."
+      B: "Sí, un text a part que escriu qui rebutja, «el que es dirà a la persona», separat del motiu intern."
+      C: "Sí, el mateix motiu que s'escriu avui, avisant qui rebutja que la persona el llegirà."
+      D: "Un motiu triat d'una llista editable, sense text lliure."
+    recomanada: A
+    perque: >-
+      Els motius escrits fins ara són per a l'administració i poden portar notes internes o dades d'altres
+      persones. Si es vol dir el motiu, B és la manera de fer-ho sense ensenyar cap nota.
+    data: 2026-12-29
+
+  P-1298:
+    opcions:
+      A: "Fins que la persona envia una altra sol·licitud o es fa sòcia."
+      B: "Durant uns dies, amb un ajust nou (per exemple, 30)."
+      C: "Fins que la persona la tanca amb un botó."
+      D: "No surt a l'inici: només al correu."
+    recomanada: A
+    perque: >-
+      No demana cap dada ni cap ajust nou, i qui no és soci hi té al costat el botó «Fes-te soci».
+    data: 2026-12-29
+
+  P-1299:
+    opcions:
+      A: "No: l'estat és a «La meva llicència»."
+      B: "Sí, com una etapa «Cancel·lada», fins que en demana una altra."
+      C: "Sí, durant uns dies, amb un ajust nou."
+    recomanada: A
+    perque: >-
+      Moltes cancel·lacions les demana la mateixa persona, i la peça només sap dir «Rebutjada», que no
+      seria cert.
+    data: 2026-12-29
+
 noves:
   P-444:
     opcions:
