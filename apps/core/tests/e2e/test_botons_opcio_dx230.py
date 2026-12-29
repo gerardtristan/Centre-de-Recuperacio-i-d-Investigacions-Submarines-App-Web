@@ -1,6 +1,6 @@
-"""Botons d'opció dins d'un camp (T-DX-230; auditoria T-DX-220, P0-7, CF3a): a la inscripció amb
-material, «Porto el meu» i «Necessito» són botons d'opció petits al costat del text, no pous de
-44 px a tota l'amplada. Pantalles a 1280, 390 i 320 px. Només dades inventades."""
+"""La tria del material a la inscripció (T-DX-230; ENC-148; design-system §6.49): «El porto / El
+necessito» és un segmentat curt, no dos pous a tota l'amplada, i un opcional és una casella amb la
+talla a sota. Pantalles a 1280, 390 i 320 px. Només dades inventades."""
 
 import datetime
 
@@ -21,7 +21,7 @@ from .conftest import make_admin
 pytestmark = pytest.mark.e2e
 
 
-def test_the_equipment_choice_is_a_small_radio_next_to_its_text(
+def test_the_equipment_choice_is_short_and_an_optional_asks_for_its_size(
     page, live_server, transactional_db, review
 ):
     LegalText.objects.create(kind="privacy", version=1, content="Política inventada.")
@@ -40,6 +40,10 @@ def test_the_equipment_choice_is_a_small_radio_next_to_its_text(
     ActivityTypicalEquipment.objects.create(
         activity=outing, equipment_type=jacket, quantity_per_participant=1
     )
+    ActivityTypicalEquipment.objects.create(
+        activity=outing, equipment_type=EquipmentType.objects.get(name="Aletes"),
+        is_required=False, quantity_per_participant=1,
+    )  # fmt: skip
     states.publish(outing, by=manager)
     account = a_personal_account()
     account.set_password(PASSWORD)
@@ -53,11 +57,20 @@ def test_the_equipment_choice_is_a_small_radio_next_to_its_text(
     expect(page).to_have_url(f"{live_server.url}{enrol}")
     review("inscripcio-material")
     need = page.locator('input[type="radio"][value="need"]')
-    expect(need).to_be_visible()
-
+    label = page.locator("label", has=need)
     for width in (1280, 390):
         page.set_viewport_size({"width": width, "height": 900})
-        box = need.bounding_box()
-        assert box["width"] <= 24 and box["height"] <= 24, (width, box)
-    page.get_by_text("Necessito", exact=True).click()  # tota l'etiqueta continua sent clicable
+        box = label.bounding_box()
+        assert box["width"] <= 200 and box["height"] >= 40, (width, box)
+    page.get_by_role("button", name="Inscriu-me").click()  # sense respondre, no s'envia res
+    expect(page.get_by_text("Falta dir si el porta o el necessita.")).to_be_visible()
+    label.click()  # tota l'opció és clicable
     expect(need).to_be_checked()
+    page.get_by_label("Aletes el vull").check()
+    page.get_by_role("button", name="Inscriu-me").click()
+    expect(page.get_by_text("Escriu la talla.")).to_be_visible()
+    review("inscripcio-material-errors")
+    page.get_by_label("Talla: Aletes").fill("42")
+    page.get_by_label("Data de naixement").fill("1990-05-01")
+    page.get_by_role("button", name="Inscriu-me").click()
+    expect(page.get_by_text("Inscripció feta")).to_be_visible()

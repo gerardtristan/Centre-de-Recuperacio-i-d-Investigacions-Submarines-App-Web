@@ -463,7 +463,7 @@ MAP = {
         "templates/expenses/without_invoice.html",
         "templates/equipment/usage_rates.html",
         "templates/equipment/centres.html",
-        "templates/equipment/typical.html",
+        "templates/equipment/lists.html",
     ),
     "test_taules_dx348.py": (
         "templates/core/audit_log.html",
@@ -709,10 +709,14 @@ MAP = {
         "templates/equipment/centre*.html",
     ),
     "test_material_tipic.py": (
+        "apps/equipment/views_lists.py",
+        "apps/equipment/lists.py",
         "apps/equipment/views_typical.py",
         "apps/equipment/typical.py",
         "apps/equipment/needs.py",
-        "templates/equipment/typical*.html",
+        "templates/equipment/list*.html",
+        "templates/equipment/_lini*.html",
+        "templates/equipment/typical_activity.html",
     ),
     "test_passar_llista.py": (  # i l'autorització dels menors (ENC-054, RN-M02-69)
         "apps/activities/guardians.py",

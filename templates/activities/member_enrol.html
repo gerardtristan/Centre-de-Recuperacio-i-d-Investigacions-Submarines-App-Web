@@ -2,7 +2,7 @@
 {% load i18n static payments_nav %}
 {# T-M02-11 (M02-8; CA-M02-06, 12, 13, 28 i 29): inscripció des de l'àrea personal. La persona és sempre la del compte. Abans d'enviar veu el preu que li toca i els requisits: un que bloqueja no deixa inscriure's; un avís queda a la inscripció perquè el revisi el responsable. Amb càrrec, porta a pagar (05b). Una activitat tancada no arriba aquí (P0-4: la vista torna a la fitxa). Cap dada d'altres persones. ENC-025 (P-1052 B, decisió 128): a un convidat menor de 14 anys només se li diu que es posi en contacte amb el club, sense dir per què; el servei ho torna a comprovar. #}
 {% block title %}{% translate "Inscripció" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
-{% block estils %}<link rel="stylesheet" href="{% static 'css/convite.css' %}">{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/convite.css' %}">{% if material %}<link rel="stylesheet" href="{% static 'css/inscripcio.css' %}">{% endif %}{% endblock %}
 {% block content %}
   <article class="convite convite-targeta" aria-labelledby="convite-titol">
     {% if member %}{% translate "Preu de soci" as price_label %}{% else %}{% translate "Preu no soci" as price_label %}{% endif %}
@@ -35,6 +35,7 @@
       <form class="formulari" method="post" novalidate>
         {% csrf_token %}
         {% include "_errata.html" %}
+        {% if material %}{% include "core/inscripcio/_material_tria.html" %}{% endif %}
         {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
         <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Inscriu-me" %}</button></div>
       </form>

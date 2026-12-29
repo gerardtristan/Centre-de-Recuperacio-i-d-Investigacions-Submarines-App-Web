@@ -46,11 +46,12 @@ def key(enrolment, name="Jaquet"):
     return f"{enrolment.pk}-{kind(name).pk}"
 
 
-def asks(activity, *names, quantity=1):
+def asks(activity, *names, quantity=1, required=True):
     for name in names:
         ActivityTypicalEquipment.objects.create(
-            activity=activity, equipment_type=kind(name), quantity_per_participant=quantity
-        )
+            activity=activity, equipment_type=kind(name), quantity_per_participant=quantity,
+            is_required=required,
+        )  # fmt: skip
 
 
 def says(enrolment, name="Jaquet", *, own=False, size=""):
@@ -107,6 +108,23 @@ def test_each_cell_says_what_was_asked_and_where_it_comes_from(manager, keeper):
     assert shown["Biel"][1] == ("centre", "Centre inventat · M", "Prevista")
     assert shown["Carla"] == [silence, ("propi", "", ""), ("propi", "", "")]
     assert shown["Dora"][1] == ("per_assignar", "talla M", "") and shown["Emma"][1] == silence
+
+
+def test_an_optional_thing_nobody_asked_for_is_not_a_silence(manager, keeper):  # noqa: F811
+    """ENC-148: qui no marca un opcional no el demana; qui el marca, el necessita."""
+    activity = outing(manager)
+    asks(activity, "Jaquet", quantity=2, required=False)
+    wants, _not, given = (enrolled(activity, name) for name in ("Ana", "Biel", "Carla"))
+    says(wants, size="M")
+    assignments.assign_club(given, jacket(keeper), by=keeper)
+    found = cells(activity)
+    assert {who: cell["state"] for (who, _kind), cell in found.items()} == {
+        "Ana": "missing", "Biel": "none", "Carla": "assigned",
+    }  # fmt: skip
+    assert found["Ana", "Jaquet"]["wanted"] == 2
+    shown = grid.piece(grid.build(activity, _with_material(activity)), False)["files"]
+    assert [file["celles"][0]["estat"] for file in shown] == ["per_assignar", "no_demanat", "club"]
+    assert "No el demana" in shown[2]["celles"][0]["nota"]
 
 
 def test_the_material_of_a_reinforcement_class_does_not_cover_the_activity(manager, keeper):  # noqa: F811

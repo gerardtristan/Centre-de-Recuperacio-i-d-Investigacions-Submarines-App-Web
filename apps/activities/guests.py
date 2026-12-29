@@ -168,7 +168,8 @@ def enrol_guest(
         )
         channel = Enrolment.Channel.DESK if desk else Enrolment.Channel.GUEST
         row = enrolments.enrol(
-            locked, person, channel=channel, actor=actor, answers=answers, guardian=data,
+            locked, person, channel=channel, actor=actor, guardian=data,
+            answers=answers if desk else answers or {},  # al web sempre s'ha preguntat
             draft=draft, now=now, request=request,
         )  # fmt: skip
         if row.charge_id:

@@ -2,15 +2,15 @@
 tipus de material. Cada cel·la diu què va demanar la persona (`EquipmentNeed`, T-M03-07) i d'on
 surt el que té assignat. Només llegeix: qui la crida ha comprovat MT7 i en dona les inscripcions.
 
-Les columnes són els tipus de la llista de l'activitat (`typical.lines_for`) i els que algú hi va
-demanar o hi té, encara que ja no siguin a la llista. Cap consulta per persona ni per cel·la.
+Les columnes són els tipus de la llista de l'activitat (`typical.activity_lines`) i els que algú hi
+va demanar o hi té, encara que ja no siguin a la llista. Cap consulta per persona ni per cel·la.
 
 `state` d'una cel·la:
 - `assigned`: té totes les unitats que calen (`have` de `wanted`), del club, del centre o pròpies;
 - `own`: va dir que porta el seu;
 - `missing`: va dir que el necessita i encara n'hi falten;
-- `unanswered`: se li demana i no va respondre, que no vol dir que en porti;
-- `none`: no se li demana.
+- `unanswered`: és obligatori i no va respondre, que no vol dir que en porti;
+- `none`: no el demana: és opcional (ENC-148) o no és a la llista.
 
 En calen les de la llista de l'activitat, si la persona ha dit que ho necessita; si no, una. Compten
 les previstes, les lliurades i les retornades; una que no s'ha fet servir, només quan l'activitat ja
@@ -32,7 +32,7 @@ from . import assignments
 from .measures import same_measure
 from .models import EquipmentAssignment
 from .needs import needs_of
-from .typical import lines_for
+from .typical import activity_lines
 
 ASSIGNED, OWN, MISSING = "assigned", "own", "missing"
 UNANSWERED, NONE = "unanswered", "none"
@@ -59,10 +59,10 @@ def said(need) -> str:
     return _measure(need) or _("el necessita")
 
 
-def answer(need) -> str:
-    """Sense resposta, ho diu: mai com si en portés."""
+def answer(need, required) -> str:
+    """Sense resposta a un obligatori, ho diu: mai com si en portés."""
     if need is None:
-        return _("No ha respost si el necessita")
+        return _("No ha respost si el necessita") if required else _("No el demana")
     return _("Va dir: %(answer)s") % {"answer": said(need)}
 
 
@@ -86,7 +86,7 @@ def counts(row, activity) -> bool:
     return done or row.status != S.NOT_USED
 
 
-def _state(enrolment, need, complete, asked) -> str:
+def _state(enrolment, need, complete, required) -> str:
     if complete:
         return ASSIGNED
     if need is not None and need.brings_own:
@@ -95,7 +95,7 @@ def _state(enrolment, need, complete, asked) -> str:
         return NONE
     if need is not None:
         return MISSING
-    return UNANSWERED if asked else NONE
+    return UNANSWERED if required else NONE
 
 
 def build(activity, enrolments) -> dict:
@@ -105,10 +105,9 @@ def build(activity, enrolments) -> dict:
     servir, el perquè a `row.blocked` (CA-M03-12)."""
     today, enrolments = timezone.localdate(), list(enrolments)
     shown = {enrolment.pk for enrolment in enrolments}
-    lines = [(kind, quantity) for kind, quantity in lines_for(activity) if kind.active]
-    asked = {kind.pk: kind for kind, _quantity in lines}
-    quantities = {kind.pk: quantity for kind, quantity in lines}
-    types, needs, rows = dict(asked), {}, {}
+    lines = {x.equipment_type.pk: x for x in activity_lines(activity) if x.equipment_type.active}
+    types = {pk: line.equipment_type for pk, line in lines.items()}
+    needs, rows = {}, {}
     for need in needs_of(activity).filter(enrolment__in=shown):
         types.setdefault(need.equipment_type_id, need.equipment_type)
         needs[need.enrolment_id, need.equipment_type_id] = need
@@ -123,26 +122,27 @@ def build(activity, enrolments) -> dict:
         row.counts = counts(row, activity)
         row.what = what(row, needs.get((row.enrolment_id, row.equipment_type_id)))
         rows.setdefault((row.enrolment_id, row.equipment_type_id), []).append(row)
-    columns = [*asked.values()]
-    columns += sorted((t for pk, t in types.items() if pk not in asked), key=lambda t: t.name)
+    columns = [line.equipment_type for line in lines.values()]
+    columns += sorted((t for pk, t in types.items() if pk not in lines), key=lambda t: t.name)
 
     def cell(enrolment, kind):
         place = (enrolment.pk, kind.pk)
-        need, given = needs.get(place), rows.get(place, [])
+        need, given, line = needs.get(place), rows.get(place, []), lines.get(kind.pk)
+        required = line is not None and line.is_required
         needs_it = need is not None and not need.brings_own
         confirmed = enrolment.status == Enrolment.Status.CONFIRMED
-        wanted = quantities.get(kind.pk, 1) if needs_it and confirmed else 1
+        wanted = line.quantity_per_participant if line and needs_it and confirmed else 1
         have = sum(row.counts for row in given)
         return {
             "key": f"{enrolment.pk}-{kind.pk}",
             "enrolment": enrolment,
             "type": kind,
             "need": need,
-            "answer": answer(need),
+            "answer": answer(need, required),
             "rows": given,
             "have": have,
             "wanted": wanted,
-            "state": _state(enrolment, need, have >= wanted, kind.pk in asked),
+            "state": _state(enrolment, need, have >= wanted, required),
         }
 
     people = [{"enrolment": e, "cells": [cell(e, kind) for kind in columns]} for e in enrolments]

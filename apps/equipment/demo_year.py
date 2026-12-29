@@ -15,6 +15,7 @@ from . import (
     centres,
     handover,
     inventory,
+    lists,
     needs,
     rentals,
     reviews,
@@ -107,14 +108,20 @@ def create_inventory(year):
 
 
 def create_typical(year):
-    """Una plantilla és d'una fitxa o d'un tipus de sortida, no de «piscina» o «mar»."""
+    """Dues llistes, i la de mar parteix de la de piscina. Per defecte, les tenen les fitxes i els
+    tipus."""
     by = year.get("admin", "material-demo")
     types = {kind.name: kind for kind in EquipmentType.objects.all()}
+    pool = lists.create_list("Piscina", by=by)
+    for name in POOL_SET:
+        lists.set_line(pool, types[name], 1, by=by)
+    at_sea = lists.create_list("Mar", by=by, based_on=pool)
+    lists.set_line(at_sea, types["Escarpins"], 1, by=by)
+    lists.set_default(pool, by=by, catalogue_entry=year.get("entry", "BATEIG"))
     sea = [{"catalogue_entry": year.get("entry", code)} for code in SEA_ENTRIES]
     sea += [{"outing_type": year.get("outing_type", name)} for name in SEA_OUTINGS]
-    for owner in [{"catalogue_entry": year.get("entry", "BATEIG")}, *sea]:
-        for name in POOL_SET + ["Escarpins"] * (owner in sea):
-            typical.set_template_line(types[name], 1, by=by, **owner)
+    for owner in sea:
+        lists.set_default(at_sea, by=by, **owner)
 
 
 def plan_reviews(year):

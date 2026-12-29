@@ -566,3 +566,46 @@ def test_enc_150_b_what_is_missing_is_assigned_at_once(page, live_server, transa
     expect(page.get_by_role("link", name=of("Centre", "Jaquet", "Carla"))).to_be_visible()
     expect(page.get_by_role("link", name="Assigna peces del club")).to_have_count(0)
     review("material-bloc-fet")
+
+
+def test_enc_150_who_no_longer_wants_it_is_not_given_another(
+    page, live_server, transactional_db, review
+):
+    """Amb dues unitats per persona: la segona es treu amb «Ja no el vol», sense escriure cap
+    motiu, i l'acció en bloc següent no la torna a assignar."""
+    keeper = make_admin("material.prova", "equipment_manager", "courses_manager")
+    activity = an_outing(keeper)
+    jacket = EquipmentType.objects.get(name="Jaquet")
+    ActivityTypicalEquipment.objects.create(
+        activity=activity, equipment_type=jacket, quantity_per_participant=2
+    )
+    for _piece in range(3):
+        inventory.create_item(equipment_type=jacket, by=keeper, size="M")
+    student = enrolled(activity, "Alumna")
+    EquipmentNeed.objects.create(
+        enrolment=student, equipment_type=jacket, brings_own=False, size="M"
+    )
+    login_admin(page, live_server.url, keeper.login)
+
+    url = reverse("administration:equipment_activity_assignments", args=[activity.pk])
+    page.goto(f"{live_server.url}{url}")
+    expect(page.get_by_role("row", name="Alumna")).to_contain_text("0 de 2")
+    page.get_by_role("link", name="Assigna peces del club per talla").click()
+    window = page.get_by_role("dialog")
+    expect(window).to_contain_text("S'assignaran 2 coses a 1 participant")
+    window.get_by_role("button", name="Assigna les peces").click()
+    expect(page.get_by_text("S'han assignat 2 coses.")).to_be_visible()
+
+    window = opens(page, "Club", "Jaquet", "Alumna")
+    window.get_by_role("link", name="Treu-la").first.click()
+    page.get_by_label("Ja no el vol").check()
+    review("material-ja-no-el-vol")
+    page.get_by_role("button", name="Treu-la").click()
+    expect(page.get_by_text("Assignació treta.")).to_be_visible()
+    expect(page.get_by_role("row", name="Alumna")).to_contain_text("1 de 2")
+    page.get_by_role("link", name="Assigna peces del club per talla").click()
+    window = page.get_by_role("dialog")
+    expect(window).to_contain_text("Ara no hi ha res que es pugui assignar així.")
+    expect(window).to_contain_text("ja no el volia")
+    review("material-ja-no-el-vol-bloc")
+    assert EquipmentAssignment.objects.filter(status="planned").count() == 1

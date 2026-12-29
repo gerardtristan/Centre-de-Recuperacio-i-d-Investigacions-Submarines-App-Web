@@ -20,6 +20,7 @@ from apps.core.models import AuditEntry, Charge, Role, RolePermission
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.equipment import needs, typical
 from apps.equipment.models import ActivityTypicalEquipment, EquipmentNeed, EquipmentType, UsageRate
+from apps.equipment.tests.helpers import default_line
 
 pytestmark = pytest.mark.django_db
 R = Role.Code
@@ -31,7 +32,7 @@ def kind(name):
 
 
 def field(name):
-    return f"tipus_{kind(name).pk}"
+    return f"quantitat_{kind(name).pk}"
 
 
 def page(activity):
@@ -61,42 +62,29 @@ def manager(make_admin):  # noqa: F811
 
 
 @pytest.fixture
-def older(manager, keeper):
-    """Una sortida oberta d'abans de la plantilla: no té llista pròpia."""
-    outing = an_open_outing(manager)
-    typical.set_template_line(kind("Jaquet"), 1, by=keeper, outing_type=outing_type())
-    typical.set_template_line(kind("Ploms"), 2, by=keeper, outing_type=outing_type())
-    return outing
+def older(manager):
+    """Una sortida oberta amb el material de la llista del seu tipus."""
+    default_line("Jaquet", 1, outing_type=outing_type())
+    default_line("Ploms", 2, outing_type=outing_type())
+    return an_open_outing(manager)
 
 
-def test_an_older_activity_already_follows_the_template(login_as, older):
-    assert own(older) == {}
+def test_the_activity_has_its_own_lines_from_the_start(login_as, keeper, older):
     client = login_as(a_member(), AREA_PERSONAL)
     html = client.get(reverse("activities:member_enrol", args=[older.pk])).content.decode()
-    assert "Porto el meu" in html and "Jaquet" in html and "Ploms" in html
-
-
-def test_saving_copies_the_template_and_stops_following_it(login_as, keeper, older):
-    client = login_as(keeper, AREA_ADMIN)
-    html = main_of(client.get(page(older)).content.decode())
-    assert older.title in html and "encara no té llista pròpia" in html
-    assert client.post(page(older), {field("Jaquet"): "1", field("Ploms"): "2"}).status_code == 303
+    assert "El porto" in html and "Jaquet" in html and "Ploms" in html
+    default_line("Jaquet", 3, outing_type=outing_type())  # la llista canvia després
     assert own(older) == {"Jaquet": 1, "Ploms": 2}
-    assert changes(older) == [("Jaquet", 0, 1), ("Ploms", 0, 2)]
-    typical.set_template_line(kind("Jaquet"), 3, by=keeper, outing_type=outing_type())
-    assert dict(typical.lines_for(older))[kind("Jaquet")] == 1
-    assert "encara no té llista pròpia" not in main_of(client.get(page(older)).content.decode())
+    client = login_as(keeper, AREA_ADMIN)
+    assert client.post(page(older), {field("Jaquet"): "2", field("Ploms"): "2"}).status_code == 303
+    assert own(older) == {"Jaquet": 2, "Ploms": 2}
+    assert changes(older) == [("Jaquet", "obligatori × 1", "obligatori × 2")]
 
 
-def test_one_change_keeps_the_rest_of_the_template(keeper, older):
+def test_one_change_keeps_the_rest_of_the_list(keeper, older):
     typical.set_activity_lines(older, {kind("Aletes"): 1, kind("Ploms"): 0}, by=keeper)
     assert own(older) == {"Aletes": 1, "Jaquet": 1}
-    assert changes(older) == [
-        ("Jaquet", 0, 1),
-        ("Ploms", 0, 2),
-        ("Aletes", 0, 1),
-        ("Ploms", 2, 0),
-    ]
+    assert changes(older) == [("Aletes", "0", "obligatori × 1"), ("Ploms", "obligatori × 2", "0")]
 
 
 def test_the_lines_come_in_the_same_order_after_a_change(keeper, manager):
@@ -108,26 +96,19 @@ def test_the_lines_come_in_the_same_order_after_a_change(keeper, manager):
     assert [t.name for t, _quantity in typical.lines_for(outing)] == ["Aletes", "Jaquet", "Ploms"]
 
 
-def test_an_empty_list_is_refused_while_the_template_has_lines(login_as, keeper, older):
+def test_an_activity_may_have_no_material_at_all(login_as, keeper, older):
     client = login_as(keeper, AREA_ADMIN)
-    response = client.post(page(older), {field("Jaquet"): "0", field("Ploms"): ""})
-    assert response.status_code == 200
-    assert "Deixa almenys un tipus" in main_of(response.content.decode())
-    assert own(older) == {} and changes(older) == []
-
-
-def test_without_a_template_the_last_line_can_go(keeper, manager):
-    outing = an_open_outing(manager)
-    typical.set_activity_lines(outing, {kind("Jaquet"): 1}, by=keeper)
-    typical.set_activity_lines(outing, {kind("Jaquet"): 0}, by=keeper)
-    assert typical.lines_for(outing) == []
+    assert client.post(page(older), {field("Jaquet"): ""}).status_code == 200  # buit no treu res
+    both = {"treu": [kind("Jaquet").pk, kind("Ploms").pk]}
+    assert client.post(page(older), both).status_code == 303
+    assert own(older) == {} and typical.lines_for(older) == []
 
 
 def test_people_enrolled_costs_and_charges_do_not_change(keeper, manager):
     UsageRate.objects.create(
         equipment_type=kind("Ploms"), cost_per_day_cents=500, valid_from="2026-01-01"
     )
-    typical.set_template_line(kind("Ploms"), 1, by=keeper, outing_type=outing_type())
+    default_line("Ploms", 1, outing_type=outing_type())
     outing = an_open_outing(manager)
     before = Activity.objects.values().get(pk=outing.pk)
     assert before["material_cost_cents"] == 1000  # dos dies
@@ -152,7 +133,7 @@ def test_a_finished_or_cancelled_activity_is_read_only(login_as, keeper, older, 
     html = main_of(client.get(page(older)).content.decode())
     assert "Desa" not in html and "Una activitat feta o cancel·lada no es canvia." in html
     response = client.post(page(older), {field("Jaquet"): "3"})
-    assert response.status_code == 200 and own(older) == {}
+    assert response.status_code == 200 and own(older) == {"Jaquet": 1, "Ploms": 2}
     with pytest.raises(ValidationError):
         typical.set_activity_lines(older, {kind("Jaquet"): 3}, by=keeper)
 
@@ -173,7 +154,7 @@ def test_without_mt5_not_found(login_as, make_admin, older, role):  # noqa: F811
     assert client.post(page(older), {field("Jaquet"): "1"}).status_code == 404
     with pytest.raises(Http404):
         typical.set_activity_lines(older, {kind("Jaquet"): 1}, by=account)
-    assert own(older) == {}
+    assert own(older) == {"Jaquet": 1, "Ploms": 2}
 
 
 def test_an_unknown_activity_is_not_found(login_as, keeper):
@@ -202,7 +183,7 @@ def test_the_equipment_manager_finds_the_activities_in_the_material_page(
     Activity.objects.filter(pk=past.pk).update(starts_on="2026-01-10", ends_on="2026-01-10")
     client = login_as(keeper, AREA_ADMIN)
     html = main_of(client.get(LIST).content.decode())
-    assert page(older) in html and "Aletes × 1" in html and "Llista pròpia" in html
+    assert page(older) in html and "Aletes × 1" in html
     assert page(past) not in html
     inside = main_of(client.get(page(older)).content.decode())
     assert reverse("administration:activity_detail", args=[older.pk]) not in inside

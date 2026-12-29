@@ -38,9 +38,9 @@ from apps.activities.models import Activity, CertificationLevel, Enrolment, Outi
 from apps.core import business_settings
 from apps.core.models import AuditEntry, Charge, Role, Setting
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
-from apps.equipment import assignments, typical
+from apps.equipment import assignments, lists, typical
 from apps.equipment.costs import standard_material_cost
-from apps.equipment.models import EquipmentType
+from apps.equipment.models import EquipmentList, EquipmentType
 from apps.website import blocks, editor_forms
 from conftest import CommittedDataTestCase, run_together
 
@@ -188,7 +188,9 @@ def test_without_diving_there_is_no_material_nor_level(manager, admin):
     kind = EquipmentType.objects.get(name="Jaquet")
     meeting = a_meeting(manager, has_enrolment=True, max_places=5)
     for change in (
-        lambda: typical.set_template_line(kind, 1, by=admin, outing_type=meeting.outing_type),
+        lambda: lists.set_default(
+            EquipmentList.objects.get(name="Busseig"), by=admin, outing_type=meeting.outing_type
+        ),
         lambda: typical.set_activity_lines(meeting, {kind: 1}, by=admin),
     ):
         with pytest.raises(ValidationError, match="no és de busseig"):

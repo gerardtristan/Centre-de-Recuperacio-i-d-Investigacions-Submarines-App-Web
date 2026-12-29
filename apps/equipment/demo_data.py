@@ -16,7 +16,7 @@ from django.utils import timezone
 
 from apps.activities.models import Activity, Enrolment, OutingType
 
-from . import assignments, centres, handover, inventory, reviews, typical
+from . import assignments, centres, handover, inventory, lists, reviews
 from .models import EquipmentReview, EquipmentType
 
 CENTRES = (
@@ -41,8 +41,10 @@ def create(*, admin, today=None) -> dict:
             note="Tarifa inventada de prova.", by=admin, today=today,
         )  # fmt: skip
     diving = OutingType.objects.get(name="Sortida de busseig")
+    typical = lists.create_list(diving.name, by=admin)
     for name, quantity in TYPICAL:
-        typical.set_template_line(kind[name], quantity, by=admin, outing_type=diving)
+        lists.set_line(typical, kind[name], quantity, by=admin)
+    lists.set_default(typical, by=admin, outing_type=diving)
     items = []
     for n, litres in enumerate((12, 12, 15, 15, 10, 12)):
         items.append(

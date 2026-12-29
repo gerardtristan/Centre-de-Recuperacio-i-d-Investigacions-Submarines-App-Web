@@ -18,7 +18,7 @@
     {% if participants_link and has.has_enrolment %}<a class="boto" href="{% url 'administration:activity_participants' activity.pk %}">{% translate "Participants" %}</a>{% endif %}
     {% if desk_link and has.has_enrolment %}<a class="boto" href="{% url 'administration:activity_desk_enrolment' activity.pk %}">{% translate "Inscripció presencial" %}</a>{% endif %}
     {% if schedule_link %}<a class="boto" href="{% url 'administration:activity_schedule' activity.pk %}">{% translate "Horari per imprimir" %}</a>{% endif %}
-    {% if typical_link and has.is_diving %}<a class="boto" href="{% url 'administration:equipment_activity_typical' activity.pk %}">{% translate "Material típic" %}</a>{% endif %}
+    {% if typical_link and has.is_diving %}<a class="boto" href="{% url 'administration:equipment_activity_typical' activity.pk %}">{% translate "Llista de material" %}</a>{% endif %}
     {% if can_message and has.has_enrolment %}<a class="boto" href="{% url 'administration:activity_message' activity.pk %}">{% translate "Missatge als inscrits" %}</a>{% endif %}
   </div>
 
@@ -131,7 +131,7 @@
       {% endif %}
       <dl class="dades-soci">
         <div><dt>{% translate "Previst" %}</dt><dd>{% if material.cost %}<span class="import">{{ material.cost }}</span>{% else %}—{% endif %}</dd></div>
-        <div><dt>{% translate "Estàndard (del material típic)" %}</dt><dd>{% if material.standard %}<span class="import">{{ material.standard }}</span>{% else %}—{% endif %}</dd></div>
+        <div><dt>{% translate "Estàndard (de la llista de material)" %}</dt><dd>{% if material.standard %}<span class="import">{{ material.standard }}</span>{% else %}—{% endif %}</dd></div>
         {% if material.differs and activity.material_cost_note %}<div><dt>{% translate "Motiu" %}</dt><dd>{{ activity.material_cost_note }}</dd></div>{% endif %}
       </dl>
       {% if material.form %}

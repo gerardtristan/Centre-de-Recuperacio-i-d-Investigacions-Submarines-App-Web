@@ -16,6 +16,7 @@ from apps.core.models import AuditEntry, Charge, Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.equipment import places, typical
 from apps.equipment.models import CentreRate, DiveCentre, EquipmentType, UsageRate
+from apps.equipment.tests.helpers import default_line
 
 pytestmark = pytest.mark.django_db
 R = Role.Code
@@ -49,7 +50,7 @@ def outing(manager, keeper):
             equipment_type=kind(name), cost_per_day_cents=cents,
             valid_from=datetime.date(2020, 1, 1),
         )  # fmt: skip
-    typical.set_template_line(kind("Jaquet"), 1, by=keeper, outing_type=outing_type())
+    default_line("Jaquet", 1, outing_type=outing_type())
     outing = an_open_outing(manager, responsible=manager.person, ends_on=STARTS)
     assert (outing.material_cost_cents, outing.material_cost_outdated) == (500, False)
     return outing
@@ -95,43 +96,32 @@ def test_another_price_without_a_change_of_material_says_nothing(outing):
     assert material_cost.new_cost(fresh(outing)) is None
 
 
-def test_the_template_only_touches_who_follows_it(outing, manager, keeper):
-    typical.set_template_line(kind("Jaquet"), 0, by=keeper, outing_type=outing_type())
-    follower = an_open_outing(manager, ends_on=STARTS)  # sense plantilla: cap línia pròpia
-    assert follower.material_cost_cents == 0
-    typical.set_template_line(kind("Ploms"), 1, by=keeper, outing_type=outing_type())
-    assert material_cost.new_cost(fresh(follower)) == 100
-    assert not fresh(outing).material_cost_outdated  # té la seva llista
+def test_a_change_to_the_list_touches_no_activity(outing):
+    default_line("Jaquet", 0, outing_type=outing_type())
+    default_line("Ploms", 1, outing_type=outing_type())
+    assert not fresh(outing).material_cost_outdated  # té les seves línies (RN-M03-17)
 
 
 def another_type():
     return OutingType.objects.get(name="Jornada oberta")
 
 
-def test_another_type_of_outing_is_another_template(outing, manager, keeper):
-    """Sense llista pròpia, el material el diu la plantilla del tipus (revisió del 23/12/2026)."""
-    typical.set_template_line(kind("Jaquet"), 0, by=keeper, outing_type=outing_type())
-    follower = an_open_outing(manager, ends_on=STARTS)  # sense plantilla: cap línia pròpia
-    typical.set_template_line(kind("Ploms"), 1, by=keeper, outing_type=another_type())
-    services.update_activity(follower, by=manager, outing_type=another_type())
-    assert fresh(follower).material_cost_cents == 0
-    assert material_cost.new_cost(fresh(follower)) == 100
-    services.update_activity(follower, by=manager, outing_type=outing_type())
-    assert material_cost.new_cost(fresh(follower)) is None  # torna enrere: el cost no varia
+def test_another_type_brings_its_list_while_nothing_was_changed(outing, manager):
+    """Les línies encara són les inicials i no hi ha ningú inscrit: passen a ser les del nou."""
+    default_line("Ploms", 1, outing_type=another_type())
+    services.update_activity(outing, by=manager, outing_type=another_type())
+    assert fresh(outing).material_cost_cents == 500
+    assert material_cost.new_cost(fresh(outing)) == 100
+    services.update_activity(outing, by=manager, outing_type=outing_type())
+    assert material_cost.new_cost(fresh(outing)) is None  # torna enrere: el cost no varia
 
 
 def test_another_type_with_the_same_material_says_nothing(outing, manager, keeper):
     """Encara que el cost s'hagi corregit a mà: el material no ha canviat."""
-    typical.set_template_line(kind("Ploms"), 1, by=keeper, outing_type=another_type())
-    typical.set_template_line(kind("Jaquet"), 0, by=keeper, outing_type=outing_type())
-    plain = OutingType.objects.create(
-        name="Sense plantilla (inventat)", default_department=outing_type().default_department
-    )
-    follower = an_open_outing(manager, responsible=manager.person, ends_on=STARTS)
-    for activity, new_type in ((outing, another_type()), (follower, plain)):
-        material_cost.set_material_cost(activity, 650, by=manager, note="Pactat (inventat)")
-        services.update_activity(activity, by=manager, outing_type=new_type, title="Un altre títol")
-        assert not fresh(activity).material_cost_outdated  # llista pròpia; mateixa plantilla
+    default_line("Jaquet", 1, outing_type=another_type())
+    material_cost.set_material_cost(outing, 650, by=manager, note="Pactat (inventat)")
+    services.update_activity(outing, by=manager, outing_type=another_type(), title="Un altre títol")
+    assert not fresh(outing).material_cost_outdated
 
 
 def test_a_manual_correction_takes_the_notice_away(changed, manager):
@@ -242,10 +232,10 @@ def test_a_copy_costs_what_its_own_material_costs(changed, manager):
     assert Activity.objects.values().get(pk=changed.pk) == before
 
 
-def test_a_copy_that_follows_the_template_costs_what_the_template_costs(outing, manager, keeper):
-    typical.set_template_line(kind("Jaquet"), 0, by=keeper, outing_type=outing_type())
-    original = an_open_outing(manager, ends_on=STARTS)  # sense plantilla: cap línia pròpia
-    typical.set_template_line(kind("Ploms"), 3, by=keeper, outing_type=outing_type())
+def test_a_copy_costs_what_the_original_has_and_not_the_list_of_today(outing, manager):
+    default_line("Jaquet", 0, outing_type=outing_type())
+    original = an_open_outing(manager, ends_on=STARTS)  # la llista és buida: cap línia
+    default_line("Ploms", 3, outing_type=outing_type())
     before = fresh(original)
-    assert (before.material_cost_cents, before.material_cost_outdated) == (0, True)
-    assert a_copy(original, manager) == (300, 300, "", False, False)
+    assert (before.material_cost_cents, before.material_cost_outdated) == (0, False)
+    assert a_copy(original, manager) == (0, 0, "", False, False)

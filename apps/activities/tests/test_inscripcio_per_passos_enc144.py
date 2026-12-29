@@ -36,8 +36,9 @@ from apps.core.models import (
 )
 from apps.core.permission_catalog import CATALOG, SCOPE_ALL, SCOPE_OWN_ACTIVITIES
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
-from apps.equipment.models import EquipmentNeed, EquipmentType, TypicalEquipmentTemplate
+from apps.equipment.models import EquipmentNeed, EquipmentType
 from apps.equipment.needs import SECTION_KEY
+from apps.equipment.tests.helpers import default_line
 from conftest import CommittedDataTestCase, run_together
 
 from .helpers import (
@@ -85,11 +86,7 @@ def desk(login_as, manager):
 @pytest.fixture
 def outing(manager):
     for name in ("Jaquet", "Ampolla", "Ploms"):
-        TypicalEquipmentTemplate.objects.create(
-            outing_type=OutingType.objects.get(name="Sortida de busseig"),
-            quantity_per_participant=1,
-            equipment_type=EquipmentType.objects.get(name=name),
-        )  # fmt: skip
+        default_line(name, outing_type=OutingType.objects.get(name="Sortida de busseig"))
     return an_open_outing(manager, open_to_non_members=True)
 
 

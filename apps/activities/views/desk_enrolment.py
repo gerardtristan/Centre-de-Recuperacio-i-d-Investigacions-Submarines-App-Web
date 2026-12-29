@@ -41,7 +41,7 @@ from .. import enrolment, guardians, guests
 from ..forms import BirthDateForm, GuardianForm, GuestEnrolmentForm, date_field
 from ..models import Enrolment
 from ..permissions import ENROL_IN_PERSON, MANAGE, require
-from . import see_other
+from . import material_choice, see_other
 from .admin_activities import SHOWN_PEOPLE, _activity
 from .member_enrolment import _form
 
@@ -54,7 +54,6 @@ STEPS = {
     OPTIONS: gettext_lazy("Opcions"),
     SUMMARY: gettext_lazy("Resum"),
 }
-EQUIPMENT = "equipment_needs__"  # els camps de la secció del 03 al formulari de `_form`
 DONE = gettext_lazy("Inscripció feta. Si es paga, la persona rebrà al correu l'enllaç per pagar.")
 WAITING = gettext_lazy("La persona és a la llista d'espera. Si s'allibera una plaça, l'avisarem.")
 LOST = gettext_lazy(
@@ -121,11 +120,18 @@ def _questions(activity, draft):
     return _form(activity, None, {**draft.get(MATERIAL, {}), **draft.get(OPTIONS, {})})
 
 
+def _material_changed(questions, draft) -> bool:
+    """Si l'activitat ja no demana el mateix que quan es va respondre."""
+    return bool(questions.errors) or material_choice.is_stale(
+        questions.fields, draft.get(MATERIAL, {})
+    )
+
+
 def _enrol(request, activity, draft) -> Enrolment:
     """La inscripció de l'esborrany, amb les regles del servei. Als passos d'abans del resum,
     amb el que ja s'ha respost."""
     questions = _questions(activity, draft)
-    if questions.errors and _missing(draft) == SUMMARY:  # el material de l'activitat ha canviat
+    if _missing(draft) == SUMMARY and _material_changed(questions, draft):
         raise ValidationError(
             _("Les preguntes d'aquesta activitat han canviat. Torna al pas «Material».")
         )
@@ -134,7 +140,12 @@ def _enrol(request, activity, draft) -> Enrolment:
         for section, names in questions.sections
         if not set(names) & set(questions.errors)
     }
-    how = {"by": request.user, "answers": answers, "request": request}
+    # Al pas «Persona» encara no s'ha preguntat res.
+    how = {
+        "by": request.user,
+        "request": request,
+        "answers": answers if MATERIAL in draft else None,
+    }
     how["draft"] = draft.get("key", "")
     if "new" in draft:
         form = NewPersonForm(draft["new"], activity=activity)
@@ -283,6 +294,8 @@ def _person_step(request, activity, draft):
                 given |= {"guardian": {name: guardian.data.get(name, "") for name in names}}
     if given:
         rest = {name: draft[name] for name in (MATERIAL, OPTIONS, "key") if kept and name in draft}
+        if MATERIAL in rest and _material_changed(_questions(activity, rest), rest):
+            del rest[MATERIAL]  # es torna a preguntar al pas següent
         try:
             return _advance(request, activity, {**rest, **given}, PERSON)
         except guests.BirthDateNeeded as problem:
@@ -299,48 +312,24 @@ def _person_step(request, activity, draft):
     )  # fmt: skip
 
 
-def _material_rows(form) -> list[dict]:
-    """Les files de `core/inscripcio/_material.html`. Sense preu: inscriure's només crea el càrrec
-    de la inscripció, i el d'un lloguer neix quan es confirma (RN-M03-11)."""
-    rows = []
-    for name, field in form.fields.items():
-        if not name.startswith(f"{EQUIPMENT}need_"):
-            continue
-        pk = name.removeprefix(f"{EQUIPMENT}need_")
-        kind = next((k for k in ("size", "litres") if f"{EQUIPMENT}{k}_{pk}" in form.fields), "")
-        measure = f"{EQUIPMENT}{kind}_{pk}"
-        choice, size = form.data.get(name, ""), form.data.get(measure, "") if kind else ""
-        errors = [*form.errors.get(name, []), *form.errors.get(measure, [])]
-        if choice == "need" and kind and not size:
-            errors.append(_("Escriu la talla.") if kind == "size" else _("Escriu els litres."))
-        rows.append({
-            "id": pk, "nom": field.label, "tria": choice, "mida_tipus": kind, "mida": size,
-            "preu_centims": None, "error": errors[0] if errors and form.data else "",
-        })  # fmt: skip
-    return rows
-
-
 def _material_step(request, activity, draft):
     raw, error = draft.get(MATERIAL, {}), ""
     if request.method == "POST":
-        asked = _form(activity, None).fields
-        raw = {
-            name: request.POST.get(name.removeprefix(EQUIPMENT), "").strip()
-            for name in asked if name.startswith(EQUIPMENT)
-        }  # fmt: skip
+        raw = material_choice.posted(_form(activity, None).fields, request.POST)
     form = _form(activity, None, raw)
-    rows = _material_rows(form)
-    if request.method == "POST" and not any(row["error"] for row in rows):
+    rows = material_choice.rows(form)
+    if material_choice.is_stale(form.fields, raw):
+        error = material_choice.CHANGED
+    elif request.method == "POST" and not material_choice.has_errors(rows):
         try:
             return _advance(request, activity, {**draft, MATERIAL: raw}, MATERIAL)
         except ValidationError as problem:
             error = problem.messages[0]
     outlook = draft["outlook"]
-    material = {
+    material = rows | {
         "accio_url": f"{request.path}?id={draft['id']}",  # la peça no té cap camp per dur-lo
         "enrere_url": _url(activity, PERSON),
         "error": error,
-        "obligatori": rows,
         "resum": {"linies": _lines(outlook), "total_centims": outlook["cents"]},
     }
     return _page(request, activity, draft, MATERIAL, material=material)
@@ -354,8 +343,7 @@ def _lines(outlook) -> list[dict]:
 def _options_step(request, activity, draft):
     data = request.POST if request.method == "POST" else draft.get(OPTIONS)
     form = _form(activity, None, data)
-    for name in [name for name in form.fields if name.startswith(EQUIPMENT)]:
-        del form.fields[name]  # ja és al pas «Material»
+    material_choice.take_out(form)  # ja és al pas «Material»
     if request.method == "POST" and form.is_valid():
         raw = {name: data[name] for name in form.fields if name in data}
         try:
@@ -374,7 +362,7 @@ def _summary_step(request, activity, draft):
     context |= {
         "facts": facts, "outlook": outlook, "seen": _seen(outlook),
         "lines": _lines(outlook), "name": _name(draft),
-        "material": _material_rows(_questions(activity, draft)),
+        "material": material_choice.rows(_questions(activity, draft)),
         "no_information": bool(draft[OPTIONS].get(clients.FIELD)),
     }  # fmt: skip
     return _page(request, activity, draft, SUMMARY, **context)

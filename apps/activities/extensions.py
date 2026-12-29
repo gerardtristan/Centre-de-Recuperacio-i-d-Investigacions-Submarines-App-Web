@@ -72,7 +72,9 @@ class EnrolmentSection:
     """Preguntes d'un altre mòdul al formulari d'inscripció.
 
     - `fields(activity, person)`: camps de formulari de Django, per nom. Buit = no hi afegeix res.
-    - `save(enrolment, data)`: desa les respostes validades, dins la transacció de la inscripció.
+    - `save(enrolment, data)`: comprova i desa les respostes, dins la transacció de la inscripció.
+      Es crida sempre que s'ha preguntat, encara que `data` sigui buit: les preguntes poden haver
+      canviat mentre s'omplia el formulari.
     """
 
     key: str

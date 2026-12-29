@@ -9,13 +9,12 @@ from apps.activities.models import Activity, Enrolment
 from apps.activities.tests.test_attendance import enrolled, opened
 from apps.core.models import AuditEntry, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
-from apps.equipment import demo_data, reports, stock
+from apps.equipment import demo_data, lists, reports, stock
 from apps.equipment.models import (
     CentreRate,
     DiveCentre,
     EquipmentAssignment,
     EquipmentItem,
-    TypicalEquipmentTemplate,
 )
 
 from .test_assignments import JUNE, outing
@@ -29,7 +28,7 @@ def test_the_03_demo_data(make_admin):  # noqa: F811
     summary = demo_data.create(admin=admin, today=TODAY)
     assert summary == {"centres": 2, "items": 19, "typical": 5, "reviews": 1, "assignments": 0}
     assert DiveCentre.objects.count() == 2 and CentreRate.objects.count() == 2
-    assert TypicalEquipmentTemplate.objects.count() == 5
+    assert len(lists.default_lines(outing_type__name="Sortida de busseig")) == 5
     assert EquipmentItem.objects.count() == 19
     assert AuditEntry.objects.filter(action__startswith="equipment.").count() >= 19
     lines = stock.stock(TODAY, viewer=admin)
