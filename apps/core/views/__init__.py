@@ -74,10 +74,11 @@ def private_file(request, file_id):
     if file.kind in files.ENCRYPTED_KINDS:
         content = files.open_decrypted(request.user, file, request=request)
         response = HttpResponse(content, content_type=file.content_type)
-        # Les imatges, en línia (per a un <img>); la resta, com a descàrrega.
-        response["Content-Disposition"] = content_disposition_header(
-            not file.content_type.startswith("image/"), file.download_name
+        # Les imatges, en línia (per a un <img>); la resta i `DOWNLOAD_ONLY_KINDS`, a descarregar.
+        inline = (
+            file.content_type.startswith("image/") and file.kind not in files.DOWNLOAD_ONLY_KINDS
         )
+        response["Content-Disposition"] = content_disposition_header(not inline, file.download_name)
         response["X-Content-Type-Options"] = "nosniff"
     else:
         response = redirect(files.signed_url(request.user, file, request=request))

@@ -35,3 +35,21 @@ def test_a_setting_is_a_card_with_the_common_header(page, live_server, review):
     expect(header.get_by_role("link", name="Ajustos de pagaments")).to_be_visible()
     expect(main.get_by_text(KEY)).not_to_be_visible()  # plegada a «Detalls tècnics»
     review("fitxa-ajust")
+
+
+def test_the_formats_of_a_comment_are_ticked_by_name(page, live_server, review):
+    """ENC-146 (VC-87): un ajust d'una o més opcions, amb caselles i noms que s'entenen."""
+    login_admin(page, live_server.url, make_admin("admin.prova", "administrator").login)
+    menu_entry(page, "Ajustos").click()
+    page.get_by_role("link", name="Ajustos d'activitats").click()
+    page.get_by_role("link", name="Canvia: Formats dels fitxers que es poden adjuntar").click()
+    main = page.locator("main")
+    expect(main.get_by_role("checkbox")).to_have_count(12)
+    main.get_by_label("Text sense format (.txt)").uncheck()
+    main.get_by_label("Taula de dades (.csv)").uncheck()
+    review("ajust-formats")
+    main.get_by_role("button", name="Desa el valor").click()
+    expect(main.get_by_role("status")).to_contain_text("Valor desat")
+    expect(main.get_by_label("Word (.docx)")).to_be_checked()
+    expect(main.get_by_label("Taula de dades (.csv)")).not_to_be_checked()
+    review("ajust-formats-desat")

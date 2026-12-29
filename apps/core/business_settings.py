@@ -188,6 +188,13 @@ def validate_value(setting: Setting, value) -> None:
     elif kind == T.CHOICE:
         if value not in choice_labels(setting):
             raise ValidationError(_("El valor no és cap de les opcions permeses."))
+    elif kind == T.CHOICE_LIST:
+        if not isinstance(value, list) or not value:
+            raise ValidationError(_("Tria almenys una opció."))
+        if any(v not in choice_labels(setting) for v in value):
+            raise ValidationError(_("Algun valor no és cap de les opcions permeses."))
+        if len(set(value)) != len(value):
+            raise ValidationError(_("La llista no pot tenir valors repetits."))
     elif kind == T.DAY_MONTH:
         number = _day_month_number(value)
         if number is None:
@@ -327,6 +334,9 @@ def display_value(setting: Setting, value) -> str:
         return _("sí") if value else _("no")
     if setting.value_type == T.CHOICE:
         return str(choice_labels(setting).get(value, value))
+    if setting.value_type == T.CHOICE_LIST and isinstance(value, list):
+        labels = choice_labels(setting)
+        return ", ".join(str(labels.get(v, v)) for v in value)
     if setting.value_type == T.DAY_MONTH and _day_month_number(value):
         return f"{int(value[3:])}/{int(value[:2])}"
     if isinstance(value, list):
