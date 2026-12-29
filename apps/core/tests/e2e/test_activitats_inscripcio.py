@@ -237,7 +237,15 @@ def test_enc_013_the_desk_finds_an_existing_member(page, live_server, transactio
         label = {"need": "El necessito", "own": "El porto"}[choice]
         page.get_by_role("group", name=kind).get_by_text(label).click()
     page.get_by_role("button", name="Continua").click()
-    expect(page.get_by_text("Escriu la talla.")).to_be_visible()
+    error = page.get_by_text("Escriu la talla.")
+    expect(error).to_be_visible()
+    field = page.get_by_label("Talla: Jaquet")
+    expect(field).to_have_attribute("aria-invalid", "true")
+    page.set_viewport_size({"width": 390, "height": 844})
+    gap = error.bounding_box()["y"] - sum(field.bounding_box()[k] for k in ("y", "height"))
+    assert 0 <= gap < 16  # ENC-144: l'error va just a sota del camp que falta
+    right = [sum(part.bounding_box()[k] for k in ("x", "width")) for part in (field, error)]
+    assert abs(right[0] - right[1]) < 2  # i a la mateixa vora que ell, com els altres valors
     review("inscripcio-pas-material-error")
     page.get_by_label("Talla: Jaquet").fill("M")
     page.get_by_label("Litres: Ampolla").fill("12")

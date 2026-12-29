@@ -151,6 +151,7 @@ ACTIVITY_SCREENS = (
     "administration:activity_message",  # T-M02-21c: s'obre des de la fitxa
     # T-DX-236 (P1-10): els participants, l'horari i el marge també s'obren des de la fitxa
     "administration:activity_participants",
+    "administration:activity_desk_enrolment",  # ENC-144: des de la fitxa
     "administration:activity_schedule",
     "administration:activity_accept_requirements",  # R18-08 (P-1104): des de la fila
     "administration:activity_participant_card",  # R18-03 (P-1114): el diàleg del nom
@@ -341,7 +342,10 @@ ENTRIES = (
     (
         "administration:environment_overview",
         _("Medi ambient"),
-        ("administration:research_document_upload",),
+        (
+            "administration:research_document_upload",
+            "administration:environmental_project",  # la fitxa d'un projecte (ENC-147)
+        ),
     ),  # T-DX-213 (P-545)
     (
         "administration:places",
@@ -359,7 +363,6 @@ ENTRIES = (
         (
             "administration:catalogue_entry_add",
             "administration:catalogue_entry",
-            "administration:environmental_project",  # T-M02-20b: s'obre des del catàleg
             "administration:outing_type_quick_add",  # ENC-126, com els tres de sota
             "administration:subtype_quick_add",
             "administration:project_quick_add",
