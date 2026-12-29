@@ -193,6 +193,9 @@ figure { margin: 0; }
 @media print {
   /* «!important»: és una utilitat, i ha de guanyar els «display» de les regles de disposició del cos. */
   .capcalera-compte, .salt, .no-imprimeix { display: none !important; }
+  /* La navegació no s'imprimeix, i la graella de la barra lateral es desfà */
+  .barra-lateral, .solapes, .ramillete, .ramillete-lateral { display: none !important; }
+  .amb-barra-lateral { display: block !important; }
   .cos-compte { max-width: none; padding: 0; }
   .targeta { box-shadow: none; break-inside: avoid; }
 }

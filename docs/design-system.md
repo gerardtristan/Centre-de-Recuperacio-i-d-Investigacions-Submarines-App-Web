@@ -990,6 +990,17 @@ Peça: `core/_fil_comentaris.html` amb `fil`; calen `fil.css` i `fil.js`. Mostra
 - **Retirar:** a la finestra comuna (§6.39), amb motiu obligatori. El retirat no es torna a passar a la peça.
 - **Permisos:** qui només consulta no rep `pot_publicar` ni `pot_retirar`. Els fitxers es baixen sempre com a adjunt i el servidor comprova el permís a cada descàrrega.
 
+### 6.47 Inscripció presencial per passos (ENC-144, decisió 134)
+
+Peces: `core/_passos.html` (`passos`, `etiqueta`) i `core/inscripcio/_material.html` (`material`); cal `inscripcio.css`. Mostra, amb dades inventades: `/en-construccio/inscripcio-passos/`.
+
+- **Què es veu:** els quatre passos (Persona, Material, Opcions, Resum) en columnes amb la línia de Tramite (§6.13): ✓ als fets i el nom del que s'ha triat a sota. Al pas del material, una `taula` amb «El porto / El necessito» (`segmentat`), la talla o els litres i el preu; l'opcional amb caselles; i al costat (a sota al mòbil) el resum amb «El pagament queda pendent… Aquí no es cobra» i «Continua».
+- **Buit:** «Aquesta activitat no demana cap material.». **Carregant:** és un formulari normal. **Error:** a dalt (`avis avis-error`) i a la fila (`camp-error`).
+- **Imports:** els calcula el servidor i es posen al dia en continuar.
+- **Permisos i dades:** la peça només pinta el que rep; res no es desa fins a «Confirma la inscripció». Les talles són dades de la persona.
+
+**Impressió:** en imprimir una pantalla no surt cap navegació (barra lateral, pestanyes ni barra del mòbil) i el contingut fa servir tota l'amplada (`comptes.css`).
+
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.
 - El **selector de tema** és un control segmentat de tres opcions, **Sistema / Clar / Fosc** (◐ ○ ●), fet amb botons de ràdio dins d'un `fieldset` amb la llegenda «Tema». Funciona amb el teclat (Tab i fletxes). Cada opció es veu de 32 px d'alt, però té una àrea tàctil de 44 × 44 px (§4). Als prototips, al mòbil només es veuen les icones (el text continua disponible per al lector de pantalla) i a partir de tauleta, la icona i el text. **A la plataforma (T-M01-45), la capçalera de comptes, socis i administració mostra la icona i el text a totes les mides**, com demana la revisió de pantalles; a 320 px el selector passa a la seva fila (`comptes.css`).
