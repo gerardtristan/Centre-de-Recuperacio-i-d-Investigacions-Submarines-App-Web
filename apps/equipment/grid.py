@@ -1,0 +1,181 @@
+"""La graella de la pestanya «Material» d'una activitat (ENC-150, decisió 134): participants per
+tipus de material. Cada cel·la diu què va demanar la persona (`EquipmentNeed`, T-M03-07) i d'on
+surt el que té assignat. Només llegeix: qui la crida ha comprovat MT7 i en dona les inscripcions.
+
+Les columnes són els tipus de la llista de l'activitat (`typical.lines_for`) i els que algú hi va
+demanar o hi té, encara que ja no siguin a la llista. Cap consulta per persona ni per cel·la.
+
+`state` d'una cel·la:
+- `assigned`: hi té material per a l'activitat (`rows`), del club, del centre o propi;
+- `own`: va dir que porta el seu;
+- `missing`: va dir que el necessita i no en té cap d'assignat;
+- `unanswered`: se li demana i no va respondre, que no vol dir que en porti;
+- `none`: no se li demana.
+
+El material d'una classe de reforç (RN-M03-19) surt a `rows`, però no cobreix el de l'activitat.
+
+`piece` ho posa en la forma de la peça comuna `equipment/_graella_material.html` (§6.48).
+"""
+
+from django.utils import timezone
+from django.utils.formats import localize
+from django.utils.text import capfirst
+from django.utils.translation import gettext as _
+
+from apps.activities.models import Enrolment
+
+from . import assignments
+from .measures import same_measure
+from .models import EquipmentAssignment
+from .needs import needs_of
+from .typical import lines_for
+
+ASSIGNED, OWN, MISSING = "assigned", "own", "missing"
+UNANSWERED, NONE = "unanswered", "none"
+ORIGIN = EquipmentAssignment.Origin
+# Les paraules de la peça.
+FROM = {ORIGIN.CLUB: "club", ORIGIN.RENTED: "centre", ORIGIN.OWN: "propi"}
+WITHOUT = {
+    OWN: "propi", MISSING: "per_assignar", UNANSWERED: "sense_resposta", NONE: "no_demanat",
+}  # fmt: skip
+
+
+def _measure(thing) -> str:
+    """La talla o els litres d'una peça o del que va demanar la persona."""
+    return thing.size or (f"{localize(thing.litres)} l" if thing.litres else "")
+
+
+def said(need) -> str:
+    """El que va respondre la persona."""
+    if need.brings_own:
+        return _("porta el seu")
+    if need.size:
+        return _("talla %(size)s") % {"size": need.size}
+    return _measure(need) or _("el necessita")
+
+
+def answer(need) -> str:
+    """Sense resposta, ho diu: mai com si en portés."""
+    if need is None:
+        return _("No ha respost si el necessita")
+    return _("Va dir: %(answer)s") % {"answer": said(need)}
+
+
+def what(row, need) -> str:
+    """La peça i la mida, o el centre i la mida que va demanar, la de la llista de lloguer. Cap
+    cost ni preu."""
+    parts = []
+    if row.item:
+        parts = [row.item.code, _measure(row.item)]
+    elif row.centre:
+        parts = [row.centre.name, _measure(need) if need else ""]
+    if row.session_id:
+        parts.append(_("classe de reforç"))
+    return " · ".join(filter(None, parts))
+
+
+def _state(enrolment, need, rows, asked) -> str:
+    if any(row.session_id is None for row in rows):
+        return ASSIGNED
+    if need is not None and need.brings_own:
+        return OWN
+    if enrolment.status != Enrolment.Status.CONFIRMED:  # ja no se li pot assignar res
+        return NONE
+    if need is not None:
+        return MISSING
+    return UNANSWERED if asked else NONE
+
+
+def build(activity, enrolments) -> dict:
+    """`{"types": [tipus], "people": [{"enrolment", "cells": [cel·la]}]}`; cada cel·la, `{"key",
+    "enrolment", "type", "need", "answer", "rows", "state"}`, en l'ordre de `types`. Cada fila porta
+    què és a `row.what` i, si no es pot fer servir, el perquè a `row.blocked` (CA-M03-12)."""
+    today, enrolments = timezone.localdate(), list(enrolments)
+    shown = {enrolment.pk for enrolment in enrolments}
+    asked = {kind.pk: kind for kind, *_rest in lines_for(activity) if kind.active}
+    types, needs, rows = dict(asked), {}, {}
+    for need in needs_of(activity).filter(enrolment__in=shown):
+        types.setdefault(need.equipment_type_id, need.equipment_type)
+        needs[need.enrolment_id, need.equipment_type_id] = need
+    for row in (
+        EquipmentAssignment.objects.filter(activity=activity, enrolment__in=shown)
+        .exclude(status=EquipmentAssignment.Status.CANCELLED)
+        .select_related("activity", "session", "equipment_type", "item", "centre")
+        .order_by("pk")
+    ):
+        types.setdefault(row.equipment_type_id, row.equipment_type)
+        row.blocked = assignments.blocked(row, today)
+        row.what = what(row, needs.get((row.enrolment_id, row.equipment_type_id)))
+        rows.setdefault((row.enrolment_id, row.equipment_type_id), []).append(row)
+    columns = [*asked.values()]
+    columns += sorted((t for pk, t in types.items() if pk not in asked), key=lambda t: t.name)
+
+    def cell(enrolment, kind):
+        place = (enrolment.pk, kind.pk)
+        need, given = needs.get(place), rows.get(place, [])
+        return {
+            "key": f"{enrolment.pk}-{kind.pk}",
+            "enrolment": enrolment,
+            "type": kind,
+            "need": need,
+            "answer": answer(need),
+            "rows": given,
+            "state": _state(enrolment, need, given, kind.pk in asked),
+        }
+
+    people = [{"enrolment": e, "cells": [cell(e, kind) for kind in columns]} for e in enrolments]
+    return {"types": columns, "people": people}
+
+
+def _as_asked(row, need) -> bool:
+    """El que té és el que va demanar: no cal repetir-ho."""
+    if need is None or need.brings_own:
+        return need is not None and row.origin == ORIGIN.OWN
+    return row.origin == ORIGIN.RENTED or bool(row.item and same_measure(row.item, need))
+
+
+def _piece_cell(cell) -> dict:
+    need, rows, state = cell["need"], cell["rows"], cell["state"]
+    main = next((row for row in rows if row.session_id is None), None)
+    if state == NONE and rows:  # només en té d'una classe de reforç
+        main = rows[0]
+    detail, notes = "", []
+    if main:
+        detail = main.what
+        notes.append(main.get_status_display())
+        if not _as_asked(main, need):
+            notes.append(cell["answer"])
+    elif state == MISSING:
+        detail = said(need)
+    notes += [f"{row.what}: {row.get_status_display()}" for row in rows if row is not main]
+    for row in rows:
+        if row.blocked:
+            notes.append(_("No es pot lliurar: %(why)s") % {"why": capfirst(row.blocked)})
+    return {
+        "tipus": cell["type"].name,
+        "estat": FROM[main.origin] if main else WITHOUT[state],
+        "detall": detail,
+        "nota": " · ".join(notes),
+        "url": "" if state == NONE and not rows else f"?casella={cell['key']}",
+    }
+
+
+def piece(material) -> dict:
+    """El de `build`, per a la peça de la graella; les accions les hi posa la vista."""
+
+    def note(enrolment):
+        if enrolment.status == Enrolment.Status.CONFIRMED:
+            return ""
+        return _("inscripció: %(status)s") % {"status": enrolment.get_status_display()}
+
+    return {
+        "tipus": [{"nom": kind.name} for kind in material["types"]],
+        "files": [
+            {
+                "nom": str(person["enrolment"].person),
+                "nota": note(person["enrolment"]),
+                "celles": [_piece_cell(cell) for cell in person["cells"]],
+            }
+            for person in material["people"]
+        ],
+    }

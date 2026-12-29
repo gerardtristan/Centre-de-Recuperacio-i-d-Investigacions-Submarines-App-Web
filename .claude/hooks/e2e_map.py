@@ -446,7 +446,7 @@ MAP = {
     ),
     "test_taules_dx348.py": (
         "templates/core/audit_log.html",
-        "templates/equipment/activity_assignments.html",
+        "templates/equipment/activity_assignments_cell.html",  # ENC-150
         "static/css/comptes.css",
         "static/css/disposicio.css",
     ),
@@ -675,8 +675,15 @@ MAP = {
         "apps/activities/admin_urls.py",
         "templates/activities/*",
     ),
+    "test_material_enc150.py": (  # la mostra de la graella (§6.48)
+        "static/css/material.css",
+        "templates/equipment/_graella_material.html",
+        "apps/previews/screens/material_graella.py",
+        "templates/previews/material_graella.html",
+    ),
     "test_material.py": (
         "apps/equipment/views*.py",
+        "apps/equipment/grid.py",  # ENC-150
         "apps/equipment/admin_urls.py",
         "templates/equipment/*",
     ),

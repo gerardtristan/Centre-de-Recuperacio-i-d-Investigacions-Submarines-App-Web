@@ -1,20 +1,203 @@
-"""ENC-150 (decisió 134): la pestanya «Material» d'una activitat. Només dades inventades."""
+"""ENC-150 (decisió 134): la graella de la pestanya «Material» d'una activitat. Cada cel·la diu què
+va demanar la persona i d'on surt el que té; des d'una cel·la s'assigna, es lliura i es retorna.
+Només dades inventades."""
+
+import re
 
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
 from apps.accounts.security import AREA_ADMIN
+from apps.activities.models import Enrolment
+from apps.activities.tests.test_attendance import a_session, enrolled
 from apps.core.models import Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
+from apps.equipment import assignments, grid, handover, inventory, rentals
+from apps.equipment.models import (
+    ActivityTypicalEquipment,
+    DiveCentre,
+    EquipmentAssignment,
+    EquipmentNeed,
+)
+from apps.equipment.views_assignments import _with_material
 
-from .test_assignments import keeper, manager, outing  # noqa: F401 (fixtures)
+from .test_assignments import (  # noqa: F401 (fixtures)
+    JUNE,
+    jacket,
+    keeper,
+    kind,
+    manager,
+    outing,
+    rented_jacket,
+)
 
 pytestmark = pytest.mark.django_db
 R = Role.Code
 
 
-def page(activity):
-    return reverse("administration:equipment_activity_assignments", args=[activity.pk])
+def page(activity, cell=""):
+    url = reverse("administration:equipment_activity_assignments", args=[activity.pk])
+    return f"{url}?casella={cell}" if cell else url
+
+
+def key(enrolment, name="Jaquet"):
+    return f"{enrolment.pk}-{kind(name).pk}"
+
+
+def asks(activity, *names):
+    for name in names:
+        ActivityTypicalEquipment.objects.create(
+            activity=activity, equipment_type=kind(name), quantity_per_participant=1
+        )
+
+
+def says(enrolment, name="Jaquet", *, own=False, size=""):
+    return EquipmentNeed.objects.create(
+        enrolment=enrolment, equipment_type=kind(name), brings_own=own, size=size
+    )
+
+
+def cells(activity):
+    """{(participant, tipus): cel·la}."""
+    found = grid.build(activity, _with_material(activity))
+    return {
+        (person["enrolment"].person.first_name, cell["type"].name): cell
+        for person in found["people"]
+        for cell in person["cells"]
+    }
+
+
+def words(html):
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html))
+
+
+def test_each_cell_says_what_was_asked_and_where_it_comes_from(manager, keeper):  # noqa: F811
+    activity = outing(manager)
+    asks(activity, "Jaquet", "Aletes")
+    centre = DiveCentre.objects.create(name="Centre inventat")
+    rented_jacket(centre, keeper)
+    club, rent, own, waits, silent = (
+        enrolled(activity, name) for name in ("Ana", "Biel", "Carla", "Dora", "Emma")
+    )
+    for enrolment in (club, rent, waits):
+        says(enrolment, size="M")
+    says(own, own=True)
+    says(own, "Tub", own=True)  # no és a la llista de l'activitat: té columna igual
+    item = jacket(keeper)
+    assignments.assign_club(club, item, by=keeper)
+    assignments.assign_rented(rent, kind("Jaquet"), centre, by=keeper)
+    found = cells(activity)
+    states = {name: found[name, "Jaquet"]["state"] for name in ("Ana", "Biel", "Carla", "Dora")}
+    assert states == {"Ana": "assigned", "Biel": "assigned", "Carla": "own", "Dora": "missing"}
+    # Qui no va contestar no en porta: «sense resposta», mai «propi».
+    assert found["Emma", "Jaquet"]["state"] == found["Ana", "Aletes"]["state"] == "unanswered"
+    assert (found["Carla", "Tub"]["state"], found["Ana", "Tub"]["state"]) == ("own", "none")
+    assert found["Ana", "Jaquet"]["rows"][0].item == item
+    assert found["Biel", "Jaquet"]["rows"][0].centre == centre
+    # El mateix, en la forma de la peça de la graella.
+    shown = {
+        file["nom"].split()[0]: [(c["estat"], c["detall"], c["nota"]) for c in file["celles"]]
+        for file in grid.piece(grid.build(activity, _with_material(activity)))["files"]
+    }
+    code = f"{item.code} · M"
+    silence, nothing = ("sense_resposta", "", ""), ("no_demanat", "", "")
+    assert shown["Ana"][1] == ("club", code, "Prevista") and shown["Ana"][2] == nothing
+    assert shown["Biel"][1] == ("centre", "Centre inventat · M", "Prevista")
+    assert shown["Carla"] == [silence, ("propi", "", ""), ("propi", "", "")]
+    assert shown["Dora"][1] == ("per_assignar", "talla M", "") and shown["Emma"][1] == silence
+
+
+def test_the_material_of_a_reinforcement_class_does_not_cover_the_activity(manager, keeper):  # noqa: F811
+    activity = outing(manager)
+    student = enrolled(activity, "Ana")
+    says(student, size="M")
+    session = a_session(manager, activity, JUNE)
+    assignments.assign_club(student, jacket(keeper), by=keeper, session=session)
+    cell = cells(activity)["Ana", "Jaquet"]
+    assert cell["state"] == "missing" and len(cell["rows"]) == 1
+
+
+def test_who_cancelled_only_stays_for_what_has_to_come_back(manager, keeper):  # noqa: F811
+    activity = outing(manager)
+    asks(activity, "Jaquet", "Aletes")
+    student = enrolled(activity, "Ana")
+    says(student, "Aletes")
+    handover.deliver(assignments.assign_club(student, jacket(keeper), by=keeper), by=keeper)
+    Enrolment.objects.filter(pk=student.pk).update(
+        status=Enrolment.Status.CANCELLED, cancelled_reason="No pot venir (inventat)."
+    )
+    found = cells(activity)
+    assert found["Ana", "Jaquet"]["state"] == "assigned"
+    assert found["Ana", "Aletes"]["state"] == "none"  # ja no se li pot assignar
+
+
+def test_the_grid_writes_it_in_words(login_as, manager, keeper):  # noqa: F811
+    activity = outing(manager)
+    asks(activity, "Jaquet")
+    waits, silent, own = (enrolled(activity, name) for name in ("Ana", "Biel", "Carla"))
+    says(waits, size="S")
+    says(own, own=True)
+    client = login_as(keeper, AREA_ADMIN)
+    text = words(main_of(client.get(page(activity)).content.decode()))
+    assert "Per assignar talla S : Jaquet, Ana Prova" in text
+    assert "Sense resposta : Jaquet, Biel Prova" in text
+    assert "Propi : Jaquet, Carla Prova" in text
+
+
+def test_a_cell_assigns_delivers_and_returns(login_as, manager, keeper):  # noqa: F811
+    activity = outing(manager)
+    student, other = enrolled(activity, "Ana"), enrolled(activity, "Biel")
+    says(student, size="L")
+    medium, large = jacket(keeper), jacket(keeper, "L")
+    client = login_as(keeper, AREA_ADMIN)
+    url = page(activity, key(student))
+    html = main_of(client.get(url).content.decode())
+    assert "talla L" in html and "data-dialeg-contingut" in html
+    assert html.index(large.code) < html.index(medium.code)  # la talla que va demanar, primer
+    data = {"inscripcio": student.pk, "tipus": kind("Jaquet").pk, "origen": "club"}
+    html = main_of(client.post(url, data).content.decode())
+    assert "Tria la peça del club." in html and "data-dialeg-contingut" in html
+    # Ni un altre participant ni una peça d'un altre tipus: la casella és d'aquest.
+    fins = inventory.create_item(equipment_type=kind("Aletes"), by=keeper, size="40")
+    assert client.post(url, {**data, "peca": fins.pk}).status_code == 200
+    assert client.post(url, {**data, "inscripcio": other.pk, "peca": large.pk}).status_code == 200
+    assert not EquipmentAssignment.objects.exists()
+    response = client.post(url, {**data, "peca": large.pk})
+    assert response.status_code == 303
+    assert response["Location"] == page(activity)
+    row = EquipmentAssignment.objects.get()
+    assert (row.enrolment, row.item) == (student, large)
+    for action, status in (("lliura", "delivered"), ("retorna", "returned")):
+        assert f'name="{action}" value="{row.pk}"' in main_of(client.get(url).content.decode())
+        assert client.post(url, {action: row.pk}).status_code == 303
+        row.refresh_from_db()
+        assert row.status == status
+
+
+def test_a_cell_that_is_not_in_the_grid_is_not_found(login_as, manager, keeper):  # noqa: F811
+    activity, other = outing(manager), outing(manager)
+    student, stranger = enrolled(activity, "Ana"), enrolled(other, "Biel")
+    says(student, size="M")
+    client = login_as(keeper, AREA_ADMIN)
+    assert client.get(page(activity, key(student))).status_code == 200
+    for wrong in (key(stranger), key(student, "Aletes"), "x", ""):
+        url = f"{page(activity)}?casella={wrong}"
+        assert client.get(url).status_code == 404, wrong
+
+
+def test_criterion_5_the_instructor_only_sees_his_sessions(login_as, manager, keeper, make_admin):  # noqa: F811
+    teacher = make_admin(R.INSTRUCTOR)
+    mine, other = outing(manager), outing(manager)
+    a_session(manager, mine, JUNE, teacher.person)
+    student, stranger = enrolled(mine, "Ana"), enrolled(other, "Biel")
+    for enrolment in (student, stranger):
+        says(enrolment, size="M")
+    client = login_as(teacher, AREA_ADMIN)
+    assert client.get(page(mine, key(student))).status_code == 200
+    assert client.get(page(other)).status_code == 404
+    assert client.get(page(other, key(stranger))).status_code == 404
 
 
 def test_the_tab_only_shows_to_who_can_open_it(login_as, make_admin, manager, keeper):  # noqa: F811
@@ -27,3 +210,46 @@ def test_the_tab_only_shows_to_who_can_open_it(login_as, make_admin, manager, ke
     assert f'{link} aria-current="page">Material</a>' in html and f'href="{detail}">Resum' in html
     without = make_admin(R.COURSES_MANAGER, without=("equipment.participants.view",))
     assert link not in main_of(login_as(without, AREA_ADMIN).get(detail).content.decode())
+
+
+def test_the_rental_list_has_the_rentals_of_the_grid(manager, keeper):  # noqa: F811
+    activity, centre = outing(manager), DiveCentre.objects.create(name="Centre inventat")
+    rented_jacket(centre, keeper)
+    people = [enrolled(activity, name) for name in ("Ana", "Biel", "Carla")]
+    for student, size in zip(people, "SMM", strict=True):
+        says(student, size=size)
+        assignments.assign_rented(student, kind("Jaquet"), centre, by=keeper)
+    listed = {
+        (name, size): quantity
+        for name, size, quantity, _refs in rentals.generate(activity, centre, by=keeper).lines
+    }
+    shown = {}
+    for (_person, name), cell in cells(activity).items():
+        for _row in cell["rows"]:
+            place = (name, cell["need"].size)
+            shown[place] = shown.get(place, 0) + 1
+    assert listed == shown == {("Jaquet", "S"): 1, ("Jaquet", "M"): 2}
+
+
+def test_the_queries_do_not_grow_with_the_people(login_as, manager, keeper):  # noqa: F811
+    activity = outing(manager)
+    asks(activity, "Jaquet", "Aletes")
+    client = login_as(keeper, AREA_ADMIN)
+
+    def join(name):
+        student = enrolled(activity, name)
+        says(student, size="M")
+        says(student, "Aletes", own=True)
+        assignments.assign_club(student, jacket(keeper), by=keeper)
+
+    def queries():
+        with CaptureQueriesContext(connection) as seen:
+            assert client.get(page(activity)).status_code == 200
+        return len(seen)
+
+    join("Ana")
+    queries()  # la primera omple les memòries cau
+    one = queries()
+    for name in ("Biel", "Carla", "Dora", "Emma"):
+        join(name)
+    assert queries() == one

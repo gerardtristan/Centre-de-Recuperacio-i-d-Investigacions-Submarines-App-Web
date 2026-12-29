@@ -1,6 +1,7 @@
 """Material dels participants d'una activitat (ENC-006 b; T-M03-08, 09 i 12; P-M03-D): assignar
 material (del club, llogat o propi), lliurar-lo, retornar-lo, marcar-lo com a no fet servir i
-treure'n una assignació encara no lliurada, amb motiu (ENC-116).
+treure'n una assignació encara no lliurada, amb motiu (ENC-116). El d'una activitat és la pestanya
+«Material» de la seva fitxa (ENC-150): la graella (`grid`) i, amb `?casella=`, una sola cel·la.
 
 - Veure la pantalla: MT7 per a l'activitat (l'instructor, les seves sessions); sense, «no trobat».
 - Assignar, lliurar, retornar i treure: MT6; no fet servir: MT10. Els serveis els tornen a comprovar
@@ -19,6 +20,7 @@ from django.core.exceptions import ValidationError
 from django.db.models import Exists, OuterRef, Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
@@ -31,11 +33,11 @@ from apps.core.money import EuroField
 from apps.core.permissions import has_perm, request_permissions
 from apps.core.quick_add import offer
 
-from . import assignments, handover, rentals
+from . import assignments, grid, handover, rentals
 from .access import require
 from .detail import PARTICIPANTS
+from .measures import same_measure
 from .models import DiveCentre, EquipmentAssignment, EquipmentItem, EquipmentType, RentalList
-from .needs import needs_of
 from .views_centres import CENTRE
 from .views_kinds import TYPE
 
@@ -81,7 +83,7 @@ class AssignForm(forms.Form):
     )  # fmt: skip
     nota = forms.CharField(label=gettext_lazy("Nota"), required=False)
 
-    def __init__(self, *args, activity, can_assign, can_adhoc, **kwargs):
+    def __init__(self, *args, activity, can_assign, can_adhoc, cell=None, **kwargs):
         super().__init__(*args, **kwargs)
         if not can_adhoc:
             del self.fields["cost"]
@@ -93,18 +95,30 @@ class AssignForm(forms.Form):
             self.fields["cost"].help_text = _("El que ha cobrat el centre.")
         self.fields["inscripcio"].queryset = confirmed(activity)
         self.fields["inscripcio"].label_from_instance = lambda e: str(e.person)
+        kinds = EquipmentType.objects.filter(active=True)
+        if cell:  # el participant i el tipus ja són triats
+            for name, chosen in (("inscripcio", cell["enrolment"]), ("tipus", cell["type"])):
+                field = self.fields[name]
+                field.queryset = field.queryset.filter(pk=chosen.pk)
+                field.initial, field.widget = chosen.pk, forms.HiddenInput()
+            kinds = kinds.filter(pk=cell["type"].pk)
         if not can_assign:
             return
+        if cell:
+            self.fields["peca"].queryset = self.fields["peca"].queryset.filter(type=cell["type"])
         # La validació accepta qualsevol peça que no és de baixa, perquè el servei pugui dir per
         # què no es pot (ocupada aquells dies, en revisió); el selector només ofereix les lliures.
         free = [
-            item
-            for kind in EquipmentType.objects.filter(active=True)
-            for item in assignments.available_items(activity, kind)
+            (item, kind) for kind in kinds for item in assignments.available_items(activity, kind)
         ]
+        need = cell and cell["need"]
+
+        def first_the_size(pair):  # la mida que va demanar, primer
+            return (not (need and same_measure(pair[0], need)), pair[0].code)
+
         self.fields["peca"].choices = [("", _("Tria…"))] + [
-            (item.pk, f"{item.code} · {item.type.name} {item.size or item.litres or ''}".strip())
-            for item in sorted(free, key=lambda i: i.code)
+            (item.pk, f"{item.code} · {kind.name} {item.size or item.litres or ''}".strip())
+            for item, kind in sorted(free, key=first_the_size)
         ]
 
     def clean(self):
@@ -240,10 +254,24 @@ def _act(request, activity) -> bool:
     return False
 
 
+def _cell(request, material):
+    """La cel·la de `?casella=<inscripció>-<tipus>`; si no és a la graella, «no trobat»."""
+    key = request.GET.get("casella")
+    if key is None:
+        return None
+    for person in material["people"]:
+        for cell in person["cells"]:
+            if cell["key"] == key:
+                return cell
+    raise Http404
+
+
 @never_cache
 @require_http_methods(["GET", "POST"])
 def activity_assignments_view(request, activity_id):
     activity = _activity_for(request, activity_id)
+    material = grid.build(activity, _with_material(activity))
+    cell = _cell(request, material)
     perms = request_permissions(request)
     can_assign = has_perm(request.user, assignments.ASSIGN, activity, write=True, permissions=perms)
     can_mark = has_perm(request.user, handover.ACTUAL, activity, write=True, permissions=perms)
@@ -254,47 +282,44 @@ def activity_assignments_view(request, activity_id):
     if can_assign or can_adhoc:
         form = AssignForm(
             post if post and "inscripcio" in post else None,
-            activity=activity, can_assign=can_assign, can_adhoc=can_adhoc,
+            activity=activity, can_assign=can_assign, can_adhoc=can_adhoc, cell=cell,
+            auto_id="casella_%s" if cell else "id_%s",  # la pàgina de sota ja en té un
         )  # fmt: skip
-        offer(request, form, tipus=TYPE, centre=CENTRE)
+        offer(request, form, centre=CENTRE, **({} if cell else {"tipus": TYPE}))
     if post is not None:
         # Els serveis tornen a comprovar MT6, MT6b i MT10 per objecte: sense, «no trobat».
         if _act(request, activity) or _assign(request, activity, form):
             response = redirect("administration:equipment_activity_assignments", activity.pk)
             response.status_code = 303  # tornar enrere no torna a enviar el formulari
             return response
-    rows = (
-        EquipmentAssignment.objects.filter(activity=activity)
-        .exclude(status=A.CANCELLED)
-        .select_related("activity", "session", "equipment_type", "item", "centre")
-        .order_by("equipment_type__name", "pk")
-    )
-    by_enrolment: dict[int, list] = {}
-    today = timezone.localdate()
-    for row in rows:
-        row.blocked = assignments.blocked(row, today)  # CA-M03-12
-        by_enrolment.setdefault(row.enrolment_id, []).append(row)
-    needs: dict[int, list] = {}
-    for need in needs_of(activity):
-        needs.setdefault(need.enrolment_id, []).append(need)
-    people = [
-        {"enrolment": e, "rows": by_enrolment.get(e.pk) or [None], "needs": needs.get(e.pk, [])}
-        for e in _with_material(activity)
-    ]
     context = {
         "activity": activity,
-        "people": people,
+        "cell": cell,
         "form": form,
         # Sense cap confirmat (una activitat cancel·lada), no hi ha a qui assignar res més.
-        "can_add": any(p["enrolment"].status == Enrolment.Status.CONFIRMED for p in people),
+        "can_add": any(
+            person["enrolment"].status == Enrolment.Status.CONFIRMED
+            for person in material["people"]
+        ),
         "can_assign": can_assign,
         "can_mark": can_mark,
-        "can_rent": can_rent,
         "can_see_price": has_perm(request.user, STUDENT_PRICE, activity, permissions=perms),
         "status": A,
-        "type_label": traits.label(activity),
-        "tabs": tabs.of(request.user, activity, "equipment_activity_assignments"),
     }
+    if cell:
+        confirmed_one = cell["enrolment"].status == Enrolment.Status.CONFIRMED
+        context["can_add"] = confirmed_one and cell["type"].active
+        return render(request, "equipment/activity_assignments_cell.html", context)
+    actions = []
+    if can_rent:
+        url = reverse("administration:equipment_rental_list", args=[activity.pk])
+        actions.append(
+            {"text": _("Llista de lloguer per al centre"), "url": url, "icona": "file-down"}
+        )
+    context["can_open"] = bool(material["types"] and material["people"] and (form or can_mark))
+    context["graella"] = {**grid.piece(material), "accions": actions}
+    context["type_label"] = traits.label(activity)
+    context["tabs"] = tabs.of(request.user, activity, "equipment_activity_assignments")
     return render(request, "equipment/activity_assignments.html", context)
 
 

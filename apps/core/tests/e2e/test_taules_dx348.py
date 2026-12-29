@@ -96,11 +96,14 @@ def test_the_two_action_forms_of_a_row_do_not_touch(page, live_server, transacti
     handover.deliver(row, by=keeper)
     login_admin(page, live_server.url, keeper.login)
     path = reverse("administration:equipment_activity_assignments", args=[activity.pk])
-    page.goto(f"{live_server.url}{path}")
+    cell = f"?casella={row.enrolment_id}-{row.equipment_type_id}"  # ENC-150
+    page.goto(f"{live_server.url}{path}{cell}")
     expect(page.get_by_role("button", name="Retorna i posa-la en revisió")).to_be_visible()
     review("material-accions-separades")
     for width in (1280, 390):
         page.set_viewport_size({"width": width, "height": 900})
         first = page.get_by_role("button", name="Retorna", exact=True).bounding_box()
         second = page.get_by_role("button", name="Retorna i posa-la en revisió").bounding_box()
-        assert second["y"] - (first["y"] + first["height"]) >= 4, (width, first, second)
+        below = second["y"] - (first["y"] + first["height"])
+        beside = second["x"] - (first["x"] + first["width"])  # ENC-150: a la casella, al costat
+        assert max(below, beside) >= 4, (width, first, second)

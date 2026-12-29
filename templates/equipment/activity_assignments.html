@@ -1,7 +1,8 @@
 {% extends "base_admin.html" %}
-{% load consulta i18n payments_money %}
-{# ENC-006 (b): material dels participants confirmats d'una activitat, i de qui ha cancel·lat i encara el té (P-M03-D). Veure: MT7 per objecte (l'instructor, les seves sessions), amb el nom del participant; sense, «no trobat». Assignar, lliurar, retornar i treure el que encara no s'ha lliurat: MT6; «No s'ha fet servir»: MT10. Els botons surten només amb el permís, però els serveis el tornen a comprovar per objecte. Lloguer puntual: MT6b (qui el registra escriu el cost del centre). Del llogat es veu el preu per al participant només amb C4; mai el cost ni el marge, que són de MT12. El càrrec del lloguer continua apagat (P-531). Una peça de baixa, en revisió o amb la revisió vençuda surt marcada i no es lliura (CA-M03-12): el servei ho rebutja igual. Una peça ocupada aquells dies la rebutja la base de dades i el missatge surt al formulari. #}
+{% load consulta i18n static %}
+{# ENC-150 (decisió 134) i ENC-006 (b): la pestanya «Material» d'una activitat, amb la graella (`graella`, `grid.piece`; peça §6.48) dels participants confirmats, i de qui ha cancel·lat i encara té material, per tipus de material (P-M03-D). Veure: MT7 per objecte (l'instructor, les seves sessions), amb el nom del participant; sense, «no trobat». Assignar, lliurar, retornar i treure el que encara no s'ha lliurat: MT6; «No s'ha fet servir»: MT10. Tot això es fa a la casella (`activity_assignments_cell.html`). Els botons surten només amb el permís, però els serveis el tornen a comprovar per objecte. Lloguer puntual: MT6b (qui el registra escriu el cost del centre). Cap cost, preu ni marge a la graella. El càrrec del lloguer continua apagat (P-531). Una peça de baixa, en revisió o amb la revisió vençuda surt marcada i no es lliura (CA-M03-12): el servei ho rebutja igual. Una peça ocupada aquells dies la rebutja la base de dades i el missatge surt al formulari. #}
 {% block title %}{% translate "Material" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/material.css' %}">{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
@@ -12,57 +13,8 @@
   {% include "activities/_pestanyes_activitat.html" %}
   {% mode_consulta activity %}
   {% include "activities/_missatges.html" %}
-  {% if can_rent %}<div class="accions"><a class="boto" href="{% url 'administration:equipment_rental_list' activity.pk %}">{% translate "Llista de lloguer" %}</a></div>{% endif %}
-  <table class="taula">
-    <caption>{% translate "El material de cada participant confirmat i el que va dir que necessitava" %}</caption>
-    <thead>
-      <tr>
-        <th scope="col">{% translate "Participant" %}</th>
-        <th scope="col">{% translate "Va dir" %}</th>
-        <th scope="col">{% translate "Material" %}</th>
-        <th scope="col">{% translate "Estat" %}</th>
-        <th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for person in people %}
-        {% for row in person.rows %}
-          <tr>
-            <th scope="row" class="cel-nom">{{ person.enrolment.person }}{% if person.enrolment.status != "confirmed" %} <span class="text-2">({% blocktranslate with status=person.enrolment.get_status_display %}inscripció: {{ status }}{% endblocktranslate %})</span>{% endif %}</th>
-            <td data-etiqueta="{% translate 'Va dir' %}">{% for need in person.needs %}{{ need.equipment_type.name }}{% if need.size %} {{ need.size }}{% elif need.litres %} {{ need.litres }} l{% endif %} ({% if need.brings_own %}{% translate "porta el seu" %}{% else %}{% translate "el necessita" %}{% endif %}){% if not forloop.last %}, {% endif %}{% empty %}—{% endfor %}</td>
-            {% if row is None %}
-              <td data-etiqueta="{% translate 'Material' %}">{% translate "Sense material assignat" %}</td>
-              <td data-etiqueta="{% translate 'Estat' %}">—</td>
-              <td class="cel-accions"></td>
-            {% else %}
-              <td data-etiqueta="{% translate 'Material' %}">{{ row.equipment_type.name }} · {{ row.get_origin_display }}{% if row.item %} · <span class="codi">{{ row.item.code }}</span>{% if row.item.size %} {{ row.item.size }}{% elif row.item.litres %} {{ row.item.litres }} l{% endif %}{% elif row.centre %} · {{ row.centre.name }}{% if can_see_price %} · {% translate "preu per al participant:" %} <span class="import">{{ row.participant_price_cents|euros }}</span>{% endif %}{% endif %}</td>
-              <td data-etiqueta="{% translate 'Estat' %}">{% include "equipment/_assignment_status.html" %}</td>
-              <td class="cel-accions">
-                {% if row.status == status.PLANNED or row.status == status.DELIVERED %}
-                  <form method="post" class="accions">
-                    {% csrf_token %}
-                    {% if can_assign and row.status == status.PLANNED and not row.blocked %}<button class="boto boto-petit" type="submit" name="lliura" value="{{ row.pk }}">{% translate "Lliura" %}</button>{% endif %}
-                    {% if can_assign and row.status == status.DELIVERED %}<button class="boto boto-petit" type="submit" name="retorna" value="{{ row.pk }}">{% translate "Retorna" %}</button>{% endif %}
-                    {% if can_mark %}<button class="boto boto-petit" type="submit" name="no_fet_servir" value="{{ row.pk }}">{% translate "No s'ha fet servir" %}</button>{% endif %}
-                    {% if can_assign and row.status == status.PLANNED %}<a class="boto boto-petit" href="{% url 'administration:equipment_assignment_cancel' activity.pk row.pk %}">{% translate "Treu-la" %}<span class="visualment-amagat">: {{ row.equipment_type.name }}, {{ person.enrolment.person }}</span></a>{% endif %}{# ENC-116 #}
-                  </form>
-                  {% if can_assign and row.item and row.status == status.DELIVERED %}
-                    <form method="post" class="accions">
-                      {% csrf_token %}
-                      <input type="hidden" name="revisio" value="1">
-                      <button class="boto boto-petit" type="submit" name="retorna" value="{{ row.pk }}">{% translate "Retorna i posa-la en revisió" %}</button>
-                    </form>
-                  {% endif %}
-                {% endif %}
-              </td>
-            {% endif %}
-          </tr>
-        {% endfor %}
-      {% empty %}
-        <tr><td colspan="5">{% translate "Aquesta activitat encara no té cap participant confirmat." %}</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+  {% if can_open %}<p class="text-2">{% translate "Obre una casella per assignar, lliurar, retornar o treure el material d'un participant." %}</p>{% endif %}
+  {% include "equipment/_graella_material.html" %}
   {% if form and can_add %}
     <h2 id="assigna">{% translate "Assigna material" %}</h2>
     <form class="formulari" method="post" novalidate>
