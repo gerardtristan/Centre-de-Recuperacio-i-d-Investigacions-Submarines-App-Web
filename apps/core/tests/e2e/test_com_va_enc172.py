@@ -122,6 +122,13 @@ def test_a_requested_licence_and_the_administration(
         assert widths[0] == widths[1], (path, widths)
         review(shot)
 
+    key = "texts-members.recorregut-alta-revisada"
+    page.goto(base + reverse("administration:setting_detail", args=["texts-members", key]))
+    page.get_by_role("textbox").first.fill("Ho mirem cada dilluns.")
+    page.get_by_role("button", name="Vista prèvia").click()
+    expect(page.locator(".recorregut-etapes")).to_contain_text("Ho mirem cada dilluns.")
+    review("ajustos-vista-previa-etapa")
+
 
 def test_after_sending_my_request(page, live_server, texts, review):
     login_visitor(page, live_server.url)
