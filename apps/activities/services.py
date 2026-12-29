@@ -447,11 +447,12 @@ def _logged(name, value):
 
 @transaction.atomic
 def update_activity(
-    activity, *, by, today=None, request=None, required_specialities=None, **fields
+    activity, *, by, today=None, request=None, required_specialities=None, reason="", **fields
 ) -> list[str]:
     """Canvia dades d'una activitat que encara no s'ha fet ni cancel·lat. Torna els camps que han
     canviat; el registre en guarda el valor anterior. Si canvien les dates, deixa a
-    `activity.date_notices` els avisos dels altres mòduls (`extensions.follow_dates`)."""
+    `activity.date_notices` els avisos dels altres mòduls (`extensions.follow_dates`). `reason` va
+    al registre; si canvia el preu, hi va el del preu."""
     permissions.require(by, permissions.MANAGE)
     _reject_unknown(fields, EDITABLE_FIELDS[activity.kind])
     activity.date_notices = []
@@ -545,7 +546,7 @@ def update_activity(
             actor=by,
             target=locked,
             changes=changes,
-            reason=merged["price_override_note"] if price_changed else "",
+            reason=merged["price_override_note"] if price_changed else reason,
             request=request,
         )
     if price_changed:

@@ -2,8 +2,11 @@
 d'una sortida de neteja feta i obre la fitxa del projecte des del catàleg. Pantalles a 1280, 390 i
 320 px (clar i fosc). Només dades inventades."""
 
+import datetime
+
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 from playwright.sync_api import expect
 
 from apps.activities import catalogue
@@ -121,3 +124,58 @@ def test_an_attachment_is_uploaded_before_the_outing_and_withdrawn_with_a_reason
     expect(page.get_by_text("Adjunt retirat.")).to_be_visible()
     expect(page.get_by_text("Encara no hi ha cap adjunt.")).to_be_visible()
     review("adjunt-retirat")
+
+
+def test_the_tab_of_an_activity_before_and_after_the_day(
+    page, live_server, transactional_db, review
+):
+    """ENC-146 (a): la pestanya «Impacte ambiental». Abans del dia diu quan s'hi podran posar els
+    resultats i ja s'hi pot adjuntar; després, els ensenya; la junta només els llegeix."""
+    from django.core.files.uploadedfile import SimpleUploadedFile
+
+    from apps.activities import environment, research_documents
+
+    manager = make_admin("cursos.prova", "courses_manager")
+    day = timezone.localdate() + datetime.timedelta(days=20)
+    outing = an_outing(
+        manager, title="Cens inventat a la Llosa",
+        outing_type=OutingType.objects.get(name="Medi ambient"),
+        subtype=EnvironmentalSubtype.objects.get(name="Neteja"),
+    )  # fmt: skip
+    row = Activity.objects.filter(pk=outing.pk)
+    row.update(status=Activity.Status.OPEN, starts_on=day, ends_on=day)
+    outing.refresh_from_db()
+    pdf = SimpleUploadedFile("transsecte.pdf", b"%PDF-1.7\n%inventat\n")
+    research_documents.upload(pdf, title="Plànol inventat", activity=outing, by=manager)
+
+    login_admin(page, live_server.url, manager.login)
+    page.goto(f"{live_server.url}{reverse('administration:activity_detail', args=[outing.pk])}")
+    tabs = page.get_by_role("navigation", name="Apartats de l’activitat")
+    expect(tabs.locator("[aria-current=page]")).to_have_text("Resum")
+    review("fitxa-amb-pestanyes")
+    tabs.get_by_role("link", name="Impacte ambiental").click()
+    expect(tabs.locator("[aria-current=page]")).to_have_text("Impacte ambiental")
+    expect(page.get_by_text(f"a partir del {day:%d/%m/%Y}")).to_be_visible()
+    expect(page.get_by_role("link", name="Plànol inventat")).to_be_visible()
+    expect(page.get_by_role("button", name="Desa els resultats")).to_have_count(0)
+    review("impacte-abans")
+
+    done = timezone.localdate() - datetime.timedelta(days=2)
+    row.update(status=Activity.Status.DONE, starts_on=done, ends_on=done)
+    outing.refresh_from_db()
+    environment.record_results(outing, by=manager, waste_grams=12500, species="Nacra\nPop roquer")
+    page.reload()
+    expect(page.locator("main dl")).to_contain_text("12,5 kg")
+    review("impacte-amb-resultats")
+
+    board = make_admin("junta.prova", "board")
+    page.context.clear_cookies()
+    login_admin(page, live_server.url, board.login)
+    page.goto(
+        f"{live_server.url}{reverse('administration:activity_environment', args=[outing.pk])}"
+    )
+    expect(page.locator("main dl")).to_contain_text("12,5 kg")
+    expect(page.get_by_role("link", name="Plànol inventat")).to_be_visible()
+    expect(page.locator("main form")).to_have_count(0)
+    expect(tabs).to_have_count(0)
+    review("impacte-nomes-lectura")
