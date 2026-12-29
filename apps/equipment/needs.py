@@ -4,7 +4,7 @@ El bloc es registra al 02 (`extensions.register_enrolment_section`) des del `rea
 formulari d'inscripció pregunta, per a cada material de l'activitat (ENC-148; RN-M03-17):
 
 - **Obligatori:** «el porto» o «el necessito». Sense resposta no hi ha inscripció.
-- **Opcional:** la casella «el vull». Si no es marca, no es desa res.
+- **Opcional:** la casella «en vull». Si no es marca, no es desa res.
 
 El 02 crida `section_save` dins la transacció de la inscripció, amb l'activitat bloquejada, també
 per a la llista d'espera. Allà es torna a mirar tot: les línies poden haver canviat mentre
@@ -54,7 +54,7 @@ def section_fields(activity, person=None) -> dict:
             )  # fmt: skip
         else:
             answer = fields[f"want_{pk}"] = forms.BooleanField(
-                label=_("%(name)s: el vull") % {"name": equipment_type.name}, required=False
+                label=_("%(name)s: en vull") % {"name": equipment_type.name}, required=False
             )
         answer.material = equipment_type.name
         if equipment_type.sizing == EquipmentType.Sizing.SIZE:
@@ -83,7 +83,7 @@ def _answers(activity, data: dict) -> list[EquipmentNeed]:
                 continue
             choice = NEED
         if choice not in (OWN, NEED):
-            raise ValidationError(f"{equipment_type.name}. {NO_ANSWER}")
+            raise ValidationError(_("%(name)s: falta la resposta.") % {"name": equipment_type.name})
         size = data.get(f"size_{equipment_type.pk}") or ""
         litres = data.get(f"litres_{equipment_type.pk}")
         brings_own = choice == OWN

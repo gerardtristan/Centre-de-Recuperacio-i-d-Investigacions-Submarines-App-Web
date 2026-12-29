@@ -63,10 +63,10 @@ def test_the_equipment_choice_is_short_and_an_optional_asks_for_its_size(
         box = label.bounding_box()
         assert box["width"] <= 200 and box["height"] >= 40, (width, box)
     page.get_by_role("button", name="Inscriu-me").click()  # sense respondre, no s'envia res
-    expect(page.get_by_text("Falta dir si el porta o el necessita.")).to_be_visible()
+    expect(page.get_by_text("Falta dir si el portes o el necessites.")).to_be_visible()
     label.click()  # tota l'opció és clicable
     expect(need).to_be_checked()
-    page.get_by_label("Aletes el vull").check()
+    page.get_by_label("Aletes en vull").check()
     page.get_by_role("button", name="Inscriu-me").click()
     expect(page.get_by_text("Escriu la talla.")).to_be_visible()
     review("inscripcio-material-errors")
