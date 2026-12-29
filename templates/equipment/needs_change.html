@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% load i18n static %}
-{# ENC-150 (criteri 3; RN-M03-27): el participant canvia el material que va demanar, amb la mateixa peça que en inscriure's (§6.47 i §6.49). Seguretat, al servidor: sessió, només una inscripció seva i mai de convidat (si no, «no trobat»), termini (VC-88), POST amb CSRF i registre amb el valor anterior. `vist` és el que s'ensenyava: si algú ho ha canviat entremig, no es desa res. El que ja té assignat no es canvia aquí (P-1359). Cap cost ni preu. #}
+{# ENC-150 (criteri 3): el participant canvia el material que va demanar, amb la mateixa peça que en inscriure's (§6.47 i §6.49). Seguretat, al servidor: sessió, només una inscripció seva i mai de convidat (si no, «no trobat»), termini (VC-88), POST amb CSRF i registre amb el valor anterior. `vist` és el que s'ensenyava: si algú ho ha canviat entremig, no es desa res. El que ja té assignat no es canvia aquí (P-1359). Cap cost ni preu. #}
 {% block title %}{% translate "Canvia el material" %} · {{ activity.title }} · C.R.I.S.{% endblock %}
 {% block estils %}<link rel="stylesheet" href="{% static 'css/inscripcio.css' %}">{% endblock %}
 {% block content %}
@@ -17,7 +17,7 @@
       <div class="accions"><a class="boto" href="{% url 'activities:mine' %}">{% translate "Torna sense canviar res" %}</a><button class="boto boto-principal" type="submit">{% translate "Desa els canvis" %}</button></div>
     </form>
   {% else %}
-    <div class="avis avis-avis" role="status">{% if asks %}<strong>{% translate "Ja no ho pots canviar des d'aquí" %}</strong> {% blocktranslate with day=last_day|date:"d/m/Y" %}El termini era el {{ day }}.{% endblocktranslate %} {{ ask_the_club }}{% else %}{% translate "Aquesta activitat no demana cap material." %}{% endif %}</div>
+    <div class="avis avis-avis" role="status">{% if asks %}<strong>{% translate "Ja no ho pots canviar des d'aquí" %}</strong> {{ why_not }}{% else %}{% translate "Aquesta activitat no demana cap material." %}{% endif %}</div>
     <div class="accions"><a class="boto" href="{% url 'activities:mine' %}">{% translate "Torna a les meves activitats" %}</a></div>
   {% endif %}
 {% endblock %}

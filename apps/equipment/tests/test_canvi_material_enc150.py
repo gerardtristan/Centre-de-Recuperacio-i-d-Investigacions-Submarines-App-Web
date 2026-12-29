@@ -1,4 +1,4 @@
-"""ENC-150, criteri 3 (decisió 134; RN-M03-27): canviar el material que es va demanar. El
+"""ENC-150, criteri 3 (decisió 134): canviar el material que es va demanar. El
 participant, des de la seva inscripció i a temps; després, només qui porta el material. Cap peça ni
 cap càrrec no canvia sol. Només dades inventades."""
 
@@ -142,7 +142,7 @@ def test_the_deadline_is_a_setting_and_then_the_screen_says_who_to_ask(
     keeper,  # noqa: F811
 ):
     big = answers(**{f"size_{pk('Jaquet')}": "L"})
-    with pytest.raises(ValidationError, match="Escriu a .+ a qui porta el material"):
+    with pytest.raises(ValidationError, match="El termini era el .+ escriu al club: .+@"):
         own(row, account, big, now=LATE)
     assert saved(row) == BEFORE
     business_settings.change(need_changes.UNTIL, 0, keeper)
@@ -158,9 +158,9 @@ def test_the_deadline_is_a_setting_and_then_the_screen_says_who_to_ask(
     Activity.objects.filter(pk=row.activity_id).update(starts_on=soon, ends_on=soon)
     client = login_as(account, AREA_PERSONAL)
     mine = text(client.get(reverse("activities:mine")))
-    assert url(row) not in mine and "a qui porta el material" in mine
+    assert url(row) not in mine and "escriu al club: " in mine
     for shown in (client.get(url(row)), client.post(url(row), typed(row))):
-        assert "El termini era el" in text(shown) and "a qui porta el material" in text(shown)
+        assert "El termini era el" in text(shown) and "escriu al club: " in text(shown)
         assert "<form" not in text(shown)
     assert saved(row) == [("Jaquet", False, "L"), ("Ploms", True, "")]
 
@@ -253,7 +253,7 @@ def test_what_is_already_assigned_is_not_changed_by_the_participant(
     assignments.assign_club(row, jacket(keeper), by=keeper)
     client = login_as(account, AREA_PERSONAL)
     shown = text(client.get(url(row)))
-    assert "Ja tens material assignat" in shown and "a qui porta el material" in shown
+    assert "Ja tens material assignat" in shown and "escriu al club: " in shown
     data = typed(row, **{f"size_{pk('Jaquet')}": "L", "opcional": [pk("Llanterna")]})
     shown = text(client.post(url(row), data))
     assert "no ho pots canviar des d'aquí: Jaquet." in shown
@@ -271,6 +271,47 @@ def test_a_new_required_thing_can_be_answered_and_an_own_one_is_not_lost(row, ac
     del data[f"need_{pk('Ploms')}"]
     assert own(row, account, data) == ["Boia"]
     assert saved(row) == [("Boia", True, ""), *BEFORE]  # els ploms, encara els seus
+
+
+def test_when_the_activity_is_over_it_does_not_send_anybody_to_the_club(login_as, row, account):
+    """Feta, tancada o cancel·lada: el que va demanar hi és, i el motiu no és mai el termini."""
+    client = login_as(account, AREA_PERSONAL)
+    for status in ("done", "closed", "cancelled"):
+        Activity.objects.filter(pk=row.activity_id).update(
+            status=status, cancellation_reason="Vent"
+        )
+        mine = text(client.get(reverse("activities:mine")))
+        assert "<dt>Jaquet</dt><dd>el necessites, talla M</dd>" in mine
+        assert url(row) not in mine and "ho pots canviar" not in mine
+        assert "escriu al club" not in mine
+        for shown in (client.get(url(row)), client.post(url(row), typed(row))):
+            assert "L'activitat ja s'ha fet o s'ha cancel·lat." in text(shown)
+            assert "El termini" not in text(shown) and "escriu al club" not in text(shown)
+    assert saved(row) == BEFORE
+
+
+def test_who_left_and_came_back_sees_the_material_once(login_as, row, account):
+    old = enrolled(row.activity, "Bea")
+    Enrolment.objects.filter(pk=old.pk).update(
+        status="cancelled", cancelled_reason="Inventat", person=row.person
+    )
+    mine = text(login_as(account, AREA_PERSONAL).get(reverse("activities:mine")))
+    assert mine.count("inscripcio-") == 4  # les dues targetes (títol i etiqueta)
+    assert mine.count("El teu material") == mine.count(url(row)) == 1
+    live = mine[mine.index(f'id="inscripcio-{row.pk}"') :].split('id="inscripcio-')[1]
+    assert url(row) in live
+
+
+def test_with_no_change_it_says_so(login_as, row, account, keeper):  # noqa: F811
+    client = login_as(account, AREA_PERSONAL)
+    done = text(client.post(url(row), typed(row), follow=True))
+    assert "No hi havia cap canvi per desar." in done and "queda desat" not in done
+    client, cell = login_as(keeper, AREA_ADMIN), page(row.activity, key(row))
+    data = {f"need_{pk('Jaquet')}": "need", f"size_{pk('Jaquet')}": "M"}
+    data["vist"] = client.get(cell).context["need_seen"]
+    done = text(client.post(cell, data, follow=True))
+    assert "No hi havia cap canvi per desar." in done and "queda desat" not in done
+    assert not AuditEntry.objects.filter(action=need_changes.CHANGED).exists()
 
 
 # --- Qui porta el material ----------------------------------------------------------------------
@@ -359,8 +400,38 @@ def test_not_in_an_activity_that_is_over_nor_for_a_type_it_does_not_ask(row, kee
         Activity.objects.filter(pk=row.activity_id).update(
             status=status, cancellation_reason="Vent"
         )
-        with pytest.raises(ValidationError, match="ja no està activa"):
+        with pytest.raises(ValidationError, match="No s'ha desat res. L'activitat ja s'ha"):
             need_changes.change_for(row, kind("Jaquet"), data, by=keeper, seen="")
+    assert saved(row) == BEFORE
+
+
+@pytest.mark.parametrize(
+    ("happens", "why"),
+    [
+        ("closed", "L'activitat ja s'ha tancat o s'ha cancel·lat."),
+        ("cancelled", "L'activitat ja s'ha tancat o s'ha cancel·lat."),
+        ("line", "Aquesta activitat ja no demana aquest material."),
+        ("column", "Aquesta activitat ja no demana aquest material."),
+        ("enrolment", "Aquesta inscripció no està confirmada."),
+    ],
+)
+def test_what_can_no_longer_be_saved_says_why(login_as, row, keeper, happens, why):  # noqa: F811
+    """Mentre la casella era oberta, algú ha tancat l'activitat o n'ha tret el material."""
+    client = login_as(keeper, AREA_ADMIN)
+    name = "Llanterna" if happens == "column" else "Jaquet"  # ningú més no la demana: surt sencera
+    cell = page(row.activity, key(row, name))
+    data = {"vist": client.get(cell).context["need_seen"], f"want_{pk('Llanterna')}": "on"}
+    data |= {f"need_{pk('Jaquet')}": "own"}
+    if happens in ("line", "column"):
+        ActivityTypicalEquipment.objects.filter(equipment_type=pk(name)).delete()
+    elif happens == "enrolment":
+        Enrolment.objects.filter(pk=row.pk).update(status="cancelled", cancelled_reason="Inventat")
+    else:
+        Activity.objects.filter(pk=row.activity_id).update(
+            status=happens, cancellation_reason="Vent"
+        )
+    done = client.post(cell, data, follow=True)
+    assert f"No s'ha desat res. {why}" in text(done)
     assert saved(row) == BEFORE
 
 
@@ -386,6 +457,28 @@ def test_who_asks_for_it_again_is_given_it_again(row, account, keeper):  # noqa:
     own(row, account, answers(**{f"size_{pk('Jaquet')}": "L"}))
     (line,) = bulk.plan(row.activity, bulk.CLUB).lines
     assert line.item.size == "L"
+
+
+@pytest.mark.parametrize("who", ["participant", "keeper"])
+def test_asking_again_for_the_same_counts(login_as, row, account, keeper, who):  # noqa: F811
+    """Va dir «Ja no el vol» i torna a desar el que ja hi deia, la talla M."""
+    given = assignments.assign_club(row, jacket(keeper), by=keeper)
+    handover.cancel(given, by=keeper, refused=True)
+    assert not bulk.plan(row.activity, bulk.CLUB).lines
+    if who == "participant":
+        client, where, data = login_as(account, AREA_PERSONAL), url(row), typed(row)
+    else:
+        client, where = login_as(keeper, AREA_ADMIN), page(row.activity, key(row))
+        data = {f"need_{pk('Jaquet')}": "need", f"size_{pk('Jaquet')}": "M"}
+        data["vist"] = client.get(where).context["need_seen"]
+    assert "queda desat" in text(client.post(where, data, follow=True))
+    (entry,) = AuditEntry.objects.filter(action=need_changes.CHANGED)
+    assert (entry.old_value, entry.new_value) == ("ja no el vol", "el necessita · M")
+    (line,) = bulk.plan(row.activity, bulk.CLUB).lines
+    assert saved(row) == BEFORE
+    # Un cop torna a tenir la peça, desar el mateix ja no és tornar-ho a demanar.
+    assignments.assign_club(row, line.item, by=keeper)
+    assert own(row, account) == []
 
 
 def spent(activity):

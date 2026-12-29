@@ -1,7 +1,7 @@
-"""El participant canvia el material que va demanar, des de la seva inscripció (ENC-150, criteri 3;
-RN-M03-27). Àrea personal: la inscripció és sempre una de la persona del compte (si no, «no
-trobat») i mai una de convidat. La peça i les comprovacions són les d'inscriure's
-(`material_choice`), i el servei (`need_changes`) ho torna a comprovar tot."""
+"""El participant canvia el material que va demanar, des de la seva inscripció (ENC-150, criteri 3).
+Àrea personal: la inscripció és sempre una de la persona del compte (si no, «no trobat») i mai una
+de convidat. La peça i les comprovacions són les d'inscriure's (`material_choice`), i el servei
+(`need_changes`) ho torna a comprovar tot."""
 
 from django import forms
 from django.contrib import messages
@@ -44,10 +44,11 @@ def change_needs_view(request, pk):
     if not need_changes.is_holder(request.user, row):
         raise Http404
     if row.status not in Enrolment.LIVE:
-        messages.error(request, _("Aquesta inscripció ja no està activa."))
+        messages.error(request, need_changes.ENDED)
         return see_other(PAGE)
     lines = needs.asked(row.activity)
-    can_change = bool(lines) and need_changes.is_open(row)
+    why_not = need_changes.why_not(row)
+    can_change = bool(lines) and not why_not
     found = need_changes.current(row, lines)
     seen, raw, error = need_changes.state(found), _saved(found), ""
     sent = request.method == "POST" and can_change
@@ -67,11 +68,16 @@ def change_needs_view(request, pk):
     else:
         data = {name.removeprefix(PREFIX): value for name, value in form.cleaned_data.items()}
         try:
-            need_changes.change_own(row, data, by=request.user, seen=seen, request=request)
+            changed = need_changes.change_own(
+                row, data, by=request.user, seen=seen, request=request
+            )
         except ValidationError as wrong:
             error = " ".join(wrong.messages)
         else:
-            messages.success(request, _("El material que demanes queda desat."))
+            if changed:
+                messages.success(request, _("El material que demanes queda desat."))
+            else:
+                messages.info(request, need_changes.NOTHING)
             return see_other(PAGE)
     material["error"] = error
     context = {
@@ -79,6 +85,7 @@ def change_needs_view(request, pk):
         "material": material,
         "seen": seen,
         "can_change": can_change,
+        "why_not": why_not,
         "asks": bool(lines),
         "last_day": need_changes.last_day(row.activity),
         "assigned": sorted({r.equipment_type.name for r in need_changes.assigned(row)}),

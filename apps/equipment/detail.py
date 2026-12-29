@@ -5,7 +5,7 @@ Es registra al 02 amb `extensions.register_detail_section`; les pantalles que el
 
 - A «Les meves activitats», el participant veu només el seu material: tipus, peça i talla o litres,
   d'on surt i l'estat; i el que va demanar, amb l'enllaç per canviar-ho mentre és a temps
-  (`need_changes`) o a qui ho ha de demanar. Cap cost ni preu.
+  (`need_changes`) o a qui ha d'escriure. Cap cost ni preu.
 - A la fitxa d'administració, qui té MT7 per a aquesta activitat (l'instructor, les seves sessions)
   veu el material de tots els participants, amb el nom. Tampoc cap cost: és de MT12.
 - Sense res a mostrar o sense permís, el bloc no surt (`None`).
@@ -16,6 +16,7 @@ from collections import defaultdict
 
 from django.utils.translation import gettext_lazy as _
 
+from apps.activities import states
 from apps.activities.extensions import PLACE_PERSONAL, DetailSection
 from apps.activities.models import Enrolment
 from apps.core.permissions import has_perm
@@ -44,7 +45,8 @@ def _asked_of(activity, person) -> dict | None:
             for line in lines
             if line.is_required or line.equipment_type.pk in found
         ],
-        "can_change": need_changes.is_open(enrolment)
+        "over": not states.is_editable(activity),
+        "can_change": not need_changes.why_not(enrolment)
         and enrolment.channel != Enrolment.Channel.GUEST,
         "last_day": need_changes.last_day(activity),
         "ask_the_club": need_changes.ask_the_club(),

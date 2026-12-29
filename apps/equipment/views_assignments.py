@@ -283,18 +283,28 @@ def _need_seen(cell) -> str:
 
 
 def _change_need(request, cell, form) -> int | None:
-    """La inscripció, si s'ha desat el que demana; si no, l'error és al formulari."""
-    if form is None or "vist" not in request.POST or not form.is_valid():
+    """La inscripció, si s'ha desat el que demana o si ja no es pot desar (i es diu per què); si
+    no, l'error és al formulari."""
+    if cell is None or "vist" not in request.POST:
         return None
     enrolment = cell["enrolment"]
+    if form is None:
+        require(request.user, assignments.ASSIGN, enrolment.activity)
+        messages.error(request, need_changes.why_not_for(enrolment, cell["line"]))
+        return enrolment.pk
+    if not form.is_valid():
+        return None
     try:
-        need_changes.change_for(
+        changed = need_changes.change_for(
             enrolment, cell["type"], form.cleaned_data, by=request.user,
             seen=request.POST["vist"], request=request,
         )  # fmt: skip
     except ValidationError as error:
         form.add_error(None, error)
         return None
+    if not changed:
+        messages.info(request, need_changes.NOTHING)
+        return enrolment.pk
     messages.success(request, _("El que demana queda desat."))
     if need_changes.assigned(enrolment).filter(equipment_type=cell["type"]).exists():
         text = _(
@@ -315,6 +325,16 @@ def _cell(request, material):
             if cell["key"] == key:
                 return cell
     raise Http404
+
+
+def _gone(request, activity):
+    """Qui desa el que demana algú des d'una casella que mentrestant ha sortit de la graella."""
+    who = request.GET["casella"].partition("-")[0]
+    pk = int(who) if who.isdecimal() else 0
+    enrolment = get_object_or_404(Enrolment, pk=pk, activity=activity)
+    require(request.user, assignments.ASSIGN, activity)
+    messages.error(request, need_changes.why_not_for(enrolment, asked=False))
+    return _back(activity, enrolment.pk)
 
 
 def _bulk(request, activity, action):
@@ -353,7 +373,12 @@ def activity_assignments_view(request, activity_id):
     if (action := request.GET.get("bloc")) is not None:
         return _bulk(request, activity, action)
     material = grid.build(activity, _with_material(activity))
-    cell = _cell(request, material)
+    try:
+        cell = _cell(request, material)
+    except Http404:
+        if "vist" not in request.POST:
+            raise
+        return _gone(request, activity)
     perms = request_permissions(request)
     can_assign = has_perm(request.user, assignments.ASSIGN, activity, write=True, permissions=perms)
     can_mark = has_perm(request.user, handover.ACTUAL, activity, write=True, permissions=perms)
@@ -370,7 +395,7 @@ def activity_assignments_view(request, activity_id):
         offer(request, form, centre=CENTRE, **({} if cell else {"tipus": TYPE}))
     confirmed_one = bool(cell) and cell["enrolment"].status == Enrolment.Status.CONFIRMED
     need_form = None
-    if can_assign and confirmed_one and cell["line"] and bulk.allowed(activity):
+    if cell and can_assign and not need_changes.why_not_for(cell["enrolment"], cell["line"]):
         need_form = _need_form(cell, post if post and "vist" in post else None)
     if post is not None:
         # Els serveis tornen a comprovar MT6, MT6b i MT10 per objecte: sense, «no trobat».

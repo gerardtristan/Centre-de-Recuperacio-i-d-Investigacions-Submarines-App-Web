@@ -6,7 +6,7 @@
     <dl class="dades-soci">{% for name, need in asked.lines %}<div><dt>{{ name }}</dt><dd>{% if need is None %}{% translate "no has dit si el portes o el necessites" %}{% elif need.brings_own %}{% translate "el portes" %}{% else %}{% translate "el necessites" %}{% endif %}{% if need.size %}, {% translate "talla" %} {{ need.size }}{% elif need.litres %}, {{ need.litres }} l{% endif %}</dd></div>{% endfor %}</dl>
     {% if asked.can_change %}<div class="accions"><a class="boto" href="{% url 'equipment:needs_change' asked.enrolment.pk %}">{% translate "Canvia el material" %}<span class="visualment-amagat">: {{ activity.title }}</span></a></div>
     <p class="text-2">{% blocktranslate with day=asked.last_day|date:"d/m/Y" %}Ho pots canviar fins al {{ day }}, inclòs.{% endblocktranslate %}</p>
-    {% else %}<p class="text-2">{% translate "Ja no ho pots canviar des d'aquí." %} {{ asked.ask_the_club }}</p>{% endif %}
+    {% elif not asked.over %}<p class="text-2">{% translate "No ho pots canviar des d'aquí." %} {{ asked.ask_the_club }}</p>{% endif %}
   {% endif %}
   {% if rows %}<table class="taula">
     <caption class="visualment-amagat">{% if with_people %}{% translate "Material assignat a cada participant d'aquesta activitat" %}{% else %}{% translate "Material que tens assignat en aquesta activitat" %}{% endif %}</caption>

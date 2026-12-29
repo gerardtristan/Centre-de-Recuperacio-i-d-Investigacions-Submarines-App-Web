@@ -1,4 +1,4 @@
-"""ENC-150, criteri 3 (decisió 134; RN-M03-27; VC-88 i AJ03-5): l'ajust
+"""ENC-150, criteri 3 (decisió 134; VC-88 i AJ03-5): l'ajust
 `equipment.needs_edit_until_days` (2 dies), amb el seu permís, del responsable de material i de
 l'Administrador. Una versió nova de la matriu (060); patró de la 0140."""
 

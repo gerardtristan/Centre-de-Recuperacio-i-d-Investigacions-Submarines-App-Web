@@ -4497,7 +4497,6 @@ Llegenda com a [M01-4](#M01-4-rols). A les taules, «[A validar]» sense propiet
 ### P-M03-C Necessitats a la inscripció (F 9.6 pas 1)
 1. El formulari d'inscripció del 02 mostra el bloc del 03 amb el **material típic** de l'activitat: per a cada peça, «porto el meu» o «necessito», i la talla.
 2. Les respostes es desen com a necessitats de la inscripció. Una inscripció a la llista d'espera també les guarda.
-3. El participant les pot canviar des de la seva inscripció fins al dia que diu l'ajust; després, només qui té MT6 (RN-M03-27; decisió [134](decisions/134-millores-de-la-plataforma-lots-a-a-j.md), ENC-150).
 
 ### P-M03-D Assignar, llogar, lliurar i retornar (F 9.6 passos 2-5)
 | Pas | Qui | Què passa | Pantalla |
@@ -4598,7 +4597,7 @@ Valors de la [regla general](#regles), a la pantalla d'ajustos del mòdul sobre 
 | Cost d'ús per tipus (`UsageRate.cost_per_day_cents`) | VC-28 | 0 (sense cap fila) | ≥ 0 | Tresorer | Sí (`valid_from`) |
 | `equipment.review_notice_days` | VC-29 | 30 | 1 a 90 | Responsable de material | — |
 | `equipment.unreturned_after_days` | VC-29 | 7 | 1 a 90 | Responsable de material | — |
-| `equipment.needs_edit_until_days` (RN-M03-27) | VC-88 | 2 | 0 a 30 | Responsable de material (AJ03-5) | — |
+| `equipment.needs_edit_until_days` (ENC-150) | VC-88 | 2 | 0 a 30 | Responsable de material (AJ03-5) | — |
 
 Tipus de material, centres i tarifes (VC-27) ja són dades del mòdul, i les tarifes ja tenen versions amb data d'inici (RN-M03-06); un canvi de tarifa també avisa el tresorer i la junta (RN-AJ-04). Es queda al codi: el format dels codis de les peces (VC-30).
 
@@ -4866,7 +4865,6 @@ Aprovada el 31/10/2026. **No canvia cap regla** del M03: RN-M03-20 i L-M03-05 s'
 | RN-M03-24 | **Proposta de centre.** En assignar material llogat (`origin = rented`) d'una activitat, el centre que es proposa és l'habitual del lloc de la sessió (si en té) o de l'activitat, si és actiu. Es pot canviar per qualsevol altre centre actiu |
 | RN-M03-25 | **Cost de material estàndard** (`equipment.standard_material_cost(activity)`, per participant): per a cada línia del material típic de l'activitat (RN-M03-17), quantitat × preu de cost de la tarifa vigent el primer dia de l'activitat al centre habitual del lloc per a aquell tipus de material; si no n'hi ha, quantitat × cost d'ús del club (RN-M03-08) × dies de l'activitat. Sense material típic, 0. Què és aquest cost ho respon [P-78](decisions/pendents.md); la fórmula és una proposta [A validar: tresorer]. El 02 el copia a l'activitat (RN-M02-43); no crea cap assignació ni cap càrrec |
 | RN-M03-26 | **Centres i tarifes en qualsevol moment.** a) Un centre amb tarifes, assignacions o que és habitual d'un lloc no s'esborra: es desactiva, i un centre desactivat no surt en assignacions noves; les antigues el conserven. b) Una línia de tarifa es pot retirar amb `retired_on` sense crear-ne cap versió nova; les assignacions anteriors conserven els imports (RN-M03-06). c) Una versió nova d'una tarifa té `valid_from` no anterior a avui i nota obligatòria, va al registre i avisa (RN-AJ-03 i RN-AJ-04) |
-| RN-M03-27 | **Canviar el que es va demanar** (decisió [134](decisions/134-millores-de-la-plataforma-lots-a-a-j.md), ENC-150). El participant canvia què porta, què necessita, la talla o els litres i els opcionals des de la seva inscripció viva, fins a `equipment.needs_edit_until_days` dies abans del primer dia de l'activitat, inclòs. Passat el termini, la pantalla diu a qui s'ha d'adreçar. Qui té MT6 ho canvia a la casella de la graella mentre l'activitat no sigui tancada ni cancel·lada. Es comprova com en inscriure's i queda al registre amb el valor anterior. Si ja en té d'assignat, la pantalla avisa, i cap peça ni cap càrrec no canvia sol; el participant no ho pot canviar ([P-1359](decisions/pendents.md)). Una inscripció de convidat o d'un menor la canvia el club ([P-1360](decisions/pendents.md)) |
 
 **Criteris d'acceptació**
 - **CA-M03-23** Donat el «Lloc de prova» amb el centre habitual «Centre A» (inventats), quan el responsable de material assigna material llogat a una sortida en aquest lloc, llavors el centre proposat és el Centre A; si el Centre A està desactivat, no se'n proposa cap i el lloc surt marcat a «Llocs».
@@ -7371,7 +7369,7 @@ Llegenda de la columna **Canvi**: **—** ja és com ha de ser; **058** vol dir 
 | VC-85 | 01 | `accounts.invite_new_users`: qui no és soci rep sola la invitació per crear el compte en inscriure'l al taulell o en demanar una llicència; si l'anterior ja ha arribat a la seva caducitat (també si s'havia anul·lat abans) i encara no té compte, una inscripció nova n'envia una altra, mai dues de vigents alhora (P-1288, [137](decisions/137-respostes-del-propietari-del-28-12-2026.md)). Apagat, només s'envia a mà des de la fitxa | — | Ajustos (sí o no) | Sí | — | Administrador (AJ01-22) | Sí | — | 134 (ENC-140) |
 | VC-86 | 06 | `licences.expiry_max_years`: anys que pot faltar, com a màxim, perquè caduqui una llicència quan algú n'escriu la data (RN-M06-14) | — | Ajustos | 10 | 2 a 30 | Administrador (AJ06-8) | Sí | — | 137 (P-1285) |
 | VC-87 | 02 | `activities.comment_file_types`: els formats dels fitxers que es poden adjuntar als comentaris d'una activitat, entre els que el codi sap comprovar (RN-M02-68). HEIC no hi és ([P-1304](decisions/pendents.md)) | — | Ajustos (una o més opcions) | Tots: JPG, PNG, WebP, PDF, Word, PowerPoint, Excel, LibreOffice (text, presentació i full de càlcul), text i CSV | Almenys un de la llista | Administrador (AJ02-33) | Sí | — | 134 (ENC-146) |
-| VC-88 | 03 | `equipment.needs_edit_until_days`: dies abans de l'activitat fins als quals el participant canvia el material que va demanar (RN-M03-27) | — | Ajustos | 2 | 0 a 30 | Responsable de material (AJ03-5) | Sí | — | 134 (ENC-150) |
+| VC-88 | 03 | `equipment.needs_edit_until_days`: dies abans de l'activitat fins als quals el participant canvia el material que va demanar | — | Ajustos | 2 | 0 a 30 | Responsable de material (AJ03-5) | Sí | — | 134 (ENC-150) |
 
 **Fora d'aquesta llista.** Els valors de la spec 00 són a la [spec 00](../specs/00-base-comuna/spec.md) fins que la 00 tingui secció. Els rols i els permisos són dades editables per l'administrador ([059](decisions/059-rols-i-permisos-editables.md)): la configuració inicial és a l'[apèndix de rols i permisos](#rols-i-permisos-059-matriu), i qui canvia cada valor d'aquesta llista és un permís `settings.edit.<clau>` (RN-RP-17). La peça comuna d'ajustos (model, pantalla base, registre i data d'entrada en vigor) és de la 00 i és a la [055](#valors-configurables-055).
 

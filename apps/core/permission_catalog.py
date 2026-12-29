@@ -1882,7 +1882,7 @@ PERMISSIONS: tuple[Permission, ...] = (
         initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
         touches_money=True,
     ),
-    _perm(  # decisió 134 (ENC-150; RN-M03-27; VC-88)
+    _perm(  # decisió 134 (ENC-150, criteri 3; VC-88)
         "settings.edit.equipment.needs_edit_until_days",
         "AJ03-5",
         _("Dies abans de l'activitat fins als quals el participant canvia el material que demana"),

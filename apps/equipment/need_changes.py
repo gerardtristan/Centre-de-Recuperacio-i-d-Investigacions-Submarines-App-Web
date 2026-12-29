@@ -1,9 +1,9 @@
-"""Canviar el que es va demanar en inscriure's (ENC-150, criteri 3; RN-M03-27; decisió 134).
+"""Canviar el que es va demanar en inscriure's (ENC-150, criteri 3; decisió 134; P-1361).
 
 - **El participant** (`change_own`), des de la seva inscripció i amb el seu compte personal, fins a
   `equipment.needs_edit_until_days` dies abans de l'activitat (VC-88; amb 0, fins al primer dia).
   Mai una inscripció de convidat ni la d'una altra persona (P-1360). El material que ja té
-  assignat, tampoc: se li diu i ho canvia qui porta el material (P-1359).
+  assignat, tampoc: se li diu que escrigui al club (P-1359).
 - **Qui porta el material** (`change_for`; MT6 per a l'activitat), d'un tipus, mentre l'activitat no
   sigui tancada ni cancel·lada. No treu cap peça ni toca cap càrrec: la pantalla n'avisa.
 
@@ -36,6 +36,10 @@ from .models import EquipmentAssignment, EquipmentNeed
 UNTIL = "equipment.needs_edit_until_days"  # VC-88
 CHANGED = "equipment.need_changed"
 S = EquipmentAssignment.Status
+OVER = gettext_lazy("L'activitat ja s'ha fet o s'ha cancel·lat.")
+ENDED = gettext_lazy("Aquesta inscripció ja no està activa.")
+REFUSED = "ja no el vol"  # al registre, com `_said`
+NOTHING = gettext_lazy("No hi havia cap canvi per desar.")
 MOVED = gettext_lazy("Algú ho ha canviat mentre ho miraves. Torna-ho a mirar.")
 
 
@@ -44,7 +48,7 @@ def last_day(activity) -> datetime.date:
 
 
 def ask_the_club() -> str:
-    return _("Escriu a %(address)s i demana-ho a qui porta el material.") % {
+    return _("Si cal canviar-ho, escriu al club: %(address)s.") % {
         "address": settings.EMAIL_REPLY_TO
     }
 
@@ -59,18 +63,29 @@ def is_holder(by, enrolment) -> bool:
     )
 
 
-def is_open(enrolment, now=None) -> bool:
-    """Si el participant encara ho pot canviar."""
-    return (
-        enrolment.status in Enrolment.LIVE
-        and states.is_editable(enrolment.activity)
-        and timezone.localdate(now) <= last_day(enrolment.activity)
-    )
+def why_not(enrolment, now=None) -> str:
+    """Per què el participant ja no ho pot canviar; buit, si pot."""
+    if enrolment.status not in Enrolment.LIVE:
+        return str(ENDED)
+    if not states.is_editable(enrolment.activity):
+        return str(OVER)
+    day = last_day(enrolment.activity)
+    if timezone.localdate(now) <= day:
+        return ""
+    return _("El termini era el %(day)s.") % {"day": f"{day:%d/%m/%Y}"} + f" {ask_the_club()}"
 
 
-def is_open_for_staff(enrolment) -> bool:
-    over = (Activity.Status.CANCELLED, Activity.Status.CLOSED)
-    return enrolment.status in Enrolment.LIVE and enrolment.activity.status not in over
+def why_not_for(enrolment, asked) -> str:
+    """Per què qui porta el material no ho pot canviar. `asked`: si l'activitat demana el tipus."""
+    if enrolment.activity.status in (Activity.Status.CANCELLED, Activity.Status.CLOSED):
+        why = _("L'activitat ja s'ha tancat o s'ha cancel·lat.")
+    elif enrolment.status != Enrolment.Status.CONFIRMED:  # els altres no són a la graella (P-1362)
+        why = _("Aquesta inscripció no està confirmada.")
+    elif not asked:
+        why = _("Aquesta activitat ja no demana aquest material.")
+    else:
+        return ""
+    return _("No s'ha desat res. %(why)s") % {"why": why}
 
 
 def current(enrolment, lines) -> dict:
@@ -100,6 +115,19 @@ def _said(need) -> str:
     return " · ".join(filter(None, ["el porta" if need.brings_own else "el necessita", measure]))
 
 
+def _refused(row) -> set:
+    """Els tipus dels quals va dir «Ja no el vol» i que des de llavors no se li han assignat."""
+    from . import handover  # `handover` ja importa aquest mòdul
+
+    found = {
+        kind: when for (who, kind), when in handover.refused(row.activity).items() if who == row.pk
+    }
+    for given in assigned(row).filter(equipment_type__in=found):
+        if given.created_at > found.get(given.equipment_type_id, given.created_at):
+            del found[given.equipment_type_id]
+    return set(found)
+
+
 def _lock(enrolment) -> Enrolment:
     """L'activitat abans que la inscripció, com qui assigna: mentrestant ningú no hi assigna res."""
     activity = enrolments.lock(enrolment.activity)
@@ -113,25 +141,27 @@ def _save(row, lines, data, *, by, seen, fixed=(), request=None) -> list[str]:
     if seen != state(before):
         raise ValidationError(MOVED)
     after = {need.equipment_type_id: need for need in needs.answers(lines, data)}
-    changed = []
+    changed, refused = [], _refused(row) - set(fixed)
     for line in lines:
         kind = line.equipment_type
         old, new = before.get(kind.pk), after.get(kind.pk)
         if new is None and old is not None and old.brings_own:
             continue  # ara és opcional i només es pot dir si el vol: que el porta no es perd
-        if _said(old) != _said(new):
+        again = kind.pk in refused and new and not new.brings_own  # torna a demanar el mateix
+        if _said(old) != _said(new) or again:
             changed.append((kind, old, new))
     if stuck := [kind.name for kind, _old, _new in changed if kind.pk in fixed]:
         text = _("Ja tens material assignat i no ho pots canviar des d'aquí: %(names)s.")
         raise ValidationError(f"{text % {'names': ', '.join(stuck)}} {ask_the_club()}")
     for kind, old, new in changed:
+        said = _said(old) if _said(old) != _said(new) else REFUSED
         if old:
             old.delete()
         if new:
             new.enrolment = row
             new.save()
         audit.record(
-            CHANGED, actor=by, target=row, field=kind.name, old=_said(old), new=_said(new),
+            CHANGED, actor=by, target=row, field=kind.name, old=said, new=_said(new),
             details={"equipment_type": kind.pk, "needed": bool(new and not new.brings_own)},
             request=request,
         )  # fmt: skip
@@ -144,8 +174,8 @@ def change_own(enrolment, data, *, by, seen, now=None, request=None) -> list[str
     if not is_holder(by, enrolment):
         raise Http404
     row = _lock(enrolment)
-    if not is_open(row, now):
-        raise ValidationError(_("Ja no ho pots canviar des d'aquí.") + f" {ask_the_club()}")
+    if why := why_not(row, now):
+        raise ValidationError(why)
     fixed = set(assigned(row).values_list("equipment_type", flat=True))
     lines = needs.asked(row.activity)
     return _save(row, lines, data, by=by, seen=seen, fixed=fixed, request=request)
@@ -155,9 +185,7 @@ def change_own(enrolment, data, *, by, seen, now=None, request=None) -> list[str
 def change_for(enrolment, equipment_type, data, *, by, seen, request=None) -> list[str]:
     require(by, ASSIGN, enrolment.activity)
     row = _lock(enrolment)
-    if not is_open_for_staff(row):
-        raise ValidationError(_("Aquesta inscripció ja no està activa."))
     lines = [line for line in needs.asked(row.activity) if line.equipment_type == equipment_type]
-    if not lines:
-        raise ValidationError(_("Aquesta activitat ja no demana aquest material."))
+    if why := why_not_for(row, lines):
+        raise ValidationError(why)
     return _save(row, lines, data, by=by, seen=seen, request=request)
