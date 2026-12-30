@@ -29,6 +29,7 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods, require_POST
 
+from apps.core import dates
 from apps.core.listing import Listing, ListingForm, between
 from apps.core.money import EuroDecimalField
 from apps.core.permissions import has_perm, permission_required, require_perm
@@ -58,7 +59,7 @@ class RemittanceForm(forms.Form):
     )
     collection_date = forms.DateField(
         label=gettext_lazy("Data de cobrament"),
-        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+        widget=dates.DateInput(gettext_lazy("Data de cobrament"), format="%Y-%m-%d"),
     )
 
 
@@ -102,6 +103,7 @@ def remittances_view(request):
             remittance = _create(request, form)
             if remittance is not None:
                 messages.success(request, _("Remesa creada. Els avisos previs surten per la cua."))
+                dates.warn(request, remittance.collection_date)
                 return redirect("administration:payments_remittance", remittance.pk)
         elif form.is_valid():
             reconciliation.refresh()  # les transferències proposades, al dia, com en crear-la

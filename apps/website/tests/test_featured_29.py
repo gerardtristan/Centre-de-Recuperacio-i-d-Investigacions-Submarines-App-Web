@@ -12,6 +12,7 @@ from django.utils import timezone
 from apps.accounts.security import AREA_ADMIN
 from apps.activities.models import Activity
 from apps.activities.tests.helpers import a_person, an_outing
+from apps.core import club_calendar
 from apps.core.models import AuditEntry, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.website import featured, pages, render
@@ -125,8 +126,12 @@ def test_the_selector_screen(login_as, editor, manager, make_admin):  # noqa: F8
     client = login_as(editor, AREA_ADMIN)
     url = reverse("administration:website_featured")
     assert "Sortida per destacar" in client.get(url).content.decode()
-    data = {"activity": activity.pk, "visible_from": "", "visible_until": ""}
+    today = timezone.localdate()
+    club_calendar.add([(today, "Festa inventada")], kind="holiday", by=editor)
+    assert 'data-calendari="id_visible_from"' in client.get(url).content.decode()  # ENC-170
+    data = {"activity": activity.pk, "visible_from": today.isoformat(), "visible_until": ""}
     response = client.post(reverse("administration:website_featured_add"), data)
+    assert "Festa inventada" in client.get(url).content.decode()
     assert (
         response.status_code == 302 and FeaturedActivity.objects.get().activity_ref == activity.pk
     )
