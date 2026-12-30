@@ -155,6 +155,17 @@ opcions:
       escrit, el club ho pot justificar si algú ho pregunta.
     data: 2026-12-26
 
+  P-1397:
+    opcions:
+      A: "Com ara: només quan algú desa un cost previst."
+      B: "També quan es tanquen les inscripcions, amb la gent que s'hi ha apuntat de debò; un sol avís."
+      C: "En desar un cost, sempre comptant només els inscrits, encara que no n'hi hagi cap."
+    recomanada: B
+    perque: >-
+      Quan es tanquen les inscripcions ja se sap qui ve i encara s'és a temps de canviar alguna cosa. Amb la C, l'avís
+      sortiria a gairebé totes les activitats noves i ningú no se'l miraria.
+    data: 2026-12-30
+
 noves:
   P-444:
     opcions:

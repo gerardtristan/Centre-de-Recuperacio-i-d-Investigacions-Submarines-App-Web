@@ -3,14 +3,25 @@
 import pytest
 from django.db import IntegrityError, transaction
 
+from apps.activities.models import Enrolment
+from apps.activities.tests.test_attendance import enrolled
 from apps.core import business_settings, notices
 from apps.core.models import AppendOnlyError, AuditEntry, OutgoingEmail
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.margins import alerts, planned
 from apps.margins.models import LowMarginAlert
-from apps.margins.tests.test_planned import activity, boat, treasurer  # noqa: F401 (fixture)
+from apps.margins.tests.test_planned import activity as empty  # noqa: F401 (fixture)
+from apps.margins.tests.test_planned import boat, treasurer  # noqa: F401 (fixture)
 
 pytestmark = pytest.mark.django_db
+
+
+@pytest.fixture
+def activity(empty):  # noqa: F811
+    """Amb una inscripció gratuïta: el previst són els costos. Sense cap, seria el marge si s'omple
+    (P-1364), que es prova a `test_cost_previst_enc180`."""
+    Enrolment.objects.filter(pk=enrolled(empty).pk).update(price_cents=0)
+    return empty
 
 
 @pytest.fixture
