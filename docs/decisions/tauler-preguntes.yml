@@ -155,6 +155,16 @@ opcions:
       escrit, el club ho pot justificar si algú ho pregunta.
     data: 2026-12-26
 
+  P-1397:
+    opcions:
+      A: "Com ara: només quan algú desa un cost previst."
+      B: "També quan es tanquen les inscripcions, amb la gent que s'hi ha apuntat de debò; un sol avís."
+      C: "En desar un cost, sempre comptant només els inscrits, encara que no n'hi hagi cap."
+    recomanada: B
+    perque: >-
+      Quan es tanquen les inscripcions ja se sap qui ve i encara s'és a temps de canviar alguna cosa. Amb la C, l'avís
+      sortiria a gairebé totes les activitats noves i ningú no se'l miraria.
+    data: 2026-12-30
   P-1372:
     opcions:
       A: "No: la còpia només diu que hi ha un comentari retirat i de quin dia és."
@@ -183,6 +193,36 @@ opcions:
     perque: >-
       Qui no s'ha fet cap drecera no es queda amb l'inici buit, i qui se n'ha fet no veu dues llistes del mateix.
     data: 2026-12-30
+  P-1352:
+    opcions:
+      A: "Sí: compta la classe on en té més. Una classe sense material no impedeix tancar el curs."
+      B: "No: n'ha de tenir totes les unitats a cada classe, o cal marcar «No li cal res més»."
+      C: "Només avisa de les classes sense material, sense impedir el tancament."
+    recomanada: A
+    perque: >-
+      No totes les classes fan servir el mateix material, i la plataforma no sap quines: amb la B caldria
+      marcar-ho a gairebé cada curs. És el que es feia fins ara. Amb un preu inclòs al curs (P-1371), cap
+      diner no en depèn.
+    data: 2026-12-30
+  P-1376:
+    opcions:
+      A: "Com ara: només qui veu els pagaments i, a més, el llistat de socis."
+      B: "Qui veu els pagaments, com al llistat; el nom de qui paga, només si també veu els socis."
+    recomanada: B
+    perque: >-
+      És el que ja veu a la pantalla de pagaments: la cerca no li ensenyaria res de nou. Demana canviar una frase de la
+      regla RN-M01-110.
+    data: 2026-12-30
+  P-1377:
+    opcions:
+      A: "Com ara: pel número, qui veu les llicències amb els seus camps; pel nom, només qui veu també els socis."
+      B: "Pel número i pel nom, qui veu les llicències, com al llistat."
+    recomanada: B
+    perque: >-
+      El llistat de llicències ja ensenya el nom a qui el pot obrir. Amb la A, el responsable de cursos i el
+      President hi troben una llicència pel número, però no pel nom.
+    data: 2026-12-30
+
 noves:
   P-444:
     opcions:

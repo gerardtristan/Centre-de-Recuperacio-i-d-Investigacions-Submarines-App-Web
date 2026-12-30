@@ -51,6 +51,7 @@ CLOSED = gettext_lazy(
 )
 CHANGED = gettext_lazy("Mentrestant ha canviat alguna cosa i no s'ha desat res. Torna-ho a mirar.")
 NO_PRICE = gettext_lazy("El preu es pot canviar quan els càrrecs són encesos.")
+INCLUDED = gettext_lazy("Va inclòs al preu del curs: no es cobra a part.")  # P-1371
 
 
 @dataclass
@@ -152,9 +153,10 @@ def _line(key, rows, editable, charges_on) -> Line:
     line.note = " ".join(notes)
     if club:  # «sense preu» no és 0 €
         line.price = line.price or None
-        line.price_lock = not charges_on
-        if line.price_lock and not line.lock:
-            line.note = f"{line.note} {NO_PRICE}".strip()
+        included = rental_charges.club_included(rows[0].activity)
+        line.price_lock = included or not charges_on
+        if included or (line.price_lock and not line.lock):
+            line.note = f"{line.note} {INCLUDED if included else NO_PRICE}".strip()
     return line
 
 

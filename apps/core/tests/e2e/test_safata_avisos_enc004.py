@@ -198,8 +198,10 @@ def test_the_treasurer_without_an_email_sees_the_low_margin_and_the_grant_deadli
     treasurer.notification_email = ""
     treasurer.save()
     activity = an_outing(make_admin("cursos.prova", "courses_manager"), title="Sortida inventada")
+    # Sense ningú inscrit, el previst és el marge si s'omple (P-1364): ni així no surt a compte.
+    full = activity.max_places * activity.price_member_cents
     planned.set_planned_cost(
-        activity, ExpenseCategory.objects.get(name="Embarcació"), 25000, by=treasurer
+        activity, ExpenseCategory.objects.get(name="Embarcació"), full + 25000, by=treasurer
     )
     closes_on = datetime.date(2099, 4, 30)
     call = GrantCall.objects.create(
@@ -220,7 +222,9 @@ def test_the_treasurer_without_an_email_sees_the_low_margin_and_the_grant_deadli
     expect(grant).to_have_count(1)
     margin.locator(":scope > summary").click()
     grant.locator(":scope > summary").click()
-    expect(margin).to_contain_text("«Sortida inventada»: el marge previst és de -250,00 €")
+    expect(margin).to_contain_text(
+        "«Sortida inventada»: el marge previst és de -250,00 € si s'omple"
+    )
     expect(grant).to_contain_text("«Medi marí» (Diputació Inventada)")
     review("safata-marge-i-ajut")
     margin.locator("a").click()

@@ -1,6 +1,7 @@
 """Les peces del material (ENC-148, 150 i 151; design-system §6.48 a §6.50): el que diuen amb les
 dades que reben. No toquen la base de dades."""
 
+import pytest
 from django.template.loader import render_to_string
 
 from apps.previews.screens import material_costos, material_graella, material_llista
@@ -70,6 +71,19 @@ def test_an_optional_piece_with_a_size_asks_for_it_and_no_price_is_shown_when_of
     html = render_to_string("core/inscripcio/_material_tria.html", {"material": material})
     assert 'name="size_7"' in html and "en vull" in html
     assert "€" not in html and "Preu" not in html
+
+
+@pytest.mark.parametrize(("required", "shown"), [(0, False), (1, False), (2, True)])
+def test_all_mine_only_with_two_required_or_more_and_hidden_without_javascript(required, shown):
+    """ENC-180 (e): amb un de sol no estalvia res; el botó no envia el formulari."""
+    rows = [{"id": n, "nom": f"Peça {n}"} for n in range(required)]
+    material = {"obligatori": rows, "opcional": [{"id": 9, "nom": "Guants"}], "sense_preu": True}
+    html = render_to_string("core/inscripcio/_material_tria.html", {"material": material})
+    assert ('<button type="button" class="boto">Ho porto tot</button>' in html) is shown
+    assert html.count("js/porto-tot.js") == int(shown)
+    if shown:
+        assert "S'han marcat 2 materials" in html
+        assert 'Canvia els que no portis." hidden>' in html
 
 
 def test_a_price_below_the_cost_is_said_before_saving():

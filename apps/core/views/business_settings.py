@@ -136,7 +136,8 @@ class ValueForm(forms.Form):
             )
             initial = texts.current(setting.key)
         else:  # text i URL
-            field = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": 3}))
+            rows = max(3, str(current or "").count("\n") + 2)  # una llista es veu sencera
+            field = forms.CharField(required=False, widget=forms.Textarea(attrs={"rows": rows}))
         field.label, field.initial = _("Valor nou"), initial
         self.fields["value"] = field
         if setting.effective_dated:

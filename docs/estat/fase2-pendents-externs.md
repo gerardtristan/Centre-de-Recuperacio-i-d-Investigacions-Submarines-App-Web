@@ -39,7 +39,7 @@ El detall és a [`pendents.md`](../decisions/pendents.md) i les opcions, al [tau
 | **Secretaria** | Confirmar per escrit **P-444** (model del fitxer de la FECDAS) i **P-446** (llicència «pendent de confirmar» al 02) |
 | **Banc i proveïdor de pagaments** | **P-44** i **P-45** (no es poden respondre des d'aquí; proveïdor i banc ficticis mentrestant, 092) |
 | **Equip** | **P-774**: provar el vídeo propi en un iPhone real, al [servidor de proves del portàtil](../guies/servidor-de-proves-al-portatil.md), abans d'encendre'n la pujada (**P-687**). La resposta per trossos (`Range`, 206) ja és a `master` (T-M07-23b, #670) |
-| **Informàtica** | **P-474**: activar `btree_gist` i `unaccent` (ENC-120) a la base de dades de producció en desplegar |
+| **Informàtica** | **P-474**: activar `btree_gist`, `unaccent` (ENC-120) i `pg_trgm` (ENC-153) a la base de dades de producció en desplegar |
 
 ## Respostes provisionals que només falta confirmar
 
@@ -50,7 +50,7 @@ El detall és a [`pendents.md`](../decisions/pendents.md) i les opcions, al [tau
 | Tresorer | P-427: preu i departament de les tramitacions a la federació | Gratuïtes de moment (preu 0, VC-59 apagat) (104) | Cobrar les tramitacions |
 | Tresorer | P-592: de qui és el PDF d'una factura a una empresa | C, com està: del club, obert només amb MG9 (108; ratificada el 06/12/2026, [110](../decisions/110-respostes-provisionals-del-propietari-del-06-12-2026.md)) | — (fet a la T-M09-32) |
 | Tresorer | P-531: un càrrec de lloguer pagat quan es cancel·la l'assignació | B: una proposta de devolució, que el tresorer aprova o descarta ([132](../decisions/132-respostes-del-propietari-del-24-12-2026.md)) | `equipment.rental_charges_enabled`, apagat |
-| Informàtica | P-474: les extensions `btree_gist` i `unaccent` a la base de dades de producció | Qui administra la base de dades les activa a mà abans de migrar `equipment/0009` i `core/0134` (checklist, A8) | El desplegament d'aquestes migracions |
+| Informàtica | P-474: les extensions `btree_gist`, `unaccent` i `pg_trgm` a la base de dades de producció | Qui administra la base de dades les activa a mà abans de migrar `equipment/0009`, `core/0134` i `core/0149` (checklist, A8) | El desplegament d'aquestes migracions |
 
 ## Guies en esborrany
 

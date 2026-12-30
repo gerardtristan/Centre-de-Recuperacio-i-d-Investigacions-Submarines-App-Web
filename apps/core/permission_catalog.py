@@ -242,6 +242,13 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.core",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
+    _perm(  # VC-91, `core/0150`
+        "settings.edit.core.search_synonyms",
+        "AJ00-6",
+        _("Cerca global: paraules que porten a una pantalla (una per línia: cobrar = Pagaments)"),
+        requires=("settings.section.core",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
     # ENC-170 (decisió 134; VC-81), `core/0136`: els festius els hi posa la secretaria.
     _perm(
         "settings.section.calendar",

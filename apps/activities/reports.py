@@ -38,7 +38,7 @@ from apps.members.roster import to_csv
 
 from . import certifications, permissions, requirements, traits
 from . import enrolment as enrolments
-from .models import Activity, Enrolment, Session
+from .models import Activity, Enrolment
 
 A = Activity.Status
 S = Enrolment.Status
@@ -123,6 +123,11 @@ def participants_table(activity, *, viewer, request=None):
     return [str(h) for h in headers], body, people, enrolled
 
 
+def confirmed_with(viewer, rows):
+    """C3: l'instructor només veu els confirmats de les activitats on fa classe."""
+    return rows.filter(status=S.CONFIRMED, activity__in=permissions.taught_by(viewer))
+
+
 def enrolments_of(person, *, viewer, perms=None):
     """Les inscripcions d'una persona per a la seva fitxa (ENC-123, P-1275 B), de l'activitat més
     recent a la més antiga, o `None` si `viewer` no les pot veure. També les cancel·lades i les
@@ -134,8 +139,7 @@ def enrolments_of(person, *, viewer, perms=None):
         return None
     rows = Enrolment.objects.filter(person=person)
     if scope_for(viewer, permissions.PARTICIPANTS, permissions=perms) == SCOPE_OWN_SESSIONS:
-        taught = Session.objects.filter(cancelled=False, instructors=viewer.person_id)
-        rows = rows.filter(status=S.CONFIRMED, activity__in=taught.values("activity"))
+        rows = confirmed_with(viewer, rows)
     return rows.select_related("activity").order_by("-activity__starts_on", "-pk")
 
 
