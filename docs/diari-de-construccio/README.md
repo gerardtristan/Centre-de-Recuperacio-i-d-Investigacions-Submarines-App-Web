@@ -1274,3 +1274,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-161 (b)](ENC-161b.md) | Pujar una foto des de la pàgina, retallar-la i triar-ne el punt central (servidor) | 30/12/2026 17:16 | 6d39efe88 | 36 unitàries noves i les de la web, i 60 de navegador, en local | [A comprovar] |
 | [ENC-177 (servidor)](ENC-177s.md) | L'aspecte de tota la pàgina i l'exemple de cada plantilla | 30/12/2026 17:53 | e99800aba | 1.805 unitàries i 52 de navegador, en local | [A comprovar] |
 | [ENC-178 (a)](ENC-178a.md) | Un sol lloc per a les fotos del club, que diu quines es poden publicar i on surten | 30/12/2026 18:52 | 179c78be6 | 33 unitàries noves i les de la web, i 1 de navegador, en local | [A comprovar] |
+| [ENC-178 (b)](ENC-178b.md) | Moure moltes fotos alhora i desfer-ho, i fer-les servir sense tornar-les a pujar | 30/12/2026 18:52 | 25467d75e | 22 unitàries noves i les de la web, i 4 de navegador, en local | [A comprovar] |
