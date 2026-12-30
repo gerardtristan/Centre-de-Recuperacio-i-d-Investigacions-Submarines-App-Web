@@ -881,9 +881,6 @@ SOLTS = {
     "administration:notices": "list",  # T-DX-343: la mateixa icona que l'entrada del soci
     "administration:dashboard": "layout-dashboard",
 }
-# «Avisos» té la seva targeta a l'Inici (§6.36): no hi surt també com a botó.
-NOT_ON_HOME = {"administration:notices"}
-
 # Entrades que només surten amb un ajust encès, com la vista (`website.newsletter_enabled`, que
 # és `newsletter.ENABLED`): sense, el menú no enllaça a un «no trobat» (T-DX-145).
 SWITCHES = {
@@ -953,9 +950,10 @@ class AdminNav:
         return tuple((e, SOLTS[e.name]) for e in self.entries if e.name in SOLTS)
 
     @property
-    def home_solts(self) -> tuple[tuple[Entry, str], ...]:
-        """Les soltes que l'Inici dibuixa com a botó: totes menys les que ja hi tenen targeta."""
-        return tuple((e, icon) for e, icon in self.solts if e.name not in NOT_ON_HOME)
+    def has_access(self) -> bool:
+        """Si el compte veu alguna entrada que demani permís: «Inici», «Avisos» i «Signatures de
+        correu» les té tothom i no compten."""
+        return any(route_needs(e.name) != ((),) for e in self.entries)
 
     @property
     def unread(self) -> bool:

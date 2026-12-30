@@ -54,10 +54,7 @@ def load(apps, schema_editor):
 
 
 def unload(apps, schema_editor):
-    # L'ajust només si no té cap versió: l'historial d'un valor canviat no s'esborra mai.
-    apps.get_model("core", "Setting").objects.filter(
-        key__in=SETTINGS, versions__isnull=True
-    ).delete()
+    # Els ajustos es queden: un valor canviat té historial.
     versions = apps.get_model("core", "PermissionMatrixVersion").objects.filter(note=NOTE)
     if versions.exists():
         apps.get_model("core", "RolePermission").objects.filter(permission_code__in=CODES).delete()
