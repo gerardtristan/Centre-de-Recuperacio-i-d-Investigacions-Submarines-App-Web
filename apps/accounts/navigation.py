@@ -25,6 +25,7 @@ from apps.core.under_construction import PERMISSION as UNDER_CONSTRUCTION
 from apps.members.permissions import READ, ROUTES, WRITE
 from apps.previews.screens import discover
 
+from . import internal_address
 from .security import AREA_ADMIN
 from .sessions import session_area_is_valid
 
@@ -925,6 +926,12 @@ class AdminNav:
     username: str
     totp_active: bool
     can_be_shortcut: bool = False  # ENC-154: la pantalla actual admet «Fes-ne una drecera»
+
+    @property
+    def address_filters(self) -> str:
+        """ENC-155: els paràmetres que la barra de pestanyes pot desar, els mateixos que el
+        servidor. La resta (el text d'una cerca: un nom, un correu) no queda al navegador."""
+        return " ".join(sorted(internal_address.FILTERS))
 
     @property
     def sections(self):

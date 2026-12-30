@@ -2,8 +2,9 @@
    tota l'administració. Cada pestanya torna a carregar la seva pàgina; no es guarda cap pàgina viva.
    - El menú i els enllaços canvien la pestanya on ets; una fitxa n'obre una de nova o salta a la que
      ja hi ha; «+» obre l'inici.
-   - A sessionStorage només hi ha adreces, l'ordre, el punt de la pàgina i les seccions obertes. Els
-     noms («Soci 0042 · Nom») els dona el servidor cada cop, amb els permisos del moment (RN-M01-110 i
+   - A sessionStorage només hi ha adreces, l'ordre, el punt de la pàgina i les seccions obertes. De
+     cada adreça, el camí i els filtres coneguts: el text d'una cerca (un nom, un correu) no es desa,
+     i en tornar a la pestanya no hi és. Els noms («Soci 0042 · Nom») els dona el servidor cada cop, amb els permisos del moment (RN-M01-110 i
      P-96), i no es desen enlloc. «Surt» ho buida.
    - Teclat (patró de pestanyes del W3C): fletxes, Inici, Fi i Supr; Alt+fletxa les reordena.
    Són enllaços, no `role="tab"`: cadascun porta a una altra pàgina. */
@@ -42,10 +43,22 @@
     var boto = mes.querySelector('button');
     var inici = tira.dataset.inici;
     var path = location.pathname;
+    var filtres = (tira.dataset.filtres || '').split(' ');
+    var ara = neta(location.href); // l'única adreça d'aquesta pàgina que es desa
     var noms = {}; // només en memòria
     var bruta = false;
     var estat = llegeix();
 
+    // El camí i els filtres coneguts, com al servidor (accounts/internal_address.py)
+    function neta(url) {
+      var u = new URL(url, location.href);
+      var p = new URLSearchParams();
+      u.searchParams.forEach(function (v, k) {
+        if (filtres.indexOf(k) >= 0 && /^[\w.:-]{1,64}$/.test(v)) p.append(k, v);
+      });
+      var q = p.toString();
+      return u.pathname + (q ? '?' + q : '');
+    }
     function desa() {
       if (fora) return;
       try { sessionStorage.setItem(CLAU, JSON.stringify(estat)); } catch (e) { /* només la pàgina actual */ }
@@ -77,9 +90,9 @@
       estat.tabs.splice(activa ? posicio(activa.id) + 1 : estat.tabs.length, 0, meva);
       if (estat.tabs.length > MAXIM) estat.tabs.splice(estat.tabs[0] === meva ? 1 : 0, 1);
     }
-    var mateixa = meva.url === path + location.search;
+    var mateixa = meva.url === ara;
     if (cami(meva.url) !== path) { meva.y = 0; meva.obertes = []; }
-    meva.url = path + location.search;
+    meva.url = ara;
     estat.activa = meva.id;
     delete estat.nova;
     delete estat.torna;

@@ -127,7 +127,7 @@ def test_going_back_to_a_tab_keeps_your_place_and_losing_permission_drops_it(
         route.fulfill(response=response, body=json.dumps(answer))
 
     page.route(TITLES, without_the_denied)
-    filtered = f"{lst}?q=Prova"
+    filtered = f"{lst}?estat=unpaid"
     page.goto(live_server.url + filtered)
     page.set_viewport_size({"width": 1280, "height": 500})
     page.goto(live_server.url + one)
@@ -148,6 +148,23 @@ def test_going_back_to_a_tab_keeps_your_place_and_losing_permission_drops_it(
     denied.append(one)
     tabs(page).first.click()
     expect(tabs(page)).to_have_text(["Llistat de socis"])
+
+
+def test_searched_text_never_stays_in_the_browser(
+    page, live_server, secretary, member, other, page_checks
+):
+    _, lst, one, _ = paths(member, other)
+    login_admin(page, live_server.url, secretary.login)
+    page.goto(f"{live_server.url}{lst}?nom=Aina&estat=unpaid")
+    page.goto(f"{live_server.url}{lst}?correu=aina%40example.org&estat=unpaid")
+    page.goto(live_server.url + one)
+    page.goto(f"{live_server.url}{lst}?estat=unpaid&nom=Aina")
+    page.goto(live_server.url + one)
+
+    kept = page.evaluate("JSON.stringify([{...sessionStorage}, {...localStorage}])")
+    assert "Aina" not in kept and "aina" not in kept, kept  # ni el nom ni el correu
+    tabs(page).first.click()
+    expect(page).to_have_url(f"{live_server.url}{lst}?estat=unpaid")  # el filtre sí que torna
 
 
 def test_unsaved_changes_mark_the_tab_and_leaving_asks_first(
