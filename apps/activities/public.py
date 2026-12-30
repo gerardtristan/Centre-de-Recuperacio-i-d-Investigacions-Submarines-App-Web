@@ -238,6 +238,12 @@ def _forecast_url(activity) -> str:
     return activity.forecast_url or business_settings.get(FORECAST_KEY)
 
 
+def public_pks(pks, *, today=None) -> set[int]:
+    """Quines de `pks` són públiques ara mateix; les altres, com si no existissin."""
+    found = _public(today or timezone.localdate()).filter(pk__in=pks)
+    return set(found.values_list("pk", flat=True))
+
+
 def public_list(*, kind: str = "", department=None, today=None) -> list[PublicActivity]:
     """Les activitats publicades, de la més propera a la més llunyana. `kind`: `course`,
     `activity` (abans, `outing`) o buit per a totes; `department`: un enter (si no és vàlid,
@@ -273,6 +279,13 @@ def _past(today):
     return Activity.objects.filter(traits.having("on_web"), published_at__isnull=False).filter(
         Q(status__in=DONE_STATUSES) | Q(status__in=PUBLIC_STATUSES, ends_on__lt=today)
     )
+
+
+def on_web(pks) -> dict[int, str]:
+    """De les activitats demanades, les que ara són a la web (també fetes), amb el títol."""
+    today = timezone.localdate()
+    shown = _public(today) | _past(today)
+    return dict(shown.filter(pk__in=pks).values_list("pk", "title"))
 
 
 def public_past_list(filters=None, *, today=None) -> list[PublicActivity]:

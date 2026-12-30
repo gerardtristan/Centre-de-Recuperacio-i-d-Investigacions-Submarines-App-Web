@@ -183,13 +183,27 @@ button.bloc-video-marc { cursor: pointer; }
   .bloc-xifres-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .bloc-xifres-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-/* Targetes de projecte: una columna al mòbil, dues a partir de 600 px i tres si s'ha triat */
-.bloc-projectes { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--e-4); }
-@media (min-width: 600px) { .bloc-projectes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1024px) { .bloc-projectes.bloc-galeria-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+/* Targetes de projecte: el carril de Desfile (ENC-160); amb «2 columnes», dues a la vista */
+@media (min-width: 1024px) { .desfile-pista.projectes-2 { grid-auto-columns: calc((100% - var(--e-4)) / 2); } }
 .bloc-projecte { display: grid; gap: var(--e-2); align-content: start; }
 .bloc-projecte h3 { margin: 0; font-size: var(--t-l); }
 .bloc-projecte img { aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-m); }
+/* Vistazo (ENC-160): l'índex en files grans; la foto surt amb una cortina i segueix el cursor.
+   Amb el moviment reduït els temps són zero. La cortina deixa un 1 % (invisible): tapada del tot,
+   el navegador no carregava la foto fins que el cursor hi era. */
+.es-vistazo .bloc-projectes.desfile-pista { grid-auto-flow: row; grid-auto-columns: minmax(0, 1fr); gap: 0; overflow: visible; mask-image: none; padding: 0; }
+.es-vistazo .bloc-projecte.targeta {
+  padding: var(--e-4) 0; border: 0; border-block-end: var(--v-fina) solid var(--c-linia-forta); border-radius: 0; background: none; box-shadow: none;
+}
+.es-vistazo .bloc-projecte h3 { font-size: var(--t-2xl); transition: translate var(--m-entrada) var(--m-corba); }
+.es-vistazo .bloc-projecte:hover h3 { translate: var(--e-4) 0; }
+.es-vistazo .bloc-projectes:has(li:hover) li:not(:hover) { opacity: .5; }
+.es-vistazo .bloc-projecte img {
+  position: fixed; z-index: 5; inset: 0 auto auto 0; inline-size: calc(var(--e-8) * 4); block-size: auto; pointer-events: none;
+  box-shadow: var(--ombra-flotant); opacity: 0; clip-path: inset(0 0 99% 0); translate: var(--x, 0) var(--y, 0);
+  transition: translate var(--m-rapid) var(--m-corba), opacity var(--m-rapid), clip-path var(--m-entrada) var(--m-corba);
+}
+.es-vistazo .bloc-projecte:hover img { opacity: 1; clip-path: inset(0); }
 /* Sortida destacada: la capçalera de Convite dins d'un bloc */
 .bloc-featured_trip { display: grid; gap: var(--e-4); }
 .bloc-featured_trip > p { margin: 0; }

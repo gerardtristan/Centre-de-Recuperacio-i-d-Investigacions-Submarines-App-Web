@@ -6,9 +6,11 @@ T-M07-19) o, mentre no existeix, amb `website/blocs/_provisional/<kind>.html`, a
 - Els blocs amb `hidden` no es passen mai a cap plantilla.
 - Els camps «md» arriben com a HTML segur (`blocks.render_markdown`) amb el mateix nom.
 - Les fotos (`media`, `thumbnail`) arriben com a `Image` (`url`, `alt_text`, `width`, `height`,
-  `focal_x`, `focal_y`, `credit`); una foto que ja no es pot publicar, o totes amb
-  `website.public_images_enabled` apagat, arriben com a `None`. `credit` és el crèdit
-  (`media.credit`, T-M07-40) i la galeria porta `credits`, cadascun una vegada
+  `focal_x`, `focal_y`, `credit`), ja retallades si el bloc ho diu (RN-M07-28): `url` porta el
+  retall i el punt central, de 0 a 100, és sobre el que se'n veu. A la vista prèvia, `camp` són
+  els atributs `data-foto…` que diuen quina foto és i on va (ENC-161). Una foto que ja no es pot
+  publicar, o totes amb `website.public_images_enabled` apagat, arriben com a `None`. `credit` és el
+  crèdit (`media.credit`, T-M07-40) i la galeria porta `credits`, cadascun una vegada
   i els autors en un sol «Fotos: A, B i C» (T-M07-40b).
 - Les columnes d'una secció arriben ja pintades (una cadena HTML per columna).
 - Dades del club, `block.items` ja resolt i sense noms de persones: les activitats (properes,
@@ -42,7 +44,7 @@ from apps.core import business_settings, money
 from . import blocks as catalog
 from . import featured, library, media, news, video
 from . import help as faq
-from .models import FaqTopic, MediaAsset
+from .models import ActivityPhoto, FaqTopic, MediaAsset
 
 IMAGES = "website.public_images_enabled"
 SWITCHES = {
@@ -80,9 +82,13 @@ class Image:
     alt_text: str
     width: int | None = None  # shortcut: sense mides fins que les desi la T-M07-07
     height: int | None = None
-    focal_x: float | None = None
-    focal_y: float | None = None
+    focal_x: int = 50
+    focal_y: int = 50
     credit: str = ""  # «Foto: autor» (T-M07-40, P-41), al `figcaption` del bloc
+    ref: str = ""  # la clau de la biblioteca o `activitat-<n>`
+    crop: str = ""  # el retall del bloc, com a `blocks.CROP`
+    centre: str = "50-50"  # el punt central sobre la foto sencera, com a `blocks.FOCAL`
+    camp: str = ""  # només a la vista prèvia
     author: str = ""  # buit si la foto porta un crèdit propi: la galeria l'afegeix tal qual
 
 
@@ -110,6 +116,40 @@ def _images(blocks) -> dict:
     return images
 
 
+def _framed(images: dict, framing) -> dict:
+    """Les fotos d'un bloc amb el retall i el punt central que hi té cada una (RN-M07-28)."""
+    images = dict(images)
+    for key, frame in (framing or {}).items():
+        if key in images:
+            images[key] = _frame(images[key], frame.get("crop", ""), frame.get("focal", ""))
+    return images
+
+
+def _frame(image: Image, crop: str, focal: str) -> Image:
+    x, y = catalog.focal_point(focal) or (image.focal_x, image.focal_y)
+    image = replace(image, crop=crop, centre=f"{x}-{y}", focal_x=x, focal_y=y)
+    if not crop:
+        return image
+    left, top, width, height = catalog.crop_box(crop)
+    # Del punt sobre la foto sencera al punt sobre el tros que es veu.
+    return replace(
+        image,
+        url=f"{image.url}?w={crop}",
+        focal_x=min(max(round((x - left) * 100 / width), 0), 100),
+        focal_y=min(max(round((y - top) * 100 / height), 0), 100),
+    )
+
+
+def _spot(image: Image | None, field: str | None, position="") -> Image | None:
+    """A la vista prèvia, la foto diu quina és i a quin camp del formulari va (ENC-161)."""
+    if image is None or field is None:
+        return image
+    text = (' data-foto="{}" data-foto-camp="{}" data-foto-posicio="{}" data-foto-retall="{}"'
+            ' data-foto-centre="{}"')  # fmt: skip
+    marks = format_html(text, image.ref, field, position, image.crop, image.centre)
+    return replace(image, camp=marks)
+
+
 def _files(blocks) -> dict:
     """Els PDF publicables dels blocs de fitxer, amb els PDF encesos (RN-M07-19, P-691)."""
     keys = {_key(k) for k in media.block_file_keys(blocks, public_only=True)} - {None}
@@ -130,14 +170,16 @@ def _fields(schema: dict, data: dict, images: dict, prefix: str | None = None) -
         if field.type == "md":
             out[name] = catalog.render_markdown(value, source=prefix is not None)
         elif field.type == "media" or name in ("video", "file"):  # com una foto: `url`
-            out[name] = images.get(value)
+            out[name] = _spot(images.get(value), None if prefix is None else f"{prefix}{name}")
         elif field.type == "items" and isinstance(field.item, dict):
             out[name] = [
                 _fields(field.item, item, images, None if prefix is None else f"{name}_{i}_")
                 for i, item in enumerate(value or [])
             ]
         elif field.type == "items" and field.item.type == "media":  # galeria
-            out[name] = [images[k] for k in value or [] if k in images]
+            field_name = None if prefix is None else f"{prefix}{name}"
+            out[name] = [_spot(images[k], field_name, i) for i, k in enumerate(value or [])
+                         if k in images]  # fmt: skip
             # Un cop cada autor, sense mirar majúscules ni espais, la primera forma, en un sol
             # «Fotos: A, B i C» (T-M07-40b); després, els crèdits propis.
             authors, own = {}, {}
@@ -152,6 +194,8 @@ def _fields(schema: dict, data: dict, images: dict, prefix: str | None = None) -
 
 def _image(asset) -> Image:
     return Image(reverse("website:media", args=[asset.key]), asset.alt_text,
+                 ref=str(asset.key), focal_x=asset.focal_x, focal_y=asset.focal_y,
+                 centre=f"{asset.focal_x}-{asset.focal_y}",
                  credit=media.credit(asset.author, asset.credit),
                  author="" if asset.credit else asset.author)  # fmt: skip
 
@@ -159,13 +203,29 @@ def _image(asset) -> Image:
 def _photo(photo) -> Image:
     """Una foto d'activitat del 02 (`PublicPhoto`), per la seva vista pública."""
     return Image(reverse("website:activity_photo", args=[photo.pk]), photo.alt_text,
+                 ref=f"activitat-{photo.pk}",
                  credit=media.credit(photo.author), author=photo.author)  # fmt: skip
 
 
-def _activity(a) -> dict:
+def activity_photos(pks) -> dict[int, Image]:
+    """La foto de la biblioteca de cada activitat (ENC-178), si ara es pot publicar i les imatges
+    són enceses."""
+    if not business_settings.get(IMAGES):
+        return {}
+    rows = ActivityPhoto.objects.filter(activity_ref__in=pks).select_related("photo")
+    return {row.activity_ref: _image(row.photo) for row in rows if row.photo.publishable}
+
+
+def _activities(found) -> list[dict]:
+    chosen = activity_photos([a.pk for a in found])
+    return [_activity(a, chosen.get(a.pk)) for a in found]
+
+
+def _activity(a, photo=None) -> dict:
     """Contracte amb DISSENY: només dades de l'activitat, cap nom de persona (RN-M07-21)."""
-    # La primera foto publicable (només a les fetes, P-683), amb les imatges enceses.
-    photo = _photo(a.photo) if a.photo and business_settings.get(IMAGES) else None
+    # La triada a la biblioteca o, a les fetes, la primera publicable del 02 (P-683).
+    if photo is None and a.photo and business_settings.get(IMAGES):
+        photo = _photo(a.photo)
     return {"title": a.title, "url": reverse("activities:public_detail", args=[a.pk]),
             "start": a.starts_on, "kind_label": a.kind_label,
             "places_left": a.free_places if a.has_enrolment else None,
@@ -180,16 +240,16 @@ def _data(block: dict) -> dict:
         found = activities.public_list(
             kind=filters.get("type", ""), department=filters.get("department")
         )
-        return {"items": [_activity(a) for a in found[:count]]}
+        return {"items": _activities(found[:count])}
     if kind == "featured_activities":
-        return {"items": [_activity(a) for a in featured.items()]}
+        return {"items": _activities(featured.items())}
     if kind == "past_activities":
         # El detall públic d'una activitat acabada és «no trobat»: cap enllaç (revisió).
         done = activities.public_past_list(filters)[:count]
-        return {"items": [{**_activity(a), "url": None} for a in done]}
+        return {"items": [{**a, "url": None} for a in _activities(done)]}
     if kind == "featured_trip":
         try:
-            activity = _activity(activities.get_activity(block.get("activity")))
+            (activity,) = _activities([activities.get_activity(block.get("activity"))])
         except activities.NotFound:
             return {"activity": None, "items": []}
         return {"activity": activity, "items": [activity]}
@@ -223,19 +283,30 @@ def _shown(block: dict, images: dict) -> bool:
     return True
 
 
-def _render(blocks, page, images, prefix: str | None = None) -> str:
+def _render(blocks, page, images, prefix: str | None = None, column: int | None = None) -> str:
+    """`column` (només a la vista prèvia, ENC-162): cada bloc d'aquella columna, dins d'un
+    `data-dins` amb la columna i la posició."""
     parts = []
-    for block in blocks:
+    for position, block in enumerate(blocks):
         kind = block["kind"]
         if not _shown(block, images):
             continue
-        context = _fields(catalog.CATALOG[kind], block, images, prefix) | _data(block)
+        framed = _framed(images, block.get("framing"))
+        context = _fields(catalog.CATALOG[kind], block, framed, prefix) | _data(block)
         if kind == "section":
-            context["columns"] = [_render(c, page, images) for c in block.get("columns") or []]
+            # A la vista prèvia, s'hi editen els blocs de dins, si la secció no és compartida.
+            context["editable"] = opened = prefix is not None and not block.get("from_shared")
+            context["columns"] = [
+                _render(c, page, images, *((prefix, i) if opened else ()))
+                for i, c in enumerate(block.get("columns") or [])
+            ]
         template = select_template(
             [f"website/blocs/{kind}.html", f"website/blocs/_provisional/{kind}.html"]
         )
-        parts.append(template.render({"block": context, "page": page}))
+        html = template.render({"block": context, "page": page})
+        if column is not None:
+            html = format_html('<div data-dins="{}.{}">{}</div>', column, position, html)
+        parts.append(html)
     return mark_safe("".join(parts))  # noqa: S308 (plantilles amb l'escapament automàtic)
 
 
@@ -257,7 +328,8 @@ def render_blocks(blocks, page, *, preview: bool = False) -> str:
     """`blocks`: els d'una versió o els de l'esborrany, tal com es van desar. `preview`: cada bloc
     dins d'un `data-bloc` amb el seu número (clic per triar-lo, RN-M07-23)."""
     # Els compartits: la versió fixada en publicar; a la vista prèvia de l'esborrany, la vigent.
-    blocks = library.resolve(catalog.upgrade_all(blocks), latest=preview)
+    original = catalog.upgrade_all(blocks)
+    blocks = library.resolve(original, latest=preview)
     images = _images(blocks) | _files(blocks)
     if not preview:
         return _render(blocks, page, images)
@@ -269,6 +341,8 @@ def render_blocks(blocks, page, *, preview: bool = False) -> str:
     }
     parts = []
     for index, block in enumerate(blocks):
+        if original[index].get("kind") == "shared":
+            block = {**block, "from_shared": True}
         html = _render([block], page, images, prefix="")
         if html:
             parts.append(format_html('<div data-bloc="{}">{}</div>', index, html))

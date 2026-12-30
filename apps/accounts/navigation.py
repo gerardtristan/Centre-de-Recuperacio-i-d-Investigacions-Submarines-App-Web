@@ -109,6 +109,8 @@ BASE_ROUTES = {
     "administration:margin_periods": ((("expenses.periods.close", READ),),),  # MG11 (T-M09-16)
     "administration:invoice_manual": ((("expenses.invoices.issue", WRITE),),),  # MG9 (ENC-009 f)
     "administration:margin_report": ((("expenses.reports", READ),),),  # MG8 (ENC-009 d)
+    "administration:margin_scopes": ((("expenses.reports", READ),),),  # MG8 (ENC-166)
+    "administration:treasury_aging": ((("treasury.view", READ),),),  # T1 (ENC-166)
     "administration:licences_prices": ((("licences.prices", READ),),),  # LC8 (T-M06-02)
     "administration:payments_remittances": ((("payments.remittances", READ),),),  # B3
     "administration:payments_returns": ((("payments.returns", READ),),),  # B4 (T-DX-332)
@@ -349,6 +351,7 @@ ENTRIES = (
         _("Medi ambient"),
         (
             "administration:research_document_upload",
+            "administration:research_document_project",  # ENC-181
             "administration:environmental_project",  # la fitxa d'un projecte (ENC-147)
         ),
     ),  # T-DX-213 (P-545)
@@ -504,6 +507,8 @@ ENTRIES = (
     ),  # ENC-009 f; DISSENY (#934): només amb la facturació encesa (SWITCHES)
     ("administration:volunteer_hours", _("Hores de voluntariat"), ()),  # ENC-009 e; DISSENY (#932)
     ("administration:margin_report", _("Informe per departament"), ()),  # ENC-009 d; DISSENY (#929)
+    ("administration:margin_scopes", _("Finances per àmbit"), ()),  # ENC-166
+    ("administration:treasury_aging", _("Pendents per antiguitat"), ()),  # ENC-166
     ("administration:expense_catalogues", _("Proveïdors i categories"), ()),  # ENC-009 a; DISSENY
     (
         "administration:margin_periods",
@@ -802,6 +807,7 @@ GROUPS = (
         (
             "administration:fees",
             "administration:payments_list",
+            "administration:treasury_aging",  # ENC-166: el que es deu, del més antic al més nou
             "administration:guest_links",  # ENC-140: abans, a «Persones»
             "administration:payments_refunds",  # ENC-002
             "administration:payments_remittances",  # T-DX-332: «Remeses i retornats» (2 pestanyes)
@@ -828,6 +834,7 @@ GROUPS = (
             "administration:invoice_manual",  # ENC-009 f; DISSENY (#934)
             "administration:volunteer_hours",  # ENC-009 e: provisional, DISSENY
             "administration:margin_report",  # ENC-009 d: provisional, DISSENY
+            "administration:margin_scopes",  # ENC-166
             "administration:expense_catalogues",  # ENC-009 a
             "administration:margin_periods",
             "administration:grants",  # T-DX-329
@@ -880,9 +887,6 @@ SOLTS = {
     "administration:notices": "list",  # T-DX-343: la mateixa icona que l'entrada del soci
     "administration:dashboard": "layout-dashboard",
 }
-# «Avisos» té la seva targeta a l'Inici (§6.36): no hi surt també com a botó.
-NOT_ON_HOME = {"administration:notices"}
-
 # Entrades que només surten amb un ajust encès, com la vista (`website.newsletter_enabled`, que
 # és `newsletter.ENABLED`): sense, el menú no enllaça a un «no trobat» (T-DX-145).
 SWITCHES = {
@@ -952,9 +956,10 @@ class AdminNav:
         return tuple((e, SOLTS[e.name]) for e in self.entries if e.name in SOLTS)
 
     @property
-    def home_solts(self) -> tuple[tuple[Entry, str], ...]:
-        """Les soltes que l'Inici dibuixa com a botó: totes menys les que ja hi tenen targeta."""
-        return tuple((e, icon) for e, icon in self.solts if e.name not in NOT_ON_HOME)
+    def has_access(self) -> bool:
+        """Si el compte veu alguna entrada que demani permís: «Inici», «Avisos» i «Signatures de
+        correu» les té tothom i no compten."""
+        return any(route_needs(e.name) != ((),) for e in self.entries)
 
     @property
     def unread(self) -> bool:

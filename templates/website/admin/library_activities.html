@@ -1,0 +1,24 @@
+{% extends "base_admin.html" %}
+{% load i18n static %}
+{# ENC-178 (RN-M07-29): les activitats amb fotos, cada una com una carpeta de només lectura. Les fotos són del mòdul d'activitats. #}
+{% block title %}{% translate "Fotos d'activitats" %} · C.R.I.S.{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/fototeca.css' %}">{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio"><a href="{% url 'administration:website_library' %}">{% translate "Fotos" %}</a></p>
+    <h1>{% translate "Fotos d'activitats" %}</h1>
+    <p class="text-2">{% translate "Aquí només es miren. Es pugen, es canvien i es retiren des de cada activitat." %}</p>
+  </header>
+  <ul class="fototeca-carpetes">
+    {% for activity in page %}
+      <li><a class="fototeca-carpeta" href="{% url 'administration:website_library_activity' activity.pk %}"><span class="fototeca-icona" aria-hidden="true"></span>{{ activity.title }} <span class="fototeca-n">{{ activity.starts_on|date:"d/m/Y" }}</span></a></li>
+    {% empty %}<li>{% translate "Cap activitat no té fotos que puguis veure." %}</li>{% endfor %}
+  </ul>
+  {% if page.paginator.num_pages > 1 %}
+    <nav class="accions" aria-label="{% translate 'Pàgines del llistat' %}">
+      {% if page.has_previous %}<a class="boto boto-petit" href="?pagina={{ page.previous_page_number }}">{% translate "Anterior" %}</a>{% endif %}
+      <span aria-current="page">{% blocktranslate with number=page.number total=page.paginator.num_pages %}Pàgina {{ number }} de {{ total }}{% endblocktranslate %}</span>
+      {% if page.has_next %}<a class="boto boto-petit" href="?pagina={{ page.next_page_number }}">{% translate "Següent" %}</a>{% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}

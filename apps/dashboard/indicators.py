@@ -33,7 +33,8 @@ PANELS = {
     "members": _("Socis"),
     "communication": _("Comunicació"),
 }
-UNITS = {"count": _("Recompte"), "percent": _("Percentatge"), "cents": _("Import")}
+UNITS = {"count": _("Recompte"), "percent": _("Percentatge"), "cents": _("Import"),
+         "days": _("Dies")}  # fmt: skip
 # «Altres» són places, material o dates: no diuen res de cap persona. Cap tipus no amaga ni
 # arrodoneix res: les xifres són exactes (RN-M08-02, decisió 134).
 KINDS = {"people": _("Persones"), "money": _("Diners"), "other": _("Altres")}
@@ -192,6 +193,12 @@ CATALOG = _catalog(
        _("Dates del calendari dels ajuts (tancaments, respostes previstes, justificacions i "
          "requeriments) d'avui fins al tram d'avís més llarg dels ajuts."),  # VC-36
        "grants.closing", "count", "other", CLOSING),
+    # Cada tràmit hi té els seus enllaços (`procedures`): el bloc, cap.
+    _i("procedure_times", ("general",), _("Quant triga cada tràmit"),
+       _("Dies que passen, en l'hora del club, entre els passos dels tràmits acabats dins del "
+         "període: habitualment (la mediana) i en el 10 % que més triga. Els que encara són oberts "
+         "es compten a part."),
+       "core.durations", "days", "other"),
     # Econòmic
     _i("activity_margin", ("economic",), _("Marge de les activitats realitzades"),
        _("Suma dels marges congelats (ingressos − despeses − cost de material) de les "

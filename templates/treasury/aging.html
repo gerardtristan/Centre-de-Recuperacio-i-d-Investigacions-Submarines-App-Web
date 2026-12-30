@@ -1,0 +1,56 @@
+{% extends "base_admin.html" %}
+{% load fitxes i18n llistats static %}
+{# ENC-166 (b), Cartola: els càrrecs pendents i retornats per trams d'antiguitat. T1, al servidor. El nom de qui paga només arriba amb P4: sense, no és ni al context ni a l'HTML. Cap IBAN. Els comptadors són sempre del total i cadascun filtra la llista pel seu tram. #}
+{% block title %}{% translate "Pendents per antiguitat" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/cartola.css' %}">{% endblock %}
+{% block content %}
+<div class="cartola">
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Cobraments" %}</p>
+    <h1>{% translate "Pendents per antiguitat" %}</h1>
+    <p class="text-2">{% blocktranslate count n=count %}{{ n }} càrrec per cobrar, {{ total }} en total.{% plural %}{{ n }} càrrecs per cobrar, {{ total }} en total.{% endblocktranslate %} {% translate "Els dies es compten des del dia que s'havia de pagar; si un càrrec no té termini, des del dia que es va crear." %}</p>
+  </header>
+  <ul class="deposito-comptadors" aria-label="{% translate 'Totals per tram' %}">
+    {% for item in buckets %}{% with bucket=item.bucket %}
+      <li{% if bucket.number and bucket.count %} class="es-pendent"{% endif %}><a href="?tram={{ bucket.number }}"{% if chosen == bucket.number|stringformat:"d" %} aria-current="true"{% endif %}><b>{{ item.amount }}</b> <span>{{ bucket.label }} · {% blocktranslate count n=bucket.count %}{{ n }} càrrec{% plural %}{{ n }} càrrecs{% endblocktranslate %}</span>
+        <svg class="tram-barra" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="tram-barra-pista" width="100" height="4"/><rect class="tram-barra-valor" width="{{ item.share }}" height="4"/></svg></a></li>
+    {% endwith %}{% endfor %}
+  </ul>
+  {% include "core/_llistat_barra.html" %}
+  <p class="llista-resum" id="llistat-resum" role="status">{% blocktranslate count total=listing.page.paginator.count %}{{ total }} càrrec{% plural %}{{ total }} càrrecs{% endblocktranslate %}</p>
+  <div id="llistat">
+    {% if rows %}
+      <table class="taula taula-ordenable">
+        <caption class="visualment-amagat">{% translate "Càrrecs per cobrar" %}</caption>
+        <thead>
+          <tr>
+            {% translate "Persona" as person_label %}{% translate "Concepte" as concept_label %}{% translate "Des del" as since_label %}{% translate "Import" as amount_label %}
+            {% if names %}{% ordena "persona" person_label %}{% endif %}
+            {% ordena "concepte" concept_label %}
+            {% ordena "antiguitat" since_label %}
+            <th scope="col" class="cel-import">{% translate "Dies" %}</th>
+            <th scope="col">{% translate "Estat" %}</th>
+            {% ordena "import" amount_label "cel-import" %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}{% with charge=row.charge %}
+            <tr>
+              {% if names %}<th scope="row" class="cel-nom">{% persona charge.person %}</th>
+              <td data-etiqueta="{{ concept_label }}" class="cel-valor">{% concepte charge %}</td>
+              {% else %}<th scope="row" class="cel-nom">{% concepte charge %}</th>{% endif %}
+              <td data-etiqueta="{{ since_label }}"><time datetime="{{ charge.counts_from|date:'Y-m-d' }}">{{ charge.counts_from|date:"d/m/Y" }}</time></td>
+              <td data-etiqueta="{% translate 'Dies' %}" class="cel-import">{% if charge.bucket %}{{ row.days }}{% else %}—{% endif %}</td>
+              <td data-etiqueta="{% translate 'Estat' %}">{% if charge.status == "returned" %}<span class="estat estat-error"><span aria-hidden="true">✕</span> {% translate "Retornat" %}</span>{% else %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {% translate "Pendent" %}</span>{% endif %}</td>
+              <td data-etiqueta="{{ amount_label }}" class="cel-import"><span class="import">{{ row.amount }}</span></td>
+            </tr>
+          {% endwith %}{% endfor %}
+        </tbody>
+      </table>
+      {% include "core/_llistat_pagines.html" %}
+    {% elif listing.filtered %}<p>{% translate "Cap càrrec compleix els filtres." %}</p>
+    {% else %}<p>{% translate "No hi ha cap càrrec per cobrar." %}</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

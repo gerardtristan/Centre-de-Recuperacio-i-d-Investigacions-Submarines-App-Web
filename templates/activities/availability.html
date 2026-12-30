@@ -1,0 +1,53 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-171 (a) (RN-M02-73): quan pot un instructor. La veu ell mateix i qui gestiona activitats (AC7 amb edició). Cap camp ni cap text per dir per què no pot (decisió 141): si se n'afegeix cap, una prova falla. #}
+{% block title %}{% if own %}{% translate "Quan puc fer classe" %}{% else %}{% blocktranslate %}Quan pot: {{ name }}{% endblocktranslate %}{% endif %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Activitats" %}</p>
+    <h1>{% if own %}{% translate "Quan puc fer classe" %}{% else %}{% blocktranslate %}Quan pot: {{ name }}{% endblocktranslate %}{% endif %}</h1>
+    <p class="text-2">{% if own %}{% translate "Només ho veus tu i qui organitza les activitats. No cal dir per què." %}{% else %}{% translate "Només ho veu aquesta persona i qui organitza les activitats." %}{% endif %} {% translate "El que no es diu surt com a «No ho ha dit», no com a disponible." %}</p>
+  </header>
+  {% include "activities/_missatges.html" %}
+  <h2>{% translate "El que hi ha apuntat" %}</h2>
+  <table class="taula">
+    <caption class="visualment-amagat">{% translate "Dies i hores, per ordre" %}</caption>
+    <thead><tr><th scope="col">{% translate "Quan" %}</th><th scope="col">{% translate "Hores" %}</th><th scope="col">{% translate "Disponibilitat" %}</th><th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <th scope="row">{% if row.weekly %}{% blocktranslate with day=row.starts_on|date:"l"|lower since=row.starts_on|date:"d/m/Y" %}Cada {{ day }}, des del {{ since }}{% endblocktranslate %}{% if row.ends_on %} {% blocktranslate with until=row.ends_on|date:"d/m/Y" %}fins al {{ until }}{% endblocktranslate %}{% endif %}{% elif row.ends_on != row.starts_on %}{% blocktranslate with since=row.starts_on|date:"d/m/Y" until=row.ends_on|date:"d/m/Y" %}Del {{ since }} al {{ until }}{% endblocktranslate %}{% else %}{{ row.starts_on|date:"d/m/Y" }}{% endif %}</th>
+          <td data-etiqueta="{% translate 'Hores' %}">{% if row.starts_at %}{{ row.starts_at|time:"H:i" }}–{{ row.ends_at|time:"H:i" }}{% else %}{% translate "Tot el dia" %}{% endif %}</td>
+          <td data-etiqueta="{% translate 'Disponibilitat' %}">{% if row.can %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Pot" %}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">●</span> {% translate "No pot" %}</span>{% endif %}</td>
+          <td class="cel-accions"><form method="post" action="{% url 'administration:instructor_availability_remove' row.pk %}">{% csrf_token %}<button class="boto boto-petit" type="submit">{% translate "Esborra" %}<span class="visualment-amagat">: {{ row.starts_on|date:"d/m/Y" }}</span></button></form></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4">{% translate "Encara no hi ha res." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <h2>{% translate "Afegeix dies o hores" %}</h2>
+  <form class="formulari" method="post" novalidate>
+    {% csrf_token %}
+    {% include "_errata.html" %}
+    {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+    <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa la disponibilitat" %}</button></div>
+  </form>
+  {% if lessons %}
+    <h2>{% if own %}{% translate "Sessions que tens assignades" %}{% else %}{% translate "Sessions que té assignades" %}{% endif %}</h2>
+    <table class="taula">
+      <caption class="visualment-amagat">{% translate "Sessions que encara ha de donar, per ordre" %}</caption>
+      <thead><tr><th scope="col">{% translate "Sessió" %}</th><th scope="col">{% translate "Horari" %}</th><th scope="col">{% translate "Disponibilitat" %}</th></tr></thead>
+      <tbody>
+        {% for lesson in lessons %}
+          <tr>
+            <th scope="row" class="cel-nom">{{ lesson.title }}</th>
+            <td data-etiqueta="{% translate 'Horari' %}"><time datetime="{{ lesson.starts_at|date:'c' }}">{{ lesson.starts_at|date:"d/m/Y H:i" }}</time>–<time datetime="{{ lesson.ends_at|date:'c' }}">{{ lesson.ends_at|date:"H:i" }}</time></td>
+            <td data-etiqueta="{% translate 'Disponibilitat' %}"><span class="estat {% if lesson.said == 'can' %}estat-ok{% elif lesson.said == 'cannot' %}estat-error{% else %}estat-neutre{% endif %}"><span aria-hidden="true">{% if lesson.said == 'can' %}✓{% elif lesson.said == 'cannot' %}✕{% else %}●{% endif %}</span> {{ lesson.label }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+  {% if manages %}<p class="enllacos"><a href="{% url 'administration:instructor_availability' %}">{% translate "Tots els instructors" %}</a></p>{% endif %}
+{% endblock %}

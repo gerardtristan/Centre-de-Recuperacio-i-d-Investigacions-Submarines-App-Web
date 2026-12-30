@@ -51,7 +51,8 @@ def test_write_preview_and_copy_without_sending_anything(
     expect(page.get_by_role("status").filter(has_text="Copiada amb format")).to_be_visible()
     expect(card).to_have_class("antefirma-signatura antefirma-entra antefirma-signada")
     html, text = page.evaluate(CLIPBOARD)
-    assert "Tresoreria &lt;prova&gt;" in html and "<prova>" not in html  # Chrome torna a escriure l'HTML
+    # Chrome torna a escriure l'HTML.
+    assert "Tresoreria &lt;prova&gt;" in html and "<prova>" not in html
     assert "/static/img/marca/cris-correu-192.png" in html and "border-left:3px solid #" in html
     assert 'href="mailto:cris@cris1954.cat"' in html
     assert text.splitlines()[:2] == ["Persona Inventada", "Tresoreria <prova>"]

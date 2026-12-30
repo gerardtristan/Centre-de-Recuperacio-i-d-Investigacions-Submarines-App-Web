@@ -92,6 +92,9 @@ MAP = {
         "static/css/solapas.css",
         "static/css/tramite.css",
         "static/css/teletipo.css",
+        "templates/website/blocs/project_cards.html",
+        "static/js/vistazo-web.js",
+        "static/css/blocs-web.css",
     ),
     # ENC-172: «Com va»
     "test_recorregut_enc172.py": (
@@ -414,6 +417,12 @@ MAP = {
         "apps/activities/views/my_activities.py",
         "templates/activities/my_activities.html",
         "templates/activities/certificate.html",
+    ),
+    "test_activitats_guardades_enc167.py": (
+        "apps/activities/saved.py",
+        "apps/activities/views/saved.py",
+        "templates/activities/saved.html",
+        "templates/activities/_guarda.html",
     ),
     "test_activitats_informes.py": (
         "apps/activities/views/reports.py",
@@ -826,6 +835,15 @@ MAP = {
         "apps/grants/justification.py",
         "templates/grants/application.html",
     ),
+    "test_biblioteca_fotos_enc178.py": (
+        "apps/website/photo_*.py",
+        "apps/website/media.py",
+        "apps/website/admin_urls.py",
+        "apps/activities/photo_folders.py",
+        "templates/website/admin/library*.html",
+        "templates/website/admin/_library_*.html",
+        "templates/activities/public_detail.html",
+    ),
     "test_butlleti_admin.py": (
         "apps/website/admin_views.py",
         "apps/website/admin_urls.py",
@@ -952,6 +970,34 @@ MAP = {
         "templates/website/admin/page_preview.html",
         "templates/website/blocs/*.html",
     ),
+    "test_mapa_web_enc176.py": (  # ENC-176: el mapa de la web
+        "apps/website/link_map.py",
+        "apps/website/map_views.py",
+        "apps/website/versions_views.py",
+        "templates/website/admin/site_map.html",
+        "templates/website/admin/page_versions.html",
+    ),
+    "test_aspecte_pantalla_enc177.py": (  # ENC-177: aspecte, amplada i plantilles
+        "templates/website/admin/_editor_trossos.html",
+        "templates/website/admin/page_editor.html",
+        "templates/website/admin/pages.html",
+        "static/js/editor-web.js",
+        "static/js/probador-previa.js",
+        "static/js/plantilles-web.js",
+        "static/css/editor-web.css",
+        "static/css/tokens.css",
+    ),
+    "test_tauler_enc160.py": (  # ENC-160: el tauler per afegir blocs
+        "apps/website/editor_forms.py",
+        "templates/website/admin/_tauler_blocs.html",
+        "templates/website/admin/page_editor.html",
+        "templates/website/admin/page_preview.html",
+        "static/js/editor-tauler.js",
+        "static/js/escriu-text.js",
+        "static/js/escriu-web.js",
+        "static/css/editor-web.css",
+        "static/css/editor-previa.css",
+    ),
     "test_web_blocs_carrusel_mapa_r18_13.py": (  # R18-13 (P-1109, RN-M07-27)
         "apps/website/blocks.py",
         "apps/website/editor_forms.py",
@@ -974,6 +1020,11 @@ MAP = {
         "apps/website/schedule.py",
         "static/js/editor-web.js",
         "templates/website/admin/page*.html",
+    ),
+    "test_plantilla_en_marc_enc177.py": (
+        "apps/website/editor_live.py",
+        "apps/website/page_templates.py",
+        "templates/website/admin/page_preview.html",
     ),
     "test_editor_web_per_pagina.py": (
         "apps/website/page_editors.py",
@@ -1541,6 +1592,18 @@ MAP = {
         "apps/activities/views/reassign.py",
         "static/css/reasigna.css",
     ),
+    # ENC-171: quan pot cada instructor i el quadrant de la setmana
+    "test_disponibilitat_enc171.py": (
+        "apps/activities/availability.py",
+        "apps/activities/views/availability.py",
+        "templates/activities/availability*.html",
+    ),
+    "test_quadrant_enc171.py": (
+        "apps/activities/roster.py",
+        "apps/activities/views/roster.py",
+        "templates/activities/roster.html",
+        "templates/core/calendari/_reassigna.html",
+    ),
     "test_fotos_dx257.py": (
         "templates/previews/fotos.html",
         "static/css/fototeca.css",
@@ -1555,14 +1618,23 @@ MAP = {
         "static/css/emisor.css",
         "apps/previews/screens/factures.py",
     ),
-    "test_finances_ambit_dx300.py": (
-        "templates/previews/finances_ambit.html",
+    "test_finances_ambit_enc166.py": (
+        "templates/margins/scopes.html",
+        "apps/margins/scopes.py",
+        "apps/margins/scope_views.py",
         "static/css/gastos.css",
     ),
-    "test_pendents_antiguitat_dx301.py": (
-        "templates/previews/pendents_antiguitat.html",
+    "test_quant_triga_enc173.py": (
+        "templates/dashboard/_tramits.html",
+        "apps/dashboard/procedures.py",
+        "apps/*/durations.py",
+        "static/css/grafic.css",
+    ),
+    "test_pendents_antiguitat_enc166.py": (
+        "templates/treasury/aging.html",
+        "apps/treasury/aging.py",
+        "apps/treasury/aging_views.py",
         "static/css/cartola.css",
-        "apps/previews/screens/pendents_antiguitat.py",
     ),
     "test_safata_avisos_dx302.py": (
         "templates/previews/avisos_junta.html",

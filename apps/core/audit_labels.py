@@ -353,6 +353,9 @@ ACTION_LABELS = {
         "Instructor que ja no pot fer classe tret d'una sessió"
     ),
     "activities.session.instructors_changed": _("Instructors d'una sessió canviats"),
+    "activities.instructor_availability.changed": _(
+        "Disponibilitat d'un instructor canviada per algú altre"
+    ),
     "activities.session.updated": _("Sessió canviada"),
     "activities.waitlist.moved": _("Posició a la llista d'espera canviada"),
     # Material

@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="{% static 'css/comptes.css' %}">
   <link rel="stylesheet" href="{% static 'css/disposicio.css' %}">
   {% include "website/blocs/_estils.html" %}
+  <link rel="stylesheet" href="{% static 'css/editor-previa.css' %}">
   {# ENC-159: escriure sobre la pàgina. ProseMirror només es carrega aquí (i mai a la web pública); si falla, el formulari de l'editor fa el mateix. #}
   <link rel="stylesheet" href="{% static 'vendor/prosemirror/prosemirror.css' %}">
   <script src="{% static 'vendor/prosemirror/prosemirror.js' %}" defer></script>
@@ -19,7 +20,7 @@
 </head>
 <body class="zona-publica">
   <main id="contingut" class="cos-compte">{# T-DX-173: la mateixa estructura que la pàgina publicada (page.html) #}
-    <article class="blocs-pagina pagina-accent-{{ page.accent }}" data-blocs>
+    <article class="blocs-pagina pagina-accent-{{ look.accent }} pagina-lletra-{{ look.font_pair }} pagina-cantons-{{ look.corners }}" data-blocs>
       <h1>{{ page.title }}</h1>
       {{ content }}
     </article>

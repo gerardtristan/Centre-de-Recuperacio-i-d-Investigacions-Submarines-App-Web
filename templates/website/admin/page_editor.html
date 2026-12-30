@@ -1,8 +1,8 @@
 {% extends "base_admin.html" %}
-{% load i18n static %}
+{% load i18n static icones %}
 {# T-M07-06a i 06b (WP1, decisió 106; RN-M07-13 a 16 i 23; CA-M07-20 i 32): blocs de la pàgina, formulari del bloc triat, afegir, moure, duplicar, amagar, treure, desfer i refer. Arrossegar (SortableJS) és una drecera: «Amunt» i «Avall» fan el mateix amb el teclat. Cada canvi desa l'esborrany al servidor, que valida l'esquema i torna a demanar WP1. La vista prèvia només s'obre aquí, amb sessió; el desat automàtic i l'avís d'edició simultània els decideix el servidor. ENC-158 (decisió 134): triar un bloc i moure'l, duplicar-lo, amagar-lo i treure'l no recarreguen la pàgina; els trossos que canvien són a `_editor_trossos.html`. ENC-159: els textos s'escriuen també sobre la vista prèvia (escriu-web.js); van al mateix formulari i es desen igual. #}
 {% block title %}{% blocktranslate with title=page.title %}Editor: {{ title }}{% endblocktranslate %} · C.R.I.S.{% endblock %}
-{% block estils %}<link rel="stylesheet" href="{% static 'css/editor-web.css' %}"><link rel="stylesheet" href="{% static 'css/fototeca.css' %}"><script src="{% static 'vendor/sortablejs/Sortable.min.js' %}" defer></script><script src="{% static 'js/escriu-web.js' %}" defer></script><script src="{% static 'js/editor-web.js' %}" defer></script><script src="{% static 'js/probador-previa.js' %}" defer></script><link rel="stylesheet" href="{% static 'css/probador.css' %}">{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/editor-web.css' %}"><link rel="stylesheet" href="{% static 'css/fototeca.css' %}"><script src="{% static 'vendor/sortablejs/Sortable.min.js' %}" defer></script><script src="{% static 'js/escriu-web.js' %}" defer></script><script src="{% static 'js/editor-tauler.js' %}" defer></script><script src="{% static 'js/editor-web.js' %}" defer></script><script src="{% static 'js/probador-previa.js' %}" defer></script><link rel="stylesheet" href="{% static 'css/probador.css' %}">{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio"><a href="{% url 'administration:website_pages' %}">{% translate "Pàgines" %}</a></p>
@@ -24,21 +24,26 @@
       {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
       <input type="hidden" name="action" value="reorder"><input type="hidden" name="order" value="">
     </form>
-    <form class="formulari" data-sense-recarregar method="post" action="{% url 'administration:website_page_editor_action' page.pk %}">
+    {# ENC-160 (§6.54): amb JavaScript, el tauler; sense, el desplegable de sempre. #}
+    <div class="accions">
+      <button class="boto" type="button" data-obre-tauler hidden>{% icona "plus" %} {% translate "Afegeix un bloc" %}</button>
+      <input type="hidden" value="{{ selected|default_if_none:last }}" data-index-triat data-index-actual>
+    </div>
+    <noscript><form class="formulari" method="post" action="{% url 'administration:website_page_editor_action' page.pk %}">
       {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
       <input type="hidden" name="action" value="add">
-      <input type="hidden" name="index" value="{{ selected|default_if_none:last }}" data-index-triat>
+      <input type="hidden" name="index" value="{{ selected|default_if_none:last }}">
       <div class="camp">
         <label for="editor-tipus">{% translate "Bloc nou" %}</label>
         <select id="editor-tipus" name="kind">
-          {% for label, kinds in groups %}<optgroup label="{{ label }}">{% for kind, kind_label in kinds %}<option value="{{ kind }}">{{ kind_label }}</option>{% endfor %}</optgroup>{% endfor %}
+          {% for label, kinds in groups %}<optgroup label="{{ label }}">{% for kind, kind_label, icona_bloc, sinonims in kinds %}<option value="{{ kind }}">{{ kind_label }}</option>{% endfor %}</optgroup>{% endfor %}
         </select>
-        <div class="ajuda">{% translate "S'afegeix després del bloc triat o, si no n'hi ha cap, al final." %}</div>
       </div>
       <div class="accions"><button class="boto" type="submit">{% translate "Afegeix el bloc" %}</button></div>
-    </form>
+    </form></noscript>
   </section>
   {% include "website/admin/_editor_trossos.html" with tros="panell" %}
+  {% include "website/admin/_editor_trossos.html" with tros="aspecte" %}
   {# T-DX-114 (Probador, design-system §6.28): a partir de 1024 px, la columna de la dreta, fixa en baixar. Els botons de dispositiu només canvien l'amplada a què es pinta la vista prèvia (probador-previa.js); sense JavaScript no surten i la vista prèvia ocupa la columna. #}
   <section class="targeta editor-previa" aria-labelledby="titol-previa">
     <h2 id="titol-previa">{% translate "Vista prèvia" %}</h2>
@@ -51,10 +56,17 @@
       </div></fieldset>
       <p class="accions">{% if theme == "fosc" %}<a class="boto boto-petit" data-tema="clar" href="?{% if selected is not None %}bloc={{ selected }}&amp;{% endif %}tema=clar">{% translate "Mostra-la en clar" %}</a>{% else %}<a class="boto boto-petit" data-tema="fosc" href="?{% if selected is not None %}bloc={{ selected }}&amp;{% endif %}tema=fosc">{% translate "Mostra-la en fosc" %}</a>{% endif %}</p>
     </div>
+    {# ENC-177 (Reflujo, §6.55): el regle d'amplada; amb les fletxes, o estirant la vora de la vista prèvia. #}
+    <div class="regle" data-probador-regle hidden>
+      <label for="probador-amplada">{% translate "Amplada" %}</label>
+      <output for="probador-amplada" data-mobil="{% translate 'mòbil' %}" data-tauleta="{% translate 'tauleta' %}" data-escriptori="{% translate 'ordinador' %}"></output>
+      <input id="probador-amplada" type="range" min="320" max="1280" step="1" value="390">
+      <span class="regle-marques" aria-hidden="true"><span class="regle-600">600</span><span class="regle-1024">1024</span></span>
+    </div>
     {% include "website/admin/_editor_trossos.html" with tros="barra" %}
     <div class="probador-marc editor-marc">
       <div class="probador-barra" aria-hidden="true"><span></span><span></span><span></span><span class="probador-adreca">/{{ page.slug }}/ · {% translate "esborrany" %}</span></div>
-      <div class="editor-marc-vista" data-probador-vista><iframe class="editor-marc-finestra" data-vista-previa title="{% translate "Vista prèvia de l'esborrany" %}" src="{% url 'administration:website_page_preview' page.pk %}?tema={{ theme }}"></iframe></div>
+      <div class="editor-marc-vista" data-probador-vista><iframe class="editor-marc-finestra" data-vista-previa title="{% translate "Vista prèvia de l'esborrany" %}" src="{% url 'administration:website_page_preview' page.pk %}?tema={{ theme }}"></iframe><span class="editor-marc-nansa" data-probador-nansa aria-hidden="true" hidden></span></div>
     </div>
   </section>
   {# ENC-159: la barra de format dels textos. La mostra escriu-web.js, flotant sobre la vista prèvia, quan el cursor és en un text; el que fa surt del format permès (RN-M07-10) i ho torna a decidir el servidor. #}
@@ -90,6 +102,7 @@
     </form>
   </section>
   </div>
+  {% include "website/admin/_tauler_blocs.html" %}
   <section class="targeta" aria-labelledby="titol-dades">
     <h2 id="titol-dades">{% translate "Títol i adreça" %}</h2>
     {% if details %}

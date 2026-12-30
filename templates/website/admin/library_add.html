@@ -1,0 +1,19 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-178 (WP3; RN-M07-19 i 29): puja una foto a la biblioteca. #}
+{% block title %}{% translate "Puja una foto" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio"><a href="{% url 'administration:website_library' %}">{% translate "Fotos" %}</a></p>
+    <h1>{% translate "Puja una foto" %}</h1>
+    <p class="text-2">{% translate "Si et falta alguna dada, la pots completar després. Fins llavors, la foto no es pot publicar." %}</p>
+  </header>
+  <section class="targeta">
+    <form class="formulari" method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      {% include "_errata.html" %}
+      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+      <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa la foto" %}</button></div>
+    </form>
+  </section>
+{% endblock %}

@@ -1,6 +1,8 @@
 """ENC-157 (§6.40): la comparació de recursos. Les fletxes mouen la fila activa i la marca la
 segueix; amb el moviment reduït no hi ha cap transició ni animació."""
 
+import re
+
 import pytest
 from playwright.sync_api import expect
 
@@ -53,6 +55,34 @@ def test_comparison_gestures_work_by_keyboard(page, live_server, builder, member
     expect(page.locator("dialog[open]")).to_have_count(0)
     # El focus torna una mica més tard a qui l'havia obert: s'espera abans de moure'l.
     expect(page.locator("summary", has_text="Obre una finestra")).to_be_focused()
+    # Vistazo (ENC-160): amb ratolí, una llista (un per fila) i la foto surt en apuntar-hi.
+    project = page.locator(".bloc-projecte").first
+    first, second = (page.locator(".bloc-projecte").nth(i).bounding_box() for i in (0, 1))
+    assert second["y"] >= first["y"] + first["height"]
+    photo = project.locator("img")
+    expect(photo).to_have_css("opacity", "0")
+    project.hover()
+    expect(photo).to_have_css("opacity", "1")
+    review("vistazo")
+    # El tauler d'afegir blocs de l'editor (Montaje), sense desar res.
+    page.get_by_role("button", name="Obre el tauler d'afegir blocs").press("Enter")
+    expect(page.locator("dialog.tauler")).to_be_visible()
+    review("tauler-comparacio")
+    page.locator("dialog.tauler button[value=text]").press("Enter")
+    expect(page.locator("dialog[open]")).to_have_count(0)
+    page.keyboard.press("Tab")  # amb el teclat, els projectes tornen a ser un carril
+    expect(page.locator("html")).not_to_have_class(re.compile("es-vistazo"))
+    expect(photo).to_have_css("opacity", "1")
+    # Reflujo (ENC-177): en estrènyer, les peces es recol·loquen.
+    pieces = page.locator(".reflujo-mostra")
+    wide = pieces.bounding_box()["width"]
+    page.get_by_role("radio", name="Ample").focus()
+    page.keyboard.press("ArrowRight")
+    expect(page.get_by_role("radio", name="Estret")).to_be_checked()
+    page.wait_for_function(
+        "w => document.querySelector('.reflujo-mostra').getBoundingClientRect().width < w",
+        arg=wide / 2,
+    )
     # Archivo (ENC-154): amb el focus al botó, la fletxa cau i la carpeta baixa el davant.
     folder = page.get_by_role("button", name="Carpeta")
     folder.focus()

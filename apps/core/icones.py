@@ -65,4 +65,17 @@ NAMES = (
     "pin",
     "arrow-left",
     "arrow-right",
+    # Els blocs de l'editor de la web (ENC-160, sistema de disseny §6.54)
+    "type",
+    "heading",
+    "quote",
+    "images",
+    "gallery-horizontal",
+    "video",
+    "map",
+    "layout-panel-left",
+    "columns-2",
+    "rectangle-horizontal",
+    "minus",
+    "move-vertical",
 )

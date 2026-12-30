@@ -1,4 +1,4 @@
-"""ENC-030 (c): cap bloc que es pot afegir no deixa de sortir a la web (RN-M07-15 i 19; P-682 i
+"""ENC-030 (c): cap bloc que es pot afegir no deixa de sortir a la web (RN-M07-15 i 19;
 P-691). El bloc «Fitxer» es pinta amb els PDF encesos. Fitxers i dades inventades."""
 
 import pytest
@@ -64,10 +64,9 @@ def test_a_block_that_does_not_come_out_cannot_be_added(admin, page, kind):
     assert kind in offered(client, page) and add(client, page, kind) == [kind]
 
 
-@pytest.mark.parametrize("kind", ["section", "shared"])
-def test_a_section_or_an_empty_shared_block_is_not_added_by_hand(admin, page, kind):
+def test_an_empty_shared_block_is_not_added_by_hand(admin, page):
     client = admin_client(admin)
-    assert kind not in offered(client, page) and add(client, page, kind) == []
+    assert "shared" not in offered(client, page) and add(client, page, "shared") == []
 
 
 def test_every_block_that_can_be_added_comes_out_when_filled(admin, page, pdf):

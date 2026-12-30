@@ -2,7 +2,7 @@
 
 from procrastinate.contrib.django import app
 
-from . import cancellation, card_photos, deadlines, notifications, sessions, states
+from . import availability, cancellation, card_photos, deadlines, notifications, sessions, states
 
 
 # Cada 10 minuts: tanca les inscripcions que han arribat a la data límit i posa «en curs» els
@@ -49,3 +49,10 @@ def send_reminders(timestamp: int) -> None:
 @app.task(name="activities.purge_card_photos", queue="maintenance")
 def purge_card_photos(timestamp: int) -> None:
     card_photos.purge_expired()
+
+
+# Cada dia, de matinada: esborra la disponibilitat passada dels instructors (VC-97, RN-M02-73).
+@app.periodic(cron="40 3 * * *")
+@app.task(name="activities.purge_availability", queue="maintenance")
+def purge_availability(timestamp: int) -> None:
+    availability.purge()

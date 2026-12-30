@@ -33,7 +33,7 @@ from apps.core import business_settings
 from apps.core.permissions import request_permissions, require_perm
 from apps.members.models import MembershipType
 
-from . import details, layout, panels
+from . import details, layout, panels, procedures
 from .indicators import CATALOG, PANELS
 
 VIEW = "dashboard.view"  # DB1
@@ -156,6 +156,7 @@ def _row(look, block, type_names):
         "error": block.error,
         "value": None if block.breakdowns else panels.text(block.code, block.value),
         "breakdowns": breakdowns,
+        "procedures": procedures.rows(block.procedures, look.account, look.perms, percents),
         "column": _("Mes") if monthly else COLUMNS.get(block.code, ""),
         # El títol del gràfic repetiria el de la targeta (també per mes, que ja el diu, P-833).
         "hide_title": len(breakdowns) == 1,

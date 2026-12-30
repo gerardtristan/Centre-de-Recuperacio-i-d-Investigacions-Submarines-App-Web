@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static %}
+{% load i18n static website_photos %}
 {# T-M02-08b (RN-M02-24, 25 i 45; CA-M02-05 i 48): detall públic d'una activitat. Només dades de `public.py`: el nom del lloc, mai les notes, el centre habitual, la còpia estàndard ni el cost de material; cap nom de participant. Els enllaços «Inscriu-te» porten a la inscripció del soci (àrea personal) o del convidat, que ho tornen a comprovar tot. #}
 {% block title %}{{ activity.title }} · C.R.I.S.{% endblock %}
 {% block titol_zona %}{% translate "Activitats" %}{% endblock %}
@@ -9,6 +9,8 @@
   <article class="convite convite-targeta" aria-labelledby="convite-titol">
     {% translate "Preu de soci" as price_label %}{% if activity.open_to_non_members %}{% blocktranslate asvar price_note with price=activity.price_non_member %}{{ price }} sense ser soci{% endblocktranslate %}{% endif %}
     {% include "activities/_convite_cap.html" with price=activity.price_member with_type=True with_description=True %}
+    {# ENC-178 (RN-M07-29): la foto triada a la biblioteca, si ara es pot publicar. #}
+    {% foto_activitat activity.pk as foto %}{% if foto %}<figure class="bloc bloc-image">{% include "website/blocs/_foto.html" with media=foto %}{% if foto.credit %}<figcaption>{{ foto.credit }}</figcaption>{% endif %}</figure>{% endif %}
     {% if journeys %}{# ENC-172: ja hi té plaça; «Com va» és a sota i no s'hi ha d'inscriure. #}
     {% elif activity.registration_open %}
       {# P0-4 (P-987 A): a qui ha entrat, els requisits que li falten, abans del botó. És el mateix càlcul que la inscripció, que el torna a fer i rebutja la de qui no compleix en mode «bloqueja». #}
@@ -30,6 +32,7 @@
     {% elif activity.has_enrolment %}
       <div class="avis avis-avis" role="status">{% translate "Les inscripcions d'aquesta activitat no són obertes." %}</div>
     {% endif %}
+    {% if saved is not None %}<div class="convite-accions">{% include "activities/_guarda.html" with from="fitxa" %}</div>{% endif %}
   </article>
   {% include "members/_journeys.html" %}
   {% if activity.has_enrolment or activity.forecast_url %}{# RN-M02-70: sense inscripció (una fira), tot és a dalt. #}

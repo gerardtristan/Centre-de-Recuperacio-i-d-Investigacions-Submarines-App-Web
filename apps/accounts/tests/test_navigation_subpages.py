@@ -16,6 +16,11 @@ STANDALONE = {
     "administration:activity_environment_photo_reauthorise",  # T-M02-58 (P-845), només POST
     "administration:activity_environment_photo_people",  # ENC-024 (P-1050 B), només POST
     "administration:activity_environment_photo_author_search",  # T-M02-61, fragment del selector
+    # ENC-171 (a): fins que DISSENY els posa entrada al grup «Activitats».
+    "administration:instructor_availability",
+    "administration:instructor_roster",
+    "administration:instructor_availability_person",
+    "administration:instructor_availability_remove",  # només POST
     "administration:tab_titles",  # ENC-155: els títols de les pestanyes, només POST
     "administration:tab_pin",  # ENC-156, només POST, com la de sota
     "administration:tab_pin_order",
@@ -32,7 +37,13 @@ STANDALONE = {
     "administration:licence_document",  # ENC-134: un fitxer, no una pantalla
     # T-M07-06b: la vista prèvia (dins de l'editor) i les accions de l'editor, només POST.
     "administration:website_page_preview",
+    "administration:website_template_preview",  # ENC-177: l'exemple d'una plantilla, dins d'un marc
+    "administration:website_map",  # ENC-176: des de «Pàgines»; l'entrada, quan tingui el dibuix
+    "administration:website_map_menu",  # ENC-176, només POST, com les dues de sota
+    "administration:website_map_place",
+    "administration:website_map_button",
     "administration:website_page_autosave",
+    "administration:website_page_photo_add",  # ENC-161, només POST: puja una foto
     "administration:website_page_details",  # ENC-030 (b)
     "administration:website_page_share",
     "administration:website_page_publish",
@@ -47,16 +58,23 @@ STANDALONE = {
     "administration:website_page_library",
     # T-M07-30: les fotos del selector i de la vista prèvia (una imatge, no una pantalla).
     "administration:website_photo",
+    # ENC-178: la biblioteca de fotos, fins que DISSENY li doni l'entrada del menú.
+    "administration:website_library",
+    "administration:website_library_add",
+    "administration:website_library_photo",
+    "administration:website_library_retire",
+    "administration:website_library_folder_add",
+    "administration:website_library_folder",
+    "administration:website_library_activities",
+    "administration:website_library_activity",
+    "administration:website_library_move",
+    "administration:website_library_use",
+    "administration:website_library_undo",
     "administration:cluber_undo",  # ENC-001, només POST, des de la prova de Cluber
     "administration:certification_import_undo",  # T-M02-31, només POST, des de la importació
     "administration:physical_card_delivered",  # T-DX-227b, només POST, des de la llista
     "administration:account_create_person_search",  # R18-11 (P-1107): el selector, només POST
     "administration:activity_desk_person_search",  # ENC-013: el selector, només POST
-    # ENC-144: s'obre des de la fitxa de l'activitat. Fins que `navigation.py` la pengi de la seva
-    # entrada, no en marca cap.
-    # ENC-181 (P-1373): s'obre des de «Documents» de «Medi ambient». Fins que `navigation.py` la
-    # pengi de la seva entrada, no en marca cap.
-    "administration:research_document_project",
     "administration:licences_declare_person_search",  # ENC-045: el selector, només POST
     # ENC-170: el calendari d'un camp de data, en una finestra; i el text de sota, un fragment.
     "administration:calendar_month",
@@ -65,6 +83,8 @@ STANDALONE = {
     "administration:previews:reassignar",  # ENC-165: el mateix
     "administration:previews:calendari_mes",
     "administration:previews:moure_activitat",
+    "administration:previews:finances_ambit",  # ENC-166: només hi redirigeix
+    "administration:previews:pendents_antiguitat",  # ENC-166: el mateix
     "administration:notice_read",  # ENC-004, només POST, des de la safata
     "administration:notices_read_all",  # ENC-059, només POST, des de la safata
     "administration:notice_remove",  # ENC-127, només POST, des de la safata

@@ -16,6 +16,6 @@
     {% url 'administration:shortcut_add' as add_url %}{% if add_url %}{% url 'administration:shortcut_remove' as remove_url %}{% url 'administration:shortcut_order' as order_url %}{% include "core/_dreceres.html" %}{% endif %}
     {% if queue.shown %}{% include "accounts/_cua_de_feina.html" %}{% endif %}{# T-DX-334 (P-1121 A): la cua de feina del perfil, amb els comptadors de la safata «Per revisar» (P0-6a) #}
     {% safata_inici %}{# ENC-004: la targeta «Avisos», sota «Per fer ara» (§6.36) #}
-    {% if not admin_nav.home_solts and not admin_nav.groups %}<p>{% translate "Aquest compte encara no té accés a cap secció. Parla-ho amb un administrador del club." %}</p>{% endif %}
+    {% if not admin_nav.has_access %}<p>{% translate "Aquest compte encara no té accés a cap secció. Parla-ho amb un administrador del club." %}</p>{% endif %}
   </div>
 {% endblock %}

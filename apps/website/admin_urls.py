@@ -9,6 +9,7 @@ from . import (
     editor_views,
     featured_views,
     library_views,
+    map_views,
     page_editors_views,
     photo_views,
     versions_views,
@@ -16,6 +17,10 @@ from . import (
 from . import help_admin_views as help_views
 from . import menu_admin_views as menu_views
 from . import news_admin_views as news_views
+from . import photo_activity_views as activity_photos
+from . import photo_library_views as photos_views
+from . import photo_move_views as photos_move
+from . import photo_placing_views as photos_use
 from . import tutorial_admin_views as tutorial_views
 
 urlpatterns = [
@@ -27,8 +32,20 @@ urlpatterns = [
         editor_views.editor_action_view,
         name="website_page_editor_action",
     ),
+    # ENC-176 (WP1a): el mapa de la web.
+    path("web/mapa/", map_views.map_view, name="website_map"),
+    # ENC-176 (b), només POST: al menú (WP9), on porta un botó (WP1a de la pàgina) i les targetes.
+    path("web/mapa/menu/", map_views.menu_view, name="website_map_menu"),
+    path("web/mapa/targeta/", map_views.place_view, name="website_map_place"),
+    path("web/mapa/boto/<int:pk>/", map_views.button_view, name="website_map_button"),
     # T-M07-06b (WP1): vista prèvia, desat automàtic, compartir, publicar i tornar a una versió.
     path("web/pagines/<int:pk>/previa/", editor_live.preview_view, name="website_page_preview"),
+    # ENC-177 (WP1): l'exemple d'una plantilla, per triar-la en crear una pàgina.
+    path(
+        "web/pagines/plantilles/<slug:template>/previa/",
+        editor_live.template_preview_view,
+        name="website_template_preview",
+    ),
     path("web/pagines/<int:pk>/desa/", editor_live.autosave_view, name="website_page_autosave"),
     path("web/pagines/<int:pk>/dades/", editor_live.details_view, name="website_page_details"),
     path("web/pagines/<int:pk>/comparteix/", editor_live.share_view, name="website_page_share"),
@@ -69,8 +86,44 @@ urlpatterns = [
         page_editors_views.page_editors_view,
         name="website_page_editors",
     ),
+    # ENC-161 (WP1a sobre la pàgina): puja una foto des de l'editor.
+    path(
+        "web/pagines/<int:pk>/fotos/",
+        photo_views.page_photo_add_view,
+        name="website_page_photo_add",
+    ),
     # T-M07-30 (WP1a o WP3): les fotos del selector i de la vista prèvia, amb sessió.
     path("web/fotos/<str:ref>/", photo_views.photo_view, name="website_photo"),
+    # ENC-178: la biblioteca de fotos (WP3; triar-ne, també qui edita).
+    path("web/biblioteca/", photos_views.library_view, name="website_library"),
+    path("web/biblioteca/nova/", photos_views.add_view, name="website_library_add"),
+    path(
+        "web/biblioteca/fes-la-servir/<str:ref>/", photos_use.use_view, name="website_library_use"
+    ),
+    path("web/biblioteca/mou/", photos_move.move_view, name="website_library_move"),
+    path("web/biblioteca/desfes/", photos_move.undo_view, name="website_library_undo"),
+    path("web/biblioteca/<uuid:key>/", photos_views.photo_view, name="website_library_photo"),
+    path(
+        "web/biblioteca/<uuid:key>/retira/", photos_views.retire_view, name="website_library_retire"
+    ),
+    path(
+        "web/biblioteca/carpetes/nova/", photos_views.folder_view, name="website_library_folder_add"
+    ),
+    path(
+        "web/biblioteca/carpetes/<int:pk>/",
+        photos_views.folder_view,
+        name="website_library_folder",
+    ),
+    path(
+        "web/biblioteca/activitats/",
+        activity_photos.activities_view,
+        name="website_library_activities",
+    ),
+    path(
+        "web/biblioteca/activitats/<int:pk>/",
+        activity_photos.activity_view,
+        name="website_library_activity",
+    ),
     # T-M07-29 (WP1): activitats destacades.
     path("web/destacades/", featured_views.featured_view, name="website_featured"),
     path("web/destacades/afegeix/", featured_views.featured_add_view, name="website_featured_add"),

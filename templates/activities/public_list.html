@@ -36,7 +36,7 @@
           <td data-etiqueta="{% translate 'Lloc' %}">{{ activity.place|default:"—" }}</td>
           <td data-etiqueta="{% translate 'Places lliures' %}">{% if not activity.has_enrolment %}—{% elif activity.free_places %}{% blocktranslate count n=activity.free_places with total=activity.max_places %}Queda {{ n }} de {{ total }}{% plural %}Queden {{ n }} de {{ total }}{% endblocktranslate %}{% else %}{% translate "Places exhaurides" %}{% endif %}</td>
           <td data-etiqueta="{% translate 'Inscripcions' %}">{% if not activity.has_enrolment %}{% translate "Sense inscripció" %}{% elif activity.registration_open %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Obertes" %}</span>{% else %}<span class="estat estat-neutre"><span aria-hidden="true">●</span> {% translate "Tancades" %}</span>{% endif %}</td>
-          <td class="cel-accions"><a class="boto boto-petit" href="{% url 'activities:public_detail' activity.pk %}">{% translate "Més informació" %}<span class="visualment-amagat">: {{ activity.title }}</span></a></td>
+          <td class="cel-accions"><a class="boto boto-petit" href="{% url 'activities:public_detail' activity.pk %}">{% translate "Més informació" %}<span class="visualment-amagat">: {{ activity.title }}</span></a>{% if saved is not None %} {% include "activities/_guarda.html" with from="llista" %}{% endif %}</td>
         </tr>
       {% empty %}
         <tr><td colspan="6">{% translate "Ara no hi ha cap activitat oberta." %}{% newsletter_enabled as butlleti %}{% if butlleti %} <a href="{% url 'website:newsletter' %}">{% translate "Subscriu-te al butlletí per saber quan n'obrim de noves" %}</a>{% endif %}</td></tr>

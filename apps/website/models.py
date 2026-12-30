@@ -8,6 +8,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import MaxValueValidator, URLValidator
 from django.db import models
+from django.db.models.functions import Lower
 from django.urls import Resolver404, resolve
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -35,6 +36,16 @@ class Page(models.Model):
         MARI = "mari", _("Marí")
         INFO = "info", _("Blau")
 
+    class FontPair(models.TextChoices):  # ENC-177: les lletres, amb fitxers del repositori
+        CLUB = "club", _("Club")
+        SOBER = "sobria", _("Sòbria")
+        LOGBOOK = "bitacola", _("Bitàcola")
+
+    class Corners(models.TextChoices):
+        ROUND = "round", _("Rodones")
+        SOFT = "soft", _("Suaus")
+        SQUARE = "square", _("Rectes")
+
     class Status(models.TextChoices):
         DRAFT = "draft", _("Esborrany")
         PUBLISHED = "published", _("Publicada")
@@ -47,6 +58,12 @@ class Page(models.Model):
     )
     accent = models.CharField(
         _("color d'accent"), max_length=20, choices=Accent.choices, default=Accent.ACCENT
+    )
+    font_pair = models.CharField(
+        _("parella de lletres"), max_length=20, choices=FontPair.choices, default=FontPair.CLUB
+    )
+    corners = models.CharField(
+        _("cantonades"), max_length=20, choices=Corners.choices, default=Corners.ROUND
     )
     menu_order = models.PositiveSmallIntegerField(_("ordre al menú"), default=0)
     in_menu = models.BooleanField(_("al menú"), default=False)
@@ -79,6 +96,8 @@ class PageVersion(AppendOnlyModel):
     )
     number = models.PositiveIntegerField(_("número"))
     blocks = models.JSONField(_("blocs"), default=list)
+    # {accent, font_pair, corners} (ENC-177); buit, una versió d'abans que l'aspecte s'hi desés.
+    look = models.JSONField(_("aspecte"), default=dict)
     published_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
@@ -108,6 +127,7 @@ class PageDraft(models.Model):
         Page, on_delete=models.PROTECT, related_name="draft", verbose_name=_("pàgina")
     )
     blocks = models.JSONField(_("blocs"), default=list)
+    look = models.JSONField(_("aspecte"), default=dict)  # com el de `PageVersion`
     updated_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
         verbose_name=_("desat per"),
@@ -276,6 +296,24 @@ class PageEditing(models.Model):
         return f"{self.page} · {self.account}"
 
 
+class MapLayout(models.Model):
+    """On ha posat cada compte les targetes del mapa de la web (ENC-176): una preferència, com
+    `dashboard.DashboardLayout`; no passa pel registre d'activitat."""
+
+    account = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+",
+        verbose_name=_("compte"),
+    )  # fmt: skip
+    positions = models.JSONField(_("posicions"), default=dict)  # {`link_map.Card.key`: [x, y]}
+
+    class Meta:
+        verbose_name = _("posicions del mapa de la web")
+        verbose_name_plural = _("posicions del mapa de la web")
+
+    def __str__(self):
+        return f"{self.account_id}"
+
+
 class PageEditor(models.Model):
     """Abast «per pàgina» de WP1a i WP1b (`own_pages`; addenda 106, T-M07-26b): les pàgines que
     té assignades cada compte amb aquest abast. És una dada: l'assigna l'administrador
@@ -402,6 +440,42 @@ class SharedBlockVersion(AppendOnlyModel):
         return f"{self.shared} v{self.number}"
 
 
+class MediaFolder(models.Model):
+    """Carpeta de la biblioteca de fotos (ENC-178, RN-M07-29). Només ordena: cap foto no canvia
+    d'adreça ni de permís per ser-hi, i esborrar-la no n'esborra cap."""
+
+    name = models.CharField(_("nom"), max_length=80)
+
+    class Meta:
+        verbose_name = _("carpeta de fotos")
+        verbose_name_plural = _("carpetes de fotos")
+        ordering = [Lower("name")]
+        constraints = [
+            models.UniqueConstraint(
+                Lower("name"), name="website_mediafolder_name",
+                violation_error_message=_("Ja hi ha una carpeta amb aquest nom."),
+            )
+        ]  # fmt: skip
+
+    def __str__(self):
+        return self.name
+
+
+class MediaTag(models.Model):
+    """Etiqueta d'una foto de la biblioteca (ENC-178, RN-M07-29)."""
+
+    name = models.CharField(_("nom"), max_length=40)
+
+    class Meta:
+        verbose_name = _("etiqueta de fotos")
+        verbose_name_plural = _("etiquetes de fotos")
+        ordering = [Lower("name")]
+        constraints = [models.UniqueConstraint(Lower("name"), name="website_mediatag_name")]
+
+    def __str__(self):
+        return self.name
+
+
 class MediaAsset(models.Model):
     """Foto de la web (M07-6, P-M07-C, RN-M07-05). El contingut és a l'emmagatzematge privat de
     la 00, amb una clau aleatòria; cap carpeta pública (P-489): el serveix una vista declarada
@@ -430,7 +504,9 @@ class MediaAsset(models.Model):
     # ENC-024 (P-1050 B, decisió 128): la biblioteca no diu quines persones surten a cada foto; amb
     # menors no es publica mai des d'aquí, només des de les fotos d'una sortida (RN-M02-23). Buit:
     # es va pujar abans de demanar-ho; si s'hi veuen persones, tampoc (`website/0038`).
-    shows_minors = models.BooleanField(_("hi surten menors d'edat"), default=False, null=True)
+    shows_minors = models.BooleanField(
+        _("hi surten menors d'edat"), default=False, null=True, blank=True
+    )
     credit = models.CharField(_("crèdit"), max_length=200, blank=True)
     # Punt focal en % de l'amplada i de l'alçada: on es retalla la foto (T-M07-07b, 106).
     focal_x = models.PositiveSmallIntegerField(
@@ -441,6 +517,13 @@ class MediaAsset(models.Model):
     )
     # Mides automàtiques en WebP: {"480": clau a l'emmagatzematge privat, …} (RN-M07-19).
     renditions = models.JSONField(_("mides automàtiques"), default=dict, blank=True)
+    folder = models.ForeignKey(
+        MediaFolder, on_delete=models.SET_NULL, null=True, blank=True, related_name="photos",
+        verbose_name=_("carpeta"),
+    )  # fmt: skip
+    tags = models.ManyToManyField(
+        MediaTag, blank=True, related_name="photos", verbose_name=_("etiquetes")
+    )
     status = models.CharField(
         _("estat"), max_length=20, choices=Status.choices, default=Status.ACTIVE
     )
@@ -470,6 +553,23 @@ class MediaAsset(models.Model):
             and (not self.shows_people or (self.people_consent and self.shows_minors is False))
             and not self.shows_minors
         )
+
+
+class ActivityPhoto(models.Model):
+    """La foto de la biblioteca que surt amb una activitat del 02 a la web (ENC-178, RN-M07-29).
+    Com `FeaturedActivity`, només la referència (`activity_ref`): el 02 no en desa res."""
+
+    activity_ref = models.PositiveIntegerField(_("activitat"), unique=True)
+    photo = models.ForeignKey(
+        MediaAsset, on_delete=models.PROTECT, related_name="+", verbose_name=_("foto")
+    )
+
+    class Meta:
+        verbose_name = _("foto d'una activitat a la web")
+        verbose_name_plural = _("fotos d'activitats a la web")
+
+    def __str__(self):
+        return str(self.activity_ref)
 
 
 class ContactReason(models.Model):

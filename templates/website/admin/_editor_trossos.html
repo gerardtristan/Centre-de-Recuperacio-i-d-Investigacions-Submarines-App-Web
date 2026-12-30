@@ -38,8 +38,8 @@
     {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="index" value="{{ selected|default_if_none:'' }}">
     {% if selected is not None %}
       <strong data-nom-triat>{{ selected_name }}</strong>
-      {% if selected > 0 %}<button class="boto boto-petit" type="submit" name="action" value="up">{% translate "Amunt" %}</button>{% endif %}
-      {% if selected < last %}<button class="boto boto-petit" type="submit" name="action" value="down">{% translate "Avall" %}</button>{% endif %}
+      {% if can_up %}<button class="boto boto-petit" type="submit" name="action" value="up">{% translate "Amunt" %}</button>{% endif %}
+      {% if can_down %}<button class="boto boto-petit" type="submit" name="action" value="down">{% translate "Avall" %}</button>{% endif %}
       <button class="boto boto-petit" type="submit" name="action" value="duplicate">{% translate "Duplica" %}</button>
       <button class="boto boto-petit" type="submit" name="action" value="copy" id="editor-copia" aria-keyshortcuts="Control+C">{% translate "Copia" %}</button>
       <button class="boto boto-petit" type="submit" name="action" value="hide">{% if chosen.hidden %}{% translate "Mostra" %}{% else %}{% translate "Amaga" %}{% endif %}</button>
@@ -74,6 +74,35 @@
         <div class="accions"><button class="boto boto-petit" type="submit">{% translate "Fes-lo compartit" %}</button></div>
       </form>{% endif %}
     {% endif %}
+  </section>
+{% endif %}
+{% if not tros or tros == "aspecte" %}
+  {# ENC-177 (§6.55): l'aspecte de tota la pàgina; només les opcions del club. editor-web.js el pinta a la vista prèvia i el desa; sense JavaScript, el botó. #}
+  <section class="targeta" data-tros="aspecte" aria-labelledby="titol-aspecte">
+    <h2 id="titol-aspecte">{% translate "Aspecte de la pàgina" %}</h2>
+    <p class="ajuda">{% translate "Val per a tota la pàgina i no canvia cap text. El públic el veu quan es publica, i «Desfés» el torna enrere." %}</p>
+    <form class="formulari" data-aspecte data-sense-recarregar method="post" action="{{ action_url }}">
+      {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="action" value="look"><input type="hidden" name="index" value="{{ selected|default_if_none:'-1' }}">
+      {% for group in look_options %}
+        <fieldset class="aspecte-grup">
+          <legend>{{ group.label }}</legend>
+          <div class="aspecte-opcions">
+            {% for option in group.options %}
+              <label class="aspecte-opcio">
+                <input class="visualment-amagat" type="radio" name="{{ group.name }}" id="aspecte-{{ group.name }}-{{ option.value }}" value="{{ option.value }}"{% if group.name == "accent" and option.value == look.accent or group.name == "font_pair" and option.value == look.font_pair or group.name == "corners" and option.value == look.corners %} checked{% endif %}>
+                <span class="aspecte-targeta">
+                  {% if group.name == "accent" %}<span class="aspecte-mostra es-color pagina-accent-{{ option.value }}" aria-hidden="true"></span>
+                  {% elif group.name == "font_pair" %}<span class="aspecte-mostra es-lletra pagina-lletra-{{ option.value }}" aria-hidden="true">Aa</span>
+                  {% else %}<span class="aspecte-mostra es-canto pagina-cantons-{{ option.value }}" aria-hidden="true"></span>{% endif %}
+                  <span>{{ option.label }}</span>
+                </span>
+              </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+      {% endfor %}
+      <noscript><div class="accions"><button class="boto" type="submit">{% translate "Desa l'aspecte" %}</button></div></noscript>
+    </form>
   </section>
 {% endif %}
 {% if not tros or tros == "publicar" %}

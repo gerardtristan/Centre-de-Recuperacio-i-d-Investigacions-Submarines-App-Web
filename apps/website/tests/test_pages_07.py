@@ -77,7 +77,7 @@ def test_versions_are_append_only_in_the_orm_and_the_database(page, editor):
 
 @pytest.mark.parametrize(
     "fields",
-    [{"template": "revista"}, {"accent": "vermell"}, {"slug": "en-construccio"}, {"slug": "No!"}],
+    [{"template": "revista"}, {"slug": "en-construccio"}, {"slug": "No!"}],
 )
 def test_ca_m07_19_out_of_list_or_existing_route_is_rejected(editor, fields):
     with pytest.raises(ValidationError):

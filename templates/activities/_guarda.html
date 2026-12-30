@@ -1,0 +1,3 @@
+{% load i18n %}
+{# ENC-167 (RN-M02-72): guardar o treure `activity`. `saved`: les que ja té guardades la persona. `from`: on es torna. #}
+<form method="post" action="{% url 'activities:save' activity.pk %}">{% csrf_token %}<input type="hidden" name="des_de" value="{{ from }}"><input type="hidden" name="accio" value="{% if activity.pk in saved %}treu{% else %}guarda{% endif %}"><button class="boto boto-petit" type="submit">{% if activity.pk in saved %}{% translate "Treu-la de les guardades" %}{% else %}{% translate "Guarda" %}{% endif %}<span class="visualment-amagat">: {{ activity.title }}</span></button></form>

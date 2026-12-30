@@ -10,9 +10,9 @@
    (blocs, bloc triat i biblioteca, en l'ordre del document) i fixa en baixar; l'última fila (1fr) s'endú
    l'alçada que sobra, perquè les targetes de l'esquerra no se separin. */
 @media (min-width: 1024px) {
-  .editor-partit { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto auto 1fr; }
+  .editor-partit { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto auto auto auto 1fr; }
   .editor-partit > .targeta { grid-column: 1; }
-  .editor-partit > .editor-previa { grid-column: 2; grid-row: 1 / 5; position: sticky; top: var(--e-4); }
+  .editor-partit > .editor-previa { grid-column: 2; grid-row: 1 / 6; position: sticky; top: var(--e-4); }
 }
 /* El marc de Probador amb la vista prèvia (T-DX-114). `editor-marc-vista` fa l'alçada visible (--alt) i talla;
    la finestra es pinta a l'amplada del dispositiu triat i s'escala per cabre a la columna (probador-previa.js
@@ -37,3 +37,104 @@
    premut es veu pel fons i per la marca, no només pel color. */
 .barra-format { margin: 0; padding: var(--e-2); inset-inline-end: var(--e-2); }
 .barra-format .boto[aria-pressed="true"] { background: var(--c-sistema); color: var(--c-sistema-fons); }
+
+/* ENC-160 (§6.54): el tauler per afegir blocs. S'obre creixent des del «+» (una vegada). */
+.tauler[open] { width: min(56rem, calc(100vw - 2 * var(--e-4))); animation: tauler-obre var(--m-entrada) var(--m-corba) both; }
+@keyframes tauler-obre { from { opacity: 0; scale: .92; translate: 0 calc(-1 * var(--e-3)); } }
+@media (max-width: 599.98px) { .tauler[open] { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: var(--r-xl) var(--r-xl) 0 0; } }
+.tauler .dialeg-cos { display: grid; gap: var(--e-2); padding: var(--e-4); }
+.tauler-cap h2 { margin: 0; font-size: var(--t-xl); }
+.tauler-cerca { position: relative; margin: 0; }
+.tauler-cerca .icona { position: absolute; inset-inline-start: var(--e-3); inset-block-start: 50%; translate: 0 -50%; color: var(--c-text-2); pointer-events: none; }
+.tauler .tauler-cerca input { padding-inline-start: var(--e-7); }
+.tauler-cap { display: flex; align-items: center; justify-content: space-between; gap: var(--e-3); }
+.tauler-cap form, .tauler form { margin: 0; }
+.tauler .camp input { inline-size: 100%; }
+.tauler-grup { display: grid; gap: var(--e-1); min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.tauler-grup legend { padding: 0; margin-block-end: var(--e-1); font-weight: var(--p-semi); font-size: var(--t-s); }
+.tauler-rajoles, .tauler-seccions { display: grid; gap: var(--e-2); grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); }
+.tauler-seccions { grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); }
+.tauler-rajola, .tauler-seccio {
+  display: grid; justify-items: center; align-content: center; gap: var(--e-1); min-block-size: var(--e-8);
+  padding: var(--e-1) var(--e-2); border: 0; border-radius: var(--r-l); background: var(--c-superficie-2);
+  color: var(--c-text); font: var(--p-semi) var(--t-s) var(--f-text); text-align: center; cursor: pointer;
+}
+.tauler-rajola .icona { inline-size: var(--e-5); block-size: var(--e-5); }
+.tauler-rajola:hover, .tauler-seccio:hover { background: var(--c-superficie-flotant); box-shadow: inset 0 0 0 var(--v-fina) var(--c-linia-forta); }
+.tauler-rajola:focus-visible, .tauler-seccio:focus-visible { outline: var(--v-focus) solid var(--c-focus); outline-offset: var(--v-fina); }
+.tauler-rajola[hidden], .tauler-seccio[hidden], .tauler-grup[hidden] { display: none; }
+/* Les miniatures de les seccions, només formes. */
+.tauler-miniatura { display: grid; gap: var(--e-1); inline-size: 100%; block-size: var(--e-7); padding: var(--e-2); border-radius: var(--r-m); background: var(--c-fons); }
+.tauler-miniatura i { display: block; border-radius: var(--r-s); background: var(--c-linia-forta); }
+.tauler-miniatura.es-foto-text { grid-template-columns: 1fr 1fr; }
+.tauler-miniatura.es-foto-text i:last-child { background: repeating-linear-gradient(var(--c-linia-forta) 0 var(--e-1), transparent var(--e-1) var(--e-3)); }
+.tauler-miniatura.es-targetes { grid-template-columns: repeat(3, 1fr); }
+.tauler-miniatura.es-crida { place-items: center; background: var(--c-lateral-fons); }
+.tauler-miniatura.es-crida i { inline-size: 50%; block-size: var(--e-3); background: var(--c-accent); }
+/* ENC-177 (§6.55): l'aspecte de tota la pàgina, en targetes amb mostra */
+.aspecte-grup { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.aspecte-grup legend { padding: 0; margin-block-end: var(--e-2); font-weight: var(--p-semi); font-size: var(--t-s); }
+.aspecte-opcions { display: grid; gap: var(--e-2); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.aspecte-opcio { cursor: pointer; }
+.aspecte-targeta {
+  display: grid; justify-items: center; align-content: start; gap: var(--e-1); block-size: 100%; padding: var(--e-2);
+  border: var(--v-plena) solid transparent; border-radius: var(--r-l); background: var(--c-superficie-2);
+  font-size: var(--t-s); text-align: center; transition: border-color var(--m-rapid) var(--m-corba);
+}
+.aspecte-opcio input:checked + .aspecte-targeta { border-color: var(--c-accent-vora); font-weight: var(--p-semi); }
+.aspecte-opcio input:focus-visible + .aspecte-targeta { outline: var(--v-focus) solid var(--c-focus); outline-offset: var(--v-fina); }
+.aspecte-mostra { display: grid; place-items: center; inline-size: 100%; block-size: var(--e-7); }
+.aspecte-mostra.es-color { border-radius: var(--r-m); }
+.aspecte-mostra.es-color.pagina-accent-accent { background: var(--c-accent); }
+.aspecte-mostra.es-color.pagina-accent-mari { background: var(--c-mari); }
+.aspecte-mostra.es-color.pagina-accent-info { background: var(--c-info-fons); }
+.aspecte-mostra.es-lletra { font-family: var(--f-titol); font-size: var(--t-2xl); font-weight: var(--p-negreta); }
+.aspecte-mostra.es-lletra.pagina-lletra-bitacola { font-weight: var(--p-mitja); }
+.aspecte-mostra.es-canto { inline-size: var(--e-8); border: var(--v-plena) solid var(--c-text-2); border-radius: var(--r-l); }
+/* ENC-177 (Reflujo, §6.55): el regle d'amplada i la vora que s'estira */
+.regle { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--e-1) var(--e-3); margin-block-end: var(--e-3); }
+.regle label { font-weight: var(--p-semi); font-size: var(--t-s); }
+.regle output { justify-self: end; font-size: var(--t-s); font-variant-numeric: tabular-nums; color: var(--c-text-2); }
+.regle input { grid-column: 1 / -1; inline-size: 100%; min-block-size: var(--tactil-minim); accent-color: var(--c-mari); }
+/* Les marques, on canvia la composició: (600 - 320) / 960 i (1024 - 320) / 960 */
+.regle-marques { grid-column: 1 / -1; position: relative; block-size: var(--e-4); font-size: var(--t-xs); color: var(--c-text-2); }
+.regle-marques > span { position: absolute; translate: -50% 0; }
+.regle-600 { inset-inline-start: 29%; }
+.regle-1024 { inset-inline-start: 73%; }
+.editor-marc-vista { position: relative; }
+.editor-marc-nansa {
+  position: absolute; z-index: 2; inset-block: 0; inset-inline-start: var(--probador-vora, 100%); translate: -100% 0;
+  inline-size: var(--e-4); cursor: ew-resize; touch-action: none;
+}
+.editor-marc-nansa::after { content: ""; position: absolute; inset-block-start: 50%; inset-inline-end: var(--e-1); inline-size: var(--e-1); block-size: var(--e-8); translate: 0 -50%; border-radius: var(--r-pastilla); background: var(--c-linia-forta); }
+.editor-marc-nansa:hover::after { background: var(--c-mari); }
+.editor-marc-vista[data-anima] .editor-marc-finestra { transition: inline-size var(--m-entrada) var(--m-corba), block-size var(--m-entrada) var(--m-corba), transform var(--m-entrada) var(--m-corba); }
+/* ENC-177 (Probador, §6.55): les plantilles en miniatura (la pàgina a 1280 px, encongida al 15 %) */
+.plantilles { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+.plantilles legend { padding: 0; margin-block-end: var(--e-2); font-weight: var(--p-semi); }
+.plantilles-reixa { display: grid; grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); gap: var(--e-4); }
+.plantilla { display: grid; gap: var(--e-1); justify-items: start; }
+.plantilla-tria { display: grid; grid-template-columns: auto 1fr; gap: var(--e-2); align-items: center; cursor: pointer; }
+.plantilla-miniatura {
+  grid-column: 1 / -1; grid-row: 1; inline-size: 12rem; block-size: 9rem; overflow: hidden; border-radius: var(--r-m);
+  border: var(--v-plena) solid var(--c-linia-forta); background: var(--c-fons); transition: scale var(--m-rapid) var(--m-corba);
+}
+.plantilla-miniatura iframe { inline-size: 1280px; block-size: 960px; border: 0; transform: scale(.15); transform-origin: top left; pointer-events: none; }
+.plantilla-tria input { margin: 0; accent-color: var(--c-mari); }
+.plantilla-tria:hover .plantilla-miniatura { scale: 1.03; }
+.plantilla-tria:has(input:checked) .plantilla-miniatura { border-color: var(--c-accent-vora); }
+@media (max-width: 599.98px) { /* dues columnes al mòbil: miniatura més petita (la mateixa pàgina, més encongida) */
+  .plantilles-reixa { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--e-3); }
+  .plantilla-miniatura { inline-size: 9rem; block-size: 6.75rem; }
+  .plantilla-miniatura iframe { transform: scale(.1125); }
+}
+.plantilla-dialeg[open] { inline-size: min(64rem, calc(100vw - 2 * var(--e-4))); max-inline-size: none; }
+.plantilla-dialeg .dialeg-cos { display: grid; gap: var(--e-3); padding: var(--e-4); }
+.plantilla-dialeg h2 { margin: 0; font-size: var(--t-xl); }
+.plantilla-dialeg iframe { inline-size: 100%; block-size: 65vh; border: var(--v-fina) solid var(--c-linia); border-radius: var(--r-m); background: var(--c-fons); }
+.plantilla-dialeg .accions { justify-content: flex-end; margin: 0; }
+/* ENC-177: les mostres de Reflujo i Probador a la comparació de recursos */
+.reflujo-mostra { display: flex; flex-wrap: wrap; gap: var(--e-3); inline-size: 100%; transition: inline-size var(--m-entrada) var(--m-corba); }
+.reflujo-mostra > span { flex: 1 1 10rem; margin: 0; }
+.reflujo-tria:has(input[value="estret"]:checked) ~ .reflujo-mostra { inline-size: 40%; }
+.probador-mostra { inline-size: 6rem; block-size: 4.5rem; object-fit: cover; border-radius: var(--r-m); }

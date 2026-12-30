@@ -1,0 +1,57 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-176 (WP1a; RN-M07-30): el mapa de la web en dues taules, la informació sencera del dibuix. Plantilla mínima: les targetes i els cables els hi posa DISSENY, que els pot llegir dels `data-…` de les files. El servidor decideix què veu cada compte (`link_map`): d'una pàgina que no és seva, només el que ja és públic. Cap enllaç de fora no es visita. #}
+{% block title %}{% translate "Mapa de pàgines" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio"><a href="{% url 'administration:website_pages' %}">{% translate "Pàgines" %}</a></p>
+    <h1>{% translate "Mapa de pàgines" %}</h1>
+    <p class="text-2">{% translate "Què porta a què: el que veu el públic i el que hi ha als esborranys." %}</p>
+  </header>
+  {% for message in messages %}
+    {% if message.level_tag == "error" %}<div class="avis avis-error" role="alert">{{ message }}</div>
+    {% else %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endif %}
+  {% endfor %}
+  {% if broken %}<div class="avis avis-avis" role="status">{% blocktranslate count n=broken %}{{ n }} enllaç no porta a cap pàgina que es vegi.{% plural %}{{ n }} enllaços no porten a cap pàgina que es vegi.{% endblocktranslate %}</div>{% endif %}
+  <section class="targeta" aria-labelledby="titol-pagines">
+    <h2 id="titol-pagines">{% translate "Pàgines" %}</h2>
+    <table class="taula">
+      <caption>{% blocktranslate count n=external %}{{ n }} enllaç porta fora de la web. No s'ha comprovat.{% plural %}{{ n }} enllaços porten fora de la web. No s'han comprovat.{% endblocktranslate %}</caption>
+      <thead><tr><th scope="col">{% translate "Pàgina" %}</th><th scope="col">{% translate "Estat" %}</th><th scope="col">{% translate "Hi porten" %}</th><th scope="col">{% translate "En surten" %}</th><th scope="col">{% translate "Cap a fora" %}</th>{% if can_menu %}<th scope="col">{% translate "Menú" %}</th>{% endif %}</tr></thead>
+      <tbody>
+        {% for card in cards %}
+          <tr data-targeta="{{ card.key }}"{% if card.alone %} data-sola{% endif %}{% if card.position %} data-x="{{ card.position.0 }}" data-y="{{ card.position.1 }}"{% endif %}>
+            <th scope="row" class="cel-nom">{% if card.editable %}<a href="{% url 'administration:website_page_editor' card.page.pk %}">{{ card.title }}</a>{% else %}{{ card.title }}{% endif %}{% if card.page %} <span class="codi">/{{ card.page.slug }}/</span>{% endif %}</th>
+            <td data-etiqueta="{% translate 'Estat' %}">{% if not card.page %}—{% elif card.page.status == "published" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ card.page.get_status_display }}</span>{% elif card.page.status == "retired" %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {{ card.page.get_status_display }}</span>{% else %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {{ card.page.get_status_display }}</span>{% endif %}{% if card.alone %} <span class="estat estat-neutre">{% translate "Ningú no hi arriba" %}</span>{% endif %}</td>
+            <td data-etiqueta="{% translate 'Hi porten' %}">{% if card.page %}{{ card.inbound|length }}{% else %}—{% endif %}</td>
+            <td data-etiqueta="{% translate 'En surten' %}">{{ card.links|length }}</td>
+            <td data-etiqueta="{% translate 'Cap a fora' %}">{{ card.external }}</td>
+            {% if can_menu %}<td data-etiqueta="{% translate 'Menú' %}">{% if not card.page or card.page.status == "retired" %}—{% elif card.in_menu %}{% translate "Ja hi és" %}{% else %}<form method="post" action="{% url 'administration:website_map_menu' %}">{% csrf_token %}<input type="hidden" name="page" value="{{ card.page.pk }}"><button class="boto boto-petit" type="submit">{% translate "Afegeix al menú" %}<span class="visualment-amagat">: {{ card.title }}</span></button></form>{% endif %}</td>{% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+  <section class="targeta" aria-labelledby="titol-enllacos">
+    <h2 id="titol-enllacos">{% translate "Enllaços" %}</h2>
+    <table class="taula">
+      <thead><tr><th scope="col">{% translate "Des de" %}</th><th scope="col">{% translate "Enllaç" %}</th><th scope="col">{% translate "Cap a" %}</th><th scope="col">{% translate "Estat" %}</th><th scope="col">{% translate "Canvia on porta" %}</th></tr></thead>
+      <tbody>
+        {% for source, link, target in rows %}
+          <tr data-de="{{ source.key }}" data-a="{{ link.target }}" data-estat="{{ link.status }}"{% if link.live %} data-publicat{% endif %}{% if link.draft %} data-esborrany{% endif %}>
+            <th scope="row" class="cel-nom">{% if link.place and source.editable %}<a href="{% url 'administration:website_page_editor' source.page.pk %}?bloc={{ link.place }}">{{ source.title }}</a>{% else %}{{ source.title }}{% endif %}</th>
+            <td data-etiqueta="{% translate 'Enllaç' %}">{{ link.label|default:"—" }}{% if link.shared %} <span class="estat estat-neutre">{% translate "Bloc compartit" %}</span>{% endif %}</td>
+            <td data-etiqueta="{% translate 'Cap a' %}">{% if target %}{{ target.title }} {% endif %}<span class="codi">{{ link.url }}</span></td>
+            <td data-etiqueta="{% translate 'Estat' %}">{% if link.status == "ok" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Hi porta" %}</span>{% else %}<span class="estat estat-error"><span aria-hidden="true">!</span> {% if link.status == "retired" %}{% translate "Pàgina retirada" %}{% elif link.status == "unpublished" %}{% translate "Encara no és publicada" %}{% elif link.status == "empty" %}{% translate "Sense destinació" %}{% elif link.status == "off" %}{% translate "Pantalla apagada" %}{% else %}{% translate "Enllaç trencat" %}{% endif %}</span>{% endif %}{% if not link.live and source.page %} <span class="estat estat-info">{% translate "Només a l'esborrany" %}</span>{% elif not link.live %} <span class="estat estat-neutre">{% translate "La web no l'ensenya" %}</span>{% elif not link.draft %} <span class="estat estat-info">{% translate "Es traurà quan es publiqui l'esborrany" %}</span>{% endif %}</td>
+            <td data-etiqueta="{% translate 'Canvia on porta' %}">{% if link.field and source.editable %}<form method="post" action="{% url 'administration:website_map_button' source.page.pk %}">{% csrf_token %}<input type="hidden" name="place" value="{{ link.place }}"><input type="hidden" name="field" value="{{ link.field }}"><input type="hidden" name="revision" value="{{ source.revision }}"><div class="camp"><input type="text" name="to" list="destinacions" value="{{ link.url }}" aria-label="{% blocktranslate with label=link.label title=source.title %}On porta «{{ label }}», de «{{ title }}»{% endblocktranslate %}" autocomplete="off" required></div><button class="boto boto-petit" type="submit">{% translate "Canvia" %}<span class="visualment-amagat">: {{ link.label }}</span></button></form>{% else %}—{% endif %}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5">{% translate "Encara no hi ha cap enllaç." %}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <datalist id="destinacions">{% for card in cards %}{% if card.page and card.page.status != "retired" %}<option value="/{{ card.page.slug }}/">{{ card.title }}</option>{% endif %}{% endfor %}</datalist>
+    <p class="ajuda">{% translate "El canvi queda a l'esborrany de la pàgina, i s'ha de publicar. El text del botó no canvia. Un enllaç dins d'un text o d'un bloc compartit es canvia a l'editor." %}</p>
+  </section>
+  {% if placed %}<form class="accions" method="post" action="{% url 'administration:website_map_place' %}">{% csrf_token %}<button class="boto boto-text" type="submit" name="reset" value="1">{% translate "Torna a col·locar les targetes" %}</button></form>{% endif %}
+{% endblock %}
