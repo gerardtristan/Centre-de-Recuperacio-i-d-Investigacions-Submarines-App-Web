@@ -1266,3 +1266,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-156](ENC-156.md) | Fixar pestanyes, enrere i endavant, reobrir i tancar-les totes | 30/12/2026 14:08 | 30a5ee031 | 7 de navegador, en local | [A comprovar] |
 | [ENC-150 i 151 (retocs)](ENC-151r.md) | La finestra del material i el preu bloquejat | 30/12/2026 14:53 | dc98ebf60 | les de navegador del material i del diàleg, en local | [A comprovar] |
 | [ENC-166 (a)](ENC-166a.md) | Finances per àmbit: ingressos, costos i benefici del que es tria | 30/12/2026 17:02 | 1a9b474bf | 398 unitàries i 1 de navegador, en local | [A comprovar] |
+| [ENC-166 (b)](ENC-166b.md) | Pendents per antiguitat: el que es deu, per trams de dies | 30/12/2026 17:13 | 8cdd4576e | 1.023 unitàries i 2 de navegador, en local | [A comprovar] |
