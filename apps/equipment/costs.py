@@ -108,6 +108,7 @@ def forecast_material_cost(activity) -> MaterialForecast:
     """RN-M09-06. Per a cada unitat, una sola font: la que ja té assignada o, si no, el que ha dit
     que necessita. Un obligatori sense resposta compta com si el necessités (P-1365).
 
+    - De qui ja en té prou (`EquipmentNeed.enough`, P-1358), només el que té assignat.
     - Sense cap inscripció, els obligatoris per les places (`places_if_full`).
     - En un curs, el que s'assigna per a una sessió no treu el que s'havia demanat per a tot el
       curs: compta el més alt dels dos (P-1368). Una peça assignada per a tot el curs sí que el
@@ -146,14 +147,14 @@ def forecast_material_cost(activity) -> MaterialForecast:
         alive = Enrolment.objects.filter(activity=activity, status__in=ALIVE)
         people = list(alive.values_list("pk", flat=True))
         said = {
-            (need.enrolment_id, need.equipment_type_id): need.brings_own
+            (need.enrolment_id, need.equipment_type_id): need.brings_own or need.enough
             for need in EquipmentNeed.objects.filter(enrolment__in=people)
         }
         unanswered = [
             (who, pk) for who in people for pk in required
             if (who, pk) not in said.keys() | answered
         ]  # fmt: skip
-        wanted = {key for key, own in said.items() if not own}
+        wanted = {key for key, no_more in said.items() if not no_more}
         wanted |= {(who, pk) for who in people for pk in required if (who, pk) not in said}
         for who, pk in wanted - carried:
             quantity = lines[pk].quantity_per_participant if pk in lines else 1

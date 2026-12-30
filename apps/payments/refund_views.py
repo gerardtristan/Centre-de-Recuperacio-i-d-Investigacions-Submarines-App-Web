@@ -6,12 +6,12 @@ formulari i passa pels dos passos (tornar-lo a enviar no fa una segona devoluci�
 Tot el que fa sortir diners demana un codi TOTP nou, comprovat abans de cridar cap servei (decisió
 096): «Sí, torna els diners» i «Fes la devolució». Cancel·lar una inscripció o una llicència només
 en crea la proposta i no el demana; descartar i anul·lar un càrrec, tampoc.
-«Devolucions» llista les propostes del 02 i del 06, les devolucions pendents i els càrrecs que ja
-no s'han de pagar, amb el servei comú de llistats (ENC-121; el POST només porta la cerca); «Fes la
-devolució» i «Descarta» van als serveis de cada mòdul, que tornen a comprovar permisos (AC18,
-LC7, B5) i regles. Les rutes demanen B5 amb edició; sense, «no trobat». El pagador només surt
-amb P4 (P-247). Abans d'encendre-ho a producció: P-229 i P-251. No crida la factura
-rectificativa (D-47: la facturació és apagada)."""
+«Devolucions» llista les propostes del 02 i del 06, les devolucions pendents, els càrrecs que ja
+no s'han de pagar i els del material d'una inscripció cancel·lada, amb el servei comú de llistats
+(ENC-121; el POST només porta la cerca); «Fes la devolució» i «Descarta» van als serveis de cada
+mòdul, que tornen a comprovar permisos (AC18, LC7, B5) i regles. Les rutes demanen B5 amb edició;
+sense, «no trobat». El pagador només surt amb P4 (P-247). Abans d'encendre-ho a producció: P-229 i
+P-251. No crida la factura rectificativa (D-47: la facturació és apagada)."""
 
 from operator import attrgetter
 from uuid import uuid4
@@ -39,6 +39,7 @@ from apps.core.models import Charge, Payment, validate_cents
 from apps.core.money import EuroField
 from apps.core.permissions import has_perm, permission_required
 from apps.core.views.roles import CODE_USED, ConfirmForm
+from apps.equipment import rental_charges
 from apps.licences import services as licences
 from apps.licences.models import LicenceRefundProposal
 from apps.members.physical_cards import concept_field
@@ -64,6 +65,10 @@ KINDS = {  # tipus de la ruta → (model, estat obert, etiqueta, el càrrec)
     "carrec": (  # P-1258: no torna diners; es casa amb la transferència bona o s'anul·la
         Charge, Charge.Status.PENDING, _("Càrrec que ja no s'ha de pagar"), lambda charge: charge,
     ),
+    "material": (  # P-1396: encara es pot pagar; el tresorer decideix si l'anul·la
+        Charge, Charge.Status.PENDING, _("Material d'una inscripció cancel·lada"),
+        lambda charge: charge,
+    ),
     "reforc": (  # P-1256: no surt a la llista; s'hi arriba des del marge de l'activitat
         Charge, Charge.Status.PENDING, _("Càrrec de reforç sense pagar"), lambda charge: charge,
     ),
@@ -73,9 +78,11 @@ LISTED = {  # el que surt a «Devolucions»: el camí del càrrec de cada tipus
     "llicencia": "licence__charge__",
     "pendent": "payment__charge__",
     "carrec": "",
+    "material": "",
 }
 VOID_WHY = {
     "carrec": _("El pagament s'ha desfet i allò que pagava ja és cancel·lat."),
+    "material": _("La inscripció s'ha cancel·lat i el material ja s'havia lliurat."),
     "reforc": _("L'alumne no l'ha pagat."),
 }
 REASON_HELP = _(
@@ -87,6 +94,8 @@ def waiting(kind):
     """Les files de «Devolucions» d'un tipus: les que encara esperen una decisió."""
     if kind == "carrec":
         return refunds.charges_to_void()
+    if kind == "material":
+        return refunds.idle(rental_charges.left_by_ended())
     if kind == "reforc":
         return reinforcement.unpaid_charges()
     model, status, _label, _charge = KINDS[kind]
@@ -231,12 +240,12 @@ class RefundFilterForm(ListingForm):
     )
 
 
-# El tipus desempata: la mateixa clau pot sortir a més d'una de les quatre taules.
+# El tipus desempata: la mateixa clau pot sortir a més d'una de les taules.
 REFUND_ORDERS = {"data": ["created_at", "tipus"], "import": ["amount_cents", "tipus"]}
 
 
 def _found(data, *, names, references):
-    """Les files dels filtres, de les quatre taules juntes: el tipus, la clau i el que ordena. El
+    """Les files dels filtres, de totes les taules juntes: el tipus, la clau i el que ordena. El
     nom del pagador i el número d'un carnet físic (P-1295) només es busquen amb P4; la referència
     d'una transferència, amb T1."""
     found = []
@@ -273,7 +282,7 @@ def _rows(page, names):
 @require_http_methods(["GET", "POST"])  # el POST només porta la cerca (ENC-121)
 def refunds_view(request):
     """La llista «Devolucions» (ENC-002 b): propostes, devolucions pendents i càrrecs que ja no
-    s'han de pagar (P-1258)."""
+    s'han de pagar (P-1258) o del material d'una inscripció cancel·lada (P-1396)."""
     names = has_perm(request.user, NAMES)
     form = RefundFilterForm(
         request,
@@ -333,7 +342,8 @@ def _identity(kind, obj) -> dict:
 @require_http_methods(["GET", "POST"])
 def refund_decision_view(request, kind, pk):
     """«Fes la devolució» o «Descarta» d'una proposta o d'una devolució pendent, o «Anul·la» d'un
-    càrrec que ja no s'ha de pagar (P-1258) o d'un reforç sense pagar (P-1256)."""
+    càrrec que ja no s'ha de pagar (P-1258), d'un reforç sense pagar (P-1256) o del material d'una
+    inscripció cancel·lada (P-1396)."""
     if kind not in KINDS:
         raise Http404
     action = request.POST.get("accio")

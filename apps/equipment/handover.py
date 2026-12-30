@@ -89,9 +89,13 @@ def give_back(assignment, *, by, to_review=False, note="", now=None) -> Equipmen
     return row
 
 
+@transaction.atomic
 def mark_not_used(assignment, *, by) -> EquipmentAssignment:
-    """No s'ha fet servir (P-M03-E pas 1; MT10)."""
-    return _move(assignment, S.NOT_USED, by=by, code=ACTUAL)
+    """No s'ha fet servir (P-M03-E pas 1; MT10), i no es desfà. Una peça del club ja no es paga: el
+    càrrec s'anul·la o, si és pagat, se'n proposa la devolució (P-1390). El lloguer, igualment."""
+    row = _move(assignment, S.NOT_USED, by=by, code=ACTUAL)
+    rental_charges.void_for(row, _("El material no s'ha fet servir."), by=by)
+    return row
 
 
 @transaction.atomic

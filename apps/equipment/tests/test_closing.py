@@ -45,10 +45,12 @@ def test_unassigned_needs_and_unsent_rental_lists_are_pending(manager, keeper): 
     EquipmentNeed.objects.create(enrolment=row, equipment_type=kind("Aletes"), brings_own=True)
     rentals.generate(activity, DiveCentre.objects.create(name="Centre A"), by=keeper)
     assert closing.pending_reasons(activity) == [
-        "Hi ha 1 necessitat de material sense assignar.",
+        "Hi ha 1 necessitat de material sense totes les unitats assignades.",
         "Hi ha 1 llista de lloguer sense enviar.",
     ]
     handover.mark_not_used(assignments.assign_club(row, jacket(keeper), by=keeper), by=keeper)
+    # Una vegada feta, el que no es va fer servir és la quantitat real i no falta (MT10).
+    opened(activity, Activity.Status.DONE)
     assert closing.pending_reasons(activity) == ["Hi ha 1 llista de lloguer sense enviar."]
 
 

@@ -46,6 +46,7 @@ from . import (
     need_changes,
     needs,
     prices,
+    rental_charges,
     rentals,
     views_prices,
 )
@@ -351,6 +352,23 @@ def _change_need(request, cell, form) -> int | None:
     return enrolment.pk
 
 
+def _mark_enough(request, cell) -> int | None:
+    """«No li cal res més» i «Torna-ho a comptar» (P-1358). El servei torna a comprovar MT6."""
+    if cell is None or request.POST.get("prou") not in ("0", "1"):
+        return None
+    enrolment, enough = cell["enrolment"], request.POST["prou"] == "1"
+    try:
+        need_changes.mark_enough(enrolment, cell["type"], enough, by=request.user, request=request)
+    except ValidationError as error:
+        messages.error(request, " ".join(error.messages))
+    else:
+        done = (
+            _("Marcat: no li cal res més.") if enough else _("Torna a comptar tot el que demana.")
+        )
+        messages.success(request, done)
+    return enrolment.pk
+
+
 def _cell(request, material):
     """La cel·la de `?casella=<inscripció>-<tipus>`; si no és a la graella, «no trobat»."""
     key = request.GET.get("casella")
@@ -437,7 +455,8 @@ def activity_assignments_view(request, activity_id):
         need_form = _need_form(cell, post if post and "vist" in post else None)
     if post is not None:
         # Els serveis tornen a comprovar MT6, MT6b i MT10 per objecte: sense, «no trobat».
-        done = _act(request, activity) or _change_need(request, cell, need_form)
+        done = _act(request, activity) or _mark_enough(request, cell)
+        done = done or _change_need(request, cell, need_form)
         if done or (done := _assign(request, activity, form)):
             return _back(activity, done)
     context = {
@@ -457,17 +476,13 @@ def activity_assignments_view(request, activity_id):
     if cell:
         context["can_add"] = confirmed_one and cell["type"].active
         context |= {"need_form": need_form, "need_seen": _need_seen(cell)}
+        # P-1358: només a qui li falta alguna cosa, o per desfer-ho.
+        enough = bool(cell["need"] and cell["need"].enough)
+        if can_assign and confirmed_one and (cell["state"] == grid.MISSING or enough):
+            context |= {"can_mark_enough": bulk.allowed(activity), "enough": enough}
         return render(request, "equipment/activity_assignments_cell.html", context)
     actions = []
-    if (
-        can_assign
-        and bulk.allowed(activity)
-        and any(
-            cell["state"] == grid.MISSING
-            for person in material["people"]
-            for cell in person["cells"]
-        )
-    ):
+    if can_assign and bulk.allowed(activity) and grid.missing(material):
         actions = [
             {"text": text, "url": f"?bloc={action}", "dialeg": True}
             for action, text in (
@@ -484,6 +499,7 @@ def activity_assignments_view(request, activity_id):
         )
     context["can_open"] = bool(material["types"] and material["people"] and (form or can_mark))
     context["graella"] = {**grid.piece(material, can_assign), "accions": actions}
+    context["club_included"] = rental_charges.club_included(activity)  # P-1371
     context["type_label"] = traits.label(activity)
     context["tabs"] = tabs.of(request.user, activity, "equipment_activity_assignments")
     return render(request, "equipment/activity_assignments.html", context)

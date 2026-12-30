@@ -184,6 +184,17 @@ opcions:
     perque: >-
       Els documents d'abans no en tenen cap i potser algun és d'un projecte. És una pantalla petita, sense cap dada nova.
     data: 2026-12-30
+  P-1352:
+    opcions:
+      A: "Sí: compta la classe on en té més. Una classe sense material no impedeix tancar el curs."
+      B: "No: n'ha de tenir totes les unitats a cada classe, o cal marcar «No li cal res més»."
+      C: "Només avisa de les classes sense material, sense impedir el tancament."
+    recomanada: A
+    perque: >-
+      No totes les classes fan servir el mateix material, i la plataforma no sap quines: amb la B caldria
+      marcar-ho a gairebé cada curs. És el que es feia fins ara. Amb un preu inclòs al curs (P-1371), cap
+      diner no en depèn.
+    data: 2026-12-30
 
 noves:
   P-444:
