@@ -1,12 +1,11 @@
 """Solapas, la barra de pestanyes de tota l'administració (T-DX-07, ENC-155; §6.11; RN-M01-110).
 
 El menú canvia la pestanya on ets; una fitxa n'obre una de nova o salta a la que hi ha; «+» obre
-l'inici. Al navegador només hi ha adreces: els noms els dona el servidor cada cop (aquí, simulat) i
-el que ja no es pot obrir perd la pestanya. En tornar-hi, la pantalla és al mateix punt.
+l'inici. Al navegador només hi ha adreces: els noms els dona el servidor cada cop i el que ja no es
+pot obrir perd la pestanya. En tornar-hi, la pantalla és al mateix punt.
 """
 
 import json
-from urllib.parse import parse_qs
 
 import pytest
 from django.conf import settings
@@ -17,7 +16,7 @@ from .conftest import login_admin
 pytestmark = pytest.mark.e2e
 
 STORED = "sessionStorage.getItem('cris-solapes')"
-TITLES = "/titols-de-prova/"
+TITLES = "**/pestanyes/titols/"
 
 
 @pytest.fixture
@@ -32,30 +31,6 @@ def other(builder):
     )
 
 
-def fake_titles(page, names, denied=()):
-    """La vista dels títols és de l'altra meitat de l'ENC-155: aquí s'hi posa a mà, i la tira de
-    cada pàgina hi apunta."""
-
-    def point(route):
-        if route.request.resource_type != "document" or route.request.method != "GET":
-            return route.continue_()
-        response = route.fetch()
-        body = response.text().replace('data-titols=""', f'data-titols="{TITLES}"')
-        route.fulfill(response=response, body=body)
-
-    def answer(route):
-        urls = parse_qs(route.request.post_data)["url"]
-        tabs = [
-            {"url": url, "title": names.get(url.split("?")[0], "Una pantalla")}
-            for url in urls
-            if url.split("?")[0] not in denied
-        ]
-        route.fulfill(status=200, content_type="application/json", body=json.dumps({"tabs": tabs}))
-
-    page.route(f"**/{settings.ADMIN_URL_PATH}/**", point)
-    page.route(f"**{TITLES}", answer)
-
-
 def paths(member, other):
     base = f"/{settings.ADMIN_URL_PATH}/"
     return base, f"{base}socis/", f"{base}socis/{member.pk}/", f"{base}socis/{other.pk}/"
@@ -65,8 +40,8 @@ def names(member, other):
     _, lst, one, two = paths(member, other)
     return {
         lst: "Llistat de socis",
-        one: f"Soci {member.member_number} · Pere Prova Inventat de la Vall Fosca",
-        two: f"Soci {other.member_number} · Rita Prova Inventada",
+        one: f"Soci {member.member_number:04d} · {member.person}",
+        two: f"Soci {other.member_number:04d} · {other.person}",
     }
 
 
@@ -80,7 +55,6 @@ def test_tabs_for_every_screen_without_names_in_the_browser(
     home, lst, one, two = paths(member, other)
     titles = names(member, other)
     login_admin(page, live_server.url, secretary.login)
-    fake_titles(page, titles)
     page.goto(live_server.url + home)
     expect(tabs(page)).to_have_text(["Pàgina nova"])
 
@@ -142,11 +116,17 @@ def test_tabs_for_every_screen_without_names_in_the_browser(
 def test_going_back_to_a_tab_keeps_your_place_and_losing_permission_drops_it(
     page, live_server, secretary, member, other, page_checks
 ):
-    home, lst, one, two = paths(member, other)
-    titles = names(member, other)
+    _, lst, one, _ = paths(member, other)
     denied = []
     login_admin(page, live_server.url, secretary.login)
-    fake_titles(page, titles, denied)
+
+    def without_the_denied(route):
+        response = route.fetch()
+        answer = response.json()
+        answer["tabs"] = [tab for tab in answer["tabs"] if tab["url"] not in denied]
+        route.fulfill(response=response, body=json.dumps(answer))
+
+    page.route(TITLES, without_the_denied)
     filtered = f"{lst}?q=Prova"
     page.goto(live_server.url + filtered)
     page.set_viewport_size({"width": 1280, "height": 500})
@@ -175,7 +155,6 @@ def test_unsaved_changes_mark_the_tab_and_leaving_asks_first(
 ):
     _, _, one, _ = paths(member, other)
     login_admin(page, live_server.url, secretary.login)
-    fake_titles(page, names(member, other))
     page.goto(live_server.url + one)
     page.locator("summary", has_text="Revoca el carnet").click()
     page.get_by_label("Motiu de la revocació").fill("Motiu inventat")
@@ -186,7 +165,7 @@ def test_unsaved_changes_mark_the_tab_and_leaving_asks_first(
     ask = page.get_by_role("dialog", name="Vols tancar la pestanya?")
     expect(ask.get_by_role("button", name="Continua editant")).to_be_focused()
     ask.get_by_role("button", name="Continua editant").click()
-    expect(tabs(page)).to_have_count(1)
+    expect(tabs(page)).to_have_count(2)  # l'inici d'entrar i la fitxa
 
     # En marxar pel menú, avisa el navegador.
     asked = []
@@ -204,7 +183,6 @@ def test_at_390_a_button_with_the_number_opens_the_list(
     titles = names(member, other)
     page.set_viewport_size({"width": 390, "height": 900})
     login_admin(page, live_server.url, secretary.login)
-    fake_titles(page, titles)
     for path in (lst, one, two):
         page.goto(live_server.url + path)
     button = page.get_by_role("button", name="3 pestanyes obertes")
