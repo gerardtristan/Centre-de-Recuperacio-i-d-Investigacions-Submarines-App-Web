@@ -40,6 +40,11 @@ def text(response):
     return html.unescape(response.content.decode())
 
 
+def choices(page):
+    """El desplegable del projecte: el número d'un departament pot ser el mateix."""
+    return page.split('name="project"')[1].split("</select>")[0]
+
+
 def page_of(project):
     return reverse("administration:environmental_project", args=[project.pk])
 
@@ -51,8 +56,8 @@ def test_the_project_is_chosen_and_the_document_shows_in_both_places(
     manager, project, department, make_admin
 ):
     client = admin_client(manager)
-    assert f'value="{project.pk}" selected' in text(client.get(page_of(project)))  # ja triat
-    assert f'value="{project.pk}" selected' not in text(client.get(DOCUMENTS))
+    assert f'value="{project.pk}" selected' in choices(text(client.get(page_of(project))))
+    assert f'value="{project.pk}" selected' not in choices(text(client.get(DOCUMENTS)))
     assert post(client, department, project=project.pk).status_code == 303
     document = ResearchDocument.objects.get()
     assert (document.project, document.activity) == (project, None)
@@ -83,7 +88,7 @@ def test_a_finished_project_keeps_its_documents_and_takes_no_more(manager, proje
     catalogue.set_project_finished(project, True, by=manager)
     page = text(client.get(page_of(project)))
     assert ResearchDocument.objects.get().title in page and "ja és acabat" in page
-    assert f'value="{project.pk}"' not in page
+    assert f'value="{project.pk}"' not in choices(page)
     assert post(client, department, project=project.pk).status_code == 200
     project.refresh_from_db()
     with pytest.raises(ValidationError, match="acabat"):
