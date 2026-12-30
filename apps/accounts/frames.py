@@ -16,7 +16,7 @@ NEVER_ENTRIES = frozenset({
     "administration:permission_matrix",
 })  # fmt: skip
 # Pantalles soltes que pengen d'una altra entrada i toquen la seguretat d'un compte.
-NEVER_ROUTES = frozenset({"administration:member_totp_reset"})
+NEVER_ROUTES = frozenset({"administration:member_totp_reset", "administration:member_invite"})
 
 _ALLOWED = (
     frozenset(ACTIVITY_SCREENS)
