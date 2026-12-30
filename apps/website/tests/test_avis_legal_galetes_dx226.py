@@ -84,7 +84,7 @@ def test_the_cookie_policy_lists_what_the_scripts_really_keep_in_the_browser():
     ]
     kept = {key for s in scripts if "Storage.setItem(CLAU" in s
             for key in re.findall(r"var CLAU = '([^']+)'", s)}  # fmt: skip
-    assert sum(s.count("Storage.setItem(") for s in scripts) == len(kept) == 6
+    assert sum(s.count("Storage.setItem(") for s in scripts) == len(kept) == 7
     _page, text = page_text("politica-de-galetes")
     assert set(re.findall(r"\*\*(cris-[a-z-]+)\*\*", text)) == kept
     assert f"Dura {PERSONAL_IDLE_SECONDS // 86400} dies sense activitat" in text

@@ -55,6 +55,8 @@ ENTRIES = {
     ),
     # ENC-004 (§6.36): la safata d'avisos, amb el número d'avisos sense llegir del compte.
     "notices": ("core:notices", _("Avisos"), _("Avisos"), "list", None, ()),
+    # ENC-167: les activitats guardades (Marcador).
+    "saved": ("activities:saved", _("Activitats guardades"), _("Guardades"), "star", None, ()),
     "profile": (
         "members:profile",
         _("El meu perfil"),
@@ -134,7 +136,7 @@ ENTRIES = {
 
 MAIN = ("home", "activities", "card", "fees")
 GROUPS = (
-    (_("El meu compte"), "user", ("notices", "profile", "security")),
+    (_("El meu compte"), "user", ("notices", "saved", "profile", "security")),
     (_("Configuració"), "settings", ("fee_method", "mandate", "newsletter")),
     (_("Tràmits"), "file-signature", ("change_type", "leave")),
     (_("Documents"), "file-down", ("certifications", "invoices")),
