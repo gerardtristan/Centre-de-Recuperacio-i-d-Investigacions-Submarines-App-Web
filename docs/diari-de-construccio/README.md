@@ -1265,3 +1265,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-155](ENC-155.md) | Una barra de pestanyes per a tota l'administració | 30/12/2026 13:45 | a6ddb738d | les de navegador senceres, en local | [A comprovar] |
 | [ENC-156](ENC-156.md) | Fixar pestanyes, enrere i endavant, reobrir i tancar-les totes | 30/12/2026 14:08 | 30a5ee031 | 7 de navegador, en local | [A comprovar] |
 | [ENC-150 i 151 (retocs)](ENC-151r.md) | La finestra del material i el preu bloquejat | 30/12/2026 14:53 | dc98ebf60 | les de navegador del material i del diàleg, en local | [A comprovar] |
+| [ENC-168](ENC-168.md) | Les signatures de correu funcionen | 30/12/2026 16:47 | 1232ea84b | les de la pantalla, la comparació, les vistes prèvies i el menú, en local | [A comprovar] |
