@@ -22,6 +22,14 @@
         </form>
       </details>
     {% endif %}
+    {% if can_mark_enough %}{# P-1358 (RN-M03-13): sense totes les unitats, l'activitat no es pot tancar, tret que algú digui que no li calen. MT6. #}
+      <form method="post">
+        {% csrf_token %}
+        {% if cell.state == "missing" and cell.wanted > 1 %}<p>{% blocktranslate with have=cell.have wanted=cell.wanted %}En té {{ have }} de {{ wanted }}.{% endblocktranslate %}</p>{% endif %}
+        <p class="text-2">{% if enough %}{% translate "Ja no compta com a material pendent." %}{% else %}{% translate "Fins que no ho tingui tot, l'activitat no es pot tancar." %}{% endif %}</p>
+        <div class="accions"><button class="boto boto-petit" type="submit" name="prou" value="{% if enough %}0{% else %}1{% endif %}">{% if enough %}{% translate "Torna-ho a comptar" %}{% else %}{% translate "No li cal res més" %}{% endif %}</button></div>
+      </form>
+    {% endif %}
     {% for row in cell.rows %}
       <section class="targeta">
         <h2>{% if row.origin == "rented" %}{% translate "Del centre" %}{% else %}{{ row.get_origin_display }}{% endif %}</h2>

@@ -94,18 +94,15 @@ def allowed(activity) -> bool:
 
 def _missing(activity) -> list[Line]:
     refused, found = handover.refused(activity), []
-    for person in grid.build(activity, confirmed(activity))["people"]:
-        for cell in person["cells"]:
-            if cell["state"] != grid.MISSING:
-                continue
-            why, when = "", refused.get((cell["enrolment"].pk, cell["type"].pk))
-            if when and not any(row.counts and row.created_at > when for row in cell["rows"]):
-                why = _("ja no el volia")
-            elif not cell["type"].active:
-                why = _("aquest tipus de material està desactivat")
-            for _unit in range(cell["wanted"] - cell["have"]):
-                line = Line(cell["enrolment"], cell["type"], cell["need"], cell["wanted"], why=why)
-                found.append(line)
+    for cell in grid.missing(grid.build(activity, confirmed(activity))):
+        why, when = "", refused.get((cell["enrolment"].pk, cell["type"].pk))
+        if when and not any(row.counts and row.created_at > when for row in cell["rows"]):
+            why = _("ja no el volia")
+        elif not cell["type"].active:
+            why = _("aquest tipus de material està desactivat")
+        for _unit in range(cell["wanted"] - cell["have"]):
+            line = Line(cell["enrolment"], cell["type"], cell["need"], cell["wanted"], why=why)
+            found.append(line)
     return found
 
 

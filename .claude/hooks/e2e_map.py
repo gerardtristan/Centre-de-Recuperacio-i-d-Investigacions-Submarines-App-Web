@@ -135,6 +135,12 @@ MAP = {
         "apps/previews/screens/material_llista.py",
         "static/css/material.css",
     ),
+    "test_ho_porto_tot_enc180.py": (
+        "static/js/porto-tot.js",
+        "templates/core/inscripcio/_material_tria.html",
+        "templates/activities/member_enrol.html",
+        "templates/equipment/needs_change.html",
+    ),
     "test_material_enc150.py": (
         "templates/equipment/_graella_material.html",
         "templates/previews/material_graella.html",
@@ -711,6 +717,7 @@ MAP = {
     ),
     # ENC-151 (b): «Costos i preus»
     "test_material_preus.py": (
+        "apps/equipment/rental_charges.py",  # ENC-180 (c)
         "apps/equipment/prices.py",
         "apps/equipment/views_prices.py",
         "templates/equipment/activity_prices.html",
@@ -1129,6 +1136,7 @@ MAP = {
         "templates/members/_licence_records.html",
     ),
     "test_devolucions_enc002.py": (
+        "apps/equipment/rental_charges.py",  # ENC-180 (c)
         "apps/core/listing.py",
         "apps/payments/listings.py",
         "apps/payments/refund_views.py",

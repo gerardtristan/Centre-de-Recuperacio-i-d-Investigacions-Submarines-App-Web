@@ -190,8 +190,11 @@ def _club_cost(equipment_type, activity, session=None) -> int:
 def club_price(enrolment, equipment_type, session=None) -> int | None:
     """RN-M03-11 (ENC-151): el que pagaria el participant per una peça del club, i l'única manera
     de saber-ho. Els dies × el preu d'ús, de soci o de no soci com el de la inscripció,
-    de la versió vigent el primer dia de l'activitat. `None`: el tipus no té preu."""
+    de la versió vigent el primer dia de l'activitat. `None`: el tipus no té preu, o és un curs, que
+    ja l'inclou (P-1371)."""
     activity = enrolment.activity
+    if rental_charges.club_included(activity):
+        return None
     price = price_on(equipment_type, activity.starts_on)
     if price is None:
         return None

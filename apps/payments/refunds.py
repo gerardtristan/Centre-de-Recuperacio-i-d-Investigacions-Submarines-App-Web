@@ -185,15 +185,20 @@ def charges_to_void():
     """P-1258 (A): els càrrecs pendents que ja no s'han de pagar (`charges.unpayable`) i que esperen
     el tresorer: o hi casa la transferència bona, o els anul·la (`void_charge`)."""
     pending = Charge.objects.filter(status=Charge.Status.PENDING)
-    found = pending.filter(pk__in=charges.unpayable(pending.values("pk")))
+    return idle(pending.filter(pk__in=charges.unpayable(pending.values("pk"))))
+
+
+def idle(found):
+    """D'una consulta de càrrecs, els que cap pagament en curs o «a revisar» no pot haver cobrat."""
     return found.exclude(pk__in=_collecting(found).values("charge"))
 
 
 def void_charge(charge: Charge, *, reason: str, by) -> Charge:
     """P-1258 i P-1256 (A; decisió 132): el tresorer (B5) anul·la, amb motiu i registre, un càrrec
-    pendent que ningú no ha de pagar o el d'un reforç que l'alumne no paga (quins, ho diu
-    `refund_views.waiting`). Mai un de pagat o en una remesa, ni si un pagament en curs, «a revisar»
-    o una transferència per confirmar potser ja l'ha cobrat."""
+    pendent que ningú no ha de pagar, el d'un reforç que l'alumne no paga o el del material d'una
+    inscripció cancel·lada (P-1396; quins, ho diu `refund_views.waiting`). Mai un de pagat o en una
+    remesa, ni si un pagament en curs, «a revisar» o una transferència per confirmar potser
+    ja l'ha cobrat."""
     if not has_perm(by, REFUND, write=True):
         raise Http404
     reject_own(charge, by=by)
