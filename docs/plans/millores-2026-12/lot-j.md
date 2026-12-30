@@ -41,6 +41,7 @@
 ## ENC-161 · J-4. Fotos sense sortir de la pàgina · PILOT i DISSENY · M · `risc:alt` (fitxers) · després de l'ENC-158
 
 - **Què cal fer:** deixar anar una foto des de l'ordinador, «Substitueix», retall i punt central, sobre la mateixa foto. S'accepten també WebP i HEIC (els mòbils), que el servidor converteix: canvia la P-633.
+  - **HEIC, de moment no** (30/12/2026): cap biblioteca no compleix alhora les tres condicions de la decisió [141](../../decisions/141-respostes-del-propietari-del-30-12-2026-tarda.md). Es rebutja i es demana en JPG, com als comentaris i als documents de llicència ([P-1374](../../decisions/pendents.md)). El criteri 2 es compleix perquè no se'n desa cap.
 - **Permís:** qui pot editar la pàgina hi pot pujar fotos, amb les mateixes comprovacions que la biblioteca: contingut real, mida, metadades tretes, text alternatiu i consentiment si hi surten persones.
 - **Criteris d'acceptació:** (1) sense text alternatiu no es publica, i es demana al moment; (2) una HEIC amb ubicació es desa sense; (3) el retall no perd l'original; (4) la foto queda a la biblioteca; (5) qui només edita una pàgina no pot esborrar fotos d'altres.
 

@@ -294,6 +294,27 @@ def test_a_pinned_tab_stays_first_keeps_its_screen_and_follows_the_account(
     expect(tabs(page)).to_have_count(before)  # deixar-la anar no la tanca
 
 
+def test_pinning_before_the_titles_arrive_keeps_the_pin(
+    page, live_server, secretary, member, other, page_checks
+):
+    """La llista de fixades que ja venia de camí és d'abans de fixar-la: no la pot treure."""
+    login_admin(page, live_server.url, secretary.login)
+    waiting = []
+    page.route("**/pestanyes/titols/", lambda route: waiting.append((route, route.fetch())))
+    page.goto(live_server.url + paths(member, other)[1])
+    pin = action(page, "Fixa aquesta pestanya")
+    with page.expect_response("**/pestanyes/fixa/"):
+        pin.click()
+    pinned = bar(page).locator(".solapa.es-fixada")
+    expect(pinned).to_have_count(1)
+    route, response = waiting[0]
+    with page.expect_response("**/pestanyes/titols/"):
+        route.fulfill(response=response)
+    expect(tabs(page)).to_have_text(["Llistat de socis"])  # els noms, sí que s'agafen
+    page.evaluate("() => new Promise(requestAnimationFrame)")
+    expect(pinned).to_have_count(1)
+
+
 def test_back_forward_reopen_and_close_all(
     page, live_server, secretary, member, other, page_checks
 ):

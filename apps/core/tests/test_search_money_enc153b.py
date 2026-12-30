@@ -7,6 +7,7 @@ from django.urls import reverse
 
 from apps.activities.models import Activity, Enrolment, Session
 from apps.activities.tests.helpers import at, outing_data
+from apps.core import audit
 from apps.core.models import Person
 from apps.core.money import euros
 from apps.core.tests.test_search_people_enc153b import C2, P4, P24, P25, search_as  # noqa: F401
@@ -19,6 +20,8 @@ from apps.core.tests.test_search_permissions import (  # noqa: F401 (fixtures)
     results,
     world,
 )
+from apps.payments import processing, reviews
+from apps.payments.tests.test_payments_list import SYSTEM
 from apps.treasury import views as treasury
 from apps.treasury.references import transfer_reference
 
@@ -81,13 +84,33 @@ def test_who_has_both_lists_of_people_does_not_get_them_twice(search_as):  # noq
 # --- Diners ---------------------------------------------------------------------------------------
 
 
-def test_a_payment_needs_b6_and_p4(search_as, world):  # noqa: F811
+def test_a_payment_needs_b6_and_its_payer_p4(search_as, world):  # noqa: F811
     url = reverse("administration:payments_detail", args=[world.attempt.pk])
     for text in ("quota inventada", "1.234,50 €", "1234,50", "aina"):
         [(title, detail, where)] = search_as("payments", text, B6, P4)
         assert (title, where) == ("Quota inventada", url)
         assert detail.startswith(euros(123450)) and detail.endswith("Aina Inventada")
-        assert search_as("payments", text, B6) == search_as("payments", text, P4) == []
+        assert search_as("payments", text, P4) == []
+    for text in ("quota inventada", "1.234,50 €", "1234,50"):  # P-1376 B: com al llistat
+        [(title, detail, where)] = search_as("payments", text, B6)
+        assert (title, where) == ("Quota inventada", url)
+        assert detail.startswith(euros(123450)) and "Aina" not in detail
+    for text in ("aina", "inventada, aina", "aina quota"):
+        assert search_as("payments", text, B6) == [], text
+
+
+def test_the_member_number_of_a_physical_card_needs_p4(search_as, world):  # noqa: F811
+    """P-1295: el concepte porta el número de soci. Com al llistat, sense P4 ni surt ni s'hi busca,
+    tampoc al d'un càrrec «a revisar»."""
+    for key, charge in (("payments", world.attempt.charge), ("charges", world.charge)):
+        type(charge).objects.filter(pk=charge.pk).update(
+            kind="card", concept="Carnet físic del soci 0042"
+        )
+        audit.record(processing.TO_REVIEW, actor=SYSTEM, target=charge)
+        assert search_as(key, "0042", B6) == [], key
+        [(title, detail, _url)] = search_as(key, "carnet", B6)
+        assert "0042" not in title + detail
+        assert len(search_as(key, "0042", B6, P4)) == 1, key
 
 
 def test_the_transfer_reference_needs_t1(search_as, world):  # noqa: F811
@@ -103,6 +126,7 @@ def test_a_charge_opens_the_file_of_the_person(search_as, world, make_person):  
     for text in ("carrec inventat", "67,89", "aina"):
         assert search_as("charges", text, B6, P4) == [row], text
         assert search_as("charges", text, B6) == search_as("charges", text, P4) == []
+        assert search_as("charges", text, B6, P24, P10) == []  # la fitxa demana P4
     charge = world.charge
     type(charge).objects.filter(pk=charge.pk).update(kind="fee")
     assert search_as("charges", "67,89", B6, P4) == []  # una quota, P10
@@ -111,6 +135,24 @@ def test_a_charge_opens_the_file_of_the_person(search_as, world, make_person):  
     assert search_as("charges", "67,89", B6, P4) == []  # la fitxa d'un no soci, P24
     [(_t, _d, where)] = search_as("charges", "67,89", B6, P4, P24)
     assert where == reverse("administration:non_member_detail", args=[world.guest.pk])
+
+
+def test_with_only_b6_the_charges_of_the_list_and_no_other(search_as, world):  # noqa: F811
+    """P-1376 B i P-1353: amb B6, els càrrecs que ja surten a «A revisar», sense qui paga."""
+    page = f"{reverse('administration:payments_list')}#pagaments-a-revisar"
+    row = ("Càrrec inventat", f"{euros(6789)} · A revisar", page)
+    assert search_as("charges", "67,89", B6) == []
+    type(world.charge).objects.filter(pk=world.charge.pk).update(kind="fee")
+    entry = audit.record(processing.TO_REVIEW, actor=SYSTEM, target=world.charge)
+    for text in ("carrec inventat", "67,89"):
+        assert search_as("charges", text, B6) == [row], text
+        assert search_as("charges", text, P4) == [], text
+    assert search_as("charges", "aina", B6) == []
+    # amb P4 i sense P10: la quota surt com al llistat, amb qui paga
+    [(_title, detail, url)] = search_as("charges", "aina", B6, P4)
+    assert detail.endswith("Aina Inventada") and url == page
+    audit.record(reviews.CHARGE_CLOSED, actor=SYSTEM, target=entry, reason="Prova")
+    assert search_as("charges", "67,89", B6) == []
 
 
 def test_a_movement_opens_the_list_on_its_day_without_the_text(search_as, world):  # noqa: F811

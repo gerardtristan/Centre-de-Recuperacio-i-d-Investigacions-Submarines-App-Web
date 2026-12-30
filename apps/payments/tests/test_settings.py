@@ -79,6 +79,7 @@ def test_vc_17_values_come_from_the_migration_with_their_ranges():
         (mandates.CREDITOR_IDENTIFIER, "", None, None),  # decisió 121
         (transfer_reminders.DAYS, 30, 7, 60),  # VC-16 (T-M05b-22c)
         (reviews.EVENT_ACTIONS, False, None, None),  # P-935 (T-DX-266)
+        ("treasury.aging_buckets", [30, 60], 1, 365),  # VC-94 (ENC-166)
     ]
     # Decisió 121, modificada el 17/12/2026: l'identificador de creditor és un valor de diners.
     assert [s.key for s in rows if s.affects_money or s.effective_dated] == [
@@ -184,8 +185,8 @@ class TestSettingsMigrationIsReversible(CommittedDataTestCase):
             MigrationExecutor(connection).migrate(leaves)
         after = dict(Setting.objects.filter(module="payments").values_list("key", "pk"))
         # +1 T-M05b-15a, +2 P-291, +1 P-123, +3 P-131, +1 T-M05b-22c, +2 P-982, +1 decisió 121,
-        # +1 P-935 (T-DX-266), +1 ENC-017 (P-333), +1 ENC-071 (P-302)
-        assert after == before and len(after) == 20
+        # +1 P-935 (T-DX-266), +1 ENC-017 (P-333), +1 ENC-071 (P-302), +1 ENC-166
+        assert after == before and len(after) == 21
         # RN-M05b-24: un Bizum que ja era en curs en desplegar conserva els 15 minuts.
         assert Attempt.objects.get(pk=bizum.pk).ui_timeout_minutes == 15
 

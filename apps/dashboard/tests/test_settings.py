@@ -60,6 +60,6 @@ def test_ca_m08_07_low_occupancy_follows_the_setting(make_admin):  # noqa: F811
 
 def test_the_help_text_migrations_create_exactly_the_catalog_codes():
     codes = []
-    for name in ("0001_help_texts", "0003_settings"):
+    for name in ("0001_help_texts", "0003_settings", "0009_procedure_times_help"):
         codes += importlib.import_module(f"apps.dashboard.migrations.{name}").CODES
     assert sorted(codes) == sorted(panels.CATALOG)

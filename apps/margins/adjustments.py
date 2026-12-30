@@ -69,7 +69,7 @@ class _Closing:
 
 
 def _movements(closings, ends_on):
-    """(dia, cèntims amb signe) dels moviments lligats i dels seus contramoviments."""
+    """(activitat, dia, cèntims amb signe) dels moviments lligats i dels seus contramoviments."""
     charges = {}
     for model, path in services.CHARGES:
         rows = model.objects.filter(**{f"{path}__in": closings}, charge__isnull=False)
@@ -92,7 +92,7 @@ def _movements(closings, ends_on):
         )  # fmt: skip
         closing = closings[activity]
         sign = 1 if direction == Movement.Direction.IN else -1
-        yield closing.day(day, recorded_at, closing.until), sign * cents
+        yield activity, closing.day(day, recorded_at, closing.until), sign * cents
 
 
 def _allocations(closings) -> dict:
@@ -115,20 +115,28 @@ def _allocations(closings) -> dict:
     return found
 
 
-def later_adjustments(margins, starts_on, ends_on) -> int:
-    """Cèntims amb signe entrats dins el període (dates incloses). `margins`: parelles (marge
-    congelat vigent, data i hora del primer tancament)."""
+def by_activity(margins, starts_on, ends_on) -> dict[int, int]:
+    """{activitat: cèntims amb signe entrats dins el període (dates incloses)}. `margins`: parelles
+    (marge congelat vigent, data i hora del primer tancament)."""
     closings = {
         snapshot.activity_id: _Closing(snapshot, first)
         for snapshot, first in margins
         if timezone.localdate(first) <= ends_on
     }
+    totals = dict.fromkeys(closings, 0)
     if not closings:
-        return 0
-    total = sum(c for day, c in _movements(closings, ends_on) if starts_on <= day <= ends_on)
+        return totals
+    for activity, day, cents in _movements(closings, ends_on):
+        if starts_on <= day <= ends_on:
+            totals[activity] += cents
     allocations = _allocations(closings)
     before = starts_on - datetime.timedelta(days=1)
     for activity, closing in closings.items():
         rows = allocations[activity]
-        total += closing.costs(before, rows) - closing.costs(ends_on, rows)
-    return total
+        totals[activity] += closing.costs(before, rows) - closing.costs(ends_on, rows)
+    return totals
+
+
+def later_adjustments(margins, starts_on, ends_on) -> int:
+    """La suma de `by_activity`."""
+    return sum(by_activity(margins, starts_on, ends_on).values())

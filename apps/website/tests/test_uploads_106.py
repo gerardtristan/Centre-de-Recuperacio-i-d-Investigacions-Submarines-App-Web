@@ -1,14 +1,15 @@
-"""Pujades de la web (T-M07-07b; RN-M07-19 de l'addenda M07 de la 106, amb la P-633 A de la 108;
-CA-M07-28): només JPEG i PNG (i PDF), comprovades pel contingut i tornades a codificar sense EXIF
-ni GPS; mida màxima; PDF com a descàrrega; punt focal i mides en WebP. Fitxers inventats."""
+"""Pujades de la web (T-M07-07b i ENC-161; RN-M07-19; CA-M07-28): JPEG, PNG i WebP (i PDF),
+comprovades pel contingut i tornades a codificar sense EXIF ni GPS; un HEIC es rebutja i es demana
+en JPG (P-1374); mida màxima; PDF com a descàrrega; punt focal; mides en WebP. Fitxers inventats."""
 
 import io
+import struct
 
 import pytest
 from django.core.exceptions import ValidationError
 from django.core.files.storage import storages
 from django.core.files.uploadedfile import SimpleUploadedFile
-from PIL import Image
+from PIL import Image, WebPImagePlugin
 
 from apps.core.models import Role, Setting
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
@@ -63,12 +64,87 @@ def test_ca_m07_28_a_jpeg_with_gps_is_stored_without_exif_or_gps(editor):
         ("dibuix.png", b'<svg xmlns="http://www.w3.org/2000/svg"></svg>'),  # extensió falsa
         ("foto.jpg", picture("PNG")),  # PNG amb extensió de JPEG
         ("foto.png", b"\x89PNG\r\n\x1a\n" + b"no es cap imatge" * 10),  # capçalera sola
-        ("foto.webp", picture("WEBP")),  # P-633 A (108): cap WebP
+        ("foto.webp", b"RIFF\x00\x00\x00\x00WEBPVP8 " + b"no es cap imatge" * 10),
     ],
 )
-def test_ca_m07_28_svg_false_extensions_broken_images_and_webp_are_rejected(editor, name, content):
+def test_ca_m07_28_svg_false_extensions_and_broken_images_are_rejected(editor, name, content):
     with pytest.raises(ValidationError):
         upload(editor, name, content)
+    assert not MediaAsset.objects.exists()
+
+
+def heic_with_gps() -> bytes:
+    """Un HEIC mínim i inventat: la capçalera, i un EXIF amb ubicació a dins."""
+    exif = Image.Exif()
+    exif.get_ifd(GPS_IFD)[1] = "N"
+    exif.get_ifd(GPS_IFD)[2] = (41.0, 23.0, 0.0)
+    return b"\x00\x00\x00\x18ftypheic\x00\x00\x00\x00heicmif1" + exif.tobytes()
+
+
+def test_enc161_a_heic_with_its_location_is_never_stored_and_says_what_to_do(editor):
+    """Criteri 2, amb la P-1374 A: sense poder-la obrir no se'n pot treure la ubicació."""
+    with pytest.raises(ValidationError, match="desa-la com a JPG"):
+        upload(editor, "IMG_0001.HEIC", heic_with_gps())
+    assert not MediaAsset.objects.exists()
+
+
+XMP = b'<x:xmpmeta xmlns:x="adobe:ns:meta/">Lloc inventat</x:xmpmeta>'
+
+
+def webp(image, **options) -> bytes:
+    exif = Image.Exif()
+    exif[0x0112] = 6  # girada: el mòbil la fa de costat i ho apunta
+    exif.get_ifd(GPS_IFD)[2] = (41.0, 23.0, 0.0)
+    out = io.BytesIO()
+    image.save(out, "WEBP", exif=exif, xmp=XMP, **options)
+    return out.getvalue()
+
+
+@pytest.mark.parametrize(
+    ("mode", "colour", "stored_type", "fmt"),
+    [
+        ("RGB", (30, 90, 140), "image/jpeg", "JPEG"),
+        ("RGBA", (30, 90, 140, 255), "image/jpeg", "JPEG"),  # opaca: no cal transparència
+        ("RGBA", (30, 90, 140, 80), "image/png", "PNG"),
+    ],
+)
+def test_enc161_a_webp_is_turned_cleaned_and_converted(editor, mode, colour, stored_type, fmt):
+    source = webp(Image.new(mode, (1000, 600), colour))
+    assert b"Lloc inventat" in source and Image.open(io.BytesIO(source)).getexif().get_ifd(GPS_IFD)
+    asset = upload(editor, "foto.webp", source)
+    image = Image.open(io.BytesIO(stored(asset)))
+    assert (asset.content_type, image.format, image.size) == (stored_type, fmt, (600, 1000))
+    assert not image.getexif() and b"Lloc inventat" not in stored(asset)
+    small = Image.open(io.BytesIO(stored(asset, "480")))
+    assert not small.getexif() and b"Lloc inventat" not in stored(asset, "480")
+
+
+@pytest.mark.parametrize(("fmt", "name"), [("WEBP", "a.webp"), ("PNG", "a.png")])
+def test_enc161_only_the_main_image_of_a_file_with_several_is_stored(editor, fmt, name):
+    frames = [Image.new("RGB", (60, 40), colour) for colour in ("red", "blue")]
+    out = io.BytesIO()
+    frames[0].save(out, fmt, save_all=True, append_images=frames[1:], duration=100, lossless=True)
+    assert Image.open(io.BytesIO(out.getvalue())).n_frames == 2
+    image = Image.open(io.BytesIO(stored(upload(editor, name, out.getvalue()))))
+    red, _green, blue = image.convert("RGB").getpixel((30, 20))
+    assert getattr(image, "n_frames", 1) == 1 and red > 200 and blue < 50
+
+
+def test_enc161_a_webp_bomb_is_rejected_before_it_is_decoded(editor, monkeypatch):
+    """Una animació de 100 bytes que diu que fa 16.383 x 16.383 px (1 GB): la capçalera n'hi ha
+    prou per rebutjar-la."""
+
+    def size(value):
+        return struct.pack("<I", value)[:3]
+
+    tiny = io.BytesIO()
+    Image.new("RGB", (8, 8)).save(tiny, "WEBP", lossless=True)
+    frame = size(0) * 2 + size(7) * 2 + size(100) + b"\0" + tiny.getvalue()[12:]
+    body = b"WEBPVP8X" + struct.pack("<I", 10) + b"\x02\0\0\0" + size(16382) * 2
+    body += b"ANIM" + struct.pack("<IIH", 6, 0, 0) + b"ANMF" + struct.pack("<I", len(frame)) + frame
+    monkeypatch.setattr(WebPImagePlugin.WebPImageFile, "load", lambda self: pytest.fail("oberta"))
+    with pytest.raises(ValidationError):
+        upload(editor, "bomba.webp", b"RIFF" + struct.pack("<I", len(body)) + body)
     assert not MediaAsset.objects.exists()
 
 

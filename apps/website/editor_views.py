@@ -19,9 +19,9 @@ from apps.core import business_settings
 from apps.core.permissions import has_perm, require_perm
 
 from . import blocks as catalog
-from . import editor, library, menus, page_editors, page_templates, pages, review, video
+from . import editor, library, media, menus, page_editors, page_templates, pages, review, video
 from . import render as renderer
-from .editor_forms import KINDS, SYNONYMS, BlockForm, groups, icon, summary
+from .editor_forms import KINDS, SYNONYMS, BlockForm, PhotoForm, groups, icon, summary
 from .models import Page, PageDraft, PageVersion, Pattern, SharedBlock
 
 TO_REVIEW = "per-revisar"  # ENC-029: `?estat=per-revisar`
@@ -137,6 +137,7 @@ def _editor(request, page, *, form=None, selected=None, status=200, details=None
         "shared_blocks": SharedBlock.objects.all(),
         "last": len(blocks) - 1,
         "form": form,
+        "photo_form": PhotoForm(auto_id="foto-%s"),  # ENC-161: s'envia a `website_page_photo_add`
         "groups": [
             (label, [(k, KINDS[k], icon(k), SYNONYMS[k]) for k in kinds])
             for label, kinds in groups()
@@ -246,8 +247,10 @@ def _target(action: str, index: int) -> int | None:
     """Quin bloc queda triat després de l'acció."""
     if action in ("add", "down", "duplicate", "paste"):
         return index + 1 if index >= 0 else 0
-    kept = index if index >= 0 else None  # l'aspecte: el bloc que hi hagués triat, si n'hi ha
-    return {"up": index - 1, "hide": index, "update": index, "look": kept}.get(action)
+    if action == "look":  # l'aspecte: el bloc que hi hagués triat, si n'hi ha
+        return index if index >= 0 else None
+    same = {"hide", "update", "photo", "frame"}
+    return index if action in same else index - 1 if action == "up" else None
 
 
 @never_cache
@@ -292,11 +295,16 @@ def editor_action_view(request, pk):
             editor.change(request, page, lambda blocks: blocks, look=look,
                           revision=revision_of(request))  # fmt: skip
         else:
+            names = ("ref", "field", "position", "crop", "focal")
+            photo = {name: request.POST.get(name, "") for name in names}
 
             def compute(current):
                 return editor.apply(current, action, index, kind=request.POST.get("kind", ""),
-                                    order=order, block=request.session.get(CLIPBOARD))  # fmt: skip
+                                    order=order, block=request.session.get(CLIPBOARD),
+                                    photo=photo)  # fmt: skip
 
+            if action == "frame" and not behind:  # el retall, abans de bloquejar la pàgina
+                media.ensure_crops(compute(previous)[index : index + 1])
             editor.change(request, page, compute, revision=revision_of(request))
     except (ValueError, IndexError):
         # 409, com tot el que no s'ha fet: `editor-web.js` no envia el formulari que esperava i,

@@ -1265,5 +1265,12 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-155](ENC-155.md) | Una barra de pestanyes per a tota l'administració | 30/12/2026 13:45 | a6ddb738d | les de navegador senceres, en local | [A comprovar] |
 | [ENC-156](ENC-156.md) | Fixar pestanyes, enrere i endavant, reobrir i tancar-les totes | 30/12/2026 14:08 | 30a5ee031 | 7 de navegador, en local | [A comprovar] |
 | [ENC-150 i 151 (retocs)](ENC-151r.md) | La finestra del material i el preu bloquejat | 30/12/2026 14:53 | dc98ebf60 | les de navegador del material i del diàleg, en local | [A comprovar] |
+| [ENC-181](ENC-181.md) | La cerca amb el permís de cada llistat, el projecte d'un document de recerca, els comentaris retirats i el marge baix en tancar les inscripcions | 30/12/2026 17:00 | 1392b180e | 1.563 unitàries i 51 de navegador (cerca, medi ambient, marges, llicències, pagaments i les pantalles tocades) | [A comprovar] |
+| [ENC-168](ENC-168.md) | Les signatures de correu funcionen | 30/12/2026 16:47 | 1232ea84b | les de la pantalla, la comparació, les vistes prèvies i el menú, en local | [A comprovar] |
+| [ENC-166 (a)](ENC-166a.md) | Finances per àmbit: ingressos, costos i benefici del que es tria | 30/12/2026 17:02 | 1a9b474bf | 398 unitàries i 1 de navegador, en local | [A comprovar] |
+| [ENC-166 (b)](ENC-166b.md) | Pendents per antiguitat: el que es deu, per trams de dies | 30/12/2026 17:13 | 8cdd4576e | 1.023 unitàries i 2 de navegador, en local | [A comprovar] |
+| [ENC-173](ENC-173.md) | Quant triga cada tràmit i on s'encalla, al dashboard | 30/12/2026 17:35 | 026108da1 | 335 unitàries i 1 de navegador, en local | [A comprovar] |
+| [ENC-161 (a)](ENC-161a.md) | La web accepta fotos WebP, les converteix i en treu la ubicació; una HEIC diu què cal fer | 30/12/2026 16:55 | d32a8837 | 80 unitàries, en local | [A comprovar] |
+| [ENC-161 (b)](ENC-161b.md) | Pujar una foto des de la pàgina, retallar-la i triar-ne el punt central (servidor) | 30/12/2026 17:16 | 6d39efe88 | 36 unitàries noves i les de la web, i 60 de navegador, en local | [A comprovar] |
 | [ENC-177 (servidor)](ENC-177s.md) | L'aspecte de tota la pàgina i l'exemple de cada plantilla | 30/12/2026 17:53 | e99800aba | 1.805 unitàries i 52 de navegador, en local | [A comprovar] |
 | [ENC-160](ENC-160.md) | A l'editor de la web, afegir blocs des d'un «+» amb un tauler amb cercador; els projectes amb Vistazo i Desfile | 30/12/2026 18:06 | dbf775fa2 | les de l'editor, la comparació, els blocs i les vistes prèvies, en local | [A comprovar] |

@@ -1,10 +1,10 @@
-/* Antefirma (T-DX-41; recurs a design/extern/; design-system §16, T-DX-41): les signatures de correu (P-92, A).
-   Del recurs: les dades, la vista prèvia en un full de correu, les plantilles, el color i els botons de copiar.
-   La vista prèvia fa servir els tokens; només el text copiat (quan funcioni) portarà estils en línia. */
+/* Signatures de correu (ENC-168; design-system §6.53), adaptació d'Antefirma: les dades, la signatura
+   dins d'un full de correu, tres plantilles, dos colors del club i la rúbrica en copiar.
+   La vista prèvia fa servir els tokens; només el text copiat porta estils en línia. */
 .antefirma { padding: var(--e-4); background: var(--c-superficie); border-radius: var(--r-xl); }
-.antefirma h1 { margin-top: var(--e-4); }  /* sota l'etiqueta «En construcció» */
-.antefirma-app { display: grid; gap: var(--e-5); min-inline-size: 0; margin: 0; padding: 0; border: 0; }
-.antefirma-dades { display: grid; gap: var(--e-3); align-content: start; }
+.antefirma h1 { margin-block-start: 0; }
+.antefirma-app { display: grid; gap: var(--e-5); min-inline-size: 0; }
+.antefirma-dades { display: grid; gap: var(--e-3); align-content: start; min-inline-size: 0; }
 .antefirma .antefirma-dades .ajuda { margin: 0; }
 .antefirma-grup { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 .antefirma-grup legend { padding: 0; margin-block-end: var(--e-2); font-weight: var(--p-semi); font-size: var(--t-s); }
@@ -15,35 +15,50 @@
 .antefirma-color:has(input:checked) { font-weight: var(--p-negreta); }
 .antefirma-mostra { inline-size: var(--e-5); block-size: var(--e-5); border-radius: 50%; box-shadow: inset 0 0 0 var(--v-fina) var(--c-linia-forta); }
 .antefirma-color input:checked + .antefirma-mostra { box-shadow: 0 0 0 var(--v-plena) var(--c-fons), 0 0 0 calc(2 * var(--v-plena)) var(--c-text); }
+.antefirma-color input:focus-visible + .antefirma-mostra { outline: var(--v-plena) solid var(--c-focus); outline-offset: var(--e-2); }
 .antefirma-mostra-accent { background: var(--c-accent); }
 .antefirma-mostra-mari { background: var(--c-mari); }
 .antefirma-previa { display: grid; gap: var(--e-3); align-content: start; min-inline-size: 0; }
 .antefirma-previa h2 { margin: 0; font-size: var(--t-l); }
-/* El full de correu: la signatura entra una sola vegada (D20) */
 .antefirma-full {
   display: grid; gap: var(--e-4); padding: var(--e-5) var(--e-4); border-radius: var(--r-l);
   background: var(--c-fons); box-shadow: var(--ombra-flotant);
 }
 .antefirma .antefirma-full p { margin: 0; }
 .antefirma-signatura {
-  display: flex; align-items: center; gap: var(--e-3); min-inline-size: 0; padding-block-start: var(--e-3);
-  border-block-start: var(--v-plena) solid var(--c-mari);
-  animation: antefirma-entra var(--m-entrada) var(--m-corba) both;
+  --af-color: var(--c-mari);
+  position: relative; display: flex; align-items: center; gap: var(--e-3); min-inline-size: 0;
+  padding-block: var(--e-3);
 }
-.antefirma-segell {
-  display: grid; place-items: center; flex: none; inline-size: var(--e-7); block-size: var(--e-7); border-radius: 50%;
-  background: var(--c-mari); color: var(--c-mari-sobre); font-family: var(--f-titol); font-size: var(--t-xl);
-  font-weight: var(--p-negreta);
-}
-.antefirma .antefirma-carrec { font-weight: var(--p-negreta); }
-.antefirma .antefirma-area { font-size: var(--t-s); color: var(--c-text-2); }
-.antefirma .antefirma-contacte { font-size: var(--t-s); color: var(--c-mari-text); overflow-wrap: anywhere; }
+.antefirma-signatura[data-color="accent"] { --af-color: var(--c-accent); }
+.antefirma-signatura[data-plantilla="classica"] { border-block-start: var(--v-plena) solid var(--af-color); }
+.antefirma-signatura[data-plantilla="linia"] .antefirma-linies { padding-inline-start: var(--e-3); border-inline-start: var(--v-plena) solid var(--af-color); }
+.antefirma-logo { flex: none; inline-size: var(--e-8); block-size: var(--e-8); }
+.antefirma-signatura[data-plantilla="compacta"] .antefirma-logo { inline-size: var(--e-7); block-size: var(--e-7); }
+.antefirma-linies { min-inline-size: 0; overflow-wrap: anywhere; }
+.antefirma .antefirma-nom, .antefirma .antefirma-carrec { font-weight: var(--p-negreta); }
+.antefirma .antefirma-contacte, .antefirma .antefirma-adreca { font-size: var(--t-s); }
 .antefirma-accions { display: flex; flex-wrap: wrap; gap: var(--e-2); }
-@keyframes antefirma-entra { from { opacity: 0; transform: translateY(var(--e-1)); } }
+.antefirma .antefirma-estat { min-block-size: 1lh; margin: 0; font-weight: var(--p-semi); }
+.antefirma textarea { inline-size: 100%; }
+
+/* Els gestos (D20, una vegada; amb el moviment reduït els temps són zero): la línia nova s'escriu,
+   la plantilla o el color nous entren i, en copiar, es dibuixa la rúbrica sota la signatura. */
+.antefirma-nova { animation: antefirma-escriu var(--m-entrada) var(--m-corba) both; }
+.antefirma-entra { animation: antefirma-puja var(--m-entrada) var(--m-corba) both; }
+.antefirma-signada::after {
+  content: ""; position: absolute; inset-inline: 0; inset-block-end: 0; block-size: var(--v-plena);
+  border-radius: var(--r-pill); background: var(--af-color); transform-origin: left;
+  animation: antefirma-rubrica var(--m-entrada) var(--m-corba) both;
+}
+@keyframes antefirma-escriu { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes antefirma-puja { from { opacity: 0; transform: translateY(var(--e-2)); } }
+@keyframes antefirma-rubrica { from { transform: scaleX(0); } }
 
 @media (min-width: 600px) {
   .antefirma { padding: var(--e-5); }
 }
 @media (min-width: 1024px) {
   .antefirma-app { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
+  .antefirma-previa { position: sticky; inset-block-start: var(--e-4); }
 }

@@ -19,6 +19,9 @@ STANDALONE = {
     "administration:tab_titles",  # ENC-155: els títols de les pestanyes, només POST
     "administration:tab_pin",  # ENC-156, només POST, com la de sota
     "administration:tab_pin_order",
+    # ENC-166: totes dues, fins que DISSENY els doni l'entrada del menú.
+    "administration:margin_scopes",
+    "administration:treasury_aging",
     "administration:search",  # ENC-153: el fragment de la cerca global, només POST
     "administration:shortcut_add",  # ENC-154, només POST, com els dos de sota
     "administration:shortcut_remove",
@@ -34,6 +37,7 @@ STANDALONE = {
     "administration:website_page_preview",
     "administration:website_template_preview",  # ENC-177: l'exemple d'una plantilla, dins d'un marc
     "administration:website_page_autosave",
+    "administration:website_page_photo_add",  # ENC-161, només POST: puja una foto
     "administration:website_page_details",  # ENC-030 (b)
     "administration:website_page_share",
     "administration:website_page_publish",
@@ -53,8 +57,6 @@ STANDALONE = {
     "administration:physical_card_delivered",  # T-DX-227b, només POST, des de la llista
     "administration:account_create_person_search",  # R18-11 (P-1107): el selector, només POST
     "administration:activity_desk_person_search",  # ENC-013: el selector, només POST
-    # ENC-144: s'obre des de la fitxa de l'activitat. Fins que `navigation.py` la pengi de la seva
-    # entrada, no en marca cap.
     "administration:licences_declare_person_search",  # ENC-045: el selector, només POST
     # ENC-170: el calendari d'un camp de data, en una finestra; i el text de sota, un fragment.
     "administration:calendar_month",

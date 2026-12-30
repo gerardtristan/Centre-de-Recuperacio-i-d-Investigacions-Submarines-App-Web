@@ -27,6 +27,7 @@ CONTEXT = {
         _recurs("recoveco", "Recoveco", _("La secció s'obre amb el contingut que baixa.")),
         _recurs("hojaldre", "Hojaldre", _("En obrir una altra finestra, la de sota s'enfonsa.")),
         _recurs("archivo", "Archivo", _("La carpeta baixa el davant i la fletxa cau a la safata.")),
+        _recurs("antefirma", "Antefirma", _("La línia nova s'escriu i en copiar surt la rúbrica.")),
         _recurs("vistazo", "Vistazo", _("A l'ordinador, la foto del projecte segueix el cursor.")),
         _recurs("montaje", "Montaje", _("El bloc nou cau al lloc on s'ha clicat «+».")),
         _recurs("reflujo", "Reflujo", _("En estrènyer, les peces es recol·loquen.")),

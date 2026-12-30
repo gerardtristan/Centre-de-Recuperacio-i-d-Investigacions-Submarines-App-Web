@@ -35,6 +35,7 @@ from .sessions import session_area_is_valid
 BASE_ROUTES = {
     "administration:home": ((),),
     "administration:notices": ((),),  # ENC-004: sense permís propi, cada compte hi veu els seus
+    "administration:signatures": ((),),  # ENC-168: sense permís propi, cap dada
     "administration:accounts": ((("core.accounts.reset_credentials", READ),),),
     "administration:permission_matrix": ((("core.permissions.edit", READ),),),  # M3b (T-RP-03)
     "administration:orphans": ((("core.accounts.manage", READ),),),  # M3 (T-RP-02b; T-DX-198)
@@ -348,6 +349,7 @@ ENTRIES = (
         _("Medi ambient"),
         (
             "administration:research_document_upload",
+            "administration:research_document_project",  # ENC-181
             "administration:environmental_project",  # la fitxa d'un projecte (ENC-147)
         ),
     ),  # T-DX-213 (P-545)
@@ -659,6 +661,7 @@ ENTRIES = (
     ("administration:orphans", _("Elements sense responsable"), ()),  # T-RP-02b (T-DX-198)
     ("administration:permission_matrix", _("Rols i permisos"), ()),  # T-RP-03
     ("administration:audit_log", _("Registre d'activitat"), ()),
+    ("administration:signatures", _("Signatures de correu"), ()),  # ENC-168
     (
         "administration:settings",
         _("Ajustos"),
@@ -864,6 +867,7 @@ GROUPS = (
         (
             "administration:settings",
             "administration:legal_texts",  # T-DX-236 (P1-10)
+            "administration:signatures",  # ENC-168
             "administration:membership_types",  # T-DX-326: de «Socis»
             "administration:licences_prices",  # T-DX-326: de «Socis»
             "administration:cluber_preview",  # T-DX-326: del grup «Importacions», que desapareix
@@ -877,9 +881,6 @@ SOLTS = {
     "administration:notices": "list",  # T-DX-343: la mateixa icona que l'entrada del soci
     "administration:dashboard": "layout-dashboard",
 }
-# «Avisos» té la seva targeta a l'Inici (§6.36): no hi surt també com a botó.
-NOT_ON_HOME = {"administration:notices"}
-
 # Entrades que només surten amb un ajust encès, com la vista (`website.newsletter_enabled`, que
 # és `newsletter.ENABLED`): sense, el menú no enllaça a un «no trobat» (T-DX-145).
 SWITCHES = {
@@ -949,9 +950,10 @@ class AdminNav:
         return tuple((e, SOLTS[e.name]) for e in self.entries if e.name in SOLTS)
 
     @property
-    def home_solts(self) -> tuple[tuple[Entry, str], ...]:
-        """Les soltes que l'Inici dibuixa com a botó: totes menys les que ja hi tenen targeta."""
-        return tuple((e, icon) for e, icon in self.solts if e.name not in NOT_ON_HOME)
+    def has_access(self) -> bool:
+        """Si el compte veu alguna entrada que demani permís: «Inici», «Avisos» i «Signatures de
+        correu» les té tothom i no compten."""
+        return any(route_needs(e.name) != ((),) for e in self.entries)
 
     @property
     def unread(self) -> bool:

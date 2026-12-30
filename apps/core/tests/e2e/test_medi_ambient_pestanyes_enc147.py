@@ -132,5 +132,32 @@ def test_the_manager_uploads_from_the_project(page, live_server, transactional_d
     expect(row).to_be_visible()
     review("documents-amb-formulari")
     row.get_by_role("link", name="Port net inventat").click()  # ENC-180: ja sortia triat
-    expect(page.get_by_role("link", name="Memòria inventada del projecte")).to_be_visible()
+    expect(
+        page.get_by_role("link", name="Memòria inventada del projecte", exact=True)
+    ).to_be_visible()
     review("fitxa-projecte-amb-document-propi")
+
+
+def test_the_manager_changes_the_project_of_a_document(page, live_server, transactional_db, review):
+    """ENC-181 (P-1373): posar i treure el projecte d'un document que ja hi és."""
+    manager = make_admin("cursos.prova", "courses_manager")
+    _data(manager)
+    login_admin(page, live_server.url, manager.login)
+    _open(page, live_server, "documents")
+    row = page.get_by_role("row", name="Informe inventat de residus")
+    review("documents-amb-canvia-projecte")
+    row.get_by_role("link", name="Canvia el projecte").click()
+    expect(page.get_by_role("heading", name="Projecte del document")).to_be_visible()
+    page.get_by_label("Projecte").select_option(label="Port net inventat")
+    review("canvia-projecte")
+    page.get_by_role("button", name="Desa el projecte").click()
+    expect(page.get_by_text("Projecte desat.")).to_be_visible()
+    review("documents-projecte-canviat")
+    row.get_by_role("link", name="Port net inventat").click()
+    own = page.get_by_role("row", name="Informe inventat de residus")
+    expect(own).to_be_visible()
+    review("fitxa-projecte-canvia-projecte")
+    own.get_by_role("link", name="Canvia el projecte").click()
+    page.get_by_label("Projecte").select_option(label="Cap")
+    page.get_by_role("button", name="Desa el projecte").click()
+    expect(row.get_by_role("link", name="Port net inventat")).to_have_count(0)

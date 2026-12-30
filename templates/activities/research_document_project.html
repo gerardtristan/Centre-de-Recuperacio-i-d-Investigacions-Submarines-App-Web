@@ -1,0 +1,21 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-181 (P-1373 B, decisió 141; RN-M02-60): posar, canviar o treure el projecte d'un document de recerca que ja hi és. Només AC14 amb edició; el control és al servidor. Cap persona. #}
+{% block title %}{% translate "Projecte del document" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Medi ambient" %}</p>
+    <h1>{% translate "Projecte del document" %}</h1>
+    <p>{{ document.title }}</p>
+    <p class="text-2">{% translate "Tria «Cap» per treure'l del projecte: el document continua a la pestanya «Documents». El canvi queda registrat." %}</p>
+  </header>
+  <form class="formulari" method="post" novalidate>
+    {% csrf_token %}
+    {% include "_errata.html" %}
+    {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+    <div class="accions">
+      <button class="boto boto-principal" type="submit">{% translate "Desa el projecte" %}</button>
+      <a class="boto boto-text" href="{% url 'administration:environment_overview' vista='documents' %}">{% translate "Cancel·la" %}</a>
+    </div>
+  </form>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% load i18n %}{# ENC-173 (Lapso; RN-M08-01 i 05): quant triga cada tràmit. Rep `procedures` (`dashboard.procedures.rows`): només dies i recomptes, cap nom. Cada etapa s'obre amb un `<details>` (sense JavaScript) i ensenya com es reparteix, amb la taula equivalent del gràfic. Els enllaços als oberts només hi arriben amb el permís del seu mòdul. #}
+<table class="taula">
+  <caption class="visualment-amagat">{% translate "Quant triga cada tràmit" %}</caption>
+  <thead>
+    <tr>
+      <th scope="col">{% translate "Tràmit" %}</th>
+      <th scope="col">{% translate "Habitualment" %}</th>
+      <th scope="col">{% translate "El 10 % més lent" %}</th>
+      <th scope="col">{% translate "On s'encalla" %}</th>
+      <th scope="col" class="cel-import">{% translate "Acabats" %}</th>
+      <th scope="col">{% translate "Encara oberts" %}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in procedures %}
+      <tr>
+        <th scope="row" class="cel-nom">{{ row.name }}</th>
+        <td data-etiqueta="{% translate 'Habitualment' %}">{% if row.median %}{{ row.median }}{% else %}<span class="text-2">{% translate "Encara n'hi ha pocs" %}</span>{% endif %}</td>
+        <td data-etiqueta="{% translate 'El 10 % més lent' %}">{% if row.slow %}{% blocktranslate with days=row.slow %}{{ days }} o més{% endblocktranslate %}{% else %}—{% endif %}</td>
+        <td data-etiqueta="{% translate "On s'encalla" %}">{{ row.slowest|default:"—" }}</td>
+        <td data-etiqueta="{% translate 'Acabats' %}" class="cel-import">{{ row.cases }}</td>
+        <td data-etiqueta="{% translate 'Encara oberts' %}"><span>{{ row.open }}{% if row.open %}{% for url, label in row.links %} · <a href="{{ url }}">{{ label }}</a>{% endfor %}{% endif %}</span></td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% for row in procedures %}{% for stage in row.stages %}
+  <details class="parrilla-definicio">
+    <summary>{{ row.name }} · {{ stage.name }}: {{ stage.median }}{% if stage.slowest %} ({% translate "on s'encalla" %}){% endif %}</summary>
+    {% blocktranslate asvar chart_title with name=stage.name count n=stage.cases %}{{ name }}: com es reparteix {{ n }} cas{% plural %}{{ name }}: com es reparteixen {{ n }} casos{% endblocktranslate %}
+    {% translate "Temps" as column %}
+    {% include "_grafic_barres.html" with id=stage.id titol=chart_title files=stage.files total="" columna=column amaga_titol=False %}
+  </details>
+{% endfor %}{% endfor %}
