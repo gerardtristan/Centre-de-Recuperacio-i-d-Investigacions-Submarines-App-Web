@@ -33,6 +33,9 @@ STANDALONE = {
     # T-M07-06b: la vista prèvia (dins de l'editor) i les accions de l'editor, només POST.
     "administration:website_page_preview",
     "administration:website_map",  # ENC-176: des de «Pàgines»; l'entrada, quan tingui el dibuix
+    "administration:website_map_menu",  # ENC-176, només POST, com les dues de sota
+    "administration:website_map_place",
+    "administration:website_map_button",
     "administration:website_page_autosave",
     "administration:website_page_photo_add",  # ENC-161, només POST: puja una foto
     "administration:website_page_details",  # ENC-030 (b)

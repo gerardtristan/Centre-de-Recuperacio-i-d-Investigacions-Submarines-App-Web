@@ -276,6 +276,24 @@ class PageEditing(models.Model):
         return f"{self.page} · {self.account}"
 
 
+class MapLayout(models.Model):
+    """On ha posat cada compte les targetes del mapa de la web (ENC-176): una preferència, com
+    `dashboard.DashboardLayout`; no passa pel registre d'activitat."""
+
+    account = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="+",
+        verbose_name=_("compte"),
+    )  # fmt: skip
+    positions = models.JSONField(_("posicions"), default=dict)  # {`link_map.Card.key`: [x, y]}
+
+    class Meta:
+        verbose_name = _("posicions del mapa de la web")
+        verbose_name_plural = _("posicions del mapa de la web")
+
+    def __str__(self):
+        return f"{self.account_id}"
+
+
 class PageEditor(models.Model):
     """Abast «per pàgina» de WP1a i WP1b (`own_pages`; addenda 106, T-M07-26b): les pàgines que
     té assignades cada compte amb aquest abast. És una dada: l'assigna l'administrador

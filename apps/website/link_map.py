@@ -9,11 +9,13 @@ Qui només edita algunes pàgines (abast «per pàgina») veu el que ja és púb
 seves; de les altres, ni que existeixen (P-1388). Cap enllaç de fora no es visita.
 """
 
+import copy
 from collections import Counter
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
 from django.conf import settings
+from django.db.models import Q
 from django.urls import Resolver404, resolve, reverse
 from django.utils.translation import gettext as _
 
@@ -61,6 +63,11 @@ class Card:
     links: list = field(default_factory=list)
     inbound: list = field(default_factory=list)  # els que hi porten des d'una altra targeta
     alone: bool = False  # és publicada i no hi arriba ningú
+    position: list | None = None  # on l'ha posada aquest compte: [x, y]
+
+    @property
+    def in_menu(self) -> bool:
+        return any(link.source == menus.MAIN for link in self.inbound)
 
 
 def _key(page_id) -> str:
@@ -175,14 +182,40 @@ def _fixed(card: Card, url: str, label: str, where, *, hides_broken=False) -> No
     card.links.append(Link(card.key, url, label, _key(page.pk) if page else "", status, live, True))
 
 
+def visible(actor):
+    """Les pàgines que el compte veu al mapa: les publicades i les que pot editar."""
+    return Page.objects.filter(Q(status=S.PUBLISHED) | Q(pk__in=pages.editable(actor)))
+
+
+def is_card(actor, key: str) -> bool:
+    prefix, _dash, number = key.partition("-")
+    if number.isdecimal() and len(number) < 19:  # hi cap a la base
+        return key == _key(int(number)) and visible(actor).filter(pk=number).exists()
+    return key in (menus.MAIN, menus.FOOTER, HELP)
+
+
+def with_target(blocks: list, place: tuple, name: str, address: str) -> list:
+    """Els blocs amb una altra destinació per al botó o la targeta de `place` (`Link.field`). El
+    text no canvia. `ValueError` o `IndexError`: allà no n'hi ha cap."""
+    blocks = copy.deepcopy(blocks)
+    holder = editor.block_at(blocks, place)
+    if not name or name not in [found for found, _url, _label in catalog.links(holder)]:
+        raise ValueError(name)
+    if name not in catalog.CATALOG[holder["kind"]]:  # d'una targeta: `items_0_target`
+        items, number, name = name.split("_")
+        holder = holder[items][int(number)]
+    holder[name] = address
+    return blocks
+
+
 def build(actor) -> dict[str, Card]:
     """{clau: targeta} del menú, el peu, les preguntes freqüents i les pàgines, amb els enllaços."""
     mine = set(pages.editable(actor).values_list("pk", flat=True))
-    visible = [p for p in Page.objects.all() if p.pk in mine or p.status == S.PUBLISHED]
-    where = _Where(visible)
+    shown = list(visible(actor))
+    where = _Where(shown)
     fixed = {menus.MAIN: Card(menus.MAIN, _("Menú")), menus.FOOTER: Card(menus.FOOTER, _("Peu")),
              HELP: Card(HELP, _("Preguntes freqüents"))}  # fmt: skip
-    seen = {p.pk for p in visible}
+    seen = {p.pk for p in shown}
     for item in MenuItem.objects.select_related("page", "menu"):
         if item.href and item.menu.code in fixed and item.page_id in seen | {None}:
             _fixed(fixed[item.menu.code], item.href, item.label, where, hides_broken=True)
@@ -190,7 +223,7 @@ def build(actor) -> dict[str, Card]:
         for url, label in catalog.markdown_links(entry.answer):
             _fixed(fixed[HELP], url, label, where)
 
-    cards = {p.pk: Card(_key(p.pk), p.title, p, p.pk in mine) for p in visible}
+    cards = {p.pk: Card(_key(p.pk), p.title, p, p.pk in mine) for p in shown}
     latest = PageVersion.objects.filter(page__status=S.PUBLISHED).order_by("page_id", "-number")
     live = {v.page_id: catalog.upgrade_all(v.blocks) for v in latest.distinct("page_id")}
     edited = {pk: blocks for pk, blocks in live.items() if pk in mine}
