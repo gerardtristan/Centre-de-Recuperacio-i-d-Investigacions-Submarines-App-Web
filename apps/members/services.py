@@ -528,6 +528,22 @@ def is_member(person, on=None) -> bool:
     return _status_on(person, on) == S.ACTIVE
 
 
+def active_on(people, days) -> set[tuple[int, datetime.date]]:
+    """Com `is_member` per a unes quantes persones i dies: les parelles (persona, dia) que ho són.
+    Dues consultes, siguin les que siguin."""
+    members = Member.objects.filter(person__in=people)
+    changes = {}
+    for change in _ordered_changes().filter(member__in=members):
+        changes.setdefault(change.member_id, []).append(change)
+    found = set()
+    for member in members:
+        for day in days:
+            state = _state_on(member, day, changes.get(member.pk, []))
+            if state and state[0] == S.ACTIVE:
+                found.add((member.person_id, day))
+    return found
+
+
 def has_membership(person, on=None) -> bool:
     """Cert si la persona té fitxa de soci viva (activa o impagada) a la data `on`. Per als
     correus de fer-se soci, que no van a qui ja és soci encara que no hagi pagat (125)."""

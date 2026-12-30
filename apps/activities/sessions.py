@@ -110,14 +110,21 @@ INSTRUCTOR_MODE_KEY = "activities.instructor_requirements_mode"  # VC-46
 def instructor_problems(person, day) -> list[str]:
     """RN-M02-26: què li falta a `person` per fer classe el dia `day` (buit si no li falta res):
     ser soci actiu i tenir la llicència tècnica vigent. Mai la categoria ni el número."""
-    problems = []
-    if not members.is_member(person, on=day):
-        problems.append(_("no és soci actiu"))
-    info = licences.current(person, day)
-    technical = info is not None and info.category == LicenceType.Category.TECHNICAL
-    if not technical or info.status != licences.CurrentStatus.ACTIVE:
-        problems.append(_("no té llicència tècnica vigent"))
-    return problems
+    return instructors_problems([person], [day])[person.pk, day]
+
+
+def instructors_problems(people, days) -> dict[tuple[int, datetime.date], list[str]]:
+    """`instructor_problems` de cada persona i dia: les consultes no depenen de quants n'hi ha."""
+    active, held = members.active_on(people, days), licences.current_on(people, days)
+    found = {}
+    for key, info in held.items():
+        problems = found[key] = []
+        if key not in active:
+            problems.append(_("no és soci actiu"))
+        technical = info is not None and info.category == LicenceType.Category.TECHNICAL
+        if not technical or info.status != licences.CurrentStatus.ACTIVE:
+            problems.append(_("no té llicència tècnica vigent"))
+    return found
 
 
 def _check_requirements(people, starts_at) -> None:
