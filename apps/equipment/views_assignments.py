@@ -46,6 +46,7 @@ from . import (
     need_changes,
     needs,
     prices,
+    rental_charges,
     rentals,
     views_prices,
 )
@@ -498,6 +499,7 @@ def activity_assignments_view(request, activity_id):
         )
     context["can_open"] = bool(material["types"] and material["people"] and (form or can_mark))
     context["graella"] = {**grid.piece(material, can_assign), "accions": actions}
+    context["club_included"] = rental_charges.club_included(activity)  # P-1371
     context["type_label"] = traits.label(activity)
     context["tabs"] = tabs.of(request.user, activity, "equipment_activity_assignments")
     return render(request, "equipment/activity_assignments.html", context)

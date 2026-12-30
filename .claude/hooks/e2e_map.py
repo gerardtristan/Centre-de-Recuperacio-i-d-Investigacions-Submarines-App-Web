@@ -710,6 +710,7 @@ MAP = {
     ),
     # ENC-151 (b): «Costos i preus»
     "test_material_preus.py": (
+        "apps/equipment/rental_charges.py",  # ENC-180 (c)
         "apps/equipment/prices.py",
         "apps/equipment/views_prices.py",
         "templates/equipment/activity_prices.html",
@@ -1128,6 +1129,7 @@ MAP = {
         "templates/members/_licence_records.html",
     ),
     "test_devolucions_enc002.py": (
+        "apps/equipment/rental_charges.py",  # ENC-180 (c)
         "apps/core/listing.py",
         "apps/payments/listings.py",
         "apps/payments/refund_views.py",

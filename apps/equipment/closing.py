@@ -74,6 +74,14 @@ def pending_reasons(activity) -> list[str]:
             )
             % {"count": count}
         )
+    left = rental_charges.left_by_ended().values("pk")  # P-1396
+    if EquipmentAssignment.objects.filter(activity=activity, charge__in=left).exists():
+        reasons.append(
+            _(
+                "Hi ha material d'una inscripció cancel·lada per cobrar: el tresorer en pot "
+                "anul·lar el càrrec a «Devolucions»."
+            )
+        )
     if activity.status != Activity.Status.CANCELLED and (count := len(unsent(activity))):
         reasons.append(
             ngettext(

@@ -359,6 +359,7 @@ UNCHECKED = {
     refunds.refundable: "consulta (les propostes de devolució del 02 i del 06)",
     refunds.propose_again: "el sistema, amb un pagament confirmat (`charge.paid`)",
     refunds.charges_to_void: "consulta (la vista demana B5)",
+    refunds.idle: "consulta (la vista demana B5)",
     resend.resendable: "consulta (la vista demana B7)",
     resend.alternatives: "consulta (la fitxa del soci demana B7)",
     resend.can_resend: "consulta (la fitxa del pagament demana B7)",  # ENC-131
