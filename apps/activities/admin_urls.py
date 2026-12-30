@@ -28,6 +28,7 @@ from .views import (
     reinforcement,
     reports,
     requirement_acceptance,
+    roster,
 )
 
 urlpatterns = [
@@ -45,6 +46,7 @@ urlpatterns = [
         availability.remove_view,
         name="instructor_availability_remove",
     ),
+    path("activitats/quadrant/", roster.roster_view, name="instructor_roster"),  # ENC-171 (b)
     # ENC-165: el calendari (AC7, tot; amb AC9, les sessions on fa classe)
     path("activitats/calendari/", calendar.week_view, name="activity_calendar"),
     path("activitats/calendari/mes/", calendar.month_view, name="activity_calendar_month"),

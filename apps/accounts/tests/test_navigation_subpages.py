@@ -18,6 +18,7 @@ STANDALONE = {
     "administration:activity_environment_photo_author_search",  # T-M02-61, fragment del selector
     # ENC-171 (a): fins que DISSENY els posa entrada al grup «Activitats».
     "administration:instructor_availability",
+    "administration:instructor_roster",
     "administration:instructor_availability_person",
     "administration:instructor_availability_remove",  # només POST
     "administration:tab_titles",  # ENC-155: els títols de les pestanyes, només POST

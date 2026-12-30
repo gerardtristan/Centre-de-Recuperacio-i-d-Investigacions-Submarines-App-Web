@@ -93,6 +93,20 @@ def state(rows, start, end) -> str:
     return CAN if covered >= end else UNSAID
 
 
+def says(rows, day) -> tuple[str, str]:
+    """El que ha dit d'un dia, per a una casella: l'estat del dia sencer i el text."""
+    start, end, told = _moment(day), _moment(day + DAY), []
+    for row in rows:
+        if any(True for _window in windows(row, day, day)):
+            text = _("Pot") if row.can else _("No pot")
+            if row.starts_at:
+                text = _("%(can)s de %(start)s a %(end)s") % {
+                    "can": text, "start": f"{row.starts_at:%H:%M}", "end": f"{row.ends_at:%H:%M}",
+                }  # fmt: skip
+            told.append(text)
+    return state(rows, start, end), ". ".join(told) or _("No ho ha dit")
+
+
 def said(person) -> dict:
     """Què ha dit la persona de cada sessió que encara ha de donar: `{sessió: state}`."""
     rows = list(rows_of(person))

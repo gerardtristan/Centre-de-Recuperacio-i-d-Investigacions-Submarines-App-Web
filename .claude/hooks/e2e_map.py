@@ -1552,6 +1552,12 @@ MAP = {
         "apps/activities/views/availability.py",
         "templates/activities/availability*.html",
     ),
+    "test_quadrant_enc171.py": (
+        "apps/activities/roster.py",
+        "apps/activities/views/roster.py",
+        "templates/activities/roster.html",
+        "templates/core/calendari/_reassigna.html",
+    ),
     "test_fotos_dx257.py": (
         "templates/previews/fotos.html",
         "static/css/fototeca.css",
