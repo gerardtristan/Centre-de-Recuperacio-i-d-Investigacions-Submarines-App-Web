@@ -81,22 +81,13 @@ def test_who_has_both_lists_of_people_does_not_get_them_twice(search_as):  # noq
 # --- Diners ---------------------------------------------------------------------------------------
 
 
-def test_the_payer_needs_p4(search_as, world):  # noqa: F811
+def test_a_payment_needs_b6_and_p4(search_as, world):  # noqa: F811
     url = reverse("administration:payments_detail", args=[world.attempt.pk])
-    for text in ("quota inventada", "1.234,50 €", "1234,50"):
-        [(title, detail, where)] = search_as("payments", text, B6)
+    for text in ("quota inventada", "1.234,50 €", "1234,50", "aina"):
+        [(title, detail, where)] = search_as("payments", text, B6, P4)
         assert (title, where) == ("Quota inventada", url)
-        assert detail.startswith(euros(123450)) and "Aina" not in detail
-    assert search_as("payments", "aina", B6) == []
-    assert search_as("payments", "aina", B6, P4)[0][1].endswith("Aina Inventada")
-
-
-def test_the_number_of_a_member_in_a_concept_needs_p4(search_as, world):  # noqa: F811
-    charge = world.attempt.charge
-    type(charge).objects.filter(pk=charge.pk).update(kind="card", concept="Carnet físic, soci 42")
-    assert search_as("payments", "soci 42", B6) == []
-    assert search_as("payments", "carnet", B6)[0][0] == "Carnet físic"
-    assert search_as("payments", "soci 42", B6, P4)[0][0] == "Carnet físic, soci 42"
+        assert detail.startswith(euros(123450)) and detail.endswith("Aina Inventada")
+        assert search_as("payments", text, B6) == search_as("payments", text, P4) == []
 
 
 def test_the_transfer_reference_needs_t1(search_as, world):  # noqa: F811

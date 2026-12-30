@@ -1,7 +1,7 @@
 """Els pagaments i els càrrecs de la cerca global (ENC-153, b; RN-M01-110).
 
-- **Pagaments:** B6, amb la consulta del llistat: el concepte, l'import i la referència del
-  proveïdor; la de la transferència, amb T1, i el nom de qui paga, amb P4.
+- **Pagaments:** B6 i P4 (RN-M01-110; només amb B6, P-1376), amb la consulta del llistat: el
+  concepte, l'import, qui paga i la referència del proveïdor; la de la transferència, amb T1.
 - **Càrrecs:** els que encara no tenen cap pagament (els altres ja surten a dalt). Porten a la fitxa
   de la persona, i per això demanen B6 i P4; els d'un no soci, també P24, i les quotes, P10."""
 
@@ -32,21 +32,20 @@ def _detail(*parts) -> str:
 def find_payments(account, permissions, words, limit):
     from .payment_admin_views import _found
 
-    names = P4 in permissions
     rows = _found(
         PaymentAttempt.objects.select_related("charge__person"),
         {"q": words.text},
-        names=names,
+        names=True,
         references=REFERENCES in permissions,
     )
     return [
         search.Result(
-            shown_concept(attempt.charge, names),
+            shown_concept(attempt.charge, True),
             reverse(DETAIL, args=[attempt.pk]),
             _detail(
                 euros(attempt.amount_cents),
                 f"{timezone.localdate(attempt.created_at):%d/%m/%Y}",
-                names and attempt.charge.person,
+                attempt.charge.person,
             ),
         )
         for attempt in rows.order_by("-created_at", "-pk")[:limit]
@@ -93,14 +92,14 @@ def _title(account, permissions, attempt_id):
 
 
 def register() -> None:
-    payments = ((VIEW, READ),)
+    payments, both = ((VIEW, READ),), ((VIEW, READ), (P4, READ))
     search.register(
         search.Source(
             key="payments",
             label=_("Pagaments"),
             icon="credit-card",
             order=30,
-            needs=(payments,),
+            needs=(both,),
             find=find_payments,
             more="administration:payments_list",
         )
@@ -111,7 +110,7 @@ def register() -> None:
             label=_("Càrrecs sense cap pagament"),
             icon="receipt",
             order=31,
-            needs=(((VIEW, READ), (P4, READ)),),
+            needs=(both,),
             find=find_charges,
         )
     )

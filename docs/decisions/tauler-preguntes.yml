@@ -195,6 +195,15 @@ opcions:
       marcar-ho a gairebé cada curs. És el que es feia fins ara. Amb un preu inclòs al curs (P-1371), cap
       diner no en depèn.
     data: 2026-12-30
+  P-1376:
+    opcions:
+      A: "Com ara: només qui veu els pagaments i, a més, el llistat de socis."
+      B: "Qui veu els pagaments, com al llistat; el nom de qui paga, només si també veu els socis."
+    recomanada: B
+    perque: >-
+      És el que ja veu a la pantalla de pagaments: la cerca no li ensenyaria res de nou. Demana canviar una frase de la
+      regla RN-M01-110.
+    data: 2026-12-30
 
 noves:
   P-444:

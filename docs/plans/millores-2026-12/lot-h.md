@@ -15,7 +15,7 @@
 |---|---|---|
 | Socis i usuaris | Nom, número, correu, telèfon; document, amb C2 | El del llistat |
 | Activitats i cursos | Nom, lloc, data | El del llistat |
-| Pagaments, càrrecs i moviments | Referència, concepte, import | B6 (el nom de qui paga, amb P4) i T1 |
+| Pagaments, càrrecs i moviments | Referència, concepte, import | B6 i P4; els moviments, T1 |
 | Llicències i material | Número, codi de la peça | LC i MT |
 | Pantalles i accions | Nom i sinònims («cobrar», «neoprè») | El del menú |
 | Ajustos | Nom i ajuda | El de l'apartat |
