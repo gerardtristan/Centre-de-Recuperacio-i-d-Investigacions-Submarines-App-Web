@@ -33,7 +33,7 @@ KINDS = {
 GROUPS = (  # els grups del tauler per afegir blocs (ENC-160)
     (_("Text"), ("heading", "text", "quote", "list", "disclosure", "callout")),
     (_("Fotos"), ("image", "gallery", "carousel", "map", "video")),
-    (_("Columnes"), ("image_text", "divider", "spacer")),  # la secció, fins a l'ENC-162
+    (_("Columnes"), ("section", "image_text", "divider", "spacer")),
     (_("Botons"), ("button", "join_cta", "file", "newsletter", "contact_form")),
     (_("Coses del club"), ("upcoming_activities", "featured_activities", "past_activities",
      "recent_news", "faq_topic", "key_figures", "project_cards", "featured_trip")),
@@ -46,6 +46,7 @@ SYNONYMS = {
     "image": _("foto imatge fotografia"), "gallery": _("fotos imatges mosaic àlbum"),
     "carousel": _("fotos imatges passades diapositives"), "map": _("mapa lloc ubicació on som"),
     "video": _("vídeo pel·lícula YouTube"), "image_text": _("foto imatge columnes"),
+    "section": _("secció dues tres columnes costat"),
     "divider": _("línia ratlla separador"), "spacer": _("marge buit separació"),
     "button": _("enllaç clic"), "join_cta": _("soci alta apuntar-se"),
     "file": _("PDF document descàrrega"), "newsletter": _("butlletí correu subscripció"),

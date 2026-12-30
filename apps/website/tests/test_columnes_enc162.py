@@ -9,7 +9,7 @@ from django.core.exceptions import ValidationError
 from apps.core.models import Role, Setting
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_guest_links import admin_client
-from apps.website import blocks, editor, library, media, pages, render, review
+from apps.website import blocks, editor, editor_forms, library, media, pages, render, review
 from apps.website.models import PageVersion, Pattern, SharedBlock
 from apps.website.tests.test_blocks_106 import block
 from apps.website.tests.test_editor_sense_recarregar_enc158 import act, draft, preview, url
@@ -152,6 +152,17 @@ def test_a_section_is_added_and_its_columns_go_from_1_to_3(client, page):
         act(client, page, action="add", index="0", kind="section", columns="4").status_code == 409
     )
     assert draft(page) == before
+
+
+def test_the_editor_offers_every_kind_that_can_be_added(client, page):
+    """Un tipus nou sense lloc al tauler (`GROUPS`), sinònims o icona no passa d'aquí."""
+    Setting.objects.filter(key__startswith="website.", initial_value=False).update(
+        initial_value=True
+    )
+    html = client.get(url(page)).content.decode()
+    offered = {k for k in blocks.CATALOG if f'name="kind" value="{k}"' in html}
+    assert offered == set(blocks.CATALOG) - {"shared"}
+    assert offered <= set(editor_forms.SYNONYMS) and offered <= set(editor_forms.ICONS)
 
 
 def test_criterion_2_a_section_never_goes_inside_a_column(client, page, admin):
