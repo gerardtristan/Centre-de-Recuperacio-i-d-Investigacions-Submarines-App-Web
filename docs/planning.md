@@ -5016,7 +5016,7 @@ Llegenda com a [M01-4](#M01-4-rols). A les taules, «[A validar]» sense propiet
 | MG5 | Costos previstos d'una activitat | — | — | — | — | — | Les seves | — | Sí | — | — | — | Sí | — |
 | MG6 | Veure el marge d'una activitat | — | — | — | — | — | Consulta [A validar: Q-01, S-M02-18] | — | Sí | — | — | Consulta | Sí | — |
 | MG7 | Tancar econòmicament una activitat | — | — | — | — | — | — | — | Sí | — | — | — | Sí | — |
-| MG8 | Informes per departament, subtipus i projecte | — | — | — | — | — | — | — | Sí | — | Consulta del seu departament [A validar] | Consulta | Sí | — |
+| MG8 | Informes per departament, subtipus i projecte, i finances per àmbit | — | — | — | — | — | — | — | Sí | — | Consulta del seu departament [A validar] | Consulta | Sí | — |
 | MG9 | Emetre factures i rectificatives | — | — | — | — | — | — | — | Sí | — | — | — | Sí | — |
 | MG10 | Veure i descarregar les seves factures | — | Propi (enllaç) | Propi | Propi | Propi | Propi | Propi | Propi | Propi | Propi | Propi | Propi | Propi |
 | MG11 | Tancar un període | — | — | — | — | — | — | — | Sí | — | — | — | Sí | — |
@@ -5223,6 +5223,7 @@ Cap altra app escriu als models del 09. Tots els serveis que escriuen deixen reg
 | `margins.activity_margin(activity, kind)` | activitat, `forecast` o `real` | detall de RN-M09-01 | — | Fitxa de l'activitat (02), 08 |
 | `margins.close_activity(activity, actor)` | — | `MarginSnapshot` i `activities.mark_closed` | `ClosingBlocked`, `MissingInvoices` | Vistes |
 | `margins.department_report(period, department, group_by)` | — | ingressos, despeses, marges i ajuts (lectura) | — | 08; apartat d'ajuts |
+| `margins.scopes(dimension, starts_on, ends_on, department)` (ENC-166, decisió 134) | — | ingressos, costos, ajustos posteriors i benefici de cada departament, tipus d'activitat, subtipus, projecte o activitat (lectura); són els imports de `department_report` sense sumar, i cadascun surt en un sol àmbit: el que no és de cap activitat, a «Ajuts» o a «Sense activitat» | — | Pantalla «Finances per àmbit» (MG8) |
 | `margins.is_period_closed(date)` | data | sí o no | — | Guarda de la 04 (si s'aprova); el mateix 09 |
 | `invoicing.on_charge_paid(event)` | esdeveniment `charge.paid` | factura `requested` i petició a la cua (si la facturació està activada per aquell tipus) | — | Subscriptor ([049](decisions/049-peces-noves-a-moduls-aprovats-per-al-02.md)) |
 | `invoicing.issue_manual(customer, lines, actor)`, `invoicing.issue_rectification(invoice, refund_movement, reason, actor)` | — | factura | `InvoicingDisabled`, `AlreadyRectified` | Vistes |
