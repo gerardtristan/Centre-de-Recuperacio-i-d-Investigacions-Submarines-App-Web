@@ -7,13 +7,14 @@
 {% block content %}
 <div class="cartola">
   <header class="capcalera-pagina">
-    <p class="etiqueta-seccio">{% translate "Tresoreria" %}</p>
+    <p class="etiqueta-seccio">{% translate "Cobraments" %}</p>
     <h1>{% translate "Pendents per antiguitat" %}</h1>
     <p class="text-2">{% blocktranslate count n=count %}{{ n }} càrrec per cobrar, {{ total }} en total.{% plural %}{{ n }} càrrecs per cobrar, {{ total }} en total.{% endblocktranslate %} {% translate "Els dies es compten des del dia que s'havia de pagar; si un càrrec no té termini, des del dia que es va crear." %}</p>
   </header>
   <ul class="deposito-comptadors" aria-label="{% translate 'Totals per tram' %}">
     {% for item in buckets %}{% with bucket=item.bucket %}
-      <li{% if bucket.number and bucket.count %} class="es-pendent"{% endif %}><a href="?tram={{ bucket.number }}"{% if chosen == bucket.number|stringformat:"d" %} aria-current="true"{% endif %}><b>{{ item.amount }}</b> <span>{{ bucket.label }} · {% blocktranslate count n=bucket.count %}{{ n }} càrrec{% plural %}{{ n }} càrrecs{% endblocktranslate %}</span></a></li>
+      <li{% if bucket.number and bucket.count %} class="es-pendent"{% endif %}><a href="?tram={{ bucket.number }}"{% if chosen == bucket.number|stringformat:"d" %} aria-current="true"{% endif %}><b>{{ item.amount }}</b> <span>{{ bucket.label }} · {% blocktranslate count n=bucket.count %}{{ n }} càrrec{% plural %}{{ n }} càrrecs{% endblocktranslate %}</span>
+        <svg class="tram-barra" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="tram-barra-pista" width="100" height="4"/><rect class="tram-barra-valor" width="{{ item.share }}" height="4"/></svg></a></li>
     {% endwith %}{% endfor %}
   </ul>
   {% include "core/_llistat_barra.html" %}

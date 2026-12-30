@@ -169,7 +169,7 @@ def test_a_new_page_from_a_template_starts_with_its_example(
     page.goto(f"{live_server.url}{reverse('administration:website_pages')}")
     page.get_by_label("Títol").fill("Inici (inventada)")
     page.get_by_label("Adreça").fill("inici-inventada")
-    page.get_by_label("Plantilla").select_option(label="Portada")
+    page.get_by_role("radio", name="Portada").check()
     page.get_by_role("button", name="Crea l'esborrany").click()
     blocks = page.locator("[data-editor-blocs]")
     expect(blocks.get_by_text("Imatge amb text · Qui som")).to_be_visible()

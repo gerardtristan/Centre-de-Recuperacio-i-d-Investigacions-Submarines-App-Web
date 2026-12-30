@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% load i18n static icones %}
+{% load i18n static icones gastos %}
 {% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
-{% block estils %}<link rel="stylesheet" href="{% static 'css/solapas.css' %}"><link rel="stylesheet" href="{% static 'css/teletipo.css' %}"><link rel="stylesheet" href="{% static 'css/inici.css' %}"><link rel="stylesheet" href="{% static 'css/antefirma.css' %}">{% include "website/blocs/_estils.html" %}<link rel="stylesheet" href="{% static 'css/editor-web.css' %}"><link rel="stylesheet" href="{% static 'css/editor-previa.css' %}"><script src="{% static 'js/editor-tauler.js' %}" defer></script>{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/solapas.css' %}"><link rel="stylesheet" href="{% static 'css/teletipo.css' %}"><link rel="stylesheet" href="{% static 'css/inici.css' %}"><link rel="stylesheet" href="{% static 'css/antefirma.css' %}">{% include "website/blocs/_estils.html" %}<link rel="stylesheet" href="{% static 'css/editor-web.css' %}"><link rel="stylesheet" href="{% static 'css/editor-previa.css' %}"><link rel="stylesheet" href="{% static 'css/deposito.css' %}"><link rel="stylesheet" href="{% static 'css/cartola.css' %}"><link rel="stylesheet" href="{% static 'css/gastos.css' %}"><script src="{% static 'js/editor-tauler.js' %}" defer></script>{% endblock %}
 {% block content %}
   {# ENC-157 (design-system §6.40): els gestos són només CSS; res no envia res. #}
   <section class="en-construccio-bloc disposicio-pagina" aria-describedby="ec-comparacio">
@@ -67,6 +67,27 @@
           <p><button type="button" class="boto" data-obre-tauler hidden>{% translate "Obre el tauler d'afegir blocs" %}</button></p>
           <input type="hidden" data-index-actual value="-1">
           {% include "website/admin/_tauler_blocs.html" with groups=tauler_grups demo=True %}
+        {% elif recurs.codi == "reflujo" %}
+          <fieldset class="segmentat reflujo-tria">
+            <legend class="visualment-amagat">{% translate "Amplada d'exemple" %}</legend>
+            <label><input type="radio" name="reflujo" class="visualment-amagat" checked><span class="opcio">{% translate "Ample" %}</span></label>
+            <label><input type="radio" name="reflujo" class="visualment-amagat" value="estret"><span class="opcio">{% translate "Estret" %}</span></label>
+          </fieldset>
+          <div class="reflujo-mostra"><span class="targeta">{% translate "Posidònia" %}</span><span class="targeta">{% translate "Mostreig d'aigua" %}</span><span class="targeta">{% translate "Fauna del fons" %}</span></div>
+        {% elif recurs.codi == "probador" %}
+          <details data-dialeg="{% translate 'Plantilla d’exemple' %}">
+            <summary class="boto boto-text"><img class="probador-mostra" src="{{ miniatura.url }}" alt=""> {% translate "Mostra-la en gran" %}</summary>
+            <img src="{{ miniatura.url }}" alt="{{ miniatura.alt_text }}">
+          </details>
+        {% elif recurs.codi == "cartola" %}
+          <div class="cartola">
+            <ul class="deposito-comptadors">
+              {% for label, share in trams %}<li><a><b>{{ share }} %</b> <span>{{ label }}</span>
+                <svg class="tram-barra" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="tram-barra-pista" width="100" height="4"/><rect class="tram-barra-valor" width="{{ share }}" height="4"/></svg></a></li>{% endfor %}
+            </ul>
+          </div>
+        {% elif recurs.codi == "gastos" %}
+          {% translate "Costos" as ring_label %}{% anell_gastos anell ring_label %}
         {% else %}
           <fieldset class="gest-llisca">
             <legend class="visualment-amagat">{% translate "Resultats d'exemple" %}</legend>

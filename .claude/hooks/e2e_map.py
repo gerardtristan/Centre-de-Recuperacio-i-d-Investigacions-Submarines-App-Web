@@ -977,6 +977,16 @@ MAP = {
         "templates/website/admin/site_map.html",
         "templates/website/admin/page_versions.html",
     ),
+    "test_aspecte_pantalla_enc177.py": (  # ENC-177: aspecte, amplada i plantilles
+        "templates/website/admin/_editor_trossos.html",
+        "templates/website/admin/page_editor.html",
+        "templates/website/admin/pages.html",
+        "static/js/editor-web.js",
+        "static/js/probador-previa.js",
+        "static/js/plantilles-web.js",
+        "static/css/editor-web.css",
+        "static/css/tokens.css",
+    ),
     "test_tauler_enc160.py": (  # ENC-160: el tauler per afegir blocs
         "apps/website/editor_forms.py",
         "templates/website/admin/_tauler_blocs.html",
@@ -1607,10 +1617,6 @@ MAP = {
         "static/css/emisor.css",
         "apps/previews/screens/factures.py",
     ),
-    "test_finances_ambit_dx300.py": (
-        "templates/previews/finances_ambit.html",
-        "static/css/gastos.css",
-    ),
     "test_finances_ambit_enc166.py": (
         "templates/margins/scopes.html",
         "apps/margins/scopes.py",
@@ -1628,11 +1634,6 @@ MAP = {
         "apps/treasury/aging.py",
         "apps/treasury/aging_views.py",
         "static/css/cartola.css",
-    ),
-    "test_pendents_antiguitat_dx301.py": (
-        "templates/previews/pendents_antiguitat.html",
-        "static/css/cartola.css",
-        "apps/previews/screens/pendents_antiguitat.py",
     ),
     "test_safata_avisos_dx302.py": (
         "templates/previews/avisos_junta.html",

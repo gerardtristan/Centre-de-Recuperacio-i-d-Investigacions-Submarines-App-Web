@@ -34,10 +34,17 @@ def index(request):
     return render(request, "previews/index.html", context)
 
 
-@require_GET
-def calendar_moved(request):
-    """ENC-165: les mostres del calendari de l'administració porten al de debò. A la zona de socis,
-    «no trobat»: redirigir-hi diria on és l'administració."""
-    if not request.resolver_match.namespace.startswith("administration"):
-        raise Http404
-    return redirect("administration:activity_calendar")
+def moved(route):
+    """La mostra que ja funciona porta a la pantalla de debò (ENC-165, ENC-166). A la zona de
+    socis, «no trobat»: redirigir-hi diria on és l'administració."""
+
+    @require_GET
+    def view(request):
+        if not request.resolver_match.namespace.startswith("administration"):
+            raise Http404
+        return redirect(route)
+
+    return view
+
+
+calendar_moved = moved("administration:activity_calendar")

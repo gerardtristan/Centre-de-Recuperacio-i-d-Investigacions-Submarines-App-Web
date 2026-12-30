@@ -24,9 +24,6 @@ STANDALONE = {
     "administration:tab_titles",  # ENC-155: els títols de les pestanyes, només POST
     "administration:tab_pin",  # ENC-156, només POST, com la de sota
     "administration:tab_pin_order",
-    # ENC-166: totes dues, fins que DISSENY els doni l'entrada del menú.
-    "administration:margin_scopes",
-    "administration:treasury_aging",
     "administration:search",  # ENC-153: el fragment de la cerca global, només POST
     "administration:shortcut_add",  # ENC-154, només POST, com els dos de sota
     "administration:shortcut_remove",
@@ -86,6 +83,8 @@ STANDALONE = {
     "administration:previews:reassignar",  # ENC-165: el mateix
     "administration:previews:calendari_mes",
     "administration:previews:moure_activitat",
+    "administration:previews:finances_ambit",  # ENC-166: només hi redirigeix
+    "administration:previews:pendents_antiguitat",  # ENC-166: el mateix
     "administration:notice_read",  # ENC-004, només POST, des de la safata
     "administration:notices_read_all",  # ENC-059, només POST, des de la safata
     "administration:notice_remove",  # ENC-127, només POST, des de la safata
