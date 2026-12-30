@@ -130,6 +130,7 @@ def test_choosing_and_moving_a_block_does_not_reload_the_page(
         page.keyboard.press(keys)
         for _n in range(100):  # el servidor desa la passa abans que la següent
             if state("sense-recarregar") != before:
+                expect(page.locator('[data-tros="panell"][inert]')).to_have_count(0)  # acabada
                 return
             page.wait_for_timeout(100)
         raise AssertionError(f"{keys} no ha canviat res")
