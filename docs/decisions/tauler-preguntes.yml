@@ -25,6 +25,42 @@
 # Quan la resposta s'incorpora al pla o a una decisió, l'entrada de «noves» s'esborra.
 
 opcions:
+  P-1379:
+    opcions:
+      A: "No: només se'n tria el punt central (construït)."
+      B: "Sí, i el retall s'esborra quan la foto o el seu consentiment es retiren."
+    recomanada: A
+    perque: >-
+      Mentre no hi hagi cap còpia, retirar el consentiment treu la foto de tot arreu a l'instant.
+    data: 2026-12-30
+  P-1378:
+    opcions:
+      A: "No: només qui té permís a la biblioteca (WP3) (construït)."
+      B: "Pot corregir-ne el text alternatiu, l'autor i el permís d'ús, però no retirar-la."
+      C: "Pot corregir-la i retirar-la, amb motiu, mentre no surti en cap altra pàgina."
+    recomanada: B
+    perque: >-
+      Una errada al text alternatiu s'ha de poder arreglar sense demanar-ho a ningú. Retirar-la la trauria de totes les
+      pàgines on surt. Es faria amb la biblioteca de fotos (ENC-178).
+    data: 2026-12-30
+  P-1375:
+    opcions:
+      A: "No es desa fins que ho té tot: text alternatiu, permís d'ús i, si s'hi veuen persones, el consentiment. Amb menors, no es pot pujar (construït)."
+      B: "Es desa igualment, sense poder-se publicar, i algú amb permís a la biblioteca la completa."
+    recomanada: A
+    perque: >-
+      No queda desada cap foto de persones sense consentiment, i qui la puja sap de seguida què hi falta.
+    data: 2026-12-30
+  P-1374:
+    opcions:
+      A: "Es rebutgen i es demanen en JPG, a tot arreu (construït)."
+      B: "S'hi afegeix `pillow-heif`, sabent que porta x265 (GPL v2): només s'executa al nostre servidor i no se'n reparteix cap còpia. Si un dia es donés la imatge del servidor a algú altre, caldria complir la GPL."
+      C: "Es compila `pillow-heif` al servidor sense x265 (només libheif i libde265, LGPL). S'ha de tornar a compilar a mà a cada avís de seguretat, i a Windows no es podria provar."
+    recomanada: A
+    perque: >-
+      L'iPhone acostuma a passar la foto a JPG tot sol quan el camp no accepta HEIC, i només falla una foto copiada abans
+      a l'ordinador. Aquestes biblioteques obren fitxers de fora i tenen avisos de seguretat sovint.
+    data: 2026-12-30
   P-1398:
     opcions:
       A: "S'escriu cada vegada a la pantalla de signatures (construït)."
@@ -224,3 +260,13 @@ noves:
       No es pot respondre des d'aquí (decisió 110, 06/12/2026): es fa la B (Range i 206, amb proves) i
       la prova en un iPhone real abans d'encendre la pujada de vídeos.
     data: 2026-11-30
+  P-1382:
+    opcions:
+      A: "Des del dia que s'havia de pagar; si el càrrec no té termini, des del dia que es va crear. El que encara no ha vençut, a part."
+      B: "Sempre des del dia que es va crear el càrrec."
+      C: "Com l'A, però un rebut retornat torna a comptar des del dia de la devolució."
+    recomanada: A
+    perque: >-
+      Una quota es crea setmanes abans de vèncer: amb la B semblaria endarrerida quan encara hi ha temps de pagar-la.
+      Amb la C, un rebut retornat fa mesos que es deu sortiria com si fos nou.
+    data: 2026-12-30

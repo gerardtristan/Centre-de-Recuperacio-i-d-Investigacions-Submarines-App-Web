@@ -61,6 +61,7 @@ def w(code):  # escriptura: un abast «Cons.» no hi val
 ADMIN_ROUTES = {
     "administration:treasury_accounts": {"GET": {r(T1)}},
     "administration:treasury_movements": {"GET": {r(T1)}, "POST": {r(T1)}},  # POST: ENC-121
+    "administration:treasury_aging": {"GET": {r(T1)}, "POST": {r(T1)}},  # ENC-166: POST, la cerca
     "administration:treasury_export": {"POST": {r(T9)}},
     "administration:treasury_reconciliation": {"GET": {r(T1)}, "POST": {r(T1)}},  # ENC-121
     "administration:treasury_confirm_line": {"POST": {w(T4)}},

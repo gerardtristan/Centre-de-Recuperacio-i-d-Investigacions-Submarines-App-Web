@@ -29,6 +29,12 @@ urlpatterns = [
     ),
     # T-M07-06b (WP1): vista prèvia, desat automàtic, compartir, publicar i tornar a una versió.
     path("web/pagines/<int:pk>/previa/", editor_live.preview_view, name="website_page_preview"),
+    # ENC-177 (WP1): l'exemple d'una plantilla, per triar-la en crear una pàgina.
+    path(
+        "web/pagines/plantilles/<slug:template>/previa/",
+        editor_live.template_preview_view,
+        name="website_template_preview",
+    ),
     path("web/pagines/<int:pk>/desa/", editor_live.autosave_view, name="website_page_autosave"),
     path("web/pagines/<int:pk>/dades/", editor_live.details_view, name="website_page_details"),
     path("web/pagines/<int:pk>/comparteix/", editor_live.share_view, name="website_page_share"),
@@ -68,6 +74,12 @@ urlpatterns = [
         "web/pagines/<int:pk>/editors/",
         page_editors_views.page_editors_view,
         name="website_page_editors",
+    ),
+    # ENC-161 (WP1a sobre la pàgina): puja una foto des de l'editor.
+    path(
+        "web/pagines/<int:pk>/fotos/",
+        photo_views.page_photo_add_view,
+        name="website_page_photo_add",
     ),
     # T-M07-30 (WP1a o WP3): les fotos del selector i de la vista prèvia, amb sessió.
     path("web/fotos/<str:ref>/", photo_views.photo_view, name="website_photo"),

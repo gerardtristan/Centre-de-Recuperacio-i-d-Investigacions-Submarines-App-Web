@@ -3,7 +3,7 @@
 
 from django.urls import path
 
-from . import report_views, views
+from . import report_views, scope_views, views
 
 urlpatterns = [
     path("marges/<int:activity_id>/", views.activity_view, name="activity_margin"),
@@ -15,6 +15,7 @@ urlpatterns = [
         name="activity_margin_recompute",
     ),
     path("marges/informe/", report_views.report_view, name="margin_report"),  # ENC-009 d
+    path("marges/finances/", scope_views.scopes_view, name="margin_scopes"),  # ENC-166 a
     path("marges/periodes/", views.periods_view, name="margin_periods"),
     path("marges/periodes/nou/", views.period_create_view, name="margin_period_create"),
     path(

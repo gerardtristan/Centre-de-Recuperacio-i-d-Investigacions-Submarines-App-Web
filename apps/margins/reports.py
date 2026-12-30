@@ -75,7 +75,12 @@ def _current_margins(department) -> list[tuple[MarginSnapshot, datetime.datetime
     per primera vegada."""
     snapshots = (
         MarginSnapshot.objects.filter(activity__department=department, superseded_by__isnull=True)
-        .select_related("activity__subtype", "activity__project")
+        .select_related(
+            "activity__department",
+            "activity__outing_type",
+            "activity__project",
+            "activity__subtype",
+        )
         .order_by("activity__starts_on", "pk")
     )
     return [(snapshot, first_closed_at(snapshot)) for snapshot in snapshots]
@@ -137,11 +142,10 @@ def _allocated(expenses):
     )
 
 
-def department_report(department, starts_on, ends_on, group_by="activity") -> DepartmentReport:
-    """`margins.department_report` (M09-8) per a un període (dates incloses). Les despeses
-    pagades compten per la data de valor del pagament i les anul·lades es resten el dia del
-    contramoviment, com els ingressos: un període tancat no canvia (RN-M09-11 i RN-T29)."""
-    period = (starts_on, ends_on)
+def without_activity(department, period) -> tuple[int, int, int]:
+    """(Despeses, ajuts, altres ingressos) del departament que no són de cap activitat (S-M09-06).
+    Les despeses pagades compten per la data de valor del pagament i les anul·lades es resten el
+    dia del contramoviment, com els ingressos: un període tancat no canvia (RN-M09-11 i RN-T29)."""
     paid = Expense.objects.filter(department=department, paid_movement__isnull=False)
     spent = _net(
         paid, "paid_movement__value_date", "annulment__reversal_movement__value_date", period
@@ -150,15 +154,24 @@ def department_report(department, starts_on, ends_on, group_by="activity") -> De
     incomes = OtherIncome.objects.filter(department=department, activity__isnull=True)
     received = ("movement__value_date", "movement__reversal__value_date", period)
     is_grant = Q(kind=OtherIncome.Kind.GRANT)
+    return (
+        spent - _net(_allocated(paid), "entered", "annulled", period),
+        _net(incomes.filter(is_grant), *received),
+        _net(incomes.exclude(is_grant), *received),
+    )
+
+
+def department_report(department, starts_on, ends_on, group_by="activity") -> DepartmentReport:
+    """`margins.department_report` (M09-8) per a un període (dates incloses)."""
     current = _current_margins(department)
     margins, activities = _frozen_margins(current, starts_on, ends_on, group_by)
+    expenses, grants, others = without_activity(department, (starts_on, ends_on))
     return DepartmentReport(
         department=department.name,
         activity_margins_cents=margins,
-        expenses_without_activity_cents=spent
-        - _net(_allocated(paid), "entered", "annulled", period),
-        grants_cents=_net(incomes.filter(is_grant), *received),
-        other_income_cents=_net(incomes.exclude(is_grant), *received),
+        expenses_without_activity_cents=expenses,
+        grants_cents=grants,
+        other_income_cents=others,
         activities=activities,
         later_adjustments_cents=later_adjustments(current, starts_on, ends_on),
     )

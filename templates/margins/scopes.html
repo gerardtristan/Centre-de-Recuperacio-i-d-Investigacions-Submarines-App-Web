@@ -1,0 +1,77 @@
+{% extends "base_admin.html" %}
+{% load i18n static gastos %}
+{# ENC-166 (a), Gastos: ingressos, costos i benefici per àmbit, amb els càlculs de l'informe per departament (MG8; la Junta, en consulta). Només lectura. Seguretat, al servidor: sense MG8, «no trobat». Cap dada de cap persona: només departaments, activitats i imports. La tria d'àmbits és un formulari GET: sense JavaScript fa el mateix. #}
+{% block title %}{% translate "Finances per àmbit" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/gastos.css' %}">{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Despeses i ajuts" %}</p>
+    <h1>{% translate "Finances per àmbit" %}</h1>
+    <p class="text-2">{% translate "Els ingressos, els costos i el benefici de les activitats tancades dins el període, i els ajuts, les despeses i els altres ingressos que no són de cap activitat. Són els mateixos imports que a l'informe per departament." %}</p>
+  </header>
+  <form class="formulari" method="get" novalidate>
+    {% include "_errata.html" %}
+    <fieldset class="filtres">
+      <legend>{% translate "Període i repartiment" %}</legend>
+      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+    </fieldset>
+    <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Mostra les finances" %}</button></div>
+  </form>
+  {% if rows %}
+    <form method="get">
+      {% for name, value in filters %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+      <input type="hidden" name="tria" value="1">
+      <p class="llista-resum" role="status">{% blocktranslate with total=rows|length %}Àmbits sumats: {{ on_count }} de {{ total }}.{% endblocktranslate %}</p>
+      <div class="gastos-taula" role="region" tabindex="0" aria-label="{% translate 'Resultat per àmbit' %}">
+        <table class="taula">
+          <caption>{% translate "Ingressos, costos i benefici de cada àmbit" %}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{{ dimension }}</th>
+              <th scope="col" class="cel-import">{% translate "Ingressos" %}</th>
+              <th scope="col" class="cel-import">{% translate "Costos" %}</th>
+              <th scope="col" class="cel-import">{% translate "Ajustos posteriors" %}</th>
+              <th scope="col" class="cel-import">{% translate "Benefici" %}</th>
+              <th scope="col">{% translate "Acció" %}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+              <tr>
+                <th scope="row" class="cel-nom"><label class="casella"><input type="checkbox" name="ambit" value="{{ row.key }}"{% if row.on %} checked{% endif %}> <span>{{ row.name }}</span></label></th>
+                <td data-etiqueta="{% translate 'Ingressos' %}" class="cel-import"><span class="import">{{ row.income }}</span></td>
+                <td data-etiqueta="{% translate 'Costos' %}" class="cel-import"><span class="import">{{ row.costs }}</span></td>
+                <td data-etiqueta="{% translate 'Ajustos posteriors' %}" class="cel-import"><span class="import">{{ row.adjustments }}</span></td>
+                <td data-etiqueta="{% translate 'Benefici' %}" class="cel-import"><span class="import {% if row.negative %}import-sortida{% else %}import-entrada{% endif %}">{{ row.result }}</span></td>
+                <td data-etiqueta="{% translate 'Acció' %}"><a class="boto boto-text boto-petit" href="{{ row.only }}">{% translate "Només aquest" %}<span class="visualment-amagat">: {{ row.name }}</span></a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+          <tfoot>
+            <tr class="gastos-total">
+              <th scope="row" class="cel-nom">{% translate "Suma dels àmbits marcats" %}</th>
+              <td data-etiqueta="{% translate 'Ingressos' %}" class="cel-import"><span class="import">{{ total.income }}</span></td>
+              <td data-etiqueta="{% translate 'Costos' %}" class="cel-import"><span class="import">{{ total.costs }}</span></td>
+              <td data-etiqueta="{% translate 'Ajustos posteriors' %}" class="cel-import"><span class="import">{{ total.adjustments }}</span></td>
+              <td data-etiqueta="{% translate 'Benefici' %}" class="cel-import"><span class="import {% if total.negative %}import-sortida{% else %}import-entrada{% endif %}">{{ total.result }}</span></td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <p class="ajuda">{% translate "Un ajust posterior és el que entra dins el període per a una activitat que ja era tancada: una devolució, una comissió, un ingrés o una factura." %}</p>
+      <div class="accions">
+        <button class="boto" type="submit">{% translate "Suma els marcats" %}</button>
+        {% if everything %}<a class="boto boto-text" href="{{ everything }}">{% translate "Marca'ls tots" %}</a>{% endif %}
+      </div>
+    </form>
+    {% if ring %}
+      <section class="targeta" aria-label="{% translate 'On van els costos' %}">
+        {% translate "Costos" as ring_label %}{% anell_gastos ring ring_label %}
+      </section>
+    {% endif %}
+  {% elif form.is_bound and form.is_valid %}
+    <p>{% translate "Cap activitat tancada, cap ajut, cap despesa ni cap altre ingrés dins el període." %}</p>
+  {% endif %}
+{% endblock %}

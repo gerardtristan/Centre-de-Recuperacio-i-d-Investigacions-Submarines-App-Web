@@ -28,11 +28,12 @@
 
   <div class="graella-targetes">
   {% for block in blocks %}
-    <section class="targeta{% if block.breakdowns.0.files %} targeta-ampla{% endif %}" aria-labelledby="bloc-{{ block.code }}">
+    <section class="targeta{% if block.breakdowns.0.files or block.procedures %} targeta-ampla{% endif %}" aria-labelledby="bloc-{{ block.code }}">
       {# Auditoria P2: el títol té el mateix estil tant si el bloc enllaça com si no; l'enllaç al detall va a sota, amb text. #}
       <h2 id="bloc-{{ block.code }}">{{ block.name }}</h2>
       {% if block.error %}
         <div class="avis avis-avis" role="note">{% translate "No s'ha pogut calcular." %}</div>
+      {% elif block.procedures %}{% include "dashboard/_tramits.html" with procedures=block.procedures only %}
       {% elif block.breakdowns %}
         {% for breakdown in block.breakdowns %}
           {% include "_grafic_barres.html" with id=breakdown.id titol=breakdown.label|default:block.name files=breakdown.files total=breakdown.total columna=block.column amaga_titol=block.hide_title %}

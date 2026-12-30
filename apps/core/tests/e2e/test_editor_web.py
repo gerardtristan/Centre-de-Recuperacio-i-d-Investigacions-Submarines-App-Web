@@ -19,6 +19,12 @@ def blocks_of(slug):
     return PageDraft.objects.get(page__slug=slug).blocks
 
 
+def add_block(page, name):
+    """Afegeix un bloc des del tauler (ENC-160), després del triat."""
+    page.get_by_role("button", name="Afegeix un bloc", exact=True).click()
+    page.get_by_role("dialog").get_by_role("button", name=name, exact=True).click()
+
+
 def test_the_president_edits_the_blocks_of_a_page(page, live_server, transactional_db, review):
     president = make_admin("presidencia.prova", "president")
     login_admin(page, live_server.url, president.login)
@@ -36,8 +42,7 @@ def test_the_president_edits_the_blocks_of_a_page(page, live_server, transaction
     page.reload()
 
     for kind in ("Títol", "Text"):
-        page.get_by_label("Bloc nou").select_option(label=kind)
-        page.get_by_role("button", name="Afegeix el bloc").click()
+        add_block(page, kind)
         expect(page.get_by_text("Esborrany desat.")).to_be_visible()
     page.get_by_role("textbox", name="Text", exact=True).fill("Sortim cada **diumenge**.")
     page.get_by_role("button", name="Desa el bloc").click()
@@ -319,17 +324,16 @@ def test_enc_030_the_file_block_is_added_and_downloaded(
     login_admin(page, live_server.url, president.login)
     editor = f"{live_server.url}{reverse('administration:website_page_editor', args=[web.pk])}"
     page.goto(editor)
-    kinds = page.get_by_label("Bloc nou")
-    expect(kinds.locator("option", has_text="Imatge").first).to_be_attached()
-    expect(kinds.locator('option[value="file"], option[value="newsletter"]')).to_have_count(0)
+    kinds = page.locator("[data-tauler]")
+    expect(kinds.locator('button[value="image"]')).to_be_attached()
+    expect(kinds.locator('button[value="file"], button[value="newsletter"]')).to_have_count(0)
 
     Setting.objects.filter(key=media.PDF_SWITCH).update(initial_value=True)
     media.upload(SimpleUploadedFile("horari.pdf", plain_pdf()), actor=president,
                  alt_text="Horari de cursos (inventat)", shows_people=False,
                  author="Autora Inventada", licence_note="Cedida al club")  # fmt: skip
     page.goto(editor)
-    kinds.select_option(label="Fitxer")
-    page.get_by_role("button", name="Afegeix el bloc").click()
+    add_block(page, "Fitxer")
     expect(page.get_by_text("Esborrany desat.")).to_be_visible()
     page.get_by_label("Fitxer (PDF)").select_option(label="Horari de cursos (inventat)")
     page.get_by_role("textbox", name="Text", exact=True).fill("Horari de cursos")

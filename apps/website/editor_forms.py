@@ -30,14 +30,32 @@ KINDS = {
     "key_figures": _("Xifres destacades"), "project_cards": _("Targetes de projectes"),
     "featured_trip": _("Sortida destacada"), "shared": _("Bloc compartit"),
 }  # fmt: skip
-GROUPS = (
+GROUPS = (  # els grups del tauler per afegir blocs (ENC-160)
     (_("Text"), ("heading", "text", "quote", "list", "disclosure", "callout")),
-    (_("Mitjans"), ("image", "gallery", "carousel", "image_text", "map", "video", "file")),
-    (_("Disposició"), ("divider", "spacer")),  # la secció, sense afegir fins a la P-682
-    (_("Acció"), ("button", "join_cta", "newsletter", "contact_form")),
-    (_("Dades del club"), ("upcoming_activities", "featured_activities", "past_activities",
+    (_("Fotos"), ("image", "gallery", "carousel", "map", "video")),
+    (_("Columnes"), ("image_text", "divider", "spacer")),  # la secció, fins a l'ENC-162
+    (_("Botons"), ("button", "join_cta", "file", "newsletter", "contact_form")),
+    (_("Coses del club"), ("upcoming_activities", "featured_activities", "past_activities",
      "recent_news", "faq_topic", "key_figures", "project_cards", "featured_trip")),
 )  # fmt: skip
+# Altres paraules amb què es pot buscar cada bloc (ENC-160, criteri 2); el nom ja hi compta.
+SYNONYMS = {
+    "heading": _("títol capçalera encapçalament"), "text": _("paràgraf escriure"),
+    "quote": _("cita frase"), "list": _("punts vinyetes passos"),
+    "disclosure": _("pregunta resposta plegar"), "callout": _("avís destacat nota"),
+    "image": _("foto imatge fotografia"), "gallery": _("fotos imatges mosaic àlbum"),
+    "carousel": _("fotos imatges passades diapositives"), "map": _("mapa lloc ubicació on som"),
+    "video": _("vídeo pel·lícula YouTube"), "image_text": _("foto imatge columnes"),
+    "divider": _("línia ratlla separador"), "spacer": _("marge buit separació"),
+    "button": _("enllaç clic"), "join_cta": _("soci alta apuntar-se"),
+    "file": _("PDF document descàrrega"), "newsletter": _("butlletí correu subscripció"),
+    "contact_form": _("contacte formulari missatge"),
+    "upcoming_activities": _("sortides cursos calendari properes"),
+    "featured_activities": _("sortides cursos destacades"),
+    "past_activities": _("sortides cursos fetes"), "recent_news": _("notícies novetats"),
+    "faq_topic": _("preguntes freqüents ajuda"), "key_figures": _("xifres números"),
+    "project_cards": _("projectes Minka targetes"), "featured_trip": _("sortida viatge"),
+}  # fmt: skip
 LABELS = {
     "text": _("Text"), "level": _("Nivell"), "title": _("Títol"), "body": _("Text"),
     "width": _("Amplada"), "attribution": _("Autoria"), "background": _("Fons"),
@@ -86,14 +104,34 @@ DEFAULTS = {
     ("section", "width"): "wide", ("spacer", "size"): "medium",
     ("gallery", "columns"): 3, ("project_cards", "columns"): 3,
 }  # fmt: skip
+YES_NO = [("si", _("Sí")), ("no", _("No"))]
+ACTIVITY_CROP = _(
+    "Una foto d'una activitat no es pot retallar. Sí que se'n pot triar el punt central."
+)
+MINORS = _("Una foto on surten menors d'edat no es pot publicar des d'aquí.")
 NAME_MAX = 40  # ENC-158: llargada del nom curt d'un bloc (format de la llista)
-# La icona de cada grup de `GROUPS`, amb el joc d'ara (§6.20); la de cada tipus la posarà DISSENY.
-ICONS = ("scroll", "star", "layout-dashboard", "chevron-right", "calendar-days")
+# La icona de cada tipus (ENC-160; §6.20 i §6.54).
+ICONS = {
+    "heading": "heading", "text": "type", "quote": "quote", "list": "list",
+    "disclosure": "circle-help", "callout": "triangle-alert", "image": "image",
+    "gallery": "images", "carousel": "gallery-horizontal", "map": "map", "video": "video",
+    "image_text": "layout-panel-left", "divider": "minus", "spacer": "move-vertical",
+    "section": "columns-2", "button": "rectangle-horizontal", "join_cta": "users",
+    "file": "paperclip", "newsletter": "mail", "contact_form": "file-signature",
+    "upcoming_activities": "calendar-days", "featured_activities": "star",
+    "past_activities": "clock", "recent_news": "scroll", "faq_topic": "circle-help",
+    "key_figures": "layout-dashboard", "project_cards": "leaf", "featured_trip": "map-pin",
+    "shared": "repeat",
+}  # fmt: skip
 _LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")  # «[text](adreça)» → «text»
 _MARKS = str.maketrans("", "", "*_`#>[]~")
 _DROPPED = {"So", "Sk", "Cs", "Cf", "Co", "Cn", "Mn", "Me"}  # emojis i els seus modificadors
 RESERVED_ERROR = _("«%(value)s» ja la fa servir la pàgina: tria'n una altra.")
 ANCHOR_ERROR = _("L'àncora només pot tenir lletres minúscules (sense accents), xifres i guions.")
+
+
+def _is_yes(value: str) -> bool:
+    return value == "si"
 
 
 def groups() -> list:
@@ -120,11 +158,8 @@ def summary(block: dict, text: str = "") -> str:
 
 
 def icon(kind: str) -> str:
-    """La icona del bloc a la llista (ENC-158): la del seu grup."""
-    if kind == "shared":
-        return "repeat"
-    found = (ICONS[i] for i, (_label, kinds) in enumerate(GROUPS) if kind in kinds)
-    return next(found, "layout-dashboard")  # la secció
+    """La icona del bloc a la llista (ENC-158) i al tauler (ENC-160)."""
+    return ICONS.get(kind, "layout-dashboard")
 
 
 def _photo_tabs():
@@ -287,7 +322,8 @@ class BlockForm(forms.Form):
                 while len(items) <= path[1]:
                     items.append({})
                 items[path[1]][path[2]] = value
-        return {k: [i for i in v if i != {}] if isinstance(v, list) else v for k, v in new.items()}
+        new = {k: [i for i in v if i != {}] if isinstance(v, list) else v for k, v in new.items()}
+        return _framed(new, old.get("framing"))
 
     def _untouched(self, name: str, value) -> bool:
         """`value` és el que el formulari ensenyava (`initial`), amb els ulls del navegador."""
@@ -295,6 +331,107 @@ class BlockForm(forms.Form):
         if isinstance(shown, str) and isinstance(value, str):
             return value.strip() == shown.replace("\r\n", "\n").strip()
         return value == shown
+
+
+def _framed(block: dict, framing) -> dict:
+    """El bloc amb el retall i el punt central de les fotos que encara porta (RN-M07-28)."""
+    shown = media.block_media_keys([block])
+    kept = {key: frame for key, frame in (framing or {}).items() if key in shown}
+    block = {k: v for k, v in block.items() if k != "framing"}
+    return {**block, "framing": kept} if kept else block
+
+
+def with_photo(block: dict, field: str, position: int | None, ref: str) -> dict:
+    """ENC-161: posa la foto `ref` al camp `field` del formulari. En una galeria o un carrusel,
+    substitueix la de `position` o, sense, s'hi afegeix al final."""
+    found = (p for name, p, spec in _fields(block["kind"]) if name == field and _is_photo(spec))
+    path = next(found, None)
+    if path is None:
+        raise ValueError(field)
+    if not media.usable(ref):
+        raise ValidationError(media.NOT_PUBLISHABLE)
+    if len(path) == 3:  # una targeta de projecte
+        items = [dict(item) for item in block.get(path[0]) or []]
+        items[path[1]][path[2]] = ref
+        return _framed({**block, path[0]: items}, block.get("framing"))
+    value = ref
+    if _is_list_of(catalog.CATALOG[block["kind"]][field], "media"):
+        value = list(block.get(field) or [])
+        if position is None:
+            value.append(ref)
+        elif 0 <= position < len(value):
+            value[position] = ref
+        else:
+            raise IndexError(position)
+    return _framed({**block, field: value}, block.get("framing"))
+
+
+def with_frame(block: dict, ref: str, crop: str, focal: str) -> dict:
+    """ENC-161: el retall i el punt central d'una foto del bloc, en % de la foto sencera. Buits: la
+    foto sencera i el punt central de la biblioteca."""
+    if ref not in media.block_media_keys([block]):
+        raise ValueError(ref)
+    if (crop and not catalog.crop_box(crop)) or (focal and not catalog.focal_point(focal)):
+        raise ValueError(crop, focal)
+    crop = "" if crop == "0-0-100-100" else crop
+    if crop and catalog.activity_photo(ref):  # P-1379: mai una còpia (RN-M07-22)
+        raise ValidationError(ACTIVITY_CROP)
+    frame = {k: v for k, v in (("crop", crop), ("focal", focal)) if v}
+    framing = {k: v for k, v in (block.get("framing") or {}).items() if k != ref}
+    return _framed(block, {**framing, ref: frame} if frame else framing)
+
+
+class PhotoForm(forms.Form):
+    """Una foto pujada des de la pàgina (ENC-161): el mateix que demana la biblioteca, tot de cop,
+    perquè qui edita la pàgina no la podrà completar després (RN-M07-28)."""
+
+    photo = forms.FileField(
+        label=_("Foto"), help_text=_("JPG, PNG o WebP. Se li treu la ubicació."),
+        error_messages={"required": _("Tria una foto.")},
+    )  # fmt: skip
+    alt_text = forms.CharField(
+        label=_("Text alternatiu"), max_length=300,
+        help_text=_("Què es veu a la foto, per a qui no la pot veure."),
+        error_messages={
+            "required": _("Escriu què es veu a la foto: sense text alternatiu no es pot publicar.")
+        },
+    )  # fmt: skip
+    author = forms.CharField(label=_("Autor"), max_length=200, required=False)
+    licence_note = forms.CharField(
+        label=_("Permís d'ús"), max_length=300,
+        help_text=_("Qui ens deixa fer servir la foto. Per exemple, «Cedida al club»."),
+        error_messages={"required": _("Escriu qui ens deixa fer servir la foto.")},
+    )  # fmt: skip
+    shows_people = forms.TypedChoiceField(
+        label=_("S'hi veuen persones?"), choices=YES_NO, coerce=_is_yes, widget=forms.RadioSelect,
+        error_messages={"required": _("Digues si s'hi veuen persones.")},
+    )  # fmt: skip
+    people_consent = forms.BooleanField(
+        label=_("Tinc el consentiment de totes les persones que hi surten"), required=False
+    )
+    shows_minors = forms.TypedChoiceField(
+        label=_("Hi surten menors d'edat?"), choices=YES_NO, coerce=_is_yes, required=False,
+        empty_value=None, widget=forms.RadioSelect,
+    )  # fmt: skip
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["author"].help_text = _(
+            "Si no se sap, deixa-ho buit: el crèdit serà «Foto: %(unknown)s»."
+        ) % {"unknown": media.unknown_author()}
+
+    def clean(self):
+        data = super().clean()
+        if data.get("shows_people") is False:  # res del que s'hagi marcat abans hi compta
+            return {**data, "people_consent": False, "shows_minors": False}
+        if data.get("shows_people"):
+            if data.get("shows_minors") is None and "shows_minors" not in self.errors:
+                self.add_error("shows_minors", _("Digues si hi surten menors d'edat."))
+            elif data.get("shows_minors"):
+                self.add_error("shows_minors", MINORS)
+            if not data.get("people_consent"):
+                self.add_error("people_consent", _("Sense el seu consentiment no es pot pujar."))
+        return data
 
 
 def _is_photo(spec) -> bool:

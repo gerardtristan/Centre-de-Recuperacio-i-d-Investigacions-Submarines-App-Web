@@ -114,7 +114,7 @@ def test_the_picker_of_both_blocks_only_offers_publishable_photos(editor):
 
 
 def test_the_editor_lists_both_blocks_in_the_media_group_and_validates_the_link(editor, two):
-    media_group = next(kinds for label, kinds in editor_forms.GROUPS if str(label) == "Mitjans")
+    media_group = next(kinds for label, kinds in editor_forms.GROUPS if str(label) == "Fotos")
     assert {"carousel", "map"} <= set(media_group)
     good = editor_forms.BlockForm("map", {"media": two[0], "url": MAP_URL, "width": "normal"})
     assert good.is_valid(), good.errors

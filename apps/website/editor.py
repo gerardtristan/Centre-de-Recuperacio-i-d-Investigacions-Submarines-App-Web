@@ -26,13 +26,17 @@ def editing_blocks(page) -> list:
     return pages.draft_state(page)[0]
 
 
-def apply(blocks: list, action: str, index: int, *, kind="", order=(), block=None) -> list:
-    """`IndexError` o `ValueError` si l'acció no té sentit amb aquesta llista."""
+def apply(blocks, action: str, index: int, *, kind="", order=(), block=None, photo=None) -> list:
+    """`IndexError` o `ValueError` si l'acció no té sentit amb aquesta llista. `photo` (ENC-161):
+    `ref`, `field`, `position`, `crop` i `focal`, tal com arriben de la pantalla."""
     blocks = copy.deepcopy(blocks)
     if action == "add":
         if not any(kind in kinds for _label, kinds in editor_forms.groups()):
             raise ValueError(kind)
-        blocks.insert(index + 1 if blocks else 0, {"kind": kind})
+        new = {"kind": kind}
+        if photo and photo["ref"]:  # una foto deixada anar entre dos blocs
+            new = editor_forms.with_photo(new, "media", None, photo["ref"])
+        blocks.insert(index + 1 if blocks else 0, new)
         return blocks
     if action == "paste":  # ENC-158: el bloc copiat, si la pàgina l'admet; desar el valida
         inside = list(catalog.walk([block])) if isinstance(block, dict) else [{}]
@@ -59,6 +63,15 @@ def apply(blocks: list, action: str, index: int, *, kind="", order=(), block=Non
         del blocks[index]
     elif action == "update":
         blocks[index] = block
+    elif action == "photo":
+        position = int(photo["position"]) if photo["position"] else None
+        blocks[index] = editor_forms.with_photo(
+            blocks[index], photo["field"], position, photo["ref"]
+        )
+    elif action == "frame":
+        blocks[index] = editor_forms.with_frame(
+            blocks[index], photo["ref"], photo["crop"], photo["focal"]
+        )
     else:
         raise ValueError(action)
     return blocks
@@ -94,20 +107,22 @@ def _history(request, page, revision: int) -> dict:
 
 
 @transaction.atomic
-def _write(request, page, compute, revision) -> tuple[list, int, PageDraft]:
-    """Amb la pàgina bloquejada: `compute(blocs actuals)` dona la llista nova. `revision`: la que
-    té la pantalla; si no coincideix, `pages.DraftConflict` i no es desa res."""
-    Page.objects.select_for_update().get(pk=page.pk)
-    previous, current = pages.draft_state(page)
+def _write(request, page, compute, revision, look=None) -> tuple[dict, int, PageDraft]:
+    """Amb la pàgina bloquejada: `compute(blocs actuals)` dona la llista nova i `look`, el que
+    canvia de l'aspecte. `revision`: la que té la pantalla; si no coincideix,
+    `pages.DraftConflict` i no es desa res. Torna primer el pas per desfer-ho."""
+    page = Page.objects.select_for_update().get(pk=page.pk)
+    blocks, current = pages.draft_state(page)
     if revision is not None and revision != current:
         raise pages.DraftConflict
-    return previous, current, pages.save_draft(page, compute(previous), request.user)
+    before = {"blocks": blocks, "look": pages.draft_look(page)}
+    return before, current, pages.save_draft(page, compute(blocks), request.user, look)
 
 
-def change(request, page, compute, *, revision: int | None) -> tuple[PageDraft, int]:
+def change(request, page, compute, *, revision: int | None, look=None) -> tuple[PageDraft, int]:
     """Desa l'esborrany i apunta l'estat anterior per desfer-lo. Torna l'esborrany i la revisió
     que hi havia abans. `ValidationError` (també `DraftConflict`): res."""
-    previous, before, draft = _write(request, page, compute, revision)
+    previous, before, draft = _write(request, page, compute, revision, look)
     history = _history(request, page, before)
     history["undo"] = (history["undo"] + [previous])[-HISTORY_MAX:]
     history["redo"] = []
@@ -122,7 +137,11 @@ def step(request, page, action: str, *, revision: int) -> bool:
     history = _history(request, page, revision)
     if not history[source]:
         return False
-    current, _before, draft = _write(request, page, lambda _blocks: history[source][-1], revision)
+    entry = history[source][-1]
+    if isinstance(entry, list):  # una sessió d'abans de l'ENC-177: només els blocs
+        entry = {"blocks": entry, "look": None}
+    current, _before, draft = _write(request, page, lambda _blocks: entry["blocks"], revision,
+                                     entry["look"])  # fmt: skip
     history[source].pop()
     history[target] = (history[target] + [current])[-HISTORY_MAX:]
     history["revision"] = draft.revision

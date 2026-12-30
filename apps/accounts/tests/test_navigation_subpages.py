@@ -19,6 +19,9 @@ STANDALONE = {
     "administration:tab_titles",  # ENC-155: els títols de les pestanyes, només POST
     "administration:tab_pin",  # ENC-156, només POST, com la de sota
     "administration:tab_pin_order",
+    # ENC-166: totes dues, fins que DISSENY els doni l'entrada del menú.
+    "administration:margin_scopes",
+    "administration:treasury_aging",
     "administration:search",  # ENC-153: el fragment de la cerca global, només POST
     "administration:shortcut_add",  # ENC-154, només POST, com els dos de sota
     "administration:shortcut_remove",
@@ -32,7 +35,9 @@ STANDALONE = {
     "administration:licence_document",  # ENC-134: un fitxer, no una pantalla
     # T-M07-06b: la vista prèvia (dins de l'editor) i les accions de l'editor, només POST.
     "administration:website_page_preview",
+    "administration:website_template_preview",  # ENC-177: l'exemple d'una plantilla, dins d'un marc
     "administration:website_page_autosave",
+    "administration:website_page_photo_add",  # ENC-161, només POST: puja una foto
     "administration:website_page_details",  # ENC-030 (b)
     "administration:website_page_share",
     "administration:website_page_publish",

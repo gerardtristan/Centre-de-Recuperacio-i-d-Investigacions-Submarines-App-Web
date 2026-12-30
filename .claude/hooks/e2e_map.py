@@ -92,6 +92,9 @@ MAP = {
         "static/css/solapas.css",
         "static/css/tramite.css",
         "static/css/teletipo.css",
+        "templates/website/blocs/project_cards.html",
+        "static/js/vistazo-web.js",
+        "static/css/blocs-web.css",
     ),
     # ENC-172: «Com va»
     "test_recorregut_enc172.py": (
@@ -952,6 +955,17 @@ MAP = {
         "templates/website/admin/page_preview.html",
         "templates/website/blocs/*.html",
     ),
+    "test_tauler_enc160.py": (  # ENC-160: el tauler per afegir blocs
+        "apps/website/editor_forms.py",
+        "templates/website/admin/_tauler_blocs.html",
+        "templates/website/admin/page_editor.html",
+        "templates/website/admin/page_preview.html",
+        "static/js/editor-tauler.js",
+        "static/js/escriu-text.js",
+        "static/js/escriu-web.js",
+        "static/css/editor-web.css",
+        "static/css/editor-previa.css",
+    ),
     "test_web_blocs_carrusel_mapa_r18_13.py": (  # R18-13 (P-1109, RN-M07-27)
         "apps/website/blocks.py",
         "apps/website/editor_forms.py",
@@ -974,6 +988,11 @@ MAP = {
         "apps/website/schedule.py",
         "static/js/editor-web.js",
         "templates/website/admin/page*.html",
+    ),
+    "test_plantilla_en_marc_enc177.py": (
+        "apps/website/editor_live.py",
+        "apps/website/page_templates.py",
+        "templates/website/admin/page_preview.html",
     ),
     "test_editor_web_per_pagina.py": (
         "apps/website/page_editors.py",
@@ -1557,6 +1576,24 @@ MAP = {
     "test_finances_ambit_dx300.py": (
         "templates/previews/finances_ambit.html",
         "static/css/gastos.css",
+    ),
+    "test_finances_ambit_enc166.py": (
+        "templates/margins/scopes.html",
+        "apps/margins/scopes.py",
+        "apps/margins/scope_views.py",
+        "static/css/gastos.css",
+    ),
+    "test_quant_triga_enc173.py": (
+        "templates/dashboard/_tramits.html",
+        "apps/dashboard/procedures.py",
+        "apps/*/durations.py",
+        "static/css/grafic.css",
+    ),
+    "test_pendents_antiguitat_enc166.py": (
+        "templates/treasury/aging.html",
+        "apps/treasury/aging.py",
+        "apps/treasury/aging_views.py",
+        "static/css/cartola.css",
     ),
     "test_pendents_antiguitat_dx301.py": (
         "templates/previews/pendents_antiguitat.html",

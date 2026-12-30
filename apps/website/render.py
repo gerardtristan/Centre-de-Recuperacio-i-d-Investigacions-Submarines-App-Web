@@ -6,9 +6,11 @@ T-M07-19) o, mentre no existeix, amb `website/blocs/_provisional/<kind>.html`, a
 - Els blocs amb `hidden` no es passen mai a cap plantilla.
 - Els camps «md» arriben com a HTML segur (`blocks.render_markdown`) amb el mateix nom.
 - Les fotos (`media`, `thumbnail`) arriben com a `Image` (`url`, `alt_text`, `width`, `height`,
-  `focal_x`, `focal_y`, `credit`); una foto que ja no es pot publicar, o totes amb
-  `website.public_images_enabled` apagat, arriben com a `None`. `credit` és el crèdit
-  (`media.credit`, T-M07-40) i la galeria porta `credits`, cadascun una vegada
+  `focal_x`, `focal_y`, `credit`), ja retallades si el bloc ho diu (RN-M07-28): `url` porta el
+  retall i el punt central, de 0 a 100, és sobre el que se'n veu. A la vista prèvia, `camp` són
+  els atributs `data-foto…` que diuen quina foto és i on va (ENC-161). Una foto que ja no es pot
+  publicar, o totes amb `website.public_images_enabled` apagat, arriben com a `None`. `credit` és el
+  crèdit (`media.credit`, T-M07-40) i la galeria porta `credits`, cadascun una vegada
   i els autors en un sol «Fotos: A, B i C» (T-M07-40b).
 - Les columnes d'una secció arriben ja pintades (una cadena HTML per columna).
 - Dades del club, `block.items` ja resolt i sense noms de persones: les activitats (properes,
@@ -80,9 +82,13 @@ class Image:
     alt_text: str
     width: int | None = None  # shortcut: sense mides fins que les desi la T-M07-07
     height: int | None = None
-    focal_x: float | None = None
-    focal_y: float | None = None
+    focal_x: int = 50
+    focal_y: int = 50
     credit: str = ""  # «Foto: autor» (T-M07-40, P-41), al `figcaption` del bloc
+    ref: str = ""  # la clau de la biblioteca o `activitat-<n>`
+    crop: str = ""  # el retall del bloc, com a `blocks.CROP`
+    centre: str = "50-50"  # el punt central sobre la foto sencera, com a `blocks.FOCAL`
+    camp: str = ""  # només a la vista prèvia
     author: str = ""  # buit si la foto porta un crèdit propi: la galeria l'afegeix tal qual
 
 
@@ -110,6 +116,40 @@ def _images(blocks) -> dict:
     return images
 
 
+def _framed(images: dict, framing) -> dict:
+    """Les fotos d'un bloc amb el retall i el punt central que hi té cada una (RN-M07-28)."""
+    images = dict(images)
+    for key, frame in (framing or {}).items():
+        if key in images:
+            images[key] = _frame(images[key], frame.get("crop", ""), frame.get("focal", ""))
+    return images
+
+
+def _frame(image: Image, crop: str, focal: str) -> Image:
+    x, y = catalog.focal_point(focal) or (image.focal_x, image.focal_y)
+    image = replace(image, crop=crop, centre=f"{x}-{y}", focal_x=x, focal_y=y)
+    if not crop:
+        return image
+    left, top, width, height = catalog.crop_box(crop)
+    # Del punt sobre la foto sencera al punt sobre el tros que es veu.
+    return replace(
+        image,
+        url=f"{image.url}?w={crop}",
+        focal_x=min(max(round((x - left) * 100 / width), 0), 100),
+        focal_y=min(max(round((y - top) * 100 / height), 0), 100),
+    )
+
+
+def _spot(image: Image | None, field: str | None, position="") -> Image | None:
+    """A la vista prèvia, la foto diu quina és i a quin camp del formulari va (ENC-161)."""
+    if image is None or field is None:
+        return image
+    text = (' data-foto="{}" data-foto-camp="{}" data-foto-posicio="{}" data-foto-retall="{}"'
+            ' data-foto-centre="{}"')  # fmt: skip
+    marks = format_html(text, image.ref, field, position, image.crop, image.centre)
+    return replace(image, camp=marks)
+
+
 def _files(blocks) -> dict:
     """Els PDF publicables dels blocs de fitxer, amb els PDF encesos (RN-M07-19, P-691)."""
     keys = {_key(k) for k in media.block_file_keys(blocks, public_only=True)} - {None}
@@ -130,14 +170,16 @@ def _fields(schema: dict, data: dict, images: dict, prefix: str | None = None) -
         if field.type == "md":
             out[name] = catalog.render_markdown(value, source=prefix is not None)
         elif field.type == "media" or name in ("video", "file"):  # com una foto: `url`
-            out[name] = images.get(value)
+            out[name] = _spot(images.get(value), None if prefix is None else f"{prefix}{name}")
         elif field.type == "items" and isinstance(field.item, dict):
             out[name] = [
                 _fields(field.item, item, images, None if prefix is None else f"{name}_{i}_")
                 for i, item in enumerate(value or [])
             ]
         elif field.type == "items" and field.item.type == "media":  # galeria
-            out[name] = [images[k] for k in value or [] if k in images]
+            field_name = None if prefix is None else f"{prefix}{name}"
+            out[name] = [_spot(images[k], field_name, i) for i, k in enumerate(value or [])
+                         if k in images]  # fmt: skip
             # Un cop cada autor, sense mirar majúscules ni espais, la primera forma, en un sol
             # «Fotos: A, B i C» (T-M07-40b); després, els crèdits propis.
             authors, own = {}, {}
@@ -152,6 +194,8 @@ def _fields(schema: dict, data: dict, images: dict, prefix: str | None = None) -
 
 def _image(asset) -> Image:
     return Image(reverse("website:media", args=[asset.key]), asset.alt_text,
+                 ref=str(asset.key), focal_x=asset.focal_x, focal_y=asset.focal_y,
+                 centre=f"{asset.focal_x}-{asset.focal_y}",
                  credit=media.credit(asset.author, asset.credit),
                  author="" if asset.credit else asset.author)  # fmt: skip
 
@@ -159,6 +203,7 @@ def _image(asset) -> Image:
 def _photo(photo) -> Image:
     """Una foto d'activitat del 02 (`PublicPhoto`), per la seva vista pública."""
     return Image(reverse("website:activity_photo", args=[photo.pk]), photo.alt_text,
+                 ref=f"activitat-{photo.pk}",
                  credit=media.credit(photo.author), author=photo.author)  # fmt: skip
 
 
@@ -229,7 +274,8 @@ def _render(blocks, page, images, prefix: str | None = None) -> str:
         kind = block["kind"]
         if not _shown(block, images):
             continue
-        context = _fields(catalog.CATALOG[kind], block, images, prefix) | _data(block)
+        framed = _framed(images, block.get("framing"))
+        context = _fields(catalog.CATALOG[kind], block, framed, prefix) | _data(block)
         if kind == "section":
             context["columns"] = [_render(c, page, images) for c in block.get("columns") or []]
         template = select_template(
