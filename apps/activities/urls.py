@@ -12,6 +12,7 @@ from .views import (
     member_enrolment,
     my_activities,
     public_pages,
+    saved,
 )
 
 app_name = "activities"
@@ -27,6 +28,10 @@ urlpatterns = [
         member_enrolment.member_enrol_view,
         name="member_enrol",
     ),
+    # ENC-167 (RN-M02-72): les activitats que la persona s'ha guardat.
+    path("socis/activitats/guardades/", saved.saved_view, name="saved"),
+    path("socis/activitats/guardades/passa/", saved.take_over_view, name="saved_take_over"),
+    path("socis/activitats/<int:pk>/guarda/", saved.save_view, name="save"),
     # «Les meves activitats» i el calendari d'una inscripció seva (T-M02-22b).
     path("socis/activitats/", my_activities.my_activities_view, name="mine"),
     path(
