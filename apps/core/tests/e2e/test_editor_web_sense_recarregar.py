@@ -32,6 +32,11 @@ def texts(slug):
     return [b.get("text") for b in PageDraft.objects.get(page__slug=slug).blocks]
 
 
+def state(slug):
+    blocks = PageDraft.objects.get(page__slug=slug).blocks
+    return [(b.get("text"), bool(b.get("hidden"))) for b in blocks]
+
+
 def test_choosing_and_moving_a_block_does_not_reload_the_page(
     page, live_server, transactional_db, review
 ):
@@ -118,6 +123,28 @@ def test_choosing_and_moving_a_block_does_not_reload_the_page(
     page.keyboard.press("Control+Shift+z")
     expect(items.first).to_contain_text("Apartat 2")
     assert texts("sense-recarregar")[:2] == ["Apartat 2", "Escrit just abans de moure"]
+
+    # I totes les passes, una darrere l'altra: fins al començament i, refetes, fins al final.
+    def press(keys):
+        before = state("sense-recarregar")
+        page.keyboard.press(keys)
+        for _n in range(100):  # el servidor desa la passa abans que la següent
+            if state("sense-recarregar") != before:
+                return
+            page.wait_for_timeout(100)
+        raise AssertionError(f"{keys} no ha canviat res")
+
+    start = [(block["text"], False) for block in blocks]
+    end, steps = state("sense-recarregar"), 0
+    while state("sense-recarregar") != start:
+        press("Control+z")
+        steps += 1
+    assert steps >= 7
+    expect(items.nth(8)).to_contain_text("Cita")
+    for _n in range(steps):
+        press("Control+Shift+z")
+    assert state("sense-recarregar") == end
+    expect(items.nth(1)).to_contain_text("Escrit just abans de moure")
     assert page.evaluate(STATE)[:2] == [1, 1]  # en tot el flux, cap càrrega
 
 
