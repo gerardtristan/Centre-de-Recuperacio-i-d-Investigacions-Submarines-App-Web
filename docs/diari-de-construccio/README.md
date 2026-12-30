@@ -1246,3 +1246,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-151 (b, 4)](ENC-151b4.md) | On respon el participant quan un preu puja | 29/12/2026 22:37 | c1f2969c | 4.673 unitàries i 32 de navegador (tot el material i les pantalles tocades) | [A comprovar] |
 | [Error: mitjanit](demo-mitjanit.md) | Les dades de demostració es poden carregar passant per la mitjanit | 30/12/2026 00:29 | a81289c7 | 73 unitàries (les de les dades de demostració) | [A comprovar] |
 | [ENC-180 (c)](ENC-180c.md) | Una activitat no es tanca si falten unitats de material, i un sol correu al convidat | 30/12/2026 09:58 | dfb644e1 | 3.983 unitàries (el nucli i el material tocat) i 18 de navegador | [A comprovar] |
+| [ENC-180 (c, 2)](ENC-180c2.md) | El material que no s'ha de pagar: cursos, no fet servir i inscripció cancel·lada | 30/12/2026 10:42 | 58c4e3f4 | 3.443 unitàries (pagaments, material i tancament) i 25 de navegador | [A comprovar] |
