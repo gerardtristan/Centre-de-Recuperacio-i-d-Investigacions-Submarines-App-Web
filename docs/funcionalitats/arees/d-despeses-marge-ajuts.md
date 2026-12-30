@@ -1,6 +1,6 @@
 # D. Despeses, marge, ajuts i facturació
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` f2f02360 (30/12/2026). Mòduls: 09 (marge, despeses i facturació) i el seu apartat d'ajuts (09A). Apps: `expenses`, `margins`, `grants`, `invoicing`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` COMMITFUS (31/12/2026). Mòduls: 09 (marge, despeses i facturació) i el seu apartat d'ajuts (09A). Apps: `expenses`, `margins`, `grants`, `invoicing`.
 
 Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Despeses i ajuts** (Despeses, que des de la #965 és una sola entrada amb les pestanyes «Llistat», «Nova» i «Sense factura»; Altres ingressos, Factura manual —només amb la facturació encesa—, Hores de voluntariat, Informe per departament, Proveïdors i categories, Tancament de períodes, Convocatòries d'ajut, Calendari d'ajuts), excepte el marge d'una activitat, que s'obre des de la fitxa de l'activitat. Sense el permís, totes responen «no trobat». Els serveis tornen a comprovar el permís encara que la pantalla l'hagi comprovat.
 
@@ -179,15 +179,15 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 <a id="d-12"></a>
 ### D-12 · Avís de marge baix
 
-- **Qui:** El sistema, en desar un cost previst (D-11) o el de la llicència inclosa (D-13).
+- **Qui:** El sistema, en desar un cost previst (D-11) o el de la llicència inclosa (D-13) i, des de la #1313, en tancar les inscripcions, a mà (C-12) o quan arriba la data (C-18).
 - **On:** —
-- **Entra i surt:** si el marge previst queda per sota del llindar i no és el mateix marge de l'últim avís, desa un avís (només afegir) i envia el correu. Des de la #1275 (ENC-149), si no se sap el cost d'algun material, l'avís ho diu: «falta el cost de…» (C-15). Des de la #1294, si encara no hi ha cap inscripció, l'avís diu «si s'omple». No es mira en tancar les inscripcions (P-1397, oberta).
+- **Entra i surt:** si el marge previst queda per sota del llindar i no és el mateix marge de l'últim avís, desa un avís (només afegir) i envia el correu. Des de la #1275 (ENC-149), si no se sap el cost d'algun material, l'avís ho diu: «falta el cost de…» (C-15). Des de la #1294, si encara no hi ha cap inscripció, l'avís diu «si s'omple». Des de la #1313 (P-1397 = B, decisió 141), també es mira en tancar les inscripcions; si el marge previst no ha canviat, l'avís no es repeteix. Si es tanquen sense ningú inscrit, val el marge «si s'omple» (P-1354, oberta).
 - **Estats:** —
 - **Ajustos i interruptors:** `margin.low_margin_threshold_cents` (llindar; 0 € d'inici; l'editen Tresorer i Administrador a Ajustos → Marges i períodes).
 - **Avisos i correus:** `avis-marge-baix` al responsable de l'activitat i a qui té MG2 (Tresorer i Administrador). Des de la #984 (ENC-035 a), el mateix avís, amb el marge previst i el llindar, arriba també a la safata (A-89) dels seus comptes d'administrador, encara que no tinguin correu de notificació; hi porta l'enllaç al marge si el compte el pot veure (MG6). Un responsable sense compte d'administrador només rep el correu.
 - **Registre d'activitat:** `margins.low_margin_alert_sent`.
 - **Estat:** funciona.
-- **Depèn de:** D-10; D-11; D-13; F (Ajustos); F-18 (text dels correus); C-15 (el marge «si s'omple»).
+- **Depèn de:** D-10; D-11; D-13; F (Ajustos); F-18 (text dels correus); C-15 (el marge «si s'omple»); C-12 i C-18 (en tancar inscripcions).
 - **Alimenta:** A-89 (l'avís a la safata).
 
 <a id="d-13"></a>
@@ -346,7 +346,21 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Registre d'activitat:** —
 - **Estat:** funciona.
 - **Depèn de:** D-07; D-08 (les anul·lacions); D-10 (els ajustos posteriors); D-14; D-15; D-16; D-21; D-34; F-01 (l'enllaç de cada departament).
-- **Alimenta:** D-10 (l'enllaç); F (Dashboard: marge de les activitats realitzades, ingressos i despeses per departament).
+- **Alimenta:** D-10 (l'enllaç); F (Dashboard: marge de les activitats realitzades, ingressos i despeses per departament); D-54 (els mateixos imports).
+
+<a id="d-54"></a>
+### D-54 · Finances per àmbit
+
+- **Qui:** Tresorer i Administrador (MG8, veure i editar); Junta (MG8, veure). Ningú no hi edita res.
+- **On:** Despeses i ajuts → Finances per àmbit, després d'«Informe per departament» (`/gestio/marges/finances/`). Des de les #1316 i #1337 (ENC-166).
+- **Entra i surt:** entren el període, un departament si es vol, i com es reparteix: per departament, tipus, subtipus, projecte o activitat. Surten, per a cada part, els ingressos, els costos, els ajustos posteriors i el benefici de les activitats tancades, a més dels ajuts i dels imports sense activitat. Es marquen les parts que es volen sumar. Un anell reparteix els costos; si algun cost és negatiu, no surt. Són els mateixos imports que els de l'informe (D-23).
+- **Estats:** —
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** —
+- **Estat:** funciona.
+- **Depèn de:** D-23 (els mateixos imports).
+- **Alimenta:** —
 
 ## Ajuts: convocatòries
 
