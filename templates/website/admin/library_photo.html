@@ -26,6 +26,7 @@
     {% if uses %}
       <ul>{% for use in uses %}<li>{% if use.url %}<a href="{{ use.url }}">{{ use.label }}</a>{% else %}{{ use.label }}{% endif %}{% if use.public %} · {% translate "publicada" %}{% endif %}</li>{% endfor %}</ul>
     {% else %}<p>{% translate "Encara no es fa servir enlloc." %}</p>{% endif %}
+    {% if photo.publishable %}<div class="accions"><a class="boto" href="{% url 'administration:website_library_use' photo.key %}">{% translate "Fes-la servir" %}</a></div>{% endif %}
   </section>
   {% if form %}
     <section class="targeta" aria-labelledby="titol-dades">

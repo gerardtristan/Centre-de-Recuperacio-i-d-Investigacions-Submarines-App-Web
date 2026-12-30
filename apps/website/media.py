@@ -53,6 +53,7 @@ from apps.members import services as people
 from . import blocks as catalog
 from . import pdf_clean
 from .models import (
+    ActivityPhoto,
     MediaAsset,
     NewsItem,
     Page,
@@ -463,11 +464,15 @@ def usable(ref) -> bool:
 
 
 def _is_published(asset: MediaAsset) -> bool:
-    """Surt en una notícia publicada o en un bloc visible de la versió vigent d'una pàgina
-    publicada. Només es miren les versions que contenen el text de la clau, no totes."""
+    """Surt en una notícia publicada, amb una activitat que és a la web o en un bloc visible de la
+    versió vigent d'una pàgina publicada. Només es miren les versions que contenen el text de la
+    clau, no totes."""
     if NewsItem.objects.filter(status=NewsItem.Status.PUBLISHED, image=asset).exists():
         return True
     if Tutorial.objects.filter(Q(image=asset) | Q(video=asset), published=True).exists():
+        return True
+    placed = ActivityPhoto.objects.filter(photo=asset).values_list("activity_ref", flat=True)
+    if placed and activities.on_web(list(placed)):
         return True
     from .library import resolve  # una foto dins d'un bloc compartit (T-M07-20a)
 

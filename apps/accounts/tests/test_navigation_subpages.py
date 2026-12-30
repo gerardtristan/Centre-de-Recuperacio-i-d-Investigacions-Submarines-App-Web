@@ -62,6 +62,7 @@ STANDALONE = {
     "administration:website_library_activities",
     "administration:website_library_activity",
     "administration:website_library_move",
+    "administration:website_library_use",
     "administration:website_library_undo",
     "administration:cluber_undo",  # ENC-001, només POST, des de la prova de Cluber
     "administration:certification_import_undo",  # T-M02-31, només POST, des de la importació

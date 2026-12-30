@@ -1,0 +1,47 @@
+{% extends "base_admin.html" %}
+{% load i18n static %}
+{# ENC-178 (RN-M07-29): «Fes-la servir a…». Només les destinacions que el compte pot canviar; el servidor ho torna a comprovar, i també que la foto es pugui publicar. #}
+{% block title %}{% translate "Fes-la servir" %} · C.R.I.S.{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/fototeca.css' %}">{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio"><a href="{% url 'administration:website_library' %}">{% translate "Fotos" %}</a></p>
+    <h1>{% translate "Fes-la servir" %}</h1>
+    <p class="text-2">{{ photo.alt_text }}</p>
+  </header>
+  {% include "website/admin/_library_messages.html" %}
+  {% if error %}<div class="avis avis-error" role="alert">{{ error }}</div>{% endif %}
+  <div class="fototeca-graella"><span class="fototeca-imatge"><img src="{% url 'administration:website_photo' ref %}?w=480" alt="{{ photo.alt_text }}"></span></div>
+  {% if not usable %}<div class="avis avis-avis" role="status">{% translate "Ara aquesta foto no es pot publicar. Completa'n les dades a la fitxa abans de fer-la servir." %}</div>
+  {% elif not destinations %}<p>{% translate "No tens cap pàgina, notícia ni activitat on posar-la." %}</p>{% endif %}
+  {% for destination in destinations %}
+    <section class="targeta" aria-labelledby="desti-{{ destination.kind }}">
+      <h2 id="desti-{{ destination.kind }}">{{ destination.label }}</h2>
+      <form class="formulari" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="desti" value="{{ destination.kind }}">
+        <div class="camp">
+          <label for="pk-{{ destination.kind }}">{% translate "On la vols posar?" %}</label>
+          <select name="pk" id="pk-{{ destination.kind }}" aria-describedby="ajuda-{{ destination.kind }}" required>
+            <option value="">{% translate "Tria" %}</option>
+            {% for value, name in destination.choices %}<option value="{{ value }}">{{ name }}</option>{% endfor %}
+          </select>
+          <div class="ajuda" id="ajuda-{{ destination.kind }}">{{ destination.help }}</div>
+        </div>
+        <div class="accions"><button class="boto" type="submit">{{ destination.button }}</button></div>
+      </form>
+    </section>
+  {% endfor %}
+  {% if placed %}
+    <section class="targeta" aria-labelledby="titol-activitats">
+      <h2 id="titol-activitats">{% translate "Activitats on surt" %}</h2>
+      <ul>
+        {% for activity in placed %}
+          <li>
+            <form method="post">{% csrf_token %}<input type="hidden" name="desti" value="treu"><input type="hidden" name="pk" value="{{ activity.pk }}"><a href="{% url 'administration:activity_detail' activity.pk %}">{{ activity.title }}</a> <button class="boto boto-petit" type="submit">{% translate "Treu-la" %}<span class="visualment-amagat"> {% blocktranslate with title=activity.title %}de «{{ title }}»{% endblocktranslate %}</span></button></form>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+{% endblock %}

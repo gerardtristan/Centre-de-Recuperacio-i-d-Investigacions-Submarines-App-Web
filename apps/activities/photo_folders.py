@@ -81,3 +81,19 @@ def photos(account, activity) -> list[FolderPhoto]:
         )  # fmt: skip
         rows += [FolderPhoto(name=file.name, file=file.file_id, comment=True) for file in files]
     return rows
+
+
+def manageable(account):
+    """Les activitats que el compte pot canviar (AC7)."""
+    return Activity.objects.all() if can(account, MANAGE) else Activity.objects.none()
+
+
+def targets(account):
+    """On el compte pot posar una foto de la biblioteca: les activitats que surten a la web o que
+    hi poden sortir, també en esborrany, de la més recent a la més antiga."""
+    found = manageable(account).filter(traits.having("on_web"))
+    return found.exclude(status=Activity.Status.CANCELLED).order_by("-starts_on", "-pk")
+
+
+def titles(pks) -> dict[int, str]:
+    return dict(Activity.objects.filter(pk__in=pks).values_list("pk", "title"))

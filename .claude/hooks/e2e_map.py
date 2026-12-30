@@ -833,6 +833,7 @@ MAP = {
         "apps/activities/photo_folders.py",
         "templates/website/admin/library*.html",
         "templates/website/admin/_library_*.html",
+        "templates/activities/public_detail.html",
     ),
     "test_butlleti_admin.py": (
         "apps/website/admin_views.py",

@@ -275,6 +275,13 @@ def _past(today):
     )
 
 
+def on_web(pks) -> dict[int, str]:
+    """De les activitats demanades, les que ara són a la web (també fetes), amb el títol."""
+    today = timezone.localdate()
+    shown = _public(today) | _past(today)
+    return dict(shown.filter(pk__in=pks).values_list("pk", "title"))
+
+
 def public_past_list(filters=None, *, today=None) -> list[PublicActivity]:
     """Les activitats fetes i publicades (RP-M07-02), de la més recent a la més antiga."""
     filters = filters or {}

@@ -1,5 +1,5 @@
 """On es fa servir cada foto de la biblioteca (ENC-178; RN-M07-29): pàgines, blocs compartits,
-patrons, notícies i tutorials. Només informa: si una foto surt a la web ho
+patrons, notícies, tutorials i activitats. Només informa: si una foto surt a la web ho
 decideix `media`."""
 
 from dataclasses import dataclass
@@ -7,12 +7,16 @@ from dataclasses import dataclass
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
+from apps.activities import photo_folders
+from apps.activities import public as activities
+from apps.activities.permissions import MANAGE
 from apps.core.permissions import has_perm
 
 from . import blocks as catalog
 from . import help as faq
 from . import media, news, pages
 from .models import (
+    ActivityPhoto,
     NewsItem,
     PageDraft,
     PageVersion,
@@ -97,4 +101,12 @@ def uses(refs, account) -> dict[str, list[Use]]:
             public = getattr(item, "published", getattr(item, "status", "") == "published")
             add({str(item.image.key)}, kind, item.title, reverse(route, args=[item.pk]),
                 allowed=allowed, public=public)  # fmt: skip
+    rows = ActivityPhoto.objects.filter(photo__key__in=own_keys)
+    placed = dict(rows.values_list("activity_ref", "photo__key"))
+    if placed:
+        shown, allowed = activities.on_web(placed), has_perm(account, MANAGE, write=True)
+        for pk, title in photo_folders.titles(placed).items():
+            address = reverse("administration:activity_detail", args=[pk])
+            add({str(placed[pk])}, _("Activitat"), title, address, allowed=allowed,
+                public=pk in shown)  # fmt: skip
     return found
