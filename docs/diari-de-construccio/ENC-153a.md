@@ -2,7 +2,7 @@
 
 | Data i hora (Europa/Madrid) | Commit | Proves | CI |
 |---|---|---|---|
-| 30/12/2026 10:45 | d7eab80e | unes 7.400 unitàries i 79 de navegador en local (la capçalera, el menú, els permisos i els fitxers tocats) | [A comprovar] |
+| 30/12/2026 10:41 | d7eab80e | unes 7.400 unitàries i 79 de navegador en local (la capçalera, el menú, els permisos i els fitxers tocats) | [A comprovar] |
 
 **En tres línies:** «Cerca-ho tot» ja funciona a tota l'administració. De moment troba pantalles i ajustos, i només els que cada compte pot obrir. Les persones, les activitats i els diners vindran a la part següent.
 
