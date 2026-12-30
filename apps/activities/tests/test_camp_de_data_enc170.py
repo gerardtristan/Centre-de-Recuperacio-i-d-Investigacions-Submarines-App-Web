@@ -334,6 +334,17 @@ def test_copying_an_activity_shows_the_calendar_and_warns(client_of, manager, ho
     assert '"><b>' not in again and 'aria-invalid="true"' in again
 
 
+def test_copying_a_course_warns_of_its_sessions_too(client_of, manager, holiday):
+    course = an_open_course(manager)
+    Activity.objects.filter(pk=course.pk).update(starts_on=D(2027, 6, 7), ends_on=D(2027, 6, 28))
+    Session.objects.create(
+        activity=course, kind="pool", place=a_place(manager),
+        starts_at=moment(2027, 6, 13, 10), ends_at=moment(2027, 6, 13, 11),
+    )  # fmt: skip
+    told = client_of(manager).post(detail(course), {"duplica": "1", "nou_inici": "2027-06-08"})
+    assert Activity.objects.count() == 2 and len(warnings_of(told)) == 1
+
+
 def test_reopening_has_the_common_field(client_of, manager):
     outing = an_open_outing(manager)
     client, url = client_of(manager), detail(outing)

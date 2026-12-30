@@ -90,13 +90,15 @@ def versions_view(request, pk):
     return _versions(request, _page(request, pk))
 
 
-def _done(request, page, call, success: str):
+def _done(request, page, call, success: str, warnings=()):
     try:
         call()
     except ValidationError as error:
         messages.error(request, " ".join(error.messages))
     else:
         messages.success(request, success)
+        for text in warnings:
+            messages.warning(request, text)
     return redirect(VERSIONS, page.pk)
 
 
@@ -108,14 +110,11 @@ def schedule_view(request, pk):
     if not form.is_valid():
         return _versions(request, page, form)
     data = form.cleaned_data
-
-    def program():
-        schedule.schedule(page, data["action"], data["run_at"], request.user)
-        dates.warn(request, timezone.localdate(data["run_at"]))
-        for text in dates.midnights(form, "run_at"):
-            messages.warning(request, text)
-
-    return _done(request, page, program, _("Acció programada."))
+    warnings = dates.warnings({timezone.localdate(data["run_at"])}) + dates.midnights(
+        form, "run_at"
+    )
+    return _done(request, page, lambda: schedule.schedule(
+        page, data["action"], data["run_at"], request.user), _("Acció programada."), warnings)  # fmt: skip
 
 
 @never_cache

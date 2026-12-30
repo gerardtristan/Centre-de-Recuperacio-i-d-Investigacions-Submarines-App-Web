@@ -320,7 +320,9 @@ def _duplicate(request, activity):
         error = " ".join(invalid.messages)
     else:
         messages.success(request, DUPLICATED)
-        dates.warn(request, *_programmed(copy.kind, copy.starts_on, copy.ends_on))
+        days = _programmed(copy.kind, copy.starts_on, copy.ends_on)
+        days += [timezone.localdate(s.starts_at) for s in copy.sessions.all()]
+        dates.warn(request, *days)
         if activity.project_id and not copy.project_id:
             messages.warning(
                 request, _("El projecte d'aquesta sortida ja és acabat: la còpia no en té cap.")
@@ -360,12 +362,13 @@ def _change_state(request, activity):
     steps = {
         "publica": lambda: states.publish(activity, **who),
         "tanca": lambda: states.close_registration(activity, **who),
-        "reobre": lambda: _reopen(request, activity, who),
+        "reobre": lambda: _reopen(reopen, activity, who),
         "feta": lambda: states.mark_done(activity, **who),
         "cancella": lambda: cancellation.cancel_activity(
             activity, reason=request.POST.get("motiu", ""), **who
         ),
     }
+    reopen = ReopenForm(request.POST)
     if action not in steps:
         raise Http404
     try:
@@ -374,17 +377,16 @@ def _change_state(request, activity):
         messages.error(request, " ".join(error.messages))
     else:
         messages.success(request, STATE_DONE)
+        if action == "reobre" and reopen.cleaned_data["closes_at"]:
+            for text in dates.midnights(reopen, "closes_at"):
+                messages.warning(request, text)
     return _to_detail(activity)
 
 
-def _reopen(request, activity, who):
-    form = ReopenForm(request.POST)
+def _reopen(form, activity, who):
     if not form.is_valid():
         raise ValidationError(form.errors["closes_at"])
-    closes_at = form.cleaned_data["closes_at"]
-    states.reopen_registration(activity, closes_at=closes_at, **who)
-    for text in dates.midnights(form, "closes_at") if closes_at else ():
-        messages.warning(request, text)
+    states.reopen_registration(activity, closes_at=form.cleaned_data["closes_at"], **who)
 
 
 SCHEDULE_KEYS = ("sessio_nova", "edita_sessio", "cancel_sessio", "bloc_nou", "treu_bloc")

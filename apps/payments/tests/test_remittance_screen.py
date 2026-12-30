@@ -77,6 +77,8 @@ def test_previsualitzar_no_crea_res_i_confirmar_crea_la_remesa(client, fees):
     day = remittances.earliest_collection_date()
     ClubDay.objects.create(date=day, name="Festa inventada", kind="holiday")
     assert 'data-calendari="id_collection_date"' in client.get(URL).content.decode()  # ENC-170
+    seen = client.post(URL, form(collection_date=day, previewed="")).content.decode()
+    assert "Sí, crea la remesa" in seen and "Festa inventada" in seen  # abans de crear-la
     response = client.post(URL, form(confirm="1", collection_date=day, previewed=day))
     assert "Festa inventada" in str([str(m) for m in get_messages(response.wsgi_request)])
 

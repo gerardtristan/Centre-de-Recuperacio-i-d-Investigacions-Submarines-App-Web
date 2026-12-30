@@ -32,6 +32,7 @@
       {% for action, label in state_actions %}{% if action == "reobre" %}
         <form class="formulari" method="post" novalidate>
           {% csrf_token %}
+          <input type="hidden" id="activitat-inici" value="{{ activity.starts_on|date:'Y-m-d' }}">{# per dir quants dies falten #}
           {% for field in reopen_form %}{% include "accounts/_camp.html" %}{% endfor %}
           <div class="accions"><button class="boto" type="submit" name="accio" value="{{ action }}">{{ label }}</button></div>
         </form>

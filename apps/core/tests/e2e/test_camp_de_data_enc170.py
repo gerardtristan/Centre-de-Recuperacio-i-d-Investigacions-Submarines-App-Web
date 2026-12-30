@@ -378,6 +378,12 @@ def test_the_copy_window_opens_the_calendar_on_top(page, live_server, form_url, 
     month.get_by_role("button", name="divendres 26 de març de 2027").click(timeout=HTMX)
     expect(month).to_be_hidden()
     expect(copy.get_by_label("Data d'inici de la còpia")).to_have_value("2027-03-26")
+    expect(copy.get_by_role("status").first).to_contain_text(
+        "Festiu: Divendres Sant.", timeout=HTMX
+    )
+    # Escriure la data i enviar de seguida: la petició de la nota no fa perdre l'enviament.
+    page.route(re.compile(r"/calendari/dia/"), lambda route: None)  # no contesta mai
+    copy.get_by_label("Data d'inici de la còpia").dispatch_event("change")
     copy.get_by_role("button", name="Crea la còpia").click()
     expect(page.get_by_text("(Festiu: Divendres Sant). S'ha desat igualment.")).to_be_visible()
     assert Activity.objects.filter(starts_on=datetime.date(2027, 3, 26)).exists()
