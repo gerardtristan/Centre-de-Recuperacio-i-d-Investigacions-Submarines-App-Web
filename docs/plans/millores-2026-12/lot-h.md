@@ -35,7 +35,7 @@
 
 - **Què cal fer:** el logotip, el cercador de l'ENC-153 amb el cursor a dins, **les teves dreceres**, amb les icones animades d'Archivo (la carpeta s'obre, la descàrrega cau a la safata), i, a sota, «Per fer ara» (P-1121). Marxen les targetes que repeteixen el menú.
 - **Dades:** `accounts.Shortcut` (compte, nom, adreça interna, icona d'una llista, ordre). Fins a 24 per compte (`accounts.max_shortcuts`).
-- **Crear-les:** enganxant un enllaç, o amb «Fes-ne una drecera» a qualsevol pantalla. Com que els filtres són a l'adreça (lot A), «Socis impagats» pot ser una drecera.
+- **Crear-les:** enganxant un enllaç, o amb «Fes-ne una drecera» a les pantalles del menú i a les fitxes que ja saben quin permís demanen (`apps/core/page_titles.py`). Com que els filtres són a l'adreça (lot A), «Socis impagats» pot ser una drecera.
 - **On:** `templates/accounts/admin_home.html` i `apps/accounts/work_queue.py`, que no canvia.
 - **Criteris d'acceptació:** (1) només s'accepten adreces de l'administració: una de fora, `//` o `javascript:` es rebutgen; (2) una drecera a una pantalla sense permís no surt; (3) s'ordenen arrossegant i amb botons; (4) el nom el posa la persona, i se li diu que no hi posi dades de ningú; (5) cada compte veu les seves.
 
