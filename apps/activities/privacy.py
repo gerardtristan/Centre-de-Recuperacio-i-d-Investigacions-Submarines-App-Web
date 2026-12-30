@@ -44,6 +44,8 @@ fa classe** i les **activitats de què és responsable**.
   també el d'un comentari retirat (P-1372 B, decisió 141).
   En anonimitzar, el comentari i els fitxers es queden, perquè són del club; l'autor surt amb la
   referència, i el motiu d'haver-lo retirat (text lliure) es neutralitza, també al registre.
+- **Disponibilitat com a instructor** (ENC-171; RN-M02-73): a l'exportació, el que ha dit. En
+  anonimitzar, les files s'esborren; el resum de qui aprova no en diu res.
 - **Activitats guardades** (ENC-167; RN-M02-72): a l'exportació, el títol i quan la va guardar. En
   anonimitzar, les files s'esborren. El resum de qui aprova l'esborrat no en diu res: ningú més no
   ha de saber què s'ha guardat una persona.
@@ -70,6 +72,7 @@ from .models import (
     Enrolment,
     EnrolmentGuardian,
     EnvironmentalPhoto,
+    InstructorAvailability,
     LeaveRequest,
     PracticeAssessment,
     RefundProposal,
@@ -252,6 +255,17 @@ def export(person) -> dict:
             }
             for c in _comments(person)
         ],
+        "disponibilitat_com_a_instructor": [
+            {
+                "pot": a.can,
+                "des_del_dia": a.starts_on,
+                "fins_al_dia": a.ends_on,
+                "cada_setmana": a.weekly,
+                "des_de_les": a.starts_at,
+                "fins_a_les": a.ends_at,
+            }
+            for a in InstructorAvailability.objects.filter(person=person).order_by("starts_on")
+        ],
         "activitats_guardades": [
             {"activitat": s.activity.title, "guardada_el": s.saved_at}
             for s in SavedActivity.objects.filter(person=person)
@@ -386,6 +400,7 @@ def anonymise(person, *, by, request=None) -> None:
     # fitxers (`ERASABLE_KINDS`) a la mateixa transacció i els esborra en confirmar-la.
     CertificationCardPhoto.objects.filter(certification__person=person).delete()
     SavedActivity.objects.filter(person=person).delete()  # ENC-167
+    InstructorAvailability.objects.filter(person=person).delete()  # ENC-171
     # T-M02-16c, R18-08 i P-1138 B: els motius són text lliure. L'estat, el preu, qui i quan es
     # queden. La base de dades demana un motiu (cancel·lada, acceptada, no apte, rebutjada): un
     # text neutre.
