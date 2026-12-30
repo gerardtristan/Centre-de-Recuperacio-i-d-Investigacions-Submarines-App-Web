@@ -164,8 +164,8 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-152](../plans/millores-2026-12/lot-f.md#enc-152) | DISSENY i PILOT | Millora | Les pantalles del grup Material | l'ENC-148 | fet a les #1276 i #1283 |
 | [ENC-153](../plans/millores-2026-12/lot-h.md#enc-153) | PILOT i DISSENY | Millora | Cerca global amb Ctrl+K | l'ENC-120 | (a) feta a la #1297, la #1298 i la #1299; (b) a la #1302 i la #1303; (c) a la #1307 |
 | [ENC-154](../plans/millores-2026-12/lot-h.md#enc-154) | DISSENY i PILOT | Millora | La pàgina d'inici | l'ENC-153 | feta a la #1304, la #1305 i la #1306 |
-| [ENC-155](../plans/millores-2026-12/lot-h.md#enc-155) | DISSENY i PILOT | Millora | Una barra de pestanyes per a tot | l'ENC-136 | servidor a la #1308 i la barra a la #1309 |
-| [ENC-156](../plans/millores-2026-12/lot-h.md#enc-156) | PILOT i DISSENY | Millora | Fixar, tancar-les totes, córrer i tirar enrere | l'ENC-155 | servidor a la #1308 i els botons a la #1310 |
+| [ENC-155](../plans/millores-2026-12/lot-h.md#enc-155) | DISSENY i PILOT | Millora | Una barra de pestanyes per a tot | l'ENC-136 | fet a les #1308 i #1309 |
+| [ENC-156](../plans/millores-2026-12/lot-h.md#enc-156) | PILOT i DISSENY | Millora | Fixar, tancar-les totes, córrer i tirar enrere | l'ENC-155 | fet a les #1308 i #1310 |
 | [ENC-157](../plans/millores-2026-12/lot-i.md#enc-157) | DISSENY | Millora | Estructura i gest | — | en part a la #1149 i la #1164: Solapas, Trámite i Teletipo, acceptats (decisió 135); Retorno, a la #1194, acceptat pel propietari el 28/12/2026; Recoveco i Hojaldre, a la #1204, acceptats pel propietari el 28/12/2026 (decisió 137) |
 | [ENC-158](../plans/millores-2026-12/lot-j.md#enc-158) | PILOT i DISSENY | Millora | J-1. Triar i moure un bloc sense recarregar | — | fet a la #1138 i la #1141; dues persones, #1168 |
 | [ENC-159](../plans/millores-2026-12/lot-j.md#enc-159) | PILOT | Millora | J-2. Escriure sobre la pàgina | l'ENC-158 | fet a la #1160, la #1161 i la #1162; retocs a la #1198 |
@@ -183,7 +183,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-171](../plans/millores-2026-12/lot-i.md#enc-171) | PILOT i DISSENY | Millora | Disponibilitat d'instructors i quadrant | l'ENC-165 | — |
 | [ENC-172](../plans/millores-2026-12/lot-i.md#enc-172) | DISSENY i PILOT | Millora | «Com va»: el recorregut, a l'àrea del soci | l'ENC-135 | feta: la peça i la mostra, a la #1220; «Fer-se soci», a la #1231; la llicència, a la #1233; el curs i l'activitat, a la #1247; la fitxa pública de l'activitat, a la #1255 |
 | [ENC-173](../plans/millores-2026-12/lot-b.md#enc-173) | PILOT i DISSENY | Millora | Quant triga cada tràmit | l'ENC-129 | — |
-| [ENC-174](../plans/millores-2026-12/lot-h.md#enc-174) | DISSENY i PILOT | Millora | La barra del mòbil recorda on eres | — | fet a la #1194, acceptat el 28/12/2026; la part de l'administració, amb l'ENC-155 |
+| [ENC-174](../plans/millores-2026-12/lot-h.md#enc-174) | DISSENY i PILOT | Millora | La barra del mòbil recorda on eres | — | fet a la #1194, acceptat el 28/12/2026; la part de l'administració, amb l'ENC-155 (#1309) |
 | [ENC-175](../plans/millores-2026-12/lot-h.md#enc-175) | DISSENY i PILOT | Millora | Dues pantalles de costat | l'ENC-156 | — |
 | [ENC-176](../plans/millores-2026-12/lot-j.md#enc-176) | PILOT i DISSENY | Millora | El mapa de la web | l'ENC-158 | — |
 | [ENC-177](../plans/millores-2026-12/lot-j.md#enc-177) | DISSENY i PILOT | Millora | Aspecte de tota la pàgina i vista per amplades | l'ENC-158 | — |

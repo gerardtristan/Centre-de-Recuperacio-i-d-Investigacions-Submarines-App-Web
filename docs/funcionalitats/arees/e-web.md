@@ -1,6 +1,6 @@
 # E. Web pública, butlletí i editor
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 3e7535a0 (29/12/2026). Mòduls: 07 Web pública. Apps: `website`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` f2f02360 (30/12/2026). Mòduls: 07 Web pública. Apps: `website`.
 
 **Abans de llegir.** Gairebé tot el que veu un visitant depèn d'un interruptor d'«Ajustos → Web pública» que comença **apagat**: `website.public_home_enabled` (portada), `website.public_images_enabled` (fotos), `website.contact_enabled` (contacte), `website.newsletter_enabled` (butlletí), `website.youtube_enabled`, `website.video_upload_enabled`, `website.pdf_uploads_enabled`, `website.review_flow_enabled`, `website.client_exception_enabled` i `website.join_emails_enabled`. Amb l'interruptor apagat, la pantalla pública respon «no trobat» i el bloc corresponent no es pinta. La demo i el servidor de proves n'encenen uns quants (vegeu el paràgraf següent). Encendre'n un a producció espera el sí escrit del propietari (decisions 100 i 115), encara que la pregunta ja estigui resposta.
 
@@ -122,7 +122,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 - **Registre d'activitat:** — (crear una pàgina no deixa cap entrada).
 - **Estat:** funciona.
 - **Depèn de:** E-12 (les pàgines enviades a revisió); E-22 (les fotos de l'exemple); E-19.
-- **Alimenta:** E-09; E-46 (títol i adreça).
+- **Alimenta:** E-09; E-46 (títol i adreça); F-38 (la cerca global).
 
 <a id="e-09"></a>
 ### E-09 · Editar l'esborrany d'una pàgina amb l'editor de blocs
@@ -380,7 +380,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** qui edita la pàgina (WP1a); la pujada, WP3.
 - **On:** bloc «Fitxer» de l'editor (E-09).
-- **Entra i surt:** un PDF de la biblioteca, que es descarrega com a fitxer. Des de la #973 el bloc es pinta a la web i el PDF es serveix, només amb l'interruptor encès; els PDF ja no depenen de l'interruptor de les fotos. No hi ha cap pantalla per pujar-ne: només des del codi (E-22, [MAN-51](../mancances.md#millora)). Des de la #1061 (ENC-065, P-691 = A), en pujar-lo es reescriu sense les metadades (el nom de qui l'ha fet), les dades de les fotos, les signatures, els fitxers adjunts ni el JavaScript; es rebutja un PDF amb contrasenya, malmès, sense cap pàgina o que costa més de 20 segons. Des de la #1259 (ENC-065), si una foto JPG del PDF en porta una altra d'enganxada al darrere, també es treu, i un PDF amb una foto escrita dins del contingut de la pàgina es rebutja, amb el que s'ha de fer per refer-lo (P-1337, oberta: la regla del pla encara no ho diu).
+- **Entra i surt:** un PDF de la biblioteca, que es descarrega com a fitxer. Des de la #973 el bloc es pinta a la web i el PDF es serveix, només amb l'interruptor encès; els PDF ja no depenen de l'interruptor de les fotos. No hi ha cap pantalla per pujar-ne: només des del codi (E-22, [MAN-51](../mancances.md#millora)). Des de la #1061 (ENC-065, P-691 = A), en pujar-lo es reescriu sense les metadades (el nom de qui l'ha fet), les dades de les fotos, les signatures, els fitxers adjunts ni el JavaScript; es rebutja un PDF amb contrasenya, malmès, sense cap pàgina o que costa més de 20 segons. Des de la #1259 (ENC-065), si una foto JPG del PDF en porta una altra d'enganxada al darrere, també es treu, i un PDF amb una foto escrita dins del contingut de la pàgina es rebutja, amb el que s'ha de fer per refer-lo (P-1337 = A, decisió 140; la regla del pla ja ho diu).
 - **Estats:** —
 - **Ajustos i interruptors:** `website.pdf_uploads_enabled` (apagat; AJ07-20, Administrador).
 - **Avisos i correus:** —
@@ -417,7 +417,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 - **Registre d'activitat:** `website.help_published`, `website.help_retired`, `website.help_changed` (amb el valor anterior).
 - **Estat:** funciona.
 - **Depèn de:** —
-- **Alimenta:** E-04; E-02 (bloc «Preguntes d'un tema»).
+- **Alimenta:** E-04; E-02 (bloc «Preguntes d'un tema»); F-38 (la cerca global).
 
 <a id="e-28"></a>
 ### E-28 · Tutorials: crear, lligar a una pantalla, publicar i retirar
@@ -431,7 +431,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 - **Registre d'activitat:** `website.tutorial_published`, `website.tutorial_retired`, `website.tutorial_changed`.
 - **Estat:** funciona.
 - **Depèn de:** E-22; E-24.
-- **Alimenta:** E-04; E-05; E-07.
+- **Alimenta:** E-04; E-05; E-07; F-38 (la cerca global).
 
 ## Contacte
 
