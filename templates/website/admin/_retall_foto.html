@@ -1,0 +1,23 @@
+{% load i18n %}{# ENC-161 (§6.59, RN-M07-28): retallar i triar el punt central. El retall és del bloc: la foto sencera continua publicada, i cap text no el proposa per treure ningú. També a la comparació de recursos, on no desa res. #}
+<dialog class="dialeg retall-dialeg" data-retalla-foto aria-labelledby="retall-titol">
+  <form novalidate>
+    <div class="dialeg-cap"><h2 id="retall-titol">{% translate "Retalla i centra" %}</h2></div>
+    <div class="dialeg-cos">
+      <p class="text-2">{% translate "El retall és només d'aquest bloc: la foto sencera continua publicada." %}</p>
+      <p class="text-2" data-retall-fix hidden>{% translate "Les fotos d'activitats no es retallen; se'n pot triar el centre." %}</p>
+      <div class="retall-marc" data-retall-marc><img alt="" draggable="false"><span class="retall-quadre" aria-hidden="true"></span><span class="retall-centre" aria-hidden="true"></span></div>
+      <p class="text-2">{% translate "Amb el ratolí o el dit, estira per retallar i clica per posar el centre." %}</p>
+      <fieldset class="retall-camps" data-retall-camps><legend>{% translate "Retall" %}</legend>
+        <div class="retall-camp"><label for="retall-x">{% translate "Des de l'esquerra" %}</label> <output for="retall-x" data-de="x"></output><input type="range" id="retall-x" name="x" min="0" max="90" step="1"></div>
+        <div class="retall-camp"><label for="retall-y">{% translate "Des de dalt" %}</label> <output for="retall-y" data-de="y"></output><input type="range" id="retall-y" name="y" min="0" max="90" step="1"></div>
+        <div class="retall-camp"><label for="retall-w">{% translate "Amplada" %}</label> <output for="retall-w" data-de="w"></output><input type="range" id="retall-w" name="w" min="10" max="100" step="1"></div>
+        <div class="retall-camp"><label for="retall-h">{% translate "Alçada" %}</label> <output for="retall-h" data-de="h"></output><input type="range" id="retall-h" name="h" min="10" max="100" step="1"></div>
+      </fieldset>
+      <fieldset class="retall-camps"><legend>{% translate "Centre" %}</legend>
+        <div class="retall-camp"><label for="retall-fx">{% translate "D'esquerra a dreta" %}</label> <output for="retall-fx" data-de="fx"></output><input type="range" id="retall-fx" name="fx" min="0" max="100" step="1"></div>
+        <div class="retall-camp"><label for="retall-fy">{% translate "De dalt a baix" %}</label> <output for="retall-fy" data-de="fy"></output><input type="range" id="retall-fy" name="fy" min="0" max="100" step="1"></div>
+      </fieldset>
+    </div>
+    <div class="dialeg-peu"><button type="button" class="boto" data-sencera>{% translate "Foto sencera" %}</button><button type="button" class="boto" data-tanca>{% translate "Cancel·la" %}</button><button type="submit" class="boto boto-principal">{% translate "Desa" %}</button></div>
+  </form>
+</dialog>

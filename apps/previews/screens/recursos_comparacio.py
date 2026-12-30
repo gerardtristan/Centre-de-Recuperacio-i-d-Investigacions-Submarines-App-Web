@@ -35,6 +35,11 @@ CONTEXT = {
             "Montaje · arrossegar",
             _("Per la nansa, un bloc s'arrossega i una línia diu on caurà."),
         ),
+        _recurs(
+            "retalla",
+            "Montaje · fotos",
+            _("Estira per retallar i clica per posar el centre de la foto."),
+        ),
         _recurs("reflujo", "Reflujo", _("En estrènyer, les peces es recol·loquen.")),
         _recurs("probador", "Probador", _("La miniatura de la plantilla s'obre en gran.")),
         _recurs("cartola", "Cartola", _("Les barres de cada tram es dibuixen un sol cop.")),
