@@ -2,7 +2,7 @@
 {% load i18n static icones gastos %}
 {% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
-{% block estils %}<link rel="stylesheet" href="{% static 'css/solapas.css' %}"><link rel="stylesheet" href="{% static 'css/teletipo.css' %}"><link rel="stylesheet" href="{% static 'css/inici.css' %}"><link rel="stylesheet" href="{% static 'css/antefirma.css' %}">{% include "website/blocs/_estils.html" %}<link rel="stylesheet" href="{% static 'css/editor-web.css' %}"><link rel="stylesheet" href="{% static 'css/editor-previa.css' %}"><link rel="stylesheet" href="{% static 'css/deposito.css' %}"><link rel="stylesheet" href="{% static 'css/cartola.css' %}"><link rel="stylesheet" href="{% static 'css/gastos.css' %}"><link rel="stylesheet" href="{% static 'css/parrilla.css' %}"><link rel="stylesheet" href="{% static 'css/grafic.css' %}"><link rel="stylesheet" href="{% static 'css/mapa-web.css' %}"><script src="{% static 'js/mapa-web.js' %}" defer></script><link rel="stylesheet" href="{% static 'css/fototeca.css' %}"><link rel="stylesheet" href="{% static 'css/marcador.css' %}"><link rel="stylesheet" href="{% static 'css/reten.css' %}"><script src="{% static 'js/fototeca-web.js' %}" defer></script><script src="{% static 'js/editor-tauler.js' %}" defer></script><script src="{% static 'vendor/sortablejs/Sortable.min.js' %}" defer></script><script src="{% static 'js/recursos-arrossegar.js' %}" defer></script><script src="{% static 'js/fotos-web.js' %}" defer></script>{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/solapas.css' %}"><link rel="stylesheet" href="{% static 'css/teletipo.css' %}"><link rel="stylesheet" href="{% static 'css/inici.css' %}"><link rel="stylesheet" href="{% static 'css/antefirma.css' %}">{% include "website/blocs/_estils.html" %}<link rel="stylesheet" href="{% static 'css/editor-web.css' %}"><link rel="stylesheet" href="{% static 'css/editor-previa.css' %}"><link rel="stylesheet" href="{% static 'css/deposito.css' %}"><link rel="stylesheet" href="{% static 'css/cartola.css' %}"><link rel="stylesheet" href="{% static 'css/gastos.css' %}"><link rel="stylesheet" href="{% static 'css/parrilla.css' %}"><link rel="stylesheet" href="{% static 'css/grafic.css' %}"><link rel="stylesheet" href="{% static 'css/mapa-web.css' %}"><script src="{% static 'js/mapa-web.js' %}" defer></script><link rel="stylesheet" href="{% static 'css/fototeca.css' %}"><link rel="stylesheet" href="{% static 'css/marcador.css' %}"><link rel="stylesheet" href="{% static 'css/reten.css' %}"><script src="{% static 'js/costat.js' %}" defer></script><script src="{% static 'js/fototeca-web.js' %}" defer></script><script src="{% static 'js/editor-tauler.js' %}" defer></script><script src="{% static 'vendor/sortablejs/Sortable.min.js' %}" defer></script><script src="{% static 'js/recursos-arrossegar.js' %}" defer></script><script src="{% static 'js/fotos-web.js' %}" defer></script>{% endblock %}
 {% block content %}
   {# ENC-157 (design-system §6.40): els gestos són només CSS; res no envia res. #}
   <section class="en-construccio-bloc disposicio-pagina" aria-describedby="ec-comparacio">
@@ -126,6 +126,11 @@
               </tbody>
             </table>
             <p class="targeta reten-motiu">{% translate "Dissabte en falta un: en Pau no pot." %}</p>
+          </div>
+        {% elif recurs.codi == "genio" %}
+          <div data-genio-mostra>
+            <button class="boto boto-petit" type="button" data-genio-pestanya>{% translate "Fitxa del soci" %}</button>
+            <div class="targeta" data-genio-panell><p>{% translate "Al costat" %}</p><p>{% translate "Quota pendent des de l’01/12/2026." %}</p></div>
           </div>
         {% elif recurs.codi == "reflujo" %}
           <fieldset class="segmentat reflujo-tria">

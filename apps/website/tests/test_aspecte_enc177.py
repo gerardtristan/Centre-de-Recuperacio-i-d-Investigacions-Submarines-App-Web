@@ -242,6 +242,6 @@ def test_the_template_preview_asks_for_what_creating_a_page_asks(page, president
     client = admin_client(president)
     assert client.post(address).status_code == 405
     assert client.get(url("template_preview", "inventada")).status_code == 404
-    assert client.get(url("pages"))["X-Frame-Options"] == "DENY"  # la resta, com sempre
+    assert client.get(reverse("administration:accounts"))["X-Frame-Options"] == "DENY"  # mai
     assert admin_client(make_admin(R.SECRETARY)).get(address).status_code == 404
     assert Client().get(address).status_code == 302

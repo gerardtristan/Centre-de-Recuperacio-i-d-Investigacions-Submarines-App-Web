@@ -4,6 +4,7 @@
    pestanya hi va i què es recorda ho sap solapas.js. */
 (function () {
   'use strict';
+  if (window.crisCostat) return; // la comparació el torna a carregar
   var MINIM = 30, MAXIM = 70, PAS = 5;
 
   function ms() { return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m-gir')) || 0; }
@@ -22,6 +23,16 @@
     return panell.animate(surt ? [lluny, aqui] : [aqui, lluny], { duration: ms(), easing: 'cubic-bezier(.77, 0, .175, 1)' })
       .finished.catch(function () { /* s'ha tancat abans d'acabar */ });
   }
+
+  // La mostra de la comparació (`data-genio-mostra`): el mateix gest, sense cap pantalla.
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-genio-mostra] button');
+    if (!b) return;
+    var mostra = b.closest('[data-genio-mostra]'), panell = mostra.querySelector('[data-genio-panell]');
+    var pestanya = mostra.querySelector('[data-genio-pestanya]');
+    if (panell.hidden) { panell.hidden = false; vola(panell, pestanya, true); }
+    else vola(panell, pestanya, false).then(function () { panell.hidden = true; });
+  });
 
   function element(tag, classe, text) {
     var e = document.createElement(tag);
@@ -52,7 +63,7 @@
     }
 
     function canviaMeitat(e) {
-      if (e.key !== 'F6' || !p || p.aside.hidden) return;
+      if (e.key !== 'F6' || !p || !p.aside.getClientRects().length) return;
       e.preventDefault();
       if (document.activeElement === p.marc) { window.focus(); main.focus(); } else p.marc.focus();
     }
@@ -156,6 +167,7 @@
       brut: function () { return !!p && p.brut; },
       desat: function () { if (p) p.brut = false; }, // s'ha dit que sí, es perden
       focus: function () { if (p) p.marc.focus(); },
+      travessa: function (si) { if (p) p.marc.style.pointerEvents = si ? 'none' : ''; },
       surtDe: function (pestanya) { if (p) { amaga(false); vola(p.aside, pestanya, true); } },
       encongeix: function (pestanya) {
         if (!p) return Promise.resolve();

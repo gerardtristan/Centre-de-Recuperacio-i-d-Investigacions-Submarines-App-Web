@@ -64,6 +64,11 @@ CONTEXT = {
             "Retén",
             _("En proposar, el quadrant s'omple sol i després diu què no hi cap."),
         ),
+        _recurs(
+            "genio",
+            "Genio",
+            _("La pantalla del costat s'encongeix fins a la seva pestanya, i en torna."),
+        ),
         _recurs("reflujo", "Reflujo", _("En estrènyer, les peces es recol·loquen.")),
         _recurs("probador", "Probador", _("La miniatura de la plantilla s'obre en gran.")),
         _recurs("cartola", "Cartola", _("Les barres de cada tram es dibuixen un sol cop.")),

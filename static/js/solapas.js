@@ -140,7 +140,7 @@
     // La guia mentre s'arrossega: la meitat dreta, sota la barra.
     function guiaCostat(ev, s, guia) {
       var caixa = main.parentNode.getBoundingClientRect(), barra = tira.getBoundingClientRect();
-      var hiVa = costat && ample.matches && s !== meva && costats[s.url] &&
+      var hiVa = costat && ample.matches && s !== meva && s.id !== estat.costat && costats[s.url] &&
         ev.clientY > barra.bottom + 16 && ev.clientX > caixa.left + caixa.width / 2;
       if (!hiVa) { if (guia) guia.remove(); return null; }
       if (guia) return guia;
@@ -497,6 +497,7 @@
         function moviment(ev) {
           if (!mogut && Math.abs(ev.clientX - x0) < 6 && Math.abs(ev.clientY - y0) < 6) return;
           mogut = true;
+          if (costat) costat.travessa(true);
           actual.classList.add('es-arrossega');
           guia = guiaCostat(ev, s, guia);
           if (guia) return;
@@ -514,6 +515,7 @@
         function fi() {
           document.removeEventListener('pointermove', moviment);
           document.removeEventListener('pointerup', fi);
+          if (costat) costat.travessa(false);
           actual.classList.remove('es-arrossega');
           if (guia) { guia.remove(); posaCostat(s); }
           if (canviat && s.fix) desaOrdre();
