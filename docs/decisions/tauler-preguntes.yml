@@ -165,6 +165,25 @@ opcions:
       Quan es tanquen les inscripcions ja se sap qui ve i encara s'és a temps de canviar alguna cosa. Amb la C, l'avís
       sortiria a gairebé totes les activitats noves i ningú no se'l miraria.
     data: 2026-12-30
+  P-1372:
+    opcions:
+      A: "No: la còpia només diu que hi ha un comentari retirat i de quin dia és."
+      B: "Sí, si qui atén la sol·licitud l'ha revisat, com la resta dels seus comentaris."
+      C: "No hi surt, però qui atén la sol·licitud veu que n'hi ha un i el pot demanar a l'administrador."
+    recomanada: B
+    perque: >-
+      El club encara guarda el text, i la persona té dret a rebre les dades seves que es guarden. La revisió ja permet
+      deixar-lo fora, amb un motiu, si parla d'algú altre.
+    data: 2026-12-30
+  P-1373:
+    opcions:
+      A: "No: es tria només en pujar-lo. Si cal, es torna a pujar."
+      B: "Sí, qui en pot pujar també en pot canviar el projecte, i el canvi queda al registre."
+      C: "Només se'n pot posar un si no en té cap."
+    recomanada: B
+    perque: >-
+      Els documents d'abans no en tenen cap i potser algun és d'un projecte. És una pantalla petita, sense cap dada nova.
+    data: 2026-12-30
 
 noves:
   P-444:

@@ -3,7 +3,9 @@
 - **Qui puja:** AC14 amb edició (`activities.environment.manage`): el responsable de cursos i
   sortides, l'administrador i el president a la matriu inicial; el permís s'edita a l'app
   (regla general «qui pot…», 115). Amb «Cons.» (la junta), només veure'ls a la consulta.
-- **Què:** un PDF (`core.validate_upload`), amb títol i departament (un dels actius).
+- **Què:** un PDF (`core.validate_upload`), amb títol i departament (un dels actius) i, si es vol,
+  un projecte (ENC-180; P-1332 B): surt també a la seva fitxa. Com a les activitats, un d'acabat no
+  es pot triar, però els documents que ja té s'hi queden. Un cop desat, no es canvia (P-1373).
 - **Com es desa:** xifrat (`core.files`, tipus `research_document`, carpeta `recerca/`); s'obre
   per la vista de fitxers privats, que torna a comprovar AC14 i ho registra.
 - **Res no es publica** (RN-M02-23) i la consulta no ensenya cap persona.
@@ -18,6 +20,7 @@
 from django import forms
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
@@ -25,7 +28,7 @@ from django.utils.translation import gettext_lazy
 from apps.core import audit, files
 from apps.core.models import Department, PrivateFile
 
-from . import environment, permissions
+from . import catalogue, environment, permissions
 from .models import Activity, OutingType, ResearchDocument
 
 UPLOADED = "activities.research_document.uploaded"
@@ -44,7 +47,7 @@ def can_attach(activity) -> bool:
 
 @transaction.atomic
 def upload(
-    uploaded, *, title, by, department=None, activity=None, request=None
+    uploaded, *, title, by, department=None, activity=None, project=None, request=None
 ) -> ResearchDocument:
     permissions.require(by, permissions.ENVIRONMENT, activity, request=request)
     title = (title or "").strip()
@@ -55,9 +58,10 @@ def upload(
             raise ValidationError(
                 _("Només les sortides de medi ambient que no són cancel·lades tenen adjunts.")
             )
-        department = activity.department
+        department, project = activity.department, None  # el projecte, el de la sortida
     elif not department.active:
         raise ValidationError(_("Tria un departament actiu."))
+    catalogue.check_new_project(project)
     content_type = files.validate_upload(uploaded, allowed=DOCUMENT_TYPES)
     uploaded.seek(0)
     name = f"sortida-{activity.pk}-adjunt.pdf" if activity else "document-de-recerca.pdf"
@@ -66,11 +70,13 @@ def upload(
         content_type=content_type, download_name=name,
     )  # fmt: skip
     document = ResearchDocument.objects.create(
-        title=title[:200], department=department, file=file, uploaded_by=by, activity=activity
-    )
+        title=title[:200], department=department, file=file, uploaded_by=by, activity=activity,
+        project=project,
+    )  # fmt: skip
+    linked = {"activity": activity, "project": project}
     audit.record(
         UPLOADED, actor=by, target=document, request=request,
-        details={"activity": activity.pk} if activity else None,
+        details={name: item.pk for name, item in linked.items() if item} or None,
     )  # fmt: skip
     return document
 
@@ -116,8 +122,10 @@ def for_activity(activity):
 
 
 def for_project(project):
-    """ENC-147: els adjunts de les activitats del projecte, que AC14 ja veu a cada una."""
-    return _attachments().filter(activity__project=project).select_related("activity")
+    """ENC-147: els adjunts de les activitats del projecte, que AC14 ja veu a cada una; i els
+    documents del departament que s'hi han lligat (ENC-180)."""
+    linked = Q(activity__project=project) | Q(project=project)
+    return _attachments().filter(linked).select_related("activity")
 
 
 def of_departments():
@@ -125,4 +133,4 @@ def of_departments():
     del seu projecte."""
     return ResearchDocument.objects.filter(
         activity__isnull=True, file__deleted_at__isnull=True
-    ).select_related("department")
+    ).select_related("department", "project")

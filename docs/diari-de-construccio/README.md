@@ -1247,3 +1247,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [Error: mitjanit](demo-mitjanit.md) | Les dades de demostració es poden carregar passant per la mitjanit | 30/12/2026 00:29 | a81289c7 | 73 unitàries (les de les dades de demostració) | [A comprovar] |
 | [ENC-180 (b)](ENC-180b.md) | El marge previst diu què passa si s'omple | 30/12/2026 10:01 | b7f1ca01 | 451 unitàries i 6 de navegador (marges, material i el que hi té a veure) | [A comprovar] |
 | [ENC-180 (e)](ENC-180e.md) | «Ho porto tot» | 30/12/2026 10:14 | 7f534c73 | 262 unitàries i 13 de navegador (la tria del material, la inscripció i les pantalles comunes) | [A comprovar] |
+| [ENC-180 (d)](ENC-180d.md) | Documents de recerca amb projecte, dues persones que desen alhora, i dades personals i ajuts | 30/12/2026 10:00 | d43e1b73 | 1.152 unitàries i 54 de navegador (medi ambient, activitats, ajuts i les pantalles tocades) | [A comprovar] |

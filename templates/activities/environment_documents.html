@@ -21,10 +21,11 @@
     <caption class="visualment-amagat">{% translate "Documents de recerca" %}</caption>
     <thead>
       <tr>
-        {% translate "Document" as title_label %}{% translate "Data" as date_label %}{% translate "Departament" as department_label %}
+        {% translate "Document" as title_label %}{% translate "Data" as date_label %}{% translate "Departament" as department_label %}{% translate "Projecte" as project_label %}
         {% ordena "document" title_label %}
         {% ordena "data" date_label %}
         {% ordena "departament" department_label %}
+        {% ordena "projecte" project_label %}
       </tr>
     </thead>
     <tbody>
@@ -33,9 +34,10 @@
           <th scope="row" class="cel-nom"><a href="{% url 'administration:private_file' document.file_id %}">{{ document.title }}</a></th>
           <td data-etiqueta="{{ date_label }}"><time datetime="{{ document.uploaded_at|date:'Y-m-d' }}">{{ document.uploaded_at|date:"d/m/Y" }}</time></td>
           <td data-etiqueta="{{ department_label }}">{{ document.department.name }}</td>
+          <td data-etiqueta="{{ project_label }}">{% if document.project %}<a href="{% url 'administration:environmental_project' document.project_id %}">{{ document.project.name }}</a>{% else %}—{% endif %}</td>
         </tr>
       {% empty %}
-        <tr><td colspan="3">{% if listing.filtered %}{% translate "Cap document coincideix amb la cerca i els filtres." %}{% else %}{% translate "Encara no hi ha cap document de recerca." %}{% endif %}</td></tr>
+        <tr><td colspan="4">{% if listing.filtered %}{% translate "Cap document coincideix amb la cerca i els filtres." %}{% else %}{% translate "Encara no hi ha cap document de recerca." %}{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>
