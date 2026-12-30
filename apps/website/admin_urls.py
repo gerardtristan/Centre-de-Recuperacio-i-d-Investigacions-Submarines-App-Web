@@ -9,6 +9,7 @@ from . import (
     editor_views,
     featured_views,
     library_views,
+    map_views,
     page_editors_views,
     photo_views,
     versions_views,
@@ -27,6 +28,8 @@ urlpatterns = [
         editor_views.editor_action_view,
         name="website_page_editor_action",
     ),
+    # ENC-176 (WP1a): el mapa de la web.
+    path("web/mapa/", map_views.map_view, name="website_map"),
     # T-M07-06b (WP1): vista prèvia, desat automàtic, compartir, publicar i tornar a una versió.
     path("web/pagines/<int:pk>/previa/", editor_live.preview_view, name="website_page_preview"),
     path("web/pagines/<int:pk>/desa/", editor_live.autosave_view, name="website_page_autosave"),

@@ -954,6 +954,13 @@ MAP = {
         "templates/website/admin/page_preview.html",
         "templates/website/blocs/*.html",
     ),
+    "test_mapa_web_enc176.py": (  # ENC-176: el mapa de la web
+        "apps/website/link_map.py",
+        "apps/website/map_views.py",
+        "apps/website/versions_views.py",
+        "templates/website/admin/site_map.html",
+        "templates/website/admin/page_versions.html",
+    ),
     "test_tauler_enc160.py": (  # ENC-160: el tauler per afegir blocs
         "apps/website/editor_forms.py",
         "templates/website/admin/_tauler_blocs.html",

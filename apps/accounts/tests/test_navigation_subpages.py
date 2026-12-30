@@ -32,6 +32,7 @@ STANDALONE = {
     "administration:licence_document",  # ENC-134: un fitxer, no una pantalla
     # T-M07-06b: la vista prèvia (dins de l'editor) i les accions de l'editor, només POST.
     "administration:website_page_preview",
+    "administration:website_map",  # ENC-176: des de «Pàgines»; l'entrada, quan tingui el dibuix
     "administration:website_page_autosave",
     "administration:website_page_photo_add",  # ENC-161, només POST: puja una foto
     "administration:website_page_details",  # ENC-030 (b)

@@ -12,7 +12,7 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
-from . import editor, pages, schedule
+from . import editor, link_map, pages, schedule
 from .models import Page, ScheduledAction
 
 VERSIONS = "administration:website_page_versions"
@@ -45,6 +45,8 @@ def _versions(request, page, form=None):
     a = request.GET.get("a") or (str(versions[0].number) if versions else "")
     b = request.GET.get("b") or DRAFT
     old, new = _blocks(page, a), _blocks(page, b)
+    can_publish = pages.can_publish(request.user, page)  # WP1b (T-M07-26)
+    retirable = can_publish and page.status == Page.Status.PUBLISHED
     context = {
         "page": page,
         "versions": versions,
@@ -53,7 +55,9 @@ def _versions(request, page, form=None):
         "rows": schedule.compare(old, new) if old is not None and new is not None else None,
         "scheduled": page.scheduled.select_related("created_by").order_by("-run_at")[:20],
         "form": form or ScheduleForm(),
-        "can_publish": pages.can_publish(request.user, page),  # WP1b (T-M07-26)
+        "can_publish": can_publish,
+        # ENC-176: abans de retirar-la, des d'on hi porten.
+        "leading": link_map.leading_to(page, request.user) if retirable else [],
     }
     return render(request, "website/admin/page_versions.html", context, status=400 if form else 200)
 
@@ -99,8 +103,17 @@ def cancel_view(request, pk, item):
 @require_POST
 def retire_view(request, pk):
     page = _page(request, pk)
-    return _done(request, page, lambda: pages.retire_page(page, request.user),
-                 _("Pàgina retirada. Es pot recuperar."))  # fmt: skip
+    leading = link_map.leading_to(page, request.user)
+    try:
+        pages.retire_page(page, request.user)
+    except ValidationError as error:
+        messages.error(request, " ".join(error.messages))
+        return redirect(VERSIONS, page.pk)
+    messages.success(request, _("Pàgina retirada. Es pot recuperar."))
+    if leading:
+        text = _("Hi portaven aquests enllaços: %(links)s.") % {"links": "; ".join(leading)}
+        messages.warning(request, text)
+    return redirect(VERSIONS, page.pk)
 
 
 @never_cache

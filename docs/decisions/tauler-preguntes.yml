@@ -51,6 +51,16 @@ opcions:
     perque: >-
       Mentre no hi hagi cap còpia, retirar el consentiment treu la foto de tot arreu a l'instant.
     data: 2026-12-30
+  P-1388:
+    opcions:
+      A: "El que ja és públic i, sencer, el de les seves pàgines (construït)."
+      B: "Tot el mapa, també els esborranys dels altres, sense poder-hi canviar res."
+      C: "Només les seves pàgines i on porten."
+    recomanada: A
+    perque: >-
+      Li serveix per trobar els enllaços trencats i les pàgines on no arriba ningú, i no li ensenya cap text que
+      encara no s'ha publicat.
+    data: 2026-12-30
   P-1374:
     opcions:
       A: "Es rebutgen i es demanen en JPG, a tot arreu (construït)."

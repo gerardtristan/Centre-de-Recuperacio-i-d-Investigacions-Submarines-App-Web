@@ -3,8 +3,8 @@ que impedeix publicar ho decideix `blocks.validate` (RN-M07-15). Mira el text al
 fotos, l'ordre dels títols, els enllaços interns, les seccions buides, els blocs a mig fer, les
 llargades per compartir (RN-M07-13) i que hi hagi un sol botó principal a la pàgina (D19)."""
 
-import re
 import uuid
+from urllib.parse import urlsplit
 
 from django.core.exceptions import ValidationError
 from django.utils.translation import gettext as _
@@ -17,21 +17,12 @@ from .editor_forms import KINDS
 from .models import MediaAsset, Page, Redirect
 from .routes import route_taken
 
-MD_LINK = re.compile(r"\]\((/[^)\s]*)\)")
 PRIMARY = {"join_cta"}  # la crida de la plantilla Captació es pinta com a botó principal
 
 
 def _internal_links(blocks) -> list[str]:
-    links = []
-    for block in blocks:
-        for value in [block.get("target")] + [i.get("target") for i in block.get("items") or []
-                                              if isinstance(i, dict)]:  # fmt: skip
-            if isinstance(value, str) and value.startswith("/"):
-                links.append(value)
-        for name, field in catalog.CATALOG[block["kind"]].items():
-            if field.type == "md":
-                links += MD_LINK.findall(block.get(name) or "")
-    return links
+    found = [urlsplit(url).path for b in blocks for _field, url, _text in catalog.links(b)]
+    return [path for path in found if path.startswith("/")]
 
 
 def _broken(path: str) -> bool:

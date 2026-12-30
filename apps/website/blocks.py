@@ -23,6 +23,7 @@ import uuid
 
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
+from django.urls import reverse
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 from markdown_it import MarkdownIt
@@ -437,3 +438,44 @@ def render_markdown(text: str, *, source: bool = False) -> str:
     for token, start, end in zip(tops, starts, starts[1:], strict=False):
         token.attrSet("data-md", "".join(lines[start:end]))
     return mark_safe(_md.renderer.render(tokens, _md.options, {}))  # noqa: S308
+
+
+def markdown_links(text) -> list[tuple[str, str]]:
+    """(adreça, text) dels enllaços d'un camp «md», tal com la web els pinta."""
+    found, opened = [], None
+    for token in _md.parse(text) if "](" in (text or "") else ():
+        for child in token.children or []:
+            if child.type == "link_open":
+                opened = (child.attrGet("href"), [])
+            elif child.type == "link_close":
+                found.append((opened[0], "".join(opened[1])))
+                opened = None
+            elif opened:
+                opened[1].append(" " if child.type.endswith("break") else child.content)
+    return found
+
+
+def links(block) -> list[tuple[str, str, str]]:
+    """(camp, adreça, text) dels enllaços d'un bloc, sense els de dins de les seves columnes
+    (ENC-176). El camp, com al formulari (`items_0_target`), només el porten els botons i les
+    targetes, també si encara no tenen adreça: els altres enllaços s'escriuen."""
+    found = []
+
+    def read(schema, data, prefix, label):
+        for name, field in schema.items():
+            value = data.get(name)
+            if field.type == "target":
+                found.append((prefix + name, value or "", label))
+            elif field.type == "url" and value:
+                found.append(("", value, label))
+            elif field.type == "md":
+                found.extend(("", url, text) for url, text in markdown_links(value))
+            elif field.type == "items" and isinstance(field.item, dict):
+                for n, item in enumerate(value or []):
+                    read(field.item, item, f"{name}_{n}_", item.get("title") or "")
+
+    title = block.get("label") or block.get("title") or ""
+    read(CATALOG[block["kind"]], block, "", title)
+    if block["kind"] == "join_cta":
+        found.append(("", reverse("members:join"), title))
+    return found
