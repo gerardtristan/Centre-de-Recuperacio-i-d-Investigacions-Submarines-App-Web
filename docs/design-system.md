@@ -553,7 +553,7 @@ Del recurs Errata ([pla dels recursos externs](plans/recursos-disseny-extern.md)
 - **On (T-DX-48):** també als formularis del mandat (signar, revocar el soci i el tresorer) i a obrir la campanya. Substitueix l'avís separat dels errors generals: dos `role="alert"` llegirien el mateix dues vegades. El text del resum fa servir la mateixa barreja que Ramillete, perquè dins d'una targeta `--c-text-2` no arribava a 4,5:1 al fosc. «Com pago la quota» no en porta: no té formulari de Django (els errors són un missatge després de redirigir).
 
 ### 6.11 Solapas: la barra de pestanyes de l'administració (T-DX-07, ENC-155; decisions 134 i 140)
-Del recurs Solapas ([pla dels recursos externs](plans/recursos-disseny-extern.md)): la pestanya arrodonida per dalt que s'uneix amb la fulla, la franja de color de l'activa, la × que surt en passar-hi o a l'activa i el punt de canvis sense desar.
+Del recurs Solapas ([pla dels recursos externs](plans/recursos-disseny-extern.md)): la pestanya arrodonida per dalt que s'uneix amb la fulla, la franja de color de l'activa, la × i el punt de canvis sense desar.
 - **Peça:** `static/js/solapas.js`, `static/css/solapas.css` i `templates/core/_solapes.html`; la tira és a `base.html`, a dalt del contingut de **totes** les pantalles de l'administració. Sense JavaScript, o sense la vista dels títols, no surt i l'administració funciona com abans.
 - **Què fa:** el menú i els enllaços canvien la pestanya on ets; una fitxa (adreça acabada en número) n'obre una de nova o salta a la que ja hi ha; «+» obre l'inici («Pàgina nova»). Com a molt 30.
 - **Què es desa (RN-M01-110; P-96):** a `sessionStorage` (`cris-solapes`), només l'adreça, l'ordre, el punt de la pàgina i les seccions obertes. De l'adreça, el camí i els filtres coneguts (la mateixa llista que el servidor, `data-filtres`): el text buscat (un nom, un correu, un document) no es desa i, **en tornar a la pestanya, no hi és**. Els noms («Soci 0042 · Nom») els dona el servidor cada cop (`POST` `tab_titles`, `url` repetit; resposta `{"tabs": [{"url", "title"}]}`), amb els permisos del moment: la pestanya que no torna, marxa. «Surt» i l'entrada d'administració ho buiden.
@@ -562,7 +562,7 @@ Del recurs Solapas ([pla dels recursos externs](plans/recursos-disseny-extern.md
 - **Mides:** totes de 12rem i `--tactil` d'alt. Quan no hi caben, la tira corre. Un nom que no hi cap s'esvaeix i, en passar-hi el cursor o el focus, corre una vegada i torna; amb el moviment reduït, no (el nom sencer és al `title`).
 - **Al mòbil (fins a 599 px):** un botó amb el nombre n'obre la llista, amb una × per a cadascuna.
 - **Teclat:** una sola parada de tabulador; fletxes, Inici, Fi i Supr, i Alt+← → per reordenar (amb ratolí, arrossegant). Són enllaços amb `aria-current`, no `role="tab"`: cadascun porta a una altra pàgina.
-- **Canvis sense desar:** un formulari que desa (`post`) marca la pestanya amb un punt; en tancar-la es pregunta (§6.39) i en marxar avisa el navegador.
+- **Canvis sense desar:** un formulari que desa (`post`) marca la pestanya amb un punt; en tancar-la es pregunta (§6.39) i en marxar avisa el navegador. Cercar i filtrar no compten, i només enviar el formulari el dona per desat: un `post` que el redibuixa no desa res.
 - **Del recurs no s'hi fa:** el panell lateral de registres (la navegació és la barra lateral de sempre) i els esborranys en tancar una pestanya.
 
 ### 6.12 Ramillete: navegació de l'àrea del soci (T-DX-08 i T-DX-59)

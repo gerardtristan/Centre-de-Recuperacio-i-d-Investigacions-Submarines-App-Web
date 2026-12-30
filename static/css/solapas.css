@@ -1,6 +1,6 @@
 /* Solapas (T-DX-07, ENC-155; recurs a design/extern/; design-system §6.11): la barra de pestanyes de
    l'administració. Del recurs: la pestanya arrodonida per dalt que s'uneix amb la fulla, la franja
-   de color de l'activa, la × que surt en passar-hi o a l'activa i el punt de canvis sense desar.
+   de color de l'activa, la × i el punt de canvis sense desar.
    Totes de la mateixa mida; quan no hi caben, la tira corre. Només tokens. */
 /* Com al dibuix h1: de punta a punta de la columna, sota la capçalera, amb una franja més fosca.
    T-DX-317: sense `min-width: 0` la tira faria la columna tan ampla com totes les pestanyes. */
