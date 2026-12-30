@@ -76,7 +76,9 @@ def test_comparison_gestures_work_by_keyboard(page, live_server, builder, member
     # Reflujo (ENC-177): en estrènyer, les peces es recol·loquen.
     pieces = page.locator(".reflujo-mostra")
     wide = pieces.bounding_box()["width"]
-    page.get_by_text("Estret", exact=True).click()
+    page.get_by_role("radio", name="Ample").focus()
+    page.keyboard.press("ArrowRight")
+    expect(page.get_by_role("radio", name="Estret")).to_be_checked()
     page.wait_for_function(
         "w => document.querySelector('.reflujo-mostra').getBoundingClientRect().width < w",
         arg=wide / 2,

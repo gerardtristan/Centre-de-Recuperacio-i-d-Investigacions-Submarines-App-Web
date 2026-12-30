@@ -70,7 +70,7 @@ def test_a_template_is_chosen_from_its_miniature(page, live_server, transactiona
     expect(page.get_by_role("group", name="Plantilla").get_by_role("radio")).to_have_count(
         len(Page.Template.values)
     )
-    miniature = page.frame_locator('iframe[title="Portada"]')
+    miniature = page.frame_locator('iframe[title="Miniatura: Portada"]')
     expect(miniature.get_by_role("heading").first).to_be_visible()
     page.get_by_role("button", name=re.compile(r"Mostra-la en gran\s*: Secció")).press("Enter")
     dialog = page.get_by_role("dialog", name="Secció")

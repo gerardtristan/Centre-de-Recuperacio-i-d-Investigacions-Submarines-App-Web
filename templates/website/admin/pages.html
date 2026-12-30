@@ -45,7 +45,7 @@
             <div class="plantilla">
               <label class="plantilla-tria">
                 <input type="radio" name="template" value="{{ value }}" id="plantilla-{{ value }}"{% if value == form.template.value %} checked{% endif %} required>
-                <span class="plantilla-miniatura" aria-hidden="true"><iframe src="{% url 'administration:website_template_preview' value %}" title="{{ label }}" loading="lazy" tabindex="-1"></iframe></span>
+                <span class="plantilla-miniatura" aria-hidden="true"><iframe src="{% url 'administration:website_template_preview' value %}" title="{% blocktranslate %}Miniatura: {{ label }}{% endblocktranslate %}" loading="lazy" tabindex="-1"></iframe></span>
                 <span>{{ label }}</span>
               </label>
               <button type="button" class="boto boto-petit boto-text" data-plantilla-gran="{% url 'administration:website_template_preview' value %}" data-nom="{{ label }}" data-valor="{{ value }}" hidden>{% translate "Mostra-la en gran" %}<span class="visualment-amagat">: {{ label }}</span></button>

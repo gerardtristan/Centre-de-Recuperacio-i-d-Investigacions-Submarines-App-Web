@@ -120,8 +120,14 @@
   border: var(--v-plena) solid var(--c-linia-forta); background: var(--c-fons); transition: scale var(--m-rapid) var(--m-corba);
 }
 .plantilla-miniatura iframe { inline-size: 1280px; block-size: 960px; border: 0; transform: scale(.15); transform-origin: top left; pointer-events: none; }
+.plantilla-tria input { margin: 0; accent-color: var(--c-mari); }
 .plantilla-tria:hover .plantilla-miniatura { scale: 1.03; }
 .plantilla-tria:has(input:checked) .plantilla-miniatura { border-color: var(--c-accent-vora); }
+@media (max-width: 599.98px) { /* dues columnes al mòbil: miniatura més petita (la mateixa pàgina, més encongida) */
+  .plantilles-reixa { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: var(--e-3); }
+  .plantilla-miniatura { inline-size: 9rem; block-size: 6.75rem; }
+  .plantilla-miniatura iframe { transform: scale(.1125); }
+}
 .plantilla-dialeg[open] { inline-size: min(64rem, calc(100vw - 2 * var(--e-4))); max-inline-size: none; }
 .plantilla-dialeg .dialeg-cos { display: grid; gap: var(--e-3); padding: var(--e-4); }
 .plantilla-dialeg h2 { margin: 0; font-size: var(--t-xl); }
