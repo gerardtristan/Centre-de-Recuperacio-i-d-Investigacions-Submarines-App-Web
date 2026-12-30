@@ -16,7 +16,7 @@
 - **Mancances:** cap de tancada ni de nova. En queden retallades dues: la MAN-51 (ara només els PDF) i la MAN-34 (la plantilla, l'ordre, l'avís de revisió i Brevo).
 
 ## Problemes trobats
-- Amb l'interruptor dels PDF encès, «Fotos» deixaria pujar un PDF, però després no l'ensenyaria ni el deixaria corregir ni retirar. Avui és apagat i no passa. És a la MAN-51.
+- Amb l'interruptor dels PDF encès, «Fotos» deixava pujar un PDF que després no es podia corregir ni retirar. Trobat en aquesta passada i arreglat a la mateixa #1358, amb una prova. És a la MAN-51.
 - Pujar una foto no deixa cap entrada al registre d'activitat; la foto sí que desa qui l'ha pujat.
 - El recompte de les pantalles en construcció (F-34) baixa de 24 a 20: quatre ja són de debò.
 
