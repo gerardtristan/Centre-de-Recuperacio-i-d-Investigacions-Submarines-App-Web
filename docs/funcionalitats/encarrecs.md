@@ -177,7 +177,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-165](../plans/millores-2026-12/lot-i.md#enc-165) | PILOT i DISSENY | Millora | El calendari de l'administració | l'ENC-142 i l'ENC-169 | fet: les peces de (a), a la #1222, de (b), a la #1224, i de (c), a la #1225; el servidor de (a), fet a la #1238 i #1239; el de (b), a la #1243; de (c), el mes, a la #1244, i moure, a la #1245; l'entrada del menú, a la #1253 |
 | [ENC-166](../plans/millores-2026-12/lot-i.md#enc-166) | PILOT i DISSENY | Millora | Finances per àmbit i pagaments pendents per antiguitat | — | — |
 | [ENC-167](../plans/millores-2026-12/lot-i.md#enc-167) | PILOT i DISSENY | Millora | Guardar una activitat | — | — |
-| [ENC-168](../plans/millores-2026-12/lot-i.md#enc-168) | DISSENY i PILOT | Millora | Signatures de correu | — | — |
+| [ENC-168](../plans/millores-2026-12/lot-i.md#enc-168) | DISSENY i PILOT | Millora | Signatures de correu | — | fet a la #1314 |
 | [ENC-169](../plans/millores-2026-12/lot-a.md#enc-169) | DISSENY i PILOT | Millora | Finestres emergents i reconfirmacions | — | fet a la #1143 i la #1156 |
 | [ENC-170](../plans/millores-2026-12/lot-e.md#enc-170) | PILOT i DISSENY | Millora | Triar dates amb el calendari del club | — | fet a la #1192 i la #1197; estil del mes, a la #1201; retocs, a la #1203 |
 | [ENC-171](../plans/millores-2026-12/lot-i.md#enc-171) | PILOT i DISSENY | Millora | Disponibilitat d'instructors i quadrant | l'ENC-165 | — |
@@ -190,7 +190,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-178](../plans/millores-2026-12/lot-j.md#enc-178) | PILOT i DISSENY | Millora | La biblioteca de fotos del club | l'ENC-161 | — |
 | [ENC-179](#enc-179) | PILOT | Important | Les respostes del 28/12/2026 i nou mancances del lot del 24/12/2026 | — (decisió 137) | fet: (a), a la #1228; (b), a la #1227; (c), a la #1223 |
 | [ENC-180](#enc-180) | PILOT | Important | Les respostes del 30/12/2026 i «Ho porto tot», abans de l'onada 6 | — (decisió 140) | (a) fet a la #1291; (b) fet a la #1294; (c) fet a la #1300 i la #1301; (d) fet a la #1293; (e) fet a la #1295 |
-| [ENC-181](#enc-181) | PILOT | Important | Les set respostes del 30/12/2026 a la tarda, abans de l'onada 7 | — (decisió 141) | — |
+| [ENC-181](#enc-181) | PILOT | Important | Les set respostes del 30/12/2026 a la tarda, abans de l'onada 7 | — (decisió 141) | fet a la #1313 |
 
 Els encàrrecs ENC-119 a ENC-178 són els deu lots de millores de la [decisió 134](../decisions/134-millores-de-la-plataforma-lots-a-a-j.md). L'especificació de cadascun i l'ordre són a [`docs/plans/millores-2026-12/`](../plans/millores-2026-12/README.md).
 

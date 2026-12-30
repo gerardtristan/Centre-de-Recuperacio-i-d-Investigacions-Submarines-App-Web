@@ -349,6 +349,7 @@ ENTRIES = (
         _("Medi ambient"),
         (
             "administration:research_document_upload",
+            "administration:research_document_project",  # ENC-181
             "administration:environmental_project",  # la fitxa d'un projecte (ENC-147)
         ),
     ),  # T-DX-213 (P-545)
