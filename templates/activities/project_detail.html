@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n static %}
-{# T-M02-20b (AC14; CA-M02-21; RN-M02-23): fitxa d'un projecte de medi ambient amb les seves sortides, la suma de residus i les espècies de totes. Només dades del projecte i de les sortides, i els adjunts d'aquestes (ENC-147): cap persona. No es publica res. Les factures i l'ajut hi aniran amb el 09. #}
+{# T-M02-20b (AC14; CA-M02-21; RN-M02-23): fitxa d'un projecte de medi ambient amb les seves sortides, la suma de residus i les espècies de totes. Només dades del projecte i de les sortides, els adjunts d'aquestes (ENC-147) i els documents del departament que s'hi han lligat (ENC-180): cap persona. No es publica res. Les factures i l'ajut hi aniran amb el 09. #}
 {% block estils %}<script src="{% static 'js/zona-magnetica.js' %}" defer></script>{% endblock %}
 {% block title %}{{ project.name }} · {% translate "Projectes" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -34,14 +34,14 @@
     </tbody>
   </table>
   <table class="taula">
-    <caption>{% translate "Documents de les sortides del projecte" %}</caption>
+    <caption>{% translate "Documents del projecte" %}</caption>
     <thead><tr><th scope="col">{% translate "Document" %}</th><th scope="col">{% translate "Data" %}</th><th scope="col">{% translate "Sortida" %}</th></tr></thead>
     <tbody>
       {% for document in documents %}
         <tr>
           <th scope="row" class="cel-nom"><a href="{% url 'administration:private_file' document.file_id %}">{{ document.title }}</a></th>
           <td data-etiqueta="{% translate 'Data' %}"><time datetime="{{ document.uploaded_at|date:'Y-m-d' }}">{{ document.uploaded_at|date:"d/m/Y" }}</time></td>
-          <td data-etiqueta="{% translate 'Sortida' %}"><a href="{% url 'administration:activity_environment' document.activity_id %}">{{ document.activity.title }}</a></td>
+          <td data-etiqueta="{% translate 'Sortida' %}">{% if document.activity %}<a href="{% url 'administration:activity_environment' document.activity_id %}">{{ document.activity.title }}</a>{% else %}—{% endif %}</td>
         </tr>
       {% empty %}
         <tr><td colspan="3">{% translate "Cap. Els fitxers dels comentaris es veuen a la pestanya «Impacte ambiental» de cada sortida." %}</td></tr>
@@ -51,7 +51,8 @@
   {% if upload_form %}
     <section class="targeta" aria-labelledby="titol-puja">
       <h2 id="titol-puja">{% translate "Puja un document de recerca" %}</h2>
-      <p>{% translate "El document queda al departament, a la pestanya «Documents». Si és d'una sola sortida, adjunta'l a un comentari, a la pestanya «Impacte ambiental» de la sortida: no sortirà en aquesta llista." %}</p>
+      <p>{% translate "El document sortirà aquí i a la pestanya «Documents». Si és d'una sola sortida, adjunta'l a un comentari, a la pestanya «Impacte ambiental» de la sortida: no sortirà en aquesta llista." %}</p>
+      {% if project.status == "finished" %}<p>{% translate "Aquest projecte ja és acabat: no s'hi poden afegir documents. El que pugis quedarà només al departament, o al projecte que triïs." %}</p>{% endif %}
       {% include "activities/_puja_document.html" with form=upload_form %}
     </section>
   {% endif %}

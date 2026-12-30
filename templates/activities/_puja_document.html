@@ -1,4 +1,4 @@
-{% load i18n %}{# ENC-147 (P-545, RN-M02-60): el formulari per pujar un document de recerca (`form`), només per a AC14 amb edició. El fa servir la pestanya «Documents», la fitxa del projecte i la pàgina amb els errors; el servidor torna a comprovar el permís. Cal `js/zona-magnetica.js`. #}
+{% load i18n %}{# ENC-147 (P-545, RN-M02-60): el formulari per pujar un document de recerca (`form`), amb un projecte opcional (ENC-180), només per a AC14 amb edició. El fa servir la pestanya «Documents», la fitxa del projecte i la pàgina amb els errors; el servidor torna a comprovar el permís. Cal `js/zona-magnetica.js`. #}
 <form class="formulari" method="post" enctype="multipart/form-data" action="{% url 'administration:research_document_upload' %}" novalidate>
   {% csrf_token %}
   {% if form.non_field_errors %}<div class="avis avis-error" role="alert">{{ form.non_field_errors }}</div>{% endif %}

@@ -8,11 +8,14 @@ res, als resultats de medi ambient o a la fitxa de les activitats.
 - **Els valors** (`save`) es desen amb els resultats o amb la fitxa, dins de la seva transacció, que
   ja ha comprovat el permís (AC14 o AC7) i ha bloquejat l'activitat. Un camp desactivat, o que ja no
   és d'aquell tipus, no es demana, però el valor que té es continua veient (`shown`).
+- **Dues persones alhora** (P-1346 B): `version` és l'empremta del que s'ha vist; si ja no és la
+  mateixa, `save` no desa res.
 - Són internes: no surten a la web, ni als correus, ni al dashboard. Com les observacions, no són a
   les dades d'una persona (`privacy.py`): no s'hi escriuen persones.
 """
 
 import datetime
+import hashlib
 from decimal import Decimal
 
 from django.core.exceptions import ValidationError
@@ -37,6 +40,7 @@ YES_NO = {"yes": _lazy("Sí"), "no": _lazy("No")}
 MAX_LENGTH = {K.TEXT: 200, K.LONG_TEXT: 2000}
 MAX_DIGITS, DECIMALS = 12, 3  # com la columna
 MAX_ORDER = 32767  # com la columna
+CHANGED = "changed"  # el codi de l'error si algú altre ha desat mentrestant
 FIXED = ("kind", "unit", "shown_in")  # amb valors, no canvien
 
 
@@ -167,9 +171,19 @@ def _check(field, value):
     return value if value != "" else None
 
 
-def save(activity, shown_in, values: dict, *, by, action, request=None) -> bool:
+def version(activity, shown_in, *more) -> str:
+    """Empremta del que hi ha desat (i de `more`), com `reassign.version`; sense res, buida. S'ha de
+    llegir abans que el que s'ensenya: així un canvi d'entremig es nota en desar."""
+    held = sorted((value.field_id, str(raw(value))) for value in _values(activity, shown_in))
+    if not held and not any(more):
+        return ""
+    return hashlib.sha256(repr((more, held)).encode()).hexdigest()[:16]
+
+
+def save(activity, shown_in, values: dict, *, by, action, seen=None, request=None) -> bool:
     """Desa els valors ({id del camp: valor}); torna si n'ha canviat cap. El que no hi ve es queda
-    com és. S'ha de cridar amb l'activitat bloquejada i el permís comprovat."""
+    com és. S'ha de cridar amb l'activitat bloquejada i el permís comprovat. `seen`: la versió que
+    ha vist qui desa."""
     # Bloquejats: ningú no en pot canviar el tipus ni les opcions fins que acabem.
     fields = CustomField.objects.filter(
         pk__in=asked_of(activity, shown_in).values("pk"), active=True, shown_in=shown_in
@@ -185,6 +199,14 @@ def save(activity, shown_in, values: dict, *, by, action, request=None) -> bool:
         raise ValidationError(_("Falten dades obligatòries: %(fields)s.")
                               % {"fields": ", ".join(missing)})  # fmt: skip
     changes = {pk: (held.get(pk), value) for pk, value in new.items() if held.get(pk) != value}
+    if changes and seen is not None and seen != version(activity, shown_in):
+        raise ValidationError(
+            _(
+                "Algú ha canviat les dades pròpies mentrestant i no s'ha desat res. Els "
+                "camps que no coincideixen diuen què hi ha ara: compara-ho i torna a desar."
+            ),
+            code=CHANGED,
+        )
     for pk, (_old, value) in changes.items():
         if value is None:
             activity.custom_values.filter(field=pk).delete()

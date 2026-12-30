@@ -2,7 +2,7 @@
 despesa no baixa del que ja té imputat (MAN-82) i la resolució d'un ajut denegat o sense cap ingrés
 també es destrueix passat el termini (MAN-84). Només dades i fitxers inventats."""
 
-from datetime import date
+from datetime import date, datetime
 
 import pytest
 from django.core.files.storage import storages
@@ -10,6 +10,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.core.charges import euros
 from apps.core.models import AuditEntry, Department, PrivateFile
@@ -253,25 +254,68 @@ def test_man84_a_replaced_resolution_goes_too(submitted, treasurer, make_admin, 
     assert not is_stored(first) and not is_stored(second)
 
 
-@pytest.mark.parametrize("annulled", [False, True])
-def test_man84_with_an_income_a_replaced_resolution_stays(
-    submitted,  # noqa: F811
-    treasurer,
-    make_admin,  # noqa: F811
-    on,
-    annulled,
-):
-    """P-1297: el propietari només ha dit que es destrueixi la d'un ajut sense cap ingrés."""
+# --- P-1297 B (decisió 140): la resolució substituïda d'un ajut amb algun ingrés ------------------
+
+
+def recorded_in(patch, year):
+    moment = timezone.make_aware(datetime(year, 12, 10, 12))
+    patch.setattr(timezone, "now", lambda: moment)
+
+
+@pytest.fixture
+def replaced(submitted, treasurer, make_admin, monkeypatch):  # noqa: F811
+    """(sol·licitud concedida amb un ingrés del 2026, la resolució substituïda, la vigent, ell)."""
     application, first = resolve(submitted, treasurer, S.DENIED)
     services.undo_last_transition(application, reason="Error", by=make_admin("administrator"))
-    assert retention.destroy_expired_resolutions(today=date(2099, 1, 1)) == 0  # torna a ser viva
     application, second = resolve(application, treasurer, S.GRANTED)
-    received = receive(application, treasurer, Department.objects.get(name="General"))
-    if annulled:
-        treasury.reverse(received.movement, reason="Error", by=treasurer)
+    with monkeypatch.context() as patch:
+        recorded_in(patch, 2026)
+        received = receive(application, treasurer, Department.objects.get(name="General"))
+    return application, first, second, received
+
+
+def test_p1297_switched_off_nothing_is_destroyed(replaced, treasurer, settings):
+    application, first, second, _received = replaced
     finish(application, treasurer)
+    assert settings.EXPIRED_THIRD_PARTY_IDENTITY_DESTROY_ENABLED is False  # el valor de sempre
     assert retention.destroy_expired_resolutions(today=date(2099, 1, 1)) == 0
     assert is_stored(first) and is_stored(second)
+
+
+def test_p1297_an_open_grant_waits_for_ever(replaced, on):
+    assert retention.destroy_expired_resolutions(today=date(2099, 1, 1)) == 0
+    assert is_stored(replaced[1])
+
+
+@pytest.mark.parametrize(
+    "closed, annulled, last", [(2027, None, 2027), (2020, None, 2026), (2027, 2029, 2029)]
+)
+def test_p1297_the_term_counts_from_the_later_of_the_state_and_the_income(
+    replaced, treasurer, on, monkeypatch, closed, annulled, last
+):
+    """Anul·lar l'ingrés també compta, com al document d'un «Altre ingrés»."""
+    application, first, second, received = replaced
+    if annulled:
+        with monkeypatch.context() as patch:
+            recorded_in(patch, annulled)
+            treasury.reverse(received.movement, reason="Error", by=treasurer)
+    finish(application, treasurer, year=closed)
+    before = GrantApplication.objects.filter(pk=application.pk).values().get()
+    assert retention.destroy_expired_resolutions(today=date(last + 6, 12, 31)) == 0
+    assert is_stored(first)
+    assert retention.destroy_expired_resolutions(today=date(last + 7, 1, 1)) == 1
+    assert not is_stored(first) and is_stored(second)  # la vigent, mai
+    assert GrantApplication.objects.filter(pk=application.pk).values().get() == before
+    assert retention.destroy_expired_resolutions(today=date(2099, 1, 1)) == 0  # idempotent
+
+
+def test_p1297_the_document_of_an_income_is_of_the_other_service(replaced, treasurer, on):
+    """Si l'ingrés porta la resolució que després se substitueix, la decideix el seu servei."""
+    application, first, _second, received = replaced
+    type(received).objects.filter(pk=received.pk).update(document_file=first)
+    finish(application, treasurer)
+    assert retention.destroy_expired_resolutions(today=date(2099, 1, 1)) == 0
+    assert is_stored(first)
 
 
 def test_man84_a_failure_leaves_it_whole(submitted, treasurer, on, monkeypatch, caplog):  # noqa: F811

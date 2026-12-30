@@ -196,14 +196,18 @@ def results_view(request, pk):
         return _tab(request, activity)
     require_perm(request, ENVIRONMENT, write=True)
     form = EnvironmentalResultForm(request.POST, activity=activity)
+    form.version = request.POST.get("versio", "")
     warn_unsaved(request, form)
     if form.is_valid():
         try:
             environment.record_results(
-                activity, by=request.user, request=request, **form.service_data()
-            )
+                activity, by=request.user, request=request, seen=form.version,
+                **form.service_data(),
+            )  # fmt: skip
         except ValidationError as error:
             form.add_error(None, error)
+            if getattr(error, "code", None) == custom_fields.CHANGED:
+                form.version = None  # tornar a desar ja compara amb el que s'ensenya ara
         else:
             messages.success(request, _("Resultats desats."))
             return see_other("administration:activity_environment", activity.pk)
@@ -227,6 +231,7 @@ def _tab(request, activity, *, form=None, text="", error="", wrong=None):
 
 
 def _results(request, activity, form) -> dict:
+    version = environment.version(activity)  # abans de llegir res: un canvi d'entremig es nota
     result = environment.results_for(activity)
     if form is None and environment.can_record(activity) and can(request.user, ENVIRONMENT):
         initial = {"species": "", "observations": ""}
@@ -235,6 +240,8 @@ def _results(request, activity, form) -> dict:
             initial = {"kilos": None if grams is None else Decimal(grams) / 1000,
                        "species": result.species, "observations": result.observations}  # fmt: skip
         form = EnvironmentalResultForm(activity=activity, initial=initial)
+    if form is not None and form.version is None:
+        form.version = version
     context = {
         "result": result,
         "custom": custom_fields.shown(activity, custom_fields.RESULTS),
@@ -273,7 +280,7 @@ def project_view(request, pk):
         "project": project,
         "summary": environment.project_summary(project),
         "documents": research_documents.for_project(project),
-        "upload_form": _upload_form(request.user, project.department_id),
+        "upload_form": _upload_form(request.user, project.department_id, project.pk),
     }
     return render(request, "activities/project_detail.html", context)
 
@@ -583,6 +590,7 @@ DOCUMENT_ORDERS = {
     "document": ["title"],
     "data": ["uploaded_at"],
     "departament": ["department__name"],
+    "projecte": ["project__name"],
 }
 
 
@@ -592,13 +600,13 @@ DOCUMENT_ORDERS = {
 def documents_view(request, vista):
     form = ListingForm(
         request,
-        search_label=gettext_lazy("Títol o departament"),
+        search_label=gettext_lazy("Títol, departament o projecte"),
         date_label=gettext_lazy("Data"),
     )
     data = form.filters
     rows = research_documents.of_departments().filter(between(data, "uploaded_at__date"))
     if text := data.get("q"):
-        rows = rows.filter(matches(text, "title", "department__name"))
+        rows = rows.filter(matches(text, "title", "department__name", "project__name"))
     listing = Listing(request, form, rows, orders=DOCUMENT_ORDERS, default="-data")
     context = {"upload_form": _upload_form(request.user, research_documents.default_department())}
     return listing.render("activities/environment_documents.html", context)
@@ -609,14 +617,20 @@ class ResearchDocumentForm(forms.Form):
     department = forms.ModelChoiceField(
         label=gettext_lazy("Departament"), queryset=research_documents.departments()
     )
+    project = forms.ModelChoiceField(
+        label=gettext_lazy("Projecte"), required=False, empty_label=gettext_lazy("Cap"),
+        queryset=EnvironmentalProject.objects.filter(status=EnvironmentalProject.Status.ACTIVE),
+        help_text=gettext_lazy("És opcional. El document sortirà també a la fitxa del projecte."),
+    )  # fmt: skip
     document = forms.FileField(label=gettext_lazy("Document (PDF)"))
 
 
-def _upload_form(account, department_id):
-    """El formulari de pujada, amb el departament ja triat, si el compte en pot pujar."""
+def _upload_form(account, department_id, project_id=None):
+    """El formulari de pujada, amb el departament i el projecte ja triats, si el compte en pot
+    pujar. Un projecte acabat no és a la llista: no en surt cap de triat."""
     if not can(account, ENVIRONMENT):
         return None
-    return ResearchDocumentForm(initial={"department": department_id})
+    return ResearchDocumentForm(initial={"department": department_id, "project": project_id})
 
 
 @never_cache
@@ -635,7 +649,7 @@ def research_document_upload_view(request):
         try:
             research_documents.upload(
                 data["document"], title=data["title"], department=data["department"],
-                by=request.user, request=request,
+                project=data["project"], by=request.user, request=request,
             )  # fmt: skip
         except ValidationError as error:
             form.add_error(None, error)

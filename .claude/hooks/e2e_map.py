@@ -616,6 +616,7 @@ MAP = {
     ),
     "test_dades_propies_enc164.py": (
         "apps/activities/custom_fields.py",
+        "apps/activities/environment.py",  # ENC-180: dues persones alhora
         "apps/activities/views/custom_fields.py",
         "templates/activities/activity_form.html",
         "templates/activities/custom_fields.html",

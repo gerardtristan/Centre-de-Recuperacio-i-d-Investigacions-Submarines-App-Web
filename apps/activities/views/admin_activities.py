@@ -581,6 +581,8 @@ def activity_edit_view(request, pk):
             )
         except ValidationError as error:
             form.add_error(None, error)
+            if getattr(error, "code", None) == custom_fields.CHANGED:
+                form.show_saved(activity, custom_fields.ACTIVITY)
         else:
             messages.success(request, SAVED if changed else UNCHANGED)
             for notice in (*activity.date_notices, *activity.type_notices):  # ENC-095, P-1350
