@@ -16,6 +16,12 @@ pytestmark = pytest.mark.e2e
 WIDE = {"width": 1280, "height": 900}
 
 
+def _new_tab(page, base):
+    """Espera que s'obri: un `goto` just després l'aturaria i canviaria la pestanya d'ara."""
+    page.get_by_role("link", name="Pestanya nova").click()
+    page.wait_for_url(base + reverse("administration:home"))
+
+
 def test_two_screens_side_by_side(page, live_server, transactional_db, review, page_checks):
     admin = make_admin("admin.prova", "administrator")
     base = live_server.url
@@ -23,7 +29,7 @@ def test_two_screens_side_by_side(page, live_server, transactional_db, review, p
     page.set_viewport_size(WIDE)
     page.emulate_media(reduced_motion="reduce")
     page.goto(base + reverse("administration:places"))
-    page.get_by_role("link", name="Pestanya nova").click()
+    _new_tab(page, base)
     page.goto(base + reverse("administration:members_list"))
 
     # Amb el teclat: de la pestanya d'ara a la de «Llocs», i Tab fins a «Posa-la al costat».
@@ -110,7 +116,7 @@ def test_when_the_session_ends_both_halves_lead_to_sign_in(
     page.set_viewport_size(WIDE)
     page.emulate_media(reduced_motion="reduce")  # sense gest: el clic no cau a mig camí
     page.goto(base + reverse("administration:places"))
-    page.get_by_role("link", name="Pestanya nova").click()
+    _new_tab(page, base)
     page.goto(base + reverse("administration:members_list"))
     tab = page.locator(".solapa:not(.es-activa)").first
     tab.hover()
@@ -145,7 +151,7 @@ def _side_by_side(page, base, path, left="administration:members_list"):
     page.set_viewport_size(WIDE)
     page.emulate_media(reduced_motion="reduce")
     page.goto(base + path)
-    page.get_by_role("link", name="Pestanya nova").click()
+    _new_tab(page, base)
     page.goto(base + reverse(left))
     tab = _tab(page, path)
     tab.hover()
