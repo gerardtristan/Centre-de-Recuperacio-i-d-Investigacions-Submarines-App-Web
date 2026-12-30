@@ -2,7 +2,7 @@
 {% load i18n static icones gastos %}
 {% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
-{% block estils %}<link rel="stylesheet" href="{% static 'css/solapas.css' %}"><link rel="stylesheet" href="{% static 'css/teletipo.css' %}"><link rel="stylesheet" href="{% static 'css/inici.css' %}"><link rel="stylesheet" href="{% static 'css/antefirma.css' %}">{% include "website/blocs/_estils.html" %}<link rel="stylesheet" href="{% static 'css/editor-web.css' %}"><link rel="stylesheet" href="{% static 'css/editor-previa.css' %}"><link rel="stylesheet" href="{% static 'css/deposito.css' %}"><link rel="stylesheet" href="{% static 'css/cartola.css' %}"><link rel="stylesheet" href="{% static 'css/gastos.css' %}"><link rel="stylesheet" href="{% static 'css/parrilla.css' %}"><link rel="stylesheet" href="{% static 'css/grafic.css' %}"><script src="{% static 'js/editor-tauler.js' %}" defer></script><script src="{% static 'vendor/sortablejs/Sortable.min.js' %}" defer></script><script src="{% static 'js/recursos-arrossegar.js' %}" defer></script><script src="{% static 'js/fotos-web.js' %}" defer></script>{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/solapas.css' %}"><link rel="stylesheet" href="{% static 'css/teletipo.css' %}"><link rel="stylesheet" href="{% static 'css/inici.css' %}"><link rel="stylesheet" href="{% static 'css/antefirma.css' %}">{% include "website/blocs/_estils.html" %}<link rel="stylesheet" href="{% static 'css/editor-web.css' %}"><link rel="stylesheet" href="{% static 'css/editor-previa.css' %}"><link rel="stylesheet" href="{% static 'css/deposito.css' %}"><link rel="stylesheet" href="{% static 'css/cartola.css' %}"><link rel="stylesheet" href="{% static 'css/gastos.css' %}"><link rel="stylesheet" href="{% static 'css/parrilla.css' %}"><link rel="stylesheet" href="{% static 'css/grafic.css' %}"><link rel="stylesheet" href="{% static 'css/mapa-web.css' %}"><script src="{% static 'js/mapa-web.js' %}" defer></script><link rel="stylesheet" href="{% static 'css/fototeca.css' %}"><script src="{% static 'js/fototeca-web.js' %}" defer></script><script src="{% static 'js/editor-tauler.js' %}" defer></script><script src="{% static 'vendor/sortablejs/Sortable.min.js' %}" defer></script><script src="{% static 'js/recursos-arrossegar.js' %}" defer></script><script src="{% static 'js/fotos-web.js' %}" defer></script>{% endblock %}
 {% block content %}
   {# ENC-157 (design-system §6.40): els gestos són només CSS; res no envia res. #}
   <section class="en-construccio-bloc disposicio-pagina" aria-describedby="ec-comparacio">
@@ -78,6 +78,39 @@
         {% elif recurs.codi == "retalla" %}
           <p><button type="button" class="boto" data-retalla-mostra="{{ miniatura.url }}">{% translate "Prova el retall" %}</button></p>
           {% include "website/admin/_retall_foto.html" %}
+        {% elif recurs.codi == "alambique" %}
+          <div data-mapa-arrel>
+            <div class="mapa" data-mapa data-mostra hidden>
+              <div class="mapa-eines">
+                <button class="boto boto-petit" type="button" data-zoom="0">{% translate "Ajusta" %}</button>
+              </div>
+              <p class="ajuda">{% translate "Arrossega el punt del menú fins a una pàgina. No es desa res." %}</p>
+              <p class="visualment-amagat" role="status" data-mapa-estat data-tria="{% translate "Es veuen els cables de «%s»." %}" data-totes="{% translate "Es veuen tots els cables." %}" data-error=""></p>
+              <div class="mapa-llenc"><div class="mapa-mida"><div class="mapa-mon">
+                <svg class="mapa-cables" aria-hidden="true" focusable="false"></svg>
+                <div class="mapa-targeta es-menu" data-dibuix="principal" data-x="16" data-y="72" tabindex="0" role="button" aria-pressed="false"><strong>{% translate "Menú" %}</strong><small>{% translate "1 entrada" %}</small></div>
+                <div class="mapa-targeta" data-dibuix="pagina-1" data-adreca="/qui-som/" data-x="264" data-y="16" tabindex="0" role="button" aria-pressed="false"><span class="mapa-mini" aria-hidden="true"><i></i><i></i></span><strong>{% translate "Qui som" %}</strong><small>/qui-som/</small></div>
+                <div class="mapa-targeta es-sola" data-dibuix="pagina-2" data-adreca="/cursos/" data-x="264" data-y="160" tabindex="0" role="button" aria-pressed="false"><span class="mapa-mini" aria-hidden="true"><i></i><i></i></span><strong>{% translate "Cursos" %}</strong><small>{% translate "Ningú no hi arriba" %}</small></div>
+              </div></div></div>
+            </div>
+            <ul hidden><li data-de="principal" data-a="pagina-1" data-estat="ok" data-publicat data-esborrany></li></ul>
+          </div>
+        {% elif recurs.codi == "fototeca" %}
+          <div class="fototeca-app fototeca-dos" data-biblioteca data-mostra>
+            <nav class="fototeca-lateral" aria-label="{% translate "Carpetes d'exemple" %}">
+              <ul class="fototeca-carpetes">
+                <li><button type="button" class="fototeca-carpeta" data-carpeta="1"><span class="fototeca-icona" aria-hidden="true"></span>{% translate "Sortides" %} <span class="fototeca-n">4</span></button></li>
+                <li><button type="button" class="fototeca-carpeta" data-carpeta="2"><span class="fototeca-icona" aria-hidden="true"></span>{% translate "Cursos" %} <span class="fototeca-n">2</span></button></li>
+              </ul>
+            </nav>
+            <div class="fototeca-principal">
+              <p class="fototeca-triades" role="status" data-triades data-una="{% translate "1 foto triada" %}" data-moltes="{% translate "%s fotos triades" %}"></p>
+              <div class="accions"><button class="boto" type="button" data-selecciona aria-pressed="false" data-text="{% translate "Selecciona" %}" data-fet="{% translate "Fet" %}" hidden></button></div>
+              <ul class="fototeca-graella" aria-label="{% translate "Fotos d'exemple" %}">
+                {% for to in "1234" %}<li class="fototeca-foto"><span class="fototeca-imatge fotos-to-{{ to }}" aria-hidden="true"></span><label class="casella"><input type="checkbox" name="photos" value="{{ to }}"> <span>{% blocktranslate %}Foto {{ to }}{% endblocktranslate %}</span></label></li>{% endfor %}
+              </ul>
+            </div>
+          </div>
         {% elif recurs.codi == "reflujo" %}
           <fieldset class="segmentat reflujo-tria">
             <legend class="visualment-amagat">{% translate "Amplada d'exemple" %}</legend>

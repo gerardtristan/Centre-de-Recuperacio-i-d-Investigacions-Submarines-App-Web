@@ -59,6 +59,13 @@ BASE_ROUTES = {
     "administration:website_contact_reasons": ((("website.contact_reasons", READ),),),  # WP8
     "administration:website_newsletters": ((("website.newsletter", READ),),),  # WP6 (T-DX-145)
     "administration:website_news": ((("website.news", READ),),),  # WP2 (T-DX-149)
+    # ENC-178: la biblioteca de fotos; qui les puja (WP3) o en pot triar (WP1a, WP2 o AC7).
+    "administration:website_library": (
+        (("website.media", WRITE),),
+        (("website.pages", WRITE),),
+        (("website.news", WRITE),),
+        (("activities.manage", WRITE),),
+    ),
     "administration:website_help": ((("website.help", READ),),),  # WP4 (T-DX-150)
     "administration:website_tutorials": ((("website.help", READ),),),  # WP4 (T-DX-151)
     "administration:website_pages": ((("website.pages", WRITE),),),  # WP1 (T-DX-160)
@@ -188,6 +195,22 @@ ENTRIES = (
             "administration:website_page_editors",  # T-DX-236 (P1-10): s'obre des de la llista
         ),
     ),  # T-DX-160 (part 2): l'editor i les versions marquen «Pàgines»
+    (
+        "administration:website_library",
+        _("Fotos"),
+        (
+            "administration:website_library_add",
+            "administration:website_library_photo",
+            "administration:website_library_retire",
+            "administration:website_library_folder_add",
+            "administration:website_library_folder",
+            "administration:website_library_activities",
+            "administration:website_library_activity",
+            "administration:website_library_move",
+            "administration:website_library_use",
+            "administration:website_library_undo",
+        ),
+    ),  # ENC-178
     (
         "administration:website_featured",
         _("Activitats destacades"),
@@ -846,6 +869,7 @@ GROUPS = (
         "globe",
         (
             "administration:website_pages",  # T-DX-333: «Pàgines i destacades» (2 pestanyes)
+            "administration:website_library",  # ENC-178
             "administration:website_menu",  # T-DX-171
             "administration:website_news",
             "administration:website_help",  # T-DX-333: «Ajuda de la web» (2 pestanyes)
