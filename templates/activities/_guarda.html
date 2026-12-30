@@ -1,3 +1,16 @@
 {% load i18n %}
-{# ENC-167 (RN-M02-72): guardar o treure `activity`. `saved`: les que ja té guardades la persona. `from`: on es torna. #}
-<form method="post" action="{% url 'activities:save' activity.pk %}">{% csrf_token %}<input type="hidden" name="des_de" value="{{ from }}"><input type="hidden" name="accio" value="{% if activity.pk in saved %}treu{% else %}guarda{% endif %}"><button class="boto boto-petit" type="submit">{% if activity.pk in saved %}{% translate "Treu-la de les guardades" %}{% else %}{% translate "Guarda" %}{% endif %}<span class="visualment-amagat">: {{ activity.title }}</span></button></form>
+{# ENC-167 (RN-M02-72): el Marcador d'`activity`. Amb compte personal (`saved`: les que ja té), un formulari que guardar.js envia sense recarregar. Sense sessió, el navegador només en recorda l'identificador i el botó només hi és amb JavaScript. La cinta és decorativa. `from`: on es torna. #}
+{% translate "Guarda" as posa %}{% translate "Treu-la de les guardades" as treu %}
+{% if saved is not None %}
+  <form class="guarda{% if activity.pk in saved %} es-guardada{% endif %}" data-guarda method="post" action="{% url 'activities:save' activity.pk %}">{% csrf_token %}<input type="hidden" name="des_de" value="{{ from }}"><input type="hidden" name="accio" value="{% if activity.pk in saved %}treu{% else %}guarda{% endif %}">
+    <span class="guarda-cinta" aria-hidden="true"></span>
+    <button class="boto boto-petit" type="submit" data-posa="{{ posa }}" data-treu="{{ treu }}"><span data-text>{% if activity.pk in saved %}{{ treu }}{% else %}{{ posa }}{% endif %}</span><span class="visualment-amagat">: {{ activity.title }}</span></button>
+    <span class="visualment-amagat" role="status" data-guardada="{% translate 'Guardada' %}" data-treta="{% translate 'Treta de les guardades' %}"></span>
+  </form>
+{% elif not user.is_authenticated %}
+  <span class="guarda" data-guarda-local="{{ activity.pk }}" hidden>
+    <span class="guarda-cinta" aria-hidden="true"></span>
+    <button class="boto boto-petit" type="button" data-posa="{{ posa }}" data-treu="{{ treu }}"><span data-text>{{ posa }}</span><span class="visualment-amagat">: {{ activity.title }}</span></button>
+    <span class="visualment-amagat" role="status" data-guardada="{% translate 'Guardada' %}" data-treta="{% translate 'Treta de les guardades' %}"></span>
+  </span>
+{% endif %}

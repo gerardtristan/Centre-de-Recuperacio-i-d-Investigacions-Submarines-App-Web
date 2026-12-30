@@ -428,7 +428,9 @@ MAP = {
         "apps/activities/saved.py",
         "apps/activities/views/saved.py",
         "templates/activities/saved.html",
-        "templates/activities/_guarda.html",
+        "static/js/guardar.js",
+        "static/css/marcador.css",
+        "templates/activities/_guarda*.html",
     ),
     "test_activitats_informes.py": (
         "apps/activities/views/reports.py",
@@ -1614,11 +1616,6 @@ MAP = {
         "static/css/ramillete.css",
         "templates/members/_ramillete.html",
         "apps/members/templatetags/member_nav.py",
-    ),
-    "test_guardades_dx252.py": (
-        "templates/previews/guardades.html",
-        "templates/previews/_marcador_targeta.html",
-        "static/css/marcador.css",
     ),
     "test_signatures_enc168.py": (
         "templates/core/signatures.html",

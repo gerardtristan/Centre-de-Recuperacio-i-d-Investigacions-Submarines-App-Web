@@ -54,6 +54,7 @@ CONTEXT = {
             "Fototeca",
             _("Un rectangle tria les fotos, i arrossegades a una carpeta hi van en ventall."),
         ),
+        _recurs("marcador", "Marcador", _("La cinta cau, rebota i es queda; en treure-la, s'enrotlla.")),
         _recurs("reflujo", "Reflujo", _("En estrènyer, les peces es recol·loquen.")),
         _recurs("probador", "Probador", _("La miniatura de la plantilla s'obre en gran.")),
         _recurs("cartola", "Cartola", _("Les barres de cada tram es dibuixen un sol cop.")),
