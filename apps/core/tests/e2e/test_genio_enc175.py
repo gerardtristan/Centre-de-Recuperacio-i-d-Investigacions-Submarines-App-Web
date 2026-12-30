@@ -24,9 +24,8 @@ def test_two_screens_side_by_side(page, live_server, transactional_db, review, p
     page.goto(base + reverse("administration:members_list"))
 
     # Amb el teclat: de la pestanya d'ara a la de «Llocs», i Tab fins a «Posa-la al costat».
-    expect(page.locator(".solapa-costat")).to_have_count(
-        1
-    )  # el servidor ja ha dit quines hi poden anar
+    # El servidor ja ha dit quines hi poden anar.
+    expect(page.locator(".solapa-costat")).to_have_count(1)
     page.locator(".solapa.es-activa a").focus()
     page.keyboard.press("ArrowLeft")
     page.keyboard.press("Tab")
@@ -93,3 +92,32 @@ def test_two_screens_side_by_side(page, live_server, transactional_db, review, p
     )
     page.wait_for_url(base + reverse("administration:accounts"))
     expect(panel).to_have_count(0)
+
+
+@pytest.mark.parametrize("half", ["left", "side"])
+def test_when_the_session_ends_both_halves_lead_to_sign_in(
+    page, live_server, transactional_db, page_checks, half
+):
+    """ENC-175, criteri 3: caduca la sessió i, des de qualsevol meitat, s'arriba a entrar."""
+    admin = make_admin("admin.prova", "administrator")
+    base = live_server.url
+    login_admin(page, base, admin.login)
+    page.set_viewport_size(WIDE)
+    page.goto(base + reverse("administration:places"))
+    page.get_by_role("link", name="Pestanya nova").click()
+    page.goto(base + reverse("administration:members_list"))
+    tab = page.locator(".solapa:not(.es-activa)").first
+    tab.hover()
+    tab.get_by_role("button", name="Posa-la al costat").click()
+    frame = page.frame_locator("aside.costat iframe")
+    expect(frame.get_by_role("heading", level=1)).to_have_text("Llocs")
+
+    page_checks.ignore("ERR_BLOCKED_BY_RESPONSE", "X-Frame-Options")
+    page.context.clear_cookies()
+    if half == "side":
+        frame.get_by_role("link", name="Lloc nou").click()
+    else:
+        page.get_by_role("link", name="Alta presencial").click()
+    page.wait_for_url(lambda url: reverse("administration:login") in url)
+    expect(page.locator("aside.costat")).to_have_count(0)
+    expect(page.get_by_label("Contrasenya")).to_be_visible()
