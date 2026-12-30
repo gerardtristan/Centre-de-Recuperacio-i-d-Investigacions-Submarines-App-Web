@@ -47,7 +47,7 @@ def in_page(request, ref: str, pk) -> tuple:
     draft, _before = editor.change(
         request, page, revision=None,
         compute=lambda blocks: editor.apply(
-            blocks, "add", len(blocks) - 1, kind="image", photo={"ref": ref}
+            blocks, "add", (len(blocks) - 1,), kind="image", photo={"ref": ref}
         ),
     )  # fmt: skip
     return page, len(draft.blocks) - 1

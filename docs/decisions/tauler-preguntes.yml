@@ -25,6 +25,16 @@
 # Quan la resposta s'incorpora al pla o a una decisió, l'entrada de «noves» s'esborra.
 
 opcions:
+  P-1388:
+    opcions:
+      A: "El que ja és públic i, sencer, el de les seves pàgines (construït)."
+      B: "Tot el mapa, també els esborranys dels altres, sense poder-hi canviar res."
+      C: "Només les seves pàgines i on porten."
+    recomanada: A
+    perque: >-
+      Li serveix per trobar els enllaços trencats i les pàgines on no arriba ningú, i no li ensenya cap text que
+      encara no s'ha publicat.
+    data: 2026-12-30
   P-1385:
     opcions:
       A: "Sí: reben el correu de canvi, un per activitat, sense dir qui la dona (construït)."

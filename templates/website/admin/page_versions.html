@@ -10,6 +10,7 @@
   </header>
   {% for message in messages %}
     {% if message.level_tag == "error" %}<div class="avis avis-error" role="alert">{{ message }}</div>
+    {% elif message.level_tag == "warning" %}<div class="avis avis-avis" role="status">{{ message }} <a href="{% url 'administration:website_map' %}">{% translate "Mapa de pàgines" %}</a></div>
     {% else %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endif %}
   {% endfor %}
   <section class="targeta" aria-labelledby="titol-comparar">
@@ -42,6 +43,9 @@
     {% endif %}
   </section>
   {% if can_publish %}{# T-M07-26: programar, retirar i recuperar són de WP1b; el servei ho torna a comprovar. #}
+  {% if leading %}{# ENC-176: retirar-la, ara o programat, deixa aquests enllaços sense portar-hi. #}
+  <div class="avis avis-avis" role="status"><strong>{% translate "Si la retires, aquests enllaços deixaran de portar-hi:" %}</strong>{% for link in leading %}<br>{{ link }}{% endfor %}</div>
+  {% endif %}
   <section class="targeta" aria-labelledby="titol-programar">
     <h2 id="titol-programar">{% translate "Programar" %}</h2>
     <form class="formulari" method="post" action="{% url 'administration:website_page_schedule' page.pk %}" novalidate>

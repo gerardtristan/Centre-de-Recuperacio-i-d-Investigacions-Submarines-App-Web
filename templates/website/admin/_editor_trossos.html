@@ -38,8 +38,8 @@
     {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="index" value="{{ selected|default_if_none:'' }}">
     {% if selected is not None %}
       <strong data-nom-triat>{{ selected_name }}</strong>
-      {% if selected > 0 %}<button class="boto boto-petit" type="submit" name="action" value="up">{% translate "Amunt" %}</button>{% endif %}
-      {% if selected < last %}<button class="boto boto-petit" type="submit" name="action" value="down">{% translate "Avall" %}</button>{% endif %}
+      {% if can_up %}<button class="boto boto-petit" type="submit" name="action" value="up">{% translate "Amunt" %}</button>{% endif %}
+      {% if can_down %}<button class="boto boto-petit" type="submit" name="action" value="down">{% translate "Avall" %}</button>{% endif %}
       <button class="boto boto-petit" type="submit" name="action" value="duplicate">{% translate "Duplica" %}</button>
       <button class="boto boto-petit" type="submit" name="action" value="copy" id="editor-copia" aria-keyshortcuts="Control+C">{% translate "Copia" %}</button>
       <button class="boto boto-petit" type="submit" name="action" value="hide">{% if chosen.hidden %}{% translate "Mostra" %}{% else %}{% translate "Amaga" %}{% endif %}</button>
