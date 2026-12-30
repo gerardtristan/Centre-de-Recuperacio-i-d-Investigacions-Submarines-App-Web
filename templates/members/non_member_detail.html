@@ -2,7 +2,6 @@
 {% load i18n icones static %}
 {# RN-M01-109 (ENC-138): fitxa de qui no és soci, amb les peces de la del soci. P24 l'obre; el telèfon i l'adreça, P25; el document i els consentiments, C2; la data de naixement, C1; cada secció, el permís del seu mòdul. Sense P24, el responsable d'una activitat on és inscrita només en veu el nom, el correu, el contacte i aquestes inscripcions. El que un compte no pot veure no arriba a la plantilla. Una persona anonimitzada surt amb la seva referència i sense cap acció. La pestanya diu el número de la fitxa, mai el nom: es desa a `sessionStorage` (P-96). #}
 {% block title %}{{ person }} · {% translate "No soci" %} · C.R.I.S.{% endblock %}
-{% block solapa %}<meta name="cris-solapa" content="{% blocktranslate with number=person.pk %}No soci · fitxa {{ number }}{% endblocktranslate %}">{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">

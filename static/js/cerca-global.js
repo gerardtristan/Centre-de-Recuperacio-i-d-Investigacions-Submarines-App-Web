@@ -13,6 +13,8 @@
   function recents() { try { return JSON.parse(sessionStorage.getItem(CLAU)) || []; } catch (e) { return []; } }
 
   var caixa = document.querySelector('[data-cerca]');
+  // A l'entrada de l'administració la sessió ja s'ha acabat: tampoc no hi queda cap pestanya (§6.11)
+  if (document.querySelector('[data-entrada-admin]')) { try { sessionStorage.removeItem('cris-solapes'); } catch (e) { /* res */ } }
   if (!caixa) { oblida(); return; }
   document.querySelectorAll('.lateral-compte form').forEach(function (f) { f.addEventListener('submit', oblida); }); // «Surt»
 

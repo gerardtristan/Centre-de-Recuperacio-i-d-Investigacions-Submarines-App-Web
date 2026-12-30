@@ -1,24 +1,27 @@
-/* Solapas (T-DX-07; recurs a design/extern/; design-system §6.11): pestanyes de les fitxes obertes
-   a l'administració. Del recurs: la pestanya arrodonida per dalt que s'uneix amb la fulla, la
-   franja de color de l'activa, la × que surt en passar-hi o a l'activa, el punt de canvis sense
-   desar i el menú «+N» amb les que no hi caben. Només tokens. */
-/* T-DX-317: `main` és una graella (`.cos-compte`) i un element d'una graella té `min-width: auto`: la tira feia la columna tan ampla com
-   la suma de les pestanyes (430 px a 390 px) i, en caber-hi totes, no passaven al menú «+N». Amb `min-width: 0` s'encongeix i el guió les reparteix. */
-.solapes { display: flex; align-items: flex-end; gap: var(--e-2); min-width: 0; margin: 0 0 var(--e-4); border-bottom: var(--v-fina) solid var(--c-linia); }
-.solapes-llista {
-  display: flex; align-items: flex-end; gap: var(--e-1); flex: 1; min-width: 0; margin: 0; padding: 0; list-style: none; overflow: hidden;
-  /* Vora emmascarada (C2): si alguna pestanya queda tallada, s'esvaeix en lloc de tallar en sec */
-  mask-image: linear-gradient(to right, black calc(100% - var(--e-5)), transparent);
-}
+/* Solapas (T-DX-07, ENC-155; recurs a design/extern/; design-system §6.11): la barra de pestanyes de
+   l'administració. Del recurs: la pestanya arrodonida per dalt que s'uneix amb la fulla, la franja
+   de color de l'activa, la × que surt en passar-hi o a l'activa i el punt de canvis sense desar.
+   Totes de la mateixa mida; quan no hi caben, la tira corre. Només tokens. */
+/* T-DX-317: `main` és una graella (`.cos-compte`): sense `min-width: 0` la tira faria la columna tan ampla com totes les pestanyes. */
+.solapes { position: sticky; top: 0; z-index: 4; align-self: start; display: flex; align-items: flex-end; gap: var(--e-2); min-width: 0; margin: 0 0 var(--e-4); border-bottom: var(--v-fina) solid var(--c-linia); background: var(--c-fons); }
+/* La barra queda a la vista mentre es baixa: canviar de pestanya no fa perdre on eres. Les àncores i el focus no hi queden a sota. */
+html:has(.solapes:not([hidden])) { scroll-padding-top: calc(var(--tactil) + var(--e-5)); }
+.solapes a, .solapes button { scroll-margin-top: calc(-1 * (var(--tactil) + var(--e-5))); } /* la barra ja és a dalt: enfocar-la no mou la pàgina */
+.solapes-llista { position: relative; display: flex; align-items: flex-end; gap: var(--e-1); flex: 0 1 auto; min-width: 0; margin: 0; padding: var(--v-fina) var(--v-fina) 0; list-style: none; overflow-x: auto; scrollbar-width: thin; }
 .solapa {
   --r-exterior: var(--r-m); --farciment: var(--e-1);
-  position: relative; display: flex; align-items: center; flex: none; max-width: 14rem; min-height: var(--tactil);
+  position: relative; display: flex; align-items: center; flex: 0 0 12rem; min-width: 0; min-height: var(--tactil);
   padding: 0 var(--e-1) 0 var(--e-3); border-radius: var(--r-m) var(--r-m) 0 0;
   background: var(--c-superficie-2); color: var(--c-text-2);
   transition: background-color var(--m-rapid) var(--m-corba), color var(--m-rapid) var(--m-corba);
-  touch-action: pan-y;
+  touch-action: pan-x pan-y;
 }
-.solapa a { flex: 1; min-width: 0; padding: var(--e-2) var(--e-1); color: inherit; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: var(--p-semi); font-size: var(--t-s); font-variant-numeric: tabular-nums; }
+.solapa a { flex: 1; min-width: 0; padding: var(--e-2) var(--e-1); color: inherit; text-decoration: none; white-space: nowrap; overflow: hidden; font-weight: var(--p-semi); font-size: var(--t-s); font-variant-numeric: tabular-nums; }
+.solapa a span { display: inline-block; }
+/* Un nom que no hi cap s'esvaeix; en passar-hi el cursor o el focus, corre una vegada i torna. Amb el moviment reduït, `tokens.css` ho atura (WCAG 2.2.2). */
+.solapa a.es-llarg { mask-image: linear-gradient(to right, black calc(100% - var(--e-5)), transparent); }
+.solapa:is(:hover, :focus-within) a.es-llarg span { animation: solapa-corre 4s var(--m-corba-entra-surt); }
+@keyframes solapa-corre { 0%, 10%, 100% { transform: none; } 45%, 60% { transform: translateX(var(--corre, 0)); } }
 .solapa a:focus-visible { outline: var(--v-focus) solid var(--c-focus); outline-offset: calc(-1 * var(--v-focus)); border-radius: var(--r-s); }
 @media (hover: hover) { .solapa:hover { background: var(--c-superficie-flotant); color: var(--c-text); } }
 .solapa.es-activa { background: var(--c-fons); color: var(--c-text); box-shadow: inset 0 var(--v-activa) 0 var(--c-zona), 0 0 0 var(--v-fina) var(--c-linia); }
@@ -29,29 +32,29 @@
   transition: opacity var(--m-rapid) var(--m-corba), background-color var(--m-rapid) var(--m-corba);
 }
 .solapa-tanca svg { width: var(--icona); height: var(--icona); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.solapa.es-activa .solapa-tanca, .solapa:focus-within .solapa-tanca, .solapa-tanca:focus-visible { opacity: 1; }
+.solapa.es-activa .solapa-tanca, .solapa:focus-within .solapa-tanca, .solapa-tanca:focus-visible, .solapes-mes .solapa-tanca { opacity: 1; }
 @media (hover: hover) { .solapa:hover .solapa-tanca { opacity: 1; } .solapa-tanca:hover { background: var(--c-pindola); color: var(--c-text); } }
 @media (hover: none) { .solapa-tanca { opacity: 1; } }
 .solapa-tanca:active { transform: scale(var(--escala-premut)); }
 .solapa-tanca:focus-visible { outline: var(--v-focus) solid var(--c-focus); }
-/* Canvis sense desar a la fitxa activa */
-.solapa-punt { display: none; width: var(--e-2); height: var(--e-2); margin-right: var(--e-1); border-radius: 50%; background: var(--c-avis); }
+/* Canvis sense desar a la pestanya activa */
+.solapa-punt { display: none; flex: none; width: var(--e-2); height: var(--e-2); margin-right: var(--e-1); border-radius: 50%; background: var(--c-avis); }
 .solapa.es-bruta .solapa-punt { display: block; }
-/* «+N»: les que no hi caben */
-.solapes-mes { position: relative; flex: none; padding-bottom: var(--e-1); }
-.solapes-mes button {
-  display: inline-flex; align-items: center; gap: var(--e-1); min-height: var(--selector-alcada); padding: 0 var(--e-2);
-  border: var(--v-fina) solid var(--c-linia); border-radius: var(--r-m); background: var(--c-superficie-2); color: var(--c-text); cursor: pointer;
+.solapes-nova { display: grid; place-items: center; flex: none; min-width: var(--tactil); min-height: var(--tactil); border-radius: var(--r-m); color: var(--c-text); }
+.solapes-nova:focus-visible { outline: var(--v-focus) solid var(--c-focus); }
+@media (hover: hover) { .solapes-nova:hover { background: var(--c-pindola); color: var(--c-text); } }
+/* Al mòbil, un botó amb el nombre n'obre la llista */
+.solapes-mes { display: none; position: relative; flex: none; order: -1; }
+.solapes-mes > button { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-1); min-height: var(--tactil); min-width: var(--tactil); padding: 0 var(--e-3); border: var(--v-fina) solid var(--c-linia-forta); border-radius: var(--r-m); background: var(--c-superficie); color: var(--c-text); font: inherit; font-weight: var(--p-semi); cursor: pointer; }
+.solapes-mes ul { position: absolute; inset-inline-start: 0; top: calc(100% + var(--e-1)); z-index: 5; width: min(18rem, 80vw); max-height: 60vh; overflow-y: auto; margin: 0; padding: var(--e-1); list-style: none; border: var(--v-fina) solid var(--c-linia); border-radius: var(--r-l); background: var(--c-superficie-flotant); box-shadow: var(--ombra-flotant); }
+.solapes-mes li { display: flex; align-items: center; gap: var(--e-2); }
+.solapes-mes ul a { flex: 1; min-width: 0; min-height: var(--tactil); padding: var(--e-3); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; border-radius: var(--r-m); color: var(--c-text); text-decoration: none; font-variant-numeric: tabular-nums; }
+.solapes-mes ul a[aria-current="page"] { font-weight: var(--p-negreta); background: var(--c-zona-fons); }
+.solapes-mes .solapa-tanca { width: var(--tactil); height: var(--tactil); }
+@media (max-width: 599px) {
+  .solapes-llista { display: none; }
+  .solapes-mes { display: block; }
 }
-.solapes-mes button::after { content: ""; position: absolute; inset: calc((var(--selector-alcada) - var(--tactil)) / 2) 0; }
-.solapes-mes-n { font-weight: var(--p-semi); font-variant-numeric: tabular-nums; }
-.solapes-mes button[aria-expanded="true"] { background: var(--c-fons); }
-.solapes-mes ul {
-  position: absolute; right: 0; top: calc(100% + var(--e-1)); z-index: 5; min-width: 12rem; margin: 0; padding: var(--e-1); list-style: none;
-  border: var(--v-fina) solid var(--c-linia); border-radius: var(--r-l); background: var(--c-superficie-flotant); box-shadow: var(--ombra-flotant);
-}
-.solapes-mes ul a { display: block; min-height: var(--tactil); padding: var(--e-3); border-radius: var(--r-m); color: var(--c-text); text-decoration: none; font-variant-numeric: tabular-nums; }
-@media (hover: hover) { .solapes-mes ul a:hover { background: var(--c-pindola); } }
 /* ENC-157 (§6.40): el gest, la pestanya oberta creix i les altres li fan lloc */
 .gest-creix { display: flex; gap: var(--e-1); margin: 0; padding: 0; border: 0; border-bottom: var(--v-fina) solid var(--c-linia); }
 .gest-creix label { display: flex; align-items: center; flex: 1 1 0; min-width: 0; min-height: var(--tactil); padding: 0 var(--e-2); font-size: var(--t-s); font-weight: var(--p-semi); cursor: pointer; transition: flex-grow var(--m-panell); }

@@ -1,0 +1,7 @@
+{% load i18n icones %}{# Les peces fixes de la barra de pestanyes (§6.11); les pestanyes les posa solapas.js. #}{% csrf_token %}
+<ul class="solapes-llista"></ul>
+<a class="solapes-nova" href="{% url 'administration:home' %}" aria-label="{% translate 'Pestanya nova' %}">{% icona "plus" %}</a>
+<div class="solapes-mes">
+  <button type="button" aria-expanded="false" aria-controls="solapes-menu"><span class="solapes-mes-n">1</span> {% icona "chevron-down" %}</button>
+  <ul id="solapes-menu" hidden></ul>
+</div>

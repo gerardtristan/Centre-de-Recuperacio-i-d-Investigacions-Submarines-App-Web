@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
   <title>{% block title %}C.R.I.S.{% endblock %}</title>
   {# Solapas (T-DX-07): una fitxa de l'administració que es vol a les pestanyes hi posa la seva etiqueta, sense noms (P-96). #}
-  {% block solapa %}{% endblock %}
   {# Sense «defer»: aplica el tema desat abans de pintar. Fitxer propi, cap codi en línia (066). #}
   <script src="{% static 'js/tema.js' %}"></script>
   {# Tot servit des del VPS: fonts, estils i HTMX, mai des d'un CDN (decisions 035 i 046) #}
@@ -74,7 +73,8 @@
   {# Navegació de l'àrea del soci (Ramillete, T-DX-08 i T-DX-59): barra a baix fins a 1023 px i panell lateral a partir de 1024 px. Abans del contingut: l'ordre del teclat és navegació → contingut a totes les mides. Sense JavaScript, la de la capçalera. #}
   {% if user.is_authenticated and user.kind == "personal" %}{% include "members/_ramillete.html" %}{% endif %}
   <main id="contingut" class="cos-compte {% block cos_classe %}{% endblock %}">
-    {% if admin_nav %}<nav class="solapes" aria-label="{% translate 'Fitxes obertes' %}" data-solapes data-inici="{% url 'administration:home' %}" data-tanca="{% translate 'Tanca %s' %}" data-avis-titol="{% translate 'Vols tancar la fitxa?' %}" data-avis-canvis="{% translate 'Aquesta fitxa té canvis sense desar. Si la tanques, es perden. Vols tancar-la?' %}" data-avis-si="{% translate 'Tanca-la sense desar' %}" data-avis-no="{% translate 'Continua editant' %}" data-mes="{% translate 'Més fitxes obertes' %}" hidden><ul class="solapes-llista"></ul></nav>{% endif %}
+    {# Solapas (§6.11; ENC-155). Sense JavaScript no surt, i sense la vista dels títols tampoc. #}
+    {% if admin_nav %}{% url 'administration:tab_titles' as titols_url %}<nav class="solapes" aria-label="{% translate 'Pestanyes obertes' %}" data-solapes data-titols="{{ titols_url }}" data-inici="{% url 'administration:home' %}" data-nova="{% translate 'Pàgina nova' %}" data-tanca="{% translate 'Tanca %s' %}" data-mes="{% translate '%s pestanyes obertes' %}" data-avis-titol="{% translate 'Vols tancar la pestanya?' %}" data-avis-canvis="{% translate 'Aquesta pantalla té canvis sense desar. Si la tanques, es perden. Vols tancar-la?' %}" data-avis-si="{% translate 'Tanca-la sense desar' %}" data-avis-no="{% translate 'Continua editant' %}" hidden>{% include "core/_solapes.html" %}</nav>{% endif %}
     {% block content %}{% endblock %}
     {# ENC-154: «Fes-ne una drecera» torna a qualsevol pantalla. Si la plantilla no ha ensenyat els missatges, surten aquí, i el CSS els posa a dalt. #}
     {% if admin_nav and messages and not messages.used %}<div class="missatges-pagina">{% include "activities/_missatges.html" %}</div>{% endif %}
