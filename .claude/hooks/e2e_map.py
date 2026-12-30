@@ -1444,6 +1444,13 @@ MAP = {
         "apps/equipment/views_kinds.py",
         "apps/equipment/views_centres.py",
     ),
+    "test_cerca_global_enc153.py": (
+        "apps/previews/screens/cerca_global.py",
+        "templates/previews/cerca_global.html",
+        "templates/core/_cerca_*.html",
+        "static/js/cerca-global.js",
+        "static/css/cerca-global.css",
+    ),
     "test_peces_llistat.py": (
         "apps/previews/screens/peces_llistat.py",
         "templates/previews/peces_llistat.html",

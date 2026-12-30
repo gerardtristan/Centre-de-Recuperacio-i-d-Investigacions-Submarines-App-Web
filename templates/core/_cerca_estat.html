@@ -1,0 +1,6 @@
+{% load i18n %}
+{# ENC-153 (§6.51): els estats que posa el navegador. «Cap resultat» i «encara no has escrit res» els diu el servidor, al fragment. #}
+{% if estat == "carregant" %}<div class="cerca-estat esquelet-bloc"><span class="esquelet esquelet-curt"></span><span class="esquelet"></span><span class="esquelet"></span><span class="visualment-amagat">{% translate "Cercant…" %}</span></div>
+{% elif estat == "massa" %}<p class="cerca-estat">{% translate "Massa cerques seguides. Espera un moment i torna-ho a provar." %}</p>
+{% elif estat == "sessio" %}<p class="cerca-estat">{% translate "La sessió ha caducat." %} <a href="">{% translate "Torna a entrar" %}</a></p>
+{% else %}<p class="cerca-estat">{% translate "No s'ha pogut cercar. Torna-ho a provar." %}</p>{% endif %}

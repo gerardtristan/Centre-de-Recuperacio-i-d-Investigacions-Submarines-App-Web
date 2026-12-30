@@ -1,0 +1,14 @@
+{% load i18n icones %}
+{# ENC-153 (§6.51): la resposta de la cerca. `groups` = [{label, results: [{url, title, detail, icon}], more: {url, label}}]; `detail` i `more` són opcionals. `searched` = s'ha cercat un text. Mai no es diu quants resultats queden amagats (RN-M01-110). #}
+{% for group in groups %}
+  <div class="cerca-grup" role="group" aria-labelledby="cerca-g{{ forloop.counter }}">
+    <p class="cerca-titol" id="cerca-g{{ forloop.counter }}" role="presentation">{{ group.label }}</p>
+    {% for result in group.results %}
+      <a class="cerca-resultat" role="option" aria-selected="false" tabindex="-1" id="cerca-r{{ forloop.parentloop.counter }}-{{ forloop.counter }}" href="{{ result.url }}">{% icona result.icon %}<span class="cerca-nom" data-cerca-text>{{ result.title }}</span>{% if result.detail %}<span class="cerca-detall">{{ result.detail }}</span>{% endif %}</a>
+    {% endfor %}
+    {% if group.more %}<a class="cerca-resultat cerca-mes" role="option" aria-selected="false" tabindex="-1" id="cerca-m{{ forloop.counter }}" href="{{ group.more.url }}">{% icona "chevron-right" %}<span class="cerca-nom">{{ group.more.label }}</span></a>{% endif %}
+  </div>
+{% empty %}
+  {% if searched %}<p class="cerca-estat">{% translate "Cap resultat. Prova-ho amb menys lletres o amb una altra paraula." %}</p>
+  {% else %}<p class="cerca-estat">{% translate "Escriu almenys 2 lletres: un nom, un número, una activitat o una pantalla." %}</p>{% endif %}
+{% endfor %}

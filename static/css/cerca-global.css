@@ -1,0 +1,46 @@
+/* Cerca global de l'administració (ENC-153; design-system §6.51). */
+.capcalera-compte .cerca-obre {
+  display: flex; align-items: center; justify-content: center; gap: var(--e-2); min-height: var(--tactil); min-width: var(--tactil);
+  padding: 0; border: var(--v-fina) solid var(--c-linia-forta); border-radius: var(--r-pastilla);
+  background: var(--c-superficie); color: var(--c-text-2); font: inherit; cursor: pointer;
+}
+.capcalera-compte .cerca-obre[hidden] { display: none; }
+.cerca-obre-text, .cerca-obre kbd { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cerca kbd, .cerca-obre kbd { padding: 0 var(--e-2); border: var(--v-fina) solid var(--c-linia-forta); border-radius: var(--r-s); font-family: var(--f-codi); font-size: var(--t-xs); }
+@media (min-width: 600px) {
+  .capcalera-compte .cerca-obre { justify-content: flex-start; padding: 0 var(--e-4); }
+  .cerca-obre-text, .cerca-obre kbd { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+}
+@media (min-width: 1024px) {
+  .capcalera-compte .cerca-obre { margin-left: auto; inline-size: min(100%, var(--amplada-estreta)); }
+  .cerca-obre-text { flex: 1; text-align: start; }
+}
+
+.cerca {
+  width: min(var(--amplada-formulari), calc(100vw - 2 * var(--e-4))); max-height: calc(100dvh - 2 * var(--e-7));
+  margin: var(--e-7) auto auto; padding: 0; border: var(--v-fina) solid var(--c-linia); border-radius: var(--r-l);
+  background: var(--c-superficie-flotant); color: var(--c-text); box-shadow: var(--ombra-flotant); overflow: hidden;
+}
+.cerca[open], .cerca-mostra { display: flex; flex-direction: column; }
+.cerca-mostra { width: auto; margin: 0; }
+.cerca-cap { display: flex; align-items: center; gap: var(--e-3); padding: var(--e-3) var(--e-4); border-bottom: var(--v-fina) solid var(--c-linia); }
+.cerca-camp { flex: 1; min-width: 0; min-height: var(--tactil); border: 0; background: transparent; color: inherit; font: inherit; font-size: var(--t-l); }
+/* El focus és sempre al camp: el marca la ratlla de sota de la capçalera, no una caixa; i «Tanca» ja hi és, sense la creu del navegador */
+.cerca-camp:focus-visible { outline: none; }
+.cerca-cap:focus-within { box-shadow: inset 0 calc(-1 * var(--v-activa)) 0 var(--c-zona); }
+.cerca-camp::-webkit-search-cancel-button { display: none; }
+.cerca-cos { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: var(--e-2); }
+.cerca-titol { margin: 0; padding: var(--e-3) var(--e-3) var(--e-1); font-size: var(--t-s); font-weight: var(--p-negreta); color: var(--c-text-2); }
+.cerca-resultat { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-1) var(--e-3); min-height: var(--tactil); padding: var(--e-2) var(--e-3); border-radius: var(--r-m); color: var(--c-text); text-decoration: none; }
+.cerca-nom { flex: 1 1 12rem; min-width: 0; overflow-wrap: anywhere; }
+.cerca-detall { font-size: var(--t-s); color: var(--c-text-2); }
+.cerca-resultat[aria-selected="true"] { background: var(--c-text); color: var(--c-fons); }
+.cerca-resultat[aria-selected="true"] .cerca-detall { color: inherit; }
+.cerca mark { background: var(--c-accent); color: var(--c-accent-text); border-radius: var(--r-s); }
+.cerca-estat { margin: 0; padding: var(--e-4) var(--e-3); }
+.cerca-peu { display: flex; flex-wrap: wrap; gap: var(--e-2) var(--e-4); margin: 0; padding: var(--e-2) var(--e-4); border-top: var(--v-fina) solid var(--c-linia); font-size: var(--t-s); color: var(--c-text-2); }
+@media (max-width: 599px) {
+  .cerca { width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; }
+  .cerca-mostra { height: auto; max-height: none; }
+  .cerca-peu { display: none; }
+}
