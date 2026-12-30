@@ -137,6 +137,12 @@ def test_the_drawing_selects_connects_and_moves(page, live_server, drawing, revi
     with page.expect_response(lambda r: r.url.endswith("/mapa/targeta/")) as saved:
         card(page, courses).press("ArrowDown")
     assert saved.value.status == 204
+    # Dues targetes seguides: es desen totes dues.
+    card(page, contact).press("ArrowDown")
+    card(page, about).press("ArrowDown")
+    page.wait_for_timeout(1500)  # 400 ms d'espera i la petició
+    kept = MapLayout.objects.get(account=president).positions
+    assert {f"pagina-{contact.pk}", f"pagina-{about.pk}"} <= set(kept)
     box = card(page, courses).bounding_box()
     with page.expect_response(lambda r: r.url.endswith("/mapa/targeta/")) as saved:
         page.mouse.move(box["x"] + 20, box["y"] + 20)

@@ -19,7 +19,7 @@
   var ample = matchMedia("(min-width: 52rem)");
   var NS = "http://www.w3.org/2000/svg";
   var AMPLE = 296, ALT = 176, VORA = 32, IMAN = 64;
-  var k = 1, tria = "", nomesTrencats = false, desaAviat;
+  var k = 1, tria = "", nomesTrencats = false;
   // Qui treballa amb la taula hi torna després d'enviar un formulari.
   var enTaula = sessionStorage.getItem("mapa-taula") === "1";
 
@@ -286,8 +286,8 @@
         e.preventDefault();
         mou(el, el.x + pas[0], el.y + pas[1]);
         tot();
-        clearTimeout(desaAviat);
-        desaAviat = setTimeout(function () { desa(el); }, 400);
+        clearTimeout(el.desaAviat); // una espera per targeta: la d'abans també s'ha de desar
+        el.desaAviat = setTimeout(function () { desa(el); }, 400);
       } else if (e.key === "Enter" || e.key === " ") {
         e.preventDefault();
         triaTargeta(el.dataset.dibuix);
