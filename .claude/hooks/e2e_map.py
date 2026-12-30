@@ -1455,6 +1455,7 @@ MAP = {
         "apps/previews/screens/inici_admin.py",
         "templates/previews/inici_admin.html",
         "templates/core/_inici_*.html",
+        "templates/core/_fes_drecera.html",
         "templates/core/_dreceres.html",
         "templates/core/_icona_viva.html",
         "static/js/dreceres.js",
