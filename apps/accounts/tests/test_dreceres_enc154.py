@@ -342,3 +342,14 @@ def test_the_copy_of_the_data_has_them_and_anonymising_removes_them(make_admin, 
     person.refresh_from_db()
     privacy.anonymise(person, by=admin)
     assert list(Shortcut.objects.values_list("account", flat=True)) == [admin.pk]
+
+
+def test_the_screen_where_it_goes_back_says_the_result(admin, member):
+    """«Fes-ne una drecera» torna a la mateixa pantalla: ha de dir què ha passat, una sola vegada."""
+    client, silent = admin_client(admin), []
+    screens = [entry.url for entry in client.get(HOME).context["admin_nav"].entries]
+    for url in [*screens, reverse("administration:member_detail", args=[member.pk])]:
+        add(client, url, name="", next=url)
+        if client.get(url).content.decode().count("Posa un nom a la drecera") != 1:
+            silent.append(url)
+    assert silent == []

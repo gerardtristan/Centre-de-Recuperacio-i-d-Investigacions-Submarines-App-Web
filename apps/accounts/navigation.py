@@ -17,7 +17,7 @@ from django.urls import reverse
 from django.utils.functional import SimpleLazyObject
 from django.utils.translation import gettext_lazy as _
 
-from apps.core import business_settings, notices
+from apps.core import business_settings, notices, page_titles
 from apps.core.business_settings import section_code
 from apps.core.permission_catalog import CATALOG, SCOPE_ALL
 from apps.core.permissions import has_perm, request_permissions, scope_for
@@ -924,6 +924,7 @@ class AdminNav:
     entries: tuple[Entry, ...]
     username: str
     totp_active: bool
+    can_be_shortcut: bool = False  # ENC-154: la pantalla actual admet «Fes-ne una drecera»
 
     @property
     def sections(self):
@@ -1085,7 +1086,9 @@ def _build(request) -> AdminNav | None:
         )
         for name, label, children in visible_entries(account, permissions)
     )
-    return AdminNav(entries, account.get_username(), account.has_totp)
+    here = getattr(request.resolver_match, "view_name", None)
+    can_be_shortcut = page_titles.has_title(here) or any(entry.name == here for entry in entries)
+    return AdminNav(entries, account.get_username(), account.has_totp, can_be_shortcut)
 
 
 def admin_nav_for(request) -> AdminNav | None:

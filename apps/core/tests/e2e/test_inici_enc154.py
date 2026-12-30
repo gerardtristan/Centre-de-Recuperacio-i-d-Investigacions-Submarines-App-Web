@@ -3,13 +3,16 @@ cerca i no en queda res; les dreceres s'afegeixen, s'ordenen (arrossegant i amb 
 treuen enviant el formulari al servidor, aquí simulat."""
 
 import re
-from types import SimpleNamespace
+from datetime import date
 from urllib.parse import parse_qs
 
 import pytest
 from django.conf import settings as django_settings
-from django.template.loader import render_to_string
+from django.urls import reverse
 from playwright.sync_api import expect
+
+from apps.core.models import Person
+from apps.members.models import Member, MembershipType
 
 from .conftest import login_admin, make_admin
 
@@ -101,42 +104,70 @@ def test_the_home_page_on_a_phone_does_not_steal_the_keyboard(
         context.close()
 
 
-def test_make_a_shortcut_of_the_screen_you_are_on(
-    page, live_server, transactional_db, settings, review
-):
-    """La peça és a la barra lateral quan hi ha la vista que desa; aquí s'hi posa a mà. El nom només
-    es proposa a les pantalles del menú: a una fitxa queda buit."""
-    login_admin(page, live_server.url, make_admin("inici.drecera", "equipment_manager").login)
-    admin = f"/{django_settings.ADMIN_URL_PATH}/"
-
-    def piece(path, query=""):
-        screen = SimpleNamespace(path=path, get_full_path=path + query)
-        menu = SimpleNamespace(entries=[SimpleNamespace(url=admin + "material/", label="Material")])
-        context = {"add_url": admin + "dreceres/", "request": screen, "admin_nav": menu}
-        return render_to_string("core/_fes_drecera.html", context)
-
-    assert 'name="name" required maxlength="40" autocomplete="off" value=""' in piece(
-        admin + "material/12/"
+def test_the_shortcuts_with_the_real_server(page, live_server, transactional_db, review):
+    """Del menú a l'inici: fer-ne una, enganxar un enllaç, un que no val, ordenar i treure. Una
+    fitxa no proposa cap nom, i una pantalla que no pot ser drecera no ho ofereix."""
+    member = Member.objects.create(
+        person=Person.objects.create(first_name="Aina", last_name="Inventada", origin="in_person"),
+        type=MembershipType.objects.get(code="full"),
+        member_number=42,
+        status="active",
+        joined_on=date(2026, 1, 10),
     )
-    sent = []
+    login_admin(page, live_server.url, make_admin("inici.real", "administrator").login)
+    site, sidebar = live_server.url, page.locator(".lateral-drecera summary")
+    roster = reverse("administration:members_list") + "?estat=unpaid"
 
-    def save(route):
-        sent.append(parse_qs(route.request.post_data))
-        route.fulfill(status=200, content_type="text/html", body="<!doctype html><title>.</title>")
+    def names():
+        return page.locator(".dreceres-llista li[data-id]").all_inner_texts()
 
-    page.route(f"**{admin}dreceres/", save)
-    page.goto(f"{live_server.url}{admin}")
-    page.evaluate(
-        "html => document.querySelector('.lateral-compte').insertAdjacentHTML('beforebegin', html)",
-        piece(admin + "material/", "?estat=reservat"),
-    )
-    page.locator(".lateral-drecera summary").press("Enter")
+    page.goto(site + roster)
+    sidebar.press("Enter")
     dialog = page.get_by_role("dialog", name="Fes-ne una drecera")
-    expect(dialog.get_by_label("Nom")).to_have_value("Material")
+    expect(dialog.get_by_label("Nom")).to_have_value("Llistat de socis")
     expect(dialog).to_contain_text("No hi posis dades de ningú.")
+    dialog.get_by_label("Nom").fill("Socis impagats")
     review("fes-drecera")
     dialog.get_by_role("button", name="Desa la drecera").click()
-    page.wait_for_function("document.title === '.'")
-    assert sent[0]["url"] == [admin + "material/?estat=reservat"] and sent[0]["name"] == [
-        "Material"
-    ]
+    expect(page.get_by_text("Fet: hem desat la drecera.")).to_be_visible()
+    assert page.url == site + roster  # torna on era
+    review("drecera-desada")
+
+    page.goto(site + reverse("administration:member_detail", args=[member.pk]))
+    sidebar.press("Enter")
+    expect(dialog.get_by_label("Nom")).to_have_value("")
+    page.goto(site + reverse("administration:member_edit", args=[member.pk]))
+    expect(page.locator(".lateral-compte")).to_be_visible()
+    expect(sidebar).to_have_count(0)
+
+    home = site + reverse("administration:home")
+    movements = site + reverse("administration:treasury_movements")
+    page.goto(home)
+    for url, name, icon, said in [
+        ("https://example.org/", "De fora", "Llista", "no pot ser una drecera"),
+        (movements + "?q=Aina", "Moviments", "Diners", "hem desat la drecera"),
+        (site + reverse("administration:activity_calendar"), "Calendari", "Calendari", "hem desat"),
+        (site + reverse("administration:audit_log"), "Documents", "Carpeta", "hem desat"),
+    ]:
+        page.locator("summary.drecera-nova").press("Enter")
+        add = page.get_by_role("dialog", name="Afegeix una drecera")
+        add.get_by_label("Adreça").fill(url)
+        add.get_by_label("Nom").fill(name)
+        add.get_by_role("radio", name=icon).check()
+        add.get_by_role("button", name="Desa la drecera").click()
+        expect(page.get_by_text(said)).to_be_visible()
+        assert page.url == home
+    assert names() == ["Socis impagats", "Moviments", "Calendari", "Documents"]
+    review("inici-real")
+
+    tiles = page.locator(".dreceres-llista li[data-id]")
+    with page.expect_navigation():
+        tiles.nth(0).drag_to(tiles.nth(1), target_position={"x": 100, "y": 40})
+    assert names() == ["Moviments", "Socis impagats", "Calendari", "Documents"]
+    for button in (r"^Avall ?: Moviments$", r"^Treu ?: Documents$"):
+        page.get_by_text("Ordena o treu dreceres").press("Enter")
+        with page.expect_navigation():
+            page.get_by_role("button", name=re.compile(button)).press("Enter")
+    assert names() == ["Socis impagats", "Moviments", "Calendari"]
+    page.get_by_role("link", name="Moviments").last.click()
+    assert page.url == movements  # el text de la cerca no s'ha desat

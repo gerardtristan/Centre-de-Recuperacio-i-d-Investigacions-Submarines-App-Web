@@ -21,6 +21,10 @@ def register(route, needs, title, icon) -> None:
     _PAGES[route] = (needs, title, icon)
 
 
+def has_title(route) -> bool:
+    return route in _PAGES
+
+
 def _match(path):
     """La ruta de l'administració d'un camí intern, sense paràmetres; si no ho és, `None`."""
     if not path.startswith("/") or "?" in path or "#" in path:
