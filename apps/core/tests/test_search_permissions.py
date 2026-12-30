@@ -48,6 +48,11 @@ CASES = {
     "settings": ("cerques per minut", "settings.section.core"),
     "members": ("inventada", "members.list"),
     "non_members": ("inventat", "members.non_members.view"),
+    "activities": ("medes", "activities.manage"),
+    "participants": ("inventat", "activities.participants.view"),
+    "payments": ("quota inventada", "payments.view"),
+    "charges": ("carrec inventat", "payments.view", "members.list"),
+    "movements": ("arqueig", "treasury.view"),
 }
 
 

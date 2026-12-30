@@ -68,6 +68,10 @@ class PaymentsConfig(AppConfig):
             notice="avis-canvi-metodes-pagament",  # P-131b: l'assumpte que va triar el propietari
         )
 
+        from . import search  # ENC-153
+
+        search.register()
+
         from .setup import ensure_transit_account
 
         post_migrate.connect(ensure_transit_account, sender=self)

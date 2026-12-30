@@ -9,6 +9,7 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 
 from apps.activities.models import Activity
+from apps.activities.tests.helpers import outing_data
 from apps.core.models import Person, RolePermission
 from apps.core.tests.test_search_permissions import (  # noqa: F401 (fixtures)
     URL,
@@ -22,6 +23,7 @@ from apps.core.tests.test_search_permissions import (  # noqa: F401 (fixtures)
     world,
 )
 from apps.members.models import Member, MemberRequest, MembershipType
+from apps.payments.tests.test_payments_list import fee, in_progress
 
 pytestmark = pytest.mark.django_db
 P4, P24, P25, C2 = (
@@ -223,7 +225,10 @@ def test_the_number_of_queries_does_not_grow_with_the_rows(make_admin, world, ma
                 person=person, type=kind, member_number=number, joined_on=date(2026, 1, 10),
                 status=Member.Status.ACTIVE,
             )  # fmt: skip
+            in_progress(fee(person, f"Quota repetida {number}"))
+            fee(person, f"Altra repetida {number}")
             make_person("Repetida", f"Convidada {number}")
+            Activity.objects.create(**outing_data(world.outing.place, title=f"Repetida {number}"))
 
     def queries():
         with CaptureQueriesContext(connection) as captured:
