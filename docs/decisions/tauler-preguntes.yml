@@ -197,3 +197,13 @@ noves:
       No es pot respondre des d'aquí (decisió 110, 06/12/2026): es fa la B (Range i 206, amb proves) i
       la prova en un iPhone real abans d'encendre la pujada de vídeos.
     data: 2026-11-30
+  P-1382:
+    opcions:
+      A: "Des del dia que s'havia de pagar; si el càrrec no té termini, des del dia que es va crear. El que encara no ha vençut, a part."
+      B: "Sempre des del dia que es va crear el càrrec."
+      C: "Com l'A, però un rebut retornat torna a comptar des del dia de la devolució."
+    recomanada: A
+    perque: >-
+      Una quota es crea setmanes abans de vèncer: amb la B semblaria endarrerida quan encara hi ha temps de pagar-la.
+      Amb la C, un rebut retornat fa mesos que es deu sortiria com si fos nou.
+    data: 2026-12-30

@@ -2104,6 +2104,7 @@ Cap altra app escriu als models de la 04. Noms de codi en anglès (entre parènt
 | `treasury.record_settlement(provider_code, data)` (`registrar_liquidacio`) | proveïdor, identificador extern, brut, comissions, net, llista de pagaments | liquidació | `DuplicateSettlement`, `UnknownPayment` (→ «a revisar») | 05b |
 | `treasury.create_transit_account(provider_code, name)` | proveïdor | compte de trànsit (o l'existent) | — | 05a |
 | `treasury.balance(account, on=date)`, `treasury.movements(filters)` | — | només lectura | — | 08; 01 (rebuts) |
+| `treasury.aging(today)` (ENC-166, decisió 134) | — | els càrrecs pendents i retornats per trams d'antiguitat (VC-94), amb el recompte i l'import de cada un (lectura): la suma dels trams és el total pendent i el que encara no ha vençut és en un tram a part. Des de quin dia es compta: [P-1382](decisions/pendents.md) | — | Pantalla «Pendents per antiguitat» (T1; el nom de qui paga, només amb P4) |
 
 **Consumeix**
 | Servei | Mòdul | Per a què |
