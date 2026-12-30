@@ -1124,6 +1124,17 @@ Adaptació d'Antefirma. Pantalla `/administracio/signatures/`, al grup «Configu
 - **Estats:** amb pocs casos, «Encara n'hi ha pocs»; si el bloc no es pot calcular, l'avís del dashboard.
 - **Permisos:** veure el bloc no obre cap llistat: cada enllaç demana el permís del seu mòdul.
 
+### 6.58 Columnes i arrossegar sobre la pàgina (ENC-162, decisió 134)
+
+`previa-web.js`, `editor-previa.css`, `editor-web.js`, `editor-tauler.js` i `_editor_trossos.html`. Mostrari: `/en-construccio/recursos-comparacio/`.
+
+- **Nansa:** cada bloc de la vista prèvia té «⠿» a dalt a l'esquerra, que surt en apuntar-hi o amb el bloc triat; en pantalles tàctils, sempre. S'arrossega per la nansa i una línia marina diu on caurà, també dins d'una columna i d'una columna a l'altra.
+- **Columnes:** d'1 a 3. La «Secció» s'afegeix des del tauler i el nombre es tria al panell. Una columna buida té un requadre amb «+». En treure'n una, els blocs passen a la que queda. Dins d'una columna no s'hi posa cap secció. Al mòbil s'apilen en l'ordre de lectura.
+- **Sense arrossegar:** «Amunt», «Avall» i «Mou a», amb la llista dels blocs niada. El lector de pantalla diu on ha quedat.
+- **Moviment:** els veïns es recol·loquen; amb el moviment reduït, de cop.
+- **Estats:** si el moviment no es pot desar (una altra acció en curs o algú altre ha canviat la pàgina), es torna a pintar la vista prèvia i surt l'avís de l'editor.
+- **Permisos:** els del servidor: el permís de la pàgina, la revisió, d'1 a 3 columnes i cap secció dins d'una columna.
+
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.
 - El **selector de tema** és un control segmentat de tres opcions, **Sistema / Clar / Fosc** (◐ ○ ●), fet amb botons de ràdio dins d'un `fieldset` amb la llegenda «Tema». Funciona amb el teclat (Tab i fletxes). Cada opció es veu de 32 px d'alt, però té una àrea tàctil de 44 × 44 px (§4). Als prototips, al mòbil només es veuen les icones (el text continua disponible per al lector de pantalla) i a partir de tauleta, la icona i el text. **A la plataforma (T-M01-45), la capçalera de comptes, socis i administració mostra la icona i el text a totes les mides**, com demana la revisió de pantalles; a 320 px el selector passa a la seva fila (`comptes.css`).

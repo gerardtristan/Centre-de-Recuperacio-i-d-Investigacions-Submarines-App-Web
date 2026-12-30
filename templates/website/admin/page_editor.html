@@ -18,7 +18,7 @@
   <div class="editor-partit">{# T-DX-160: pantalla partida (design-system §6.28) #}
   <section class="targeta" aria-labelledby="titol-blocs">
     <h2 id="titol-blocs">{% translate "Blocs de la pàgina" %}</h2>
-    <p class="ajuda" id="ajuda-blocs">{% translate "Tria un bloc per editar-lo. Per canviar-ne l'ordre, arrossega'l per la nansa o fes servir «Amunt» i «Avall»." %}</p>
+    <p class="ajuda" id="ajuda-blocs">{% translate "Tria un bloc per editar-lo. Per canviar-lo de lloc, arrossega'l per la nansa (aquí o a la vista prèvia) o fes servir «Amunt», «Avall» i «Mou a»." %}</p>
     {% include "website/admin/_editor_trossos.html" with tros="blocs" %}
     <form id="editor-ordre" data-sense-recarregar method="post" action="{% url 'administration:website_page_editor_action' page.pk %}">
       {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}">
