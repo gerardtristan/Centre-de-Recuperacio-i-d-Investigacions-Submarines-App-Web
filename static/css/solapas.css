@@ -3,7 +3,7 @@
    de color de l'activa, la × que surt en passar-hi o a l'activa i el punt de canvis sense desar.
    Totes de la mateixa mida; quan no hi caben, la tira corre. Només tokens. */
 /* T-DX-317: `main` és una graella (`.cos-compte`): sense `min-width: 0` la tira faria la columna tan ampla com totes les pestanyes. */
-.solapes { position: sticky; top: 0; z-index: 4; align-self: start; display: flex; align-items: flex-end; gap: var(--e-2); min-width: 0; margin: 0 0 var(--e-4); border-bottom: var(--v-fina) solid var(--c-linia); background: var(--c-fons); }
+.solapes { order: -2; position: sticky; top: 0; z-index: 4; align-self: start; display: flex; align-items: flex-end; gap: var(--e-2); min-width: 0; margin: 0 0 var(--e-4); border-bottom: var(--v-fina) solid var(--c-linia); background: var(--c-fons); }
 /* La barra queda a la vista mentre es baixa: canviar de pestanya no fa perdre on eres. Les àncores i el focus no hi queden a sota. */
 html:has(.solapes:not([hidden])) { scroll-padding-top: calc(var(--tactil) + var(--e-5)); }
 .solapes a, .solapes button { scroll-margin-top: calc(-1 * (var(--tactil) + var(--e-5))); } /* la barra ja és a dalt: enfocar-la no mou la pàgina */

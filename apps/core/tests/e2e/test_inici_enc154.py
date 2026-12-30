@@ -158,7 +158,16 @@ def test_the_shortcuts_with_the_real_server(page, live_server, transactional_db,
         expect(page.get_by_text(said)).to_be_visible()
         assert page.url == home
     assert names() == ["Socis impagats", "Moviments", "Calendari", "Documents"]
+    expect(page.locator(".solapa a").first).not_to_have_text("…")  # el títol ha arribat
     review("inici-real")
+    page.evaluate("scrollTo(0, 0)")
+    said = page.locator(".solapes + .missatges-pagina")  # sota la barra, a la vista i al DOM
+    assert page.locator(".solapes").bounding_box()["y"] < said.bounding_box()["y"]
+    heights = page.locator(".dreceres-llista .drecera").evaluate_all(
+        "cards => cards.map(card => card.getBoundingClientRect().height)"
+    )
+    assert len(set(heights)) == 1, heights  # «Afegeix una drecera», com les altres
+    expect(page.locator(".inici-cerca kbd")).to_have_css("border-top-style", "solid")
 
     tiles = page.locator(".dreceres-llista li[data-id]")
     with page.expect_navigation():

@@ -34,6 +34,8 @@
     if (!tira || !tira.dataset.titols) return;
 
     var main = document.getElementById('contingut');
+    var avisos = main.querySelector('.missatges-pagina');
+    if (avisos) tira.after(avisos); // ENC-154: també al DOM a dalt: es llegeix en l'ordre que es veu
     var llista = tira.querySelector('.solapes-llista');
     var mes = tira.querySelector('.solapes-mes');
     var menu = mes.querySelector('ul');

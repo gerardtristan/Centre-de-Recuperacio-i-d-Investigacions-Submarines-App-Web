@@ -24,7 +24,8 @@
 .dreceres-llista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); gap: var(--e-4); margin: 0; padding: 0; list-style: none; }
 .dreceres-llista > li { display: grid; min-width: 0; }
 .dreceres-llista > li:has(details[open]) { grid-column: 1 / -1; }
-.dreceres-llista details { display: grid; gap: var(--e-4); align-content: start; }
+.dreceres-llista details { display: grid; align-content: start; }
+.dreceres-llista details[open] { gap: var(--e-4); } /* tancat, el buit afegia alçada a la filera */
 .dreceres-llista summary { list-style: none; cursor: pointer; }
 .dreceres-llista summary::-webkit-details-marker { display: none; }
 .drecera { display: flex; flex-direction: column; align-items: center; gap: var(--e-3); height: 100%; min-height: 9rem; padding: var(--e-4) var(--e-2); border-radius: var(--r-l); background: var(--c-superficie); color: var(--c-text); font-weight: var(--p-semi); text-align: center; text-decoration: none; overflow-wrap: anywhere; }
