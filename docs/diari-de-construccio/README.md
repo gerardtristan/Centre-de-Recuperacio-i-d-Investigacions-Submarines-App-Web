@@ -1269,3 +1269,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-168](ENC-168.md) | Les signatures de correu funcionen | 30/12/2026 16:47 | 1232ea84b | les de la pantalla, la comparació, les vistes prèvies i el menú, en local | [A comprovar] |
 | [ENC-167](ENC-167.md) | Guardar activitats per mirar-les després | 30/12/2026 18:29 | 4adab598e | 9 unitàries i 1 de navegador, en local | [A comprovar] |
 | [ENC-171 (a)](ENC-171a.md) | Cada instructor diu quan pot fer classe | 30/12/2026 18:29 | 0ec7ba00c | 20 unitàries i 2 de navegador, en local | [A comprovar] |
+| [ENC-171 (b)](ENC-171b.md) | El quadrant de la setmana proposa qui dona cada sessió | 30/12/2026 18:29 | 81cd80f47 | 21 unitàries i 1 de navegador, en local | [A comprovar] |
