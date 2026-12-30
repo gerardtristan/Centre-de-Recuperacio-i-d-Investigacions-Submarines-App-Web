@@ -25,6 +25,15 @@
 # Quan la resposta s'incorpora al pla o a una decisió, l'entrada de «noves» s'esborra.
 
 opcions:
+  P-1398:
+    opcions:
+      A: "S'escriu cada vegada a la pantalla de signatures (construït)."
+      B: "És un ajust, «Adreça postal del club», i surt ja posat a totes les signatures."
+      C: "La signatura no porta adreça postal, només el correu i la web."
+    recomanada: B
+    perque: >-
+      Totes les signatures de la junta dirien la mateixa adreça sense que ningú l'hagi de picar, i el dia que canviï es canvia en un sol lloc.
+    data: 2026-12-30
   P-123:
     opcions:
       A: Qualsevol IBAN vàlid (format i dígits de control), com s'ha construït.
