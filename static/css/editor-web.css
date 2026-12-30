@@ -148,3 +148,15 @@
 .editor-columnes [aria-pressed="true"] { background: var(--c-mari); border-color: var(--c-mari); color: var(--c-mari-sobre); }
 /* Sense cap missatge no ocupa lloc, però continua sent al document per al lector de pantalla. */
 [data-tros="missatges"]:not(:has(*)) { position: absolute; }
+
+/* ENC-161 (§6.59): retallar i centrar. El retall i el centre es pinten per percentatge (CSSOM). */
+.retall-marc { position: relative; justify-self: center; inline-size: fit-content; max-inline-size: 100%; overflow: hidden; touch-action: none; cursor: crosshair; }
+.retall-marc img { display: block; max-inline-size: 100%; max-block-size: 40dvh; }
+.retall-quadre { position: absolute; border: var(--v-focus) solid var(--c-focus); box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--c-text) 45%, transparent); pointer-events: none; }
+.retall-quadre[hidden] { display: none; }
+.retall-centre { position: absolute; inline-size: var(--e-4); block-size: var(--e-4); translate: -50% -50%; border: var(--v-focus) solid var(--c-superficie); border-radius: var(--r-pastilla); background: var(--c-mari); pointer-events: none; }
+.retall-camps { display: grid; gap: var(--e-2); margin: 0; padding: 0; border: 0; }
+.retall-camp { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--e-2); }
+.retall-camps input[type="range"] { inline-size: 100%; min-block-size: var(--tactil); accent-color: var(--c-mari); }
+.retall-camps[hidden] { display: none; }
+

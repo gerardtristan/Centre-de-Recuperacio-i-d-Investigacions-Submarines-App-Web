@@ -1135,6 +1135,17 @@ Adaptació d'Antefirma. Pantalla `/administracio/signatures/`, al grup «Configu
 - **Estats:** si el moviment no es pot desar (una altra acció en curs o algú altre ha canviat la pàgina), es torna a pintar la vista prèvia i surt l'avís de l'editor.
 - **Permisos:** els del servidor: el permís de la pàgina, la revisió, d'1 a 3 columnes i cap secció dins d'una columna.
 
+### 6.59 Fotos sense sortir de la pàgina (ENC-161, decisió 134)
+
+`_puja_foto.html`, `_retall_foto.html`, `static/js/fotos-web.js`, `editor-previa.css`, `editor-web.css` i `blocs-web.css`. Mostrari: `/en-construccio/recursos-comparacio/`.
+
+- **Deixar anar:** una foto de l'ordinador sobre la vista prèvia: damunt d'una foto la substitueix; a la resta, hi fa un bloc nou a sota. El lloc es marca amb una vora o una línia marina.
+- **Eines de la foto:** «Substitueix» i «Retalla i centra» damunt la foto, en apuntar-hi o en posar-hi el focus. Sense arrossegar ni passar per la vista prèvia, els botons del panell.
+- **Pujar:** un diàleg amb tot el que cal (text alternatiu, permís d'ús, persones i consentiment), i l'avís que després no es pot corregir des d'aquí.
+- **Retall i centre:** estirant sobre la foto o amb els reguladors; un clic posa el centre. El retall és del bloc i no amaga res: cap text no el proposa per treure ningú. El centre es nota on la foto es retalla (`object-fit`), amb les classes `centre-x-*` i `centre-y-*`, sense `style=`.
+- **Estats:** enviant, el botó porta `aria-busy`; errors sota de cada camp i focus al primer; sense connexió o amb la sessió caducada, es diu i no es perd el que hi ha escrit. Amb les fotos de la web apagades, el diàleg ho avisa.
+- **Permisos:** els del servidor: qui edita la pàgina hi puja fotos, i no guanya cap altre permís sobre la biblioteca. Un bloc compartit no ofereix cap d'aquestes eines al panell.
+
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.
 - El **selector de tema** és un control segmentat de tres opcions, **Sistema / Clar / Fosc** (◐ ○ ●), fet amb botons de ràdio dins d'un `fieldset` amb la llegenda «Tema». Funciona amb el teclat (Tab i fletxes). Cada opció es veu de 32 px d'alt, però té una àrea tàctil de 44 × 44 px (§4). Als prototips, al mòbil només es veuen les icones (el text continua disponible per al lector de pantalla) i a partir de tauleta, la icona i el text. **A la plataforma (T-M01-45), la capçalera de comptes, socis i administració mostra la icona i el text a totes les mides**, com demana la revisió de pantalles; a 320 px el selector passa a la seva fila (`comptes.css`).
