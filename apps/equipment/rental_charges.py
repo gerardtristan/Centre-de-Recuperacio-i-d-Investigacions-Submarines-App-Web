@@ -30,7 +30,7 @@ from collections import Counter
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
@@ -198,14 +198,17 @@ def retry_voids() -> int:
     return sum(void_for(row, reason, by=NOTICE_ACTOR) for row in rows)
 
 
-def left_by_ended():
-    """P-1396 D (RN-M03-20): el material ja s'havia lliurat quan es va cancel·lar la inscripció."""
+def left_by_ended(activity=None):
+    """P-1396 D (RN-M03-20): el material ja s'havia lliurat quan es va cancel·lar la inscripció.
+    `activity`: només el seu. El tancament la mira a cada activitat, i sense res més recorreria tot
+    el material del club."""
     rows = EquipmentAssignment.objects.filter(charge__status=Charge.Status.PENDING)
     ended = Q(enrolment__status__in=Enrolment.ENDED, status__in=(S.DELIVERED, S.RETURNED))
-    others = rows.exclude(ended).exclude(RELEASED).values("charge")  # mai d'una de viva
-    return Charge.objects.filter(
-        pk__in=rows.filter(ended).exclude(charge__in=others).values("charge")
-    )
+    others = rows.filter(charge=OuterRef("charge")).exclude(ended).exclude(RELEASED)
+    left = rows.filter(ended).exclude(Exists(others))  # mai el que també paga una de viva
+    if activity is not None:
+        left = left.filter(activity=activity)
+    return Charge.objects.filter(pk__in=left.values("charge"))
 
 
 def unpaid(activity, origin):

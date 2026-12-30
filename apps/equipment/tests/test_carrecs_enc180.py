@@ -287,6 +287,13 @@ def test_p_1396_a_charge_shared_with_a_live_enrolment_stays(left, manager):  # n
     assert not rental_charges.left_by_ended().exists()
 
 
+def test_p_1396_closing_an_activity_only_looks_at_its_own_material(left, manager):  # noqa: F811
+    other = outing(manager)
+    assert says(left.activity) and not says(other)
+    query = str(rental_charges.left_by_ended(other).query)
+    assert f'"activity_id" = {other.pk}' in query  # sense, mirava tot el material del club
+
+
 # --- Alhora ---------------------------------------------------------------------------------------
 
 
