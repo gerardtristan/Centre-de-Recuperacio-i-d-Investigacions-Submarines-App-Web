@@ -62,8 +62,8 @@ def test_a_tab_goes_away_with_the_permission(make_admin, ficha):  # noqa: F811
 
 def test_a_screen_without_a_title_says_where_it_hangs_from(make_admin):  # noqa: F811
     """Una pantalla de sota d'una entrada del menú en porta el nom, si el compte veu l'entrada."""
-    url = reverse("administration:website_page_editor", args=[1])
-    assert titles(admin_client(make_admin(R.ADMINISTRATOR)), url) == {url: "Pàgines"}
+    url = reverse("administration:website_news_edit", args=[1])
+    assert titles(admin_client(make_admin(R.ADMINISTRATOR)), url) == {url: "Notícies"}
     assert titles(admin_client(make_admin()), url) == {}
 
 
