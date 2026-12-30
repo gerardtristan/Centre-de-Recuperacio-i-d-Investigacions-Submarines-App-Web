@@ -1,8 +1,8 @@
-{# T-M07-19 (RN-M07-15): d'1 a 6 targetes de projecte (title, body md, media, target); `columns` 2 o 3. #}
+{% load i18n %}{# T-M07-19 (RN-M07-15): d'1 a 6 targetes de projecte (title, body md, media, target); `columns` 2 o 3. ENC-160 (§6.54): un carril (Desfile); a l'ordinador amb ratolí, `vistazo-web.js` el fa una llista on la foto segueix el cursor (Vistazo). #}
 <section class="bloc bloc-project_cards bloc-amplada-wide">
-  <ul class="bloc-projectes bloc-galeria-{{ block.columns|default:3 }}">
+  <ul class="bloc-projectes desfile-pista projectes-{{ block.columns|default:3 }}" tabindex="0" aria-label="{% translate 'Projectes, es desplaça amb les fletxes' %}">
     {% for item in block.items %}
-      <li class="targeta bloc-projecte">
+      <li class="targeta desfile-targeta bloc-projecte">
         {% if item.media %}{% include "website/blocs/_foto.html" with media=item.media %}{% endif %}
         {% if item.target %}<h3><a href="{{ item.target }}"{{ item.camp.title }}>{{ item.title }}</a></h3>{% else %}<h3{{ item.camp.title }}>{{ item.title }}</h3>{% endif %}
         <div class="bloc-prosa"{{ item.camp.body }}>{{ item.body }}</div>

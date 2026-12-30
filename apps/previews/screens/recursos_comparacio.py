@@ -4,11 +4,18 @@ Contingut inventat."""
 
 from django.utils.translation import gettext_lazy as _
 
+from apps.previews.screens.blocs_web import ANEMONA, BARCA, NETEJA
+from apps.website.editor_forms import GROUPS, KINDS, SYNONYMS, icon
+
 TITLE = _("Recursos amb el seu gest")
 
 
 def _recurs(codi, nom, gest):
     return {"codi": codi, "nom": nom, "gest": gest}
+
+
+def _projecte(titol, text, foto):
+    return {"title": titol, "body": text, "media": foto, "target": "", "camp": {}}
 
 
 CONTEXT = {
@@ -20,5 +27,19 @@ CONTEXT = {
         _recurs("recoveco", "Recoveco", _("La secció s'obre amb el contingut que baixa.")),
         _recurs("hojaldre", "Hojaldre", _("En obrir una altra finestra, la de sota s'enfonsa.")),
         _recurs("archivo", "Archivo", _("La carpeta baixa el davant i la fletxa cau a la safata.")),
+        _recurs("vistazo", "Vistazo", _("A l'ordinador, la foto del projecte segueix el cursor.")),
+        _recurs("montaje", "Montaje", _("El bloc nou cau al lloc on s'ha clicat «+».")),
+    ],
+    "projectes": {
+        "columns": 3,
+        "items": [
+            _projecte(_("Posidònia"), _("Recollim els fragments arrencats."), NETEJA),
+            _projecte(_("Mostreig d'aigua"), _("Mesurem la costa cada mes."), BARCA),
+            _projecte(_("Fauna del fons"), _("Apuntem el que veiem."), ANEMONA),
+        ],
+    },
+    # El tauler de debò de l'editor, amb tot el catàleg i sense desar res
+    "tauler_grups": [
+        (label, [(k, KINDS[k], icon(k), SYNONYMS[k]) for k in kinds]) for label, kinds in GROUPS
     ],
 }

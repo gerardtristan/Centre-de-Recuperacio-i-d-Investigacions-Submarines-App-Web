@@ -21,7 +21,7 @@ from apps.core.permissions import has_perm, require_perm
 from . import blocks as catalog
 from . import editor, library, menus, page_editors, page_templates, pages, review, video
 from . import render as renderer
-from .editor_forms import KINDS, BlockForm, groups, icon, summary
+from .editor_forms import KINDS, SYNONYMS, BlockForm, groups, icon, summary
 from .models import Page, PageDraft, PageVersion, Pattern, SharedBlock
 
 TO_REVIEW = "per-revisar"  # ENC-029: `?estat=per-revisar`
@@ -131,7 +131,10 @@ def _editor(request, page, *, form=None, selected=None, status=200, details=None
         "shared_blocks": SharedBlock.objects.all(),
         "last": len(blocks) - 1,
         "form": form,
-        "groups": [(label, [(k, KINDS[k]) for k in kinds]) for label, kinds in groups()],
+        "groups": [
+            (label, [(k, KINDS[k], icon(k), SYNONYMS[k]) for k in kinds])
+            for label, kinds in groups()
+        ],
         "history": editor.can(request, page, revision),
         "base": sent.get("base") or (editor.fingerprint(target) if target else ""),
         "screen": sent.get("screen") or secrets.token_urlsafe(8),  # vegeu `SAVED`

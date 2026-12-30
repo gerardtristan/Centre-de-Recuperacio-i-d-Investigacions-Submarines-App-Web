@@ -30,14 +30,32 @@ KINDS = {
     "key_figures": _("Xifres destacades"), "project_cards": _("Targetes de projectes"),
     "featured_trip": _("Sortida destacada"), "shared": _("Bloc compartit"),
 }  # fmt: skip
-GROUPS = (
+GROUPS = (  # els grups del tauler per afegir blocs (ENC-160)
     (_("Text"), ("heading", "text", "quote", "list", "disclosure", "callout")),
-    (_("Mitjans"), ("image", "gallery", "carousel", "image_text", "map", "video", "file")),
-    (_("Disposició"), ("divider", "spacer")),  # la secció, sense afegir fins a la P-682
-    (_("Acció"), ("button", "join_cta", "newsletter", "contact_form")),
-    (_("Dades del club"), ("upcoming_activities", "featured_activities", "past_activities",
+    (_("Fotos"), ("image", "gallery", "carousel", "map", "video")),
+    (_("Columnes"), ("image_text", "divider", "spacer")),  # la secció, fins a l'ENC-162
+    (_("Botons"), ("button", "join_cta", "file", "newsletter", "contact_form")),
+    (_("Coses del club"), ("upcoming_activities", "featured_activities", "past_activities",
      "recent_news", "faq_topic", "key_figures", "project_cards", "featured_trip")),
 )  # fmt: skip
+# Altres paraules amb què es pot buscar cada bloc (ENC-160, criteri 2); el nom ja hi compta.
+SYNONYMS = {
+    "heading": _("títol capçalera encapçalament"), "text": _("paràgraf escriure"),
+    "quote": _("cita frase"), "list": _("punts vinyetes passos"),
+    "disclosure": _("pregunta resposta plegar"), "callout": _("avís destacat nota"),
+    "image": _("foto imatge fotografia"), "gallery": _("fotos imatges mosaic àlbum"),
+    "carousel": _("fotos imatges passades diapositives"), "map": _("mapa lloc ubicació on som"),
+    "video": _("vídeo pel·lícula YouTube"), "image_text": _("foto imatge columnes"),
+    "divider": _("línia ratlla separador"), "spacer": _("marge buit separació"),
+    "button": _("enllaç clic"), "join_cta": _("soci alta apuntar-se"),
+    "file": _("PDF document descàrrega"), "newsletter": _("butlletí correu subscripció"),
+    "contact_form": _("contacte formulari missatge"),
+    "upcoming_activities": _("sortides cursos calendari properes"),
+    "featured_activities": _("sortides cursos destacades"),
+    "past_activities": _("sortides cursos fetes"), "recent_news": _("notícies novetats"),
+    "faq_topic": _("preguntes freqüents ajuda"), "key_figures": _("xifres números"),
+    "project_cards": _("projectes Minka targetes"), "featured_trip": _("sortida viatge"),
+}  # fmt: skip
 LABELS = {
     "text": _("Text"), "level": _("Nivell"), "title": _("Títol"), "body": _("Text"),
     "width": _("Amplada"), "attribution": _("Autoria"), "background": _("Fons"),
@@ -87,8 +105,19 @@ DEFAULTS = {
     ("gallery", "columns"): 3, ("project_cards", "columns"): 3,
 }  # fmt: skip
 NAME_MAX = 40  # ENC-158: llargada del nom curt d'un bloc (format de la llista)
-# La icona de cada grup de `GROUPS`, amb el joc d'ara (§6.20); la de cada tipus la posarà DISSENY.
-ICONS = ("scroll", "star", "layout-dashboard", "chevron-right", "calendar-days")
+# La icona de cada tipus (ENC-160; §6.20 i §6.54).
+ICONS = {
+    "heading": "heading", "text": "type", "quote": "quote", "list": "list",
+    "disclosure": "circle-help", "callout": "triangle-alert", "image": "image",
+    "gallery": "images", "carousel": "gallery-horizontal", "map": "map", "video": "video",
+    "image_text": "layout-panel-left", "divider": "minus", "spacer": "move-vertical",
+    "section": "columns-2", "button": "rectangle-horizontal", "join_cta": "users",
+    "file": "paperclip", "newsletter": "mail", "contact_form": "file-signature",
+    "upcoming_activities": "calendar-days", "featured_activities": "star",
+    "past_activities": "clock", "recent_news": "scroll", "faq_topic": "circle-help",
+    "key_figures": "layout-dashboard", "project_cards": "leaf", "featured_trip": "map-pin",
+    "shared": "repeat",
+}  # fmt: skip
 _LINK = re.compile(r"\[([^\]]*)\]\([^)]*\)")  # «[text](adreça)» → «text»
 _MARKS = str.maketrans("", "", "*_`#>[]~")
 _DROPPED = {"So", "Sk", "Cs", "Cf", "Co", "Cn", "Mn", "Me"}  # emojis i els seus modificadors
@@ -120,11 +149,8 @@ def summary(block: dict, text: str = "") -> str:
 
 
 def icon(kind: str) -> str:
-    """La icona del bloc a la llista (ENC-158): la del seu grup."""
-    if kind == "shared":
-        return "repeat"
-    found = (ICONS[i] for i, (_label, kinds) in enumerate(GROUPS) if kind in kinds)
-    return next(found, "layout-dashboard")  # la secció
+    """La icona del bloc a la llista (ENC-158) i al tauler (ENC-160)."""
+    return ICONS.get(kind, "layout-dashboard")
 
 
 def _photo_tabs():
