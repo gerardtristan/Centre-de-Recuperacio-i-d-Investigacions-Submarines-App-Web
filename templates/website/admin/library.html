@@ -1,0 +1,38 @@
+{% extends "base_admin.html" %}
+{% load i18n static %}
+{# ENC-178 (RN-M07-29): la biblioteca de fotos. Plantilla mínima, sense JavaScript; la selecció amb rectangle, arrossegar i el teclat són de DISSENY. La cerca va per POST: el text no surt a l'adreça. Ser aquí no vol dir que es pugui publicar: cada foto diu si es pot. #}
+{% block title %}{% translate "Fotos" %} · C.R.I.S.{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/fototeca.css' %}">{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Web pública" %}</p>
+    <h1>{% translate "Fotos" %}</h1>
+    <p class="text-2">{% translate "Les fotos del club, en un sol lloc. Que una foto sigui aquí no vol dir que es pugui publicar: es torna a comprovar cada vegada." %}</p>
+  </header>
+  {% include "core/_llistat_barra.html" %}
+  <p class="llista-resum" id="llistat-resum" role="status">{% blocktranslate count total=listing.page.paginator.count %}{{ total }} foto{% plural %}{{ total }} fotos{% endblocktranslate %}</p>
+  <div id="llistat" class="fototeca-app">
+    <nav class="fototeca-lateral" aria-label="{% translate 'Carpetes' %}">
+      <ul class="fototeca-carpetes">
+        {% for value, name, total in folders %}
+          <li><a class="fototeca-carpeta" href="{{ request.path }}{% if value %}?carpeta={{ value }}{% endif %}"{% if value == folder %} aria-current="true"{% endif %}><span class="fototeca-icona" aria-hidden="true"></span>{{ name }} <span class="fototeca-n">{{ total }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </nav>
+    <div class="fototeca-principal">
+      <ul class="fototeca-graella" aria-label="{% translate 'Fotos de la biblioteca' %}">
+        {% for photo in listing.page %}
+          <li class="fototeca-foto">
+            <span class="fototeca-imatge {% cycle 'fotos-to-1' 'fotos-to-2' 'fotos-to-3' 'fotos-to-4' %}" aria-hidden="true"><img src="{% url 'administration:website_photo' photo.key %}?w=480" alt="" loading="lazy" decoding="async"></span>
+            <span>{{ photo.alt_text }}</span>
+            {% include "website/admin/_library_state.html" with ok=photo.publishable %}
+            <span class="fototeca-nom">{{ photo.people }}</span>
+          </li>
+        {% empty %}
+          <li>{% if listing.filtered %}{% translate "Cap foto amb aquests filtres." %}{% else %}{% translate "Encara no hi ha cap foto." %}{% endif %}</li>
+        {% endfor %}
+      </ul>
+      {% include "core/_llistat_pagines.html" %}
+    </div>
+  </div>
+{% endblock %}

@@ -52,6 +52,8 @@ STANDALONE = {
     "administration:website_page_library",
     # T-M07-30: les fotos del selector i de la vista prèvia (una imatge, no una pantalla).
     "administration:website_photo",
+    # ENC-178: la biblioteca de fotos, fins que DISSENY li doni l'entrada del menú.
+    "administration:website_library",
     "administration:cluber_undo",  # ENC-001, només POST, des de la prova de Cluber
     "administration:certification_import_undo",  # T-M02-31, només POST, des de la importació
     "administration:physical_card_delivered",  # T-DX-227b, només POST, des de la llista

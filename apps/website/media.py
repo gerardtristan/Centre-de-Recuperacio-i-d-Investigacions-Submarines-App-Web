@@ -84,7 +84,7 @@ RENDITION_WIDTHS = (480, 960, 1600)  # format de les mides automàtiques, no un 
 CROPS_KEPT = 20  # límit tècnic: si una foto en té més, els que ningú no fa servir s'esborren
 DETAIL_FIELDS = (
     "alt_text", "author", "author_person", "licence_note", "shows_people", "people_consent",
-    "shows_minors", "credit", "focal_x", "focal_y",
+    "shows_minors", "credit", "focal_x", "focal_y", "folder",
 )  # fmt: skip
 NOT_AN_IMAGE = gettext_lazy("El fitxer no és una imatge vàlida.")
 HEIC_PHOTO = gettext_lazy(

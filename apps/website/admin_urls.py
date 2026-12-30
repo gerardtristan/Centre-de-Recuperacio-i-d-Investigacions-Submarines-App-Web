@@ -16,6 +16,7 @@ from . import (
 from . import help_admin_views as help_views
 from . import menu_admin_views as menu_views
 from . import news_admin_views as news_views
+from . import photo_library_views as photos_views
 from . import tutorial_admin_views as tutorial_views
 
 urlpatterns = [
@@ -83,6 +84,8 @@ urlpatterns = [
     ),
     # T-M07-30 (WP1a o WP3): les fotos del selector i de la vista prèvia, amb sessió.
     path("web/fotos/<str:ref>/", photo_views.photo_view, name="website_photo"),
+    # ENC-178: la biblioteca de fotos (WP3; triar-ne, també qui edita).
+    path("web/biblioteca/", photos_views.library_view, name="website_library"),
     # T-M07-29 (WP1): activitats destacades.
     path("web/destacades/", featured_views.featured_view, name="website_featured"),
     path("web/destacades/afegeix/", featured_views.featured_add_view, name="website_featured_add"),

@@ -1,6 +1,7 @@
 """Fotos de l'editor amb sessió (T-M07-30, T-DX-180; RN-M07-22 i 23): la miniatura de cada foto
 del selector i les fotos de l'esborrany a la vista prèvia, encara que no surtin publicades. Només
-a l'administració i amb WP1a (`website.pages`) o WP3 (`website.media`); sense, «no trobat».
+a l'administració i amb WP1a (`website.pages`) o WP3 (`website.media`); qui en pot triar des de la
+biblioteca (WP2 o AC7, ENC-178), només les publicables; sense, «no trobat».
 - De la biblioteca: una imatge activa; `?w=480` dona la mida en WebP si n'hi ha (la miniatura del
   selector, T-DX-180), com la vista pública.
 - D'una activitat (`activitat-<n>`): només si el 02 encara la dona com a publicable.
@@ -22,7 +23,7 @@ from apps.activities import public as activities
 from apps.core.permissions import has_perm
 
 from . import blocks as catalog
-from . import media, pages
+from . import media, pages, photo_library
 from .editor_forms import PhotoForm
 from .models import MediaAsset, Page
 
@@ -46,10 +47,13 @@ def _library(ref: str, width: str):
 @require_GET
 def photo_view(request, ref):
     user = request.user
-    if not (has_perm(user, pages.PERMISSION) or has_perm(user, media.PERMISSION)):
+    every = has_perm(user, pages.PERMISSION) or has_perm(user, media.PERMISSION)
+    if not (every or photo_library.can_pick(user)):
         raise Http404
     pk = catalog.activity_photo(ref)
     if pk is None:
+        if not every and not media.usable(ref):  # ENC-178: qui només en tria, les publicables
+            raise Http404
         response = _library(ref, request.GET.get("w", ""))
     else:
         found = activities.publishable_photo_content(pk)
