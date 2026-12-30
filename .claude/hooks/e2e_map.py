@@ -135,6 +135,12 @@ MAP = {
         "apps/previews/screens/material_llista.py",
         "static/css/material.css",
     ),
+    "test_ho_porto_tot_enc180.py": (
+        "static/js/porto-tot.js",
+        "templates/core/inscripcio/_material_tria.html",
+        "templates/activities/member_enrol.html",
+        "templates/equipment/needs_change.html",
+    ),
     "test_material_enc150.py": (
         "templates/equipment/_graella_material.html",
         "templates/previews/material_graella.html",
@@ -616,6 +622,7 @@ MAP = {
     ),
     "test_dades_propies_enc164.py": (
         "apps/activities/custom_fields.py",
+        "apps/activities/environment.py",  # ENC-180: dues persones alhora
         "apps/activities/views/custom_fields.py",
         "templates/activities/activity_form.html",
         "templates/activities/custom_fields.html",

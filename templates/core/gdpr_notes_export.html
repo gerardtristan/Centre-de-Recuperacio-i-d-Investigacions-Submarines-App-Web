@@ -7,14 +7,14 @@
   <h1>{% blocktranslate with name=person %}Exportació amb notes: {{ name }}{% endblocktranslate %}</h1>
   {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
   {% if form.non_field_errors %}<div class="avis avis-error" role="alert">{{ form.non_field_errors|join:" " }}</div>{% endif %}
-  <p>{% translate "L'exportació inclourà les dades de la persona i les notes que ha escrit l'administració sobre ella. Revisa-les: marca les que s'han de deixar fora (per exemple, perquè parlen d'una altra persona) i explica per què. La persona la descarregarà des de «Les meves dades»." %}</p>
+  <p>{% translate "L'exportació inclourà les dades de la persona, les notes que ha escrit l'administració sobre ella i els comentaris que la persona ha escrit a les activitats. Revisa-ho: marca el que s'ha de deixar fora (per exemple, perquè parla d'una altra persona) i explica per què. La persona la descarregarà des de «Les meves dades»." %}</p>
   {% if own %}
     <div class="avis avis-avis" role="status"><strong>{% translate "És la teva" %}</strong> {% translate "No la pots preparar tu. Ho ha de fer una altra persona amb permís." %}</div>
   {% elif not can_prepare %}
     <div class="avis avis-avis" role="status">{% translate "Pots veure les notes, però no preparar l'exportació: cal el permís d'atendre sol·licituds RGPD amb edició." %}</div>
   {% endif %}
   {% if not form.notes %}
-    <p>{% translate "L'administració no ha escrit cap nota sobre aquesta persona." %}</p>
+    <p>{% translate "No hi ha cap nota de l'administració ni cap comentari seu per revisar." %}</p>
   {% endif %}
   {% if can_prepare %}
     <form class="formulari" method="post" novalidate>
@@ -22,7 +22,7 @@
       {{ form.reviewed }}
       {% if form.notes %}
         <table class="taula">
-          <caption class="visualment-amagat">{% translate "Notes de l'administració, de la més antiga a la més recent" %}</caption>
+          <caption class="visualment-amagat">{% translate "Notes i comentaris, del més antic al més recent" %}</caption>
           <thead><tr><th scope="col">{% translate "Nota" %}</th><th scope="col">{% translate "Data" %}</th><th scope="col">{% translate "Text" %}</th><th scope="col">{% translate "Revisió" %}</th></tr></thead>
           <tbody>
             {% for item, field in form.note_rows %}

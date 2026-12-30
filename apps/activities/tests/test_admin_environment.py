@@ -38,7 +38,8 @@ def test_ca_m02_21_results_add_up_in_the_project(login_as, manager, project):  #
     assert client.post(results(outing), data).status_code == 303
     result = EnvironmentalResult.objects.get()
     assert (result.waste_grams, result.species) == (12500, "Nacra\nPop roquer")
-    client.post(results(outing), {**data, "kilos": "13"})
+    seen = client.get(results(outing)).context["form"].version
+    client.post(results(outing), {**data, "kilos": "13", "versio": seen})
     result.refresh_from_db()
     assert result.waste_grams == 13000
     page = text(client.get(reverse("administration:environmental_project", args=[project.pk])))

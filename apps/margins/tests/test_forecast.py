@@ -8,6 +8,7 @@ from apps.accounts.security import AREA_ADMIN
 from apps.activities.tests.helpers import START
 from apps.activities.tests.test_attendance import enrolled
 from apps.core import notices
+from apps.core.charges import euros
 from apps.core.models import OutgoingEmail
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.equipment.models import ActivityTypicalEquipment, EquipmentType, UsageRate
@@ -30,6 +31,12 @@ def suit(activity):  # noqa: F811
 
 def costs_350(suit):
     UsageRate.objects.create(equipment_type=suit, cost_per_day_cents=350, valid_from=START)
+
+
+def free(activity):  # noqa: F811
+    """Gratuïta: ni si s'omple no té ingressos (P-1364)."""
+    activity.price_member_cents = 0
+    activity.save()
 
 
 def test_marge_previst_amb_els_costos_previstos_i_el_material_previst(
@@ -65,26 +72,32 @@ def test_la_pantalla_diu_d_on_surt_el_material_i_quin_cost_hi_falta(
 
     html = shown()
     assert "Falta el cost de Neoprè." in html and "per a les 12 places" in html
+    # P-1364: es diu al títol, a l'avís i a la fila d'ingressos (12 × 45,00 €)
+    assert "Marge previst si s'omple" in html and "si s'omplen les 12 places" in html
+    assert "Inscripcions, si s'omple" in html and euros(54000) in html
     costs_350(suit)
     html = shown()
     assert "Falta el cost" not in html and "42,00\xa0€" in html  # 12 × 3,50
     enrolled(activity)
     html = shown()
     assert "1 participant sense resposta" in html and "places" not in html
+    assert "s'omple" not in html and euros(4500) in html
     ActivityTypicalEquipment.objects.all().delete()
     assert "sense resposta" not in shown()
 
 
 def test_l_avis_de_marge_baix_tambe_diu_el_cost_que_falta(activity, treasurer, suit):  # noqa: F811
+    free(activity)
     treasurer.notification_email = "tresoreria@example.org"
     treasurer.save()
     planned.set_planned_cost(activity, boat(), 1000, by=treasurer)
-    said = "-10,00\xa0€ (falta el cost de Neoprè)"
+    said = "-10,00\xa0€ si s'omple (falta el cost de Neoprè)"
     assert said in OutgoingEmail.objects.get(template="avis-marge-baix").body_text
     assert [said in notice.text for notice in notices.for_account(treasurer)] == [True]
 
 
-def test_sense_inscripcions_ni_cost_de_material_el_previst_son_els_costos(activity, treasurer):  # noqa: F811
+def test_sense_ingressos_ni_cost_de_material_el_previst_son_els_costos(activity, treasurer):  # noqa: F811
+    free(activity)
     planned.set_planned_cost(activity, boat(), 25000, by=treasurer)
     margin = services.activity_margin(activity)
     assert (margin.margin_cents, margin.material_cost_cents, margin.margin_pct_tenths) == (

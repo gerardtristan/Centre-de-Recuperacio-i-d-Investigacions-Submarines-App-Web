@@ -71,6 +71,11 @@ def results(activity):
     return reverse("administration:activity_environment", args=[activity.pk])
 
 
+def fresh(activity):
+    """El que porta, amagat, el formulari dels resultats que s'acaba d'obrir (P-1346)."""
+    return {"versio": environment.version(activity)}
+
+
 def text(response):
     assert response.status_code == 200
     return html.unescape(response.content.decode())
@@ -179,7 +184,8 @@ def test_criterion_6_a_required_field_only_stops_the_results(desk, manager):  # 
     assert response.status_code == 200 and response.context["form"].errors.keys() == {key(field)}
     outing.environmental_result.refresh_from_db()
     assert outing.environmental_result.waste_grams == 1000
-    assert desk.post(results(outing), sent({"kilos": "2", key(field): "0"})).status_code == 303
+    data = sent({"kilos": "2", key(field): "0"}) | fresh(outing)
+    assert desk.post(results(outing), data).status_code == 303
 
 
 def test_criterion_3_a_deactivated_field_is_read_but_not_asked(desk, manager):  # noqa: F811
@@ -188,7 +194,7 @@ def test_criterion_3_a_deactivated_field_is_read_but_not_asked(desk, manager):  
     catalogue.set_active(field, False, by=manager)
     response = desk.get(results(outing))
     assert "12,5 m²" in text(response) and key(field) not in response.context["form"].fields
-    data = sent({"kilos": "2", key(field): "99"})
+    data = sent({"kilos": "2", key(field): "99"}) | fresh(outing)
     assert "Resultats desats." in text(desk.post(results(outing), data, follow=True))
     assert held(outing) == {field: Decimal("12.5")}  # ni es perd ni es canvia
     with pytest.raises(ValidationError, match="no es demana"):
@@ -251,8 +257,9 @@ def test_the_activity_form_asks_for_the_fields_of_its_type(desk, manager):  # no
     assert "<dt>Sala</dt><dd>Sala gran</dd>" in text(desk.get(detail))
 
     edit = reverse("administration:activity_edit", args=[activity.pk])
-    assert desk.get(edit).context["form"][key(room)].value() == "Sala gran"
-    data |= {key(room): "Sala petita", "department": activity.department_id}
+    form = desk.get(edit).context["form"]
+    assert form[key(room)].value() == "Sala gran"
+    data |= {key(room): "Sala petita", "department": activity.department_id, "versio": form.version}
     assert desk.post(edit, data).status_code == 303
     assert held(activity) == {room: "Sala petita"}
     assert log(room, services.ACTIVITY_UPDATED) == [("Sala gran", "Sala petita")]
@@ -354,6 +361,7 @@ def as_shown(client, url, **changes):
         data["registration_closes_at"] = closes.strftime("%Y-%m-%dT%H:%M")
     if kind := getattr(form, "chosen_type", None):
         data["camps_de"] = kind.pk
+    data["versio"] = form.version
     return data | {"propis": [n for n in form.fields if n.startswith("propi_")]} | changes
 
 
@@ -378,13 +386,13 @@ def test_a_result_nobody_saw_keeps_its_value(desk, manager):  # noqa: F811
     record(outing, manager, {field: Decimal("12.5")})
     strange = {"propis": ["propi_99999999999999999999", "propi_x", "kilos"], "kilos": "2"}
     for data in ({"kilos": "2"}, strange):
-        assert desk.post(results(outing), data).status_code == 303
+        assert desk.post(results(outing), data | fresh(outing)).status_code == 303
         assert held(outing) == {field: Decimal("12.5")}
     # En tornar a pintar un formulari amb un error, tampoc: no hi surt buit.
     response = desk.post(results(outing), {"kilos": "molts"})
     assert response.status_code == 200 and not response.context["form"].custom()
     change(field, manager, required=True)  # obligatori i ja en té: no cal ensenyar-lo
-    assert desk.post(results(outing), {"kilos": "3"}).status_code == 303
+    assert desk.post(results(outing), {"kilos": "3"} | fresh(outing)).status_code == 303
 
 
 def test_a_required_field_nobody_saw_is_asked(desk, manager):  # noqa: F811
@@ -402,7 +410,8 @@ def test_unchecking_every_box_empties_the_value(desk, manager):  # noqa: F811
     result, card = a_field(manager, name="R", **turns), a_field(manager, name="F", **turns, **CARD)
     outing = env_outing(manager, custom={card.pk: ["Matí"]})
     record(outing, manager, {result: ["Tarda"]})
-    assert desk.post(results(outing), {"propis": key(result)}).status_code == 303
+    data = {"propis": key(result)} | fresh(outing)
+    assert desk.post(results(outing), data).status_code == 303
     assert held(outing) == {card: "Matí"}
     Activity.objects.filter(pk=outing.pk).update(status="draft")
     edit = reverse("administration:activity_edit", args=[outing.pk])

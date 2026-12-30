@@ -155,6 +155,47 @@ opcions:
       escrit, el club ho pot justificar si algú ho pregunta.
     data: 2026-12-26
 
+  P-1397:
+    opcions:
+      A: "Com ara: només quan algú desa un cost previst."
+      B: "També quan es tanquen les inscripcions, amb la gent que s'hi ha apuntat de debò; un sol avís."
+      C: "En desar un cost, sempre comptant només els inscrits, encara que no n'hi hagi cap."
+    recomanada: B
+    perque: >-
+      Quan es tanquen les inscripcions ja se sap qui ve i encara s'és a temps de canviar alguna cosa. Amb la C, l'avís
+      sortiria a gairebé totes les activitats noves i ningú no se'l miraria.
+    data: 2026-12-30
+  P-1372:
+    opcions:
+      A: "No: la còpia només diu que hi ha un comentari retirat i de quin dia és."
+      B: "Sí, si qui atén la sol·licitud l'ha revisat, com la resta dels seus comentaris."
+      C: "No hi surt, però qui atén la sol·licitud veu que n'hi ha un i el pot demanar a l'administrador."
+    recomanada: B
+    perque: >-
+      El club encara guarda el text, i la persona té dret a rebre les dades seves que es guarden. La revisió ja permet
+      deixar-lo fora, amb un motiu, si parla d'algú altre.
+    data: 2026-12-30
+  P-1373:
+    opcions:
+      A: "No: es tria només en pujar-lo. Si cal, es torna a pujar."
+      B: "Sí, qui en pot pujar també en pot canviar el projecte, i el canvi queda al registre."
+      C: "Només se'n pot posar un si no en té cap."
+    recomanada: B
+    perque: >-
+      Els documents d'abans no en tenen cap i potser algun és d'un projecte. És una pantalla petita, sense cap dada nova.
+    data: 2026-12-30
+  P-1352:
+    opcions:
+      A: "Sí: compta la classe on en té més. Una classe sense material no impedeix tancar el curs."
+      B: "No: n'ha de tenir totes les unitats a cada classe, o cal marcar «No li cal res més»."
+      C: "Només avisa de les classes sense material, sense impedir el tancament."
+    recomanada: A
+    perque: >-
+      No totes les classes fan servir el mateix material, i la plataforma no sap quines: amb la B caldria
+      marcar-ho a gairebé cada curs. És el que es feia fins ara. Amb un preu inclòs al curs (P-1371), cap
+      diner no en depèn.
+    data: 2026-12-30
+
 noves:
   P-444:
     opcions:
@@ -197,14 +238,3 @@ noves:
       No es pot respondre des d'aquí (decisió 110, 06/12/2026): es fa la B (Range i 206, amb proves) i
       la prova en un iPhone real abans d'encendre la pujada de vídeos.
     data: 2026-11-30
-  P-1352:
-    opcions:
-      A: "Sí: compta la classe on en té més. Una classe sense material no impedeix tancar el curs."
-      B: "No: n'ha de tenir totes les unitats a cada classe, o cal marcar «No li cal res més»."
-      C: "Només avisa de les classes sense material, sense impedir el tancament."
-    recomanada: A
-    perque: >-
-      No totes les classes fan servir el mateix material, i la plataforma no sap quines: amb la B caldria
-      marcar-ho a gairebé cada curs. És el que es feia fins ara. Amb un preu inclòs al curs (P-1371), cap
-      diner no en depèn.
-    data: 2026-12-30

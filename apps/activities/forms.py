@@ -168,6 +168,7 @@ class CustomFieldsMixin:
     """Un formulari amb les dades pròpies d'una activitat (RN-M02-71)."""
 
     unsaved = ()  # els camps que ja no es demanen i on s'ha escrit alguna cosa que no es desa
+    version = None  # l'empremta del que s'ha ensenyat (P-1346); la porta el formulari, amagada
 
     def custom(self):
         return [field for field in self if field.name.startswith(CUSTOM)]
@@ -191,6 +192,18 @@ class CustomFieldsMixin:
             pk__in=[int(pk) for pk in ids if pk.isdecimal() and len(pk) < 10], shown_in=place
         )
         self.unsaved = [f.name for f in gone if self._was_typed(f, held.get(f.pk), typed)]
+
+    def show_saved(self, activity, place) -> None:
+        """Algú altre les ha canviat: el que s'ha escrit es queda, i cada camp on no coincideix diu
+        què hi ha ara. Tornar a desar ja compara amb això."""
+        self.version = custom_fields.version(activity, place)
+        held = custom_fields.initial(activity, place)
+        for field, text in custom_fields.shown(activity, place):
+            name = f"{CUSTOM}{field.pk}"
+            if name in self.fields and self.fields[name].has_changed(
+                held.get(field.pk), self[name].data
+            ):
+                self.add_error(name, _("Ara hi ha «%(value)s».") % {"value": text or "—"})
 
     @staticmethod
     def _was_typed(field, value, typed) -> bool:
@@ -434,7 +447,11 @@ class ActivityForm(CustomFieldsMixin, forms.Form):
                 subtype = self.fields["subtype"].clean(self["subtype"].value())
             except ValidationError:
                 pass  # l'error surt al camp
-        held = custom_fields.initial(self.activity, custom_fields.ACTIVITY) if self.activity else {}
+        held = {}
+        if self.activity:
+            seen = custom_fields.version(self.activity, custom_fields.ACTIVITY)  # abans que `held`
+            self.version = seen if typed is None else typed.get("versio", "")
+            held = custom_fields.initial(self.activity, custom_fields.ACTIVITY)
         fields = custom_fields.asked(custom_fields.ACTIVITY, self.chosen_type, subtype)
         self._add_custom(custom_fields.ACTIVITY, fields, held, typed)
 
@@ -508,6 +525,8 @@ class ActivityForm(CustomFieldsMixin, forms.Form):
             data |= {n: v for n, v in NOT_ASKED.items() if n in hidden_fields(self.chosen_type)}
         data["required_specialities"] = list(data.get("required_specialities") or ())
         data["custom"] = _take_custom(data)
+        if self.activity:
+            data["custom_seen"] = self.version
         return data
 
 

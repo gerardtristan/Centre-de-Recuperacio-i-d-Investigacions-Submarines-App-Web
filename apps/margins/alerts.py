@@ -40,6 +40,8 @@ def check_forecast(activity) -> bool:
         return False
     LowMarginAlert.objects.create(activity=activity, margin_cents=margin, threshold_cents=threshold)
     context = {"activity": activity.title, "margin": euros(margin), "threshold": euros(threshold)}
+    if forecast.breakdown["places_if_full"]:  # P-1364: cap ingrés no és segur encara
+        context["margin"] += _(" si s'omple")
     if missing:  # RN-M09-06: un cost que falta es diu, també al correu
         context["margin"] += _(" (falta el cost de %(types)s)") % {"types": ", ".join(missing)}
     sent = set()

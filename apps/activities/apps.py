@@ -123,6 +123,7 @@ class ActivitiesConfig(AppConfig):
                 audit_targets=privacy.audit_targets,
                 audit_reasons=privacy.audit_reasons,
                 describe=privacy.describe,
+                notes=privacy.admin_notes,
             ),
         )
 

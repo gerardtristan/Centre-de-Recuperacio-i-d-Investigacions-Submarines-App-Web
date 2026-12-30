@@ -2,7 +2,9 @@
 
 - **Previst:** inscripcions vives del 02, costos previstos, repartiments de despeses (T-M09-07)
   com a costos reals i el material previst del 03 (ENC-149): el que cadascú té assignat, el que ha
-  dit que necessita o, sense cap inscripció, els obligatoris per les places.
+  dit que necessita o, sense cap inscripció, els obligatoris per les places. Llavors els ingressos
+  són el preu de soci per les places: el marge «si s'omple» (P-1364), que només es veu a la pantalla
+  del marge i a l'avís de marge baix. Cap informe, període ni tauler no suma marges previstos.
 - **Real** (RN-M09-02 a 04): ingressos de la 04 dels càrrecs de les inscripcions i de les classes de
   reforç menys les seves devolucions i retorns (un moviment anul·lat no compta, RN-T25), altres
   ingressos directes, comissions d'aquests cobraments, repartiments i participants del 02
@@ -17,10 +19,15 @@ Lectura: qui el mostra comprova MG6."""
 
 from django.db.models import Count, Q, Sum
 
-from apps.activities import attendance
+from apps.activities import attendance, traits
 from apps.activities.models import Activity, Enrolment, ReinforcementRequest
 from apps.core.models import Charge
-from apps.equipment.costs import ALIVE, activity_material_cost, forecast_material_cost
+from apps.equipment.costs import (
+    ALIVE,
+    activity_material_cost,
+    forecast_material_cost,
+    places_if_full,
+)
 from apps.equipment.models import EquipmentAssignment
 from apps.expenses.allocation import allocated_costs, rental_invoiced
 from apps.expenses.models import OtherIncome
@@ -59,10 +66,14 @@ def activity_margin(activity: Activity, kind: str = calc.FORECAST) -> calc.Margi
     """`margins.activity_margin` (M09-8). Al previst: inscripcions vives, costos previstos per
     categoria, material previst del 03 i, quan n'hi hagi, els altres ingressos directes, els costos
     i les comissions reals. `breakdown["material"]` porta d'on surt el del material i què hi falta
-    (`MaterialForecast`)."""
+    (`MaterialForecast`), i `breakdown["places_if_full"]`, per quantes places es compta «si
+    s'omple» (0 si ja hi ha algú inscrit)."""
     if kind == calc.REAL:
         return calc.compute(real_inputs(activity), calc.REAL)
     income, participants = _live_enrolments(activity)
+    places = places_if_full(activity, participants)
+    if places:
+        income = places * traits.prices(activity)[0]
     _, other_income, commissions = _incomes(activity, activity_movements(activity))
     material = forecast_material_cost(activity)
     margin = calc.compute(
@@ -79,7 +90,7 @@ def activity_margin(activity: Activity, kind: str = calc.FORECAST) -> calc.Margi
         ),
         calc.FORECAST,
     )
-    margin.breakdown["material"] = material
+    margin.breakdown.update(material=material, places_if_full=places)
     return margin
 
 
