@@ -11,7 +11,7 @@ import pyotp
 import pytest
 from playwright.sync_api import expect
 
-from .conftest import TOTP_KEY, login_admin, make_admin
+from .conftest import TOTP_KEY, login_admin, make_admin, menu_entry
 
 pytestmark = pytest.mark.e2e
 
@@ -20,7 +20,7 @@ def test_administrator_assigns_a_role(page, live_server, texts, review):
     make_admin("tresoreria.prova", "treasurer")
     make_admin("bernat.prova", "instructor")
     login_admin(page, live_server.url, texts.login)
-    page.get_by_role("main").get_by_role("link", name="Comptes d'administrador").click()
+    menu_entry(page, "Comptes d'administrador").click()
     page.get_by_role("link", name="Rols de bernat.prova").click()
     expect(page.get_by_role("heading", name="Rols de bernat.prova")).to_be_visible()
     # T-DX-55: sense entrada pròpia (porta el compte a la ruta); el menú marca d'on surt
@@ -52,7 +52,7 @@ def test_administrator_deactivates_their_own_account(page, live_server, texts, r
     # la sessió en curs surt a l'entrada amb l'avís.
     make_admin("bernat.prova", "administrator")
     login_admin(page, live_server.url, texts.login)
-    page.get_by_role("main").get_by_role("link", name="Comptes d'administrador").click()
+    menu_entry(page, "Comptes d'administrador").click()
     page.get_by_role("link", name=f"Rols de {texts.login}").click()
     page.get_by_role("link", name="Desactiva el teu compte").click()
     expect(page.get_by_text("Sortiràs de l'administració en confirmar-ho")).to_be_visible()

@@ -6,10 +6,13 @@
 .inici-logo { justify-self: center; }
 .inici-logo img { display: block; width: 12rem; height: auto; }
 
-.inici-cerca { display: flex; align-items: center; gap: var(--e-3); padding: var(--e-2) var(--e-4); border: var(--v-plena) solid var(--c-linia-forta); border-radius: var(--r-pastilla); background: var(--c-superficie); }
+/* La píndola és el mateix camp (l'anell de focus hi va al voltant); la lupa i la tecla, a sobre */
+.inici-cerca { position: relative; display: grid; align-items: center; }
 .inici-cerca[hidden] { display: none; }
-.inici-cerca:focus-within { outline: var(--v-focus) solid var(--c-focus); outline-offset: 2px; }
-.inici-cerca input { flex: 1; min-width: 0; min-height: var(--tactil); border: 0; background: none; color: var(--c-text); font: inherit; font-size: var(--t-l); outline: none; text-overflow: ellipsis; }
+.inici-cerca input { width: 100%; min-width: 0; box-sizing: border-box; min-height: calc(var(--tactil) + var(--e-4)); padding-block: 0; padding-inline: calc(var(--e-4) + var(--icona) + var(--e-3)) calc(var(--e-8) + var(--e-5)); border: var(--v-plena) solid var(--c-linia-forta); border-radius: var(--r-pastilla); background: var(--c-superficie); color: var(--c-text); font: inherit; font-size: var(--t-l); text-overflow: ellipsis; }
+.inici-cerca input:focus-visible { outline: var(--v-focus) solid var(--c-focus); outline-offset: 2px; }
+.inici-cerca > .icona { position: absolute; inset-inline-start: var(--e-4); pointer-events: none; }
+.inici-cerca kbd { position: absolute; inset-inline-end: var(--e-4); pointer-events: none; }
 .inici-cerca input::-webkit-search-cancel-button { display: none; }
 
 .dreceres h2, .inici section.targeta h2 { margin: 0 0 var(--e-3); font-size: var(--t-2xl); }
@@ -24,7 +27,8 @@
 .dreceres-llista { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 8.5rem), 1fr)); gap: var(--e-4); margin: 0; padding: 0; list-style: none; }
 .dreceres-llista > li { display: grid; min-width: 0; }
 .dreceres-llista > li:has(details[open]) { grid-column: 1 / -1; }
-.dreceres-llista details { display: grid; gap: var(--e-4); align-content: start; }
+.dreceres-llista details { display: grid; align-content: start; }
+.dreceres-llista details[open] { gap: var(--e-4); } /* tancat, el buit afegia alçada a la filera */
 .dreceres-llista summary { list-style: none; cursor: pointer; }
 .dreceres-llista summary::-webkit-details-marker { display: none; }
 .drecera { display: flex; flex-direction: column; align-items: center; gap: var(--e-3); height: 100%; min-height: 9rem; padding: var(--e-4) var(--e-2); border-radius: var(--r-l); background: var(--c-superficie); color: var(--c-text); font-weight: var(--p-semi); text-align: center; text-decoration: none; overflow-wrap: anywhere; }
@@ -46,4 +50,4 @@
 :is(.drecera, .icona-viva-boto):is(:hover, :focus-visible, :active) .icona-viva-full { transform: translateY(-3px); }
 :is(.drecera, .icona-viva-boto):is(:hover, :focus-visible, :active) .icona-viva-fletxa { animation: baixada var(--m-entrada) var(--m-corba); }
 @keyframes baixada { from { transform: translateY(-6px); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (max-width: 599px) { .inici-cerca kbd { display: none; } } /* al mòbil no hi ha teclat */
+@media (max-width: 599px) { .inici-cerca kbd { display: none; } .inici-cerca input { padding-inline-end: var(--e-4); } } /* al mòbil no hi ha teclat */
