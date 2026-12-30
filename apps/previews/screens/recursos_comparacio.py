@@ -55,7 +55,14 @@ CONTEXT = {
             _("Un rectangle tria les fotos, i arrossegades a una carpeta hi van en ventall."),
         ),
         _recurs(
-            "marcador", "Marcador", _("La cinta cau, rebota i es queda; en treure-la, s'enrotlla.")
+            "marcador",
+            "Marcador",
+            _("La cinta cau, rebota i es queda; en treure-la, s'enrotlla."),
+        ),
+        _recurs(
+            "reten",
+            "Retén",
+            _("En proposar, el quadrant s'omple sol i després diu què no hi cap."),
         ),
         _recurs("reflujo", "Reflujo", _("En estrènyer, les peces es recol·loquen.")),
         _recurs("probador", "Probador", _("La miniatura de la plantilla s'obre en gran.")),

@@ -79,6 +79,8 @@ def admin_request(account, *, auth_at=None):
 # l'entrada.
 ON_VALUES = {ENABLED_KINDS: "ENROLMENT"}
 NOTICE_WHEN_OFF = {"administration:invoice_manual"}
+# ENC-171: l'instructor, sense AC7, va de l'entrada directament a la seva pàgina.
+SENDS_TO_OWN = "administration:instructor_availability"
 
 
 # --- Criteri d'acceptació: cap entrada sense el permís ------------------------------------------
@@ -114,6 +116,8 @@ def test_no_menu_entry_without_the_permission_of_its_route(login_as, make_admin,
         response = client.get(reverse(name))
         if reachable and declared.get(REPLACED_BY.get(name)):  # ENC-028: porta a la llista única
             assert response.status_code == 302, name
+        elif reachable and name == SENDS_TO_OWN and response.status_code == 303:
+            assert client.get(response.url).status_code == 200, name
         else:
             assert response.status_code == (200 if reachable else 404), name
     assert set(shown) <= {reverse(name) for name in ENTRY_NAMES}

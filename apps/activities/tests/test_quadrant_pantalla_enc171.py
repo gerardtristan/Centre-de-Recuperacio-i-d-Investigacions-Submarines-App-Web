@@ -29,10 +29,10 @@ def test_the_screen_proposes_says_why_and_saves_nothing(staff, manager, pool, on
     before = AuditEntry.objects.count()
     page = main_of(staff.get(URL).content.decode())
     assert "2 sessions sense instructor" in page and "Proposada" not in page
-    assert "Confirma els canvis</button>" not in page and "No ho ha dit" in page
+    assert "Confirma i avisa</button>" not in page and "No ho ha dit" in page
     page = main_of(staff.get(PROPOSE).content.decode())
     assert "Proposada" in page and "proposta sense desar" in page
-    assert page.count("Confirma els canvis</button>") == 1 and "En falta 1 per cobrir" in page
+    assert page.count("Confirma i avisa</button>") == 2 and "En falta 1 per cobrir" in page
     assert "No han dit si poden:</strong> Oriol Prova." in page
     assert "Fan una altra sessió a la mateixa hora:</strong> Laia Prova." in page
     assert not teachers(one) and not teachers(late)

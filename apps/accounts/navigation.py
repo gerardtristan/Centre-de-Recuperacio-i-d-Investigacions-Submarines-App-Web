@@ -91,6 +91,13 @@ BASE_ROUTES = {
         (("activities.manage", READ),),
         (("activities.attendance.record", READ),),
     ),
+    # ENC-171: la disponibilitat, l'instructor la seva (AC9) i qui gestiona (AC7 amb edició), la de
+    # tothom; el quadrant, només qui gestiona.
+    "administration:instructor_availability": (
+        (("activities.manage", WRITE),),
+        (("activities.attendance.record", READ),),
+    ),
+    "administration:instructor_roster": ((("activities.manage", WRITE),),),
     # ENC-143: com la pantalla de reforç d'un curs (AC11 o AC10b)
     "administration:reinforcements": (
         (("activities.reinforcement.decide", READ),),
@@ -368,6 +375,15 @@ ENTRIES = (
             "administration:session_reassign",
         ),
     ),  # ENC-165
+    (
+        "administration:instructor_availability",
+        _("Disponibilitat"),
+        (
+            "administration:instructor_availability_person",
+            "administration:instructor_availability_remove",
+        ),
+    ),  # ENC-171
+    ("administration:instructor_roster", _("Quadrant"), ()),  # ENC-171
     # ENC-147: els documents de recerca són una pestanya de «Medi ambient», i no una entrada a part.
     (
         "administration:environment_overview",
@@ -805,6 +821,8 @@ GROUPS = (
         (
             "administration:activities",
             "administration:activity_calendar",  # ENC-165
+            "administration:instructor_availability",  # ENC-171
+            "administration:instructor_roster",
             "administration:environment_overview",  # T-DX-213 (P-545)
             "administration:places",
             "administration:leave_requests",  # ENC-076

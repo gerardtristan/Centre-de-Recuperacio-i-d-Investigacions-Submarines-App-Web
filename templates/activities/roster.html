@@ -1,54 +1,45 @@
 {% extends "base_admin.html" %}
 {% load i18n static %}
-{# ENC-171 (b) (RN-M02-74; AC7 amb edició): les sessions de la setmana sense instructor i qui les podria donar. «Proposa» i mirar-lo no desen res; «Confirma els canvis» ho torna a comprovar tot al servidor (`roster.confirm`). Plantilla mínima: la peça (Retén) és de DISSENY. #}
+{# ENC-171 (b) (RN-M02-74; AC7 amb edició; design-system §6.62, Retén): la setmana per instructor. «Proposa» i mirar-lo no desen res; «Confirma i avisa» ho torna a comprovar tot al servidor (`roster.confirm`). #}
 {% block title %}{% translate "Quadrant de la setmana" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
-{% block estils %}<link rel="stylesheet" href="{% static 'css/reasigna.css' %}">{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/reasigna.css' %}"><link rel="stylesheet" href="{% static 'css/reten.css' %}">{% endblock %}
 {% block content %}
+  {% translate "Confirma i avisa" as confirma %}{% translate "Pot" as tot_el_dia %}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Activitats" %} · {% translate "Instructors" %}</p>
     <h1>{% translate "Quadrant de la setmana" %}</h1>
     <p class="text-2">{{ titol }}{% if proposant %} · {% translate "proposta sense desar" %}{% endif %}</p>
     <div class="accions">
-      <a class="boto" href="{{ abans_url }}">{% translate "Setmana anterior" %}</a>
-      <a class="boto" href="{{ avui_url }}">{% translate "Aquesta setmana" %}</a>
-      <a class="boto" href="{{ despres_url }}">{% translate "Setmana següent" %}</a>
+      {% if sense %}<a class="boto{% if not proposant %} boto-principal{% endif %}" href="{{ proposa_url }}">{% if proposant %}{% translate "Torna a proposar" %}{% else %}{% translate "Proposa" %}{% endif %}</a>{% endif %}
+      {% if reassigna %}<button class="boto boto-principal" type="submit" form="reassigna-form">{{ confirma }}</button>{% endif %}
     </div>
   </header>
   {% include "activities/_missatges.html" %}
-  <section class="targeta" aria-labelledby="sense-titol">
-    <h2 id="sense-titol">{% blocktranslate count n=sense|length %}{{ n }} sessió sense instructor{% plural %}{{ n }} sessions sense instructor{% endblocktranslate %}</h2>
-    {% if sense %}
-      <ul>{% for s in sense %}<li><a href="{{ s.url }}">{{ s.data|date:"D d/m" }}, {{ s.hores }}</a>: {{ s.titol }} ({{ s.classe|lower }})</li>{% endfor %}</ul>
-      <div class="accions"><a class="boto{% if not proposant %} boto-principal{% endif %}" href="{{ proposa_url }}">{% if proposant %}{% translate "Torna a proposar" %}{% else %}{% translate "Proposa" %}{% endif %}</a></div>
-    {% else %}
-      <p>{% translate "Aquesta setmana, totes les sessions que falten per fer tenen algú." %}</p>
-    {% endif %}
-  </section>
-  {% if reassigna %}{% include "core/calendari/_reassigna.html" %}{% endif %}
-  {% if falten %}
-    <section class="targeta" aria-labelledby="falten-titol">
-      <h2 id="falten-titol">{% blocktranslate count n=falten|length %}En falta {{ n }} per cobrir{% plural %}En falten {{ n }} per cobrir{% endblocktranslate %}</h2>
-      <p>{% translate "És la millor proposta que s'ha trobat amb el que ha dit cadascú." %}</p>
-      {% for s in falten %}
-        <h3>{{ s.data|date:"D d/m" }}, {{ s.hores }}: {{ s.titol }} ({{ s.classe|lower }})</h3>
-        <ul>
-          {% for r in s.regles %}<li><strong>{{ r.norma }}:</strong> {{ r.qui }}. {{ r.arregla }}</li>
-          {% empty %}<li>{% translate "No hi ha cap instructor. Dona aquest rol a algú." %}</li>{% endfor %}
-        </ul>
-      {% endfor %}
-    </section>
+  <nav class="accions" aria-label="{% translate 'Setmanes' %}">
+    <a class="boto boto-text" href="{{ abans_url }}">{% translate "Setmana anterior" %}</a>
+    <a class="boto boto-text" href="{{ avui_url }}">{% translate "Aquesta setmana" %}</a>
+    <a class="boto boto-text" href="{{ despres_url }}">{% translate "Setmana següent" %}</a>
+  </nav>
+  {% if sense %}
+    <h2 class="reten-resum">{% blocktranslate count n=sense|length %}{{ n }} sessió sense instructor{% plural %}{{ n }} sessions sense instructor{% endblocktranslate %}</h2>
+  {% else %}
+    <p>{% translate "Aquesta setmana, totes les sessions que falten per fer tenen algú." %}</p>
   {% endif %}
-  <div role="region" tabindex="0" aria-label="{% translate 'La setmana de cada instructor' %}">
-    <table class="taula">
-      <caption>{% translate "La setmana de cada instructor" %}</caption>
-      <thead><tr><th scope="col">{% translate "Instructor" %}</th>{% for day in dies %}<th scope="col">{{ day|date:"D d/m" }}</th>{% endfor %}</tr></thead>
+  <div class="targeta reten" role="region" tabindex="0" aria-label="{% translate 'La setmana de cada instructor' %}">
+    <table class="reten-graella">
+      <caption class="visualment-amagat">{% translate "La setmana de cada instructor" %}</caption>
+      <thead><tr><th scope="col"><span class="visualment-amagat">{% translate "Instructor" %}</span></th>{% for day in dies %}<th scope="col">{{ day|date:"D d/m" }}</th>{% endfor %}</tr></thead>
       <tbody>
+        {% if proposant %}{% include "activities/_reten_falta.html" with buits=falten %}{% else %}{% include "activities/_reten_falta.html" with buits=sense %}{% endif %}
         {% for fila in files %}
           <tr>
-            <th scope="row" class="cel-nom"><a href="{{ fila.url }}">{{ fila.nom }}</a></th>
+            <th scope="row"><a class="reten-persona" href="{{ fila.url }}"><span class="reten-avatar" aria-hidden="true">{% for word in fila.nom.split %}{% if forloop.counter <= 2 %}{{ word.0 }}{% endif %}{% endfor %}</span><span class="reten-nom">{{ fila.nom }}</span></a></th>
             {% for dia in fila.dies %}
-              <td data-etiqueta="{{ dia.data|date:'D d/m' }}"><span>{% for s in dia.sessions %}{% if s.proposada %}<strong>{% translate "Proposada" %}: {% endif %}{{ s.classe }} {{ s.hores }}, {{ s.titol }}{% if s.proposada %}</strong>{% endif %}. {% endfor %}<span class="text-2">{{ dia.text }}</span></span></td>
+              <td class="reten-{{ dia.estat }}">
+                {% for s in dia.sessions %}<a class="reten-sessio{% if s.proposada %} es-proposada{% endif %}" href="{{ s.url }}"><strong>{{ s.classe }} · {{ s.hores|slice:":5" }}</strong><span>{{ s.titol }}</span>{% if s.proposada %}<span>{% translate "Proposada" %}</span>{% endif %}</a>{% endfor %}
+                <span class="{% if dia.text == tot_el_dia %}visualment-amagat{% else %}reten-dit{% endif %}">{{ dia.text }}</span>
+              </td>
             {% endfor %}
           </tr>
         {% empty %}
@@ -57,4 +48,21 @@
       </tbody>
     </table>
   </div>
+  {% if falten %}
+    <section aria-labelledby="falten-titol">
+      <h2 id="falten-titol">{% blocktranslate count n=falten|length %}En falta {{ n }} per cobrir{% plural %}En falten {{ n }} per cobrir{% endblocktranslate %}</h2>
+      <p>{% translate "És la millor proposta que s'ha trobat amb el que ha dit cadascú." %}</p>
+      {% for s in falten %}
+        <article class="targeta reten-motiu">
+          <h3>{{ s.data|date:"D d/m" }}, {{ s.hores }}: {{ s.titol }} ({{ s.classe|lower }})</h3>
+          <ul>
+            {% for r in s.regles %}<li><strong>{{ r.norma }}:</strong> {{ r.qui }}. {{ r.arregla }}</li>
+            {% empty %}<li>{% translate "No hi ha cap instructor. Dona aquest rol a algú." %}</li>{% endfor %}
+          </ul>
+          <a class="boto boto-petit" href="{{ s.url }}">{% translate "Obre el dia al calendari" %}<span class="visualment-amagat">: {{ s.titol }}</span></a>
+        </article>
+      {% endfor %}
+    </section>
+  {% endif %}
+  {% if reassigna %}{% include "core/calendari/_reassigna.html" with form_id="reassigna-form" etiqueta_confirma=confirma %}{% endif %}
 {% endblock %}

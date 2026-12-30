@@ -1647,6 +1647,8 @@ MAP = {
         "apps/activities/views/roster.py",
         "templates/activities/roster.html",
         "templates/core/calendari/_reassigna.html",
+        "static/css/reten.css",
+        "templates/activities/_reten_falta.html",
     ),
     "test_fotos_dx257.py": (
         "templates/previews/fotos.html",

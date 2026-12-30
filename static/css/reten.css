@@ -1,0 +1,42 @@
+/* Retén (ENC-171; design-system §6.62): el quadrant de la setmana dels instructors. Files per
+   persona, «Falta algú» a dalt; el que no hi pot anar, ratllat; la proposta s'omple sola, d'una en
+   una, i després surt què no hi cap. Només tokens. */
+.reten { position: relative; overflow-x: auto; padding: var(--e-3); }
+.reten-graella { inline-size: 100%; min-inline-size: 52rem; border-collapse: separate; border-spacing: var(--e-2); }
+.reten-graella th { text-align: start; font-size: var(--t-s); vertical-align: middle; }
+.reten-graella thead th { padding: var(--e-1) var(--e-2); }
+.reten-graella tbody th { position: sticky; inset-inline-start: 0; z-index: 1; background: var(--c-superficie); min-inline-size: 8rem; max-inline-size: 12rem; }
+.reten-persona { display: flex; align-items: center; gap: var(--e-2); text-decoration: none; }
+.reten-nom { text-decoration: underline; }
+.reten-resum { font-size: var(--t-m); }
+.reten-avatar { display: grid; place-items: center; flex: none; inline-size: var(--e-6); block-size: var(--e-6); border-radius: 50%; background: var(--c-pindola); font-size: var(--t-xs); font-weight: 700; }
+.reten-graella td { vertical-align: top; min-inline-size: 6rem; block-size: var(--e-8); padding: var(--e-1); border-radius: var(--r-m); background: var(--c-fons); }
+.reten-graella td.reten-cannot, .reten-graella td.reten-unsaid { background: repeating-linear-gradient(135deg, var(--c-fons) 0 var(--e-2), color-mix(in oklab, var(--c-linia) 55%, var(--c-fons)) var(--e-2) var(--e-3)); }
+.reten-dit { display: block; padding: var(--e-1); font-size: var(--t-xs); color: var(--c-text-2); }
+.reten-sessio { display: grid; gap: var(--e-1); margin-block-end: var(--e-1); padding: var(--e-2); border: var(--v-fina) solid transparent; border-radius: var(--r-s); background: var(--c-ok-fons); color: var(--c-ok-text); font-size: var(--t-xs); text-decoration: none; overflow-wrap: anywhere; }
+.reten-sessio strong { font-size: var(--t-s); }
+.reten-sessio.es-proposada { border: var(--v-plena) dashed currentColor; animation: reten-omple var(--m-entrada) var(--m-corba-molla) backwards; animation-delay: calc(var(--m-escalonat) * 4 * (var(--reten-fila, 0) + var(--reten-dia, 0))); }
+.reten-sessio.es-falta { background: var(--c-error-fons); color: var(--c-error-text); }
+@keyframes reten-omple { from { opacity: 0; transform: scale(.8); } }
+/* L'ordre en què s'omple: d'esquerra a dreta i de dalt a baix. */
+.reten-graella tbody tr:nth-child(3) { --reten-fila: 1; }
+.reten-graella tbody tr:nth-child(4) { --reten-fila: 2; }
+.reten-graella tbody tr:nth-child(5) { --reten-fila: 3; }
+.reten-graella tbody tr:nth-child(n+6) { --reten-fila: 4; }
+.reten-graella td:nth-of-type(2) { --reten-dia: 1; }
+.reten-graella td:nth-of-type(3) { --reten-dia: 2; }
+.reten-graella td:nth-of-type(4) { --reten-dia: 3; }
+.reten-graella td:nth-of-type(5) { --reten-dia: 4; }
+.reten-graella td:nth-of-type(6) { --reten-dia: 5; }
+.reten-graella td:nth-of-type(7) { --reten-dia: 6; }
+/* El que no hi cap, i què ho arreglaria: surt quan la graella ja s'ha omplert. */
+.reten-motiu { border-inline-start: var(--v-activa) solid var(--c-error); animation: reten-omple var(--m-gir) var(--m-corba) backwards; animation-delay: calc(var(--m-escalonat) * 16); }
+.reten-motiu h3 { margin: 0 0 var(--e-2); font-size: var(--t-m); }
+.reten-motiu ul { margin: 0 0 var(--e-3); padding-inline-start: var(--e-5); }
+/* Al mòbil, la columna dels noms, estreta: sense l'avatar i el nom en dues línies. */
+@media (max-width: 599px) { .reten-avatar { display: none; } .reten-graella tbody th { min-inline-size: 5rem; max-inline-size: 6rem; } }
+/* La mostra de la comparació: la casella «Proposa» fa sortir la proposta. */
+.reten-mostra { overflow-x: auto; min-inline-size: 0; }
+.reten-mostra .reten-graella { min-inline-size: 0; border-spacing: var(--e-1); }
+.reten-mostra .reten-graella tbody th, .reten-mostra .reten-graella td { min-inline-size: 0; max-inline-size: none; }
+.reten-mostra:not(:has(input:checked)) .es-proposada, .reten-mostra:not(:has(input:checked)) .reten-motiu { display: none; }
