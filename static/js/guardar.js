@@ -77,7 +77,10 @@
         delete form.dataset.enviant;
         pinta(form, guardada, true);
       })
-      .catch(function () { form.submit(); });
+      .catch(function () {
+        delete form.dataset.enviant; // si es torna enrere, el botó ha de continuar viu
+        form.submit();
+      });
   });
 
   // En entrar amb el compte personal: les del navegador passen al compte i, només amb el 204, s'esborren.
