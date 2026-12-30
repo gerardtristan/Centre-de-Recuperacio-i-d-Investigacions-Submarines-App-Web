@@ -1,0 +1,23 @@
+{% extends "base_admin.html" %}
+{% load i18n static %}
+{# ENC-178 (RN-M07-29, RN-M02-23 i 68): les fotos d'una activitat, només per mirar. Una d'interna no s'ensenya en miniatura: s'obre amb la vista de fitxers, que en deixa registre. #}
+{% block title %}{{ activity.title }} · C.R.I.S.{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/fototeca.css' %}">{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio"><a href="{% url 'administration:website_library_activities' %}">{% translate "Fotos d'activitats" %}</a></p>
+    <h1>{{ activity.title }}</h1>
+    <p class="text-2">{% translate "Aquí només es miren. Es pugen, es canvien i es retiren des de l'activitat." %}</p>
+  </header>
+  <ul class="fototeca-graella" aria-label="{% translate "Fotos de l'activitat" %}">
+    {% for photo, people, uses in photos %}
+      <li class="fototeca-foto">
+        <span class="fototeca-imatge {% cycle 'fotos-to-1' 'fotos-to-2' 'fotos-to-3' 'fotos-to-4' %}" aria-hidden="true">{% if photo.ref %}<img src="{% url 'administration:website_photo' photo.ref %}" alt="" loading="lazy" decoding="async">{% endif %}</span>
+        {% if photo.file %}<a href="{% url 'administration:private_file' photo.file %}">{{ photo.name }}</a>{% else %}<span>{{ photo.name }}</span>{% endif %}
+        {% include "website/admin/_library_state.html" with ok=photo.publishable %}
+        <span class="fototeca-nom">{% if photo.comment %}{% translate "D'un comentari: només interna" %}{% else %}{{ people }}{% endif %}</span>
+        {% for use in uses %}<span class="fototeca-nom">{% if use.url %}<a href="{{ use.url }}">{{ use.label }}</a>{% else %}{{ use.label }}{% endif %}{% if use.public %} · {% translate "publicada" %}{% endif %}</span>{% endfor %}
+      </li>
+    {% empty %}<li>{% translate "Ara no hi ha cap foto que puguis veure." %}</li>{% endfor %}
+  </ul>
+{% endblock %}

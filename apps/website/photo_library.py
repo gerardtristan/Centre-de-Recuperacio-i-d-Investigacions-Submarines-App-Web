@@ -6,9 +6,11 @@ es poden publicar.
 web: ho fan, cada cop, `MediaAsset.publishable` i les funcions de `media`."""
 
 from django.contrib.postgres.aggregates import StringAgg
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import Http404
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 from apps.activities.permissions import MANAGE
 from apps.core import audit
@@ -17,8 +19,12 @@ from apps.core.permissions import has_perm
 
 from . import media, news, pages
 from .models import MediaAsset, MediaFolder, MediaTag
+from .photo_uses import uses
 
 PICKERS = (pages.PERMISSION, news.PERMISSION, MANAGE)  # WP1a, WP2 i AC7: trien, res més
+IN_USE = gettext_lazy(
+    "Aquesta foto es fa servir. Mira on i marca la casella per confirmar que la vols retirar."
+)
 
 
 def can_manage(account) -> bool:
@@ -92,6 +98,14 @@ def _set_tags(asset, names) -> None:
         MediaTag.objects.get_or_create(name__iexact=name, defaults={"name": name})[0]
         for name in names
     )
+
+
+def retire(asset: MediaAsset, *, actor, reason: str, confirmed: bool) -> MediaAsset:
+    """Una foto que es fa servir no es retira sense confirmar-ho (`in_use`)."""
+    media.require(actor)
+    if not confirmed and uses([str(asset.key)], actor)[str(asset.key)]:
+        raise ValidationError(IN_USE, code="in_use")
+    return media.retire(asset, actor=actor, reason=reason)
 
 
 def save_folder(folder: MediaFolder | None, name: str, *, actor) -> MediaFolder:

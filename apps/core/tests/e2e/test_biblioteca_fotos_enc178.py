@@ -1,5 +1,5 @@
 """La biblioteca de fotos al navegador (ENC-178; RN-M07-29), sense JavaScript propi: pujar,
-cercar i canviar una foto. Sense entrada de menú (DISSENY):
+canviar i retirar una foto. Sense entrada de menú (DISSENY):
 s'hi va per l'adreça. A 1280, 390 i 320 px. Dades i imatges inventades."""
 
 import io
@@ -9,7 +9,8 @@ from django.urls import reverse
 from PIL import Image
 from playwright.sync_api import expect
 
-from apps.website import media
+from apps.website import media, pages
+from apps.website.models import MediaAsset
 
 from .conftest import login_admin, make_admin
 
@@ -51,7 +52,7 @@ def photo(admin, alt_text, colour, **details):
                              shows_people=data.pop("shows_people", False), **data)  # fmt: skip
 
 
-def test_upload_find_and_change_a_photo(page, live_server, admin, shot):
+def test_upload_find_change_and_retire_a_photo(page, live_server, admin, shot, page_checks):
     opened(page, live_server)
     expect(page.get_by_text("Encara no hi ha cap foto.")).to_be_visible()
     page.get_by_role("link", name="Carpeta nova").click()
@@ -73,6 +74,10 @@ def test_upload_find_and_change_a_photo(page, live_server, admin, shot):
     page.get_by_label("Permís d'ús").fill("Cedida al club")
     page.get_by_role("button", name="Desa", exact=True).click()
     expect(page.locator(".estat-ok")).to_have_text("✓ Es pot publicar")
+    found = pages.save_page(None, actor=admin, slug="inventada", title="Pàgina inventada")[0]
+    pages.save_draft(found, [{"kind": "image", "media": str(MediaAsset.objects.get().key)}], admin)
+    page.reload()
+    expect(page.get_by_role("link", name="Pàgina «Pàgina inventada»")).to_be_visible()
     shot("fitxa-de-la-foto")
 
     photo(admin, "Un grup al port", (150, 90, 40), shows_people=True)
@@ -81,4 +86,16 @@ def test_upload_find_and_change_a_photo(page, live_server, admin, shot):
     page.get_by_role("button", name="Filtra").click()
     expect(page.locator("#llistat-resum")).to_have_text("1 foto")
     assert "estiu" not in page.url.lower()
-    shot("biblioteca-cercada")
+    page.get_by_role("link", name="Una barca blava").click()
+    page.locator("summary", has_text="Retira la foto").click()
+    page.get_by_label("Motiu de la retirada").fill("Ho demana l'autora")
+    shot("retira-una-foto-en-us")
+    key = MediaAsset.objects.get(alt_text="Una barca blava").key
+    page_checks.expect(400, reverse("administration:website_library_retire", args=[key]))
+    page.get_by_role("button", name="Retira la foto").click()
+    expect(page.locator("#retira-confirmed_error")).to_contain_text("es fa servir")
+    page.get_by_label("Motiu de la retirada").fill("Ho demana l'autora")
+    page.get_by_label("Sé on surt i la vull retirar igualment").check()
+    page.get_by_role("button", name="Retira la foto").click()
+    expect(page.get_by_text("Foto retirada")).to_be_visible()
+    shot("biblioteca")

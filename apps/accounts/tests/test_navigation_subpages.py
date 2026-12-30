@@ -56,8 +56,11 @@ STANDALONE = {
     "administration:website_library",
     "administration:website_library_add",
     "administration:website_library_photo",
+    "administration:website_library_retire",
     "administration:website_library_folder_add",
     "administration:website_library_folder",
+    "administration:website_library_activities",
+    "administration:website_library_activity",
     "administration:cluber_undo",  # ENC-001, només POST, des de la prova de Cluber
     "administration:certification_import_undo",  # T-M02-31, només POST, des de la importació
     "administration:physical_card_delivered",  # T-DX-227b, només POST, des de la llista

@@ -19,6 +19,7 @@
         {% for value, name, total in folders %}
           <li><a class="fototeca-carpeta" href="{{ request.path }}{% if value %}?carpeta={{ value }}{% endif %}"{% if value == folder %} aria-current="true"{% endif %}><span class="fototeca-icona" aria-hidden="true"></span>{{ name }} <span class="fototeca-n">{{ total }}</span></a></li>
         {% endfor %}
+        <li><a class="fototeca-carpeta" href="{% url 'administration:website_library_activities' %}"><span class="fototeca-icona" aria-hidden="true"></span>{% translate "Fotos d'activitats" %}</a></li>
       </ul>
       {% if can_manage and folder and folder != "cap" %}<a href="{% url 'administration:website_library_folder' folder %}">{% translate "Canvia o esborra aquesta carpeta" %}</a>{% endif %}
     </nav>
@@ -30,6 +31,7 @@
             <a href="{% url 'administration:website_library_photo' photo.key %}">{{ photo.alt_text }}</a>
             {% include "website/admin/_library_state.html" with ok=photo.publishable %}
             <span class="fototeca-nom">{{ photo.people }}</span>
+            <span class="fototeca-nom">{% if photo.uses %}{% blocktranslate count n=photo.uses|length %}Es fa servir en {{ n }} lloc{% plural %}Es fa servir en {{ n }} llocs{% endblocktranslate %}{% else %}{% translate "Encara no es fa servir" %}{% endif %}</span>
           </li>
         {% empty %}
           <li>{% if listing.filtered %}{% translate "Cap foto amb aquests filtres." %}{% else %}{% translate "Encara no hi ha cap foto." %}{% endif %}</li>

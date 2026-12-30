@@ -830,6 +830,7 @@ MAP = {
         "apps/website/photo_*.py",
         "apps/website/media.py",
         "apps/website/admin_urls.py",
+        "apps/activities/photo_folders.py",
         "templates/website/admin/library*.html",
         "templates/website/admin/_library_*.html",
     ),

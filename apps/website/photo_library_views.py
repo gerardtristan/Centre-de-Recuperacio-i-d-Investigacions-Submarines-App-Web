@@ -1,6 +1,6 @@
 """La biblioteca de fotos a l'administració (ENC-178; RN-M07-29): el llistat amb carpetes, etiquetes
 i cercador (el text va per POST i no queda a l'adreça ni als registres), la fitxa de cada foto, i
-pujar i canviar. Els permisos i les regles, als serveis (`photo_library` i `media`)."""
+pujar, canviar i retirar. Els permisos i les regles, als serveis (`photo_library` i `media`)."""
 
 from django import forms
 from django.contrib import messages
@@ -11,7 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
 from apps.core.listing import Listing, ListingForm
 from apps.core.permissions import permission_required
@@ -20,6 +20,7 @@ from . import media
 from . import photo_library as library
 from .editor_forms import PhotoForm
 from .models import MediaFolder, MediaTag
+from .photo_uses import uses
 
 LIST = "administration:website_library"
 NO_FOLDER = "cap"
@@ -87,6 +88,13 @@ class LibraryPhotoForm(PhotoForm):
         return data
 
 
+class RetireForm(forms.Form):
+    reason = forms.CharField(label=gettext_lazy("Motiu de la retirada"), max_length=300)
+    confirmed = forms.BooleanField(
+        label=gettext_lazy("Sé on surt i la vull retirar igualment"), required=False
+    )
+
+
 class FolderForm(forms.Form):
     name = forms.CharField(
         label=gettext_lazy("Nom de la carpeta"),
@@ -112,8 +120,9 @@ def library_view(request):
         request, form, found.select_related("folder").prefetch_related("tags"),
         orders={"data": ["uploaded_at"], "nom": ["alt_text"]}, default="-data",
     )  # fmt: skip
+    places = uses([str(photo.key) for photo in listing.page], request.user)
     for photo in listing.page:
-        photo.people = library.people_text(photo)
+        photo.people, photo.uses = library.people_text(photo), places[str(photo.key)]
     counts = dict(photos.order_by().values_list("folder").annotate(n=Count("pk")))
     context = {
         "folders": [(value, label, sum(counts.values()) if value == "" else
@@ -142,12 +151,14 @@ def add_view(request):
     return render(request, "website/admin/library_add.html", {"form": form})
 
 
-def _photo_page(request, photo, *, form=None, status=200):
+def _photo_page(request, photo, *, form=None, retire_form=None, status=200):
     manage = library.can_manage(request.user)
     context = {
         "photo": photo,
         "people": library.people_text(photo),
+        "uses": uses([str(photo.key)], request.user)[str(photo.key)],
         "form": (form or LibraryPhotoForm(asset=photo)) if manage else None,
+        "retire_form": retire_form or RetireForm(auto_id="retira-%s"),
     }
     return render(request, "website/admin/library_photo.html", context, status=status)
 
@@ -169,6 +180,24 @@ def photo_view(request, key):
     if before and not photo.publishable:
         messages.warning(request, _("Ara no es pot publicar: ja no es veu enlloc de la web."))
     return redirect("administration:website_library_photo", photo.key)
+
+
+@never_cache
+@require_POST
+@permission_required(media.PERMISSION, write=True)
+def retire_view(request, key):
+    photo = get_object_or_404(library.visible(request.user), key=key)
+    form = RetireForm(request.POST, auto_id="retira-%s")
+    if form.is_valid():
+        try:
+            library.retire(photo, actor=request.user, **form.cleaned_data)
+        except ValidationError as error:
+            field = "confirmed" if error.code == "in_use" else None
+            form.add_error(field, error.messages)
+        else:
+            messages.success(request, _("Foto retirada: ja no es veu enlloc de la web."))
+            return redirect(LIST)
+    return _photo_page(request, photo, retire_form=form, status=400)
 
 
 @never_cache
