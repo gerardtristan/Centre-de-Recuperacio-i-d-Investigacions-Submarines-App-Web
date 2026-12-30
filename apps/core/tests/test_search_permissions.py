@@ -1,0 +1,287 @@
+"""ENC-153 (RN-M01-110; decisions 134 i 140): la prova que mana. Cada font de la cerca global, amb
+un compte sense permís: no en treu res i ni tan sols se li pregunta. Una font nova sense cas aquí
+fa fallar la prova. A part: qui hi entra, el límit i que el text no queda enlloc. Només dades
+inventades."""
+
+import importlib
+import logging
+from dataclasses import replace
+from datetime import timedelta
+
+import pytest
+from django.apps import apps as django_apps
+from django.contrib.sessions.models import Session
+from django.core.exceptions import ImproperlyConfigured, ValidationError
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
+from django.urls import reverse
+
+from apps.accounts.models import EmailLinkRequest
+from apps.accounts.security import AREA_PERSONAL
+from apps.core import business_settings, permissions, search
+from apps.core.models import (
+    AuditEntry,
+    PermissionMatrixVersion,
+    Role,
+    RolePermission,
+    Setting,
+)
+from apps.core.tests.test_guest_links import admin_client
+
+pytestmark = pytest.mark.django_db
+R = Role.Code
+URL = reverse("administration:search")
+UNIQUE_TEXT = "Zirconi Inventat"  # un text que no és enlloc més
+
+# Un cas per font registrada: el text que hi troba alguna cosa i el permís que l'obre.
+CASES = {
+    "screens": ("moviments", "treasury.view"),
+    "settings": ("cerques per minut", "settings.section.core"),
+}
+
+
+def give(role, *codes):
+    """Un rol amb només aquests permisos."""
+    RolePermission.objects.filter(role__code=role).delete()
+    for code in codes:
+        RolePermission.objects.create(
+            role=Role.objects.get(code=role), permission_code=code, scope="all"
+        )
+
+
+@pytest.fixture
+def spy(monkeypatch):
+    """Quines fonts s'han consultat."""
+    asked = []
+    for key, source in list(search._SOURCES.items()):
+
+        def find(*args, source=source):
+            asked.append(source.key)
+            return source.find(*args)
+
+        monkeypatch.setitem(search._SOURCES, key, replace(source, find=find))
+    return asked
+
+
+def results(client, text):
+    response = client.post(URL, {"q": text})
+    assert response.status_code == 200
+    return [result for group in response.context["groups"] for result in group["results"]]
+
+
+def group_of(client, key, text):
+    label = search._SOURCES[key].label
+    groups = client.post(URL, {"q": text}).context["groups"]
+    return next((group for group in groups if group["label"] == label), None)
+
+
+# --- Cada font, amb permís i sense ----------------------------------------------------------------
+
+
+def test_every_source_has_its_case():
+    assert set(CASES) == {source.key for source in search.sources()}
+
+
+@pytest.mark.parametrize("key", CASES)
+def test_a_source_only_answers_with_its_permission(key, make_admin, spy):
+    text, code = CASES[key]
+    account = make_admin(R.SHOP_MANAGER)
+    client = admin_client(account)
+
+    give(R.SHOP_MANAGER)  # cap permís: cap resultat i cap font consultada
+    assert results(client, text) == [] and spy == []
+
+    give(R.SHOP_MANAGER, code)
+    assert group_of(client, key, text)["results"] and key in spy
+
+    spy.clear()
+    give(R.SHOP_MANAGER)
+    assert results(client, text) == [] and spy == []
+
+
+@pytest.mark.parametrize("key", CASES)
+def test_an_account_without_any_role_gets_nothing(key, make_admin, spy):
+    assert results(admin_client(make_admin()), CASES[key][0]) == [] and spy == []
+
+
+def test_a_source_must_say_which_permission_it_needs():
+    for needs in ((), ((),)):
+        with pytest.raises(ImproperlyConfigured):
+            search.register(replace(search._SOURCES["settings"], needs=needs))
+
+
+def test_only_the_screens_of_the_menu_and_the_sections_of_the_account(make_admin):
+    give(R.SHOP_MANAGER, "treasury.view", "settings.section.core")
+    client = admin_client(make_admin(R.SHOP_MANAGER))
+    assert not [r for r in results(client, "llistat de socis")]
+    assert not [r for r in results(client, "recordatoris de quota")]  # de l'apartat «Socis»
+    assert results(admin_client(make_admin(R.ADMINISTRATOR)), "recordatoris de quota")
+
+
+def test_a_screen_behind_a_switch_only_shows_when_it_is_on(make_admin):
+    admin = make_admin(R.ADMINISTRATOR)
+    client = admin_client(admin)
+    assert not business_settings.get("website.newsletter_enabled")
+    assert reverse("administration:website_newsletters") not in [
+        r.url for r in results(client, "butlletí")
+    ]
+
+
+# --- Qui hi entra i com ---------------------------------------------------------------------------
+
+
+def test_only_by_post_with_csrf_and_an_administration_session(
+    client, make_admin, login_as, personal_account
+):
+    assert client.post(URL, {"q": "moviments"}).status_code == 302  # sense sessió, a l'entrada
+    member = login_as(personal_account, AREA_PERSONAL).post(URL, {"q": "moviments"})
+    assert member.status_code in (302, 401) and b"Moviments" not in member.content
+    admin = admin_client(make_admin(R.ADMINISTRATOR))
+    assert admin.get(URL, {"q": "moviments"}).status_code == 405
+    assert "no-store" in admin.post(URL, {"q": "moviments"})["Cache-Control"]
+    admin.handler.enforce_csrf_checks = True
+    assert admin.post(URL, {"q": "moviments"}).status_code == 403
+
+
+def test_a_short_text_does_not_search_and_a_long_one_is_cut(make_admin, spy):
+    client = admin_client(make_admin(R.ADMINISTRATOR))
+    for text in ("", " ", "m", " m "):
+        response = client.post(URL, {"q": text})
+        assert response.context["groups"] == [] and not response.context["searched"]
+    assert spy == []
+    response = client.post(URL, {"q": "\x00" + "moviments" + " " * 91 + "zzz"})
+    assert response.context["searched"] and response.context["groups"]  # «zzz» passa dels 100
+    assert client.post(URL, {"q": ", ,"}).context["groups"] == []
+
+
+def test_accents_capitals_and_order_do_not_matter(make_admin):
+    client = admin_client(make_admin(R.ADMINISTRATOR))
+    titles = [r.title for r in results(client, "SOCIS llistat")]
+    assert titles == ["Llistat de socis"]
+    assert "Homologacions" in [r.title for r in results(client, "homologàcions")]
+
+
+def test_the_name_goes_first_and_the_number_of_results_is_a_setting(make_admin):
+    admin = make_admin(R.ADMINISTRATOR)
+    client = admin_client(admin)
+    group = group_of(client, "settings", "textos dels correus")
+    assert len(group["results"]) == 5  # VC-90
+    assert group["more"]["url"] == reverse("administration:settings")
+    business_settings.change("core.search_results_per_group", 3, admin)
+    assert len(group_of(client, "settings", "textos dels correus")["results"]) == 3
+    screens = group_of(client, "screens", "despeses")
+    assert "more" not in screens and screens["results"][0].title.startswith("Despes")
+
+
+# --- El límit (VC-89) i la migració dels dos ajustos ----------------------------------------------
+
+
+def test_the_limit_counts_by_account_and_keeps_no_text(make_admin):
+    admin, other = make_admin(R.ADMINISTRATOR), make_admin(R.ADMINISTRATOR)
+    business_settings.change("core.search_per_minute", 5, admin)
+    client = admin_client(admin)
+    assert [client.post(URL, {"q": UNIQUE_TEXT}).status_code for _ in range(6)] == [200] * 5 + [429]
+    refused = client.post(URL, {"q": UNIQUE_TEXT})
+    assert "Massa cerques seguides" in refused.content.decode()
+    assert UNIQUE_TEXT not in refused.content.decode()
+    assert admin_client(other).post(URL, {"q": UNIQUE_TEXT}).status_code == 200
+    rows = EmailLinkRequest.objects.filter(purpose="search")
+    assert rows.count() == 6 and not rows.exclude(ip_address=None).exists()  # els refusats, no
+    rows.update(created_at=rows.first().created_at - timedelta(minutes=1))
+    assert client.post(URL, {"q": UNIQUE_TEXT}).status_code == 200
+
+
+def test_the_two_settings_are_for_the_administrator_and_the_migration_can_be_undone(make_admin):
+    migration = importlib.import_module("apps.core.migrations.0148_global_search_settings")
+    admin, board = make_admin(R.ADMINISTRATOR), make_admin(R.BOARD)
+    for key, (initial, low, high) in migration.SETTINGS.items():
+        setting = Setting.objects.get(key=key)
+        assert business_settings.get(key) == initial
+        assert business_settings.can_edit(admin, setting)
+        assert not business_settings.can_edit(board, setting)
+        for wrong in (low - 1, high + 1):
+            with pytest.raises(ValidationError):
+                business_settings.change(key, wrong, admin)
+
+    def state():
+        return (
+            Setting.objects.filter(key__in=migration.SETTINGS).count(),
+            RolePermission.objects.filter(permission_code__in=migration.CODES).count(),
+            PermissionMatrixVersion.objects.filter(note=migration.NOTE).count(),
+        )
+
+    assert state() == (2, 2, 1)
+    migration.unload(django_apps, None)
+    assert state() == (0, 0, 0)
+    migration.load(django_apps, None)
+    assert state() == (2, 2, 1)
+
+
+# --- El text no queda enlloc ----------------------------------------------------------------------
+
+
+@pytest.fixture
+def every_log(monkeypatch):
+    """Tot el que escriu qualsevol `logging`, encara que no arribi a l'arrel."""
+    lines = []
+    monkeypatch.setattr(
+        logging.Logger,
+        "handle",
+        lambda self, record: lines.append(logging.Formatter().format(record)),
+    )
+    return lines
+
+
+def test_the_text_is_in_no_log_no_audit_no_session_no_table(make_admin, every_log, settings):
+    client = admin_client(make_admin(R.ADMINISTRATOR))
+    entries = AuditEntry.objects.count()
+    settings.DEBUG = False
+    with CaptureQueriesContext(
+        connection,
+    ) as queries:
+        response = client.post(URL, {"q": UNIQUE_TEXT})
+        client.get(URL)  # 405, que Django escriu al registre
+    assert response.status_code == 200 and UNIQUE_TEXT not in str(response.headers)
+    written = " ".join([*every_log, *(query["sql"] for query in queries)]).casefold()
+    assert "zirconi" not in written  # ni a cap consulta: el PostgreSQL no el veu
+    assert AuditEntry.objects.count() == entries
+    assert not any("irconi" in str(s.get_decoded()) for s in Session.objects.all())
+
+
+def test_a_failing_source_says_which_one_and_never_the_text(make_admin, every_log, monkeypatch):
+    """Un error de la base de dades cita la consulta: el text no pot arribar als registres ni al
+    seguiment d'errors."""
+
+    def find(account, granted, words, limit):
+        raise ValueError(f"LINE 1: … LIKE '%{words}%'")
+
+    broken = replace(search._SOURCES["screens"], find=find)
+    monkeypatch.setitem(search._SOURCES, "screens", broken)
+    client = admin_client(make_admin(R.ADMINISTRATOR))
+    client.raise_request_exception = False
+    response = client.post(URL, {"q": UNIQUE_TEXT})
+    assert response.status_code == 500
+    log = "\n".join(every_log)
+    assert "screens" in log and "ValueError" in log and "test_search_permissions.py" in log
+    assert "irconi" not in log and "irconi" not in response.content.decode()
+
+
+def test_the_error_tracker_gets_no_text(make_admin):
+    """Com ho llegeix l'SDK: la cadena d'excepcions s'atura a `SearchError`."""
+    from sentry_sdk.utils import event_from_exception
+
+    def find(account, granted, words, limit):
+        raise ValueError(f"LIKE '%{words}%'")
+
+    admin = make_admin(R.ADMINISTRATOR)
+    source = replace(search._SOURCES["screens"], find=find)
+    with pytest.raises(search.SearchError) as caught:
+        search._ask(source, admin, permissions.effective_permissions(admin), ["zirconi"], 5)
+    options = {
+        "include_local_variables": False,  # com a producció
+        "include_source_context": False,  # aquí, el codi de la prova porta el text
+        "max_value_length": 1024,
+        "custom_repr": None,
+    }
+    event, _hint = event_from_exception(caught.value, client_options=options)
+    assert len(event["exception"]["values"]) == 1 and "zirconi" not in str(event)

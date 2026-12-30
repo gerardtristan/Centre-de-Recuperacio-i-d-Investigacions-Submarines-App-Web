@@ -91,7 +91,7 @@ Requisits PWA: HTTPS, manifest, service worker, carnet i llista d'assistència d
 ### E. Observabilitat
 | ID | Requisit | Com s'aplica al C.R.I.S. | Com es comprova | Porta |
 |---|---|---|---|---|
-| E1 | Registres | Estructurats, sense contrasenyes ni dades personals innecessàries | Revisió d'exemples | 2 |
+| E1 | Registres | Estructurats, sense contrasenyes ni dades personals innecessàries. PostgreSQL no escriu cap consulta, perquè porten el text que es busca i dades de persones: `log_statement=none`, `log_min_duration_statement=-1` i `log_min_error_statement=panic` (el valor per defecte, `error`, hi escriu la consulta que falla). Les consultes lentes (E5) es miren amb `pg_stat_statements`, que no en desa els valors (RN-M01-110) | Revisió d'exemples i `SHOW` dels tres valors a la base de producció | 2 |
 | E2 | Seguiment d'errors | Avís amb la traça cada vegada que hi ha un error en producció | Error provocat a staging | 2 |
 | E3 | Monitoratge de disponibilitat | Comprovació externa cada pocs minuts de la web i del carnet | Alerta quan cau | 3 · N1: web i API del flux de mandat · N2: carnet |
 | E4 | Alertes | Qui rep què: errors, caiguda, còpia fallida, certificat a punt de caducar, despesa | Simulacre | 3 · N1: caiguda, errors, certificat, còpia fallida · N2: la resta (despesa) |

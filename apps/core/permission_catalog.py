@@ -228,6 +228,20 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.core",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
+    _perm(  # ENC-153 (decisió 134; VC-89), `core/0148`, com el de sota
+        "settings.edit.core.search_per_minute",
+        "AJ00-4",
+        _("Cerca global: màxim de cerques per compte i per minut"),
+        requires=("settings.section.core",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
+    _perm(  # VC-90
+        "settings.edit.core.search_results_per_group",
+        "AJ00-5",
+        _("Cerca global: màxim de resultats de cada grup"),
+        requires=("settings.section.core",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
     # ENC-170 (decisió 134; VC-81), `core/0136`: els festius els hi posa la secretaria.
     _perm(
         "settings.section.calendar",

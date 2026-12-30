@@ -211,7 +211,7 @@ def test_treasurer_matches_a_line_by_hand(page, live_server, transactional_db, r
     expect(page.get_by_role("heading", name="Casa la línia a mà")).to_be_visible()
     search = " ".join(transfer_reference(quota) for quota in quotes)
     page.get_by_label("Referències de transferència o números de soci").fill(search)
-    page.get_by_role("button", name="Cerca").click()
+    page.get_by_role("button", name="Cerca", exact=True).click()
     page.get_by_label("Laia Prova Inventada").check()
     page.get_by_label("Pau Prova Inventada").check()
     review("casa-a-ma-cerca")

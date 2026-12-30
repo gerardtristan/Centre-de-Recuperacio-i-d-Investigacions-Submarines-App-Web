@@ -18,7 +18,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 
 from django.conf import settings
-from django.db import connection
+from django.db import connection, transaction
 from django.utils import timezone
 
 from .models import EmailLinkRequest, login_fingerprint
@@ -202,6 +202,25 @@ def guest_link_request_allowed(accepted: EmailLinkRequest, email: str) -> bool:
     """Dins de la mateixa transacció: es pot enviar a aquesta adreça? Si sí, la petició en
     guarda l'empremta i compta per al destinatari."""
     return _recipient_allowed(accepted, email, RECIPIENT_WINDOWS)
+
+
+# --- La cerca global de l'administració (ENC-153; RN-M01-110) -----------------------------------
+# Per compte i no per origen: l'empremta del compte va on aniria la del destinatari. Mai el text.
+# No és una `Purpose` del model: no és cap petició pública i no té cap correu.
+SEARCH = "search"
+
+
+def start_search(account, max_per_minute: int) -> bool:
+    """Fals si el compte ja ha fet `max_per_minute` cerques en un minut (aleshores no es desa res).
+    `purge_old` n'esborra les files passades 24 hores."""
+    key = recipient_key(f"cerca:{account.pk}")
+    window = Window(max_per_minute, timedelta(minutes=1))
+    with transaction.atomic():
+        lock_recipient(key)
+        if recipient_limited(key, SEARCH, windows=(window,)):
+            return False
+        EmailLinkRequest.objects.create(purpose=SEARCH, recipient_hash=key)
+    return True
 
 
 def purge_old(now=None) -> int:

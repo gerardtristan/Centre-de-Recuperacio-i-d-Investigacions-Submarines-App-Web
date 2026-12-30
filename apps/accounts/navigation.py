@@ -1011,15 +1011,52 @@ def need_met(account, need, permissions=None) -> bool:
     return not scope or scope_for(account, code, permissions=permissions) == scope[0]
 
 
+def groups_met(account, groups, permissions) -> bool:
+    """N'hi ha prou amb un grup sencer. També per a la cerca global (ENC-153)."""
+    return any(all(need_met(account, need, permissions) for need in group) for group in groups)
+
+
 def _allowed(account, name, permissions) -> bool:
-    return any(
-        all(need_met(account, need, permissions) for need in group) for group in route_needs(name)
-    )
+    return groups_met(account, route_needs(name), permissions)
 
 
 # ENC-028 (052): qui pot obrir la llista única del 06 (LC5) hi té també els registres de la fitxa;
 # l'entrada del 01 només surt a qui els pot confirmar i no té aquella llista.
 REPLACED_BY = {"administration:licence_bulk_confirm": "administration:licences_unconfirmed"}
+
+
+def visible_entries(account, permissions) -> list[tuple]:
+    """Les files de `ENTRIES` que el compte veu ara: permís, interruptor i entrada substituïda."""
+    return [
+        (name, label, children)
+        for name, label, children in ENTRIES
+        if _allowed(account, name, permissions)
+        and (name not in SWITCHES or business_settings.get(SWITCHES[name]))
+        and not (name in REPLACED_BY and _allowed(account, REPLACED_BY[name], permissions))
+    ]
+
+
+@dataclass(frozen=True)
+class Screen:
+    url: str
+    label: str
+    place: str  # el grup i, si és una pestanya, l'entrada del menú; buit si és solta
+    icon: str
+
+
+def screens(account, permissions) -> list[Screen]:
+    """Les pantalles del menú que el compte veu, amb el lloc on són: per a la cerca global i els
+    títols de les pantalles obertes (ENC-153)."""
+    places = {name: ("", icon) for name, icon in SOLTS.items()}
+    for group, icon, names in GROUPS:
+        for name in names:
+            tab_set, tab_routes = TAB_SETS.get(name, ("", ((name, ""),)))
+            place = f"{group} › {tab_set}" if tab_set else str(group)
+            places |= {route: (place, icon) for route, _text in tab_routes}
+    return [
+        Screen(reverse(name), str(label), *places.get(name, ("", "house")))
+        for name, label, _children in visible_entries(account, permissions)
+    ]
 
 
 def _build(request) -> AdminNav | None:
@@ -1046,10 +1083,7 @@ def _build(request) -> AdminNav | None:
             current == name or current in children,
             unread if name == "administration:notices" else 0,
         )
-        for name, label, children in ENTRIES
-        if _allowed(account, name, permissions)
-        and (name not in SWITCHES or business_settings.get(SWITCHES[name]))
-        and not (name in REPLACED_BY and _allowed(account, REPLACED_BY[name], permissions))
+        for name, label, children in visible_entries(account, permissions)
     )
     return AdminNav(entries, account.get_username(), account.has_totp)
 

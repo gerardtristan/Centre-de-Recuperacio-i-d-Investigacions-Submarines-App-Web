@@ -129,7 +129,7 @@ def test_treasury_screens(page, live_server, transactional_db, settings):
     page.get_by_label("Referències de transferència o números de soci").fill(
         transfer_reference(quotes[1])
     )
-    page.get_by_role("button", name="Cerca").click()
+    page.get_by_role("button", name="Cerca", exact=True).click()
     page.get_by_label("Quota 2 (prova)").check()
     page.get_by_role("button", name="Revisa el casament").click()
     screen(page, "tresoreria-casa-a-ma-motiu", results)
@@ -156,7 +156,7 @@ def test_treasury_screens(page, live_server, transactional_db, settings):
     page.get_by_label("Referències de transferència o números de soci").fill(
         transfer_reference(quotes[1])
     )
-    page.get_by_role("button", name="Cerca").click()
+    page.get_by_role("button", name="Cerca", exact=True).click()
     screen(page, "tresoreria-casa-a-ma", results)
 
     page.goto(f"{base}{movements}")  # T-M04-12f
