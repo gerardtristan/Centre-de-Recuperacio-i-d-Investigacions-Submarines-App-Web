@@ -149,4 +149,5 @@ def test_enc_180_c_in_a_course_the_club_material_is_included(
     page.get_by_role("link", name="Costos i preus").click()
     expect(page.get_by_text("Va inclòs al preu del curs")).to_be_visible()
     expect(page.get_by_label("Preu per unitat")).to_be_disabled()
+    expect(page.get_by_label("Preu per unitat")).to_have_css("border-top-style", "dashed")
     review("material-curs-costos")

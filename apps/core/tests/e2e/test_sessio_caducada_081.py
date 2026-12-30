@@ -24,8 +24,8 @@ EXPIRED = "La sessió ha caducat"
 def _inactivity_passes(page):
     """El servidor tanca la sessió i el navegador n'esborra la galeta, com quan s'acaba el temps
     d'inactivitat de V-01. La galeta auxiliar es queda: només diu que hi havia una sessió."""
-    Session.objects.all().delete()
     page.context.clear_cookies(name=settings.SESSION_COOKIE_NAME)
+    Session.objects.all().delete()
     names = {cookie["name"] for cookie in page.context.cookies()}
     assert "cris_sessio_previa" in names
 

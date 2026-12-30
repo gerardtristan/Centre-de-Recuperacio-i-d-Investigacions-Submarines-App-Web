@@ -198,6 +198,7 @@ def test_an_expired_session_when_saving_does_not_lose_the_form(outing_form, page
     page.get_by_label("Lloc", exact=True).select_option(label=ADD)
     dialog = page.get_by_role("dialog", name="Lloc nou")
     dialog.get_by_label("Nom").fill("Illa inventada")
+    page.wait_for_load_state("networkidle")  # cap petició en vol amb la sessió que s'esborra
     Session.objects.all().delete()
     with page.expect_event("dialog", timeout=HTMX):
         dialog.get_by_role("button", name=SAVE).click()
