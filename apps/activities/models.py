@@ -1080,6 +1080,63 @@ class ActivityComment(models.Model):
         return _("Comentari %(number)s") % {"number": self.pk}
 
 
+class InstructorAvailability(models.Model):
+    """Quan pot, o no pot, un instructor (ENC-171; RN-M02-73). Un dia o uns quants seguits o, amb
+    `weekly`, el mateix dia de cada setmana; sense hores, tot el dia. **No té cap camp de text, i no
+    n'ha de tenir:** el motiu no es demana mai, perquè podria ser una dada de salut."""
+
+    person = models.ForeignKey(
+        Person, on_delete=models.CASCADE, related_name="+", verbose_name=_("instructor")
+    )
+    can = models.BooleanField(_("pot"))
+    starts_on = models.DateField(_("des del dia"))
+    ends_on = models.DateField(_("fins al dia"), null=True, blank=True)
+    weekly = models.BooleanField(_("cada setmana"), default=False)
+    starts_at = models.TimeField(_("des de les"), null=True, blank=True)
+    ends_at = models.TimeField(_("fins a les"), null=True, blank=True)
+
+    class Meta:
+        verbose_name = _("disponibilitat d'un instructor")
+        verbose_name_plural = _("disponibilitat dels instructors")
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(weekly=True, ends_on=None) | Q(ends_on__gte=models.F("starts_on")),
+                name="availability_ends_after_start",
+            ),
+            models.CheckConstraint(
+                condition=Q(starts_at=None, ends_at=None)
+                | Q(starts_at__isnull=False, ends_at__gt=models.F("starts_at")),
+                name="availability_both_hours_or_none",
+            ),
+        ]
+
+    def __str__(self):
+        return _("Disponibilitat d'un instructor")
+
+
+class SavedActivity(models.Model):
+    """Una activitat que algú s'ha guardat (ENC-167; RN-M02-72). Només la veu qui l'ha guardada: cap
+    pantalla, recompte, exportació d'altri ni registre no diu qui ho ha fet."""
+
+    person = models.ForeignKey(
+        Person, on_delete=models.CASCADE, related_name="+", verbose_name=_("persona")
+    )
+    activity = models.ForeignKey(
+        Activity, on_delete=models.CASCADE, related_name="+", verbose_name=_("activitat")
+    )
+    saved_at = models.DateTimeField(_("guardada el"), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("activitat guardada")
+        verbose_name_plural = _("activitats guardades")
+        constraints = [
+            models.UniqueConstraint(fields=["person", "activity"], name="saved_activity_once")
+        ]
+
+    def __str__(self):
+        return _("Activitat guardada")
+
+
 class ActivityCommentFile(models.Model):
     """Fitxer d'un comentari (`core.files`, tipus `activity_file`), xifrat."""
 

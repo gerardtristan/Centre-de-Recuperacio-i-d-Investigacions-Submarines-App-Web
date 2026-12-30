@@ -1274,3 +1274,6 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-161 (b)](ENC-161b.md) | Pujar una foto des de la pàgina, retallar-la i triar-ne el punt central (servidor) | 30/12/2026 17:16 | 6d39efe88 | 36 unitàries noves i les de la web, i 60 de navegador, en local | [A comprovar] |
 | [ENC-177 (servidor)](ENC-177s.md) | L'aspecte de tota la pàgina i l'exemple de cada plantilla | 30/12/2026 17:53 | e99800aba | 1.805 unitàries i 52 de navegador, en local | [A comprovar] |
 | [ENC-160](ENC-160.md) | A l'editor de la web, afegir blocs des d'un «+» amb un tauler amb cercador; els projectes amb Vistazo i Desfile | 30/12/2026 18:06 | dbf775fa2 | les de l'editor, la comparació, els blocs i les vistes prèvies, en local | [A comprovar] |
+| [ENC-167](ENC-167.md) | Guardar activitats per mirar-les després | 30/12/2026 18:29 | 4adab598e | 9 unitàries i 1 de navegador, en local | [A comprovar] |
+| [ENC-171 (a)](ENC-171a.md) | Cada instructor diu quan pot fer classe | 30/12/2026 18:29 | 0ec7ba00c | 20 unitàries i 2 de navegador, en local | [A comprovar] |
+| [ENC-171 (b)](ENC-171b.md) | El quadrant de la setmana proposa qui dona cada sessió | 30/12/2026 18:29 | 81cd80f47 | 21 unitàries i 1 de navegador, en local | [A comprovar] |

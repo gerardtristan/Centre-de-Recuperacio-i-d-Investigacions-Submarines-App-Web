@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load i18n %}
+{# ENC-167 (RN-M02-72): les activitats que s'ha guardat la persona del compte, i ningú més no la veu. Una de feta, cancel·lada o retirada surt amb el seu estat i sense enllaç: ja no té fitxa pública. #}
+{% block title %}{% translate "Activitats guardades" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <p class="etiqueta-seccio">{% translate "Activitats" %}</p>
+  <h1>{% translate "Activitats guardades" %}</h1>
+  <p>{% translate "Només tu veus aquesta llista." %}</p>
+  {% for row in rows %}
+    <section class="targeta" aria-labelledby="guardada-{{ row.pk }}">
+      <h2 id="guardada-{{ row.pk }}">{{ row.title }}</h2>
+      <dl class="dades-soci">
+        <div><dt>{% translate "Tipus" %}</dt><dd>{{ row.kind_label }}</dd></div>
+        <div><dt>{% translate "Dates" %}</dt><dd><time datetime="{{ row.starts_on|date:'Y-m-d' }}">{{ row.starts_on|date:"d/m/Y" }}</time>{% if row.ends_on != row.starts_on %} – <time datetime="{{ row.ends_on|date:'Y-m-d' }}">{{ row.ends_on|date:"d/m/Y" }}</time>{% endif %}</dd></div>
+        {% if row.place %}<div><dt>{% translate "Lloc" %}</dt><dd>{{ row.place }}</dd></div>{% endif %}
+        {% if row.status %}<div><dt>{% translate "Estat" %}</dt><dd>{{ row.status }}</dd></div>{% endif %}
+      </dl>
+      <div class="accions">
+        {% if row.listed %}<a class="boto" href="{% url 'activities:public_detail' row.pk %}">{% translate "Més informació" %}<span class="visualment-amagat">: {{ row.title }}</span></a>{% endif %}
+        <form method="post" action="{% url 'activities:save' row.pk %}">{% csrf_token %}<input type="hidden" name="accio" value="treu"><button class="boto" type="submit">{% translate "Treu-la de les guardades" %}<span class="visualment-amagat">: {{ row.title }}</span></button></form>
+      </div>
+    </section>
+  {% empty %}
+    <p>{% translate "Encara no has guardat cap activitat." %}</p>
+  {% endfor %}
+  <p><a class="boto" href="{% url 'activities:public_list' %}">{% translate "Mira els cursos i les sortides" %}</a></p>
+{% endblock %}

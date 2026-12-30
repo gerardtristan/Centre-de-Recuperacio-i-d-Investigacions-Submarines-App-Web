@@ -18,7 +18,7 @@ from . import blocks as catalog
 from . import editor_forms, pages, render
 from .models import Page, PageDraft, PageEditing
 
-HISTORY_MAX = 50  # límit tècnic: la sessió no creix sense límit
+HISTORY_MAX = 1000  # passes: a la pràctica, sense límit; només evita una sessió sense fi
 
 
 def editing_blocks(page) -> list:
@@ -93,8 +93,8 @@ def origins(before: list, after: list) -> list:
 def _history(request, page, revision: int) -> dict:
     """L'historial de la sessió, si `revision` encara és la que hi va deixar. Si no, algú altre ha
     desat després i tornar enrere li desfaria la feina: es buida, amb l'avís (decisió 135)."""
-    empty = {"undo": [], "redo": [], "revision": revision}
-    history = request.session.setdefault(f"website.editor.{page.pk}", empty)
+    empty = {"undo": [], "redo": [], "pool": {}, "revision": revision}
+    history = request.session.setdefault(f"website.editor2.{page.pk}", empty)
     if history.get("revision") != revision:
         if history["undo"] or history["redo"]:
             text = _("La pàgina «%(title)s» s'ha desat des d'un altre lloc després del teu últim "
@@ -104,6 +104,16 @@ def _history(request, page, revision: int) -> dict:
         history.update(empty)
         request.session.modified = True
     return history
+
+
+def _remember(history: dict, name: str, entry: dict) -> None:
+    """Apunta un pas. Cada bloc es guarda una sola vegada, per la seva empremta: un pas més només
+    ocupa el que ha canviat, i una sessió llarga no pesa."""
+    marks = [fingerprint(block) for block in entry["blocks"]]
+    pool = history.get("pool", {}) | dict(zip(marks, entry["blocks"], strict=True))
+    history[name] = (history[name] + [entry | {"blocks": marks}])[-HISTORY_MAX:]
+    used = {mark for e in history["undo"] + history["redo"] for mark in e["blocks"]}
+    history["pool"] = {mark: block for mark, block in pool.items() if mark in used}
 
 
 @transaction.atomic
@@ -124,8 +134,8 @@ def change(request, page, compute, *, revision: int | None, look=None) -> tuple[
     que hi havia abans. `ValidationError` (també `DraftConflict`): res."""
     previous, before, draft = _write(request, page, compute, revision, look)
     history = _history(request, page, before)
-    history["undo"] = (history["undo"] + [previous])[-HISTORY_MAX:]
     history["redo"] = []
+    _remember(history, "undo", previous)
     history["revision"] = draft.revision
     request.session.modified = True
     return draft, before
@@ -138,12 +148,10 @@ def step(request, page, action: str, *, revision: int) -> bool:
     if not history[source]:
         return False
     entry = history[source][-1]
-    if isinstance(entry, list):  # una sessió d'abans de l'ENC-177: només els blocs
-        entry = {"blocks": entry, "look": None}
-    current, _before, draft = _write(request, page, lambda _blocks: entry["blocks"], revision,
-                                     entry["look"])  # fmt: skip
+    blocks = [history["pool"][mark] for mark in entry["blocks"]]
+    current, _before, draft = _write(request, page, lambda _blocks: blocks, revision, entry["look"])
     history[source].pop()
-    history[target] = (history[target] + [current])[-HISTORY_MAX:]
+    _remember(history, target, current)
     history["revision"] = draft.revision
     request.session.modified = True
     return True

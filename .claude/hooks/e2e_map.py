@@ -418,6 +418,12 @@ MAP = {
         "templates/activities/my_activities.html",
         "templates/activities/certificate.html",
     ),
+    "test_activitats_guardades_enc167.py": (
+        "apps/activities/saved.py",
+        "apps/activities/views/saved.py",
+        "templates/activities/saved.html",
+        "templates/activities/_guarda.html",
+    ),
     "test_activitats_informes.py": (
         "apps/activities/views/reports.py",
         "apps/activities/reports.py",
@@ -1558,6 +1564,18 @@ MAP = {
         "apps/activities/reassign.py",
         "apps/activities/views/reassign.py",
         "static/css/reasigna.css",
+    ),
+    # ENC-171: quan pot cada instructor i el quadrant de la setmana
+    "test_disponibilitat_enc171.py": (
+        "apps/activities/availability.py",
+        "apps/activities/views/availability.py",
+        "templates/activities/availability*.html",
+    ),
+    "test_quadrant_enc171.py": (
+        "apps/activities/roster.py",
+        "apps/activities/views/roster.py",
+        "templates/activities/roster.html",
+        "templates/core/calendari/_reassigna.html",
     ),
     "test_fotos_dx257.py": (
         "templates/previews/fotos.html",

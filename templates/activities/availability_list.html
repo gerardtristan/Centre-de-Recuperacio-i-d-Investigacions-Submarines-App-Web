@@ -1,0 +1,25 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-171 (a) (RN-M02-73; AC7 amb edició): els instructors, per veure i apuntar quan pot cadascun. #}
+{% block title %}{% translate "Disponibilitat dels instructors" %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio">{% translate "Activitats" %}</p>
+    <h1>{% translate "Disponibilitat dels instructors" %}</h1>
+    <p class="text-2">{% translate "Cada instructor diu quan pot fer classe. Aquí ho pots veure i apuntar-ho per ell." %}</p>
+  </header>
+  <table class="taula">
+    <caption>{% blocktranslate count total=rows|length %}{{ total }} instructor{% plural %}{{ total }} instructors{% endblocktranslate %}</caption>
+    <thead><tr><th scope="col">{% translate "Instructor" %}</th><th scope="col"><span class="visualment-amagat">{% translate "Accions" %}</span></th></tr></thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <th scope="row" class="cel-nom">{{ row.name }}</th>
+          <td class="cel-accions"><a class="boto boto-petit" href="{% url 'administration:instructor_availability_person' row.pk %}">{% translate "Quan pot" %}<span class="visualment-amagat">: {{ row.name }}</span></a></td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="2">{% translate "Encara no hi ha cap instructor." %}</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

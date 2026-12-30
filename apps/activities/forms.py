@@ -934,8 +934,37 @@ class SessionForm(forms.Form):
         )
 
 
-def _hour(label):
-    return forms.TimeField(label=label, widget=forms.TimeInput({"type": "time"}, format="%H:%M"))
+def _hour(label, **kwargs):
+    widget = forms.TimeInput({"type": "time"}, format="%H:%M")
+    return forms.TimeField(label=label, widget=widget, **kwargs)
+
+
+class AvailabilityForm(forms.Form):
+    """Quan pot, o no, un instructor (ENC-171). Cap camp per dir per què, i no se n'hi ha de posar
+    cap (decisió 141)."""
+
+    can = forms.TypedChoiceField(
+        label=_("Disponibilitat"), coerce=lambda value: value == "si", widget=forms.RadioSelect,
+        choices=[("si", _("Pot fer classe")), ("no", _("No pot fer classe"))],
+    )  # fmt: skip
+    starts_on = date_field(_("Dia"), calendar=True, validators=[check_year])
+    weekly = forms.BooleanField(label=_("Es repeteix cada setmana"), required=False)
+    ends_on = date_field(
+        _("Fins al dia"), calendar=True, required=False, validators=[check_year],
+        help_text=_("Buit: només aquell dia o, si es repeteix, sense final."),
+    )  # fmt: skip
+    starts_at = _hour(
+        _("Des de les"), required=False, help_text=_("Sense hores, val per a tot el dia.")
+    )
+    ends_at = _hour(_("Fins a les"), required=False)
+
+    def __init__(self, data=None, *, own):
+        super().__init__(data)
+        if own:
+            self.fields["can"].choices = [
+                ("si", _("Puc fer classe")),
+                ("no", _("No puc fer classe")),
+            ]
 
 
 class SeriesRuleForm(forms.Form):

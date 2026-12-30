@@ -30,6 +30,7 @@
     {% elif activity.has_enrolment %}
       <div class="avis avis-avis" role="status">{% translate "Les inscripcions d'aquesta activitat no són obertes." %}</div>
     {% endif %}
+    {% if saved is not None %}<div class="convite-accions">{% include "activities/_guarda.html" with from="fitxa" %}</div>{% endif %}
   </article>
   {% include "members/_journeys.html" %}
   {% if activity.has_enrolment or activity.forecast_url %}{# RN-M02-70: sense inscripció (una fira), tot és a dalt. #}

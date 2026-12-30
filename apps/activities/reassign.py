@@ -54,14 +54,11 @@ def candidates(session, *, able=None) -> list[Person]:
         pk__in=Session.instructors.through.objects.filter(session__in=busy).values("person")
     )
     able, day = {} if able is None else able, timezone.localdate(session.starts_at)
-    found = []
-    # shortcut: dues o tres consultes per instructor lliure; amb desenes, demanar-ho en bloc al 06
-    for person in free.order_by("first_name", "last_name", "pk"):
-        if (person.pk, day) not in able:
-            able[person.pk, day] = not sessions.instructor_problems(person, day)
-        if able[person.pk, day]:
-            found.append(person)
-    return found
+    free = list(free.order_by("first_name", "last_name", "pk"))
+    if new := [person for person in free if (person.pk, day) not in able]:
+        problems = sessions.instructors_problems(new, [day])
+        able.update({key: not problem for key, problem in problems.items()})
+    return [person for person in free if able[person.pk, day]]
 
 
 def _overlap(one, other) -> bool:
