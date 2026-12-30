@@ -101,3 +101,18 @@ def test_comparison_gestures_work_by_keyboard(page, live_server, builder, member
     assert set(section.evaluate(DURATION_JS).split(", ")) == {"0s"}
     step = page.locator(".tramite-pas.es-nou")
     assert step.evaluate("e => getComputedStyle(e, '::before').animationName") == "none"
+
+    # Montaje (ENC-162): per la nansa, una peça s'arrossega sota una altra. Va al final: amb el
+    # ratolí, el focus posat des del codi ja no es marca.
+    pieces = page.locator("[data-arrossega-mostra] > li")
+    pieces.first.hover()
+    pieces.first.locator(".editor-agafa").hover()
+    page.mouse.down()
+    box = pieces.first.bounding_box()
+    page.mouse.move(box["x"] + 60, box["y"] + 40, steps=4)
+    page.wait_for_timeout(200)  # Sortable comença l'arrossegament al torn següent
+    last = pieces.last.bounding_box()
+    page.mouse.move(last["x"] + 60, last["y"] + last["height"] - 4, steps=20)
+    page.wait_for_timeout(200)
+    page.mouse.up()
+    expect(pieces.last).to_contain_text("Portada")

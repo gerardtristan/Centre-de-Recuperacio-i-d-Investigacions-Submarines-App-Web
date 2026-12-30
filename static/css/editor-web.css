@@ -138,3 +138,13 @@
 .reflujo-mostra > span { flex: 1 1 10rem; margin: 0; }
 .reflujo-tria:has(input[value="estret"]:checked) ~ .reflujo-mostra { inline-size: 40%; }
 .probador-mostra { inline-size: 6rem; block-size: 4.5rem; object-fit: cover; border-radius: var(--r-m); }
+
+/* ENC-162 (design-system §6.58): els blocs de dins a la llista, «Mou a» i el nombre de columnes. */
+.editor-blocs li[data-niat] { padding-inline-start: var(--e-6); list-style-type: none; }
+.editor-mou { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); min-inline-size: 0; }
+.editor-mou select { min-block-size: var(--tactil); max-inline-size: 16rem; padding: var(--e-1) var(--e-2); border: var(--v-fina) solid var(--c-linia-forta); border-radius: var(--r-m); background: var(--c-fons); color: var(--c-text); font: inherit; }
+.editor-columnes fieldset { margin: 0; padding: 0; border: 0; }
+.editor-columnes legend { padding: 0; margin-block-end: var(--e-1); font-weight: var(--p-semi); }
+.editor-columnes [aria-pressed="true"] { background: var(--c-mari); border-color: var(--c-mari); color: var(--c-mari-sobre); }
+/* Sense cap missatge no ocupa lloc, però continua sent al document per al lector de pantalla. */
+[data-tros="missatges"]:not(:has(*)) { position: absolute; }

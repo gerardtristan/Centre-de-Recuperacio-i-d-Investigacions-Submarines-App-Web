@@ -71,11 +71,5 @@ def calendar_day_view(request):
     """El text de sota del camp, en canviar-lo: la data en paraules, si és al calendari del club i,
     en un termini, quants dies són abans de l'inici."""
     value = request.GET.get("data", "")
-    day = dates.parse(value)
-    if day is None:
-        return HttpResponse("")
     start, unset = dates.parse(request.GET.get("inici")), request.GET.get("sense_hora")
-    said = [dates.note(value, start, bool(unset))]
-    if club_day := club_calendar.on(day):
-        said.append(f"{club_day.reason}.")
-    return HttpResponse(escape(" ".join(said)))
+    return HttpResponse(escape(dates.told(value, start, bool(unset))))
