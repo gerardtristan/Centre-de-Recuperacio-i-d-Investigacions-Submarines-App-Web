@@ -244,8 +244,10 @@
       estat.tabs = davant.concat(estat.tabs.filter(function (t) { return !t.fix; }));
     }
 
+    var canvisFixades = 0; // una llista demanada abans d'un canvi és vella i no el desfà
     function desaFixades(adreca, camps, fet) {
       avisa('');
+      canvisFixades += 1;
       ocupat = true;
       tira.setAttribute('aria-busy', 'true');
       envia(adreca, camps).then(function (r) {
@@ -462,10 +464,11 @@
       var demanades = estat.tabs.filter(function (s) { return cami(s.url) !== inici; }).map(function (s) { return s.url; });
       var camps = new URLSearchParams();
       demanades.forEach(function (u) { camps.append('url', u); });
+      var quan = canvisFixades;
       envia(d.titols, camps).then(function (r) {
         if (!r || !r.tabs) return; // sense sessió o amb un error no es toca res
         r.tabs.forEach(function (t) { noms[t.url] = t.title; });
-        sincronitza(r.pinned);
+        if (quan === canvisFixades) sincronitza(r.pinned);
         estat.tabs = estat.tabs.filter(function (s) {
           return s === meva || s.fix || demanades.indexOf(s.url) < 0 || noms[s.url] !== undefined;
         });
