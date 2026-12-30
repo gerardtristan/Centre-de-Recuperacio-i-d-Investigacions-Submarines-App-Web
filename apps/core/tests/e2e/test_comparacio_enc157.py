@@ -32,8 +32,13 @@ def test_comparison_gestures_work_by_keyboard(page, live_server, builder, member
     # Recoveco: en carregar no es mou res; en obrir la secció, el contingut baixa.
     section = page.locator("details.seccio-plegable")
     assert section.evaluate(ANIMATIONS_JS) == 0
+    # A poc a poc: amb la màquina carregada, una animació curta s'acabava abans de mirar-la.
+    speed = page.context.new_cdp_session(page)
+    speed.send("Animation.enable")
+    speed.send("Animation.setPlaybackRate", {"playbackRate": 0.1})
     section.locator("summary").press("Enter")
     assert section.evaluate(ANIMATIONS_JS) > 0
+    speed.send("Animation.setPlaybackRate", {"playbackRate": 1})
 
     # Hojaldre: en obrir la segona finestra, la primera s'enfonsa.
     page.get_by_text("Obre una finestra").press("Enter")
@@ -54,6 +59,7 @@ def test_comparison_gestures_work_by_keyboard(page, live_server, builder, member
     flap = folder.locator(".icona-viva-davant")
     expect(flap).not_to_have_css("transform", "none")
     download = page.get_by_role("button", name="Descàrrega")
+    speed.send("Animation.setPlaybackRate", {"playbackRate": 0.1})
     download.focus()
     assert download.evaluate(ANIMATIONS_JS) > 0
 

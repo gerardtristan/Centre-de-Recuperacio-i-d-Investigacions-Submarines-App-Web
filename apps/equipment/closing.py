@@ -74,7 +74,9 @@ def pending_reasons(activity) -> list[str]:
             )
             % {"count": count}
         )
-    if rental_charges.left_by_ended(activity).exists():  # P-1396
+    charged = EquipmentAssignment.objects.filter(activity=activity, charge__isnull=False)
+    charged = list(charged.values_list("charge", flat=True))
+    if charged and rental_charges.left_by_ended(charged).exists():  # P-1396
         reasons.append(
             _(
                 "Hi ha material d'una inscripció cancel·lada per cobrar: el tresorer en pot "

@@ -200,14 +200,12 @@ def test_ca3_nobody_resolves_their_own_request_from_the_detail(make_admin, route
 
 def resolved_page(client, join_request, name):
     """La fitxa d'una alta resolta: cap formulari, el nom al títol i a l'encapçalament (P-1290,
-    decisió 135) i, si en té, la data de la resolució. La pestanya que es desa al navegador
-    continua dient «Alta» i el número (P-96)."""
+    decisió 135) i, si en té, la data de la resolució."""
     page = detail(client, join_request)
     for text in (url(APPROVE, join_request), url(REJECT, join_request), "Aprova l'alta", "<form"):
         assert text not in content(page)
     assert f"<title>Alta: {name} · C.R.I.S.</title>" in page
     assert f"<h1>{name} <span" in page
-    assert f'<meta name="cris-solapa" content="Alta {join_request.pk}">' in page
     resolved_at = MemberRequest.objects.get(pk=join_request.pk).resolved_at
     if resolved_at:
         assert timezone.localtime(resolved_at).strftime("%d/%m/%Y %H:%M") in page

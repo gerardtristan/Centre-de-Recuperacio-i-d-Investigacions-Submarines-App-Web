@@ -8,7 +8,7 @@ Les pantalles del menú ja hi són. Una fitxa amb identificador la registra el s
 l'`AppConfig.ready()`: `register(ruta, permisos, títol, icona)`. El permís es comprova abans de
 cridar `títol(account, permissions, **identificadors)`, que torna el text o `None`."""
 
-from django.urls import Resolver404, resolve
+from django.urls import Resolver404, resolve, reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 
 from .search import Result, check_needs
@@ -38,17 +38,27 @@ def _match(path):
     return match if match.namespaces[:1] == ["administration"] else None
 
 
-def for_paths(paths, account, permissions) -> list[Result]:
+def for_paths(paths, account, permissions, *, menu_label=False) -> list[Result]:
+    """Amb `menu_label` (les pestanyes), una pantalla que no té títol porta el de l'entrada del menú
+    d'on penja, si el compte la veu: no diu res de què hi ha a dins."""
     from apps.accounts import navigation
 
     screens = {screen.url: screen for screen in navigation.screens(account, permissions)}
+    parents = {}
+    if menu_label:
+        for name, _label, children in navigation.visible_entries(account, permissions):
+            parents = dict.fromkeys(children, screens[reverse(name)]) | parents
     results = []
     for path in paths:
         if path in screens:
             results.append(Result(str(screens[path].label), path, "", screens[path].icon))
             continue
         match = _match(path)
-        if match is None or match.view_name not in _PAGES:
+        if match is None:
+            continue
+        if match.view_name not in _PAGES:
+            if parent := parents.get(match.view_name):
+                results.append(Result(str(parent.label), path, "", parent.icon))
             continue
         needs, title, icon = _PAGES[match.view_name]
         if navigation.groups_met(account, needs, permissions):

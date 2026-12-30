@@ -8,7 +8,7 @@ import pyotp
 import pytest
 from playwright.sync_api import expect
 
-from .conftest import TOTP_KEY, login_admin, make_admin
+from .conftest import TOTP_KEY, login_admin, make_admin, menu_entry
 from .test_carnet_079 import login_personal
 
 pytestmark = pytest.mark.e2e
@@ -84,7 +84,7 @@ def test_a_slow_link_takes_the_layer_that_is_free_when_it_arrives(
 def open_roles(page, base_url, texts):
     make_admin("bernat.prova", "instructor")
     login_admin(page, base_url, texts.login)
-    page.get_by_role("main").get_by_role("link", name="Comptes d'administrador").click()
+    menu_entry(page, "Comptes d'administrador").click()
     page.get_by_role("link", name="Rols de bernat.prova").click()
     return page.get_by_role("link", name="Retira el rol")
 
@@ -125,6 +125,7 @@ def test_the_link_navigates_when_there_is_no_dialog(page, live_server, texts, pa
         page.route("**/js/dialeg*", lambda route: route.abort())
     link = open_roles(page, live_server.url, texts)
     if case == "sessio_caducada":
+        page.wait_for_load_state("networkidle")  # les pestanyes ja han demanat els noms
         page.context.clear_cookies()
     if case == "no_trobat":
         page_checks.expect(404, "/gestio/no-hi-es/")

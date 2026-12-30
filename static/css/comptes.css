@@ -226,6 +226,7 @@ figure { margin: 0; }
 .lateral-aparenca summary::-webkit-details-marker, .lateral-drecera > summary::-webkit-details-marker { display: none; }
 .lateral-aparenca summary:hover, .lateral-drecera > summary:hover { color: var(--c-lateral-text); }
 .lateral-drecera { font-size: var(--t-s); }
+.columna-admin { min-width: 0; } /* ENC-155: la barra de pestanyes i, a sota, el contingut */
 /* ENC-154: els missatges que la pantalla no ha ensenyat (base.html): són al final del contingut i es veuen a dalt */
 .missatges-pagina { order: -1; grid-column: 1 / -1; }
 .lateral-aparenca .selector-tema { --neu-base: var(--c-lateral-fons-2); flex-wrap: wrap; border-radius: var(--r-m); border-color: var(--c-lateral-text-2); }
@@ -250,7 +251,7 @@ figure { margin: 0; }
 @media (min-width: 600px) and (max-width: 1023.98px) {
   .menu-plegable .amb-barra-lateral { display: grid; grid-template-columns: var(--lateral-carril) minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .menu-plegable .amb-barra-lateral > .capcalera-compte { grid-column: 1 / -1; }
-  .menu-plegable .amb-barra-lateral > main { align-self: start; }
+  .menu-plegable .amb-barra-lateral > .columna-admin { align-self: start; }
   .menu-plegable .barra-lateral { display: flex; padding: var(--e-3) var(--e-2); }
   .menu-plegable .barra-lateral:not(.oberta) .lateral-compte { display: none; }
   .menu-plegable .barra-lateral:not(.oberta) .lateral-text {
@@ -270,7 +271,7 @@ figure { margin: 0; }
   }
   /* «Menú»: la barra sencera, a tota l'amplada sota la capçalera, i el contingut a sota */
   .menu-plegable .barra-lateral.oberta { grid-column: 1 / -1; }
-  .menu-plegable .amb-barra-lateral:has(.barra-lateral.oberta) > main { grid-column: 1 / -1; grid-row: 3; }
+  .menu-plegable .amb-barra-lateral:has(.barra-lateral.oberta) > .columna-admin { grid-column: 1 / -1; grid-row: 3; }
 }
 /* Capçalera amb el botó «Menú»: el logotip a l'esquerra i la resta a la dreta, en l'ordre del teclat */
 .capcalera-compte .boto-menu { margin-left: auto; }
@@ -280,7 +281,7 @@ ul.enllacos { list-style: none; }
   .amb-barra-lateral { display: grid; grid-template-columns: var(--lateral-ample) minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 100vh; }
   .amb-barra-lateral > .capcalera-compte { grid-column: 1 / -1; }
   /* El contingut no s'estira fins a baix: els seus blocs queden junts, com sense la barra */
-  .amb-barra-lateral > main { align-self: start; }
+  .amb-barra-lateral > .columna-admin { align-self: start; }
   .barra-lateral, .menu-plegable .barra-lateral { display: flex; }
   .capcalera-compte .boto-menu { display: none; }
 }

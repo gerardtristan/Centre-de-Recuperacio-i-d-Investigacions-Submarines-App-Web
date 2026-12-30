@@ -25,6 +25,7 @@ from apps.core.under_construction import PERMISSION as UNDER_CONSTRUCTION
 from apps.members.permissions import READ, ROUTES, WRITE
 from apps.previews.screens import discover
 
+from . import internal_address
 from .security import AREA_ADMIN
 from .sessions import session_area_is_valid
 
@@ -924,7 +925,14 @@ class AdminNav:
     entries: tuple[Entry, ...]
     username: str
     totp_active: bool
-    can_be_shortcut: bool = False  # ENC-154: la pantalla actual admet «Fes-ne una drecera»
+    # ENC-154: l'adreça de «Fes-ne una drecera», sense el text d'una cerca. Buida: no se'n pot fer.
+    shortcut_url: str = ""
+
+    @property
+    def address_filters(self) -> str:
+        """ENC-155: els paràmetres que la barra de pestanyes pot desar, els mateixos que el
+        servidor. La resta (el text d'una cerca: un nom, un correu) no queda al navegador."""
+        return " ".join(sorted(internal_address.FILTERS))
 
     @property
     def sections(self):
@@ -1087,8 +1095,10 @@ def _build(request) -> AdminNav | None:
         for name, label, children in visible_entries(account, permissions)
     )
     here = getattr(request.resolver_match, "view_name", None)
-    can_be_shortcut = page_titles.has_title(here) or any(entry.name == here for entry in entries)
-    return AdminNav(entries, account.get_username(), account.has_totp, can_be_shortcut)
+    shortcut_url = ""
+    if page_titles.has_title(here) or any(entry.name == here for entry in entries):
+        shortcut_url = internal_address.clean(request, request.get_full_path()) or ""
+    return AdminNav(entries, account.get_username(), account.has_totp, shortcut_url)
 
 
 def admin_nav_for(request) -> AdminNav | None:
