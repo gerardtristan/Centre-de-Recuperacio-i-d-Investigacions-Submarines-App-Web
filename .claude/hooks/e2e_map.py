@@ -96,6 +96,8 @@ MAP = {
         "static/js/vistazo-web.js",
         "static/js/recursos-arrossegar.js",
         "static/js/fotos-web.js",
+        "static/js/mapa-web.js",
+        "static/css/mapa-web.css",
         "templates/website/admin/_retall_foto.html",
         "static/css/blocs-web.css",
     ),
@@ -978,6 +980,9 @@ MAP = {
         "apps/website/map_views.py",
         "apps/website/versions_views.py",
         "templates/website/admin/site_map.html",
+        "templates/website/admin/_mapa_dibuix.html",
+        "static/js/mapa-web.js",
+        "static/css/mapa-web.css",
         "templates/website/admin/page_versions.html",
     ),
     "test_aspecte_pantalla_enc177.py": (  # ENC-177: aspecte, amplada i plantilles

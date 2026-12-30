@@ -1,0 +1,41 @@
+/* ENC-176 (Alambique; design-system §6.60): el mapa de pàgines i enllaços. Les targetes les col·loca
+   mapa-web.js; sense JavaScript i en pantalles estretes, les dues taules. */
+.mapa { display: grid; gap: var(--e-3); margin-block-end: var(--e-4); }
+.mapa[hidden] { display: none; }
+.mapa-eines { display: flex; flex-wrap: wrap; align-items: center; gap: var(--e-2); }
+.mapa-llenc {
+  overflow: auto; max-block-size: 70vh; border-radius: var(--r-xl); background-color: var(--c-superficie-flotant);
+  background-image: radial-gradient(var(--c-linia) var(--v-plena), transparent var(--v-activa)); background-size: var(--e-6) var(--e-6);
+}
+.mapa-mida { position: relative; overflow: hidden; }
+.mapa-mon { position: absolute; inset-block-start: 0; inset-inline-start: 0; transform-origin: 0 0; }
+.mapa-cables { position: absolute; inset-block-start: 0; inset-inline-start: 0; inline-size: 1px; block-size: 1px; overflow: visible; pointer-events: none; }
+.mapa-cable { fill: none; stroke: var(--c-info); stroke-width: var(--v-activa); stroke-linecap: round; }
+.mapa-cable.es-pendent { stroke-dasharray: .001 .03; }
+.mapa-cable.es-trencat { stroke: var(--c-error); stroke-dasharray: .03 .02; }
+.mapa-cable.es-nou { stroke-dasharray: 1; animation: mapa-dibuixa var(--m-gir) var(--m-corba) both; }
+@keyframes mapa-dibuixa { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.mapa-targeta {
+  position: absolute; display: grid; align-content: start; gap: var(--e-1); inline-size: 12.5rem; padding: var(--e-3);
+  border: var(--v-fina) solid var(--c-linia-forta); border-radius: var(--r-l); background: var(--c-superficie);
+  cursor: grab; touch-action: none; user-select: none;
+}
+.mapa-targeta strong, .mapa-targeta small { overflow-wrap: anywhere; }
+.mapa-targeta small { font-size: var(--t-s); color: var(--c-text-2); }
+.mapa-targeta.es-menu { background: var(--c-lateral-fons); color: var(--c-lateral-text); }
+.mapa-targeta.es-menu small { color: var(--c-lateral-text-2); }
+.mapa-targeta.es-sola { border-style: dashed; background: transparent; color: var(--c-text-2); }
+.mapa-targeta.es-retirada { border-color: var(--c-error); border-width: var(--v-plena); }
+.mapa-targeta[aria-pressed="true"] { box-shadow: 0 0 0 var(--v-focus) var(--c-mari); }
+.mapa-targeta.es-desti { outline: var(--v-plena) dashed var(--c-mari); outline-offset: var(--e-1); }
+.mapa-mini { display: grid; gap: var(--v-plena); margin-block-end: var(--e-1); }
+.mapa-mini i { display: block; block-size: var(--e-2); border-radius: var(--r-s); background: var(--c-superficie-2); }
+.mapa-mini i:first-child { block-size: var(--e-4); background: var(--c-lateral-fons); }
+.mapa-port {
+  position: absolute; inline-size: var(--e-3); block-size: var(--e-3); translate: -50% -50%; border-radius: var(--r-pastilla);
+  background: var(--c-info); transition: scale var(--m-rapid) var(--m-corba);
+}
+.mapa-port.es-trencat { background: var(--c-error); }
+.mapa-port.es-estira { cursor: crosshair; touch-action: none; box-shadow: 0 0 0 var(--v-plena) var(--c-superficie); }
+.mapa-port.es-estira::after { content: ""; position: absolute; inset: calc(var(--e-2) * -1); }
+.mapa-port:is(.es-estira:hover, .es-iman) { scale: 1.7; }
