@@ -1279,3 +1279,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-171 (b)](ENC-171b.md) | El quadrant de la setmana proposa qui dona cada sessió | 30/12/2026 18:29 | 81cd80f47 | 21 unitàries i 1 de navegador, en local | [A comprovar] |
 | [ENC-178 (a)](ENC-178a.md) | Un sol lloc per a les fotos del club, que diu quines es poden publicar i on surten | 30/12/2026 18:52 | 179c78be6 | 33 unitàries noves i les de la web, i 1 de navegador, en local | [A comprovar] |
 | [ENC-178 (b)](ENC-178b.md) | Moure moltes fotos alhora i desfer-ho, i fer-les servir sense tornar-les a pujar | 30/12/2026 18:52 | 25467d75e | 22 unitàries noves i les de la web, i 4 de navegador, en local | [A comprovar] |
+| [ENC-177](ENC-177.md) | L'aspecte de la pàgina, l'amplada amb regle i les plantilles amb miniatura (pantalles) | 30/12/2026 19:14 | 8acc576c7 | les de l'editor, la comparació, l'aspecte i les vistes prèvies, en local | [A comprovar] |

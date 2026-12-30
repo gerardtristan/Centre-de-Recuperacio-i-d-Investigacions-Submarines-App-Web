@@ -4,7 +4,7 @@ Contingut inventat."""
 
 from django.utils.translation import gettext_lazy as _
 
-from apps.previews.screens.blocs_web import ANEMONA, BARCA, NETEJA
+from apps.previews.screens.blocs_web import ANEMONA, BARCA, NETEJA, NUDIBRANQUI
 from apps.website.editor_forms import GROUPS, KINDS, SYNONYMS, icon
 
 TITLE = _("Recursos amb el seu gest")
@@ -30,7 +30,10 @@ CONTEXT = {
         _recurs("antefirma", "Antefirma", _("La línia nova s'escriu i en copiar surt la rúbrica.")),
         _recurs("vistazo", "Vistazo", _("A l'ordinador, la foto del projecte segueix el cursor.")),
         _recurs("montaje", "Montaje", _("El bloc nou cau al lloc on s'ha clicat «+».")),
+        _recurs("reflujo", "Reflujo", _("En estrènyer, les peces es recol·loquen.")),
+        _recurs("probador", "Probador", _("La miniatura de la plantilla s'obre en gran.")),
     ],
+    "miniatura": NUDIBRANQUI,
     "projectes": {
         "columns": 3,
         "items": [

@@ -32,7 +32,7 @@ def test_create_edit_preview_schedule_publish_and_restore(
     page.goto(f"{live_server.url}{reverse('administration:website_pages')}")
     page.get_by_label("Títol").fill("Cursos (inventada)")
     page.get_by_label("Adreça").fill(SLUG)
-    page.get_by_label("Plantilla").select_option(label="Secció")
+    page.get_by_role("radio", name="Secció").check()
     page.get_by_role("button", name="Crea l'esborrany").click()
     blocks = page.locator("[data-editor-blocs]")
     # La plantilla Secció: títol, text, imatge i botó (T-M07-20b).

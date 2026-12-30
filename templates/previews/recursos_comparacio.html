@@ -67,6 +67,18 @@
           <p><button type="button" class="boto" data-obre-tauler hidden>{% translate "Obre el tauler d'afegir blocs" %}</button></p>
           <input type="hidden" data-index-actual value="-1">
           {% include "website/admin/_tauler_blocs.html" with groups=tauler_grups demo=True %}
+        {% elif recurs.codi == "reflujo" %}
+          <fieldset class="segmentat reflujo-tria">
+            <legend class="visualment-amagat">{% translate "Amplada d'exemple" %}</legend>
+            <label><input type="radio" name="reflujo" class="visualment-amagat" checked><span class="opcio">{% translate "Ample" %}</span></label>
+            <label><input type="radio" name="reflujo" class="visualment-amagat" value="estret"><span class="opcio">{% translate "Estret" %}</span></label>
+          </fieldset>
+          <div class="reflujo-mostra"><span class="targeta">{% translate "Posidònia" %}</span><span class="targeta">{% translate "Mostreig d'aigua" %}</span><span class="targeta">{% translate "Fauna del fons" %}</span></div>
+        {% elif recurs.codi == "probador" %}
+          <details data-dialeg="{% translate 'Plantilla d’exemple' %}">
+            <summary class="boto boto-text"><img class="probador-mostra" src="{{ miniatura.url }}" alt=""> {% translate "Mostra-la en gran" %}</summary>
+            <img src="{{ miniatura.url }}" alt="{{ miniatura.alt_text }}">
+          </details>
         {% else %}
           <fieldset class="gest-llisca">
             <legend class="visualment-amagat">{% translate "Resultats d'exemple" %}</legend>
