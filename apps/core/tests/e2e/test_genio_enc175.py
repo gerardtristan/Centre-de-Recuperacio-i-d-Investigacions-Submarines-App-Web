@@ -134,6 +134,10 @@ def test_when_the_session_ends_both_halves_lead_to_sign_in(
     expect(page.get_by_label("Contrasenya")).to_be_visible()
 
 
+def _tab(page, path):
+    return page.locator(f'.solapa:has(a[href="{path}"])')
+
+
 def _side_by_side(page, base, path, left="administration:members_list"):
     """`path` al costat i `left` a l'esquerra."""
     page.set_viewport_size(WIDE)
@@ -141,7 +145,7 @@ def _side_by_side(page, base, path, left="administration:members_list"):
     page.goto(base + path)
     page.get_by_role("link", name="Pestanya nova").click()
     page.goto(base + reverse(left))
-    tab = page.locator(".solapa:not(.es-activa)").first
+    tab = _tab(page, path)
     tab.hover()
     tab.get_by_role("button", name="Posa-la al costat").click()
     return page.locator("aside.costat"), page.frame_locator("aside.costat iframe")
@@ -206,7 +210,7 @@ def test_nothing_typed_at_the_side_is_lost_without_asking(
     page.get_by_role("button", name="Tanca la pantalla del costat").click()
     page.get_by_role("button", name="Continua sense desar").click()
     expect(panel).to_have_count(0)
-    expect(page.locator(".solapa:not(.es-activa) a").first).to_be_focused()
+    expect(_tab(page, reverse("administration:places")).locator("a")).to_be_focused()
 
 
 def test_a_link_that_leaves_the_frame_is_not_where_the_window_goes(
@@ -243,5 +247,5 @@ def test_without_the_side_script_the_tab_still_opens(
     page_checks.ignore("ERR_FAILED", "costat.js")
     page.route("**/costat*.js", lambda route: route.abort())
     page.reload()
-    page.locator(".solapa:not(.es-activa) a").first.click()
+    _tab(page, reverse("administration:places")).locator("a").click()
     page.wait_for_url(base + reverse("administration:places"))
