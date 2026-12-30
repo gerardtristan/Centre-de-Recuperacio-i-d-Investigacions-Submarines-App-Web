@@ -15,6 +15,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from apps.activities import public as activities
+from apps.core import dates
 from apps.core.permissions import has_perm
 
 from . import featured
@@ -27,11 +28,11 @@ class AddForm(forms.Form):
     activity = forms.TypedChoiceField(label=gettext_lazy("Activitat"), coerce=int)
     visible_from = forms.DateField(
         label=gettext_lazy("Visible des del"), required=False,
-        widget=forms.DateInput(attrs={"type": "date"}),
+        widget=dates.DateInput(gettext_lazy("Visible des del"), format="%Y-%m-%d"),
     )  # fmt: skip
     visible_until = forms.DateField(
         label=gettext_lazy("Visible fins al"), required=False,
-        widget=forms.DateInput(attrs={"type": "date"}),
+        widget=dates.DateInput(gettext_lazy("Visible fins al"), format="%Y-%m-%d"),
         help_text=gettext_lazy("Buides, es veu mentre l'activitat és publicada."),
     )  # fmt: skip
 
@@ -88,6 +89,7 @@ def featured_add_view(request):
             messages.error(request, " ".join(error.messages))
         else:
             messages.success(request, _("Activitat destacada."))
+            dates.warn(request, data["visible_from"], data["visible_until"])
     else:
         messages.error(request, " ".join(e for errors in form.errors.values() for e in errors))
     return redirect(LIST)

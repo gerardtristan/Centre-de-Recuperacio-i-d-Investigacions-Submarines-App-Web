@@ -1493,6 +1493,8 @@ MAP = {
         "static/js/dialeg.js",
         "apps/activities/programmed.py",
         "apps/activities/forms.py",
+        "apps/core/templatetags/textos.py",
+        "templates/activities/reinforcement_list.html",
     ),
     "test_afegeix_de_nou_enc126.py": (
         "apps/core/quick_add.py",
