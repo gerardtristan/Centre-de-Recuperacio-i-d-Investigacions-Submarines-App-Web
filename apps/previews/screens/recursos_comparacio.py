@@ -49,6 +49,11 @@ CONTEXT = {
             "Alambique",
             _("El cable s'enganxa a la pàgina on el portes, i en connectar es dibuixa."),
         ),
+        _recurs(
+            "fototeca",
+            "Fototeca",
+            _("Un rectangle tria les fotos, i arrossegades a una carpeta hi van en ventall."),
+        ),
         _recurs("reflujo", "Reflujo", _("En estrènyer, les peces es recol·loquen.")),
         _recurs("probador", "Probador", _("La miniatura de la plantilla s'obre en gran.")),
         _recurs("cartola", "Cartola", _("Les barres de cada tram es dibuixen un sol cop.")),

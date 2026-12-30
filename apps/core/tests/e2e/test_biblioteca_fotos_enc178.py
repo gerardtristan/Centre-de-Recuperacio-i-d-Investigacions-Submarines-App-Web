@@ -1,6 +1,6 @@
-"""La biblioteca de fotos al navegador (ENC-178; RN-M07-29), sense JavaScript propi: pujar,
-canviar i retirar una foto; moure'n i desfer-ho; i «Fes-la servir». Sense entrada de menú (DISSENY):
-s'hi va per l'adreça. A 1280, 390 i 320 px. Dades i imatges inventades."""
+"""La biblioteca de fotos al navegador (ENC-178; RN-M07-29): pujar, canviar i retirar una foto;
+moure'n i desfer-ho; «Fes-la servir»; i els gestos de la §6.61 (rectangle, Maj, «Selecciona» i
+arrossegar a una carpeta). A 1280, 390 i 320 px. Dades i imatges inventades."""
 
 import io
 import re
@@ -159,3 +159,81 @@ def test_use_a_photo_in_a_news_item(page, live_server, admin, shot):
     section.get_by_label("On la vols posar?").select_option(label="Pàgina inventada")
     section.get_by_role("button", name="Posa-la a la pàgina").click()
     expect(page).to_have_url(re.compile(r"\?bloc=0$"))
+
+
+def three_photos(admin):
+    for index, name in enumerate(("Una barca", "El port", "Una gorgònia")):
+        photo(admin, name, (30 + 60 * index, 90, 140))
+
+
+def tile(page, name):
+    return page.locator(".fototeca-foto", has_text=name).locator(".fototeca-imatge")
+
+
+def box_of(page, name):
+    return page.get_by_role("checkbox", name=f"Tria «{name}»")
+
+
+def test_select_with_a_rectangle_and_drag_to_a_folder(page, live_server, admin, shot):
+    folder = MediaFolder.objects.create(name="Curs de nit")
+    three_photos(admin)
+    opened(page, live_server)
+    status = page.locator("[data-triades]")
+
+    # Un rectangle des del marge de la graella fins al final: totes triades.
+    page.locator(".fototeca-graella").evaluate("e => e.scrollIntoView({block: 'center'})")
+    grid = page.locator(".fototeca-graella").bounding_box()
+    page.mouse.move(grid["x"] + grid["width"] - 2, grid["y"] + grid["height"] - 2)
+    page.mouse.down()
+    page.mouse.move(grid["x"] + 2, grid["y"] + 2, steps=8)
+    page.mouse.up()
+    expect(status).to_have_text("3 fotos triades")
+    page.get_by_role("button", name="Desmarca").click()
+    expect(status).to_be_empty()
+
+    # Amb Maj, de l'última tocada fins a aquesta; també amb el teclat.
+    box_of(page, "Una gorgònia").press("Space")
+    box_of(page, "Una barca").press("Shift+Space")
+    expect(status).to_have_text("3 fotos triades")
+    box_of(page, "Una gorgònia").press("Space")
+    expect(status).to_have_text("2 fotos triades")
+    tile(page, "Una gorgònia").click()  # amb alguna triada, la imatge la tria o la treu
+    expect(status).to_have_text("3 fotos triades")
+    shot("biblioteca-rectangle")
+
+    # Arrossegades a la carpeta, hi van.
+    start = tile(page, "El port").bounding_box()
+    target = page.locator(f'[data-carpeta="{folder.pk}"]')
+    end = target.bounding_box()
+    page.mouse.move(start["x"] + start["width"] / 2, start["y"] + start["height"] / 2)
+    page.mouse.down()
+    page.mouse.move(end["x"] + end["width"] / 2, end["y"] + end["height"] / 2, steps=10)
+    expect(target).to_have_class(re.compile("es-sobre"))
+    expect(page.locator(".fototeca-pila b")).to_have_text("3")
+    shot("biblioteca-arrossega")
+    page.mouse.up()
+    expect(page.get_by_text("3 fotos mogudes.")).to_be_visible()
+    assert folder.photos.count() == 3
+
+
+def test_with_nothing_selected_the_image_opens_the_photo(page, live_server, admin):
+    three_photos(admin)
+    opened(page, live_server)
+    tile(page, "El port").click()
+    expect(page.get_by_role("heading", level=1)).to_be_visible()
+    expect(page).to_have_url(re.compile(r"/web/biblioteca/[0-9a-f-]+/$"))
+
+
+def test_on_a_phone_selecciona_shows_the_boxes(page, live_server, admin, shot):
+    three_photos(admin)
+    page.set_viewport_size({"width": 390, "height": 844})
+    opened(page, live_server)
+    expect(box_of(page, "El port")).to_be_hidden()
+    page.get_by_role("button", name="Selecciona").click()
+    tile(page, "El port").click()
+    expect(box_of(page, "El port")).to_be_checked()
+    expect(page.locator("[data-triades]")).to_have_text("1 foto triada")
+    shot("biblioteca-selecciona")  # la captura canvia la mida de la finestra
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.get_by_role("button", name="Fet").click()
+    expect(box_of(page, "El port")).to_be_hidden()

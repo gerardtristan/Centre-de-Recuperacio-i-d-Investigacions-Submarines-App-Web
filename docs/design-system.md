@@ -1156,6 +1156,15 @@ Recurs Alambique (el cable s'enganxa). Pantalla: `administration:website_map` (s
 - **Buit:** el dibuix sempre té el menú, el peu i l'ajuda; la taula d'enllaços diu «Encara no hi ha cap enllaç.». **Error:** el del servidor, a dalt; si no es pot desar la posició, al text d'estat. **Carregant:** són formularis normals.
 - **Permisos:** tot el decideix el servidor; el dibuix només estira el que la taula ja deixa fer (un formulari per fila).
 
+### 6.61 La biblioteca de fotos (ENC-178, decisió 134)
+
+Recurs Fototeca (rectangle i ventall cap a la carpeta). Pantalla: `administration:website_library`, al menú «Web pública › Fotos» (WP3, WP1a, WP2 o AC7). Peces: `fototeca.css` i `static/js/fototeca-web.js`; la mostra, a la comparació (`data-mostra`).
+
+- **Què es veu:** les carpetes al costat (a sobre al mòbil) i la graella; cada foto diu si es pot publicar, si hi ha persones o menors i on es fa servir. Amb alguna triada, «Mou les triades a» queda enganxat a dalt.
+- **Triar:** la casella; arrossegar un rectangle (amb Maj o Ctrl, s'hi afegeixen); Maj clic o Maj+Espai, de l'última fins a aquesta; amb alguna triada, clicar la imatge. Sense cap triada, clicar la imatge obre la fitxa. En pantalla tàctil o estreta, «Selecciona» mostra les caselles.
+- **Moure:** arrossegar les triades: una pila amb el nombre segueix el punter, la carpeta de sota s'il·lumina i en deixar-les hi van en ventall. Amb el moviment reduït, van de cop. Sense arrossegar, el desplegable. «Desfés l'últim moviment» el posa el servidor.
+- **Permisos:** només qui les gestiona (WP3) té caselles, carpetes on deixar anar i moure; el servidor ho torna a comprovar. Ser a la biblioteca no vol dir que es pugui publicar.
+
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.
 - El **selector de tema** és un control segmentat de tres opcions, **Sistema / Clar / Fosc** (◐ ○ ●), fet amb botons de ràdio dins d'un `fieldset` amb la llegenda «Tema». Funciona amb el teclat (Tab i fletxes). Cada opció es veu de 32 px d'alt, però té una àrea tàctil de 44 × 44 px (§4). Als prototips, al mòbil només es veuen les icones (el text continua disponible per al lector de pantalla) i a partir de tauleta, la icona i el text. **A la plataforma (T-M01-45), la capçalera de comptes, socis i administració mostra la icona i el text a totes les mides**, com demana la revisió de pantalles; a 320 px el selector passa a la seva fila (`comptes.css`).

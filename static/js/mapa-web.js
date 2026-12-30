@@ -21,7 +21,12 @@
   var AMPLE = 296, ALT = 176, VORA = 32, IMAN = 64;
   var k = 1, tria = "", nomesTrencats = false;
   // Qui treballa amb la taula hi torna després d'enviar un formulari.
-  var enTaula = sessionStorage.getItem("mapa-taula") === "1";
+  // Fins que es tanca la pestanya, només això: si es mira en taula i l'últim enllaç fet (adreces).
+  var CLAU = 'cris-mapa';
+  var desat = {};
+  try { desat = JSON.parse(sessionStorage.getItem(CLAU)) || {}; } catch (e) { /* res desat */ }
+  function recorda() { try { sessionStorage.setItem(CLAU, JSON.stringify(desat)); } catch (e) { /* sense memòria */ } }
+  var enTaula = !!desat.taula;
 
   var cards = [].slice.call(mon.querySelectorAll("[data-dibuix]"));
   var targetes = {};
@@ -33,8 +38,8 @@
       form: fila.querySelector("form")
     };
   });
-  var nou = sessionStorage.getItem("mapa-nou");
-  sessionStorage.removeItem("mapa-nou");
+  var nou = desat.nou;
+  if (nou) { delete desat.nou; recorda(); }
 
   // El formulari «Afegeix al menú» de la fila d'una pàgina: només hi és si s'hi pot afegir.
   function alMenu(key) {
@@ -229,7 +234,8 @@
       tot();
       return;
     }
-    sessionStorage.setItem("mapa-nou", de + ">" + a);
+    desat.nou = de + ">" + a;
+    recorda();
     if (enllac) {
       enllac.form.querySelector("[name=to]").value = desti.dataset.adreca;
       enllac.form.requestSubmit();
@@ -328,7 +334,8 @@
   }
   if (vista) vista.addEventListener("click", function () {
     enTaula = !enTaula;
-    sessionStorage.setItem("mapa-taula", enTaula ? "1" : "");
+    desat.taula = enTaula;
+    recorda();
     mostra();
   });
   if (trencats) trencats.addEventListener("click", function () {
