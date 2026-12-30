@@ -14,6 +14,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 from django.db.models import ProtectedError
+from django.http import Http404
 from django.urls import reverse
 
 from apps.activities import catalogue, comments, custom_fields, environment, research_documents
@@ -101,6 +102,87 @@ def test_a_finished_project_keeps_its_documents_and_takes_no_more(manager, proje
         project.delete()
 
 
+# --- P-1373: posar, canviar o treure el projecte d'un que ja hi és --------------------------------
+
+
+def change_of(document):
+    return reverse("administration:research_document_project", args=[document.pk])
+
+
+@pytest.fixture
+def document(manager, department):
+    return research_documents.upload(
+        SimpleUploadedFile("a.pdf", PDF), title="Estudi d'abans", department=department, by=manager
+    )
+
+
+def changes():
+    return AuditEntry.objects.filter(action=research_documents.PROJECT_CHANGED).order_by("pk")
+
+
+def test_who_uploads_sets_changes_and_removes_the_project(manager, project, document):
+    client, other = admin_client(manager), a_project()
+    link = f'href="{change_of(document)}"'
+    assert link in text(client.get(DOCUMENTS)) and link not in text(client.get(page_of(project)))
+    for each in (project, other, None):
+        response = client.post(change_of(document), {"project": each.pk if each else ""})
+        assert response.status_code == 303 and response["Location"] == DOCUMENTS
+        document.refresh_from_db()
+        assert document.project == each
+    assert link not in text(client.get(page_of(other)))
+    assert [(e.old_value, e.new_value) for e in changes()] == [
+        (None, project.pk), (project.pk, other.pk), (other.pk, None),
+    ]  # fmt: skip
+    assert {e.actor_account for e in changes()} == {manager}
+    client.post(change_of(document), {"project": ""})  # el mateix: cap entrada
+    client.post(change_of(document), {"project": project.pk})
+    client.post(change_of(document), {"altre": "x"})  # sense el camp, no es treu
+    document.refresh_from_db()
+    assert document.project == project and changes().count() == 4
+    assert link in text(client.get(page_of(project)))
+
+
+def test_without_the_permission_to_upload_the_server_refuses(
+    manager, project, document, make_admin
+):
+    board = make_admin(Role.Code.BOARD)  # AC14 «Cons.»
+    for account in (board, make_admin(Role.Code.TREASURER)):
+        client = admin_client(account)
+        assert client.get(change_of(document)).status_code == 404
+        assert client.post(change_of(document), {"project": project.pk}).status_code == 404
+        with pytest.raises(Http404):
+            research_documents.set_project(document, project, by=account)
+    assert "Canvia el projecte" not in text(admin_client(board).get(DOCUMENTS))
+    document.refresh_from_db()
+    assert document.project is None and not changes().exists()
+
+
+def test_a_finished_project_is_kept_but_not_chosen(manager, project, document):
+    client = admin_client(manager)
+    finished = a_project()
+    research_documents.set_project(document, project, by=manager)
+    for each in (project, finished):
+        catalogue.set_project_finished(each, True, by=manager)
+    page = choices(text(client.get(change_of(document))))
+    assert f'value="{project.pk}" selected' in page and f'value="{finished.pk}"' not in page
+    assert client.post(change_of(document), {"project": project.pk}).status_code == 303
+    assert client.post(change_of(document), {"project": finished.pk}).status_code == 200
+    finished.refresh_from_db()
+    with pytest.raises(ValidationError, match="acabat"):
+        research_documents.set_project(document, finished, by=manager)
+    document.refresh_from_db()
+    assert document.project == project and changes().count() == 1
+
+
+def test_the_file_of_an_outing_keeps_the_project_of_the_outing(manager, project):
+    attached = research_documents.upload(
+        SimpleUploadedFile("a.pdf", PDF), title="Permís", activity=env_outing(manager), by=manager
+    )
+    assert admin_client(manager).get(change_of(attached)).status_code == 404
+    with pytest.raises(ValidationError):
+        research_documents.set_project(attached, project, by=manager)
+
+
 class TestTheMigration(CommittedDataTestCase):
     def test_the_documents_stay_as_they_were_and_it_goes_back(self):
         by = _committed_manager()
@@ -163,15 +245,31 @@ def test_with_the_review_only_what_was_let_through_goes_out(author, make_admin, 
         privacy.export_with_notes(author.person, by=handler)
     settings.GDPR_ADMIN_NOTES_EXPORT_ENABLED = True
     (note,) = [n for n in privacy.admin_notes(author.person) if n["text"] == MINE]
-    assert "Cens inventat" in note["context"]
+    assert "Cens inventat" in note["context"] and "retirat" not in note["context"]
     whole = exported(privacy.export_with_notes(author.person, by=handler))
-    assert whole.count(MINE) == 1 and WITHDRAWN not in whole and OTHER not in whole
+    assert whole.count(MINE) == whole.count(WITHDRAWN) == 1 and OTHER not in whole
     left_out = privacy.export_with_notes(
         author.person, by=handler, excluded={note["key"]}, reason="Parla d'algú altre"
     )
     assert MINE not in exported(left_out)
     for entry in AuditEntry.objects.filter(action=privacy.NOTES_REVIEWED):
         assert MINE not in str(entry.details)
+
+
+def test_the_text_of_a_withdrawn_comment_needs_the_review_too(author, make_admin, settings):
+    """P-1372 B (decisió 141): entra a la llista per revisar, dient que és retirat, i es pot deixar
+    fora. Amb l'interruptor encès i sense revisió, la còpia no el porta."""
+    handler = make_admin(Role.Code.ADMINISTRATOR)
+    settings.GDPR_ADMIN_NOTES_EXPORT_ENABLED = True
+    whole = exported(privacy.request_export(author.person, by=author))
+    assert WITHDRAWN not in whole and "no s'inclou" not in whole
+    (note,) = [n for n in privacy.admin_notes(author.person) if n["text"] == WITHDRAWN]
+    assert "retirat" in note["context"] and "Cens inventat" in note["context"]
+    left_out = privacy.export_with_notes(
+        author.person, by=handler, excluded={note["key"]}, reason="Parla d'algú altre"
+    )
+    whole = exported(left_out)
+    assert WITHDRAWN not in whole and MINE in whole
 
 
 # --- P-1346: dues persones alhora ----------------------------------------------------------------

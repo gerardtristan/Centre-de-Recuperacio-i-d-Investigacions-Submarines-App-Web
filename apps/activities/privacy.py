@@ -40,8 +40,8 @@ fa classe** i les **activitats de què és responsable**.
   referència (`audit_targets`).
 - **Comentaris al fil d'una activitat** (ENC-146): a l'exportació, l'activitat, la data i quants
   fitxers porta, i que el text s'ha de revisar: pot parlar d'altres persones. El text és a les notes
-  (`admin_notes`) i només surt si qui atén la sol·licitud l'ha revisat (P-1335 C, decisió 140). El
-  d'un comentari retirat no surt ni es revisa: ningú no el pot tornar a obrir (P-1372).
+  (`admin_notes`) i només surt si qui atén la sol·licitud l'ha revisat (P-1335 C, decisió 140),
+  també el d'un comentari retirat (P-1372 B, decisió 141).
   En anonimitzar, el comentari i els fitxers es queden, perquè són del club; l'autor surt amb la
   referència, i el motiu d'haver-lo retirat (text lliure) es neutralitza, també al registre.
 """
@@ -52,7 +52,7 @@ from django.utils.translation import ngettext
 
 from apps.core import audit, business_settings
 from apps.core.models import AuditEntry
-from apps.core.privacy import note
+from apps.core.privacy import note, notes_export_enabled
 
 from . import environment_photos, public, states
 from .attendance import day_of
@@ -94,11 +94,16 @@ def admin_notes(person) -> list[dict]:
     return [
         note(
             f"activities.comment.{c.pk}",
-            _("Comentari seu a l'activitat «%(title)s»") % {"title": c.activity.title},
+            (
+                _("Comentari seu, retirat, a l'activitat «%(title)s»")
+                if c.withdrawn_at
+                else _("Comentari seu a l'activitat «%(title)s»")
+            )
+            % {"title": c.activity.title},
             c.created_at,
             c.text,
         )
-        for c in _comments(person).filter(withdrawn_at=None)
+        for c in _comments(person)
     ]
 
 
@@ -235,7 +240,7 @@ def export(person) -> dict:
                 "fitxers": c.file_count,
                 "retirat_el": c.withdrawn_at,
                 "text": _("Retirat: el text no s'inclou.")
-                if c.withdrawn_at
+                if c.withdrawn_at and not notes_export_enabled()
                 else _(
                     "S'ha de revisar abans de donar-te'l, perquè pot parlar d'altres persones. Si "
                     "ja s'ha revisat, és a les notes d'aquest fitxer; si no, demana'l al club."

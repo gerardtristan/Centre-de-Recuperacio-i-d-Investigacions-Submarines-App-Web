@@ -89,7 +89,9 @@ def test_a_research_document_is_uploaded_and_listed(
     review("document-de-recerca")
     page.get_by_role("button", name="Desa el document").click()
     expect(page.get_by_text("Document desat.")).to_be_visible()
-    expect(page.get_by_role("link", name="Estudi inventat de la posidònia")).to_be_visible()
+    expect(
+        page.get_by_role("link", name="Estudi inventat de la posidònia", exact=True)
+    ).to_be_visible()
     review("documents-amb-un-de-nou")
 
 

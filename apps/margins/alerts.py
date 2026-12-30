@@ -1,9 +1,10 @@
 """Avís de marge baix (T-M09-13; RN-M09-14, CA-M09-12).
 
-Quan es desa la previsió d'una activitat (els costos previstos, T-M09-09) i el marge previst queda
-per sota del llindar (`margin.low_margin_threshold_cents`, VC-31; d'inici 0 €, S-M09-04), el
-responsable de l'activitat i el tresorer reben un correu. Un sol avís per cada previsió: si el
-marge previst no canvia, no se'n repeteix cap (`LowMarginAlert`).
+Quan es desa la previsió d'una activitat (els costos previstos, T-M09-09) o se'n tanquen les
+inscripcions, a mà o pel rellotge (P-1397 B, decisió 141), i el marge previst queda per sota del
+llindar (`margin.low_margin_threshold_cents`, VC-31; d'inici 0 €, S-M09-04), el responsable de
+l'activitat i el tresorer reben un correu. Un sol avís per cada previsió: si el marge previst no
+canvia, no se'n repeteix cap (`LowMarginAlert`).
 
 El mateix avís va a la safata «Avisos» (ENC-035, MAN-47) dels comptes d'administrador del
 responsable i del tresorer, també sense correu. L'enllaç al marge, només si el compte té MG6 sobre
@@ -27,8 +28,12 @@ MARGIN_VIEW = "expenses.margin.view"  # MG6: qui pot obrir l'enllaç de l'avís
 ALERT_SENT = "margins.low_margin_alert_sent"
 
 
+def on_registration_closed(sender, *, activity, **kwargs) -> None:
+    check_forecast(activity)
+
+
 def check_forecast(activity) -> bool:
-    """A la transacció de qui desa la previsió. Torna si s'ha enviat l'avís."""
+    """A la transacció de qui desa la previsió o tanca les inscripcions. Torna si s'ha avisat."""
     forecast = services.activity_margin(activity)
     margin, material = forecast.margin_cents, forecast.breakdown["material"]
     missing = sorted({*material.missing, *material.unpriced})

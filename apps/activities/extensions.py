@@ -32,6 +32,8 @@ des del seu `AppConfig.ready()`; el 02 només llegeix el que hi ha registrat.
 **Senyals** (de Django, enviats dins la mateixa transacció que el canvi)
 
 - `activity_done(activity, by)`: l'envia `states.mark_done` (T-M02-03b). Avui no té cap receptor.
+- `registration_closed(activity)`: l'envia `states` cada vegada que es tanquen les inscripcions, a
+  mà o pel rellotge; el 09 hi mira el marge baix (RN-M09-14).
 - `activity_duplicated(original, copy, by)`: l'envia la còpia d'una activitat (T-M02-07).
 - `enrolment_confirmed(enrolment)`: l'envia la confirmació d'una inscripció (T-M02-10).
 - `first_licence_included(activity, filing, licence_type, by)`: l'envia `filings` quan es crea la
@@ -63,6 +65,7 @@ PLACE_ADMIN = "admin"  # fitxa de l'activitat a l'administració
 PLACES = (PLACE_PERSONAL, PLACE_ADMIN)
 
 activity_done = Signal()  # activity, by
+registration_closed = Signal()  # activity (ENC-181)
 activity_duplicated = Signal()  # original, copy, by
 enrolment_confirmed = Signal()  # enrolment
 first_licence_included = Signal()  # activity, filing, licence_type, by (T-M02-51b, RN-M02-59)

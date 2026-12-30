@@ -615,6 +615,7 @@ MAP = {
         "apps/activities/views/environment.py",
         "templates/activities/_pestanyes_medi_ambient.html",
         "templates/activities/_puja_document.html",
+        "templates/activities/research_document_project.html",  # ENC-181
         "templates/activities/environment_documents.html",
         "templates/activities/environment_overview.html",
         "templates/activities/environment_projects.html",
