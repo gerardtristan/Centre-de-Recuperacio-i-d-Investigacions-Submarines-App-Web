@@ -68,6 +68,13 @@
       if (document.activeElement === p.marc) { window.focus(); main.focus(); } else p.marc.focus();
     }
 
+    // El nom del marc i del panell, per al lector de pantalla.
+    function anomena(nom) {
+      if (!p || !nom) return;
+      p.marc.title = nom;
+      p.aside.setAttribute('aria-label', t.alCostat + ': ' + nom);
+    }
+
     // El marc s'ha carregat: o és una pantalla nostra, o el navegador l'ha bloquejada.
     function carregat() {
       var doc = null;
@@ -77,7 +84,9 @@
       p.brut = false;
       p.darrer = null;
       p.url = doc.location.href;
-      crides.carregat(p.url);
+      var titol = doc.title.split(' · ')[0];
+      anomena(titol);
+      crides.carregat(p.url, titol);
       var avui = p;
       doc.addEventListener('input', function (e) {
         var f = e.target.closest('form');
@@ -85,11 +94,20 @@
         if (f.method === 'post' || f.hasAttribute('hx-post')) avui.brut = true;
       });
       doc.addEventListener('submit', function () { avui.brut = false; });
-      // Un enllaç cap a una pantalla que no es pot emmarcar (seguretat, entrar) s'obre sencera.
+      // Un enllaç de dins el marc no passa per l'avís de fora: es pregunta des de dins.
+      doc.defaultView.addEventListener('beforeunload', function (e) {
+        if (!avui.brut) return;
+        e.preventDefault();
+        e.returnValue = '';
+      });
+      // On s'anava, per si la resposta no es pot emmarcar (seguretat, entrar) i s'ha d'obrir
+      // sencera: només un enllaç que es queda al marc. En bombolla, per saber si l'han aturat.
       doc.addEventListener('click', function (e) {
         var a = e.target.closest('a[href]');
-        if (a) avui.darrer = a.href;
-      }, true);
+        if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        if (a.target || a.hasAttribute('download') || a.origin !== doc.location.origin) return;
+        avui.darrer = a.href;
+      });
       doc.addEventListener('keydown', canviaMeitat);
     }
 
@@ -105,13 +123,12 @@
       var aside = element('aside', 'costat');
       var cap = element('header', 'costat-cap');
       var titol = element('p', 'costat-titol', t.alCostat);
-      aside.setAttribute('aria-label', t.alCostat + ': ' + nom);
       var marc = document.createElement('iframe');
       marc.name = 'cris-costat';
-      marc.title = nom;
       cap.append(titol, boto(t.minimitza, crides.icona('menys'), crides.minimitza), boto(t.tanca, crides.icona('creu'), crides.tanca));
       aside.append(cap, marc);
       p = { aside: aside, ratlla: ratlla, marc: marc, brut: false, darrer: null, url: url };
+      anomena(nom);
       marc.addEventListener('load', carregat);
       marc.src = url;
       columna.append(ratlla, aside);
@@ -167,6 +184,7 @@
       brut: function () { return !!p && p.brut; },
       desat: function () { if (p) p.brut = false; }, // s'ha dit que sí, es perden
       focus: function () { if (p) p.marc.focus(); },
+      anomena: anomena,
       travessa: function (si) { if (p) p.marc.style.pointerEvents = si ? 'none' : ''; },
       surtDe: function (pestanya) { if (p) { amaga(false); vola(p.aside, pestanya, true); } },
       encongeix: function (pestanya) {

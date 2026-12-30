@@ -154,7 +154,8 @@ def _side_by_side(page, base, path, left="administration:members_list"):
 
 
 def _go(page, path):
-    page.locator("aside.costat iframe").evaluate("(f, u) => f.contentWindow.location.assign(u)", path)
+    frame = page.locator("aside.costat iframe")
+    frame.evaluate("(f, u) => f.contentWindow.location.assign(u)", path)
 
 
 def test_the_side_screen_stays_on_screens_without_a_tab_name(
@@ -212,7 +213,7 @@ def test_nothing_typed_at_the_side_is_lost_without_asking(
     page.get_by_role("button", name="Tanca la pantalla del costat").click()
     page.get_by_role("button", name="Continua sense desar").click()
     expect(panel).to_have_count(0)
-    expect(_tab(page, reverse("administration:places")).locator("a")).to_be_focused()
+    expect(_tab(page, reverse("administration:place_add")).locator("a")).to_be_focused()
 
 
 def test_a_link_that_leaves_the_frame_is_not_where_the_window_goes(
