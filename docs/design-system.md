@@ -1165,6 +1165,13 @@ Recurs Fototeca (rectangle i ventall cap a la carpeta). Pantalla: `administratio
 - **Moure:** arrossegar les triades: una pila amb el nombre segueix el punter, la carpeta de sota s'il·lumina i en deixar-les hi van en ventall. Amb el moviment reduït, van de cop. Sense arrossegar, el desplegable. «Desfés l'últim moviment» el posa el servidor.
 - **Permisos:** només qui les gestiona (WP3) té caselles, carpetes on deixar anar i moure; el servidor ho torna a comprovar. Ser a la biblioteca no vol dir que es pugui publicar.
 
+### 6.62 El quadrant d'instructors (ENC-171, decisió 134)
+Del recurs Retén (el zip encara no hi és: s'ha fet a partir del dibuix `i_quadrant.png`). **El gest:** en proposar, el quadrant s'omple sol, d'una sessió en una, i després diu què no hi cap.
+- **Peça:** `static/css/reten.css` i `activities/roster.html`: `reten` (targeta que es desplaça de costat), `reten-graella` (files per instructor i «Falta algú» a dalt; els noms, fixos), `reten-sessio` (`es-proposada`, amb vora discontínua i la paraula «Proposada»; `es-falta`, en vermell), `reten-cannot` / `reten-unsaid` (ratllat, sempre amb el text del que ha dit) i `reten-motiu` (la regla que ho impedeix i què ho arreglaria).
+- **Estats:** buit (cap sessió sense ningú: ho diu i no hi ha «Proposa»; cap instructor: ho diu a la graella); carregant (és una pàgina sencera); error (si alguna cosa ha canviat, no es desa res i ho diu a dalt). Amb el moviment reduït, tot surt alhora.
+- **Sense desar:** «Proposa» és un GET; només «Confirma i avisa» (a dalt i al panell de §6.44, el mateix formulari) escriu, i el servidor ho torna a comprovar tot.
+- **Del dibuix no s'hi fa:** «Falta 1 instructor» ni el nivell (cap regla no ho diu: P-1383 i P-1384) ni «Demana-li a l'Oriol» (no hi ha cap acció per demanar-ho).
+
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.
 - El **selector de tema** és un control segmentat de tres opcions, **Sistema / Clar / Fosc** (◐ ○ ●), fet amb botons de ràdio dins d'un `fieldset` amb la llegenda «Tema». Funciona amb el teclat (Tab i fletxes). Cada opció es veu de 32 px d'alt, però té una àrea tàctil de 44 × 44 px (§4). Als prototips, al mòbil només es veuen les icones (el text continua disponible per al lector de pantalla) i a partir de tauleta, la icona i el text. **A la plataforma (T-M01-45), la capçalera de comptes, socis i administració mostra la icona i el text a totes les mides**, com demana la revisió de pantalles; a 320 px el selector passa a la seva fila (`comptes.css`).
