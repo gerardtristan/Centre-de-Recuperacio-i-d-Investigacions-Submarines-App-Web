@@ -56,8 +56,8 @@ def autosave_view(request, pk):
         return JsonResponse({"others": others})
     blocks = editor.editing_blocks(page)
     try:
-        index = int(request.POST["index"])
-        form, status, revision = save_block(request, page, blocks, index)
+        place = editor.parse_place(request.POST["index"])
+        form, status, revision = save_block(request, page, blocks, place)
     except (ValueError, IndexError):
         gone = _("Aquest bloc ja no hi és. Copia el text si el vols conservar i clica «Desa el "
                  "bloc» per continuar.")  # fmt: skip
@@ -74,9 +74,10 @@ def autosave_view(request, pk):
     saved = editor.editing_blocks(page)
     parts = preview_parts(page, blocks if revision is not None else [], saved)
     context = {"tros": "previa", "preview": parts}
+    block = editor.block_at(saved, place)
     return JsonResponse({
-        "base": editor.fingerprint(saved[index]), "revision": revision, "others": others,
-        "name": summary(saved[index]),
+        "base": editor.fingerprint(block), "revision": revision, "others": others,
+        "name": summary(block),
         "previa": render_to_string("website/admin/_editor_trossos.html", context),
     })  # fmt: skip
 

@@ -4,6 +4,8 @@ canvia a totes les pàgines on surt). La pàgina demana WP1a; fer o canviar un b
 (P-1202, el servei); els serveis ho tornen a comprovar. Els canvis a l'esborrany porten la revisió
 de la pantalla (CA-M07-32)."""
 
+import copy
+
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -20,14 +22,14 @@ from .editor_views import revision_of
 from .models import Page, Pattern, SharedBlock
 
 
-def _insert(blocks, index, new):
-    at = index + 1 if 0 <= index < len(blocks) else len(blocks)
-    return blocks[:at] + new + blocks[at:]
+def _insert(blocks, place, new):
+    blocks = copy.deepcopy(blocks)
+    editor.insert(blocks, place, new)
+    return blocks
 
 
-def _update_shared(request, page, blocks, index):
+def _update_shared(request, page, ref):
     """El contingut d'un bloc compartit: una versió nova, si ningú no l'ha canviat abans."""
-    ref = blocks[index]
     shared = get_object_or_404(SharedBlock, pk=ref.get("shared"))
     content = library.current_shared([shared.pk])[shared.pk]
     if request.POST.get("base", "") != editor.fingerprint(content):
@@ -51,10 +53,10 @@ def library_view(request, pk):
     url = reverse("administration:website_page_editor", args=[page.pk])
     revision = revision_of(request)
     try:
-        index = int(request.POST.get("index", "-1"))
+        index = editor.parse_place(request.POST.get("index", "-1"))
         blocks = editor.editing_blocks(page)
-        if action in ("make_shared", "update_shared") and not 0 <= index < len(blocks):
-            raise IndexError(index)
+        if action in ("make_shared", "update_shared"):
+            block = editor.block_at(blocks, index)
         if action == "save_pattern":
             library.save_pattern(name, blocks, request.user)
             done = _("Patró desat.")
@@ -70,14 +72,14 @@ def library_view(request, pk):
             done = _("Bloc compartit inserit.")
         elif action == "make_shared":
             with transaction.atomic():
-                version = library.save_shared(name, blocks[index], request.user)
+                version = library.save_shared(name, block, request.user)
                 ref = {"kind": "shared", "shared": version.shared_id,
-                       "hidden": blocks[index].get("hidden", False)}  # fmt: skip
+                       "hidden": block.get("hidden", False)}  # fmt: skip
                 editor.change(request, page, lambda b: editor.apply(b, "update", index, block=ref),
                               revision=revision)  # fmt: skip
             done = _("Ara és un bloc compartit.")
-        elif action == "update_shared" and blocks[index].get("kind") == "shared":
-            done = _update_shared(request, page, blocks, index)
+        elif action == "update_shared" and block.get("kind") == "shared":
+            done = _update_shared(request, page, block)
         else:
             raise ValueError(action)
     except (ValueError, IndexError):
@@ -88,4 +90,4 @@ def library_view(request, pk):
         return render_editor(request, page, status=409 if isinstance(error, pages.DraftConflict)
                              else 400)  # fmt: skip
     messages.success(request, done)
-    return redirect(f"{url}?bloc={index}" if index >= 0 else url)
+    return redirect(f"{url}?bloc={editor.place_name(index)}" if index[-1] >= 0 else url)

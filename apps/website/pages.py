@@ -194,10 +194,14 @@ def upload_photo(page: Page, uploaded, actor, *, author="", **details) -> media.
 
 def validate_blocks(blocks, *, publishing: bool) -> None:
     """Esquema del catàleg (RN-M07-15, CA-M07-23) i, en publicar, les fotos (RN-M07-05)."""
-    catalog.validate(blocks, publishing=publishing)
-    if publishing:
-        from .library import resolve  # el contingut dels blocs compartits (T-M07-20a)
+    from .library import current_shared, resolve  # els blocs compartits (T-M07-20a)
 
+    catalog.validate(blocks, publishing=publishing)
+    # ENC-162: un bloc compartit que és una secció amb columnes tampoc no va dins d'una columna.
+    inside = {b.get("shared") for place, b in catalog.walk_places(blocks) if len(place) > 1}
+    if any(b["kind"] == "section" for b in current_shared(inside - {None}).values()):
+        raise ValidationError(catalog.nested_error())
+    if publishing:
         resolved = resolve(blocks)
         catalog.validate(resolved, publishing=True)
         media.check_publishable(media.block_media_keys(resolved))

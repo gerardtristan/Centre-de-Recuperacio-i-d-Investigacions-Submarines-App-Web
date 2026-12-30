@@ -268,20 +268,30 @@ def _shown(block: dict, images: dict) -> bool:
     return True
 
 
-def _render(blocks, page, images, prefix: str | None = None) -> str:
+def _render(blocks, page, images, prefix: str | None = None, column: int | None = None) -> str:
+    """`column` (només a la vista prèvia, ENC-162): cada bloc d'aquella columna, dins d'un
+    `data-dins` amb la columna i la posició."""
     parts = []
-    for block in blocks:
+    for position, block in enumerate(blocks):
         kind = block["kind"]
         if not _shown(block, images):
             continue
         framed = _framed(images, block.get("framing"))
         context = _fields(catalog.CATALOG[kind], block, framed, prefix) | _data(block)
         if kind == "section":
-            context["columns"] = [_render(c, page, images) for c in block.get("columns") or []]
+            # A la vista prèvia, s'hi editen els blocs de dins, si la secció no és compartida.
+            context["editable"] = opened = prefix is not None and not block.get("from_shared")
+            context["columns"] = [
+                _render(c, page, images, *((prefix, i) if opened else ()))
+                for i, c in enumerate(block.get("columns") or [])
+            ]
         template = select_template(
             [f"website/blocs/{kind}.html", f"website/blocs/_provisional/{kind}.html"]
         )
-        parts.append(template.render({"block": context, "page": page}))
+        html = template.render({"block": context, "page": page})
+        if column is not None:
+            html = format_html('<div data-dins="{}.{}">{}</div>', column, position, html)
+        parts.append(html)
     return mark_safe("".join(parts))  # noqa: S308 (plantilles amb l'escapament automàtic)
 
 
@@ -303,7 +313,8 @@ def render_blocks(blocks, page, *, preview: bool = False) -> str:
     """`blocks`: els d'una versió o els de l'esborrany, tal com es van desar. `preview`: cada bloc
     dins d'un `data-bloc` amb el seu número (clic per triar-lo, RN-M07-23)."""
     # Els compartits: la versió fixada en publicar; a la vista prèvia de l'esborrany, la vigent.
-    blocks = library.resolve(catalog.upgrade_all(blocks), latest=preview)
+    original = catalog.upgrade_all(blocks)
+    blocks = library.resolve(original, latest=preview)
     images = _images(blocks) | _files(blocks)
     if not preview:
         return _render(blocks, page, images)
@@ -315,6 +326,8 @@ def render_blocks(blocks, page, *, preview: bool = False) -> str:
     }
     parts = []
     for index, block in enumerate(blocks):
+        if original[index].get("kind") == "shared":
+            block = {**block, "from_shared": True}
         html = _render([block], page, images, prefix="")
         if html:
             parts.append(format_html('<div data-bloc="{}">{}</div>', index, html))

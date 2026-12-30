@@ -12,7 +12,7 @@ from django.utils.translation import gettext as _
 from apps.activities import public as activities
 
 from . import blocks as catalog
-from . import media, pages, render
+from . import editor, media, pages, render
 from .editor_forms import KINDS
 from .models import MediaAsset, Page, Redirect
 from .routes import route_taken
@@ -47,26 +47,28 @@ def _broken(path: str) -> bool:
     )
 
 
-def located(page, blocks) -> list[tuple[str, int | None]]:
-    """Cada avís amb el número del bloc de la llista on és (ENC-158: l'avís hi porta), o `None`
-    si és de tota la pàgina."""
+def located(page, blocks) -> list[tuple[str, int | str | None]]:
+    """Cada avís amb el lloc del bloc on és (ENC-158: l'avís hi porta; ENC-162: «2.1.0» dins d'una
+    columna), o `None` si és de tota la pàgina."""
     blocks = catalog.upgrade_all(blocks)
-    # Cada bloc que es veurà, també els de dins d'una secció, amb el número del de la llista.
-    inside = [(b, i) for i, top in enumerate(blocks) for b in catalog.walk([top], public_only=True)]
+    # Cada bloc que es veurà, també els de dins d'una secció, amb el seu lloc.
+    inside = [(b, editor.place_name(at)) for at, b in catalog.walk_places(blocks, public_only=True)]
     visible = [b for b, _index in inside]
-    photos_of = [set(media.block_media_keys([top], public_only=True)) for top in blocks]
 
-    def first(wanted) -> int | None:
+    def first(wanted) -> int | str | None:
         return next((i for b, i in inside if wanted(b)), None)
 
-    def with_photo(found: set) -> int | None:
-        return next((i for i, mine in enumerate(photos_of) if mine & found), None)
+    def with_photo(found: set) -> int | str | None:
+        return first(lambda b: b["kind"] != "section" and found & set(media.block_media_keys([b])))
 
     warnings = []
     try:
         catalog.validate(blocks, publishing=True)
     except ValidationError as error:
-        bad = next((i for i, b in enumerate(blocks) if not _publishable(b)), None)
+        failing = [at for at, b in catalog.walk_places(blocks) if not _publishable(b)]
+        # D'una secció, el bloc de dins que falla; cap, si el problema és de tota la pàgina.
+        within = [at for at in failing if len(at) > 1 and at[0] == failing[0][0]]
+        bad = editor.place_name((within or failing)[0]) if failing else None
         warnings += [(_("%(problem)s Així no es podrà publicar.") % {"problem": m}, bad)
                      for m in error.messages]  # fmt: skip
     off = {}
@@ -79,7 +81,7 @@ def located(page, blocks) -> list[tuple[str, int | None]]:
             % {"name": name},
             off[name],
         ))  # fmt: skip
-    keys = set().union(*photos_of)
+    keys = set(media.block_media_keys(blocks, public_only=True))
     gone = {k for k in keys if catalog.activity_photo(k)
             and activities.publishable_photo(catalog.activity_photo(k)) is None}  # fmt: skip
     keys = {k for k in keys if not catalog.activity_photo(k)}  # T-M07-30
