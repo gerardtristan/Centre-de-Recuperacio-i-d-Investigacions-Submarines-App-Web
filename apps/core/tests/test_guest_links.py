@@ -686,3 +686,77 @@ class TestConcurrentSends(CommittedDataTestCase):
             for body in OutgoingEmail.objects.values_list("body_text", flat=True)
         ]
         assert [guest_links.resolve(token) is not None for token in tokens].count(True) == 1
+
+
+class TestCreateManyP1357:
+    """ENC-180 (c), P-1357 B: uns quants càrrecs d'una persona, un enllaç per càrrec i un sol
+    correu."""
+
+    TEMPLATE = "avis-carrecs-convidat"
+    CONTEXT = {"title": "Sortida", "equipment": "Jaquet, Tub", "amount": "150,00 €"}
+
+    def send(self, person, pending, by=SYSTEM):
+        return guest_links.create_many(
+            person, pending, by=by, template=self.TEMPLATE, context=self.CONTEXT
+        )
+
+    @pytest.fixture
+    def second(self, person, admin, courses):
+        return new_charge(person, admin, courses, concept="Tub", amount_cents=3000)
+
+    @pytest.fixture
+    def sent(self, person, charge, second):
+        """Els enllaços i els seus testimonis, que només són al correu."""
+        links = self.send(person, [second, charge])
+        body = OutgoingEmail.objects.get().body_text  # un sol correu
+        tokens = re.findall(r"/convidat/([\w-]+)/", body)
+        assert len(set(tokens)) == 2 and links == [guest_links.resolve(t) for t in tokens]
+        return links, tokens
+
+    def test_one_email_with_a_link_for_each_charge(self, sent, charge, second, caplog):
+        links, tokens = sent
+        assert [link.charge for link in links] == [charge, second]
+        email = OutgoingEmail.objects.get()
+        assert (email.template, email.to_address) == (self.TEMPLATE, EMAIL)
+        assert (
+            "Curs Open Water: 120,00\xa0€\nhttp" in email.body_text and "7 dies" in email.body_text
+        )
+        stored = [*GuestLink.objects.values(), *AuditEntry.objects.values(), *map(vars, links)]
+        assert AuditEntry.objects.filter(action=guest_links.CREATED).count() == 2
+        for token in tokens:
+            assert token not in f"{stored} {caplog.text}"
+
+    def test_each_link_opens_only_its_charge(self, sent):
+        _links, tokens = sent
+        first, second = (main(open_link(Client(), token)) for token in tokens)
+        assert "Curs Open Water" in first and "30,00" not in first
+        assert "30,00" in second and "Curs Open Water" not in second
+
+    @pytest.mark.parametrize("end", [expire, lambda link: guest_links.revoke(link, by=SYSTEM)])
+    def test_the_end_of_one_does_not_touch_the_other(self, sent, end):
+        (one, other), tokens = sent
+        end(one)
+        assert [guest_links.resolve(token) for token in tokens] == [None, other]
+
+    def test_the_charges_of_two_people_are_refused(self, person, other, charge, admin, courses):
+        foreign = new_charge(other, admin, courses)
+        for pending in ([charge, foreign], [foreign], []):
+            with pytest.raises(ValidationError):
+                self.send(person, pending)
+        assert not GuestLink.objects.exists() and not OutgoingEmail.objects.exists()
+
+    def test_if_one_fails_nothing_is_sent(self, person, charge, second):
+        pay(second)
+        with pytest.raises(ValidationError):
+            self.send(person, [charge, second])
+        assert not GuestLink.objects.exists() and not OutgoingEmail.objects.exists()
+
+    def test_with_one_it_is_the_usual_email(self, person, charge):
+        (link,) = self.send(person, [charge])
+        assert OutgoingEmail.objects.get().template == guest_links.EMAIL_TEMPLATE
+        assert guest_links.resolve(last_token()) == link
+
+    def test_who_cannot_create_one_cannot_create_many(self, person, charge, second, make_admin):
+        with pytest.raises(Http404):
+            self.send(person, [charge, second], by=make_admin(R.TREASURER))
+        assert not GuestLink.objects.exists()

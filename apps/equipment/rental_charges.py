@@ -10,7 +10,8 @@ un soci). Apagat, no es crea cap càrrec i res d'aquí no fa res. El del materia
   centre de cost de l'activitat. El cobra el 05b com qualsevol càrrec d'inscripció.
   El participant en rep l'avís per la cua (`notify`): amb un compte personal actiu, el correu
   `avis-carrec-lloguer` amb l'enllaç a la pantalla de pagament; sense (un convidat web o del
-  taulell), l'enllaç de convidat del càrrec (00).
+  taulell), l'enllaç de convidat del càrrec (00) o, amb més d'un, un sol correu
+  `avis-carrecs-convidat` amb l'enllaç de cadascun (P-1357).
 - `void_for(assignment, reason)`: en cancel·lar l'assignació, s'anul·la el càrrec si és pendent i
   no hi ha cap pagament en curs. D'un de pagat, en surt una proposta de devolució del que queda per
   tornar, a la llista del tresorer (P-531 B, decisió 132; RN-M03-20): una sola per càrrec, i cap
@@ -40,6 +41,7 @@ SWITCH = "equipment.rental_charges_enabled"
 ORIGIN = "equipment"
 CHARGED = "equipment.rental_charged"
 NOTICE_TEMPLATE = "avis-carrec-lloguer"
+GUEST_TEMPLATE = "avis-carrecs-convidat"
 NOTICE_ACTOR = audit.system("equipment.rental_charges")
 
 
@@ -103,23 +105,25 @@ def notify_all(charged) -> None:
 def notify(rows) -> bool:
     """L'avís dels càrrecs d'un participant en una activitat, a la cua i dins de la mateixa
     transacció. Amb més d'un, l'enllaç va a l'inici del seu espai, on els té tots; sense compte,
-    un enllaç de convidat per càrrec, que és el que el deixa pagar (P-1357)."""
+    un sol correu amb l'enllaç de convidat de cada càrrec, que és el que el deixa pagar (P-1357)."""
     person = rows[0].enrolment.person
     to = mail.recipient_for(person)  # d'un menor de 14 anys, el del representant (ENC-025)
     if not to:
         return False
-    if not has_active_personal_account(person):  # el canal no ho diu: el taulell és DESK
-        for row in rows:
-            guest_links.create(person, row.charge, by=NOTICE_ACTOR)  # envia l'enllaç per pagar-lo
-        return True
-    one = reverse("payments:charge", args=[rows[0].charge_id])
     names = Counter(row.equipment_type.name for row in rows)
     context = {
         "title": rows[0].activity.title,
         "equipment": ", ".join(name if n == 1 else f"{n} × {name}" for name, n in names.items()),
         "amount": charges.euros(sum(row.charge.amount_cents for row in rows)),
-        "link": settings.PUBLIC_SITE_URL + (one if len(rows) == 1 else reverse("core:home")),
     }
+    if not has_active_personal_account(person):  # el canal no ho diu: el taulell és DESK
+        due = [row.charge for row in rows]
+        guest_links.create_many(
+            person, due, by=NOTICE_ACTOR, template=GUEST_TEMPLATE, context=context
+        )
+        return True
+    one = reverse("payments:charge", args=[rows[0].charge_id])
+    context["link"] = settings.PUBLIC_SITE_URL + (one if len(rows) == 1 else reverse("core:home"))
     return mail.queue_email(NOTICE_TEMPLATE, to=to, person=person, context=context) is not None
 
 
