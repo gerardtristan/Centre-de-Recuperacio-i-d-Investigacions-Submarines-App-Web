@@ -929,6 +929,12 @@ class AdminNav:
     shortcut_url: str = ""
 
     @property
+    def address_filters(self) -> str:
+        """ENC-155: els paràmetres que la barra de pestanyes pot desar, els mateixos que el
+        servidor. La resta (el text d'una cerca: un nom, un correu) no queda al navegador."""
+        return " ".join(sorted(internal_address.FILTERS))
+
+    @property
     def sections(self):
         """Les entrades sense «Inici»: la llista de la pàgina d'inici de l'administració."""
         return self.entries[1:]

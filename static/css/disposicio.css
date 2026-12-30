@@ -346,6 +346,9 @@ button.calendari-dia { cursor: pointer; }
 /* Finestra comuna (ENC-169; sistema de disseny §6.39): dues capes; al mòbil surt de baix */
 html:has(.dialeg[open]) { overflow: hidden; }
 .dialeg-comu .dialeg-cos { padding: var(--e-5); }
+/* Els `h2` de la finestra no tenen marge: els blocs del contingut s'hi separen amb el `gap` */
+.dialeg-comu div[data-dialeg-contingut] { display: grid; gap: var(--e-4); }
+.dialeg-comu div[data-dialeg-contingut] > p { margin: 0; }
 .dialeg-comu :is(h1, h2) { margin: 0; font-size: var(--t-2xl); }
 .dialeg-comu .targeta { padding: 0; border: 0; background: none; box-shadow: none; }
 .dialeg-comu .accions { justify-content: flex-end; }

@@ -61,4 +61,8 @@ NAMES = (
     # Comentaris i fitxers (ENC-146, sistema de disseny §6.46)
     "paperclip",
     "image",
+    # La barra de pestanyes (ENC-156, sistema de disseny §6.11)
+    "pin",
+    "arrow-left",
+    "arrow-right",
 )

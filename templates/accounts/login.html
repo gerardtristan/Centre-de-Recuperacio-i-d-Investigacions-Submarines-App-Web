@@ -9,6 +9,7 @@
 {% block menu_public %}{% if area != "admin" %}{{ block.super }}{% endif %}{% endblock %}
 {% block peu_public %}{% if area != "admin" %}{{ block.super }}{% endif %}{% endblock %}
 {% block content %}
+  {% if area == "admin" %}<span data-entrada-admin hidden></span>{% endif %}{# ENC-155: en entrar-hi, les pestanyes d'una sessió acabada marxen (cerca-global.js) #}
   <h1>{% if area == "admin" %}{% translate "Entrada d'administració" %}{% else %}{% translate "Entrar a l'àrea de socis" %}{% endif %}</h1>
   {# Pàgina pública: només el missatge de sortida (etiqueta «sortida»), que no diu res del compte; els d'altres pantalles es consumeixen sense mostrar-se. #}
   {% for message in messages %}{% if "sortida" in message.extra_tags %}

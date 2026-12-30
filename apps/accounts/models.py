@@ -475,3 +475,23 @@ class Shortcut(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class PinnedTab(models.Model):
+    """Pestanya fixada de l'administració (ENC-156): surt a qualsevol ordinador. El títol no es
+    desa: el posa el servidor cada cop. Només la veu el seu compte (`tabs.py`)."""
+
+    account = models.ForeignKey(Account, on_delete=models.CASCADE, related_name="pinned_tabs")
+    path = models.CharField(_("camí intern, amb els filtres"), max_length=500)
+    position = models.PositiveIntegerField(_("ordre"))
+
+    class Meta:
+        verbose_name = _("pestanya fixada")
+        verbose_name_plural = _("pestanyes fixades")
+        ordering = ["position", "pk"]
+        constraints = [
+            models.UniqueConstraint(fields=["account", "path"], name="accounts_pinnedtab_once")
+        ]
+
+    def __str__(self):
+        return self.path

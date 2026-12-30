@@ -215,6 +215,14 @@ def _warm_first_load(request):
 @pytest.fixture(autouse=True)
 def page_checks(page):
     checks = PageChecks(page)
+    clear_cookies = page.context.clear_cookies
+
+    def clear_when_quiet(**options):
+        # Una resposta en vol (els títols de les pestanyes, ENC-155) tornaria a posar la galeta.
+        page.wait_for_load_state("networkidle")
+        clear_cookies(**options)
+
+    page.context.clear_cookies = clear_when_quiet
     yield checks
     problems = checks.final_problems()
     assert not problems, "Problemes al navegador:\n" + "\n".join(problems)

@@ -25,8 +25,8 @@ RESOLVE = """token => {
 
 def test_a_warning_is_neutral_with_an_amber_bar(page, live_server, page_checks, secretary, review):
     login_admin(page, live_server.url, secretary.login)
-    Session.objects.all().delete()
     page.context.clear_cookies(name=settings.SESSION_COOKIE_NAME)
+    Session.objects.all().delete()
     path = f"/{settings.ADMIN_URL_PATH}/socis/"
     page_checks.expect(401, path)
     page.goto(f"{live_server.url}{path}")

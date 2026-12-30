@@ -60,13 +60,10 @@ def the_resolved_detail(page, join, secretary):
     return resolved
 
 
-def the_tab_and_the_browser_have_no_name(page, join):
-    """Criteri 5: la pestanya diu «Alta» i el número, i el que es desa al navegador no porta
-    cap tros del nom."""
-    tabs = page.get_by_role("navigation", name="Fitxes obertes").locator(".solapes-llista a")
-    expect(tabs).to_have_text([f"Alta {join.pk}"])
-    stored = page.evaluate(STORED)
-    assert f"Alta {join.pk}" in stored
+def the_browser_has_no_name(page, join):
+    """Criteri 5: el que es desa al navegador són adreces, cap tros del nom (els noms de les
+    pestanyes els dona el servidor cada cop; §6.11)."""
+    stored = page.evaluate(STORED) or ""
     for part in (join.person.first_name, *join.person.last_name.split()):
         assert part not in stored
 
@@ -87,7 +84,7 @@ def test_approving_from_the_detail_with_the_duplicate_warning_above_the_buttons(
     expect(reject_summary(page)).to_be_visible()
     tops = [item.bounding_box()["y"] for item in (warning, approve, data)]
     assert tops == sorted(tops)  # l'avís, els botons i, a sota, les dades
-    the_tab_and_the_browser_have_no_name(page, join)
+    the_browser_has_no_name(page, join)
     review("alta-fitxa-pendent")
 
     approve.click()
@@ -100,7 +97,7 @@ def test_approving_from_the_detail_with_the_duplicate_warning_above_the_buttons(
     expect(page.get_by_text("laia.dorada@example.org")).to_have_count(0)
     # La secretaria té P4: el número de soci, amb l'enllaç a la fitxa del soci.
     expect(resolved.get_by_role("link", name=f"Número {member.member_number}")).to_be_visible()
-    the_tab_and_the_browser_have_no_name(page, join)
+    the_browser_has_no_name(page, join)
     review("alta-fitxa-aprovada")
 
 
@@ -126,7 +123,7 @@ def test_rejecting_from_the_detail_needs_the_reason(page, live_server, builder, 
     resolved = the_resolved_detail(page, join, secretary)
     expect(resolved).to_contain_text(REASON)
     assert not Member.objects.filter(person=join.person).exists()
-    the_tab_and_the_browser_have_no_name(page, join)
+    the_browser_has_no_name(page, join)
     review("alta-fitxa-rebutjada")
 
 

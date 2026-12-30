@@ -1,8 +1,7 @@
 {% extends "base_admin.html" %}
 {% load consulta i18n %}
-{# Fitxa d'una alta (volta 3 de MILLORES; ENC-136, decisió 134): tot el que s'ha escrit i acceptat i, a dalt, l'avís de possible duplicat i «Aprova» i «Rebutja» amb les mateixes rutes que la llista. Mateixos permisos que la llista: P3a per veure-la, P3 per resoldre-la, C1 per la data de naixement i C2 per document i adreça; la vista no posa al context el que no es pot veure. Amagar els botons no és cap control: les rutes demanen P3 i el servei torna a comprovar el permís i el conflicte d'interès. Una alta ja resolta (sense `row`) només diu el nom, l'estat, qui i quan, el motiu, el tipus demanat i, amb P4, el número de soci: cap botó ni cap altra dada de la persona (P-1290, decisió 135). La pestanya (`cris-solapa`) diu «Alta» i el número, mai el nom: es desa a `sessionStorage` (P-96). #}
+{# Fitxa d'una alta (volta 3 de MILLORES; ENC-136, decisió 134): tot el que s'ha escrit i acceptat i, a dalt, l'avís de possible duplicat i «Aprova» i «Rebutja» amb les mateixes rutes que la llista. Mateixos permisos que la llista: P3a per veure-la, P3 per resoldre-la, C1 per la data de naixement i C2 per document i adreça; la vista no posa al context el que no es pot veure. Amagar els botons no és cap control: les rutes demanen P3 i el servei torna a comprovar el permís i el conflicte d'interès. Una alta ja resolta (sense `row`) només diu el nom, l'estat, qui i quan, el motiu, el tipus demanat i, amb P4, el número de soci: cap botó ni cap altra dada de la persona (P-1290, decisió 135). #}
 {% block title %}{% blocktranslate with name=jr.person %}Alta: {{ name }}{% endblocktranslate %} · C.R.I.S.{% endblock %}
-{% block solapa %}<meta name="cris-solapa" content="{% blocktranslate with number=jr.pk %}Alta {{ number }}{% endblocktranslate %}">{% endblock %}
 {% block content %}
   {% with person=jr.person %}
   <header class="capcalera-pagina">

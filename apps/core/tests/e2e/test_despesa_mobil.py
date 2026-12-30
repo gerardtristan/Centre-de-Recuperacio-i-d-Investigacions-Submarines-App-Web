@@ -31,7 +31,14 @@ def test_ca_m09_27_the_photo_only_leaves_the_phone_with_save(
     photo.write_bytes(content)
     url = f"{live_server.url}{reverse('administration:expense_documents', args=[expense.pk])}"
     posts = []
-    page.on("request", lambda r: posts.append(r.url) if r.method == "POST" else None)
+    page.on(  # els títols de les pestanyes (només adreces) no són el formulari
+        "request",
+        lambda r: (
+            posts.append(r.url)
+            if r.method == "POST" and not r.url.endswith("/pestanyes/titols/")
+            else None
+        ),
+    )
     page.set_viewport_size(MOBILE)
     login_admin(page, live_server.url, president.login)
     posts.clear()  # els de l'entrada no compten

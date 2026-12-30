@@ -809,6 +809,10 @@ summary { min-height: var(--tactil-minim); }
 .camp input:focus-visible, .camp select:focus-visible, .camp textarea:focus-visible {
   outline: var(--v-plena) solid var(--c-focus); outline-offset: 1px;
 }
+/* Un camp desactivat no sembla un que s'escriu. `[disabled]` i no `:disabled`: un `fieldset` desactivat (els mostraris) es continua veient com serà. */
+.camp input[disabled]:not([type="radio"], [type="checkbox"]), .camp select[disabled], .camp textarea[disabled] {
+  color: var(--c-text-2); border-style: dashed; background: transparent; box-shadow: none; cursor: not-allowed;
+}
 .camp .ajuda { font-size: var(--t-s); color: var(--c-text-2); margin: 0; }
 /* Un RadioSelect dins de `.camp` (la llista que fa Django), com la `casella` de «Com pago la quota». */
 .camp label:not(.casella):has(> :is(input[type="radio"], input[type="checkbox"])) {

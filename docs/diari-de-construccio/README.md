@@ -1259,3 +1259,8 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-154 (servidor)](ENC-154a.md) | Les dreceres de l'inici: el model, les adreces que s'accepten, l'ordre i el màxim | 30/12/2026 11:14 | c60a65b3e | 17 noves i les de comptes, permisos, ajustos i RGPD, en local | [A comprovar] |
 | [ENC-154 (peça)](ENC-154d.md) | La pàgina d'inici de l'administració: cercador, dreceres i icones amb moviment | 30/12/2026 10:42 | 72626297 | 2 de navegador noves i 3.084 en local | [A comprovar] |
 | [ENC-154 (connexió)](ENC-154c.md) | Les dreceres de l'inici, des de la pantalla fins al servidor | 30/12/2026 11:28 | ff2ed41e0 | 1.991 unitàries i 48 de navegador, en local (una, en repetir-la) | [A comprovar] |
+| [ENC-155 (servidor)](ENC-155s.md) | Els títols de les pestanyes, amb el permís del moment | 30/12/2026 11:29 | 1eb5385d4 | les noves i les de comptes i permisos, en local | [A comprovar] |
+| [ENC-156 (servidor)](ENC-156s.md) | Les pestanyes fixades: el model, l'ordre i el màxim | 30/12/2026 11:37 | 3432b7795 | 57 unitàries en local | [A comprovar] |
+| [ENC-155](ENC-155.md) | Una barra de pestanyes per a tota l'administració | 30/12/2026 13:45 | a6ddb738d | les de navegador senceres, en local | [A comprovar] |
+| [ENC-156](ENC-156.md) | Fixar pestanyes, enrere i endavant, reobrir i tancar-les totes | 30/12/2026 14:08 | 30a5ee031 | 7 de navegador, en local | [A comprovar] |
+| [ENC-150 i 151 (retocs)](ENC-151r.md) | La finestra del material i el preu bloquejat | 30/12/2026 14:53 | dc98ebf60 | les de navegador del material i del diàleg, en local | [A comprovar] |
