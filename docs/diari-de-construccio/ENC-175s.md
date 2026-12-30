@@ -28,4 +28,4 @@ El 31/12/2026, la revisió independent en va trobar una altra: «Qui edita aques
 Una prova recorre totes les adreces de la plataforma i mira la capçalera de cada una. Una altra obre al navegador entrar, el doble factor, els permisos i la seguretat del compte dins d'un marc, des de la mateixa administració i des d'una web de fora: cap no s'hi obre.
 
 ## Què queda
-La peça de pantalla: posar una pestanya al costat, moure la ratlla del mig i tornar-la a la barra.
+Res: la peça de pantalla és a [ENC-175 (pantalla)](ENC-175-pantalla.md).
