@@ -19,6 +19,7 @@ from .views import (
     private_file,
     roles,
     search,
+    signatures,
 )
 
 urlpatterns = [
@@ -30,6 +31,8 @@ urlpatterns = [
     path("avisos/llegits/", notices.notices_read_all_view, name="notices_read_all"),
     path("avisos/<int:pk>/treu/", notices.notice_remove_view, name="notice_remove"),
     path("avisos/treu-llegits/", notices.notices_remove_all_view, name="notices_remove_all"),
+    # ENC-168: les signatures de correu; sense permís propi, no ensenyen cap dada.
+    path("signatures/", signatures.signatures_view, name="signatures"),
     path("registre/", audit.audit_log_view, name="audit_log"),
     # P-12b: un fitxer privat des de l'administració (el comprovant d'un pagament a mà, M14).
     # La mateixa vista: el compte i l'objecte els comprova `files.can_access`.

@@ -18,6 +18,7 @@ from apps.core.tests.test_search_permissions import (  # noqa: F401 (fixtures)
     R,
     admin_client,
     give,
+    group_of,
     member,
     recent,
     results,
@@ -44,23 +45,32 @@ def scope(code, value):
 # --- Llicències -----------------------------------------------------------------------------------
 
 
-def test_a_licence_by_the_number_needs_c6_and_by_the_name_p4(search_as, world):  # noqa: F811
+def test_a_licence_by_the_name_as_in_the_list_and_by_the_number_with_c6(search_as, world):  # noqa: F811
     listed = f"{reverse('administration:licences')}?tipus={world.licence.licence_type_id}"
-    # només LC4: ni el número ni el nom
     for text in ("9001", "FED-9001", "aina", "inventada"):
-        assert search_as("licences", text, LC4) == [], text
         assert search_as("licences", text, C6, P4) == [], text  # sense LC4, res
-    # amb C6 i sense P4, el número; el nom, ni s'hi busca ni surt
-    [(title, detail, url)] = search_as("licences", "fed-9001", LC4, C6)
-    assert (title, url) == ("Anual inventada", listed) and "FED-9001" in detail
-    assert "Aina" not in title + detail
-    assert search_as("licences", "aina", LC4, C6) == []
-    assert search_as("licences", "aina 9001", LC4, C6) == []
-    # amb P4 i sense C6, el nom; el número, ni s'hi busca ni surt
-    [(title, detail, url)] = search_as("licences", "aina", LC4, P4)
-    assert (title, url) == ("Aina Inventada", listed) and "FED" not in detail
-    assert search_as("licences", "9001", LC4, P4) == []
-    assert len(search_as("licences", "aina 9001", LC4, C6, P4)) == 1
+    # només LC4, el nom, com al llistat (P-1377 B); el número, ni s'hi busca ni surt
+    for text in ("aina", "INVENTADA, Aina"):
+        [(title, detail, url)] = search_as("licences", text, LC4)
+        assert (title, url) == ("Aina Inventada", listed) and "FED" not in detail
+        assert detail.startswith("Anual inventada · ")
+    for text in ("9001", "FED-9001", "aina 9001"):
+        assert search_as("licences", text, LC4) == search_as("licences", text, LC4, P4) == [], text
+    # amb C6, tots dos
+    for text in ("fed-9001", "aina", "aina 9001"):
+        [(title, detail, url)] = search_as("licences", text, LC4, C6)
+        assert (title, url) == ("Aina Inventada", listed) and "FED-9001" in detail
+
+
+@pytest.mark.parametrize("role", [R.COURSES_MANAGER, R.PRESIDENT])
+def test_who_opens_the_list_of_licences_finds_them_by_the_name(make_admin, world, role):  # noqa: F811
+    """Els dos rols que, amb la matriu inicial, tenen LC4 i C6 però no P4."""
+    client = admin_client(make_admin(role))
+    listed = client.get(reverse("administration:licences")).content.decode()
+    assert "Aina" in listed and "FED-9001" in listed
+    for text in ("aina", "9001"):
+        found = group_of(client, "licences", text)["results"]
+        assert [result.title for result in found] == ["Aina Inventada"], text
 
 
 def test_a_licence_opens_the_file_only_to_who_sees_the_licences_there(

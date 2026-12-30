@@ -1333,6 +1333,14 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.payments",),
         initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
     ),
+    # ENC-166 (decisió 134; VC-94): els trams de «Pendents per antiguitat» (T1).
+    _perm(
+        "settings.edit.treasury.aging_buckets",
+        "AJ5b-19",
+        _("Trams, en dies, dels pagaments pendents per antiguitat"),
+        requires=("settings.section.payments",),
+        initial={R.TREASURER: _ALL, R.ADMINISTRATOR: _ALL},
+    ),
     # P-291 (095): codis de retorn del banc i l'acció de cada un. Les cel·les, a `payments/0021`.
     _perm(
         "settings.edit.payments.return_codes_retry",
@@ -2175,6 +2183,28 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.activities",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
+    # ENC-171 (decisió 134; VC-95 a VC-97): el quadrant d'instructors; com VC-46, el responsable.
+    _perm(
+        "settings.edit.activities.instructor_rest_hours",
+        "AJ02-34",
+        _("Hores de descans d'un instructor entre dues sessions"),
+        requires=("settings.section.activities",),
+        initial={R.COURSES_MANAGER: _ALL, R.ADMINISTRATOR: _ALL},
+    ),
+    _perm(
+        "settings.edit.activities.instructor_max_sessions_week",
+        "AJ02-35",
+        _("Màxim de sessions d'un instructor en una setmana (0, sense límit)"),
+        requires=("settings.section.activities",),
+        initial={R.COURSES_MANAGER: _ALL, R.ADMINISTRATOR: _ALL},
+    ),
+    _perm(
+        "settings.edit.activities.availability_keep_days",
+        "AJ02-36",
+        _("Dies que es guarda la disponibilitat passada dels instructors"),
+        requires=("settings.section.activities",),
+        initial={R.COURSES_MANAGER: _ALL, R.ADMINISTRATOR: _ALL},
+    ),
     # --- 07 Web pública (M07-4; T-M07-02) -----------------------------------------------------
     # La matriu inicial de M07-4, amb el Responsable de comunicació de la P-43 (T-M07-38). Les
     # dades personals (contacte, llistat de subscriptors) i els interruptors no hi entren.
@@ -2517,6 +2547,14 @@ PERMISSIONS: tuple[Permission, ...] = (
         "settings.edit.dashboard.weekly_max_weeks",
         "AJ08-5",
         _("Màxim de setmanes de les inscripcions per setmana al dashboard"),
+        requires=("settings.section.dashboard",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
+    # ENC-173 (decisió 134; VC-93). L'AJ08-6 va ser un altre ajust, retirat a l'ENC-128.
+    _perm(
+        "settings.edit.dashboard.duration_min_cases",
+        "AJ08-7",
+        _("Casos que calen per dir quant triga un tràmit"),
         requires=("settings.section.dashboard",),
         initial={R.ADMINISTRATOR: _ALL},
     ),

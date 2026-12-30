@@ -252,6 +252,11 @@ urlpatterns = [
         environment.research_document_upload_view,
         name="research_document_upload",
     ),
+    path(
+        "medi-ambient/documents/<int:document_id>/projecte/",
+        environment.research_document_project_view,
+        name="research_document_project",
+    ),  # ENC-181 (P-1373)
     # T-M02-18b: classes de reforç (proposta AC10b, decisió AC11)
     path("activitats/reforc/", reinforcement.courses_view, name="reinforcements"),  # ENC-143
     path("activitats/<int:pk>/reforc/", reinforcement.list_view, name="reinforcement_list"),

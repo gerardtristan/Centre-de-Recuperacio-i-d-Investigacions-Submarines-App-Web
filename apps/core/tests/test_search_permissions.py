@@ -53,10 +53,10 @@ CASES = {
     "non_members": ("inventat", "members.non_members.view"),
     "activities": ("medes", "activities.manage"),
     "participants": ("inventat", "activities.participants.view"),
-    "payments": ("quota inventada", "payments.view", "members.list"),
-    "charges": ("carrec inventat", "payments.view", "members.list"),
+    "payments": ("quota inventada", "payments.view"),  # B6, sense P4 (P-1376 B)
+    "charges": ("carrec inventat", "payments.view", "members.list"),  # el de la fitxa (P-1353)
     "movements": ("arqueig", "treasury.view"),
-    "licences": ("inventada", "licences.list", "members.list"),
+    "licences": ("aina", "licences.list"),  # LC4, sense P4 (P-1377 B)
     "equipment_items": ("prova-7", "equipment.inventory.manage"),
     "equipment_types": ("neopre", "equipment.centres.manage"),
     "dive_centres": ("centre inventat", "equipment.centres.manage"),
@@ -193,6 +193,20 @@ def test_a_source_only_answers_with_its_permission(key, make_admin, world, spy):
 @pytest.mark.parametrize("key", CASES)
 def test_an_account_without_any_role_gets_nothing(key, make_admin, world, spy):
     assert results(admin_client(make_admin()), CASES[key][0]) == [] and spy == []
+
+
+def test_without_p4_no_payer_is_shown_nor_searched(make_admin, world):
+    """ENC-181, criteri 1: qui paga, només amb P4. Amb tot el que toca els diners i sense P4, cap
+    resultat no el porta, i el nom no hi troba res."""
+    client = admin_client(make_admin(R.SHOP_MANAGER))
+    money = ("payments.view", "treasury.view", "treasury.export", "members.fees.view")
+    give(R.SHOP_MANAGER, *money)
+    for text in ("quota inventada", "1234,50", "carrec inventat", "arqueig"):
+        for result in results(client, text):
+            assert "Aina" not in f"{result.title} {result.detail}", text
+    assert results(client, "aina") == results(client, "aina quota") == []
+    give(R.SHOP_MANAGER, *money, "members.list")
+    assert group_of(client, "payments", "aina") and group_of(client, "charges", "aina")
 
 
 def test_a_source_must_say_which_permission_it_needs():

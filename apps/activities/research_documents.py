@@ -5,7 +5,10 @@
   (regla general «qui pot…», 115). Amb «Cons.» (la junta), només veure'ls a la consulta.
 - **Què:** un PDF (`core.validate_upload`), amb títol i departament (un dels actius) i, si es vol,
   un projecte (ENC-180; P-1332 B): surt també a la seva fitxa. Com a les activitats, un d'acabat no
-  es pot triar, però els documents que ja té s'hi queden. Un cop desat, no es canvia (P-1373).
+  es pot triar, però els documents que ja té s'hi queden.
+- **Canviar-ne el projecte** (`set_project`; P-1373 B, decisió 141): qui en pot pujar també pot
+  posar, canviar o treure el d'un que ja hi és, i queda al registre. El d'un adjunt, no: és el de
+  la seva sortida.
 - **Com es desa:** xifrat (`core.files`, tipus `research_document`, carpeta `recerca/`); s'obre
   per la vista de fitxers privats, que torna a comprovar AC14 i ho registra.
 - **Res no es publica** (RN-M02-23) i la consulta no ensenya cap persona.
@@ -33,6 +36,7 @@ from .models import Activity, OutingType, ResearchDocument
 
 UPLOADED = "activities.research_document.uploaded"
 WITHDRAWN = "activities.research_document.withdrawn"
+PROJECT_CHANGED = "activities.research_document.project_changed"
 DOCUMENT_TYPES = frozenset({"application/pdf"})
 # El motiu de retirar un document o un comentari (`comments`).
 _REASON_NEEDED = gettext_lazy("Cal el motiu de la retirada, de 300 caràcters com a màxim.")
@@ -79,6 +83,27 @@ def upload(
         details={name: item.pk for name, item in linked.items() if item} or None,
     )  # fmt: skip
     return document
+
+
+@transaction.atomic
+def set_project(document, project, *, by, request=None) -> bool:
+    """Posa, canvia o treu (`None`) el projecte d'un document del departament. Torna si ha canviat:
+    desar el mateix no deixa cap entrada al registre."""
+    permissions.require(by, permissions.ENVIRONMENT, request=request)
+    locked = of_departments().select_for_update(of=("self",)).filter(pk=document.pk).first()
+    if locked is None:
+        raise ValidationError(_("Només es canvia el projecte d'un document del departament."))
+    old = locked.project
+    if project == old:
+        return False
+    catalogue.check_new_project(project)
+    locked.project = project
+    locked.save(update_fields=["project"])
+    audit.record(
+        PROJECT_CHANGED, actor=by, target=locked, field="project", old=old and old.pk,
+        new=project and project.pk, request=request,
+    )  # fmt: skip
+    return True
 
 
 def withdraw(document, *, by, reason: str, now=None, request=None) -> None:

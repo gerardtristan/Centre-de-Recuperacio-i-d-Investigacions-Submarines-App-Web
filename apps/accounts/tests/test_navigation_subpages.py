@@ -52,8 +52,6 @@ STANDALONE = {
     "administration:physical_card_delivered",  # T-DX-227b, només POST, des de la llista
     "administration:account_create_person_search",  # R18-11 (P-1107): el selector, només POST
     "administration:activity_desk_person_search",  # ENC-013: el selector, només POST
-    # ENC-144: s'obre des de la fitxa de l'activitat. Fins que `navigation.py` la pengi de la seva
-    # entrada, no en marca cap.
     "administration:licences_declare_person_search",  # ENC-045: el selector, només POST
     # ENC-170: el calendari d'un camp de data, en una finestra; i el text de sota, un fragment.
     "administration:calendar_month",

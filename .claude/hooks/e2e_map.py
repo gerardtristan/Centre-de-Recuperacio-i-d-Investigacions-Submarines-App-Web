@@ -615,6 +615,7 @@ MAP = {
         "apps/activities/views/environment.py",
         "templates/activities/_pestanyes_medi_ambient.html",
         "templates/activities/_puja_document.html",
+        "templates/activities/research_document_project.html",  # ENC-181
         "templates/activities/environment_documents.html",
         "templates/activities/environment_overview.html",
         "templates/activities/environment_projects.html",
@@ -1520,7 +1521,11 @@ MAP = {
         "templates/previews/_marcador_targeta.html",
         "static/css/marcador.css",
     ),
-    "test_signatures_dx253.py": ("templates/previews/signatures.html",),
+    "test_signatures_enc168.py": (
+        "templates/core/signatures.html",
+        "static/css/antefirma.css",
+        "static/js/antefirma.js",
+    ),
     "test_social_dx254.py": ("templates/previews/social.html",),
     "test_xats_dx255.py": (
         "templates/previews/xats.html",
