@@ -26,13 +26,17 @@ def editing_blocks(page) -> list:
     return pages.draft_state(page)[0]
 
 
-def apply(blocks: list, action: str, index: int, *, kind="", order=(), block=None) -> list:
-    """`IndexError` o `ValueError` si l'acció no té sentit amb aquesta llista."""
+def apply(blocks, action: str, index: int, *, kind="", order=(), block=None, photo=None) -> list:
+    """`IndexError` o `ValueError` si l'acció no té sentit amb aquesta llista. `photo` (ENC-161):
+    `ref`, `field`, `position`, `crop` i `focal`, tal com arriben de la pantalla."""
     blocks = copy.deepcopy(blocks)
     if action == "add":
         if not any(kind in kinds for _label, kinds in editor_forms.groups()):
             raise ValueError(kind)
-        blocks.insert(index + 1 if blocks else 0, {"kind": kind})
+        new = {"kind": kind}
+        if photo and photo["ref"]:  # una foto deixada anar entre dos blocs
+            new = editor_forms.with_photo(new, "media", None, photo["ref"])
+        blocks.insert(index + 1 if blocks else 0, new)
         return blocks
     if action == "paste":  # ENC-158: el bloc copiat, si la pàgina l'admet; desar el valida
         inside = list(catalog.walk([block])) if isinstance(block, dict) else [{}]
@@ -59,6 +63,15 @@ def apply(blocks: list, action: str, index: int, *, kind="", order=(), block=Non
         del blocks[index]
     elif action == "update":
         blocks[index] = block
+    elif action == "photo":
+        position = int(photo["position"]) if photo["position"] else None
+        blocks[index] = editor_forms.with_photo(
+            blocks[index], photo["field"], position, photo["ref"]
+        )
+    elif action == "frame":
+        blocks[index] = editor_forms.with_frame(
+            blocks[index], photo["ref"], photo["crop"], photo["focal"]
+        )
     else:
         raise ValueError(action)
     return blocks

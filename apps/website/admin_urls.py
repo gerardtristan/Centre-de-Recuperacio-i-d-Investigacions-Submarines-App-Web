@@ -69,6 +69,12 @@ urlpatterns = [
         page_editors_views.page_editors_view,
         name="website_page_editors",
     ),
+    # ENC-161 (WP1a sobre la pàgina): puja una foto des de l'editor.
+    path(
+        "web/pagines/<int:pk>/fotos/",
+        photo_views.page_photo_add_view,
+        name="website_page_photo_add",
+    ),
     # T-M07-30 (WP1a o WP3): les fotos del selector i de la vista prèvia, amb sessió.
     path("web/fotos/<str:ref>/", photo_views.photo_view, name="website_photo"),
     # T-M07-29 (WP1): activitats destacades.

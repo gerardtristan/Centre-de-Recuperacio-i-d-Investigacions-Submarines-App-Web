@@ -134,7 +134,15 @@ CATALOG = {
     # En publicar, la versió del compartit queda fixada a la referència (`version`).
     "shared": {"shared": Field("int", min=1), "version": Field("int", min=1, required=False)},
 }  # fmt: skip
-COMMON = {"kind", "hidden"}
+COMMON = {"kind", "hidden", "framing"}
+# RN-M07-28 (ENC-161): `framing`, el retall i el punt central de cada foto del bloc, en % de la foto
+# sencera: {clau: {"crop": "x-y-amplada-alçada", "focal": "x-y"}}. És del bloc, no de la foto: les
+# altres pàgines on surt no canvien.
+_NUMBER = "(0|[1-9][0-9]{0,2})"
+CROP = re.compile("-".join([_NUMBER] * 4))
+FOCAL = re.compile("-".join([_NUMBER] * 2))
+CROP_MIN = 10  # límit tècnic: un retall més petit surt borrós
+FRAMED_MAX = 24  # les fotos que hi caben a una galeria
 EMPTY = (None, "", [], {})
 YOUTUBE_ID = re.compile(r"[A-Za-z0-9_-]{11}")
 INTERNAL_PATH = re.compile(r"/(?:[a-z0-9-]+/)*")
@@ -151,6 +159,20 @@ def activity_photo(value) -> int | None:
     """El número de la foto d'activitat d'un camp de foto, o `None` si és de la biblioteca."""
     match = ACTIVITY_PHOTO.fullmatch(value) if isinstance(value, str) else None
     return int(match[1]) if match else None
+
+
+def crop_box(value) -> tuple | None:
+    """(x, y, amplada, alçada) d'un retall, o `None` si no ho és o surt de la foto."""
+    match = CROP.fullmatch(value) if isinstance(value, str) else None
+    box = tuple(int(n) for n in match.groups()) if match else (0, 0, 0, 0)
+    fits = box[0] + box[2] <= 100 and box[1] + box[3] <= 100
+    return box if fits and min(box[2:]) >= CROP_MIN else None
+
+
+def focal_point(value) -> tuple | None:
+    match = FOCAL.fullmatch(value) if isinstance(value, str) else None
+    point = tuple(int(n) for n in match.groups()) if match else (101,)
+    return point if max(point) <= 100 else None
 
 
 _https = URLValidator(schemes=["https"])
@@ -249,6 +271,19 @@ def _check_fields(schema: dict, data, publishing: bool, allowed: set) -> None:
         _check(field, value, publishing)
 
 
+def _check_framing(value) -> None:
+    if not isinstance(value, dict) or len(value) > FRAMED_MAX:
+        raise _Bad
+    for key, frame in value.items():
+        _check(MEDIA, key, False)
+        if not isinstance(frame, dict) or not frame or set(frame) - {"crop", "focal"}:
+            raise _Bad
+        if "crop" in frame and (activity_photo(key) or not crop_box(frame["crop"])):
+            raise _Bad
+        if "focal" in frame and not focal_point(frame["focal"]):
+            raise _Bad
+
+
 def _check_block(block, publishing: bool, nested: bool) -> None:
     kind = block.get("kind") if isinstance(block, dict) else None
     if kind not in CATALOG or (nested and kind == "section"):
@@ -256,6 +291,8 @@ def _check_block(block, publishing: bool, nested: bool) -> None:
     if not isinstance(block.get("hidden", False), bool):
         raise _Bad
     _check_fields(CATALOG[kind], block, publishing, allowed=COMMON)
+    if "framing" in block:
+        _check_framing(block["framing"])
     if kind == "video" and publishing:
         needed = "youtube_id" if block.get("source") == "youtube" else "video"
         if block.get(needed) in EMPTY:

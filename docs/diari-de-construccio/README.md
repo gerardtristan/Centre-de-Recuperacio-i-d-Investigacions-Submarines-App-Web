@@ -1270,3 +1270,5 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-166 (a)](ENC-166a.md) | Finances per àmbit: ingressos, costos i benefici del que es tria | 30/12/2026 17:02 | 1a9b474bf | 398 unitàries i 1 de navegador, en local | [A comprovar] |
 | [ENC-166 (b)](ENC-166b.md) | Pendents per antiguitat: el que es deu, per trams de dies | 30/12/2026 17:13 | 8cdd4576e | 1.023 unitàries i 2 de navegador, en local | [A comprovar] |
 | [ENC-173](ENC-173.md) | Quant triga cada tràmit i on s'encalla, al dashboard | 30/12/2026 17:35 | 026108da1 | 335 unitàries i 1 de navegador, en local | [A comprovar] |
+| [ENC-161 (a)](ENC-161a.md) | La web accepta fotos WebP, les converteix i en treu la ubicació; una HEIC diu què cal fer | 30/12/2026 16:55 | d32a8837 | 80 unitàries, en local | [A comprovar] |
+| [ENC-161 (b)](ENC-161b.md) | Pujar una foto des de la pàgina, retallar-la i triar-ne el punt central (servidor) | 30/12/2026 17:16 | 6d39efe88 | 36 unitàries noves i les de la web, i 60 de navegador, en local | [A comprovar] |
