@@ -6,6 +6,8 @@ setmana, i si la persona pot o no pot.
   la de tots. Per a qualsevol altre, «no trobat», també per a un instructor amb la d'un company.
 - **Què diu d'una hora** (`state`): «no pot» si alguna fila que diu que no la toca; «pot» si les que
   diuen que sí la cobreixen sencera; si no, «no ho ha dit», que no vol dir disponible.
+- **Canviar-la no treu ningú de cap sessió:** si una que ja dona deixa de quadrar, s'avisa qui
+  gestiona activitats, sense dir-ne el nom (`_warn`).
 - **Registre d'activitat:** només quan ho fa algú per un altre, i sense dir ni quan ni si pot.
 - **Conservació** (`purge`, VC-97): el que ja ha passat s'esborra."""
 
@@ -15,11 +17,14 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Q
 from django.http import Http404
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.utils.translation import ngettext
 
-from apps.core import audit, business_settings
+from apps.core import audit, business_settings, notices
 from apps.core.models import Person
+from apps.core.permissions import accounts_with_perm
 
 from . import permissions, sessions
 from .models import InstructorAvailability
@@ -88,6 +93,14 @@ def state(rows, start, end) -> str:
     return CAN if covered >= end else UNSAID
 
 
+def said(person) -> dict:
+    """Què ha dit la persona de cada sessió que encara ha de donar: `{sessió: state}`."""
+    rows = list(rows_of(person))
+    future = sessions._future_sessions(timezone.now()).filter(instructors=person)
+    future = future.select_related("activity", "place").order_by("starts_at", "pk")
+    return {session: state(rows, session.starts_at, session.ends_at) for session in future}
+
+
 # --- Canviar-la ----------------------------------------------------------------------------------
 
 
@@ -98,9 +111,27 @@ def _open(person, by) -> Person:
     return Person.objects.select_for_update().get(pk=person.pk)
 
 
-def _done(person, by, request) -> None:
+def _done(person, before, by, request) -> None:
     if by.person_id != person.pk:
         audit.record(CHANGED, actor=by, target=person, request=request)
+    changed = [s for s, now in said(person).items() if now not in (CAN, before.get(s))]
+    if changed:
+        _warn(person, changed, by)
+
+
+def _warn(person, rows, by) -> None:
+    title = _("Un instructor ha canviat quan pot, i dona una sessió que ja no hi quadra")
+    start = timezone.localtime(rows[0].starts_at)
+    text = ngettext(
+        "És el %(day)s a les %(hour)s. Hi continua posat: mira si cal que la doni algú altre.",
+        "Són %(n)s sessions; la primera, el %(day)s a les %(hour)s. Hi continua posat: mira si cal "
+        "que les doni algú altre.",
+        len(rows),
+    ) % {"n": len(rows), "day": f"{start:%d/%m/%Y}", "hour": f"{start:%H:%M}"}
+    url = reverse("administration:instructor_availability_person", args=[person.pk])
+    for account in accounts_with_perm(permissions.MANAGE, write=True):
+        if account.pk != by.pk:
+            notices.create(account, title, text, url)
 
 
 @transaction.atomic
@@ -120,8 +151,9 @@ def add(person, *, by, request=None, **fields) -> InstructorAvailability:
         raise ValidationError({"ends_at": _("L'hora de final ha de ser després de la d'inici.")})
     if rows_of(locked).count() >= MAX_ROWS:
         raise ValidationError(_("Ja n'hi ha massa: esborra'n alguna abans d'afegir-ne més."))
+    before = said(locked)
     row.save()
-    _done(locked, by, request)
+    _done(locked, before, by, request)
     return row
 
 
@@ -132,8 +164,9 @@ def remove(pk, *, by, request=None) -> Person:
     if row is None:
         raise Http404
     locked = _open(row.person, by)
+    before = said(locked)
     row.delete()
-    _done(locked, by, request)
+    _done(locked, before, by, request)
     return locked
 
 

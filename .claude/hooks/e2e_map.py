@@ -1546,6 +1546,12 @@ MAP = {
         "apps/activities/views/reassign.py",
         "static/css/reasigna.css",
     ),
+    # ENC-171: quan pot cada instructor i el quadrant de la setmana
+    "test_disponibilitat_enc171.py": (
+        "apps/activities/availability.py",
+        "apps/activities/views/availability.py",
+        "templates/activities/availability*.html",
+    ),
     "test_fotos_dx257.py": (
         "templates/previews/fotos.html",
         "static/css/fototeca.css",

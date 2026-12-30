@@ -16,6 +16,10 @@ STANDALONE = {
     "administration:activity_environment_photo_reauthorise",  # T-M02-58 (P-845), només POST
     "administration:activity_environment_photo_people",  # ENC-024 (P-1050 B), només POST
     "administration:activity_environment_photo_author_search",  # T-M02-61, fragment del selector
+    # ENC-171 (a): fins que DISSENY els posa entrada al grup «Activitats».
+    "administration:instructor_availability",
+    "administration:instructor_availability_person",
+    "administration:instructor_availability_remove",  # només POST
     "administration:tab_titles",  # ENC-155: els títols de les pestanyes, només POST
     "administration:tab_pin",  # ENC-156, només POST, com la de sota
     "administration:tab_pin_order",
