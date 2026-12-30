@@ -197,3 +197,14 @@ noves:
       No es pot respondre des d'aquí (decisió 110, 06/12/2026): es fa la B (Range i 206, amb proves) i
       la prova en un iPhone real abans d'encendre la pujada de vídeos.
     data: 2026-11-30
+  P-1352:
+    opcions:
+      A: "Sí: compta la classe on en té més. Una classe sense material no impedeix tancar el curs."
+      B: "No: n'ha de tenir totes les unitats a cada classe, o cal marcar «No li cal res més»."
+      C: "Només avisa de les classes sense material, sense impedir el tancament."
+    recomanada: A
+    perque: >-
+      No totes les classes fan servir el mateix material, i la plataforma no sap quines: amb la B caldria
+      marcar-ho a gairebé cada curs. És el que es feia fins ara. Amb un preu inclòs al curs (P-1371), cap
+      diner no en depèn.
+    data: 2026-12-30

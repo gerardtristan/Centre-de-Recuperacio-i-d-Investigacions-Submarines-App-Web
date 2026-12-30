@@ -108,7 +108,7 @@ A dalt de «Material dels participants», «Material no retornat a temps» ensen
 
 **El cost** es calcula sol: cost d'ús del material del club més el dels lloguers. Quan el tresorer registra la factura del centre, la factura substitueix l'estimació (mai totes dues).
 
-**Material pendent.** Si hi ha peces per recollir, necessitats sense assignar o una llista de lloguer sense enviar, el tresorer no pot tancar l'activitat.
+**Material pendent.** Si hi ha peces per recollir, algú que necessita material i no té totes les unitats, o una llista de lloguer sense enviar, el tresorer no pot tancar l'activitat. Si a algú no li cal el que li falta, obre la seva casella i prem «No li cal res més». Si després demana una altra cosa, la marca desapareix.
 
 **Cancel·lacions.** Si es cancel·la una inscripció, l'activitat o una sessió, el seu material que només estava previst queda lliure sol. El que ja s'havia lliurat s'ha de recollir.
 
