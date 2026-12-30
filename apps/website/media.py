@@ -1,7 +1,9 @@
 """Fotos i fitxers de la web (T-M07-07; P-M07-C, RN-M07-05 i 14; CA-M07-05; P-489).
 
 - `upload`, `update_details` i `retire`: WP3 (`website.media`, «Sí») al servidor (catàleg i
-  matriu inicial, T-M07-02).
+  matriu inicial, T-M07-02). Qui edita una pàgina també hi puja fotos (`pages.upload_photo`,
+  RN-M07-28), sense cap altre permís de la biblioteca.
+- `ensure_crops(blocks)`: els retalls que porten els blocs, com una mida més de cada foto.
 - `check_publishable(keys)`: la crida `pages.publish_page`; cap foto en un bloc publicat sense
   autor, permís d'ús, text alternatiu i, si s'hi veuen persones, el consentiment. Una foto
   d'activitat (`activitat-<n>`, T-M07-30), només si el 02 encara la dona com a publicable.
@@ -50,7 +52,16 @@ from apps.members import services as people
 
 from . import blocks as catalog
 from . import pdf_clean
-from .models import MediaAsset, NewsItem, Page, PageVersion, SharedBlockVersion, Tutorial
+from .models import (
+    MediaAsset,
+    NewsItem,
+    Page,
+    PageDraft,
+    PageVersion,
+    PatternVersion,
+    SharedBlockVersion,
+    Tutorial,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -70,6 +81,7 @@ PDF_SECONDS = 20  # límit tècnic: menys que els 30 s de gunicorn, que tallaria
 UNKNOWN_AUTHOR = "website.unknown_author"
 MAX_MB_FALLBACK = 10  # shortcut: fins que el carril E creï la clau (`website/0011`); llavors fora
 RENDITION_WIDTHS = (480, 960, 1600)  # format de les mides automàtiques, no un valor de negoci
+CROPS_KEPT = 20  # límit tècnic: si una foto en té més, els que ningú no fa servir s'esborren
 DETAIL_FIELDS = (
     "alt_text", "author", "author_person", "licence_note", "shows_people", "people_consent",
     "shows_minors", "credit", "focal_x", "focal_y",
@@ -118,7 +130,7 @@ def upload(uploaded, *, actor, alt_text, shows_people, **details) -> MediaAsset:
     """Desa la foto. El text alternatiu és obligatori; l'autor, el permís i el consentiment es
     poden completar després, però sense ells no es pot publicar."""
     require(actor)
-    return _store(uploaded, actor=actor, alt_text=alt_text, shows_people=shows_people, **details)
+    return store(uploaded, actor=actor, alt_text=alt_text, shows_people=shows_people, **details)
 
 
 def store_image(content: bytes, *, actor, alt_text, shows_people, **details) -> MediaAsset:
@@ -127,7 +139,7 @@ def store_image(content: bytes, *, actor, alt_text, shows_people, **details) -> 
     require(actor)
     name = "imatge.png" if content.startswith(b"\x89PNG") else "imatge.jpg"
     uploaded = SimpleUploadedFile(name, content)
-    return _store(uploaded, actor=actor, alt_text=alt_text, shows_people=shows_people, **details)
+    return store(uploaded, actor=actor, alt_text=alt_text, shows_people=shows_people, **details)
 
 
 VIDEO_UPLOADS = "website.video_upload_enabled"
@@ -153,9 +165,10 @@ def upload_video(uploaded, *, actor, alt_text, shows_people, **details) -> Media
                  shows_people=shows_people, **details)  # fmt: skip
 
 
-def _store(uploaded, *, actor, alt_text, shows_people, **details) -> MediaAsset:
+def store(uploaded, *, actor, alt_text, shows_people, allowed=UPLOAD_TYPES, **details):
+    """Comprova, neteja i desa el fitxer. No mira cap permís: ho ha de fer qui ho crida."""
     _check_size(uploaded)
-    content_type = files.validate_upload(uploaded, allowed=UPLOAD_TYPES | {HEIC})
+    content_type = files.validate_upload(uploaded, allowed=allowed | {HEIC})
     if content_type == HEIC:
         raise ValidationError(HEIC_PHOTO, code="heic")
     if content_type == PDF and not business_settings.get(PDF_SWITCH):
@@ -262,19 +275,81 @@ def _reencode(data: bytes, content_type: str) -> tuple[bytes, str, dict[int, byt
     if fmt == "JPEG":
         options["quality"] = 90
     image.save(out, fmt, **options)
+    renditions = {w: _webp(image, w) for w in RENDITION_WIDTHS if w < image.width}
+    return out.getvalue(), content_type, renditions
+
+
+def _webp(image, width: int) -> bytes:
+    """La imatge en WebP, de `width` px d'amplada com a màxim."""
     if image.mode not in ("RGB", "RGBA"):
         alpha = "transparency" in image.info or "A" in image.mode
         image = image.convert("RGBA" if alpha else "RGB")
-    renditions = {}
-    for width in RENDITION_WIDTHS:
-        if width >= image.width:
-            break
-        copy = image.copy()
-        copy.thumbnail((width, image.height), Image.Resampling.LANCZOS)
-        rendition = io.BytesIO()
-        copy.save(rendition, "WEBP", quality=80)
-        renditions[width] = rendition.getvalue()
-    return out.getvalue(), content_type, renditions
+    copy = image.copy()
+    copy.thumbnail((width, image.height), Image.Resampling.LANCZOS)
+    out = io.BytesIO()
+    copy.save(out, "WEBP", quality=80)
+    return out.getvalue()
+
+
+@transaction.atomic
+def ensure_crops(blocks) -> None:
+    """RN-M07-28: fa els retalls dels blocs (ja validats) que encara no existeixen. Cada un és una
+    mida més de la foto, amb el retall com a nom; l'original no es toca."""
+    wanted = {}
+    for block in catalog.walk(blocks):
+        for key, frame in (block.get("framing") or {}).items():
+            if frame.get("crop"):
+                wanted.setdefault(key, set()).add(frame["crop"])
+    if not wanted:
+        return
+    # Bloquejades fins que es desa l'esborrany: ningú no n'esborra un retall mentrestant.
+    assets = MediaAsset.objects.select_for_update().filter(
+        key__in=wanted, status=MediaAsset.Status.ACTIVE, content_type__in=WEB_IMAGE_TYPES
+    )
+    for asset in assets.order_by("pk"):
+        missing = sorted(wanted[str(asset.key)] - set(asset.renditions))
+        if missing:
+            _add_crops(asset, missing)
+
+
+def _add_crops(asset: MediaAsset, names: list[str]) -> None:
+    storage = storages["private"]
+    crops = [name for name in asset.renditions if catalog.crop_box(name)]
+    unused = []
+    if len(crops) + len(names) > CROPS_KEPT:
+        unused = [asset.renditions.pop(name) for name in crops if not _crop_used(asset, name)]
+    saved = []
+    try:
+        for name in names:
+            saved.append(storage.save(uuid.uuid4().hex, ContentFile(_crop(asset, name))))
+            asset.renditions[name] = saved[-1]
+        asset.save(update_fields=["renditions"])
+    except Exception:
+        for key in saved:
+            storage.delete(key)
+        raise
+    transaction.on_commit(lambda: [storage.delete(key) for key in unused])
+
+
+def _crop(asset: MediaAsset, name: str) -> bytes:
+    x, y, width, height = catalog.crop_box(name)
+    with open_content(asset) as handle, Image.open(handle) as source:
+        left, top = source.width * x // 100, source.height * y // 100
+        right = max(source.width * (x + width) // 100, left + 1)
+        bottom = max(source.height * (y + height) // 100, top + 1)
+        return _webp(source.crop((left, top, right, bottom)), RENDITION_WIDTHS[-1])
+
+
+def _crop_used(asset: MediaAsset, name: str) -> bool:
+    """Surt en un esborrany, en alguna versió d'una pàgina, en un patró o en un bloc compartit."""
+    stored = ((PageDraft, "blocks"), (PageVersion, "blocks"), (PatternVersion, "blocks"),
+              (SharedBlockVersion, "block"))  # fmt: skip
+    return any(
+        model.objects.filter(
+            **{f"{field}__icontains": f'"{name}"'}
+        ).filter(**{f"{field}__icontains": str(asset.key)}).exists()
+        for model, field in stored
+    )  # fmt: skip
 
 
 def _check_author_person(person) -> None:
@@ -373,6 +448,18 @@ def check_publishable(keys, *, kind: str = "image") -> None:
     ok = {a.key for a in assets if a.publishable}
     if wanted - ok:
         raise ValidationError(NOT_PUBLISHABLE)
+
+
+def usable(ref) -> bool:
+    """La foto (de la biblioteca o `activitat-<n>`) es pot posar en un bloc: és publicable."""
+    if catalog.activity_photo(ref):
+        return activities.publishable_photo(catalog.activity_photo(ref)) is not None
+    try:
+        key = uuid.UUID(ref)
+    except ValueError:
+        return False
+    asset = MediaAsset.objects.filter(key=key, content_type__startswith="image/").first()
+    return asset is not None and str(key) == ref and asset.publishable
 
 
 def _is_published(asset: MediaAsset) -> bool:

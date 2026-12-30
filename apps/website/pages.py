@@ -181,6 +181,17 @@ def save_page(page: Page | None, *, actor, **fields) -> tuple[Page, list[str]]:
     return page, share_warnings(page)
 
 
+def upload_photo(page: Page, uploaded, actor, *, author="", **details) -> media.MediaAsset:
+    """RN-M07-28 (ENC-161): qui edita la pàgina (WP1a sobre aquesta) hi puja una foto, que queda
+    a la biblioteca. No li dona WP3: no la pot canviar ni retirar després, i per això només
+    s'admet si ja es pot publicar (P-1375)."""
+    require(actor, page)
+    details["author"] = author.strip() or media.unknown_author()
+    if not media.MediaAsset(**details).publishable:
+        raise ValidationError(media.NOT_PUBLISHABLE)
+    return media.store(uploaded, actor=actor, allowed=media.WEB_IMAGE_TYPES, **details)
+
+
 def validate_blocks(blocks, *, publishing: bool) -> None:
     """Esquema del catàleg (RN-M07-15, CA-M07-23) i, en publicar, les fotos (RN-M07-05)."""
     catalog.validate(blocks, publishing=publishing)
@@ -219,6 +230,7 @@ def save_draft(page: Page, blocks, actor) -> PageDraft:
     require(actor, page)
     validate_blocks(blocks, publishing=False)
     Page.objects.select_for_update().get(pk=page.pk)
+    media.ensure_crops(blocks)
     current = draft_state(page)[1]
     draft, _created = PageDraft.objects.update_or_create(
         page=page, defaults={"blocks": blocks, "updated_by": actor, "revision": current + 1}

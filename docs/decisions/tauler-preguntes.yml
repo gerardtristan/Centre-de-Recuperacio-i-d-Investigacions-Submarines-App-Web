@@ -25,6 +25,32 @@
 # Quan la resposta s'incorpora al pla o a una decisió, l'entrada de «noves» s'esborra.
 
 opcions:
+  P-1375:
+    opcions:
+      A: "No es desa fins que ho té tot: text alternatiu, permís d'ús i, si s'hi veuen persones, el consentiment. Amb menors, no es pot pujar (construït)."
+      B: "Es desa igualment, sense poder-se publicar, i algú amb permís a la biblioteca la completa."
+    recomanada: A
+    perque: >-
+      No queda desada cap foto de persones sense consentiment, i qui la puja sap de seguida què hi falta.
+    data: 2026-12-30
+  P-1378:
+    opcions:
+      A: "No: només qui té permís a la biblioteca (WP3) (construït)."
+      B: "Pot corregir-ne el text alternatiu, l'autor i el permís d'ús, però no retirar-la."
+      C: "Pot corregir-la i retirar-la, amb motiu, mentre no surti en cap altra pàgina."
+    recomanada: B
+    perque: >-
+      Una errada al text alternatiu s'ha de poder arreglar sense demanar-ho a ningú. Retirar-la la trauria de totes les
+      pàgines on surt. Es faria amb la biblioteca de fotos (ENC-178).
+    data: 2026-12-30
+  P-1379:
+    opcions:
+      A: "No: només se'n tria el punt central (construït)."
+      B: "Sí, i el retall s'esborra quan la foto o el seu consentiment es retiren."
+    recomanada: A
+    perque: >-
+      Mentre no hi hagi cap còpia, retirar el consentiment treu la foto de tot arreu a l'instant.
+    data: 2026-12-30
   P-1374:
     opcions:
       A: "Es rebutgen i es demanen en JPG, a tot arreu (construït)."
