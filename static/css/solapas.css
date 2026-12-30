@@ -1,16 +1,16 @@
-/* Solapas (T-DX-07, ENC-155; recurs a design/extern/; design-system §6.11): la barra de pestanyes de
-   l'administració. Del recurs: la pestanya arrodonida per dalt que s'uneix amb la fulla, la franja
+/* Solapas (T-DX-07, ENC-155, ENC-156; recurs a design/extern/; design-system §6.11): la barra de
+   pestanyes de l'administració. Del recurs: la pestanya arrodonida per dalt que s'uneix amb la fulla, la franja
    de color de l'activa, la × i el punt de canvis sense desar.
    Totes de la mateixa mida; quan no hi caben, la tira corre. Només tokens. */
 /* Com al dibuix h1: de punta a punta de la columna, sota la capçalera, amb una franja més fosca.
    T-DX-317: sense `min-width: 0` la tira faria la columna tan ampla com totes les pestanyes. */
-.solapes { position: sticky; top: 0; z-index: 4; display: flex; align-items: flex-end; gap: var(--e-2); min-width: 0; padding: var(--e-2) var(--e-4) 0; border-bottom: var(--v-fina) solid var(--c-linia); background: var(--c-superficie-2); }
+.solapes { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--e-1); min-width: 0; padding: var(--e-2) var(--e-4) 0; border-bottom: var(--v-fina) solid var(--c-linia); background: var(--c-superficie-2); }
 @media (min-width: 600px) { .solapes { padding-inline: var(--e-5); } }
 .columna-admin:has(> .solapes:not([hidden])) > .cos-compte { padding-top: var(--e-4); }
 /* La barra queda a la vista mentre es baixa: canviar de pestanya no fa perdre on eres. Les àncores i el focus no hi queden a sota. */
 html:has(.solapes:not([hidden])) { scroll-padding-top: calc(var(--tactil) + var(--e-5)); }
 .solapes a, .solapes button { scroll-margin-top: calc(-1 * (var(--tactil) + var(--e-5))); } /* la barra ja és a dalt: enfocar-la no mou la pàgina */
-.solapes-llista { position: relative; display: flex; align-items: flex-end; gap: var(--e-1); flex: 0 1 auto; min-width: 0; margin: 0; padding: var(--v-fina) var(--v-fina) 0; list-style: none; overflow-x: auto; scrollbar-width: thin; }
+.solapes-llista { position: relative; display: flex; align-items: flex-end; gap: var(--e-1); flex: 1 1 0; min-width: 0; max-width: max-content; margin: 0; padding: var(--v-fina) var(--v-fina) 0; list-style: none; overflow-x: auto; scrollbar-width: thin; }
 .solapa {
   --r-exterior: var(--r-m); --farciment: var(--e-1);
   position: relative; display: flex; align-items: center; flex: 0 0 12rem; min-width: 0; min-height: var(--tactil);
@@ -46,16 +46,34 @@ html:has(.solapes:not([hidden])) { scroll-padding-top: calc(var(--tactil) + var(
 .solapes-nova { display: grid; place-items: center; flex: none; min-width: var(--tactil); min-height: var(--tactil); border-radius: var(--r-m); color: var(--c-text); }
 .solapes-nova:focus-visible { outline: var(--v-focus) solid var(--c-focus); }
 @media (hover: hover) { .solapes-nova:hover { background: var(--c-pindola); color: var(--c-text); } }
-/* Al mòbil, un botó amb el nombre n'obre la llista */
-.solapes-mes { display: none; position: relative; flex: none; order: -1; }
+/* ENC-156: enrere i endavant, fixar i reobrir */
+.solapes-boto { display: grid; place-items: center; flex: none; min-width: var(--tactil); min-height: var(--tactil); padding: 0; border: 0; border-radius: var(--r-m); background: transparent; color: var(--c-text); cursor: pointer; }
+.solapes-boto:disabled { color: var(--c-linia-forta); cursor: default; }
+.solapes-boto[aria-pressed="true"] { background: var(--c-pindola); box-shadow: inset 0 0 0 var(--v-fina) var(--c-linia-forta); }
+.solapes-boto:focus-visible { outline: var(--v-focus) solid var(--c-focus); }
+@media (hover: hover) { .solapes-boto:not(:disabled):hover { background: var(--c-pindola); } }
+.solapes-accions { display: flex; align-items: center; gap: var(--e-1); flex: none; margin-inline-start: auto; }
+/* Una fixada fa l'amplada del seu nom, sense × i amb l'agulla (el clic hi passa a través) */
+.solapa.es-fixada { flex-basis: auto; max-width: 12rem; padding-inline-end: var(--e-2); }
+.solapa.es-fixada > .icona { position: absolute; inset-inline-start: var(--e-3); pointer-events: none; }
+.solapa.es-fixada a { padding-inline-start: calc(var(--icona) + var(--e-2)); }
+.solapes-avis { flex-basis: 100%; margin: 0; padding: var(--e-1) 0; font-size: var(--t-s); color: var(--c-error-text); }
+.solapes-avis:empty { display: none; }
+/* Al mòbil, un botó amb el nombre n'obre la llista (s'enganxa a la barra, no al botó: no surt de la pantalla) */
+.solapes-mes { display: none; flex: none; }
 .solapes-mes > button { display: inline-flex; align-items: center; justify-content: center; gap: var(--e-1); min-height: var(--tactil); min-width: var(--tactil); padding: 0 var(--e-3); border: var(--v-fina) solid var(--c-linia-forta); border-radius: var(--r-m); background: var(--c-superficie); color: var(--c-text); font: inherit; font-weight: var(--p-semi); cursor: pointer; }
-.solapes-mes ul { position: absolute; inset-inline-start: 0; top: calc(100% + var(--e-1)); z-index: 5; width: min(18rem, 80vw); max-height: 60vh; overflow-y: auto; margin: 0; padding: var(--e-1); list-style: none; border: var(--v-fina) solid var(--c-linia); border-radius: var(--r-l); background: var(--c-superficie-flotant); box-shadow: var(--ombra-flotant); }
+.solapes-menu { position: absolute; inset-inline-start: 0; top: 100%; z-index: 5; width: min(18rem, 80vw); max-height: 60vh; overflow-y: auto; padding: var(--e-1); border: var(--v-fina) solid var(--c-linia); border-radius: var(--r-l); background: var(--c-superficie-flotant); box-shadow: var(--ombra-flotant); }
+.solapes-menu[hidden] { display: none; }
+.solapes-menu ul { margin: 0; padding: 0; list-style: none; }
+.solapes-menu > button { display: flex; justify-content: flex-start; width: 100%; }
+.solapes-menu > button:first-of-type { margin-top: var(--e-1); border-top: var(--v-fina) solid var(--c-linia); border-radius: 0; }
+.solapes-menu li > .icona { margin-inline-start: var(--e-3); }
 .solapes-mes li { display: flex; align-items: center; gap: var(--e-2); }
 .solapes-mes ul a { flex: 1; min-width: 0; min-height: var(--tactil); padding: var(--e-3); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; border-radius: var(--r-m); color: var(--c-text); text-decoration: none; font-variant-numeric: tabular-nums; }
 .solapes-mes ul a[aria-current="page"] { font-weight: var(--p-negreta); background: var(--c-zona-fons); }
 .solapes-mes .solapa-tanca { width: var(--tactil); height: var(--tactil); }
 @media (max-width: 599px) {
-  .solapes-llista { display: none; }
+  .solapes-llista, .solapes-accions { display: none; }
   .solapes-mes { display: block; }
 }
 /* ENC-157 (§6.40): el gest, la pestanya oberta creix i les altres li fan lloc */

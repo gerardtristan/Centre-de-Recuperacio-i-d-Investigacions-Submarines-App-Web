@@ -86,7 +86,7 @@ def test_tabs_for_every_screen_without_names_in_the_browser(
     stored = page.evaluate(STORED)
     assert "Pere" not in stored and "Rita" not in stored  # cap nom al navegador
 
-    # Teclat: fletxes, Inici, Fi i Supr; Alt+fletxa reordena.
+    # Teclat: fletxes, Inici, Fi i Supr; Maj+fletxa reordena.
     tabs(page).nth(1).focus()
     page.keyboard.press("End")
     expect(tabs(page).nth(2)).to_be_focused()
@@ -94,7 +94,7 @@ def test_tabs_for_every_screen_without_names_in_the_browser(
     expect(tabs(page).first).to_be_focused()
     page.keyboard.press("ArrowLeft")
     expect(tabs(page).nth(2)).to_be_focused()
-    page.keyboard.press("Alt+ArrowLeft")
+    page.keyboard.press("Shift+ArrowLeft")  # Alt+fletxa és del navegador
     expect(tabs(page)).to_have_text(["Llistat de socis", titles[two], titles[one]])
     expect(tabs(page).nth(1)).to_be_focused()
     page.keyboard.press("Delete")
@@ -172,6 +172,15 @@ def test_searched_text_never_stays_in_the_browser(
     tabs(page).first.click()
     expect(page).to_have_url(f"{live_server.url}{lst}?estat=unpaid")  # el filtre sí que torna
 
+    # Ni a les fixades, ni a les tancades, ni al recorregut de cada pestanya.
+    page.goto(f"{live_server.url}{lst}?nom=Aina&estat=unpaid")
+    action(page, "Fixa aquesta pestanya").click()
+    expect(bar(page).locator(".solapa.es-fixada")).to_have_count(1)
+    action(page, "Tanca-les totes").click()
+    expect(action(page, "Tanca-les totes")).to_be_disabled()
+    kept = page.evaluate("JSON.stringify([{...sessionStorage}, {...localStorage}])")
+    assert "Aina" not in kept and "aina" not in kept, kept
+
 
 def test_unsaved_changes_mark_the_tab_and_leaving_asks_first(
     page, live_server, secretary, member, other, page_checks
@@ -225,7 +234,123 @@ def test_at_390_a_button_with_the_number_opens_the_list(
     review("llista-al-mobil")
     page.set_viewport_size({"width": 390, "height": 900})  # la captura el deixa a 1280
     page.set_viewport_size({"width": 390, "height": 900})
+    for label in ("Fixa aquesta pestanya", "Torna a obrir l'última", "Tanca-les totes"):
+        expect(menu.get_by_role("button", name=label)).to_be_visible()
     cross(page, "#solapes-menu", titles[one]).press("Enter")
     expect(page.get_by_role("button", name="2 pestanyes obertes")).to_be_visible()
     page.keyboard.press("Escape")
     expect(menu).to_be_hidden()
+
+
+def bar(page):
+    return page.get_by_role("navigation", name="Pestanyes obertes")
+
+
+def action(page, name):
+    return bar(page).locator(".solapes-accions").get_by_role("button", name=name)
+
+
+def test_a_pinned_tab_stays_first_keeps_its_screen_and_follows_the_account(
+    page, live_server, secretary, member, other, review, page_checks
+):
+    _, lst, one, _ = paths(member, other)
+    unpaid = f"{lst}?estat=unpaid"
+    login_admin(page, live_server.url, secretary.login)
+    page.goto(live_server.url + unpaid)
+    pin = action(page, "Fixa aquesta pestanya")
+    pin.press("Enter")
+    expect(pin).to_have_attribute("aria-pressed", "true")
+    pinned = bar(page).locator(".solapa.es-fixada")
+    expect(pinned).to_have_count(1)
+    expect(tabs(page).first).to_have_attribute("aria-description", "Fixada")
+    expect(pinned.locator(".solapa-tanca")).to_have_count(0)
+
+    # Una altra pantalla des d'una fixada obre una pestanya a part: la fixada no se'n va.
+    page.goto(live_server.url + one)
+    page.goto(live_server.url + lst)
+    tabs(page).first.click()
+    expect(page).to_have_url(live_server.url + unpaid)
+    page.goto(live_server.url + one)
+    expect(tabs(page).first).to_have_attribute("href", unpaid)
+    expect(tabs(page)).to_have_text(  # els noms ja han arribat
+        ["Llistat de socis", names(member, other)[one], "Llistat de socis"]
+    )
+    review("fixada")
+    page.set_viewport_size({"width": 1280, "height": 900})
+
+    # En una altra finestra (res al navegador, com en un altre ordinador) hi torna a ser, amb el
+    # títol del servidor.
+    window = page.context.new_page()
+    window.goto(live_server.url + one)
+    expect(tabs(window)).to_have_text(["Llistat de socis", names(member, other)[one]])
+    expect(bar(window).locator(".solapa.es-fixada")).to_have_count(1)
+    window.close()
+
+    tabs(page).first.click()
+    expect(page).to_have_url(live_server.url + unpaid)
+    before = tabs(page).count()
+    action(page, "Fixa aquesta pestanya").click()
+    expect(pinned).to_have_count(0)
+    expect(tabs(page)).to_have_count(before)  # deixar-la anar no la tanca
+
+
+def test_back_forward_reopen_and_close_all(
+    page, live_server, secretary, member, other, page_checks
+):
+    _, lst, one, two = paths(member, other)
+    titles = names(member, other)
+    login_admin(page, live_server.url, secretary.login)
+    page.goto(live_server.url + lst)
+    action(page, "Fixa aquesta pestanya").click()
+    expect(bar(page).locator(".solapa.es-fixada")).to_have_count(1)
+    page.goto(live_server.url + one)
+    page.goto(f"{live_server.url}{one}edita/")  # subpàgina: la mateixa pestanya
+
+    # Enrere i endavant de la pestanya, i les fletxes del navegador, que continuen funcionant.
+    back = bar(page).get_by_role("button", name="Enrere a la pestanya")
+    ahead = bar(page).get_by_role("button", name="Endavant a la pestanya")
+    expect(ahead).to_be_disabled()
+    back.click()
+    expect(page).to_have_url(live_server.url + one)
+    expect(back).to_be_disabled()
+    ahead.press("Enter")
+    expect(page).to_have_url(f"{live_server.url}{one}edita/")
+    page.go_back()
+    expect(page).to_have_url(live_server.url + one)
+    expect(tabs(page)).to_have_count(2)
+
+    # Les fletxes del navegador, després de canviar de pestanya, tornen a la que era.
+    page.goto(live_server.url + two)
+    page.go_back()
+    expect(tabs(page)).to_have_count(3)
+    expect(tabs(page).nth(1)).to_have_attribute("aria-current", "page")
+
+    # Quan no hi caben, la tira corre: la barra continua sent d'una sola fila.
+    page.set_viewport_size({"width": 700, "height": 900})
+    bottoms = bar(page).evaluate(
+        "n => [...n.children].filter(c => c.offsetParent).map("
+        "c => Math.round(c.getBoundingClientRect().bottom))"
+    )
+    assert max(bottoms) - min(bottoms) < 8, bottoms
+    page.set_viewport_size({"width": 1280, "height": 900})
+
+    # Tancada i tornada a obrir.
+    cross(page, ".solapes-llista", titles[two]).click()
+    expect(tabs(page)).to_have_count(2)
+    action(page, "Torna a obrir l'última").click()
+    expect(page).to_have_url(live_server.url + two)
+    expect(tabs(page)).to_have_count(3)
+
+    # Amb canvis sense desar, «Tanca-les totes» pregunta; les fixades es queden.
+    page.locator("summary", has_text="Revoca el carnet").click()
+    page.get_by_label("Motiu de la revocació").fill("Motiu inventat")
+    action(page, "Tanca-les totes").click()
+    ask = page.get_by_role("dialog", name="Vols tancar-les totes?")
+    ask.get_by_role("button", name="Continua editant").click()
+    expect(tabs(page)).to_have_count(3)
+    action(page, "Tanca-les totes").click()
+    ask.get_by_role("button", name="Tanca-les sense desar").click()
+    expect(page).to_have_url(live_server.url + lst)
+    expect(tabs(page)).to_have_count(1)
+    expect(action(page, "Tanca-les totes")).to_be_disabled()
+    assert "Rita" not in page.evaluate(STORED)

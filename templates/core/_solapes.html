@@ -1,7 +1,21 @@
 {% load i18n icones %}{# Les peces fixes de la barra de pestanyes (§6.11); les pestanyes les posa solapas.js. #}{% csrf_token %}
+<button type="button" class="solapes-boto" data-solapa="enrere" aria-label="{% translate 'Enrere a la pestanya' %}" title="{% translate 'Enrere' %}" disabled>{% icona "arrow-left" %}</button>
+<button type="button" class="solapes-boto" data-solapa="endavant" aria-label="{% translate 'Endavant a la pestanya' %}" title="{% translate 'Endavant' %}" disabled>{% icona "arrow-right" %}</button>
 <ul class="solapes-llista"></ul>
-<a class="solapes-nova" href="{% url 'administration:home' %}" aria-label="{% translate 'Pestanya nova' %}">{% icona "plus" %}</a>
 <div class="solapes-mes">
   <button type="button" aria-expanded="false" aria-controls="solapes-menu"><span class="solapes-mes-n">1</span> {% icona "chevron-down" %}</button>
-  <ul id="solapes-menu" hidden></ul>
+  <div id="solapes-menu" class="solapes-menu" hidden>
+    <ul></ul>
+    <button type="button" class="boto boto-text" data-solapa="fixa" data-posa="{% translate 'Fixa aquesta pestanya' %}" data-deixa="{% translate 'Deixa anar aquesta pestanya' %}">{% translate "Fixa aquesta pestanya" %}</button>
+    <button type="button" class="boto boto-text" data-solapa="reobre">{% translate "Torna a obrir l'última" %}</button>
+    <button type="button" class="boto boto-text" data-solapa="totes">{% translate "Tanca-les totes" %}</button>
+  </div>
 </div>
+<a class="solapes-nova" href="{% url 'administration:home' %}" aria-label="{% translate 'Pestanya nova' %}">{% icona "plus" %}</a>
+<div class="solapes-accions">
+  <button type="button" class="solapes-boto" data-solapa="fixa" aria-pressed="false" aria-label="{% translate 'Fixa aquesta pestanya' %}" title="{% translate 'Fixa aquesta pestanya' %}" data-posa="{% translate 'Fixa aquesta pestanya' %}" data-deixa="{% translate 'Deixa anar aquesta pestanya' %}">{% icona "pin" %}</button>
+  <button type="button" class="solapes-boto" data-solapa="reobre" aria-label="{% translate "Torna a obrir l'última" %}" title="{% translate "Torna a obrir l'última" %}" disabled>{% icona "rotate-ccw" %}</button>
+  <button type="button" class="boto boto-petit boto-text" data-solapa="totes">{% translate "Tanca-les totes" %}</button>
+</div>
+<template class="solapes-agulla">{% icona "pin" %}</template>
+<p class="solapes-avis" role="status"></p>
