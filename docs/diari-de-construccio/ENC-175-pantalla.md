@@ -24,3 +24,10 @@ Després: [les dues de costat](captures/2026-12-30_2349_ENC-175_costat.png) i [a
 
 ## Per al catàleg
 - A l'ordinador, a l'administració es poden tenir dues pantalles de costat: es tria amb el botó de la pestanya, i la mida de cada meitat es pot canviar.
+
+## Revisió independent (31/12/2026 00:23, commit b2de65b08)
+Un revisor hi va trobar set errors; el més greu: el panell es tancava sol en anar a «Edita» o a l'horari d'una activitat. Tots set tenen ara una prova de navegador, que fallava abans del canvi:
+- El panell només es tanca si la pantalla no es pot emmarcar.
+- Un enllaç de dins del marc i el tancament d'una pestanya pregunten abans de perdre res.
+- Si la sessió caduca, la finestra no se'n va mai a un enllaç de fora.
+- El marc porta el nom de la pantalla, el focus torna a la pestanya, i sense el fitxer de la vista de costat la pestanya s'obre com les altres.
