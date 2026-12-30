@@ -232,7 +232,7 @@ def test_the_list_shows_icon_and_short_name(page, president):
     pages.save_draft(page, [block("heading", text="Un títol 🌊 " + "llarg " * 12), H2], president)
     html = admin_client(president).get(url(page) + "?bloc=0", headers=SCRIPT).content.decode()
     row = html.split('<li data-index="0"')[1].split("</li>")[0]
-    assert "icones.svg#scroll" in row and "🌊" not in row
+    assert "icones.svg#heading" in row and "🌊" not in row
     assert len(re.search(r"<strong data-nom>(.*?)</strong>", row).group(1)) == NAME_MAX
 
 

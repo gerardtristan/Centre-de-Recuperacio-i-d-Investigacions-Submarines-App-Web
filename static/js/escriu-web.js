@@ -143,7 +143,8 @@ window.escriuWeb = function (preview, dirty) {
       var copy = node.cloneNode(true);
       page.addEventListener("scroll", place, { passive: true });
       live = { node: node, copy: copy };
-      live.text = preview.contentWindow.escriuText(node, { field: field, write: write, bar: show, left: left, enter: enter });
+      live.text = preview.contentWindow.escriuText(node, { field: field, write: write, bar: show, left: left, enter: enter,
+        add: function () { window.taulerBlocs(Number(node.getAttribute("data-bloc"))); } });
     },
     // El bloc que s'està escrivint no es torna a pintar en desar-se: es perdria el cursor.
     keeps: function (node, painted) {
