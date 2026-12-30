@@ -124,3 +124,41 @@ def delete_folder(folder: MediaFolder, *, actor) -> None:
     audit.record(media.ACTION_CHANGED, actor=actor, target=folder, field="name", old=folder.name,
                  details={"photos": folder.photos.count()})  # fmt: skip
     folder.delete()
+
+
+@transaction.atomic
+def move(photos, folder: MediaFolder | None, *, actor) -> dict[str, int | None]:
+    """Mou les fotos a la carpeta (`None`: fora de totes) en una sola acció. Torna la carpeta
+    d'abans de cada una que ha canviat, per desfer-ho amb `undo_move`."""
+    media.require(actor)
+    found = _lock(photos).exclude(folder=folder)
+    before = {str(photo.key): photo.folder_id for photo in found}
+    _put(before, folder and folder.pk, actor)
+    return before
+
+
+@transaction.atomic
+def undo_move(before: dict[str, int | None], folder: int | None, *, actor) -> int:
+    """Torna cada foto a la carpeta d'on venia. La que ja no és on la vam deixar no es toca: l'ha
+    moguda algú altre. Si la carpeta ja no hi és, es queda sense."""
+    media.require(actor)
+    alive = set(MediaFolder.objects.values_list("pk", flat=True))
+    still = [str(p.key) for p in _lock(MediaAsset.objects.filter(key__in=before, folder=folder))]
+    origins = {}
+    for key in still:
+        origins.setdefault(before[key] if before[key] in alive else None, []).append(key)
+    for origin, keys in origins.items():
+        _put(dict.fromkeys(keys, folder), origin, actor)
+    return len(still)
+
+
+def _lock(photos):
+    active = photos.filter(status=MediaAsset.Status.ACTIVE)
+    return active.select_for_update(of=("self",)).order_by("pk")
+
+
+def _put(before: dict, folder: int | None, actor) -> None:
+    """Una sola consulta i una sola entrada al registre, siguin quantes siguin."""
+    if before:
+        MediaAsset.objects.filter(key__in=before).update(folder=folder)
+        audit.record(media.ACTION_CHANGED, actor=actor, field="folder", old=before, new=folder)

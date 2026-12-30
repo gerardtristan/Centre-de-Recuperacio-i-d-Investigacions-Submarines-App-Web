@@ -1,5 +1,5 @@
 """La biblioteca de fotos al navegador (ENC-178; RN-M07-29), sense JavaScript propi: pujar,
-canviar i retirar una foto. Sense entrada de menú (DISSENY):
+canviar i retirar una foto; moure'n i desfer-ho. Sense entrada de menú (DISSENY):
 s'hi va per l'adreça. A 1280, 390 i 320 px. Dades i imatges inventades."""
 
 import io
@@ -10,7 +10,7 @@ from PIL import Image
 from playwright.sync_api import expect
 
 from apps.website import media, pages
-from apps.website.models import MediaAsset
+from apps.website.models import MediaAsset, MediaFolder
 
 from .conftest import login_admin, make_admin
 
@@ -99,3 +99,21 @@ def test_upload_find_change_and_retire_a_photo(page, live_server, admin, shot, p
     page.get_by_role("button", name="Retira la foto").click()
     expect(page.get_by_text("Foto retirada")).to_be_visible()
     shot("biblioteca")
+
+
+def test_move_several_photos_and_undo_it(page, live_server, admin, shot):
+    folder = MediaFolder.objects.create(name="Curs de nit")
+    for index, name in enumerate(("Una barca", "El port", "Una gorgònia")):
+        photo(admin, name, (30 + 60 * index, 90, 140))
+    opened(page, live_server)
+    for name in ("Una barca", "El port"):
+        page.get_by_role("checkbox", name=f"Tria «{name}»").check()
+    page.get_by_label("Mou les triades a").select_option(label="Curs de nit")
+    shot("biblioteca-triades")
+    page.get_by_role("button", name="Mou les fotos").click()
+    expect(page.get_by_text("2 fotos mogudes.")).to_be_visible()
+    assert folder.photos.count() == 2
+    shot("biblioteca-mogudes")
+    page.get_by_role("button", name="Desfés l'últim moviment").click()
+    expect(page.get_by_text("2 fotos tornen a la seva carpeta.")).to_be_visible()
+    assert folder.photos.count() == 0

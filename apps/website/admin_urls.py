@@ -18,6 +18,7 @@ from . import menu_admin_views as menu_views
 from . import news_admin_views as news_views
 from . import photo_activity_views as activity_photos
 from . import photo_library_views as photos_views
+from . import photo_move_views as photos_move
 from . import tutorial_admin_views as tutorial_views
 
 urlpatterns = [
@@ -88,6 +89,8 @@ urlpatterns = [
     # ENC-178: la biblioteca de fotos (WP3; triar-ne, també qui edita).
     path("web/biblioteca/", photos_views.library_view, name="website_library"),
     path("web/biblioteca/nova/", photos_views.add_view, name="website_library_add"),
+    path("web/biblioteca/mou/", photos_move.move_view, name="website_library_move"),
+    path("web/biblioteca/desfes/", photos_move.undo_view, name="website_library_undo"),
     path("web/biblioteca/<uuid:key>/", photos_views.photo_view, name="website_library_photo"),
     path(
         "web/biblioteca/<uuid:key>/retira/", photos_views.retire_view, name="website_library_retire"

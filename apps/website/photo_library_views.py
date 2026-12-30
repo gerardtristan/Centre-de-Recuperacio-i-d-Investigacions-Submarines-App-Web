@@ -24,6 +24,7 @@ from .photo_uses import uses
 
 LIST = "administration:website_library"
 NO_FOLDER = "cap"
+MOVED = "website.library.moved"  # a la sessió: l'últim moviment, per desfer-lo
 TAGS_MAX = 10  # límits tècnics: etiquetes d'una foto i llargada de cada una
 TAG_LENGTH = MediaTag._meta.get_field("name").max_length
 
@@ -130,6 +131,7 @@ def library_view(request):
                     for value, label in form.fields["carpeta"].choices],
         "folder": data.get("carpeta", ""),
         "can_manage": library.can_manage(request.user),
+        "moved": MOVED in request.session,
     }  # fmt: skip
     return listing.render("website/admin/library.html", context)
 

@@ -11,6 +11,9 @@
     {% if can_manage %}<div class="accions"><a class="boto boto-principal" href="{% url 'administration:website_library_add' %}">{% translate "Puja una foto" %}</a> <a class="boto" href="{% url 'administration:website_library_folder_add' %}">{% translate "Carpeta nova" %}</a></div>{% endif %}
   </header>
   {% include "website/admin/_library_messages.html" %}
+  {% if can_manage and moved %}
+    <form method="post" action="{% url 'administration:website_library_undo' %}">{% csrf_token %}<input type="hidden" name="origen" value="{{ folder }}"><button class="boto" type="submit">{% translate "Desfés l'últim moviment" %}</button></form>
+  {% endif %}
   {% include "core/_llistat_barra.html" %}
   <p class="llista-resum" id="llistat-resum" role="status">{% blocktranslate count total=listing.page.paginator.count %}{{ total }} foto{% plural %}{{ total }} fotos{% endblocktranslate %}</p>
   <div id="llistat" class="fototeca-app">
@@ -24,10 +27,20 @@
       {% if can_manage and folder and folder != "cap" %}<a href="{% url 'administration:website_library_folder' folder %}">{% translate "Canvia o esborra aquesta carpeta" %}</a>{% endif %}
     </nav>
     <div class="fototeca-principal">
+      {% if can_manage %}
+      <form class="formulari" method="post" action="{% url 'administration:website_library_move' %}" id="fotos-mou">
+        {% csrf_token %}
+        <input type="hidden" name="origen" value="{{ folder }}">
+        <div class="camp"><label for="fotos-desti">{% translate "Mou les triades a" %}</label>
+          <select name="folder" id="fotos-desti"><option value="">{% translate "Tria una carpeta" %}</option>{% for value, name, _total in folders %}{% if value %}<option value="{{ value }}">{{ name }}</option>{% endif %}{% endfor %}</select></div>
+        <div class="accions"><button class="boto" type="submit">{% translate "Mou les fotos" %}</button></div>
+      </form>
+      {% endif %}
       <ul class="fototeca-graella" aria-label="{% translate 'Fotos de la biblioteca' %}">
         {% for photo in listing.page %}
           <li class="fototeca-foto">
             <span class="fototeca-imatge {% cycle 'fotos-to-1' 'fotos-to-2' 'fotos-to-3' 'fotos-to-4' %}" aria-hidden="true"><img src="{% url 'administration:website_photo' photo.key %}?w=480" alt="" loading="lazy" decoding="async"></span>
+            {% if can_manage %}<label class="casella"><input type="checkbox" name="photos" value="{{ photo.key }}" form="fotos-mou"> <span>{% translate "Tria" %}<span class="visualment-amagat"> «{{ photo.alt_text }}»</span></span></label>{% endif %}
             <a href="{% url 'administration:website_library_photo' photo.key %}">{{ photo.alt_text }}</a>
             {% include "website/admin/_library_state.html" with ok=photo.publishable %}
             <span class="fototeca-nom">{{ photo.people }}</span>
