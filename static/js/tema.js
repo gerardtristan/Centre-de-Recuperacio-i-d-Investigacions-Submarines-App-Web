@@ -26,6 +26,8 @@
   }
   var actual = llegeix();
   posa(actual);
+  // ENC-175: dins la pantalla del costat (costat.js), només la pantalla, sense menú ni pestanyes.
+  if (window.name === 'cris-costat') arrel.classList.add('en-marc');
 
   function token(nom) { return getComputedStyle(arrel).getPropertyValue(nom).trim(); }
   function barra() {

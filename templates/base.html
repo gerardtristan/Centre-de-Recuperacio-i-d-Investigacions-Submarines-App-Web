@@ -42,7 +42,7 @@
   <script src="{% static 'js/pwa.js' %}" data-service-worker="{% url 'core:service_worker' %}" defer></script>
   {# Menú de l'administració (T-M01-46): només amb una sessió vàlida de l'administració. Sense «defer»: plega la barra abans de pintar. #}
   {% if admin_nav %}<script src="{% static 'js/menu-admin.js' %}"></script>{% endif %}
-  {% if admin_nav %}<link rel="stylesheet" href="{% static 'css/solapas.css' %}"><script src="{% static 'js/solapas.js' %}" defer></script>{% endif %}
+  {% if admin_nav %}<link rel="stylesheet" href="{% static 'css/solapas.css' %}"><link rel="stylesheet" href="{% static 'css/costat.css' %}"><script src="{% static 'js/costat.js' %}" defer></script><script src="{% static 'js/solapas.js' %}" defer></script>{% endif %}
   {# Estils propis d'una pantalla (les «En construcció», design-system §16): no toquen la base. #}
   {% block estils %}{% endblock %}
 </head>

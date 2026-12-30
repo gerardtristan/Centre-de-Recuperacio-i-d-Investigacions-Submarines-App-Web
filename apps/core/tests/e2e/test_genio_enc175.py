@@ -1,0 +1,95 @@
+"""ENC-175 al navegador (Genio): una pestanya es posa al costat amb el teclat, les dues meitats
+conviuen, la finestra estreta no perd el que s'ha escrit, s'encongeix fins a la pestanya i una
+pantalla que no es pot emmarcar s'obre sencera. Dades inventades."""
+
+import pytest
+from django.urls import reverse
+from playwright.sync_api import expect
+
+from .conftest import login_admin, make_admin
+
+pytestmark = pytest.mark.e2e
+
+WIDE = {"width": 1280, "height": 900}
+
+
+def test_two_screens_side_by_side(page, live_server, transactional_db, review, page_checks):
+    admin = make_admin("admin.prova", "administrator")
+    base = live_server.url
+    login_admin(page, base, admin.login)
+    page.set_viewport_size(WIDE)
+    page.emulate_media(reduced_motion="reduce")
+    page.goto(base + reverse("administration:places"))
+    page.get_by_role("link", name="Pestanya nova").click()
+    page.goto(base + reverse("administration:members_list"))
+
+    # Amb el teclat: de la pestanya d'ara a la de «Llocs», i Tab fins a «Posa-la al costat».
+    expect(page.locator(".solapa-costat")).to_have_count(
+        1
+    )  # el servidor ja ha dit quines hi poden anar
+    page.locator(".solapa.es-activa a").focus()
+    page.keyboard.press("ArrowLeft")
+    page.keyboard.press("Tab")
+    page.keyboard.press("Enter")
+    panel = page.locator("aside.costat")
+    frame = page.frame_locator("aside.costat iframe")
+    expect(frame.get_by_role("heading", level=1)).to_have_text("Llocs")
+    expect(frame.locator(".solapes")).to_be_hidden()
+    expect(frame.locator(".barra-lateral")).to_be_hidden()
+    assert page.evaluate("document.activeElement.tagName") == "IFRAME"
+
+    separator = page.get_by_role("separator", name="Amplada de les dues pantalles")
+    separator.focus()
+    page.keyboard.press("ArrowLeft")
+    expect(separator).to_have_attribute("aria-valuenow", "45")
+    page.keyboard.press("F6")
+    assert page.evaluate("document.activeElement.tagName") == "IFRAME"
+    frame.get_by_role("heading", level=1).press("F6")
+    assert page.evaluate("document.activeElement.id") == "contingut"
+    review("costat")
+    page.set_viewport_size(WIDE)
+
+    # El que s'escriu al costat no es perd en estrènyer la finestra, i avisa abans de tancar.
+    page.locator("aside.costat iframe").evaluate(
+        "(f, url) => f.contentWindow.location.assign(url)", reverse("administration:place_add")
+    )
+    name = frame.get_by_role("textbox").first
+    name.fill("Cala inventada")
+    page.set_viewport_size({"width": 1000, "height": 800})
+    expect(panel).to_be_hidden()
+    expect(page.locator(".solapes-avis")).to_contain_text("torna a ser una pestanya")
+    page.set_viewport_size(WIDE)
+    expect(name).to_have_value("Cala inventada")
+
+    # S'encongeix fins a la pestanya i en torna, sense recarregar.
+    page.get_by_role("button", name="Encongeix-la fins a la pestanya").click()
+    expect(panel).to_be_hidden()
+    page.locator(".solapa.es-costat a").click()
+    expect(panel).to_be_visible()
+    expect(name).to_have_value("Cala inventada")
+    assert page.url == base + reverse("administration:members_list")
+
+    page.get_by_role("button", name="Tanca la pantalla del costat").click()
+    page.get_by_role("button", name="Continua editant").click()
+    expect(panel).to_be_visible()
+    page.get_by_role("button", name="Tanca la pantalla del costat").click()
+    page.get_by_role("button", name="Continua sense desar").click()
+    expect(panel).to_have_count(0)
+
+    # La meitat esquerra pot canviar de pantalla i la del costat hi continua.
+    tab = page.locator(".solapa:not(.es-activa)").first
+    tab.hover()
+    tab.get_by_role("button", name="Posa-la al costat").click()
+    expect(panel).to_be_visible()
+    page.goto(base + reverse("administration:members_list"))
+    expect(panel).to_be_visible()
+
+    # Una pantalla que no es pot emmarcar (els comptes) s'obre sencera.
+    page_checks.ignore("ERR_BLOCKED_BY_RESPONSE", "X-Frame-Options")
+    page.locator("aside.costat iframe").evaluate(
+        """(f, url) => { const a = f.contentDocument.createElement("a"); a.href = url;
+           f.contentDocument.body.append(a); a.click(); }""",
+        reverse("administration:accounts"),
+    )
+    page.wait_for_url(base + reverse("administration:accounts"))
+    expect(panel).to_have_count(0)
