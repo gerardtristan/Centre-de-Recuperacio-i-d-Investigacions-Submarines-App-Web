@@ -1559,6 +1559,12 @@ MAP = {
         "apps/margins/scope_views.py",
         "static/css/gastos.css",
     ),
+    "test_pendents_antiguitat_enc166.py": (
+        "templates/treasury/aging.html",
+        "apps/treasury/aging.py",
+        "apps/treasury/aging_views.py",
+        "static/css/cartola.css",
+    ),
     "test_pendents_antiguitat_dx301.py": (
         "templates/previews/pendents_antiguitat.html",
         "static/css/cartola.css",

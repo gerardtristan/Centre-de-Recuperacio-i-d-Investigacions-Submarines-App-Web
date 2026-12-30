@@ -5,7 +5,7 @@ from django.urls import path
 
 from apps.core.quick_add import DEPARTMENT
 
-from . import entry_views, structure_views, views
+from . import aging_views, entry_views, structure_views, views
 
 urlpatterns = [
     path("tresoreria/", views.accounts_view, name="treasury_accounts"),
@@ -79,5 +79,6 @@ urlpatterns = [
         entry_views.manual_payment_view,
         name="treasury_manual_payment",
     ),
+    path("tresoreria/pendents/", aging_views.aging_view, name="treasury_aging"),  # ENC-166 b
     path("tresoreria/liquidacions/", entry_views.settlements_view, name="treasury_settlements"),
 ]
