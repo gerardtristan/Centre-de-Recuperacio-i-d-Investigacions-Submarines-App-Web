@@ -1553,6 +1553,12 @@ MAP = {
         "templates/previews/finances_ambit.html",
         "static/css/gastos.css",
     ),
+    "test_finances_ambit_enc166.py": (
+        "templates/margins/scopes.html",
+        "apps/margins/scopes.py",
+        "apps/margins/scope_views.py",
+        "static/css/gastos.css",
+    ),
     "test_pendents_antiguitat_dx301.py": (
         "templates/previews/pendents_antiguitat.html",
         "static/css/cartola.css",

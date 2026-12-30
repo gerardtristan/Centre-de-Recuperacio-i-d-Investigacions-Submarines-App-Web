@@ -19,6 +19,7 @@ STANDALONE = {
     "administration:tab_titles",  # ENC-155: els títols de les pestanyes, només POST
     "administration:tab_pin",  # ENC-156, només POST, com la de sota
     "administration:tab_pin_order",
+    "administration:margin_scopes",  # ENC-166: fins que DISSENY li doni l'entrada del menú
     "administration:search",  # ENC-153: el fragment de la cerca global, només POST
     "administration:shortcut_add",  # ENC-154, només POST, com els dos de sota
     "administration:shortcut_remove",
