@@ -2,7 +2,7 @@
 
 from django.urls import include, path
 
-from . import admin_creation_views, shortcut_views, views
+from . import admin_creation_views, shortcut_views, tab_views, views
 from .security import AREA_ADMIN
 
 app_name = "administration"
@@ -13,6 +13,8 @@ urlpatterns = [
     path("dreceres/afegeix/", shortcut_views.add_view, name="shortcut_add"),
     path("dreceres/treu/", shortcut_views.remove_view, name="shortcut_remove"),
     path("dreceres/ordena/", shortcut_views.order_view, name="shortcut_order"),
+    # ENC-155: els títols de les pestanyes obertes, només POST.
+    path("pestanyes/titols/", tab_views.titles_view, name="tab_titles"),
     path("comptes/", views.admin_accounts_view, name="accounts"),
     # P-1107 (RN-M01-108): crear un compte d'administrador, amb M3 (protegit, només l'admin.).
     path("comptes/nou/", admin_creation_views.account_create_view, name="account_create"),

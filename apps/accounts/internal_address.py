@@ -44,10 +44,10 @@ def clean(request, url: str) -> str | None:
     return address if len(address) <= MAX_LENGTH else None
 
 
-def openable(addresses, account, permissions) -> dict[str, page_titles.Result]:
+def openable(addresses, account, permissions, **options) -> dict[str, page_titles.Result]:
     """De les adreces desades, les que el compte pot obrir ara, amb el títol i la icona de la
     pantalla. El títol pot portar un nom: no es desa ni es fa servir per omplir cap camp."""
     paths = {address: address.partition("?")[0] for address in addresses}
-    found = page_titles.for_paths(dict.fromkeys(paths.values()), account, permissions)
+    found = page_titles.for_paths(dict.fromkeys(paths.values()), account, permissions, **options)
     pages = {page.url: page for page in found}
     return {address: pages[path] for address, path in paths.items() if path in pages}
