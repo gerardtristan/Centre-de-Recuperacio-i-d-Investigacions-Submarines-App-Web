@@ -71,6 +71,7 @@ def _lines(margin) -> dict:
         ],
         "rental": euros(rental) if rental else None,
         "material_notes": margin.breakdown.get("material"),  # només al previst (RN-M09-06)
+        "places_if_full": margin.breakdown.get("places_if_full"),  # P-1364
         # Gastos (T-DX-106): on van els costos, en cèntims; l'anell el calcula `anell_gastos`
         "segments": [
             *margin.breakdown["costs_by_category"].items(),

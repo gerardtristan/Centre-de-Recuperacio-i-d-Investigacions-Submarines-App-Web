@@ -68,8 +68,8 @@ def page_title(account, permissions, pk) -> str | None:
         return member and str(member.person)
     if member.member_number is None:
         return gettext("Soci sense número · %(name)s") % {"name": member.person}
-    return gettext("Soci %(number)04d · %(name)s") % {
-        "number": member.member_number,
+    return gettext("Soci %(number)s · %(name)s") % {
+        "number": f"{member.member_number:04d}",
         "name": member.person,
     }
 

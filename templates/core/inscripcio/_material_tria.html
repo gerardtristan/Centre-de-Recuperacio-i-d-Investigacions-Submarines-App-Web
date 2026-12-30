@@ -1,7 +1,13 @@
-{% load i18n payments_money %}{# ENC-144 i ENC-148 (design-system §6.47 i §6.49): la tria del material en inscriure's. `material`: {error, sense_preu, obligatori: [{id, nom, tria: own|need|buit, mida_tipus: size|litres|buit, mida, preu_centims (o res), error}], opcional: [{id, nom, preu_centims (o res), triat, mida_tipus, mida, error}]}. Envia `need_<id>` (own|need), `size_<id>` o `litres_<id>` (com apps/equipment/needs.py) i `opcional`. Va dins del formulari de qui la inclou. Cal inscripcio.css. #}
+{% load i18n payments_money static %}{# ENC-144 i ENC-148 (design-system §6.47 i §6.49): la tria del material en inscriure's. `material`: {error, sense_preu, obligatori: [{id, nom, tria: own|need|buit, mida_tipus: size|litres|buit, mida, preu_centims (o res), error}], opcional: [{id, nom, preu_centims (o res), triat, mida_tipus, mida, error}]}. Envia `need_<id>` (own|need), `size_<id>` o `litres_<id>` (com apps/equipment/needs.py) i `opcional`. Va dins del formulari de qui la inclou. Cal inscripcio.css. #}
 {% if material.error %}<p class="avis avis-error" role="alert">{{ material.error }}</p>{% endif %}
 {% if material.obligatori or not material.opcional %}
 <h2 id="material-titol">{% translate "Material obligatori" %}</h2>
+{% if material.obligatori|length > 1 %}{# ENC-180 (e): el treu de `hidden` el JavaScript; sense, no hi és i cada tria es fa una a una #}
+<div class="accions" data-porto-tot="{% blocktranslate with total=material.obligatori|length %}S'han marcat {{ total }} materials com a «El porto». Canvia els que no portis.{% endblocktranslate %}" hidden>
+  <button type="button" class="boto">{% translate "Ho porto tot" %}</button>
+  <span class="ajuda" role="status"></span>
+</div>
+<script src="{% static 'js/porto-tot.js' %}" defer></script>{% endif %}
 <table class="taula" aria-labelledby="material-titol">
   <thead><tr><th scope="col">{% translate "Material" %}</th><th scope="col"><span class="visualment-amagat">{% translate "Resposta" %}</span></th><th scope="col">{% translate "Talla" %}</th>{% if not material.sense_preu %}<th scope="col" class="cel-import">{% translate "Preu" %}</th>{% endif %}</tr></thead>
   <tbody>
