@@ -44,7 +44,7 @@ from apps.core import business_settings, money
 from . import blocks as catalog
 from . import featured, library, media, news, video
 from . import help as faq
-from .models import FaqTopic, MediaAsset
+from .models import ActivityPhoto, FaqTopic, MediaAsset
 
 IMAGES = "website.public_images_enabled"
 SWITCHES = {
@@ -207,10 +207,25 @@ def _photo(photo) -> Image:
                  credit=media.credit(photo.author), author=photo.author)  # fmt: skip
 
 
-def _activity(a) -> dict:
+def activity_photos(pks) -> dict[int, Image]:
+    """La foto de la biblioteca de cada activitat (ENC-178), si ara es pot publicar i les imatges
+    són enceses."""
+    if not business_settings.get(IMAGES):
+        return {}
+    rows = ActivityPhoto.objects.filter(activity_ref__in=pks).select_related("photo")
+    return {row.activity_ref: _image(row.photo) for row in rows if row.photo.publishable}
+
+
+def _activities(found) -> list[dict]:
+    chosen = activity_photos([a.pk for a in found])
+    return [_activity(a, chosen.get(a.pk)) for a in found]
+
+
+def _activity(a, photo=None) -> dict:
     """Contracte amb DISSENY: només dades de l'activitat, cap nom de persona (RN-M07-21)."""
-    # La primera foto publicable (només a les fetes, P-683), amb les imatges enceses.
-    photo = _photo(a.photo) if a.photo and business_settings.get(IMAGES) else None
+    # La triada a la biblioteca o, a les fetes, la primera publicable del 02 (P-683).
+    if photo is None and a.photo and business_settings.get(IMAGES):
+        photo = _photo(a.photo)
     return {"title": a.title, "url": reverse("activities:public_detail", args=[a.pk]),
             "start": a.starts_on, "kind_label": a.kind_label,
             "places_left": a.free_places if a.has_enrolment else None,
@@ -225,16 +240,16 @@ def _data(block: dict) -> dict:
         found = activities.public_list(
             kind=filters.get("type", ""), department=filters.get("department")
         )
-        return {"items": [_activity(a) for a in found[:count]]}
+        return {"items": _activities(found[:count])}
     if kind == "featured_activities":
-        return {"items": [_activity(a) for a in featured.items()]}
+        return {"items": _activities(featured.items())}
     if kind == "past_activities":
         # El detall públic d'una activitat acabada és «no trobat»: cap enllaç (revisió).
         done = activities.public_past_list(filters)[:count]
-        return {"items": [{**_activity(a), "url": None} for a in done]}
+        return {"items": [{**a, "url": None} for a in _activities(done)]}
     if kind == "featured_trip":
         try:
-            activity = _activity(activities.get_activity(block.get("activity")))
+            (activity,) = _activities([activities.get_activity(block.get("activity"))])
         except activities.NotFound:
             return {"activity": None, "items": []}
         return {"activity": activity, "items": [activity]}

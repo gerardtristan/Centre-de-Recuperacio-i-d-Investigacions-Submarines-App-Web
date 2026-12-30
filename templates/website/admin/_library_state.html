@@ -1,0 +1,2 @@
+{% load i18n %}{# ENC-178: si la foto es pot publicar ara (`ok`), amb text i símbol. #}
+{% if ok %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% translate "Es pot publicar" %}</span>{% else %}<span class="estat estat-avis"><span aria-hidden="true">!</span> {% translate "No es pot publicar" %}</span>{% endif %}

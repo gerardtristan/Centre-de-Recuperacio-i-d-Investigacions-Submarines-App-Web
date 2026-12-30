@@ -835,6 +835,15 @@ MAP = {
         "apps/grants/justification.py",
         "templates/grants/application.html",
     ),
+    "test_biblioteca_fotos_enc178.py": (
+        "apps/website/photo_*.py",
+        "apps/website/media.py",
+        "apps/website/admin_urls.py",
+        "apps/activities/photo_folders.py",
+        "templates/website/admin/library*.html",
+        "templates/website/admin/_library_*.html",
+        "templates/activities/public_detail.html",
+    ),
     "test_butlleti_admin.py": (
         "apps/website/admin_views.py",
         "apps/website/admin_urls.py",

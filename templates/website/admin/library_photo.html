@@ -1,0 +1,64 @@
+{% extends "base_admin.html" %}
+{% load i18n static %}
+{# ENC-178 (RN-M07-29): una foto de la biblioteca. Canviar-la i retirar-la, només amb WP3 (`form`); el servidor ho torna a comprovar. #}
+{% block title %}{{ photo.alt_text }} · C.R.I.S.{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/fototeca.css' %}">{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio"><a href="{% url 'administration:website_library' %}">{% translate "Fotos" %}</a></p>
+    <h1>{{ photo.alt_text }}</h1>
+  </header>
+  {% include "website/admin/_library_messages.html" %}
+  <section class="targeta" aria-labelledby="titol-foto">
+    <h2 id="titol-foto">{% translate "La foto" %}</h2>
+    <span class="fototeca-imatge"><img src="{% url 'administration:website_photo' photo.key %}?w=960" alt="{{ photo.alt_text }}"></span>
+    <dl class="dades-soci">
+      <div><dt>{% translate "Web" %}</dt><dd>{% include "website/admin/_library_state.html" with ok=photo.publishable %}</dd></div>
+      <div><dt>{% translate "Persones" %}</dt><dd>{{ people }}</dd></div>
+      <div><dt>{% translate "Autor" %}</dt><dd>{{ photo.author|default:"—" }}</dd></div>
+      <div><dt>{% translate "Permís d'ús" %}</dt><dd>{{ photo.licence_note|default:"—" }}</dd></div>
+      <div><dt>{% translate "Carpeta" %}</dt><dd>{{ photo.folder|default:"—" }}</dd></div>
+      <div><dt>{% translate "Etiquetes" %}</dt><dd>{{ photo.tags.all|join:", "|default:"—" }}</dd></div>
+    </dl>
+  </section>
+  <section class="targeta" aria-labelledby="titol-usos">
+    <h2 id="titol-usos">{% translate "On es fa servir" %}</h2>
+    {% if uses %}
+      <ul>{% for use in uses %}<li>{% if use.url %}<a href="{{ use.url }}">{{ use.label }}</a>{% else %}{{ use.label }}{% endif %}{% if use.public %} · {% translate "publicada" %}{% endif %}</li>{% endfor %}</ul>
+    {% else %}<p>{% translate "Encara no es fa servir enlloc." %}</p>{% endif %}
+    {% if photo.publishable %}<div class="accions"><a class="boto" href="{% url 'administration:website_library_use' photo.key %}">{% translate "Fes-la servir" %}</a></div>{% endif %}
+  </section>
+  {% if form %}
+    <section class="targeta" aria-labelledby="titol-dades">
+      <h2 id="titol-dades">{% translate "Dades de la foto" %}</h2>
+      <form class="formulari" method="post" action="{% url 'administration:website_library_photo' photo.key %}" novalidate>
+        {% csrf_token %}
+        {% include "_errata.html" %}
+        <p>{% translate "Si treus el consentiment, la foto deixa de veure's a la web de seguida." %}</p>
+        {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+        <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa" %}</button></div>
+      </form>
+    </section>
+    <section class="targeta" aria-labelledby="titol-retira">
+      <h2 id="titol-retira">{% translate "Retirar" %}</h2>
+      <details data-dialeg="{% translate 'Vols retirar la foto?' %}"{% if retire_form.errors %} open{% endif %}>
+        <summary class="boto">{% translate "Retira la foto" %}</summary>
+        <form class="formulari" method="post" action="{% url 'administration:website_library_retire' photo.key %}" novalidate>
+          {% csrf_token %}
+          {% with form=retire_form %}{% include "_errata.html" %}{% endwith %}
+          <p>{% translate "Desapareix de tot arreu de seguida i no es pot recuperar." %}</p>
+          {% if uses %}
+            <p>{% translate "Ara es fa servir a:" %}</p>
+            <ul>{% for use in uses %}<li>{{ use.label }}{% if use.public %} · {% translate "publicada" %}{% endif %}</li>{% endfor %}</ul>
+          {% endif %}
+          {% with field=retire_form.reason %}{% include "accounts/_camp.html" %}{% endwith %}
+          {% if uses %}{% with field=retire_form.confirmed %}{% include "accounts/_camp.html" %}{% endwith %}{% endif %}
+          <div class="accions">
+            <button class="boto" type="button" data-tanca hidden>{% translate "Deixa-la a la biblioteca" %}</button>
+            <button class="boto boto-perill" type="submit">{% translate "Retira la foto" %}</button>
+          </div>
+        </form>
+      </details>
+    </section>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,2 @@
+{# ENC-178: els avisos de les pantalles de la biblioteca de fotos. #}
+{% for message in messages %}<div class="avis {% if message.level_tag == 'error' %}avis-error{% elif message.level_tag == 'warning' %}avis-avis{% else %}avis-ok{% endif %}" role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}">{{ message }}</div>{% endfor %}

@@ -205,8 +205,13 @@ def validate_blocks(blocks, *, publishing: bool) -> None:
 
         resolved = resolve(blocks)
         catalog.validate(resolved, publishing=True)
-        media.check_publishable(media.block_media_keys(resolved))
-        media.check_publishable(media.block_file_keys(resolved), kind="file")
+        check_media(resolved)
+
+
+def check_media(blocks) -> None:
+    """RN-M07-05: cada foto i cada PDF dels blocs (amb els compartits resolts) es pot publicar."""
+    media.check_publishable(media.block_media_keys(blocks))
+    media.check_publishable(media.block_file_keys(blocks), kind="file")
 
 
 class DraftConflict(ValidationError):

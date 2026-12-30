@@ -1,0 +1,34 @@
+{% extends "base_admin.html" %}
+{% load i18n %}
+{# ENC-178 (WP3; RN-M07-29): una carpeta de la biblioteca de fotos. #}
+{% block title %}{% if folder %}{{ folder }}{% else %}{% translate "Carpeta nova" %}{% endif %} · C.R.I.S.{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio"><a href="{% url 'administration:website_library' %}">{% translate "Fotos" %}</a></p>
+    <h1>{% if folder %}{{ folder }}{% else %}{% translate "Carpeta nova" %}{% endif %}</h1>
+  </header>
+  <section class="targeta">
+    <form class="formulari" method="post" novalidate>
+      {% csrf_token %}
+      {% include "_errata.html" %}
+      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+      <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa la carpeta" %}</button></div>
+    </form>
+  </section>
+  {% if folder %}
+    <section class="targeta" aria-labelledby="titol-esborra">
+      <h2 id="titol-esborra">{% translate "Esborrar" %}</h2>
+      <details data-dialeg="{% translate 'Vols esborrar la carpeta?' %}">
+        <summary class="boto">{% translate "Esborra la carpeta" %}</summary>
+        <form class="formulari" method="post">
+          {% csrf_token %}
+          <p>{% translate "Les fotos no s'esborren: es queden a la biblioteca, sense carpeta, i a les pàgines on surten." %}</p>
+          <div class="accions">
+            <button class="boto" type="button" data-tanca hidden>{% translate "Deixa-la com és" %}</button>
+            <button class="boto boto-perill" type="submit" name="accio" value="esborra">{% translate "Esborra la carpeta" %}</button>
+          </div>
+        </form>
+      </details>
+    </section>
+  {% endif %}
+{% endblock %}

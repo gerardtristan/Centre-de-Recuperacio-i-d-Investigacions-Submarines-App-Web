@@ -22,7 +22,7 @@ from django.utils.translation import gettext as _
 from apps.core import audit, notices
 
 from . import blocks as catalog
-from . import editor, pages
+from . import editor, library, pages
 from .editor_forms import summary
 from .models import ScheduledAction
 
@@ -60,7 +60,11 @@ def schedule(page, action: str, run_at, actor) -> ScheduledAction:
     if run_at <= timezone.now():
         raise ValidationError(_("Tria un moment que encara no hagi passat."))
     # Es publica l'esborrany que ha vist qui ho programa, no el que hi hagi en executar-se.
-    revision = pages.draft_state(page)[1] if action == ScheduledAction.Action.PUBLISH else None
+    revision = None
+    if action == ScheduledAction.Action.PUBLISH:
+        blocks, revision = pages.draft_state(page)
+        # Es torna a comprovar en publicar-la: el consentiment pot canviar mentrestant (RN-M07-29).
+        pages.check_media(library.resolve(blocks, latest=True))
     item = ScheduledAction.objects.create(page=page, action=action, run_at=run_at,
                                           created_by=actor, revision=revision)  # fmt: skip
     audit.record(ACTION_SCHEDULED, actor=actor, target=page, field=action, new=run_at.isoformat())
