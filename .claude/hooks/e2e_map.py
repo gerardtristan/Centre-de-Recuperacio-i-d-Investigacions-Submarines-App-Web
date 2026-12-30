@@ -1559,6 +1559,12 @@ MAP = {
         "apps/margins/scope_views.py",
         "static/css/gastos.css",
     ),
+    "test_quant_triga_enc173.py": (
+        "templates/dashboard/_tramits.html",
+        "apps/dashboard/procedures.py",
+        "apps/*/durations.py",
+        "static/css/grafic.css",
+    ),
     "test_pendents_antiguitat_enc166.py": (
         "templates/treasury/aging.html",
         "apps/treasury/aging.py",
