@@ -114,7 +114,8 @@ def schedule_view(request, pk):
         form, "run_at"
     )
     return _done(request, page, lambda: schedule.schedule(
-        page, data["action"], data["run_at"], request.user), _("Acció programada."), warnings)  # fmt: skip
+        page, data["action"], data["run_at"], request.user),
+        _("Acció programada."), warnings)  # fmt: skip
 
 
 @never_cache
