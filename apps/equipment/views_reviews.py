@@ -15,6 +15,7 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
+from apps.core import dates
 from apps.core.charges import euros
 from apps.core.listing import Listing, ListingForm, between, by_label, matches
 from apps.core.money import EuroDecimalField
@@ -51,7 +52,10 @@ class ScheduleForm(forms.Form):
         .select_related("type"),
     )  # fmt: skip
     tipus = forms.ChoiceField(label=gettext_lazy("Tipus de revisió"), choices=Kind.choices)
-    prevista = forms.DateField(label=gettext_lazy("Prevista el"), widget=DATE)
+    prevista = forms.DateField(
+        label=gettext_lazy("Prevista el"),
+        widget=dates.DateInput(gettext_lazy("Prevista el"), format="%Y-%m-%d"),
+    )
     qui = forms.CharField(label=gettext_lazy("Qui la fa"), required=False, max_length=120)
     notes = forms.CharField(
         label=gettext_lazy("Notes"), required=False, widget=forms.Textarea(attrs={"rows": 2})
@@ -76,7 +80,8 @@ class CloseForm(forms.Form):
         label=gettext_lazy("Cost"), required=False, min_cents=0, max_cents=999_999_999
     )
     propera = forms.DateField(
-        label=gettext_lazy("Propera revisió"), required=False, widget=DATE,
+        label=gettext_lazy("Propera revisió"), required=False,
+        widget=dates.DateInput(gettext_lazy("Propera revisió"), format="%Y-%m-%d"),
         help_text=gettext_lazy("Si és correcta i el tipus de material porta revisió."),
     )  # fmt: skip
     notes = forms.CharField(
@@ -117,6 +122,7 @@ def reviews_view(request):
             form.add_error(None, error)
         else:
             messages.success(request, _("Revisió programada."))
+            dates.warn(request, data["prevista"])
             return _done("administration:equipment_review", review.pk)
     today = timezone.localdate()
     bar = ReviewFilterForm(
@@ -157,6 +163,7 @@ def _post_review(request, review, send_form, close_form) -> bool:
                 next_review_on=data["propera"], notes=data["notes"],
             )  # fmt: skip
             messages.success(request, _("Revisió tancada."))
+            dates.warn(request, data["propera"])
             return True
     except ValidationError as error:
         (send_form if "envia" in request.POST else close_form).add_error(None, error)

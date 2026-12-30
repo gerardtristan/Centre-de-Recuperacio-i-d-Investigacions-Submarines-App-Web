@@ -362,3 +362,38 @@ def test_on_a_phone_there_is_only_the_phone_picker(browser, live_server, form_ur
     expect(phone.locator("#id_place_text")).to_be_visible(timeout=HTMX)
     expect(phone.get_by_role("link", name="Obre el calendari")).to_have_count(0)
     context.close()
+
+
+def test_the_copy_window_opens_the_calendar_on_top(page, live_server, form_url, review):
+    """«Duplica» del llistat: el calendari surt en una segona finestra i en tancar-se torna a la
+    primera amb el dia triat."""
+    login_admin(page, live_server.url, "cursos.prova")
+    page.goto(f"{live_server.url}{reverse('administration:activities')}")
+    page.get_by_role("link", name=re.compile("Duplica ?: Illes d'exemple")).click()
+    copy = page.get_by_role("dialog", name="Còpia de «Illes d'exemple»")
+    copy.get_by_label("Data d'inici de la còpia").fill("2027-03-20")
+    review("duplica-amb-calendari")
+    copy.get_by_role("link", name=re.compile("Obre el calendari")).click()
+    month = page.get_by_role("dialog", name="Març 2027")
+    month.get_by_role("button", name="divendres 26 de març de 2027").click(timeout=HTMX)
+    expect(month).to_be_hidden()
+    expect(copy.get_by_label("Data d'inici de la còpia")).to_have_value("2027-03-26")
+    expect(copy.get_by_role("status").first).to_contain_text(
+        "Festiu: Divendres Sant.", timeout=HTMX
+    )
+    # Escriure la data i enviar de seguida: la petició de la nota no fa perdre l'enviament.
+    page.route(re.compile(r"/calendari/dia/"), lambda route: None)  # no contesta mai
+    copy.get_by_label("Data d'inici de la còpia").dispatch_event("change")
+    copy.get_by_role("button", name="Crea la còpia").click()
+    expect(page.get_by_text("(Festiu: Divendres Sant). S'ha desat igualment.")).to_be_visible()
+    assert Activity.objects.filter(starts_on=datetime.date(2027, 3, 26)).exists()
+
+
+def test_the_other_forms_with_the_common_field(page, live_server, form_url, review):
+    """Reobrir les inscripcions, a les dues amplades."""
+    outing = Activity.objects.get()
+    Activity.objects.update(status=Activity.Status.REGISTRATION_CLOSED)
+    login_admin(page, live_server.url, "cursos.prova")
+    page.goto(f"{live_server.url}{reverse('administration:activity_detail', args=[outing.pk])}")
+    expect(page.get_by_label("Data límit nova (opcional)")).to_be_visible()
+    review("reobrir-amb-calendari")

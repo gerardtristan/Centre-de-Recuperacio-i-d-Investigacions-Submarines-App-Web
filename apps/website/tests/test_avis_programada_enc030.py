@@ -8,7 +8,8 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts.models import Account
-from apps.core import notices
+from apps.accounts.security import AREA_ADMIN
+from apps.core import club_calendar, notices
 from apps.core.models import Notice, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.website import pages, schedule
@@ -102,3 +103,19 @@ def test_a_notice_that_breaks_does_not_lose_the_result(page, admin, monkeypatch,
     run()
     item.refresh_from_db()
     assert item.status == S.FAILED and item.error and "safata trencada" in caplog.text
+
+
+def test_scheduling_shows_the_club_calendar_and_warns(page, admin, login_as):  # ENC-170
+    pages.save_draft(page, [H1], admin)
+    client, url = (
+        login_as(admin, AREA_ADMIN),
+        reverse("administration:website_page_versions", args=[page.pk]),
+    )
+    day = timezone.localdate() + datetime.timedelta(days=5)
+    club_calendar.add([(day, "Festa inventada")], kind="holiday", by=admin)
+    assert 'data-calendari="id_run_at"' in client.get(url).content.decode()
+    data = {"action": A.PUBLISH, "run_at": f"{day}T00:00", "run_at_sense_hora": "1"}
+    client.post(reverse("administration:website_page_schedule", args=[page.pk]), data)
+    told = client.get(url).content.decode()
+    assert ScheduledAction.objects.get().status == S.PENDING
+    assert "Festa inventada" in told and "queda a les 00:00" in told

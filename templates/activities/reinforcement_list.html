@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load i18n textos %}
 {# T-M02-18b (P-M02-F passos 3 i 4; AC10b i AC11; CA-M02-18): les propostes de reforç d'un curs. Qui té AC11 confirma (una sessió per classe, només d'aquell alumne, i el càrrec del preu de reforç de la fitxa) o rebutja amb motiu; els formularis surten segons el permís, però el servidor ho torna a comprovar. Dels alumnes, només el nom; el motiu és pedagògic. #}
 {% block title %}{% translate "Classes de reforç" %} · C.R.I.S.{% endblock %}
 {% block content %}
@@ -26,7 +26,7 @@
             {% for n in proposal.numbers %}
                 <fieldset>
                   <legend>{% blocktranslate %}Classe {{ n }}{% endblocktranslate %}</legend>
-                  <div class="camp"><label for="dia-{{ proposal.pk }}-{{ n }}">{% translate "Dia" %}</label><input id="dia-{{ proposal.pk }}-{{ n }}" type="date" name="dia-{{ n }}"></div>
+                  <div class="camp"><label for="dia-{{ proposal.pk }}-{{ n }}">{% translate "Dia" %}</label>{% blocktranslate asvar day_label %}Dia de la classe {{ n }}{% endblocktranslate %}{% with num=n|stringformat:"d" pk=proposal.pk|stringformat:"d-" %}{% camp_data "dia-"|add:num "dia-"|add:pk|add:num day_label %}{% endwith %}</div>
                   <div class="camp"><label for="inici-{{ proposal.pk }}-{{ n }}">{% translate "Comença" %}</label><input id="inici-{{ proposal.pk }}-{{ n }}" type="time" name="inici-{{ n }}"></div>
                   <div class="camp"><label for="final-{{ proposal.pk }}-{{ n }}">{% translate "Acaba" %}</label><input id="final-{{ proposal.pk }}-{{ n }}" type="time" name="final-{{ n }}"></div>
                   <div class="camp"><label for="classe-{{ proposal.pk }}-{{ n }}">{% translate "Classe" %}</label><select id="classe-{{ proposal.pk }}-{{ n }}" name="classe-{{ n }}">{% for value, label in kinds %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select></div>

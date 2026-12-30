@@ -13,6 +13,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Max
 from django.http import Http404
+from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
@@ -20,7 +21,7 @@ from apps.core import audit, business_settings
 from apps.core.permissions import has_perm
 
 from . import contact, newsletter
-from .models import MenuItem, Page, SiteChrome
+from .models import Menu, MenuItem, Page, SiteChrome
 
 PERMISSION = "website.chrome"  # WP9
 MAIN = "principal"
@@ -62,6 +63,22 @@ def save_item(item: MenuItem | None, *, actor, **fields) -> MenuItem:
     changes = {name: (_pk(old.get(name)), _pk(value)) for name, value in fields.items()}
     audit.record_changes(ACTION_ITEM_SAVED, actor=actor, target=item, changes=changes)
     return item
+
+
+@transaction.atomic
+def add_page(page: Page, *, actor) -> MenuItem:
+    """La pàgina, al final del menú principal, amb el seu títol (ENC-176). El menú no té esborrany:
+    una pàgina publicada hi surt de seguida."""
+    require(actor)
+    menu = get_object_or_404(Menu.objects.select_for_update(), code=MAIN)
+    if page.status == Page.Status.RETIRED:
+        raise ValidationError(_("Una pàgina retirada no pot anar al menú: recupera-la primer."))
+    items = MenuItem.objects.filter(menu=menu)
+    if items.filter(page=page).exists():
+        raise ValidationError(_("Aquesta pàgina ja és al menú."))
+    label = page.title[: MenuItem._meta.get_field("label").max_length]
+    order = (items.aggregate(n=Max("order"))["n"] or 0) + 1
+    return save_item(None, actor=actor, menu=menu, label=label, page=page, order=order)
 
 
 @transaction.atomic

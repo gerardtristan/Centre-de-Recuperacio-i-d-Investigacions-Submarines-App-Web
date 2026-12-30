@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load i18n textos %}
 {# T-M02-06a: fitxa d'una activitat (AC7). Dades, sessions amb els instructors i programa del dia, només per llegir; publicar, tancar, cancel·lar i editar les sessions són de la T-M02-06c. De persones, només el nom de qui n'és responsable i el dels instructors; cap inscrit. El preu estàndard i el motiu del preu diferent (RN-M02-41) surten quan el preu no és l'estàndard. Els enllaços són ajuda: cada vista torna a comprovar el permís. #}
 {% block title %}{{ activity.title }} · {% translate "Activitats" %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -32,11 +32,8 @@
       {% for action, label in state_actions %}{% if action == "reobre" %}
         <form class="formulari" method="post" novalidate>
           {% csrf_token %}
-          <div class="camp">
-            <label for="closes-at">{% translate "Data límit nova (opcional)" %}</label>
-            <input id="closes-at" type="datetime-local" name="closes_at">
-            <p class="ajuda">{% translate "Si la data límit ja ha passat, en cal una de nova, com a molt tard el dia d'inici." %}</p>
-          </div>
+          <input type="hidden" id="activitat-inici" value="{{ activity.starts_on|date:'Y-m-d' }}">{# per dir quants dies falten #}
+          {% for field in reopen_form %}{% include "accounts/_camp.html" %}{% endfor %}
           <div class="accions"><button class="boto" type="submit" name="accio" value="{{ action }}">{{ label }}</button></div>
         </form>
       {% endif %}{% endfor %}
@@ -71,8 +68,9 @@
         <h3 id="duplica-titol" data-dialeg-titol>{% blocktranslate with title=activity.title %}Còpia de «{{ title }}»{% endblocktranslate %}</h3>
         {% if duplicate_error %}<div class="avis avis-error" role="alert">{{ duplicate_error }}</div>{% endif %}
         <div class="camp">
-          <label for="nou-inici">{% translate "Data d'inici de la còpia" %}</label>
-          <input id="nou-inici" type="date" name="nou_inici" required{% if duplicate_error %} value="{{ request.POST.nou_inici }}" aria-invalid="true" autofocus{% endif %}>
+          {% translate "Data d'inici de la còpia" as start_label %}
+          <label for="nou-inici">{{ start_label }}</label>
+          {% if duplicate_error %}{% camp_data "nou_inici" "nou-inici" start_label request.POST.nou_inici required=True aria_invalid="true" autofocus=True %}{% else %}{% camp_data "nou_inici" "nou-inici" start_label required=True %}{% endif %}
           <p class="ajuda">{% translate "La còpia es crea en esborrany, amb les sessions i el programa moguts a la nova data i els mateixos preus. Un lloc desactivat queda buit." %}</p>
         </div>
         <div class="accions"><button class="boto" type="submit" name="duplica" value="1">{% translate "Crea la còpia" %}</button></div>

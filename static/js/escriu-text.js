@@ -338,7 +338,7 @@
   document.addEventListener("click", function (event) {
     var place = event.target.closest("[data-camp]");
     clicked = place && {
-      block: place.closest("[data-bloc]"), name: place.getAttribute("data-camp"), left: event.clientX, top: event.clientY,
+      block: window.llocDe(place.closest("[data-dins], [data-bloc]")), name: place.getAttribute("data-camp"), left: event.clientX, top: event.clientY,
     };
   }, true);
 
@@ -347,6 +347,8 @@
   window.escriuText = function (node, panel) {
     var views = [];
     node.querySelectorAll("[data-camp]").forEach(function (element) {
+      // ENC-162: d'una secció triada, els textos dels blocs de dins no són seus.
+      if (element.closest("[data-dins], [data-bloc]") !== node) return;
       var name = element.getAttribute("data-camp");
       var field = panel.field(name);
       if (!field) return;
@@ -356,7 +358,7 @@
       if (view) views.push(view);
     });
     node.toggleAttribute("data-escriu", views.length > 0);
-    var mine = clicked && clicked.block.getAttribute("data-bloc") === node.getAttribute("data-bloc");
+    var mine = clicked && clicked.block === window.llocDe(node);
     var view = mine && document.hasFocus() && views.find(function (one) { return one.dom.getAttribute("data-camp") === clicked.name; });
     var at = view && view.posAtCoords(clicked);
     if (at) view.dispatch(view.state.tr.setSelection(PM.TextSelection.near(view.state.doc.resolve(at.pos))));

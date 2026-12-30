@@ -9,6 +9,7 @@ veure**: el nucli no ho torna a filtrar."""
 import datetime
 
 from django import forms
+from django.contrib import messages
 from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
@@ -68,6 +69,14 @@ def note(value, start: datetime.date | None = None, hour_unset=False) -> str:
     return f"{text}."
 
 
+def told(value, start=None, hour_unset=False) -> str:
+    """`note` i, si el dia és al calendari del club, per què."""
+    day = parse(value)
+    club_day = day and club_calendar.on(day)
+    text = note(value, start, hour_unset)
+    return f"{text} {club_day.reason}." if club_day else text
+
+
 def midnights(form, *names) -> list[str]:
     """Els avisos en desar una hora que s'ha quedat a les 00:00 en triar el dia al calendari."""
     text = _("«%(field)s» queda a les 00:00. Si no és l'hora que volies, canvia-la.")
@@ -77,6 +86,13 @@ def midnights(form, *names) -> list[str]:
         if form.fields[name].widget.hour_unset
         and timezone.localtime(form.cleaned_data[name]).time() == datetime.time()
     ]
+
+
+def warn(request, *days) -> None:
+    """Els avisos de `warnings` en una pantalla; un dia buit no compta."""
+    if days := {day for day in days if day}:
+        for text in warnings(days):
+            messages.warning(request, text)
 
 
 def warnings(days: set[datetime.date]) -> list[str]:
@@ -115,7 +131,7 @@ class _Calendar:
         described = widget["attrs"].get("aria-describedby", "")
         widget["attrs"]["aria-describedby"] = f"{described} {note_id}".strip()
         return context | {
-            "note": note(widget["value"], self.start_day, self.hour_unset),
+            "note": told(widget["value"], self.start_day, self.hour_unset),
             "note_id": note_id,
             "day": parse(widget["value"]),
             "label": self.label,

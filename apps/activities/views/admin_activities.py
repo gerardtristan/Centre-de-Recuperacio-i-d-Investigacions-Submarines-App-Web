@@ -51,6 +51,7 @@ from .. import (
 from ..forms import (
     ActivityForm,
     BlockForm,
+    ReopenForm,
     SessionForm,
 )
 from ..models import Activity, OutingType, SpecialitiesRule, TrainingCatalogueEntry
@@ -220,10 +221,13 @@ def _warn_days(request, form):
     if not {"starts_on", "ends_on"} & set(form.changed_data):
         return
     first, last = form.cleaned_data["starts_on"], form.cleaned_data["ends_on"]
+    dates.warn(request, *_programmed(form.kind, first, last))
+
+
+def _programmed(kind, first, last):
     length = (last - first).days
-    days = (0, length) if form.kind == K.COURSE else range(length + 1)
-    for text in dates.warnings({first + datetime.timedelta(days=n) for n in days}):
-        messages.warning(request, text)
+    days = (0, length) if kind == K.COURSE else range(length + 1)
+    return [first + datetime.timedelta(days=n) for n in days]
 
 
 def _form(request, kind, activity=None):
@@ -316,6 +320,9 @@ def _duplicate(request, activity):
         error = " ".join(invalid.messages)
     else:
         messages.success(request, DUPLICATED)
+        days = _programmed(copy.kind, copy.starts_on, copy.ends_on)
+        days += [timezone.localdate(s.starts_at) for s in copy.sessions.all()]
+        dates.warn(request, *days)
         if activity.project_id and not copy.project_id:
             messages.warning(
                 request, _("El projecte d'aquesta sortida ja és acabat: la còpia no en té cap.")
@@ -355,14 +362,13 @@ def _change_state(request, activity):
     steps = {
         "publica": lambda: states.publish(activity, **who),
         "tanca": lambda: states.close_registration(activity, **who),
-        "reobre": lambda: states.reopen_registration(
-            activity, closes_at=_moment(request.POST.get("closes_at")), **who
-        ),
+        "reobre": lambda: _reopen(reopen, activity, who),
         "feta": lambda: states.mark_done(activity, **who),
         "cancella": lambda: cancellation.cancel_activity(
             activity, reason=request.POST.get("motiu", ""), **who
         ),
     }
+    reopen = ReopenForm(request.POST)
     if action not in steps:
         raise Http404
     try:
@@ -371,17 +377,16 @@ def _change_state(request, activity):
         messages.error(request, " ".join(error.messages))
     else:
         messages.success(request, STATE_DONE)
+        if action == "reobre" and reopen.cleaned_data["closes_at"]:
+            for text in dates.midnights(reopen, "closes_at"):
+                messages.warning(request, text)
     return _to_detail(activity)
 
 
-def _moment(value):
-    """La data límit nova en reobrir (opcional): `AAAA-MM-DDTHH:MM`, en l'hora local."""
-    if not value:
-        return None
-    try:
-        return timezone.make_aware(datetime.datetime.strptime(value, "%Y-%m-%dT%H:%M"))
-    except ValueError as error:
-        raise ValidationError(_("Escriu el dia i l'hora de la data límit.")) from error
+def _reopen(form, activity, who):
+    if not form.is_valid():
+        raise ValidationError(form.errors["closes_at"])
+    states.reopen_registration(activity, closes_at=form.cleaned_data["closes_at"], **who)
 
 
 SCHEDULE_KEYS = ("sessio_nova", "edita_sessio", "cancel_sessio", "bloc_nou", "treu_bloc")
@@ -516,6 +521,7 @@ def _detail(
         # ENC-144: l'enllaç a la inscripció presencial, que torna a comprovar AC5
         "desk_link": can(request.user, ENROL_IN_PERSON, activity) and enrolment.is_open(activity),
         "state_actions": _state_actions(request, activity),
+        "reopen_form": ReopenForm(),
         "can_duplicate": has_perm(request.user, MANAGE, write=True),
         "duplicate_error": duplicate_error,  # ENC-125
         "schedule_editable": editable,

@@ -12,7 +12,7 @@
   </form>
 {% endif %}
 {% if not tros or tros == "missatges" %}
-  <div data-tros="missatges"{% if not messages %} hidden{% endif %}>
+  <div data-tros="missatges" aria-live="polite">
     {% for message in messages %}
       {% if message.level_tag == "error" %}<div class="avis avis-error" role="alert">{{ message }}</div>
       {% elif message.level_tag == "warning" %}<div class="avis avis-avis" role="status">{{ message }}</div>
@@ -22,11 +22,11 @@
 {% endif %}
 {% if not tros or tros == "blocs" %}
   <ol class="editor-blocs" data-tros="blocs" data-editor-blocs aria-describedby="ajuda-blocs">
-    {% for index, block, name, icon in items %}
-      <li data-index="{{ index }}"{% if index == selected %} aria-current="true"{% endif %}>
-        <span class="editor-nansa" data-nansa aria-hidden="true">⋮⋮</span>
-        <a href="?bloc={{ index }}">{% icona icon %} {% if index == selected %}<strong data-nom>{{ name }}</strong>{% else %}<span data-nom>{{ name }}</span>{% endif %}</a>
-        {% if block.hidden %}<span class="estat estat-neutre">{% translate "Amagat" %}</span>{% endif %}
+    {% for entry in tree %}{# ENC-162: tots, en l'ordre de lectura; els de dins d'una columna, entrats #}
+      <li data-index="{{ entry.place }}"{% if entry.nested %} data-niat{% else %} value="{{ entry.place|add:1 }}"{% endif %}{% if entry.place == selected %} aria-current="true"{% endif %}>
+        {% if not entry.nested %}<span class="editor-nansa" data-nansa aria-hidden="true">⋮⋮</span>{% endif %}
+        <a href="?bloc={{ entry.place }}">{% icona entry.icon %} {% if entry.place == selected %}<strong data-nom>{{ entry.name }}</strong>{% else %}<span data-nom>{{ entry.name }}</span>{% endif %}</a>
+        {% if entry.block.hidden %}<span class="estat estat-neutre">{% translate "Amagat" %}</span>{% endif %}
       </li>
     {% empty %}
       <li>{% translate "Aquesta pàgina encara no té cap bloc." %}</li>
@@ -38,8 +38,13 @@
     {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="index" value="{{ selected|default_if_none:'' }}">
     {% if selected is not None %}
       <strong data-nom-triat>{{ selected_name }}</strong>
-      {% if selected > 0 %}<button class="boto boto-petit" type="submit" name="action" value="up">{% translate "Amunt" %}</button>{% endif %}
-      {% if selected < last %}<button class="boto boto-petit" type="submit" name="action" value="down">{% translate "Avall" %}</button>{% endif %}
+      {% if can_up %}<button class="boto boto-petit" type="submit" name="action" value="up">{% translate "Amunt" %}</button>{% endif %}
+      {% if can_down %}<button class="boto boto-petit" type="submit" name="action" value="down">{% translate "Avall" %}</button>{% endif %}
+      {% if destinations %}{# ENC-162: moure sense arrossegar, també d'una columna a una altra #}
+        <span class="editor-mou"><label class="visualment-amagat" for="editor-mou-a">{% translate "Mou a" %}</label>
+          <select id="editor-mou-a" name="to">{% for to, text in destinations %}<option value="{{ to }}">{{ text }}</option>{% endfor %}</select>
+          <button class="boto boto-petit" type="submit" name="action" value="move">{% translate "Mou-lo" %}</button></span>
+      {% endif %}
       <button class="boto boto-petit" type="submit" name="action" value="duplicate">{% translate "Duplica" %}</button>
       <button class="boto boto-petit" type="submit" name="action" value="copy" id="editor-copia" aria-keyshortcuts="Control+C">{% translate "Copia" %}</button>
       <button class="boto boto-petit" type="submit" name="action" value="hide">{% if chosen.hidden %}{% translate "Mostra" %}{% else %}{% translate "Amaga" %}{% endif %}</button>
@@ -68,6 +73,14 @@
         </div>
         <div class="accions"><button class="boto" type="submit" id="editor-desa">{% translate "Desa el bloc" %}</button><p class="text-2" role="status" data-desat-estat data-desat="{% translate 'Desat.' %}" data-error="{% translate "No s'ha pogut desar. Si la sessió ha caducat, torna a entrar." %}"></p></div>
       </form>
+      {% if chosen.kind == "section" %}{# ENC-162: d'1 a 3 columnes; els blocs d'una columna que es treu passen a l'última #}
+        <form class="editor-columnes" data-sense-recarregar method="post" action="{{ action_url }}">
+          {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="action" value="columns"><input type="hidden" name="index" value="{{ selected }}">
+          <fieldset><legend>{% translate "Columnes" %}</legend>
+            <div class="accions">{% for n in "123" %}<button class="boto boto-petit" type="submit" name="columns" id="editor-columnes-{{ n }}" value="{{ n }}" aria-pressed="{% if chosen.columns|length|stringformat:'d' == n %}true{% else %}false{% endif %}">{{ n }}</button>{% endfor %}</div>
+          </fieldset>
+        </form>
+      {% endif %}
       {% if not shared_selected and can_share %}<form class="formulari" method="post" action="{% url 'administration:website_page_library' page.pk %}">
         {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="action" value="make_shared"><input type="hidden" name="index" value="{{ selected }}">
         <div class="camp"><label for="compartit-nom">{% translate "Nom per fer-lo compartit" %}</label><input id="compartit-nom" name="name" maxlength="100"></div>

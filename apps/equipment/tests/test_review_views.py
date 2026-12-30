@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts.security import AREA_ADMIN
-from apps.core.models import Role
+from apps.core.models import ClubDay, Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.equipment import inventory, reviews
 from apps.equipment.models import EquipmentReview, EquipmentType
@@ -40,11 +40,15 @@ def test_overdue_and_soon_and_schedule(login_as, keeper):
     html = main_of(client.get(LIST).content.decode()).split("Revisions obertes")[0]
     assert late.code in html and soon.code in html and far.code not in html  # el selector, a part
     assert "Vençuda" in html
+    ClubDay.objects.create(date=timezone.localdate(), name="Festa inventada", kind="holiday")
+    assert 'data-calendari="id_prevista"' in client.get(LIST).content.decode()  # ENC-170
     today = timezone.localdate().isoformat()
     data = {"peca": late.pk, "tipus": "hydrostatic_test", "prevista": today, "qui": "Taller"}
     response = client.post(LIST, data)
     review = EquipmentReview.objects.get()
     assert response.status_code == 303 and response["Location"] == page(review)
+    told = client.get(page(review)).content.decode()
+    assert "Festa inventada" in told and 'data-calendari="id_propera"' in told
     # Una segona revisió oberta de la mateixa peça, no.
     html = main_of(client.post(LIST, data).content.decode())
     assert "ja té una revisió oberta" in html

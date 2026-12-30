@@ -23,6 +23,7 @@ import uuid
 
 from django.core.exceptions import ValidationError
 from django.core.validators import URLValidator
+from django.urls import reverse
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 from markdown_it import MarkdownIt
@@ -255,8 +256,14 @@ def _check(field: Field, value, publishing: bool) -> None:
     else:  # columns: una llista buida ja és un camp buit (EMPTY)
         if not isinstance(value, list) or len(value) > field.max:
             raise _Bad
-        for column in value:
-            _validate(column, publishing, nested=True)
+        for column, inside in enumerate(value, start=1):
+            if not isinstance(inside, list):
+                raise _Bad
+            for number, block in enumerate(inside, start=1):
+                try:
+                    _check_block(block, publishing, nested=True)
+                except _Bad:
+                    raise _Bad(column, number) from None
 
 
 def _check_fields(schema: dict, data, publishing: bool, allowed: set) -> None:
@@ -286,8 +293,10 @@ def _check_framing(value) -> None:
 
 def _check_block(block, publishing: bool, nested: bool) -> None:
     kind = block.get("kind") if isinstance(block, dict) else None
-    if kind not in CATALOG or (nested and kind == "section"):
+    if kind not in CATALOG:
         raise _Bad
+    if nested and kind == "section":
+        raise ValidationError(nested_error())
     if not isinstance(block.get("hidden", False), bool):
         raise _Bad
     _check_fields(CATALOG[kind], block, publishing, allowed=COMMON)
@@ -299,17 +308,24 @@ def _check_block(block, publishing: bool, nested: bool) -> None:
             raise _Bad
 
 
-def _validate(blocks, publishing: bool, nested: bool = False) -> None:
+def nested_error() -> str:
+    return _("Una secció amb columnes no pot anar dins d'una columna.")
+
+
+def _validate(blocks, publishing: bool) -> None:
     if not isinstance(blocks, list):
         raise ValidationError(_("Els blocs han de ser una llista."))
     for number, block in enumerate(blocks, start=1):
         try:
-            _check_block(block, publishing, nested)
-        except _Bad:
-            raise ValidationError(
-                _("El bloc %(n)s no és com el seu tipus demana (camp, variant o límit).")
-                % {"n": number}
-            ) from None
+            _check_block(block, publishing, nested=False)
+        except _Bad as bad:
+            text = _("El bloc %(n)s no és com el seu tipus demana (camp, variant o límit).")
+            values = {"n": number}
+            if bad.args:  # és d'un bloc de dins d'una columna
+                text = _("El bloc %(inner)s de la columna %(column)s del bloc %(n)s no és com el "
+                         "seu tipus demana (camp, variant o límit).")  # fmt: skip
+                values |= {"column": bad.args[0], "inner": bad.args[1]}
+            raise ValidationError(text % values) from None
 
 
 def _check_anchors(blocks) -> None:
@@ -331,15 +347,23 @@ def validate(blocks, *, publishing: bool) -> None:
     _check_anchors(blocks)
 
 
-def walk(blocks, *, public_only: bool = False):
-    """Tots els blocs, també els de dins de les seccions. `public_only`: sense els amagats."""
-    for block in blocks:
+def walk_places(blocks, *, public_only: bool = False):
+    """(lloc, bloc) de tots els blocs, en l'ordre de lectura, també els de dins de les seccions
+    (ENC-162). El lloc és `(2,)`, el tercer bloc de la pàgina, o `(2, 1, 0)`, el primer bloc de la
+    segona columna d'aquell. `public_only`: sense els amagats."""
+    for index, block in enumerate(blocks):
         if public_only and block.get("hidden"):
             continue
-        yield block
+        yield (index,), block
         if block.get("kind") == "section":
-            for column in block.get("columns") or []:
-                yield from walk(column, public_only=public_only)
+            for number, column in enumerate(block.get("columns") or []):
+                for place, inner in walk_places(column, public_only=public_only):
+                    yield (index, number, *place), inner
+
+
+def walk(blocks, *, public_only: bool = False):
+    """Els blocs de `walk_places`, sense el lloc."""
+    return (block for _place, block in walk_places(blocks, public_only=public_only))
 
 
 def without_anchors(blocks) -> list:
@@ -414,3 +438,44 @@ def render_markdown(text: str, *, source: bool = False) -> str:
     for token, start, end in zip(tops, starts, starts[1:], strict=False):
         token.attrSet("data-md", "".join(lines[start:end]))
     return mark_safe(_md.renderer.render(tokens, _md.options, {}))  # noqa: S308
+
+
+def markdown_links(text) -> list[tuple[str, str]]:
+    """(adreça, text) dels enllaços d'un camp «md», tal com la web els pinta."""
+    found, opened = [], None
+    for token in _md.parse(text) if "](" in (text or "") else ():
+        for child in token.children or []:
+            if child.type == "link_open":
+                opened = (child.attrGet("href"), [])
+            elif child.type == "link_close":
+                found.append((opened[0], "".join(opened[1])))
+                opened = None
+            elif opened:
+                opened[1].append(" " if child.type.endswith("break") else child.content)
+    return found
+
+
+def links(block) -> list[tuple[str, str, str]]:
+    """(camp, adreça, text) dels enllaços d'un bloc, sense els de dins de les seves columnes
+    (ENC-176). El camp, com al formulari (`items_0_target`), només el porten els botons i les
+    targetes, també si encara no tenen adreça: els altres enllaços s'escriuen."""
+    found = []
+
+    def read(schema, data, prefix, label):
+        for name, field in schema.items():
+            value = data.get(name)
+            if field.type == "target":
+                found.append((prefix + name, value or "", label))
+            elif field.type == "url" and value:
+                found.append(("", value, label))
+            elif field.type == "md":
+                found.extend(("", url, text) for url, text in markdown_links(value))
+            elif field.type == "items" and isinstance(field.item, dict):
+                for n, item in enumerate(value or []):
+                    read(field.item, item, f"{name}_{n}_", item.get("title") or "")
+
+    title = block.get("label") or block.get("title") or ""
+    read(CATALOG[block["kind"]], block, "", title)
+    if block["kind"] == "join_cta":
+        found.append(("", reverse("members:join"), title))
+    return found

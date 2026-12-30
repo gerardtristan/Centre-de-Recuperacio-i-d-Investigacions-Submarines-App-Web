@@ -1,5 +1,5 @@
 {% extends "base_admin.html" %}
-{% load i18n llistats %}
+{% load i18n llistats static %}
 {# T-M02-06 (primer tall): llistat d'activitats (AC7). Només dades de l'activitat; cap nom d'inscrit ni cap dada personal. El servidor comprova el permís a la vista; sense, «no trobat». ENC-125: amb AC7 d'edició, «Duplica» a cada fila obre a la finestra comuna el formulari de la fitxa (sense JavaScript, hi porta); el servei torna a demanar el permís. ENC-143: la mateixa plantilla fa «Cursos» (`courses`) i «Activitats». La fila continua portant a la fitxa (`enllac-fila`, B14): «Duplica» és un `boto` i queda per damunt de la capa de la fila. #}
 {% block title %}{% if courses %}{% translate "Cursos" %}{% else %}{% translate "Activitats" %}{% endif %} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
@@ -54,5 +54,6 @@
   </table>
   {% include "core/_llistat_pagines.html" %}
   </div>
+  {% if can_duplicate %}<script src="{% static 'js/camp-data.js' %}" defer></script>{# ENC-170: el camp de data de «Duplica» arriba dins de la finestra #}{% endif %}
   <p class="enllacos"><a href="{% url 'administration:home' %}">{% translate "Tornar a l'administració" %}</a></p>
 {% endblock %}

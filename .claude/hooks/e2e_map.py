@@ -94,6 +94,7 @@ MAP = {
         "static/css/teletipo.css",
         "templates/website/blocs/project_cards.html",
         "static/js/vistazo-web.js",
+        "static/js/recursos-arrossegar.js",
         "static/css/blocs-web.css",
     ),
     # ENC-172: «Com va»
@@ -970,6 +971,13 @@ MAP = {
         "templates/website/admin/page_preview.html",
         "templates/website/blocs/*.html",
     ),
+    "test_mapa_web_enc176.py": (  # ENC-176: el mapa de la web
+        "apps/website/link_map.py",
+        "apps/website/map_views.py",
+        "apps/website/versions_views.py",
+        "templates/website/admin/site_map.html",
+        "templates/website/admin/page_versions.html",
+    ),
     "test_aspecte_pantalla_enc177.py": (  # ENC-177: aspecte, amplada i plantilles
         "templates/website/admin/_editor_trossos.html",
         "templates/website/admin/page_editor.html",
@@ -979,6 +987,22 @@ MAP = {
         "static/js/plantilles-web.js",
         "static/css/editor-web.css",
         "static/css/tokens.css",
+    ),
+    "test_arrossegar_enc162.py": (  # ENC-162: columnes i arrossegar sobre la pàgina
+        "apps/website/editor_views.py",
+        "apps/website/editor_live.py",
+        "templates/website/admin/_editor_trossos.html",
+        "templates/website/admin/page_editor.html",
+        "templates/website/admin/page_preview.html",
+        "templates/website/blocs/section.html",
+        "static/js/editor-web.js",
+        "static/js/editor-tauler.js",
+        "static/js/previa-web.js",
+        "static/js/escriu-text.js",
+        "static/js/escriu-web.js",
+        "static/css/editor-web.css",
+        "static/css/editor-previa.css",
+        "static/vendor/sortablejs/*",
     ),
     "test_tauler_enc160.py": (  # ENC-160: el tauler per afegir blocs
         "apps/website/editor_forms.py",
@@ -1486,6 +1510,8 @@ MAP = {
         "static/js/dialeg.js",
         "apps/activities/programmed.py",
         "apps/activities/forms.py",
+        "apps/core/templatetags/textos.py",
+        "templates/activities/reinforcement_list.html",
     ),
     "test_afegeix_de_nou_enc126.py": (
         "apps/core/quick_add.py",

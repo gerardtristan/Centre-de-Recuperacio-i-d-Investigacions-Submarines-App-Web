@@ -7,13 +7,16 @@ from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
-from . import editor, pages, schedule
+from apps.core import dates
+
+from . import editor, link_map, pages, schedule
 from .models import Page, ScheduledAction
 
 VERSIONS = "administration:website_page_versions"
@@ -24,7 +27,7 @@ class ScheduleForm(forms.Form):
     action = forms.ChoiceField(label=gettext_lazy("Acció"), choices=ScheduledAction.Action.choices)
     run_at = forms.DateTimeField(
         label=gettext_lazy("Dia i hora"), help_text=gettext_lazy("Hora de Barcelona."),
-        widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+        widget=dates.DateTimeInput(gettext_lazy("Dia i hora"), format="%Y-%m-%dT%H:%M"),
     )  # fmt: skip
 
 
@@ -64,6 +67,8 @@ def _versions(request, page, form=None):
     rows = None
     if old is not None and new is not None:
         rows = [*_look_rows(old_look, new_look), *schedule.compare(old, new)]
+    can_publish = pages.can_publish(request.user, page)  # WP1b (T-M07-26)
+    retirable = can_publish and page.status == Page.Status.PUBLISHED
     context = {
         "page": page,
         "versions": versions,
@@ -72,7 +77,9 @@ def _versions(request, page, form=None):
         "rows": rows,
         "scheduled": page.scheduled.select_related("created_by").order_by("-run_at")[:20],
         "form": form or ScheduleForm(),
-        "can_publish": pages.can_publish(request.user, page),  # WP1b (T-M07-26)
+        "can_publish": can_publish,
+        # ENC-176: abans de retirar-la, des d'on hi porten.
+        "leading": link_map.leading_to(page, request.user) if retirable else [],
     }
     return render(request, "website/admin/page_versions.html", context, status=400 if form else 200)
 
@@ -83,13 +90,15 @@ def versions_view(request, pk):
     return _versions(request, _page(request, pk))
 
 
-def _done(request, page, call, success: str):
+def _done(request, page, call, success: str, warnings=()):
     try:
         call()
     except ValidationError as error:
         messages.error(request, " ".join(error.messages))
     else:
         messages.success(request, success)
+        for text in warnings:
+            messages.warning(request, text)
     return redirect(VERSIONS, page.pk)
 
 
@@ -101,8 +110,12 @@ def schedule_view(request, pk):
     if not form.is_valid():
         return _versions(request, page, form)
     data = form.cleaned_data
+    warnings = dates.warnings({timezone.localdate(data["run_at"])}) + dates.midnights(
+        form, "run_at"
+    )
     return _done(request, page, lambda: schedule.schedule(
-        page, data["action"], data["run_at"], request.user), _("Acció programada."))  # fmt: skip
+        page, data["action"], data["run_at"], request.user),
+        _("Acció programada."), warnings)  # fmt: skip
 
 
 @never_cache
@@ -118,8 +131,17 @@ def cancel_view(request, pk, item):
 @require_POST
 def retire_view(request, pk):
     page = _page(request, pk)
-    return _done(request, page, lambda: pages.retire_page(page, request.user),
-                 _("Pàgina retirada. Es pot recuperar."))  # fmt: skip
+    leading = link_map.leading_to(page, request.user)
+    try:
+        pages.retire_page(page, request.user)
+    except ValidationError as error:
+        messages.error(request, " ".join(error.messages))
+        return redirect(VERSIONS, page.pk)
+    messages.success(request, _("Pàgina retirada. Es pot recuperar."))
+    if leading:
+        text = _("Hi portaven aquests enllaços: %(links)s.") % {"links": "; ".join(leading)}
+        messages.warning(request, text)
+    return redirect(VERSIONS, page.pk)
 
 
 @never_cache

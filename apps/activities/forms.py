@@ -1029,6 +1029,16 @@ class SeriesForm(SessionForm):
         return {name: self.cleaned_data[name] for name in names}
 
 
+class ReopenForm(forms.Form):
+    """Reobrir les inscripcions: la data límit nova, si l'altra ja ha passat."""
+
+    closes_at = moment_field(
+        _("Data límit nova (opcional)"), required=False, start="activitat-inici",
+        help_text=_("Si la data límit ja ha passat, en cal una de nova, com a molt tard el dia "
+                    "d'inici."),
+    )  # fmt: skip
+
+
 class BlockForm(forms.Form):
     """Un bloc nou al programa del dia (T-M02-06c2): hora, què s'hi fa, el lloc (buit: el de
     l'activitat) i qui se n'encarrega com a funció, mai un nom ni un contacte (M02-6)."""

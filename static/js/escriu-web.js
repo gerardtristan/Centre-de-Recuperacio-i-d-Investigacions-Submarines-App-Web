@@ -107,7 +107,8 @@ window.escriuWeb = function (preview, dirty) {
     show(null);
     live = null;
     if (!was || !was.node.isConnected) return; // o el servidor ja l'ha tornat a pintar
-    was.copy.setAttribute("data-bloc", was.node.getAttribute("data-bloc"));
+    // El número pot haver canviat; un bloc de dins d'una columna (ENC-162) no en porta.
+    if (was.node.hasAttribute("data-bloc")) was.copy.setAttribute("data-bloc", was.node.getAttribute("data-bloc"));
     was.copy.toggleAttribute("data-triat", was.node.hasAttribute("data-triat"));
     was.node.replaceWith(was.copy);
   }
@@ -144,12 +145,15 @@ window.escriuWeb = function (preview, dirty) {
       page.addEventListener("scroll", place, { passive: true });
       live = { node: node, copy: copy };
       live.text = preview.contentWindow.escriuText(node, { field: field, write: write, bar: show, left: left, enter: enter,
-        add: function () { window.taulerBlocs(Number(node.getAttribute("data-bloc"))); } });
+        add: function () { window.taulerBlocs(preview.contentWindow.llocDe(node)); } });
     },
     // El bloc que s'està escrivint no es torna a pintar en desar-se: es perdria el cursor.
     keeps: function (node, painted) {
-      if (!live || live.node !== node || live.old || !painted) return false;
-      live.copy = painted;
+      if (!live || live.old || !painted || !node.contains(live.node)) return false;
+      // ENC-162: si s'escriu dins d'una columna, el servidor torna a pintar tota la secció.
+      var copy = live.node === node ? painted : painted.querySelector('[data-dins="' + live.node.getAttribute("data-dins") + '"]');
+      if (!copy) return false;
+      live.copy = copy;
       return dirty() || within();
     },
     // Amb una lletra a mig compondre (accents, teclat del mòbil) no es desa: es fa en acabar.
