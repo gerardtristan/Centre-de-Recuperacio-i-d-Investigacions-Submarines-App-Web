@@ -933,7 +933,7 @@ Una sola finestra (`<dialog>`, `templates/core/_dialeg.html` i `static/js/dialeg
 | Archivo: la carpeta baixa el davant i la fletxa cau a la safata | `icona-viva` (`inici.css`, §6.52) | en apuntar-hi, amb el focus o en prémer (`--m-panell`, `--m-entrada`) |
 
 - Tots són només CSS: sense JavaScript hi són igual, i amb el moviment reduït `tokens.css` els atura.
-- **Els gestos, per mirar-los** (`/en-construccio/recursos-comparacio/`): els nostres, funcionant. No s'hi posa cap captura dels originals: el repositori és públic (el propietari, 27/12/2026). Cap recurs es dona per fet fins que el propietari l'hi ha vist i ha dit que sí. Acceptats: Solapas, Trámite i Teletipo (decisió 135); Retorno (28/12/2026); Recoveco i Hojaldre (decisió 137). Per validar: Archivo (ENC-154).
+- **Els gestos, per mirar-los** (`/en-construccio/recursos-comparacio/`): els nostres, funcionant. No s'hi posa cap captura dels originals: el repositori és públic (el propietari, 27/12/2026). Cap recurs es dona per fet fins que el propietari l'hi ha vist i ha dit que sí. Acceptats: Solapas, Trámite i Teletipo (decisió 135); Retorno (28/12/2026); Recoveco i Hojaldre (decisió 137). Per validar: Archivo (ENC-154). Al final de la pàgina, «Els que ja són a la seva pantalla»: els d'encàrrecs ja fets (Averia, Camilla i Comanda, Parrilla, Cartelera, Horario, Solape, Asueto, Reasigna), amb la mostra o, des de l'administració, l'enllaç a la pantalla.
 - **Buit, carregant i error:** els de la peça on el gest viu; el gest no n'afegeix cap.
 
 ### 6.41 La barra del soci recorda on eres (Retorno, ENC-174)
@@ -1058,7 +1058,7 @@ A la capçalera de tota l'administració (`templates/core/_cerca_global.html`, `
 - **Resultats** (`templates/core/_cerca_resultats.html`): grups amb el seu títol; cada resultat, un enllaç amb icona, nom i detall, de 44 px com a mínim. El text trobat es ressalta (`mark`) sense comptar accents ni majúscules. Un grup pot portar «Obre el llistat» (`cerca-mes`). Mai no es diu quants resultats queden amagats.
 - **Estats:** sense res escrit (el que s'ha obert fa poc), menys de 2 lletres, cercant (`esquelet`), cap resultat, massa cerques (429), sessió caducada i error.
 - **Privacitat:** el text va per `POST` i no queda a l'adreça, als registres ni al navegador. A `sessionStorage` (`cris-recents`) només hi ha els camins de les últimes 10 pantalles, sense paràmetres; els títols els torna el servidor amb els permisos del moment. S'esborra en sortir i en obrir una pàgina sense sessió d'administració. En tancar la finestra no queda cap nom a la pàgina.
-- **Moviment:** cap animació.
+- **Moviment (Teletipo, decisió 135):** una sola marca (`cerca-marc`, pastilla amb la barra d'accent) llisca fins a l'opció triada en `--m-rapid`; amb el moviment reduït, hi salta. La marca és decorativa: l'opció triada la diu `aria-selected`.
 - **Contracte amb el servidor:** `POST` amb `q` (fins a 100) i, si `q` és buit, `recent` repetit. Torna el fragment amb `groups` = `[{label, results: [{url, title, detail, icon}], more: {url, label}}]` i `searched`.
 
 ### 6.52 La pàgina d'inici de l'administració (ENC-154, decisions 134 i 140)

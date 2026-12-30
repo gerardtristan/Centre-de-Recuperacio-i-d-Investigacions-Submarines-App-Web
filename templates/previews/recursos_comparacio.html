@@ -116,5 +116,15 @@
         {% endif %}
       </div>
     {% endfor %}
+    <h2>{% translate "Els que ja són a la seva pantalla" %}</h2>
+    {% with ns=request.resolver_match.namespace %}
+      <div class="targeta"><ul>
+        {# Les pantalles de l'administració només s'enllacen des de l'administració: la seva adreça no surt a fora. #}
+        {% for recurs in a_pantalla %}<li><strong>{{ recurs.nom }}</strong>: {{ recurs.que }}
+          {% if recurs.mostra %}<a href="{% url ns|add:':'|add:recurs.mostra %}">{% translate "Mostra" %}<span class="visualment-amagat"> ({{ recurs.nom }})</span></a>{% endif %}
+          {% if recurs.pantalla %}{% if "administration" in ns %}<a href="{% url 'administration:'|add:recurs.pantalla %}">{{ recurs.menu }}</a>{% else %}<span class="text-2">{% translate "A l'administració:" %} {{ recurs.menu }}</span>{% endif %}{% endif %}
+        </li>{% endfor %}
+      </ul></div>
+    {% endwith %}
   </section>
 {% endblock %}

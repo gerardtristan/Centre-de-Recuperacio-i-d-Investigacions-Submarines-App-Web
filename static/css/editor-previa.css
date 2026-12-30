@@ -33,7 +33,7 @@
 .bloc-columna > .editor-mes-buit { block-size: auto; display: grid; place-items: center; min-block-size: calc(var(--tactil) * 2); border: var(--v-fina) dashed var(--c-linia-forta); border-radius: var(--r-m); }
 .bloc-columna > .editor-mes-buit .editor-mes { position: static; translate: none; }
 .editor-agafa {
-  position: absolute; z-index: 3; inset-block-start: calc(var(--tactil-minim) / -2); inset-inline-start: calc(var(--tactil-minim) / -2);
+  position: absolute; z-index: 3; inset-block-start: calc(var(--tactil-minim) * -0.75); inset-inline-start: calc(var(--tactil-minim) * -0.75);
   display: grid; place-items: center; inline-size: var(--tactil-minim); block-size: var(--tactil-minim);
   border: var(--v-fina) solid var(--c-linia-forta); border-radius: var(--r-s); background: var(--c-superficie);
   cursor: grab; user-select: none; touch-action: none; opacity: 0; pointer-events: none;

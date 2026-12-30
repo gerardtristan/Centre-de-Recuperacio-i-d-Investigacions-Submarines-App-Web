@@ -66,6 +66,13 @@ def test_global_search_with_the_keyboard(
     page.keyboard.press("ArrowUp")
     page.keyboard.press("ArrowUp")
     expect(options.last).to_have_attribute("aria-selected", "true")  # fa la volta
+    # Teletipo (ENC-157): la marca llisca fins a la fila triada.
+    page.wait_for_function(
+        """() => { const q = s => document.querySelector('[data-cerca] ' + s);
+                   const m = q('.cerca-marc').getBoundingClientRect();
+                   const f = q('[aria-selected=true]').getBoundingClientRect();
+                   return Math.abs(m.y - f.y) < 1 && Math.abs(m.height - f.height) < 1; }"""
+    )
     review("cerca-global")
     assert page.url == address and "palamos" not in page.evaluate(STORED)
 

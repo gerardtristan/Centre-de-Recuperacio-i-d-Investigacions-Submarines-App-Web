@@ -131,7 +131,7 @@ def test_writing_formatting_and_saving(page, editing, review):
         "Primer *paràgraf*,\nen dues línies.\n\n"
         "Segon text. L'aigua és col·lectiva: preu 2\\*3 [nota]\n\n* Un\n* Dos\n"
     )
-    expect(status).to_have_text("Desat.", timeout=15000)
+    expect(status).to_have_text("Desat fa un moment", timeout=15000)
     expect(text).to_be_focused()
     page.keyboard.type("!")
     expect(preview.get_by_text("preu 2*3 [nota]!")).to_be_visible()
@@ -321,10 +321,10 @@ def test_criterion_4_a_composition_is_not_cut_by_the_autosave(page, editing):
     assert not [data for data in sent if 'name="index"' in data or "index=" in data]
     keyboard.send("Input.insertText", {"text": "àl·là"})
     expect(page.locator("[name=body]")).to_have_value("Capàl·là")
-    expect(page.locator("[data-desat-estat]")).to_have_text("Desat.", timeout=15000)
+    expect(page.locator("[data-desat-estat]")).to_have_text("Desat fa un moment", timeout=15000)
     expect(preview.locator("[role=textbox]")).to_be_focused()
     page.keyboard.type(" ç, ü i €")
-    expect(page.locator("[data-desat-estat]")).to_have_text("Desat.", timeout=15000)
+    expect(page.locator("[data-desat-estat]")).to_have_text("Desat fa un moment", timeout=15000)
     save(page)
     assert stored()["body"] == "Capàl·là ç, ü i €"
 

@@ -14,6 +14,10 @@ def _recurs(codi, nom, gest):
     return {"codi": codi, "nom": nom, "gest": gest}
 
 
+def _a_pantalla(nom, que, mostra="", pantalla="", menu=""):
+    return {"nom": nom, "que": que, "mostra": mostra, "pantalla": pantalla, "menu": menu}
+
+
 def _projecte(titol, text, foto):
     return {"title": titol, "body": text, "media": foto, "target": "", "camp": {}}
 
@@ -45,6 +49,46 @@ CONTEXT = {
         _recurs("cartola", "Cartola", _("Les barres de cada tram es dibuixen un sol cop.")),
         _recurs("gastos", "Gastos", _("L'anell dels costos es dibuixa un sol cop.")),
         _recurs("lapso", "Lapso", _("En obrir una etapa, les barres creixen un sol cop.")),
+    ],
+    # Els d'encàrrecs ja fets: s'hi enllaça la mostra o la pantalla. `que` diu el que fa avui.
+    "a_pantalla": [
+        _a_pantalla(
+            "Averia",
+            _("En triar el tipus d'una activitat, surten les preguntes d'aquell tipus."),
+            pantalla="activities",
+            menu=_("Activitats › Activitats"),
+        ),
+        _a_pantalla(
+            "Camilla · Comanda",
+            _("La inscripció per passos, amb la tria del material i el resum al costat."),
+            mostra="inscripcio_passos",
+        ),
+        _a_pantalla(
+            "Parrilla",
+            _("A l'inici de l'administració, les dreceres s'arrosseguen per canviar-ne l'ordre."),
+            mostra="inici_admin",
+            pantalla="home",
+            menu=_("Inici"),
+        ),
+        _a_pantalla(
+            "Cartelera",
+            _("L'activitat s'agafa i el dia que la rep s'il·lumina."),
+            pantalla="activity_calendar_month",
+            menu=_("Activitats › Calendari › Quatre setmanes"),
+        ),
+        _a_pantalla(
+            "Horario · Solape · Asueto",
+            _("La setmana amb els xocs marcats i, en obrir un dia, tot el que s'hi ha de fer."),
+            mostra="calendari_dia",
+            pantalla="activity_calendar",
+            menu=_("Activitats › Calendari"),
+        ),
+        _a_pantalla(
+            "Reasigna",
+            _("Des d'un dia, es tria qui donarà cada sessió i es confirma tot junt."),
+            pantalla="activity_calendar",
+            menu=_("Activitats › Calendari › un dia › Canvia qui la dona"),
+        ),
     ],
     "lapso": [
         (_("Fins a 7 dies"), "4", 80),

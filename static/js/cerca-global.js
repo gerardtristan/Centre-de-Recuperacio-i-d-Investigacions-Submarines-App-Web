@@ -42,9 +42,22 @@
     ctrl = null;
   }
 
+  // Teletipo (ENC-157, decisió 135): una sola marca llisca fins a la fila triada.
+  var marc = document.createElement('span');
+  marc.className = 'cerca-marc';
+  marc.setAttribute('aria-hidden', 'true');
+  function marca() {
+    if (!triat) { marc.remove(); return; }
+    if (marc.parentNode !== cos) cos.prepend(marc); // nova: ja neix al seu lloc, sense lliscar
+    marc.style.transform = 'translate(' + triat.offsetLeft + 'px, ' + triat.offsetTop + 'px)';
+    marc.style.width = triat.offsetWidth + 'px';
+    marc.style.height = triat.offsetHeight + 'px';
+  }
+
   function tria(opcio) {
     if (triat) triat.setAttribute('aria-selected', 'false');
     triat = opcio || null;
+    marca();
     if (!triat) { camp.removeAttribute('aria-activedescendant'); return; }
     triat.setAttribute('aria-selected', 'true');
     camp.setAttribute('aria-activedescendant', triat.id);

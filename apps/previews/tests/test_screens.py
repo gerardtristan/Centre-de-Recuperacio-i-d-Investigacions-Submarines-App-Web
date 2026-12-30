@@ -7,7 +7,7 @@ from django.template.loader import get_template
 from django.test import override_settings
 from django.urls import reverse
 
-from apps.accounts.security import AREA_PERSONAL
+from apps.accounts.security import AREA_ADMIN, AREA_PERSONAL
 from apps.previews.screens import discover
 
 pytestmark = pytest.mark.django_db
@@ -82,3 +82,23 @@ def test_without_access_every_screen_and_the_index_are_not_found(name, login_as,
 def test_the_index_links_every_screen(login_as, personal_account):
     html = login_as(personal_account, AREA_PERSONAL).get(reverse("previews:index")).content.decode()
     assert all(reverse(f"previews:{name}") in html for name in SCREENS)
+
+
+@override_settings(SHOW_UNDER_CONSTRUCTION=True)
+def test_the_comparison_links_the_resources_already_built(login_as, personal_account, settings):
+    """ENC-157: els d'encàrrecs ja fets hi surten amb la mostra; l'adreça de l'administració, no."""
+    client = login_as(personal_account, AREA_PERSONAL)
+    html = client.get(reverse("previews:recursos_comparacio")).content.decode()
+    for name in ("inscripcio_passos", "inici_admin", "calendari_dia"):
+        assert f'href="{reverse(f"previews:{name}")}"' in html
+    for resource in ("Averia", "Camilla", "Parrilla", "Cartelera", "Horario", "Reasigna"):
+        assert f"<strong>{resource}" in html
+    assert f"/{settings.ADMIN_URL_PATH}/" not in html
+
+
+@override_settings(SHOW_UNDER_CONSTRUCTION=True)
+def test_from_the_administration_the_built_screens_are_links(login_as, admin_account):
+    client = login_as(admin_account, AREA_ADMIN)
+    html = client.get(reverse("administration:previews:recursos_comparacio")).content.decode()
+    for route in ("activities", "home", "activity_calendar_month", "activity_calendar"):
+        assert f'href="{reverse(f"administration:{route}")}"' in html

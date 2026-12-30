@@ -88,7 +88,7 @@ def test_the_preview_selects_a_block_and_autosaves(page, live_server, transactio
     expect(page.get_by_role("heading", name="Cita", exact=True)).to_be_visible()
     page.wait_for_load_state()  # sense editor-web.js, el que s'escriu no es desa sol (ENC-060)
     page.get_by_role("textbox", name="Text", exact=True).fill("El mar ens uneix des de 1954.")
-    expect(page.locator("[data-desat-estat]")).to_have_text("Desat.", timeout=15000)
+    expect(page.locator("[data-desat-estat]")).to_have_text("Desat fa un moment", timeout=15000)
     expect(preview.get_by_text("El mar ens uneix des de 1954.")).to_be_visible()
     assert blocks_of("previa-inventada")[1]["text"] == "El mar ens uneix des de 1954."
     review("editor-previa")
