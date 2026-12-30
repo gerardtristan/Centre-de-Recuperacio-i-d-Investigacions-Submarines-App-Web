@@ -1262,3 +1262,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-155 (servidor)](ENC-155s.md) | Els títols de les pestanyes, amb el permís del moment | 30/12/2026 11:29 | 1eb5385d4 | les noves i les de comptes i permisos, en local | [A comprovar] |
 | [ENC-156 (servidor)](ENC-156s.md) | Les pestanyes fixades: el model, l'ordre i el màxim | 30/12/2026 11:37 | 3432b7795 | 57 unitàries en local | [A comprovar] |
 | [ENC-155](ENC-155.md) | Una barra de pestanyes per a tota l'administració | 30/12/2026 13:45 | a6ddb738d | les de navegador senceres, en local | [A comprovar] |
+| [ENC-156](ENC-156.md) | Fixar pestanyes, enrere i endavant, reobrir i tancar-les totes | 30/12/2026 14:08 | 30a5ee031 | 7 de navegador, en local | [A comprovar] |
