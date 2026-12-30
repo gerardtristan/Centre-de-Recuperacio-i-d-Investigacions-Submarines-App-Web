@@ -190,6 +190,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-178](../plans/millores-2026-12/lot-j.md#enc-178) | PILOT i DISSENY | Millora | La biblioteca de fotos del club | l'ENC-161 | — |
 | [ENC-179](#enc-179) | PILOT | Important | Les respostes del 28/12/2026 i nou mancances del lot del 24/12/2026 | — (decisió 137) | fet: (a), a la #1228; (b), a la #1227; (c), a la #1223 |
 | [ENC-180](#enc-180) | PILOT | Important | Les respostes del 30/12/2026 i «Ho porto tot», abans de l'onada 6 | — (decisió 140) | (a) fet a la #1291; (b) fet a la #1294; (c) fet a la #1300 i la #1301; (d) fet a la #1293; (e) fet a la #1295 |
+| [ENC-181](#enc-181) | PILOT | Important | Les set respostes del 30/12/2026 a la tarda, abans de l'onada 7 | — (decisió 141) | — |
 
 Els encàrrecs ENC-119 a ENC-178 són els deu lots de millores de la [decisió 134](../decisions/134-millores-de-la-plataforma-lots-a-a-j.md). L'especificació de cadascun i l'ordre són a [`docs/plans/millores-2026-12/`](../plans/millores-2026-12/README.md).
 
@@ -1160,3 +1161,15 @@ Les respostes del propietari del 30/12/2026 que demanen codi i el botó «Ho por
 - **(d) Medi ambient, dades personals i ajuts:** P-1332 B (un document de recerca, lligat a un projecte), P-1335 C (el text dels comentaris a l'exportació, si s'ha revisat), P-1346 B (dues persones desen alhora els resultats) i P-1297 B (la resolució substituïda, amb el seu termini).
 - **(e) «Ho porto tot»** a la inscripció: marca tots els obligatoris com a «el porto»; cada un es pot canviar després. Sense JavaScript, el botó no hi és i tot funciona com ara.
 - **Criteris d'acceptació:** (1) el càlcul del marge previst té cobertura completa i exemples numèrics; (2) amb les dades de demostració d'un any, el marge real i els períodes tancats són els mateixos, al cèntim, abans i després; (3) amb `equipment.rental_charges_enabled` apagat no es crea cap càrrec ni surt cap correu; (4) amb les destruccions apagades no es destrueix res; (5) cap text d'un comentari no surt en una exportació sense que algú l'hagi revisat; (6) qui desa uns resultats que han canviat no tapa res i veu el que hi ha ara.
+
+<a id="enc-181"></a>
+## ENC-181 · per a PILOT · important
+
+Les respostes del propietari del 30/12/2026 a la tarda que demanen codi ([decisió 141](../decisions/141-respostes-del-propietari-del-30-12-2026-tarda.md)). Va abans de l'onada 7 de la 134.
+
+- **P-1376 B:** a la cerca global, els pagaments i els càrrecs els troba qui els veu al llistat (B6). El nom de qui paga només surt, i només s'hi busca, amb P4.
+- **P-1377 B:** a la cerca global, una llicència es troba pel número i pel nom amb els permisos del llistat de llicències, sense P4.
+- **P-1373 B:** qui pot pujar documents de recerca pot posar, canviar o treure el projecte d'un que ja hi és, i queda al registre.
+- **P-1372 B:** a l'exportació de dades d'una persona, el text d'un comentari retirat hi surt si qui atén la sol·licitud l'ha revisat. Tot continua darrere de `GDPR_ADMIN_NOTES_EXPORT_ENABLED`, apagat.
+- **P-1397 B:** l'avís de marge baix també es mira quan es tanquen les inscripcions, amb els inscrits de debò; un sol avís.
+- **Criteris d'acceptació:** (1) la prova que recorre cada font de la cerca amb un compte sense permís continua verda, i sense P4 no surt ni es pot buscar cap nom de qui paga; (2) canviar el projecte d'un document sense permís es rebutja al servidor; (3) amb l'interruptor apagat, l'exportació és la mateixa que abans; (4) tancar i reobrir les inscripcions no repeteix l'avís si el marge no ha canviat.
