@@ -6928,13 +6928,13 @@ Cap codi nou: valen les files **DB1** i **DB2** que ja són a la [matriu](#rols-
 ## M08-6 Entitats i camps
 
 App `dashboard`.
-- **Catàleg d'indicadors (codi, no base de dades):** `code`, `panel`, `definition` (descriu exactament el càlcul; per això viu amb el càlcul, [P-488](decisions/pendents.md)), `source` (servei del mòdul), `unit` (recompte, percentatge, cèntims), `kind` (persones, diners o altres; no canvia com es mostra la xifra, RN-M08-02), permís del detall i ruta.
+- **Catàleg d'indicadors (codi, no base de dades):** `code`, `panel`, `definition` (descriu exactament el càlcul; per això viu amb el càlcul, [P-488](decisions/pendents.md)), `source` (servei del mòdul), `unit` (recompte, percentatge, cèntims, dies), `kind` (persones, diners o altres; no canvia com es mostra la xifra, RN-M08-02), permís del detall i ruta.
 - `DashboardLayout`: `account` (compte d'administrador), `order` (llista de codis), `hidden` (llista de codis), `updated_at`. És una preferència, no una dada de negoci.
 
 **Indicadors inicials** (F §8.4)
 | Panell | Indicadors |
 |---|---|
-| General | Socis actius; altes del període; socis impagats; places lliures a les properes activitats; avisos (llicències per renovar, material per revisar, ajuts que tanquen aviat) |
+| General | Socis actius; altes del període; socis impagats; places lliures a les properes activitats; avisos (llicències per renovar, material per revisar, ajuts que tanquen aviat); quant triga cada tràmit (ENC-173) |
 | Econòmic | Marge de les activitats realitzades; ingressos i despeses per departament; ajuts concedits per departament; despeses sense factura (recompte i import); saldos de tresoreria |
 | Activitat | Ocupació de cursos i sortides; assistència; inscripcions per setmana |
 | Socis | Altes i baixes per mes; actius per tipus; retenció; impagats; llicències per renovar; mandats signats (mentre hi ha campanya) |
@@ -6966,6 +6966,7 @@ Es reaprofiten, sense duplicar-los: el llindar de marge baix (VC-31), els dies d
 | RN-M08-09 | **Hora de les dades.** Les xifres es calculen en obrir el panell, amb una memòria cau curta compartida per a tots els comptes (les xifres no depenen del rol); els enllaços es calculen per a cada compte. El bloc diu de quina hora són |
 | RN-M08-10 | **Definicions inicials** ([P-488](decisions/pendents.md)): **ocupació** = places ocupades (inscripcions confirmades) / places totals de les activitats del període; **assistència** = assistències registrades / inscrits confirmats de les sessions fetes; **retenció** = 1 − baixes del període / socis actius el primer dia del període; **impagats** = socis amb estat «impagat» (RN-M01-07, sense entrar en P-71) |
 | RN-M08-11 | **Mòdul absent.** Si un servei no hi és (per exemple, l'11), el bloc no surt; si falla, el bloc diu «No s'ha pogut calcular» i la resta del panell es veu |
+| RN-M08-12 | **Quant triga cada tràmit** (ENC-173, decisió 134): per als tràmits acabats dins del període, la mediana, els dies del 10 % que més triga i l'etapa amb la mediana més gran, en dies de l'hora del club. Una etapa que s'ha saltat no compta i cap no dona temps negatius. Els oberts surten a part. Amb menys casos acabats que `dashboard.duration_min_cases` (VC-93), «Encara n'hi ha pocs» i cap mitjana |
 
 <a id="M08-8-serveis"></a>
 ## M08-8 Serveis i interfícies
