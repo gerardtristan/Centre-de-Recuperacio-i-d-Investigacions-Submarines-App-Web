@@ -107,7 +107,7 @@ def test_choosing_and_moving_a_block_does_not_reload_the_page(
     # El que s'escriu es desa sol i només canvia aquell bloc; i abans de moure'l, es desa.
     page.locator("[data-editor-blocs] a", has_text="Apartat 1").click()
     text.fill("Benvinguts al club")
-    expect(page.locator("[data-desat-estat]")).to_have_text("Desat.", timeout=15000)
+    expect(page.locator("[data-desat-estat]")).to_have_text("Desat fa un moment", timeout=15000)
     expect(preview.locator('[data-bloc="0"]')).to_contain_text("Benvinguts al club")
     expect(items.first).to_contain_text("Títol · Benvinguts al club")
     text.fill("Escrit just abans de moure")

@@ -209,3 +209,28 @@ button.bloc-video-marc { cursor: pointer; }
 .bloc-featured_trip > p { margin: 0; }
 .bloc-featured_trip-text { display: grid; gap: var(--e-1); }
 .bloc-featured_trip-text > * { margin: 0; }
+
+/* ENC-161: el punt central de la foto, de 10 en 10, on la imatge es retalla. */
+.bloc-galeria img, .bloc-carrusel-pista img, .bloc-activitat img, .bloc-noticia img, .bloc-projecte img { object-position: var(--centre-x, 50%) var(--centre-y, 50%); }
+.centre-x-0 { --centre-x: 0%; }
+.centre-x-1 { --centre-x: 10%; }
+.centre-x-2 { --centre-x: 20%; }
+.centre-x-3 { --centre-x: 30%; }
+.centre-x-4 { --centre-x: 40%; }
+.centre-x-5 { --centre-x: 50%; }
+.centre-x-6 { --centre-x: 60%; }
+.centre-x-7 { --centre-x: 70%; }
+.centre-x-8 { --centre-x: 80%; }
+.centre-x-9 { --centre-x: 90%; }
+.centre-x-10 { --centre-x: 100%; }
+.centre-y-0 { --centre-y: 0%; }
+.centre-y-1 { --centre-y: 10%; }
+.centre-y-2 { --centre-y: 20%; }
+.centre-y-3 { --centre-y: 30%; }
+.centre-y-4 { --centre-y: 40%; }
+.centre-y-5 { --centre-y: 50%; }
+.centre-y-6 { --centre-y: 60%; }
+.centre-y-7 { --centre-y: 70%; }
+.centre-y-8 { --centre-y: 80%; }
+.centre-y-9 { --centre-y: 90%; }
+.centre-y-10 { --centre-y: 100%; }

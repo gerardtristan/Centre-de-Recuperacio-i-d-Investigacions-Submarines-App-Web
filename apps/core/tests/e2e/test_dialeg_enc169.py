@@ -106,6 +106,13 @@ def test_role_removal_in_the_dialog_asks_before_losing_text(page, live_server, t
     expect(dialog).to_be_hidden()
     expect(link).to_be_focused()
 
+    # Només una casella marcada també és un canvi: Esc ho demana.
+    link.click()
+    dialog.get_by_label("He revisat el resum i el compte afectat").check()
+    page.keyboard.press("Escape")
+    question.get_by_role("button", name="Surt i perd el text").click()
+    expect(dialog).to_be_hidden()
+
     link.click()
     expect(dialog.get_by_label("Nota")).to_have_value("")
     dialog.get_by_label("Nota").fill("Plega del club")

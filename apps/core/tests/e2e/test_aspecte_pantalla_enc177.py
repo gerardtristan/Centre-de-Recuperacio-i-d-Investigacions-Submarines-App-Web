@@ -63,6 +63,35 @@ def test_look_width_and_templates(page, live_server, transactional_db, review):
     expect(frame).to_have_css("width", "600px")
 
 
+def test_the_edge_is_stretched_with_the_mouse_without_motion(page, live_server, transactional_db):
+    """ENC-177: estirant la vora de la vista prèvia, amb el moviment reduït."""
+    page.emulate_media(reduced_motion="reduce")
+    president = make_admin("presidencia.prova", "president")
+    web = pages.save_page(None, actor=president, slug="vora-inventada", title="Vora")[0]
+    pages.save_draft(web, [{"kind": "heading", "text": "Sortides", "level": 2}], president)
+    login_admin(page, live_server.url, president.login)
+    page.goto(f"{live_server.url}{reverse('administration:website_page_editor', args=[web.pk])}")
+    ruler = page.get_by_role("slider", name="Amplada")
+    expect(ruler).to_have_value("390")
+    frame = page.locator("[data-vista-previa]")
+    handle = page.locator("[data-probador-nansa]")
+    handle.scroll_into_view_if_needed()
+    box = handle.bounding_box()
+    x, y = box["x"] + box["width"] / 2, box["y"] + 20
+
+    # La finestra és centrada: 50 px de vora són 100 px d'amplada.
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x + 50, y, steps=5)
+    page.mouse.up()
+    expect(ruler).to_have_value("490")
+    expect(frame).to_have_css("width", "490px")
+
+    page.locator("[data-probador-dispositius]").get_by_text("Escriptori").click()
+    expect(ruler).to_have_value("1280")
+    expect(frame).to_have_css("transition-duration", "0s")
+
+
 def test_a_template_is_chosen_from_its_miniature(page, live_server, transactional_db, review):
     president = make_admin("presidencia.prova", "president")
     login_admin(page, live_server.url, president.login)

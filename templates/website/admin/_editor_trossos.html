@@ -71,7 +71,7 @@
             </div>
           {% endfor %}
         </div>
-        <div class="accions"><button class="boto" type="submit" id="editor-desa">{% translate "Desa el bloc" %}</button><p class="text-2" role="status" data-desat-estat data-desat="{% translate 'Desat.' %}" data-error="{% translate "No s'ha pogut desar. Si la sessió ha caducat, torna a entrar." %}"></p></div>
+        <div class="accions"><button class="boto" type="submit" id="editor-desa">{% translate "Desa el bloc" %}</button><p class="text-2" role="status" data-desat-estat data-desat="{% translate 'Desat fa un moment' %}" data-error="{% translate "No s'ha pogut desar. Si la sessió ha caducat, torna a entrar." %}"></p></div>
       </form>
       {% if chosen.kind == "section" %}{# ENC-162: d'1 a 3 columnes; els blocs d'una columna que es treu passen a l'última #}
         <form class="editor-columnes" data-sense-recarregar method="post" action="{{ action_url }}">
