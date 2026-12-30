@@ -116,17 +116,10 @@ def test_the_queue_has_only_figures_never_names(make_admin):  # noqa: F811
     assert "Núria" not in page and "Secreta" not in page
 
 
-def test_a_profile_with_a_complete_queue_no_longer_gets_the_menu_in_cards(make_admin):  # noqa: F811
-    for role in (R.SECRETARY, R.TREASURER):
-        page = home(make_admin(role))
-        assert 'id="cua-de-feina"' in page
-        assert "graella-targetes" not in page and "inici-admin-botons" not in page
-
-
-def test_a_role_without_a_queue_keeps_the_home_of_before(make_admin):  # noqa: F811
-    page = home(make_admin(R.COURSES_MANAGER))
-    assert 'id="cua-de-feina"' not in page
-    assert 'class="graella-targetes inici-admin"' in page
+@pytest.mark.parametrize("role", [R.SECRETARY, R.TREASURER, R.COURSES_MANAGER, R.PRESIDENT])
+def test_the_home_no_longer_repeats_the_menu_in_cards(role, make_admin):  # noqa: F811
+    page = home(make_admin(role))  # ENC-154: el menú és a la barra lateral
+    assert "graella-targetes" not in page
 
 
 def test_the_administrator_sees_the_gdpr_requests_and_the_contact_messages(make_admin):  # noqa: F811
@@ -275,39 +268,26 @@ def test_the_shortcuts_are_the_entries_the_profile_starts_and_it_can_open(make_a
     assert 'id="accions-habituals"' not in home(make_admin(R.COURSES_MANAGER))
 
 
-def test_a_role_without_a_queue_keeps_the_cards_even_with_a_complete_one(make_admin):  # noqa: F811
-    # Secretaria + responsable de cursos: el segon rol no té cua i necessita les targetes.
-    page = home(make_admin(R.SECRETARY, R.COURSES_MANAGER))
-    assert 'id="cua-de-feina"' in page
-    assert 'class="graella-targetes inici-admin"' in page
-    # Secretaria + administrador: l'administrador conserva les targetes.
-    page = home(make_admin(R.SECRETARY, R.ADMINISTRATOR))
-    assert 'class="graella-targetes inici-admin"' in page
-
-
 def test_an_account_with_two_roles_sees_both_queues(make_admin):  # noqa: F811
     a_request(a_person("Pendent", "Una"))
     account = make_admin(R.SECRETARY, R.TREASURER)
     page = home(account)
     assert "<b>1</b> <span>alta pendent</span>" in page
-    assert "graella-targetes" not in page
 
 
-def test_the_president_sees_the_joins_and_changes_and_keeps_the_cards(make_admin):  # noqa: F811
+def test_the_president_sees_the_joins_and_changes(make_admin):  # noqa: F811
     a_request(a_person("Pendent", "Una"))
     a_change()
     account = make_admin(R.PRESIDENT)
     found = queue(account)
     assert found["alta pendent"] == (1, reverse("administration:join_requests"))
     assert found["sol·licitud de canvi o baixa"][0] == 1
-    assert 'class="graella-targetes inici-admin"' in home(account)  # encara no té la cua sencera
 
 
-def test_the_web_manager_has_no_queue_yet_and_keeps_the_cards(make_admin):  # noqa: F811
+def test_the_web_manager_has_no_queue_yet(make_admin):  # noqa: F811
     """Els missatges de contacte són de la secretaria (WP5) i una pàgina sense publicar és un
     inventari, no feina: sense xifres reals, una cua que diu «Res pendent ara» enganyaria."""
     a_message()
     Page.objects.create(slug="prova-esborrany", title="Prova en esborrany")
     account = make_admin(R.COMMUNICATIONS_MANAGER)
     assert 'id="cua-de-feina"' not in home(account)
-    assert 'class="graella-targetes inici-admin"' in home(account)

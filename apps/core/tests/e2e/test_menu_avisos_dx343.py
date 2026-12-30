@@ -131,10 +131,6 @@ def test_admin_menu_avisos_between_home_and_dashboard_with_the_number(
     expect(avisos.locator(".safata-comptador")).to_contain_text("2")
     expect(avisos.locator(".visualment-amagat")).to_have_text("avisos sense llegir")
     assert inside(avisos.locator(".safata-comptador").bounding_box(), avisos.bounding_box())
-    # A l'Inici, «Avisos» ja té la targeta: no surt també com a botó principal.
-    expect(
-        page.locator("main .inici-admin-solts").get_by_role("link", name="Avisos")
-    ).to_have_count(0)
     shot(page, request, "admin-escriptori")
 
     page.set_viewport_size({"width": 390, "height": 800})  # mòbil: el botó «Menú» porta el punt

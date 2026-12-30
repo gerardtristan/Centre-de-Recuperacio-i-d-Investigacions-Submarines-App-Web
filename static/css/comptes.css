@@ -271,15 +271,8 @@ figure { margin: 0; }
 }
 /* Capçalera amb el botó «Menú»: el logotip a l'esquerra i la resta a la dreta, en l'ordre del teclat */
 .capcalera-compte .boto-menu { margin-left: auto; }
-/* Inici de l'administració: les mateixes entrades del menú, com a llista d'enllaços */
+/* Llistes d'enllaços sense vinyeta */
 ul.enllacos { list-style: none; }
-/* T-DX-314: a l'inici de l'administració, les entrades són botons, un a sota de l'altre dins de cada targeta */
-.inici-admin-botons { display: grid; gap: var(--e-2); margin: 0; padding: 0; list-style: none; }
-.inici-admin-botons .boto { inline-size: 100%; justify-content: flex-start; text-align: start; }
-.inici-admin-solts { margin: 0; }
-/* Inici de l'administració (T-DX-62): una targeta per grup del menú, amb la seva icona */
-.inici-admin-grup { display: grid; gap: var(--e-2); align-content: start; }
-.inici-admin-grup h2 { display: flex; align-items: center; gap: var(--e-2); margin: 0; font-size: var(--t-l); }
 @media (min-width: 1024px) {
   .amb-barra-lateral { display: grid; grid-template-columns: var(--lateral-ample) minmax(0, 1fr); grid-template-rows: auto 1fr; min-height: 100vh; }
   .amb-barra-lateral > .capcalera-compte { grid-column: 1 / -1; }

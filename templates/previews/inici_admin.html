@@ -1,0 +1,21 @@
+{% extends "base_admin.html" %}
+{% load i18n static %}
+{% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/cerca-global.css' %}"><link rel="stylesheet" href="{% static 'css/inici.css' %}"><script src="{% static 'js/dreceres.js' %}" defer></script>{% endblock %}
+{% block cerca %}{% include "core/_cerca_global.html" with url="resultats/" inici="" %}{% endblock %}
+{% block content %}
+  <section class="en-construccio-bloc inici" aria-describedby="ec-inici">
+    {% include "_en_construccio.html" with id="ec-inici" mostrari=True %}
+    <h1>{{ screen_title }}</h1>
+    <p class="text-2">{% translate "La pàgina d'inici amb dades inventades. Aquí no es desa res ni hi ha cap cerca de veritat." %}</p>
+    {% include "core/_inici_logo.html" %}
+    {% include "core/_inici_cerca.html" %}
+    {% include "core/_dreceres.html" with add_url="" remove_url="" order_url="" %}
+    {% include "accounts/_cua_de_feina.html" %}
+    <h2>{% translate "Encara sense cap drecera" %}</h2>
+    {% include "core/_dreceres.html" with shortcuts=None shortcut_count=0 prefix="buit-" %}
+    <h2>{% translate "Amb el màxim de dreceres" %}</h2>
+    {% include "core/_dreceres.html" with shortcuts=None shortcut_count=24 prefix="ple-" %}
+  </section>
+{% endblock %}

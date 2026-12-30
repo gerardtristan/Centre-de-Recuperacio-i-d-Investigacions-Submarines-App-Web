@@ -1451,6 +1451,16 @@ MAP = {
         "static/js/cerca-global.js",
         "static/css/cerca-global.css",
     ),
+    "test_inici_enc154.py": (
+        "apps/previews/screens/inici_admin.py",
+        "templates/previews/inici_admin.html",
+        "templates/core/_inici_*.html",
+        "templates/core/_dreceres.html",
+        "templates/core/_icona_viva.html",
+        "static/js/dreceres.js",
+        "static/js/cerca-global.js",
+        "static/css/inici.css",
+    ),
     "test_peces_llistat.py": (
         "apps/previews/screens/peces_llistat.py",
         "templates/previews/peces_llistat.html",

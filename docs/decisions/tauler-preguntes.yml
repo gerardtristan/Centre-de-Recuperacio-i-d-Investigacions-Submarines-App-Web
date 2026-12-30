@@ -155,6 +155,15 @@ opcions:
       escrit, el club ho pot justificar si algú ho pregunta.
     data: 2026-12-26
 
+  P-1381:
+    opcions:
+      A: "Les «Accions habituals» només surten mentre el compte no té cap drecera pròpia (construït)."
+      B: "Hi surten sempre, a sota de «Per fer ara», com abans."
+      C: "Marxen del tot: l'inici només porta les dreceres de cada compte."
+    recomanada: A
+    perque: >-
+      Qui no s'ha fet cap drecera no es queda amb l'inici buit, i qui se n'ha fet no veu dues llistes del mateix.
+    data: 2026-12-30
 noves:
   P-444:
     opcions:
