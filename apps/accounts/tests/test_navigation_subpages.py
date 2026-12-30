@@ -32,6 +32,7 @@ STANDALONE = {
     "administration:licence_document",  # ENC-134: un fitxer, no una pantalla
     # T-M07-06b: la vista prèvia (dins de l'editor) i les accions de l'editor, només POST.
     "administration:website_page_preview",
+    "administration:website_template_preview",  # ENC-177: l'exemple d'una plantilla, dins d'un marc
     "administration:website_page_autosave",
     "administration:website_page_details",  # ENC-030 (b)
     "administration:website_page_share",

@@ -974,6 +974,11 @@ MAP = {
         "static/js/editor-web.js",
         "templates/website/admin/page*.html",
     ),
+    "test_plantilla_en_marc_enc177.py": (
+        "apps/website/editor_live.py",
+        "apps/website/page_templates.py",
+        "templates/website/admin/page_preview.html",
+    ),
     "test_editor_web_per_pagina.py": (
         "apps/website/page_editors.py",
         "apps/website/page_editors_views.py",

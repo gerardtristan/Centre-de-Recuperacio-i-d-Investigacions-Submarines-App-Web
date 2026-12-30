@@ -50,8 +50,9 @@ def pages_view(request):
         pages.save_draft(page, page_templates.example(page.template), request.user)
         messages.success(request, _("Pàgina creada en esborrany."))
         return redirect("administration:website_page_editor", page.pk)
-    # «Amb canvis sense publicar»: l'esborrany (que es queda en publicar) no és l'última versió.
-    drafts = dict(PageDraft.objects.values_list("page_id", "blocks"))
+    # «Amb canvis sense publicar»: l'esborrany (que es queda en publicar) no és l'última versió, o
+    # el seu aspecte no és el que veu el públic.
+    drafts = {d.page_id: d for d in PageDraft.objects.all()}
     latest = PageVersion.objects.order_by("page_id", "-number").distinct("page_id")
     published = {v.page_id: catalog.upgrade_all(v.blocks) for v in latest}
     waiting = set(pages.sent_to_review(request.user).values_list("pk", flat=True))
@@ -59,9 +60,14 @@ def pages_view(request):
     can_review = pages.review_flow() and publishable.exists()
     only_review = can_review and request.GET.get("estat") == TO_REVIEW
     listed = pages.to_review(request.user) if only_review else pages.editable(request.user)
-    rows = [(page, page.pk in drafts and drafts[page.pk] != published.get(page.pk),
-             page.pk in waiting)
-            for page in listed]  # fmt: skip
+
+    def pending(page) -> bool:
+        draft, look = drafts.get(page.pk), pages.page_look(page)
+        return draft is not None and (
+            draft.blocks != published.get(page.pk) or {**look, **draft.look} != look
+        )
+
+    rows = [(page, pending(page), page.pk in waiting) for page in listed]
     # T-M07-26b-2: l'enllaç a «Qui l'edita», només per a l'administrador (el servidor ho torna
     # a comprovar a la pantalla).
     can_assign = has_perm(request.user, page_editors.MANAGE)
@@ -142,6 +148,7 @@ def _editor(request, page, *, form=None, selected=None, status=200, details=None
         "share_warnings": pages.share_warnings(page),
         "review": review.located(page, blocks),
         "revision": revision,
+        **pages.look_context(page),  # ENC-177: `look` i `look_options`
         # T-M07-26: el formulari de publicar, només a WP1b (el servei ho torna a comprovar).
         "can_publish": can_publish,
         "review_flow": pages.review_flow(),
@@ -236,7 +243,8 @@ def _target(action: str, index: int) -> int | None:
     """Quin bloc queda triat després de l'acció."""
     if action in ("add", "down", "duplicate", "paste"):
         return index + 1 if index >= 0 else 0
-    return {"up": index - 1, "hide": index, "update": index}.get(action)
+    kept = index if index >= 0 else None  # l'aspecte: el bloc que hi hagués triat, si n'hi ha
+    return {"up": index - 1, "hide": index, "update": index, "look": kept}.get(action)
 
 
 @never_cache
@@ -276,6 +284,10 @@ def editor_action_view(request, pk):
                 return _done(request, page, [], index, status=409)
             if revision is None:  # algú altre havia desat abans: la vista prèvia, sencera
                 previous = []
+        elif action == "look":  # ENC-177: tota la pàgina; el que no s'envia no canvia
+            look = {name: request.POST[name] for name in pages.LOOK if name in request.POST}
+            editor.change(request, page, lambda blocks: blocks, look=look,
+                          revision=revision_of(request))  # fmt: skip
         else:
 
             def compute(current):

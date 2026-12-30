@@ -1,9 +1,11 @@
 """Pàgines, versions i blocs (T-M07-04; P-M07-A, RN-M07-03, 13 i 14; CA-M07-03, 19 i 22).
 
-- `save_page(page, actor, **fields)`: desa les dades de la pàgina (plantilla, accent i adreça
+- `save_page(page, actor, **fields)`: desa les dades de la pàgina (plantilla i adreça
   de llistes tancades o lliures, CA-M07-19) i torna els avisos de compartir (RN-M07-13).
 - `save_draft(page, blocks, actor)`: l'únic esborrany de la pàgina (RN-M07-16).
 - `publish_page(page, blocks, actor, note)`: versió nova; el públic veu aquesta (RN-M07-03).
+- L'aspecte (`LOOK`, ENC-177) s'edita a l'esborrany i, en publicar, passa a la versió i a `Page`,
+  que és el que veu el públic. `draft_look(page)`: el que s'edita.
 - `revert_to(version, actor)`: publica una còpia d'una versió anterior (amb els tipus antics
   traduïts al catàleg de la 106, `blocks.upgrade_all`).
 - `validate_blocks(blocks, publishing=...)`: l'esquema de cada tipus (`blocks.CATALOG`).
@@ -22,6 +24,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import F, Max
 from django.http import Http404
+from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 
 from apps.core import audit, business_settings
@@ -45,9 +48,9 @@ SHARE_TITLE_MAX = 60
 SHARE_DESCRIPTION_MAX = 150
 
 EDITABLE_FIELDS = {
-    "slug", "title", "template", "accent", "menu_order", "in_menu", "share_title",
-    "share_description",
+    "slug", "title", "template", "menu_order", "in_menu", "share_title", "share_description",
 }  # fmt: skip
+LOOK = ("accent", "font_pair", "corners")
 
 
 def assigned(account, page) -> bool:
@@ -152,7 +155,7 @@ def share_warnings(page: Page) -> list[str]:
 
 
 def save_page(page: Page | None, *, actor, **fields) -> tuple[Page, list[str]]:
-    """Crea (`page=None`) o canvia una pàgina. Plantilla, accent o adreça fora de la llista o
+    """Crea (`page=None`) o canvia una pàgina. Plantilla o adreça fora de la llista o
     d'una ruta existent: `ValidationError` i no es desa res (CA-M07-19). El títol i l'adreça d'una
     de publicada es veuen de seguida: demanen WP1b. Canviar-los queda al registre (ENC-030)."""
     require(actor, page)
@@ -164,6 +167,8 @@ def save_page(page: Page | None, *, actor, **fields) -> tuple[Page, list[str]]:
         old = Page.objects.select_for_update().filter(pk=page.pk).first()
         if old:
             page.status = old.status  # si algú l'ha publicat o retirat mentrestant, no es desfà
+            for name in LOOK:  # i el que ha publicat, tampoc
+                setattr(page, name, getattr(old, name))
         for name, value in fields.items():
             setattr(page, name, value)
         changes = {n: (getattr(old, n), getattr(page, n)) for n in ("title", "slug")} if old else {}
@@ -211,17 +216,45 @@ def draft_state(page: Page) -> tuple[list, int]:
     return (catalog.upgrade_all(version.blocks) if version else []), 0
 
 
+def page_look(page: Page) -> dict:
+    """L'aspecte que veu el públic (o el d'inici, si no s'ha publicat mai)."""
+    return {name: getattr(page, name) for name in LOOK}
+
+
+def draft_look(page: Page) -> dict:
+    """L'aspecte que s'edita. Un esborrany d'abans de l'ENC-177 té el de la pàgina."""
+    look = PageDraft.objects.filter(page_id=page.pk).values_list("look", flat=True).first()
+    return {**page_look(page), **(look or {})}
+
+
+def look_context(page: Page) -> dict:
+    fields = [Page._meta.get_field(name) for name in LOOK]
+    options = [{"name": f.name, "label": capfirst(f.verbose_name),
+                "options": [{"value": v, "label": label} for v, label in f.choices]}
+               for f in fields]  # fmt: skip
+    return {"look": draft_look(page), "look_options": options}
+
+
+def _changed_look(current: dict, look: dict | None) -> dict:
+    """`current` amb el que porti `look`; un valor de fora de la llista, `ValidationError`."""
+    new = {**current, **(look or {})}
+    return {name: Page._meta.get_field(name).clean(new[name], None) for name in LOOK}
+
+
 @transaction.atomic
-def save_draft(page: Page, blocks, actor) -> PageDraft:
+def save_draft(page: Page, blocks, actor, look: dict | None = None) -> PageDraft:
     """RN-M07-16: l'únic esborrany de la pàgina, amb la validació de desar (CA-M07-23). Bloqueja
     la pàgina (dos desats alhora no es trepitgen) i puja la revisió; qui ha de comprovar que la
-    pantalla estava al dia ho fa abans, amb la pàgina ja bloquejada (`editor.change`)."""
+    pantalla estava al dia ho fa abans, amb la pàgina ja bloquejada (`editor.change`). De `look`,
+    el que no hi és no canvia."""
     require(actor, page)
     validate_blocks(blocks, publishing=False)
-    Page.objects.select_for_update().get(pk=page.pk)
+    page = Page.objects.select_for_update().get(pk=page.pk)
+    look = _changed_look(draft_look(page), look)
     current = draft_state(page)[1]
     draft, _created = PageDraft.objects.update_or_create(
-        page=page, defaults={"blocks": blocks, "updated_by": actor, "revision": current + 1}
+        page=page,
+        defaults={"blocks": blocks, "look": look, "updated_by": actor, "revision": current + 1},
     )
     return draft
 
@@ -231,8 +264,11 @@ def current_version(page: Page) -> PageVersion | None:
 
 
 @transaction.atomic
-def publish_page(page: Page, blocks, actor, note: str = "") -> PageVersion:
-    """RN-M07-03: crea la versió següent i deixa la pàgina publicada. Cap versió no canvia."""
+def publish_page(
+    page: Page, blocks, actor, note: str = "", look: dict | None = None
+) -> PageVersion:
+    """RN-M07-03: crea la versió següent i deixa la pàgina publicada. Cap versió no canvia. De
+    `look`, el que no hi és es queda com el veu el públic."""
     require_publish(actor, page)
     from .library import pin  # la versió dels blocs compartits que es publica (T-M07-20a)
 
@@ -240,13 +276,16 @@ def publish_page(page: Page, blocks, actor, note: str = "") -> PageVersion:
     blocks = pin(blocks)
     validate_blocks(blocks, publishing=True)
     page = Page.objects.select_for_update().get(pk=page.pk)
+    look = _changed_look(page_look(page), look)
     previous = page.versions.aggregate(n=Max("number"))["n"] or 0
     version = PageVersion.objects.create(
-        page=page, number=previous + 1, blocks=blocks, published_by=actor, note=note.strip()
-    )
-    if page.status != Page.Status.PUBLISHED:
-        page.status = Page.Status.PUBLISHED
-        page.save(update_fields=["status"])
+        page=page, number=previous + 1, blocks=blocks, look=look, published_by=actor,
+        note=note.strip(),
+    )  # fmt: skip
+    page.status = Page.Status.PUBLISHED
+    for name, value in look.items():
+        setattr(page, name, value)
+    page.save(update_fields=["status", *LOOK])
     audit.record(
         ACTION_PUBLISHED,
         actor=actor,
@@ -264,7 +303,7 @@ def publish_draft(page: Page, actor, note: str = "", *, revision: int | None = N
     """Publica el que s'edita. Amb `revision`, només si ningú no l'ha canviat des de llavors
     (`DraftConflict`). L'esborrany es queda: continua sent el que s'edita."""
     require_publish(actor, page)
-    Page.objects.select_for_update().get(pk=page.pk)
+    page = Page.objects.select_for_update().get(pk=page.pk)
     blocks, current = draft_state(page)
     if revision is not None and revision != current:
         raise DraftConflict
@@ -275,7 +314,7 @@ def publish_draft(page: Page, actor, note: str = "", *, revision: int | None = N
         )  # fmt: skip
     from .library import pin  # l'esborrany publica la versió vigent de cada compartit
 
-    version = publish_page(page, pin(blocks, repin=True), actor, note)
+    version = publish_page(page, pin(blocks, repin=True), actor, note, draft_look(page))
     # ENC-029: publicat, ja no espera cap revisió (abans la marca es quedava per sempre).
     PageDraft.objects.filter(page=page).update(review_revision=None)
     return version
@@ -315,6 +354,8 @@ def recover_page(page: Page, actor) -> Page:
 
 
 def revert_to(version: PageVersion, actor) -> PageVersion:
-    """«Tornar a aquesta versió»: publica una còpia dels seus blocs (RN-M07-03)."""
+    """«Tornar a aquesta versió»: publica una còpia dels seus blocs i del seu aspecte
+    (RN-M07-03); si és d'abans que l'aspecte s'hi desés, es queda el que hi ha."""
     note = _("Torna a la versió %(n)s") % {"n": version.number}
-    return publish_page(version.page, catalog.upgrade_all(version.blocks), actor, note)
+    return publish_page(version.page, catalog.upgrade_all(version.blocks), actor, note,
+                        version.look)  # fmt: skip
