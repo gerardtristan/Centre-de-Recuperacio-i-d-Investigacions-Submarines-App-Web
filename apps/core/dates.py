@@ -69,6 +69,14 @@ def note(value, start: datetime.date | None = None, hour_unset=False) -> str:
     return f"{text}."
 
 
+def told(value, start=None, hour_unset=False) -> str:
+    """`note` i, si el dia és al calendari del club, per què."""
+    day = parse(value)
+    club_day = day and club_calendar.on(day)
+    text = note(value, start, hour_unset)
+    return f"{text} {club_day.reason}." if club_day else text
+
+
 def midnights(form, *names) -> list[str]:
     """Els avisos en desar una hora que s'ha quedat a les 00:00 en triar el dia al calendari."""
     text = _("«%(field)s» queda a les 00:00. Si no és l'hora que volies, canvia-la.")
@@ -123,7 +131,7 @@ class _Calendar:
         described = widget["attrs"].get("aria-describedby", "")
         widget["attrs"]["aria-describedby"] = f"{described} {note_id}".strip()
         return context | {
-            "note": note(widget["value"], self.start_day, self.hour_unset),
+            "note": told(widget["value"], self.start_day, self.hour_unset),
             "note_id": note_id,
             "day": parse(widget["value"]),
             "label": self.label,
