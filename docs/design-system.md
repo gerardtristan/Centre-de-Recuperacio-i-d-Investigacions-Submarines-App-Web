@@ -1074,6 +1074,17 @@ A la capçalera de tota l'administració (`templates/core/_cerca_global.html`, `
 - **Moviment:** només el gest de les icones de carpeta i descàrrega (§6.40).
 - **Contracte amb el servidor:** `shortcuts` = `[{id, name, url, icon}]` (ja filtrades i ordenades), `shortcut_count`, `shortcuts_max`, `shortcut_icons` = `[(codi, nom)]`. `POST` `shortcut_add` (`url`, `name`, `icon`), `shortcut_remove` (`id`) i `shortcut_order` (`id` repetit amb l'ordre de les visibles, o un `id` i `move` = `up` o `down`); tots tornen a l'inici.
 
+### 6.54 El tauler d'afegir blocs i la secció «Projectes» (ENC-160, decisió 134)
+
+`templates/website/admin/_tauler_blocs.html`, `static/js/editor-tauler.js`, `static/css/editor-web.css` i `editor-previa.css`; la secció, `templates/website/blocs/project_cards.html`, `static/js/vistazo-web.js` i `blocs-web.css`. Mostrari: `/en-construccio/recursos-comparacio/`.
+
+- **On s'obre:** el «+» del peu de cada bloc de la vista prèvia (i el de dalt del primer), «/» en un paràgraf buit o el botó «Bloc nou» de la columna. El bloc surt on s'ha clicat. El «+» surt en apuntar al bloc, en triar-lo o amb el focus; al tacte, sempre.
+- **El tauler:** una finestra amb el focus al cercador. Cerca per nom, sinònims i grup, sense accents; Retorn afegeix el primer. Grups: Text, Fotos, Columnes, Botons i Coses del club. A sota, les seccions ja fetes («Foto amb text», «Tres targetes», «Crida per fer-se soci») amb una miniatura, i els patrons del club (una còpia independent). Només hi ha els blocs que la pàgina admet.
+- **Estats:** sense cap coincidència, «Cap bloc no hi coincideix.»; carregant, no n'hi ha (el tauler ve amb la pàgina); l'error d'afegir el diu l'editor, com en qualsevol canvi. Sense JavaScript, queda el desplegable de sempre.
+- **Permisos:** el «+» no dona cap permís: el servidor torna a comprovar WP1a, la revisió i el catàleg.
+- **Moviment (Probador i Montaje, adaptats):** el tauler creix des de dalt (`--m-entrada`) i el bloc nou cau al seu lloc una vegada. Amb el moviment reduït, de cop.
+- **«Projectes» (Vistazo i Desfile):** per defecte, el carril de Desfile. Amb ratolí i 1024 px o més, una llista on la foto del projecte que s'apunta segueix el cursor, amb una cortina. En prémer el tabulador torna a ser el carril, amb totes les fotos a la vista. Cap contingut depèn només d'apuntar-hi: els noms, els textos i els enllaços hi són sempre, i la foto té el seu text alternatiu.
+
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.
 - El **selector de tema** és un control segmentat de tres opcions, **Sistema / Clar / Fosc** (◐ ○ ●), fet amb botons de ràdio dins d'un `fieldset` amb la llegenda «Tema». Funciona amb el teclat (Tab i fletxes). Cada opció es veu de 32 px d'alt, però té una àrea tàctil de 44 × 44 px (§4). Als prototips, al mòbil només es veuen les icones (el text continua disponible per al lector de pantalla) i a partir de tauleta, la icona i el text. **A la plataforma (T-M01-45), la capçalera de comptes, socis i administració mostra la icona i el text a totes les mides**, com demana la revisió de pantalles; a 320 px el selector passa a la seva fila (`comptes.css`).

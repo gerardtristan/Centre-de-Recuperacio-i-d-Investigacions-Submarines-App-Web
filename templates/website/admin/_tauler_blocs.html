@@ -1,0 +1,43 @@
+{% load i18n icones %}
+{# ENC-160 (design-system §6.54): el tauler per afegir un bloc allà on s'ha clicat («+», «/» o el botó de la columna). Envia la mateixa acció «add» de sempre; el servidor torna a comprovar el permís, la revisió i el catàleg. Les seccions ja fetes són blocs sencers i els patrons, una còpia independent. #}
+<dialog class="dialeg tauler" data-tauler data-etiqueta-mes="{% translate 'Afegeix un bloc aquí' %}" aria-labelledby="tauler-titol">
+  <div class="dialeg-cos">
+    <div class="tauler-cap">
+      <h2 id="tauler-titol">{% translate "Afegeix un bloc" %}</h2>
+      <form method="dialog"><button class="boto boto-petit boto-text" type="submit">{% icona "x" %}<span class="visualment-amagat">{% translate "Tanca" %}</span></button></form>
+    </div>
+    <div class="camp tauler-cerca"><label class="visualment-amagat" for="tauler-cerca">{% translate "Busca un bloc" %}</label>{% icona "search" %}<input id="tauler-cerca" type="search" autocomplete="off" placeholder="{% translate 'Busca un bloc: foto, botó, columnes…' %}" data-tauler-cerca></div>
+    <form {% if demo %}method="dialog"{% else %}data-sense-recarregar method="post" action="{% url 'administration:website_page_editor_action' page.pk %}"{% endif %} data-tauler-blocs>
+      {% if not demo %}{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="action" value="add">{% endif %}<input type="hidden" name="index" value="-1">
+      {% for label, kinds in groups %}
+        <fieldset class="tauler-grup" data-tauler-grup>
+          <legend>{{ label }}</legend>
+          <div class="tauler-rajoles">
+            {% for kind, kind_label, icona_bloc, sinonims in kinds %}<button class="tauler-rajola" type="submit" name="kind" value="{{ kind }}" data-paraules="{{ kind_label }} {{ sinonims }} {{ label }}">{% icona icona_bloc %}<span>{{ kind_label }}</span></button>{% endfor %}
+          </div>
+        </fieldset>
+      {% endfor %}
+      <fieldset class="tauler-grup" data-tauler-grup>
+        <legend>{% translate "Seccions ja fetes" %}</legend>
+        <div class="tauler-seccions">
+          {% for label, kinds in groups %}{% for kind, kind_label, icona_bloc, sinonims in kinds %}
+            {% if kind == "image_text" %}<button class="tauler-seccio" type="submit" name="kind" value="{{ kind }}" data-paraules="{% translate 'Foto amb text' %} {{ sinonims }}"><span class="tauler-miniatura es-foto-text" aria-hidden="true"><i></i><i></i></span><span>{% translate "Foto amb text" %}</span></button>
+            {% elif kind == "project_cards" %}<button class="tauler-seccio" type="submit" name="kind" value="{{ kind }}" data-paraules="{% translate 'Tres targetes' %} {{ sinonims }}"><span class="tauler-miniatura es-targetes" aria-hidden="true"><i></i><i></i><i></i></span><span>{% translate "Tres targetes" %}</span></button>
+            {% elif kind == "join_cta" %}<button class="tauler-seccio" type="submit" name="kind" value="{{ kind }}" data-paraules="{% translate 'Crida per fer-se soci' %} {{ sinonims }}"><span class="tauler-miniatura es-crida" aria-hidden="true"><i></i></span><span>{% translate "Crida per fer-se soci" %}</span></button>
+            {% endif %}
+          {% endfor %}{% endfor %}
+        </div>
+      </fieldset>
+    </form>
+    {% if patterns %}
+      <form method="post" action="{% url 'administration:website_page_library' page.pk %}">
+        {% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="action" value="insert_pattern"><input type="hidden" name="index" value="-1">
+        <fieldset class="tauler-grup" data-tauler-grup>
+          <legend>{% translate "Patrons del club" %}</legend>
+          <div class="accions">{% for pattern in patterns %}<button class="boto boto-petit" type="submit" name="pattern" value="{{ pattern.pk }}" data-paraules="{{ pattern.name }} {% translate 'patró' %}">{{ pattern.name }}</button>{% endfor %}</div>
+        </fieldset>
+      </form>
+    {% endif %}
+    <p class="text-2" role="status" data-tauler-res hidden>{% translate "Cap bloc no hi coincideix." %}</p>
+  </div>
+</dialog>

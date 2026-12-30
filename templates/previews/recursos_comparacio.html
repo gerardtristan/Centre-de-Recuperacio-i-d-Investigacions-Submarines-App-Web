@@ -2,7 +2,7 @@
 {% load i18n static icones %}
 {% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
-{% block estils %}<link rel="stylesheet" href="{% static 'css/solapas.css' %}"><link rel="stylesheet" href="{% static 'css/teletipo.css' %}"><link rel="stylesheet" href="{% static 'css/inici.css' %}">{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/solapas.css' %}"><link rel="stylesheet" href="{% static 'css/teletipo.css' %}"><link rel="stylesheet" href="{% static 'css/inici.css' %}">{% include "website/blocs/_estils.html" %}<link rel="stylesheet" href="{% static 'css/editor-web.css' %}"><link rel="stylesheet" href="{% static 'css/editor-previa.css' %}"><script src="{% static 'js/editor-tauler.js' %}" defer></script>{% endblock %}
 {% block content %}
   {# ENC-157 (design-system §6.40): els gestos són només CSS; res no envia res. #}
   <section class="en-construccio-bloc disposicio-pagina" aria-describedby="ec-comparacio">
@@ -50,6 +50,15 @@
             <button type="button" class="boto icona-viva-boto">{% include "core/_icona_viva.html" with nom="download" %} {% translate "Descàrrega" %}</button>
           </div>
           <p class="text-2">{% translate "Apunta-hi o posa-hi el focus. A l'inici, són les icones de les dreceres." %}</p>
+        {% elif recurs.codi == "vistazo" %}
+          {% include "website/blocs/project_cards.html" with block=projectes %}
+          <p class="text-2">{% translate "Amb ratolí i pantalla ampla, apunta a un projecte. Al mòbil i amb el tabulador, és un carril." %}</p>
+        {% elif recurs.codi == "montaje" %}
+          <div class="targeta editor-cau">{% translate "Aquest bloc acaba de caure al seu lloc." %}</div>
+          <p class="enllacos"><a href="">{% translate "Torna-ho a veure" %}</a></p>
+          <p><button type="button" class="boto" data-obre-tauler hidden>{% translate "Obre el tauler d'afegir blocs" %}</button></p>
+          <input type="hidden" data-index-actual value="-1">
+          {% include "website/admin/_tauler_blocs.html" with groups=tauler_grups demo=True %}
         {% else %}
           <fieldset class="gest-llisca">
             <legend class="visualment-amagat">{% translate "Resultats d'exemple" %}</legend>

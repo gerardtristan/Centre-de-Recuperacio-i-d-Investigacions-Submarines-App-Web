@@ -203,8 +203,9 @@ def test_the_editor_offers_both_blocks_validates_the_link_and_the_preview_switch
     login_admin(page, live_server.url, president.login)
     editor = f"{live_server.url}{reverse('administration:website_page_editor', args=[web.pk])}"
     page.goto(editor)
-    options = page.get_by_label("Bloc nou").locator("optgroup[label='Mitjans'] option")
-    assert {o.inner_text() for o in options.all()} >= {"Carrusel d'imatges", "Mapa"}
+    photos = page.locator("[data-tauler] fieldset", has=page.locator("legend", has_text="Fotos"))
+    names = {name.strip() for name in photos.locator("button").all_text_contents()}
+    assert names >= {"Carrusel d'imatges", "Mapa"}
 
     page.goto(f"{editor}?bloc=0")
     expect(page.get_by_role("heading", name="Mapa", exact=True)).to_be_visible()
