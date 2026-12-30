@@ -15,6 +15,7 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 **Millores de la interfície**
 - En inscriure's, el botó «Ho porto tot» respon de cop tot el material obligatori (#1295, [ENC-180 (e)](../diari-de-construccio/ENC-180e.md)).
 - Un document de recerca es pot lligar a un projecte, i surt a la fitxa del projecte (#1293, [ENC-180 (d)](../diari-de-construccio/ENC-180d.md)).
+- A la finestra del material, els apartats es veuen separats, i un preu que no es pot canviar es veu desactivat (#1310, [ENC-151](../diari-de-construccio/ENC-151r.md)).
 - «Cerca-ho tot» entén sinònims («cobrar» porta a «Pagaments»), i l'administrador en pot afegir (#1307, [ENC-153 (c)](../diari-de-construccio/ENC-153c.md)).
 
 **Canvis de com funciona**
