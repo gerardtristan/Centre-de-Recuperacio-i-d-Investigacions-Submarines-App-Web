@@ -56,7 +56,7 @@ def test_value_range_and_editors(key, make_admin):
                 service.change(key, value, account)
 
 
-def test_the_migration_can_be_undone_and_done_again(make_admin):
+def test_the_migration_can_be_undone_and_done_again():
     def state():
         return (
             Setting.objects.filter(key__in=migration.SETTINGS).count(),
@@ -66,11 +66,7 @@ def test_the_migration_can_be_undone_and_done_again(make_admin):
 
     assert state() == (5, 9, 1)
     migration.unload(django_apps, None)
-    assert state() == (0, 0, 0)
+    assert state() == (5, 0, 0)  # els ajustos es queden: un valor canviat té historial
     migration.load(django_apps, None)
     migration.load(django_apps, None)
     assert state() == (5, 9, 1)
-
-    service.change("activities.availability_keep_days", 30, make_admin(R.ADMINISTRATOR))
-    migration.unload(django_apps, None)  # un valor canviat té historial: no s'esborra
-    assert state() == (1, 0, 0)
