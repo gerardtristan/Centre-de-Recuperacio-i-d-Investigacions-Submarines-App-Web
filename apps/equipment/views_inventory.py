@@ -16,6 +16,7 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
+from apps.core import dates
 from apps.core.charges import euros
 from apps.core.listing import Listing, ListingForm, between, by_label
 from apps.core.money import EuroDecimalField
@@ -75,7 +76,8 @@ class ItemForm(forms.Form):
         label=gettext_lazy("Cost de compra"), required=False, min_cents=0, max_cents=999_999_999
     )
     propera_revisio = forms.DateField(
-        label=gettext_lazy("Propera revisió"), required=False, widget=DATE,
+        label=gettext_lazy("Propera revisió"), required=False,
+        widget=dates.DateInput(gettext_lazy("Propera revisió"), format="%Y-%m-%d"),
         help_text=gettext_lazy("Obligatòria per als tipus que porten revisió."),
     )  # fmt: skip
     notes = forms.CharField(
