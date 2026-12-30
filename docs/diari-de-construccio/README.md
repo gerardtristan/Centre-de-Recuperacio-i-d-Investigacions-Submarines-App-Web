@@ -1245,3 +1245,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-151 (b, 3)](ENC-151b3.md) | Un preu que puja espera que el participant l'accepti | 29/12/2026 22:25 | 071e2a02 | 162 unitàries (les del material tocat, els correus i els textos) | [A comprovar] |
 | [ENC-151 (b, 4)](ENC-151b4.md) | On respon el participant quan un preu puja | 29/12/2026 22:37 | c1f2969c | 4.673 unitàries i 32 de navegador (tot el material i les pantalles tocades) | [A comprovar] |
 | [Error: mitjanit](demo-mitjanit.md) | Les dades de demostració es poden carregar passant per la mitjanit | 30/12/2026 00:29 | a81289c7 | 73 unitàries (les de les dades de demostració) | [A comprovar] |
+| [ENC-153 (peça)](ENC-153d.md) | La cerca global: la barra, la finestra, el teclat i els estats | 30/12/2026 09:55 | 4fb13873 | 1 de navegador nova, mostraris, comptes i web pública | [A comprovar] |
