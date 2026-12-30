@@ -17,7 +17,7 @@
 - **Mancances:** cap de tancada ni de nova.
 
 ## Problemes trobats
-- La #1302 diu que el correu d'un no soci no surt al resultat de la cerca, i sí que hi surt. És el mateix que ja es veu al llistat «No socis», amb el mateix permís.
+- La #1302 diu que el correu d'un no soci no surt al resultat de la cerca, i sí que hi surt. És el mateix que ja es veu al llistat «No socis», amb el mateix permís. El text de la PR ja està corregit.
 - El límit de 30 cerques per minut també compta obrir la finestra i cada pausa mentre s'escriu.
 - La RN-M01-110 diu que els ajustos es troben pel nom i per l'ajuda. El codi només mira el nom i l'apartat, perquè cap ajust no té text d'ajuda. La #1310 corregeix el text de la regla.
 - La fitxa de les pantalles en construcció (F-34) en comptava 21, i en són 24.
