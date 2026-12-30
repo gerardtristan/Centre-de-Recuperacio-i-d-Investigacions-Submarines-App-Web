@@ -315,7 +315,7 @@ def editor_action_view(request, pk):
             look = {name: request.POST[name] for name in pages.LOOK if name in request.POST}
             editor.change(request, page, lambda blocks: blocks, look=look,
                           revision=revision_of(request))  # fmt: skip
-            target = _target(action, index)
+            target, moved = _target(action, index), ""
         else:
             names = ("ref", "field", "position", "crop", "focal")
             photo = {name: request.POST.get(name, "") for name in names}
