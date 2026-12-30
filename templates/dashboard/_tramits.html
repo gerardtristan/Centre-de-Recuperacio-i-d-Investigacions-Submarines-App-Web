@@ -25,8 +25,8 @@
   </tbody>
 </table>
 {% for row in procedures %}{% for stage in row.stages %}
-  <details class="parrilla-definicio">
-    <summary>{{ row.name }} · {{ stage.name }}: {{ stage.median }}{% if stage.slowest %} ({% translate "on s'encalla" %}){% endif %}</summary>
+  <details class="parrilla-definicio tramit-etapa">
+    <summary>{{ row.name }} · {{ stage.name }}: {{ stage.median }}{% if stage.slowest %} <span class="estat estat-avis"><span aria-hidden="true">◷</span> {% translate "on s'encalla" %}</span>{% endif %}</summary>
     {% blocktranslate asvar chart_title with name=stage.name count n=stage.cases %}{{ name }}: com es reparteix {{ n }} cas{% plural %}{{ name }}: com es reparteixen {{ n }} casos{% endblocktranslate %}
     {% translate "Temps" as column %}
     {% include "_grafic_barres.html" with id=stage.id titol=chart_title files=stage.files total="" columna=column amaga_titol=False %}
