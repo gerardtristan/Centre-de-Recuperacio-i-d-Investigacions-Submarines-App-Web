@@ -4,6 +4,30 @@ Què ha canviat a la plataforma, explicat per a la gent del club. El més nou, a
 
 Res d'això no és encara a producció: tot es pot provar a la demostració amb dades inventades. Què es pot fer avui, al [catàleg](cataleg.md).
 
+## 30/12/2026
+
+**Funcions noves**
+- «Cerca-ho tot»: amb `Ctrl+K`, des de qualsevol pantalla de l'administració, es busca tot alhora: socis, no socis, activitats, pagaments, llicències, material, pàgines de la web, pantalles i ajustos. Cadascú només hi troba el que ja pot veure, i el que s'escriu no es desa enlloc (#1297, #1298, #1299, #1302, #1303 i #1307, [ENC-153 (a)](../diari-de-construccio/ENC-153a.md), [(b)](../diari-de-construccio/ENC-153b.md) i [(c)](../diari-de-construccio/ENC-153c.md)).
+- L'inici de l'administració té un cercador gran i «Les teves dreceres»: cadascú hi posa les pantalles que fa servir més, amb el nom i la icona que vol (#1304, #1305 i #1306, [ENC-154](../diari-de-construccio/ENC-154c.md)).
+- Una barra de pestanyes a tota l'administració. En tornar a una pestanya, tot és com s'havia deixat, i l'app avisa abans de perdre un formulari a mitges (#1308 i #1309, [ENC-155](../diari-de-construccio/ENC-155.md)).
+- Les pestanyes es poden fixar, i les fixades surten a qualsevol ordinador. També hi ha enrere i endavant, «Tanca-les totes» i «Torna a obrir l'última» (#1308 i #1310, [ENC-156](../diari-de-construccio/ENC-156.md)).
+
+**Millores de la interfície**
+- En inscriure's, el botó «Ho porto tot» respon de cop tot el material obligatori (#1295, [ENC-180 (e)](../diari-de-construccio/ENC-180e.md)).
+- Un document de recerca es pot lligar a un projecte, i surt a la fitxa del projecte (#1293, [ENC-180 (d)](../diari-de-construccio/ENC-180d.md)).
+- «Cerca-ho tot» entén sinònims («cobrar» porta a «Pagaments»), i l'administrador en pot afegir (#1307, [ENC-153 (c)](../diari-de-construccio/ENC-153c.md)).
+
+**Canvis de com funciona**
+- L'inici ja no té les targetes del menú, per a cap perfil: el menú és a la barra lateral (#1306, [ENC-154](../diari-de-construccio/ENC-154c.md)).
+- Una activitat sense ningú inscrit ensenya el «Marge previst si s'omple», amb els ingressos i els costos de totes les places. En un curs, el material compta només els dies amb pràctica (#1294, [ENC-180 (b)](../diari-de-construccio/ENC-180b.md)).
+- Si a un participant li calen dues unitats d'un material, l'activitat no es pot tancar amb una de sola, tret que qui porta el material marqui «No li cal res més» (#1300, [ENC-180 (c)](../diari-de-construccio/ENC-180c.md)).
+- Si dues persones omplen alhora els resultats de medi ambient, la segona ja no esborra els de la primera: l'app l'avisa i no perd el que havia escrit (#1293, [ENC-180 (d)](../diari-de-construccio/ENC-180d.md)).
+
+**Coses que s'han apagat o encès**
+- El cobrament del material continua apagat, amb les regles noves a punt: d'un curs, el material del club no es cobra; una peça que no s'ha fet servir no es paga, i un convidat rep un sol correu amb tots els càrrecs (#1300 i #1301, [ENC-180 (c2)](../diari-de-construccio/ENC-180c2.md)).
+- El text dels comentaris d'una persona surt a la seva exportació amb notes, si algú l'ha revisat (#1293). També apagat.
+- La resolució antiga d'un ajut es destrueix passat el termini legal; la vigent, mai (#1293). També apagat.
+
 ## 29/12/2026
 
 **Funcions noves**
@@ -536,6 +560,6 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 
 ---
 
-No s'hi apunten les PR que només són de documentació, de proves, de dades de demostració, del servidor de proves, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964, #981, #994, #998, #999, #1004 a #1014, #1019, #1021 a #1024, #1033, #1042, #1047, #1049, #1051, #1053, #1054, #1076, #1079, #1100, #1103, #1104, #1105, #1122, #1123, #1124, #1132, #1133, #1134, #1163, #1166, #1202, #1217, #1219, #1220, #1221, #1222, #1224, #1225, #1226, #1264 a #1270) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980, #996, #997, #1016, #1017, #1029, #1034, #1038, #1043, #1048, #1052, #1060, #1072, #1078, #1085, #1094, #1099, #1111, #1120, #1131, #1144, #1152, #1153, #1157).
+No s'hi apunten les PR que només són de documentació, de proves, de dades de demostració, del servidor de proves, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964, #981, #994, #998, #999, #1004 a #1014, #1019, #1021 a #1024, #1033, #1042, #1047, #1049, #1051, #1053, #1054, #1076, #1079, #1100, #1103, #1104, #1105, #1122, #1123, #1124, #1132, #1133, #1134, #1163, #1166, #1202, #1217, #1219, #1220, #1221, #1222, #1224, #1225, #1226, #1264 a #1270, #1288 a #1292) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980, #996, #997, #1016, #1017, #1029, #1034, #1038, #1043, #1048, #1052, #1060, #1072, #1078, #1085, #1094, #1099, #1111, #1120, #1131, #1144, #1152, #1153, #1157, #1296).
 
-**Revisat fins a la PR #1287, commit `3e7535a0`** (29/12/2026).
+**Revisat fins a la PR #1310, commit `XXXXXXXX`** (30/12/2026).

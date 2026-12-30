@@ -1,6 +1,6 @@
 # A. Base, comptes, socis i carnet
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 3e7535a0 (29/12/2026). Mòduls: 00 Base comuna i 01 Socis i carnet. Apps: `core`, `accounts`, `members`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` XXXXXXXX (30/12/2026). Mòduls: 00 Base comuna i 01 Socis i carnet. Apps: `core`, `accounts`, `members`.
 
 Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…) i l'abast de la configuració inicial; l'administrador la pot canviar a «Rols i permisos» (F). Les rutes d'administració comencen per `/gestio/` (es pot canviar a la instal·lació). Els menús són els de la configuració inicial. Sense permís, cada pantalla respon «no trobat»: amagar un enllaç no és el control.
 
@@ -327,13 +327,13 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 
 - **Qui:** El soci o el no soci, a la seva àrea.
 - **On:** Més → El meu perfil → «Les meves dades» → «Descarrega» (`/socis/perfil/dades/`).
-- **Entra i surt:** un clic → fitxer JSON privat amb les dades de la persona (perfil, consentiments, correus, soci, quotes, carnets, llicències, sol·licituds, i les parts de pagaments, tresoreria, activitats, llicències del 06, web, material, ajuts, documents de despeses, factures i avisos de la safata); es baixa amb un enllaç signat de 5 minuts i caduca als 7 dies. Un mandat amb les dades destruïdes (B-58) hi surt sense el compte ni el titular. Des de les #1063 i #1069, també les titulacions declarades que s'han rebutjat i les baixes d'activitat demanades, amb el motiu i la resposta. Des de la #1207, també la llista dels documents de cada llicència, amb els que ja s'han esborrat i per què (C-92).
+- **Entra i surt:** un clic → fitxer JSON privat amb les dades de la persona (perfil, consentiments, correus, soci, quotes, carnets, llicències, sol·licituds, i les parts de pagaments, tresoreria, activitats, llicències del 06, web, material, ajuts, documents de despeses, factures, avisos de la safata i, des de les #1305 i #1308, les dreceres i les pestanyes fixades); es baixa amb un enllaç signat de 5 minuts i caduca als 7 dies. Un mandat amb les dades destruïdes (B-58) hi surt sense el compte ni el titular. Des de les #1063 i #1069, també les titulacions declarades que s'han rebutjat i les baixes d'activitat demanades, amb el motiu i la resposta. Des de la #1207, també la llista dels documents de cada llicència, amb els que ja s'han esborrat i per què (C-92).
 - **Estats:** —
 - **Ajustos i interruptors:** variable `GDPR_EXPORT_RETENTION_DAYS` (7).
 - **Avisos i correus:** —
 - **Registre d'activitat:** `persons.export_requested`, `files.url_issued`.
 - **Estat:** funciona.
-- **Depèn de:** A-35; A-89 (els avisos); B, C (02, C-60; 06, C-92; 03, C-93, des de la #936), D (D-51, des de la #936) i E (cada mòdul hi aporta la seva part); B-58 (les dades de mandat destruïdes ja no hi surten); A-41.
+- **Depèn de:** A-35; A-89 (els avisos); B, C (02, C-60; 06, C-92; 03, C-93, des de la #936), D (D-51, des de la #936) i E (cada mòdul hi aporta la seva part); B-58 (les dades de mandat destruïdes ja no hi surten); A-41; F-39 (les dreceres); F-41 (les pestanyes fixades).
 - **Alimenta:** A-36; A-35.
 
 <a id="a-24"></a>
@@ -355,27 +355,27 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 
 - **Qui:** Administrador (M11, veure i editar).
 - **On:** Accés i RGPD → Sol·licituds RGPD (`/gestio/rgpd/`, fitxa `/gestio/rgpd/<id>/`).
-- **Entra i surt:** aprovar (casella, contrasenya i codi) → la persona s'anonimitza: comptes desactivats, sessions i enllaços de convidat tancats, soci a baixa i carnet revocat, correus i fitxers esborrats, registre amb la referència «A-NNNN»; la identitat dels registres econòmics es bloqueja xifrada (A-28). Des de la #1055 (ENC-063, P-1138 = B, P-1222 = A), els motius que algú havia escrit a mà sobre la persona (inscripcions, devolucions, reforços, resultats, titulacions, baixes, mandats) també passen a un text neutre o a la referència, i al registre d'activitat, a la referència. Els de les quotes, els pagaments, la tresoreria i les factures es queden fins que venç el termini legal; llavors també passen a la referència (P-1234 = C, #1113; A-29, apagada). Rebutjar → amb motiu. No s'executa si la persona té càrrecs pendents o retornats (un que ja no s'ha de pagar també l'atura, fins que el tresorer l'anul·la, B-60), ni si deixaria sense administrador; ningú no resol la seva. Des de la #1055, tampoc si té una llicència pagada o tramitada que la federació encara no ha emès (P-1041 = A). Des de la #936 tampoc s'executa si la persona és la responsable d'una sol·licitud d'ajut oberta o té una factura demanada o fallida (D-51; una de fallida ja no l'atura si el tresorer la tanca com a «no s'emetrà», D-52, des de la #1025), i qui l'aprova veu abans què en queda (amb textos més clars sobre els ajuts des de la #988). Des de la #1207, també s'esborren els documents de les seves llicències i la còpia del DNI (C-92).
+- **Entra i surt:** aprovar (casella, contrasenya i codi) → la persona s'anonimitza: comptes desactivats, sessions i enllaços de convidat tancats, soci a baixa i carnet revocat, correus i fitxers esborrats, registre amb la referència «A-NNNN»; la identitat dels registres econòmics es bloqueja xifrada (A-28). Des de la #1055 (ENC-063, P-1138 = B, P-1222 = A), els motius que algú havia escrit a mà sobre la persona (inscripcions, devolucions, reforços, resultats, titulacions, baixes, mandats) també passen a un text neutre o a la referència, i al registre d'activitat, a la referència. Els de les quotes, els pagaments, la tresoreria i les factures es queden fins que venç el termini legal; llavors també passen a la referència (P-1234 = C, #1113; A-29, apagada). Rebutjar → amb motiu. No s'executa si la persona té càrrecs pendents o retornats (un que ja no s'ha de pagar també l'atura, fins que el tresorer l'anul·la, B-60), ni si deixaria sense administrador; ningú no resol la seva. Des de la #1055, tampoc si té una llicència pagada o tramitada que la federació encara no ha emès (P-1041 = A). Des de la #936 tampoc s'executa si la persona és la responsable d'una sol·licitud d'ajut oberta o té una factura demanada o fallida (D-51; una de fallida ja no l'atura si el tresorer la tanca com a «no s'emetrà», D-52, des de la #1025), i qui l'aprova veu abans què en queda (amb textos més clars sobre els ajuts des de la #988). Des de la #1207, també s'esborren els documents de les seves llicències i la còpia del DNI (C-92). Des de les #1305 i #1308, també les seves dreceres (F-39) i pestanyes fixades (F-41).
 - **Estats:** sol·licitud pendent → executada o rebutjada; persona activa → anonimitzada; soci → baixa.
 - **Ajustos i interruptors:** variable `GRANTS_ERASE_OPEN_RESPONSIBLE_ALLOWED` (apagada, com ha respost el propietari: P-1044 = A, 22/12/2026): encesa, una sol·licitud d'ajut oberta ja no bloqueja l'esborrat.
 - **Avisos i correus:** `esborrat-fet` (abans d'anonimitzar) o `esborrat-rebutjat` (amb el motiu), a la persona; si té menys de 14 anys, al representant (des de la #938; sense adreça del representant, no s'envia).
 - **Registre d'activitat:** `persons.erasure_approved`, `persons.erasure_executed`, `persons.erasure_rejected`, `persons.erasure_own_request_rejected`, `accounts.disabled_by_erasure`, `locked_data.locked`.
 - **Estat:** funciona.
 - **Depèn de:** A-24 o A-27; B (càrrecs pendents bloquegen l'esborrat); D-51 (ajuts i factures que el bloquegen); C-92 (una llicència sense emetre, també); A-22 (hi posa la referència).
-- **Alimenta:** A-28; F-29 (les sol·licituds pendents, a la cua de l'Administrador des de la #944); A-89 (esborra els avisos de la persona); B, C (02, C-60; 06, C-92; 03, C-93, des de la #936), D (D-51, des de la #936), B-22 (el motiu d'un mandat revocat) i E (cada mòdul anonimitza la seva part).
+- **Alimenta:** A-28; F-29 (les sol·licituds pendents, a la cua de l'Administrador des de la #944); A-89 (esborra els avisos de la persona); B, C (02, C-60; 06, C-92; 03, C-93, des de la #936), D (D-51, des de la #936), B-22 (el motiu d'un mandat revocat) i E (cada mòdul anonimitza la seva part); F-39 i F-41 (n'esborra les dreceres i les pestanyes fixades).
 
 <a id="a-26"></a>
 ### A-26 · Exportació RGPD amb les notes de l'administració
 
 - **Qui:** Administrador (M11, veure i editar; mai la seva).
 - **On:** Fitxa del soci → «Exportació amb notes» (`/gestio/rgpd/persones/<id>/exportacio-amb-notes/`).
-- **Entra i surt:** revisa les notes de l'administració (motius de resolucions, canvis d'estat, anul·lacions) i en deixa fora alguna amb motiu → fitxer d'exportació amb les notes revisades.
+- **Entra i surt:** revisa les notes de l'administració (motius de resolucions, canvis d'estat, anul·lacions) i en deixa fora alguna amb motiu → fitxer d'exportació amb les notes revisades. Des de la #1293 (P-1335 = C, decisió 140), també hi surt el text dels comentaris de medi ambient que la persona ha escrit (C-60), si algú l'ha revisat; el d'un comentari retirat, no (P-1372, oberta).
 - **Estats:** —
 - **Ajustos i interruptors:** variable `GDPR_ADMIN_NOTES_EXPORT_ENABLED` (apagada; apagada, «no trobat»).
 - **Avisos i correus:** —
 - **Registre d'activitat:** `gdpr.export_notes_reviewed`, `persons.export_requested`.
 - **Estat:** apagada (interruptor `GDPR_ADMIN_NOTES_EXPORT_ENABLED`, espera el sí del propietari, P-416).
-- **Depèn de:** A-49; C-92 (motius de les llicències del 06); C-93 (notes de les assignacions de material); D-51 (motius dels documents il·legibles).
+- **Depèn de:** A-49; C-92 (motius de les llicències del 06); C-93 (notes de les assignacions de material); D-51 (motius dels documents il·legibles); C-60 (el text dels comentaris).
 - **Alimenta:** A-35.
 
 <a id="a-27"></a>
@@ -599,7 +599,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 
 - **Qui:** El soci i el no soci amb compte, del que és seu. A l'administració, qui obre la fitxa sencera d'una persona, amb el permís de cada dada: l'alta, P3a; la quota, P10; les llicències, LC4; les activitats, AC7 i AC8; el pagament d'una inscripció, B6; els resultats i la titulació, AC12 o AC13, AC26 i AC29.
 - **On:** des de les #1231, #1233, #1247 i #1255 (ENC-172): Inici del soci (`/`), a dalt; després d'enviar «Fer-se soci» «per a mi» (`/fer-se-soci/`); la fitxa pública d'una activitat on la persona ja té plaça (`/activitats/<id>/`), en lloc d'«Inscriu-te»; i la fitxa del soci i la d'un no soci (A-49, A-93).
-- **Entra i surt:** cap entrada: es calcula cada vegada amb el que ja hi ha desat. Surt un bloc per tràmit obert, amb les etapes fetes (i la data), la d'ara amb una frase que diu què passa, i les que falten. **Fer-se soci:** enviada, revisada, quota pagada, carnet; un rebuig s'hi diu, sense el motiu, fins que la persona n'envia una altra (P-1289 i P-1298, opcions per defecte). **Llicència del club:** demanada, pagada (si no va inclosa en un curs), tramitada, activa; una de cancel·lada no hi surt (P-1299). **Curs:** inscripció, pagament, classes, avaluació, homologació (si dona titulació oficial) i titulació (P-1307, P-1308 i P-1334). **Activitat:** inscripció, pagament, material (feta quan és lliurat, P-1309), el dia i feta; deixa de sortir l'endemà, si no queda res per pagar. «Paga la quota», «Paga la llicència» o «Paga la inscripció» porten al pagament; si n'hi ha més d'un, només el primer té el botó. A l'administració no hi ha cap botó.
+- **Entra i surt:** cap entrada: es calcula cada vegada amb el que ja hi ha desat. Surt un bloc per tràmit obert, amb les etapes fetes (i la data), la d'ara amb una frase que diu què passa, i les que falten. **Fer-se soci:** enviada, revisada, quota pagada, carnet; un rebuig s'hi diu, sense el motiu, fins que la persona n'envia una altra (P-1289 i P-1298 = A, decisió 140). **Llicència del club:** demanada, pagada (si no va inclosa en un curs), tramitada, activa; una de cancel·lada no hi surt (P-1299 = A). **Curs:** inscripció, pagament, classes, avaluació, homologació (si dona titulació oficial) i titulació (P-1307, P-1308 i P-1334 = A). **Activitat:** inscripció, pagament, material (feta quan és lliurat, P-1309 = A), el dia i feta; deixa de sortir l'endemà, si no queda res per pagar. «Paga la quota», «Paga la llicència» o «Paga la inscripció» porten al pagament; si n'hi ha més d'un, només el primer té el botó. A l'administració no hi ha cap botó.
 - **Estats:** —
 - **Ajustos i interruptors:** els 20 textos de les etapes, a Ajustos (F-19): cinc a `texts-members.recorregut-alta-…`, quatre a `texts-licences.recorregut-…` i onze a `texts-activities.recorregut-…`.
 - **Avisos i correus:** —
@@ -708,7 +708,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 - **Registre d'activitat:** —
 - **Estat:** funciona.
 - **Depèn de:** A-45; A-88.
-- **Alimenta:** A-48; A-49; F-29 (xifra «socis impagats» del tresorer, que porta al llistat filtrat per «Impagat»; des de la #887 i la #892).
+- **Alimenta:** A-48; A-49; F-29 (xifra «socis impagats» del tresorer, que porta al llistat filtrat per «Impagat»; des de la #887 i la #892); F-38 (la cerca global).
 
 <a id="a-48"></a>
 ### A-48 · Exportar el llistat de socis
@@ -1306,7 +1306,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 - **Registre d'activitat:** —
 - **Estat:** funciona.
 - **Depèn de:** A-08; A-34; B (pagaments); C (inscripcions i llicències de no socis).
-- **Alimenta:** A-93 (el nom).
+- **Alimenta:** A-93 (el nom); F-38 (la cerca global).
 
 <a id="a-93"></a>
 ### A-93 · Fitxa d'un no soci
@@ -1387,7 +1387,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 - **Safata d'avisos:** des de la #921 (ENC-004) hi ha una safata a cada compte (A-89). Des de la #951 (ENC-026) també hi arriben les homologacions (C-46), els textos legals nous (F-21) i els canvis de valors de diners (F-15), aquests últims encara que el compte no tingui correu de notificació, des de la #971 una publicació programada de la web que falla (E-16) i, des de les #984 i #985 (ENC-035), el marge baix (D-12) i els avisos dels ajuts (D-36, D-43, D-44). Des de la #1067 (ENC-070) també els avisos del tresorer sobre les quotes (A-77, A-78), i des de les #1063 i #1070 el rebuig d'una titulació declarada (C-49) i la resposta a una baixa d'activitat (C-98). Des de les #1115 i #1119, també la conciliació desfeta (B-50) i «Ja pots tornar a pagar» (B-13). Un convidat i un menor de 14 anys no tenen compte: només reben correus ([MAN-53](../mancances.md#millora)).
 - **Doble registre de llicències:** el de la fitxa (01) i les llicències (06) continuen sent dues dades (decisió 052), però des de les #968 i #969 (ENC-028, MAN-41) hi ha una sola llista per confirmar (C-70), una sola xifra a l'Inici (F-29) i un sol lloc on el soci diu la data (A-56). El que uneix les dades és el pas de l'administrador (C-76).
 - **Buscar, filtrar i ordenar els llistats:** des de la #1170 (ENC-120) hi ha un servei comú, i les #1171 a #1188 i #1190 l'han portat a gairebé tots els llistats d'administració (ENC-121). Es busca paraula per paraula, sense accents ni majúscules; el text buscat no queda a l'adreça ni al registre; un nom només es troba amb P4, i un document, amb C2. Des de la #1200, un avís diu «Hi ha filtres sense aplicar» si s'ha canviat un filtre i no s'ha premut «Filtra». Cal l'extensió `unaccent` de PostgreSQL: a producció l'ha de crear qui administra la base de dades abans de desplegar (P-474, A8 de la checklist).
-- **Compte i enllaç de pagament (ENC-140):** des de les #1213 i #1216, qui no és soci rep sol la invitació per crear el compte (A-95), a part de l'enllaç per pagar (A-33), que continua arribant com sempre. Queda obert si se li n'ha d'enviar una altra quan caduca (P-1288).
+- **Compte i enllaç de pagament (ENC-140):** des de les #1213 i #1216, qui no és soci rep sol la invitació per crear el compte (A-95), a part de l'enllaç per pagar (A-33), que continua arribant com sempre. Si caduca i es torna a inscriure, en rep una altra (P-1288 = B, #1228).
 - **Impagat a mà:** un retornat no fa res sol (A-78): el tresorer o l'administrador han de marcar l'impagat a A-70. És la regla (decisió 040), però és una connexió que es fa a mà.
 - **«És soci» per als preus:** des de la #904 (decisió 125, MAN-31), el servei que fa servir C (preu de soci d'activitats i llicències, instructors) només compta el soci actiu: un impagat paga el preu de no soci. Els correus de fer-se soci d'E fan servir un servei nou que compta l'actiu i l'impagat (té fitxa de soci), perquè a un impagat no se li proposa fer-se soci. L'àrea del soci (inici, quotes, carnet, pagar) no canvia per a l'impagat.
 - **Pagaments d'exsocis:** A-71 només treu el pagament de la llista; tornar els diners és una devolució que el tresorer fa a mà, des de la #895 amb «Torna els diners» del llistat de pagaments (B-33).
