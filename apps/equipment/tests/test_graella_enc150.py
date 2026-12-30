@@ -132,6 +132,8 @@ def test_the_material_of_a_reinforcement_class_does_not_cover_the_activity(manag
     student = enrolled(activity, "Ana")
     says(student, size="M")
     session = a_session(manager, activity, JUNE)
+    session.reinforcement_for = student
+    session.save()
     assignments.assign_club(student, jacket(keeper), by=keeper, session=session)
     cell = cells(activity)["Ana", "Jaquet"]
     assert cell["state"] == "missing" and len(cell["rows"]) == 1

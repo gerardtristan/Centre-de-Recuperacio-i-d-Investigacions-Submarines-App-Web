@@ -24,7 +24,7 @@ def test_the_treasurer_prepares_and_submits_an_application(
     GrantCallDocument.objects.create(call=call, name="Memòria del projecte")
     login_admin(page, live_server.url, "tresorer.prova")
     page.goto(f"{live_server.url}{reverse('administration:grant_call', args=[call.pk])}")
-    page.get_by_label("Resultat").select_option("eligible")
+    page.get_by_label("Resultat", exact=True).select_option("eligible")
     page.get_by_label("Notes de la revisió").fill("Entitat sense ànim de lucre: complert.")
     page.get_by_role("button", name="Desa la revisió").click()
     expect(page.get_by_text("Elegibilitat revisada.")).to_be_visible()

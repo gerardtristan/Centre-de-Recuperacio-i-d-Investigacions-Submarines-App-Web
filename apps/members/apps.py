@@ -58,14 +58,10 @@ class MembersConfig(AppConfig):
 
         mail.register_recipient(recipients.email_for)
 
-        # ENC-153 i 155: el títol de la fitxa, per a les pantalles obertes, amb P4, com la fitxa.
-        from apps.core import page_titles
+        # ENC-153 i 155: la cerca global i el títol de les fitxes, per a les pantalles obertes.
+        from . import search
 
-        from . import roster
-
-        page_titles.register(
-            "administration:member_detail", (((roster.LIST, False),),), roster.page_title, "user"
-        )
+        search.register()
 
         core_privacy.register(
             "socis",

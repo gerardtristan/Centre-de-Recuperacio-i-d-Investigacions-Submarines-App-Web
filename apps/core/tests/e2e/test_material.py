@@ -730,3 +730,35 @@ def test_enc_150_c_the_participant_and_then_the_keeper_change_it(
     expect(row).to_contain_text(item.code)
     expect(row).to_contain_text("porta el seu")
     review("material-canvi-graella")
+
+
+def test_enc_180_c_someone_says_that_what_is_missing_is_not_needed(
+    page, live_server, transactional_db, review
+):
+    """P-1358: amb una unitat de dues, l'activitat no es pot tancar fins que algú ho resol."""
+    keeper = make_admin("material.prova", "courses_manager", "equipment_manager")
+    activity, jacket = an_outing(keeper), EquipmentType.objects.get(name="Jaquet")
+    student = enrolled(activity, "Alumna")
+    ActivityTypicalEquipment.objects.create(
+        activity=activity, equipment_type=jacket, quantity_per_participant=2
+    )
+    EquipmentNeed.objects.create(
+        enrolment=student, equipment_type=jacket, brings_own=False, size="M"
+    )
+    item = inventory.create_item(equipment_type=jacket, by=keeper, size="M")
+    assignments.assign_club(student, item, by=keeper)
+    login_admin(page, live_server.url, keeper.login)
+    url = reverse("administration:equipment_activity_assignments", args=[activity.pk])
+    page.goto(f"{live_server.url}{url}")
+
+    window = opens(page, "Per assignar", "Jaquet", "Alumna")
+    expect(window.get_by_text("En té 1 de 2.")).to_be_visible()
+    review("material-unitats-casella")
+    window.get_by_role("button", name="No li cal res més").click()
+    expect(page.get_by_text("Marcat: no li cal res més.")).to_be_visible()
+    expect(page.get_by_role("row", name="Alumna")).to_contain_text("No li cal res més")
+    review("material-unitats-graella")
+    window = opens(page, "Club", "Jaquet", "Alumna")
+    review("material-unitats-desfes")
+    window.get_by_role("button", name="Torna-ho a comptar").click()
+    expect(page.get_by_text("Torna a comptar tot el que demana.")).to_be_visible()

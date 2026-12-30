@@ -10,10 +10,14 @@
 from dataclasses import dataclass
 
 from django.db import transaction
+from django.db.models import Q
 from django.http import Http404
 
 from apps.accounts.models import Account
+from apps.core import search
+from apps.core.listing import full_name, matches
 from apps.core.models import Person
+from apps.core.normalization import normalize_document
 from apps.core.permission_catalog import SCOPE_ALL
 from apps.core.permissions import effective_permissions, has_perm, scope_for
 
@@ -39,6 +43,17 @@ def people():
         .exclude(origin=Person.Origin.TECHNICAL)
         .exclude(accounts__kind=Account.Kind.ADMIN)
     )
+
+
+def matching(people, text, *, contact=False, identity=False):
+    """La cerca, pel nom i el correu; a la global (RN-M01-110), també pel telèfon, amb P25, i pel
+    document, amb C2. Una persona anonimitzada no la troba."""
+    found = matches(text, "full_name", "contact_email")
+    if contact:
+        found |= search.has_phone("", text)
+    if identity and (document := normalize_document(text)):
+        found |= Q(id_document_number=document)
+    return people.alias(full_name=full_name("")).filter(found, status=Person.Status.ACTIVE)
 
 
 def own_enrolments(viewer, person):

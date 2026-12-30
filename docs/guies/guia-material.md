@@ -91,6 +91,7 @@ Si l'activitat es cancel·la quan la llista ja s'havia enviat, hi surt la marca 
 1. Escriu el cost, el preu o tots dos. Un camp en blanc vol dir que no tots tenen el mateix import; si el deixes així, no canvia.
 2. Si l'import no és el de la tarifa o el del cost d'ús, escriu el motiu. Si el preu és més baix que el cost, la plataforma t'ho diu i has de prémer «Desa igualment».
 3. El que ja és pagat no es canvia aquí: ho porta el tresorer.
+4. En un curs, el material del club va inclòs al preu: només se'n canvia el cost.
 
 El cost nou és el que compta al marge, en lloc de l'estimat. El llogat el canvia qui edita les tarifes dels centres; el del club, qui edita el cost d'ús.
 
@@ -100,7 +101,7 @@ El cost nou és el que compta al marge, en lloc de l'estimat. El llogat el canvi
 **On és:** «Material → Material dels participants» i l'activitat. L'instructor hi veu les seves.
 1. **Lliurar:** prem «Lliura» a cada peça. Si és abans d'hora i mentrestant la peça és d'algú altre, la plataforma no ho deixa fer. Qui la necessita per a dues activitats o dues classes la pot recollir un sol cop: prem «Lliura» a totes dues.
 2. **Recollir:** prem «Retorna» si torna a estar bé, o «Retorna i posa-la en revisió» si cal mirar-la (no es podrà assignar fins que en torni).
-3. **El que no s'ha fet servir** (per exemple, d'algú que no ha vingut): prem «No s'ha fet servir». No compta al cost.
+3. **El que no s'ha fet servir** (per exemple, d'algú que no ha vingut): prem «No s'ha fet servir». No compta al cost i no es pot desfer. Si era del club i tenia un càrrec, s'anul·la; si ja era pagat, el tresorer en rep la proposta de devolució. El llogat es cobra igualment.
 
 **Una peça marcada en vermell no es pot lliurar:** és de baixa, en revisió, amb la revisió vençuda abans de l'últim dia o, si han canviat les dates, en una altra activitat aquells dies. A la llista, l'activitat diu «Material que no es pot lliurar». Assigna una altra peça al participant i, a la marcada, prem «No s'ha fet servir». Si era en revisió i torna bé, ja la podràs lliurar.
 
@@ -108,9 +109,9 @@ A dalt de «Material dels participants», «Material no retornat a temps» ensen
 
 **El cost** es calcula sol: cost d'ús del material del club més el dels lloguers. Quan el tresorer registra la factura del centre, la factura substitueix l'estimació (mai totes dues).
 
-**Material pendent.** Si hi ha peces per recollir, necessitats sense assignar o una llista de lloguer sense enviar, el tresorer no pot tancar l'activitat.
+**Material pendent.** Si hi ha peces per recollir, algú que necessita material i no té totes les unitats, o una llista de lloguer sense enviar, el tresorer no pot tancar l'activitat. Si a algú no li cal el que li falta, obre la seva casella i prem «No li cal res més». Si després demana una altra cosa, la marca desapareix.
 
-**Cancel·lacions.** Si es cancel·la una inscripció, l'activitat o una sessió, el seu material que només estava previst queda lliure sol. El que ja s'havia lliurat s'ha de recollir.
+**Cancel·lacions.** Si es cancel·la una inscripció, l'activitat o una sessió, el seu material que només estava previst queda lliure sol. El que ja s'havia lliurat s'ha de recollir; si tenia un càrrec sense pagar, el tresorer el pot anul·lar a «Devolucions», amb un motiu.
 
 ## 7. Revisions
 **On és:** «Material → Revisions». A «Peces que vencen» hi ha les que tenen la revisió dins dels dies de l'ajust (d'inici, 30 [A validar: junta]) i les vençudes.

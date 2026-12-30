@@ -7,6 +7,8 @@ Contracte per als altres mòduls (05b, 06 i 02):
 - `create(person, obj, purpose, by=...)`: genera l'enllaç d'un càrrec pendent i l'envia al correu
   de la persona (`mail.recipient_for`: el del representant d'un menor de 14 anys, ENC-019). Un
   enllaç nou deixa sense efecte l'anterior del mateix càrrec.
+- `create_many(person, charges, by=..., template=..., context=...)`: el mateix per a uns quants
+  càrrecs de la mateixa persona, un enllaç per càrrec i un sol correu amb tots (P-1357).
 - `resend(link, by=...)` i `revoke(link, by=...)`.
 - `resolve(token)`: l'enllaç d'un testimoni, només si encara funciona. No compta intents.
 - `for_request(request)`: l'enllaç obert en aquest navegador, si encara funciona. És el que han
@@ -127,9 +129,10 @@ def _usable(link: GuestLink) -> bool:
     )
 
 
-def _issue(charge: Charge, *, by, request=None, third_party=False) -> GuestLink:
-    """Dins d'una transacció, amb el càrrec bloquejat: dues peticions alhora deixen un sol
-    enllaç que funciona. El testimoni en clar no surt d'aquí: només va al correu."""
+def _new_link(charge: Charge, *, by, request=None) -> tuple[GuestLink, str, str]:
+    """L'enllaç, a qui s'envia i l'adreça amb el testimoni. Dins d'una transacció, amb el càrrec
+    bloquejat: dues peticions alhora deixen un sol enllaç que funciona. L'adreça només la reben
+    `_issue` i `create_many`, i només la posen al correu."""
     charge = (
         Charge.objects.select_for_update(of=("self",)).select_related("person").get(pk=charge.pk)
     )
@@ -165,14 +168,17 @@ def _issue(charge: Charge, *, by, request=None, third_party=False) -> GuestLink:
         details={"charge": charge.pk, "replaces": replaced},
         request=request,
     )
+    return link, to, settings.PUBLIC_SITE_URL + reverse("core:guest_link", args=[token])
+
+
+def _issue(charge: Charge, *, by, request=None, third_party=False) -> GuestLink:
+    """Dins d'una transacció: l'enllaç i el seu correu."""
+    link, to, url = _new_link(charge, by=by, request=request)
     mail.queue_email(
         EMAIL_TEMPLATE,
         to=to,
-        person=person,
-        context={
-            "link": settings.PUBLIC_SITE_URL + reverse("core:guest_link", args=[token]),
-            "days": VALIDITY.days,
-        },
+        person=link.person,
+        context={"link": url, "days": VALIDITY.days},
         third_party=third_party,
     )
     return link
@@ -192,6 +198,28 @@ def create(person, obj, purpose=PAYMENT, *, by, request=None, third_party=False)
         raise ValidationError(_("El càrrec no és d'aquesta persona."))
     with transaction.atomic():
         return _issue(obj, by=by, request=request, third_party=third_party)
+
+
+def create_many(person, pending, *, by, template, context) -> list[GuestLink]:
+    """P-1357: un enllaç per a cada càrrec de `pending`, tots de `person`, i un sol correu
+    `template`. El text rep `context`, `links` (el concepte, l'import i l'enllaç de cada càrrec) i
+    `days`. Amb un de sol, és `create`. Tot o res: si un enllaç falla, no surt cap correu. Cada
+    enllaç val per al seu càrrec i caduca, se substitueix i es revoca sol."""
+    _ensure_can_manage(by)
+    if not pending or any(charge.person_id != person.pk for charge in pending):
+        raise ValidationError(_("Els càrrecs han de ser tots d'aquesta persona."))
+    if len(pending) == 1:
+        return [create(person, pending[0], by=by)]
+    links, lines = [], []
+    with transaction.atomic():
+        for charge in sorted(pending, key=lambda charge: charge.pk):
+            link, to, url = _new_link(charge, by=by)
+            links.append(link)
+            amount = charges.euros(link.charge.amount_cents)
+            lines.append(f"{link.charge.concept}: {amount}\n{url}")
+        context = {**context, "links": "\n\n".join(lines), "days": VALIDITY.days}
+        mail.queue_email(template, to=to, person=person, context=context)
+    return links
 
 
 def resend(link: GuestLink, *, by, request=None) -> GuestLink:

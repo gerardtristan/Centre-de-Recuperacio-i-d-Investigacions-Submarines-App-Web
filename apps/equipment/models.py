@@ -503,6 +503,8 @@ class EquipmentNeed(models.Model):
     brings_own = models.BooleanField(_("porta el seu"))
     size = models.CharField(_("talla"), max_length=10, blank=True)
     litres = models.DecimalField(_("litres"), max_digits=4, decimal_places=1, null=True, blank=True)
+    # RN-M03-13 (P-1358): qui porta el material diu que amb les unitats que té ja en té prou.
+    enough = models.BooleanField(_("no li cal res més"), default=False)
 
     class Meta:
         verbose_name = _("necessitat de material")

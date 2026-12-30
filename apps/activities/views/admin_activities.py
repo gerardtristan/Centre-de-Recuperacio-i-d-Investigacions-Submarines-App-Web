@@ -66,6 +66,7 @@ from ..permissions import (
     can,
     require,
 )
+from ..search import SEARCHED
 from . import see_other, warn_unsaved
 from .admin_catalogue import LEVEL, OUTING_TYPE, PROJECT, SUBTYPE
 from .admin_places import PLACE
@@ -166,7 +167,7 @@ def _list(request, kind):
     if data.get("tipus"):
         activities = activities.filter(**{TYPE_FIELDS[kind]: data["tipus"]})
     if data.get("q"):
-        activities = activities.filter(matches(data["q"], "title", "place__name", "place_text"))
+        activities = activities.filter(matches(data["q"], *SEARCHED))
     activities = activities.filter(between(data, "starts_on"))
     free_places = None
     if data.get("places") == FREE:

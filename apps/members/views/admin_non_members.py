@@ -24,7 +24,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from apps.accounts import invitations
 from apps.core import audit, business_settings, charges, guest_links, persons
-from apps.core.listing import Listing, ListingForm, between, full_name, matches
+from apps.core.listing import Listing, ListingForm, between
 from apps.core.models import Person
 from apps.core.permissions import has_perm, permission_required, request_permissions
 
@@ -73,9 +73,7 @@ def non_members_view(request):
     if data.get("sense_compte"):  # els mateixos que a «Pagaments de persones sense compte»
         people = people.filter(pk__in=guest_links.without_account())
     if text := data.get("q"):
-        people = people.alias(full_name=full_name("")).filter(
-            matches(text, "full_name", "contact_email"), status=Person.Status.ACTIVE
-        )
+        people = non_members.matching(people, text)
     # ENC-122: amb `member` carregat, l'etiqueta `persona` no fa cap consulta per fila.
     found = Listing(request, form, people.select_related("member"), orders=ORDERS, default="-alta")
     return found.render("members/non_members.html", {})

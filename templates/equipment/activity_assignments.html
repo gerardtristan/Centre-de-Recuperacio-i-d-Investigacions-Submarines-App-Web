@@ -14,6 +14,7 @@
   {% mode_consulta activity %}
   {% include "activities/_missatges.html" %}
   {% if can_open %}<p class="text-2">{% translate "Obre una casella per assignar, lliurar, retornar o treure el material d'un participant." %}</p>{% endif %}
+  {% if club_included %}<p class="text-2">{% translate "En un curs, el material del club va inclòs al preu: no es cobra a part." %}</p>{% endif %}
   {% include "equipment/_graella_material.html" %}
   {% if form and can_add %}
     <h2 id="assigna">{% translate "Assigna material" %}</h2>
