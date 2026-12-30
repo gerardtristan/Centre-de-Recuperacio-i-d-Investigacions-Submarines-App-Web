@@ -15,13 +15,13 @@
 |---|---|---|
 | Socis i usuaris | Nom, número, correu, telèfon; document, amb C2 | El del llistat |
 | Activitats i cursos | Nom, lloc, data | El del llistat |
-| Pagaments, càrrecs i moviments | Referència, concepte, import | P4 i T |
+| Pagaments, càrrecs i moviments | Referència, concepte, import | B6 (el nom de qui paga, amb P4) i T1 |
 | Llicències i material | Número, codi de la peça | LC i MT |
 | Pantalles i accions | Nom i sinònims («cobrar», «neoprè») | El del menú |
 | Ajustos | Nom i ajuda | El de l'apartat |
 | Pàgines i ajuda de la web | Títol | WP |
 
-- **Com:** `apps/core/search.py` amb un registre, com el del menú: cada mòdul hi declara què s'hi busca, amb quin permís i on porta. El servidor només consulta el que el compte pot obrir. `unaccent` i `pg_trgm`, amb índexs, per trobar «Garcia» amb «garcia» o «Gracia».
+- **Com:** `apps/core/search.py` amb un registre, com el del menú: cada mòdul hi declara què s'hi busca, amb quin permís i on porta. El servidor només consulta el que el compte pot obrir. `unaccent` i `pg_trgm`, per trobar «Garcia» amb «garcia» o «Gracia». Sense índexs: mesurat el 30/12/2026, amb un any de dades el PostgreSQL no en faria servir cap, i amb 5.000 persones només s'estalviarien 5 ms.
 - **Privacitat:** el text va per `POST` i no queda ni a l'adreça ni al registre d'activitat. Mai no es diu que hi ha resultats amagats. El recent es desa al navegador només com a adreces, mentre dura la sessió.
 - **Configurable:** `core.search_per_minute` (30 per compte; de 5 a 300), `core.search_results_per_group` (5; de 3 a 20) i els sinònims, una llista editable. El límit de la P-895 no canvia.
 - **PR:** (a) registre, pantalles, accions i ajustos; (b) persones, activitats i diners; (c) la resta i els sinònims.

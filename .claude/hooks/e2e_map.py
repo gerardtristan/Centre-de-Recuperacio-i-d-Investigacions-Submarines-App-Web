@@ -1453,9 +1453,9 @@ MAP = {
         "static/css/cerca-global.css",
     ),
     "test_cerca_global_vista_enc153.py": (
-        "apps/core/search.py",
         "apps/core/page_titles.py",
         "apps/core/views/search.py",
+        "apps/*/search.py",
         "apps/accounts/navigation.py",
         "templates/core/_cerca_*.html",
         "static/js/cerca-global.js",

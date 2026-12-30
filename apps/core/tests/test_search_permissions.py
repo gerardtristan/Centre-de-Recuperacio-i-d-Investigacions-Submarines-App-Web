@@ -7,6 +7,7 @@ import importlib
 import logging
 from dataclasses import replace
 from datetime import date, timedelta
+from types import SimpleNamespace
 
 import pytest
 from django.apps import apps as django_apps
@@ -15,12 +16,16 @@ from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.models import EmailLinkRequest
 from apps.accounts.security import AREA_PERSONAL
-from apps.core import business_settings, page_titles, permissions, search
+from apps.activities.models import Activity, Enrolment, Place
+from apps.activities.tests.helpers import outing_data
+from apps.core import business_settings, charges, page_titles, permissions, search
 from apps.core.models import (
     AuditEntry,
+    Department,
     PermissionMatrixVersion,
     Person,
     Role,
@@ -29,16 +34,20 @@ from apps.core.models import (
 )
 from apps.core.tests.test_guest_links import admin_client
 from apps.members.models import Member, MembershipType
+from apps.payments.tests.test_payments_list import SYSTEM, fee, in_progress
+from apps.treasury.models import CostCentre, Movement, TreasuryAccount
 
 pytestmark = pytest.mark.django_db
 R = Role.Code
 URL = reverse("administration:search")
 UNIQUE_TEXT = "Zirconi Inventat"  # un text que no és enlloc més
 
-# Un cas per font registrada: el text que hi troba alguna cosa i el permís que l'obre.
+# Un cas per font registrada: el text que hi troba alguna cosa (a `world`) i els seus permisos.
 CASES = {
     "screens": ("moviments", "treasury.view"),
     "settings": ("cerques per minut", "settings.section.core"),
+    "members": ("inventada", "members.list"),
+    "non_members": ("inventat", "members.non_members.view"),
 }
 
 
@@ -49,6 +58,52 @@ def give(role, *codes):
         RolePermission.objects.create(
             role=Role.objects.get(code=role), permission_code=code, scope="all"
         )
+
+
+@pytest.fixture
+def member(make_person):
+    return Member.objects.create(
+        person=make_person(
+            "Aina", "Inventada", contact_email="aina.correu@example.org", phone="+34600111222",
+            id_document_type="passport", id_document_number="PROVA0042",
+        ),
+        type=MembershipType.objects.get(code="full"),
+        member_number=42,
+        joined_on=date(2026, 1, 10),
+        status=Member.Status.ACTIVE,
+    )  # fmt: skip
+
+
+@pytest.fixture
+def world(member, make_person):
+    """El que troben els casos: una sòcia, un no soci inscrit a una sortida, i diners."""
+    guest = make_person(
+        "Pol", "Inventat", contact_email="pol.correu@example.org", phone="+34600333444",
+        landline="93 555 66 77", id_document_type="passport", id_document_number="PROVA0099",
+    )  # fmt: skip
+    outing = Activity.objects.create(
+        **outing_data(Place.objects.create(name="Illes Medes"), title="Nocturna", status="open")
+    )
+    enrolment = Enrolment.objects.create(
+        activity=outing, person=guest, status="confirmed", channel="account",
+        price_kind="member", price_cents=4500, created_at=timezone.now(),
+    )  # fmt: skip
+    attempt = in_progress(fee(member.person, "Quota inventada", 123450))
+    charge = charges.create_charge(
+        member.person, kind="licence", amount_cents=6789, concept="Càrrec inventat",
+        origin="licences", by=SYSTEM, department=Department.objects.get(name="General"),
+    )  # fmt: skip
+    centre = CostCentre.objects.get(name="Ajustos de caixa")
+    movement = Movement.objects.create(
+        account=TreasuryAccount.objects.get(name="Caixa"), direction="out", amount_cents=4321,
+        value_date=date(2026, 11, 13), kind=Movement.Kind.CASH_ADJUSTMENT,
+        concept="Ajust d'arqueig", department=centre.department, cost_centre=centre,
+        reason="Prova",
+    )  # fmt: skip
+    return SimpleNamespace(
+        member=member, guest=guest, outing=outing, enrolment=enrolment, attempt=attempt,
+        charge=charge, movement=movement,
+    )  # fmt: skip
 
 
 @pytest.fixture
@@ -85,15 +140,15 @@ def test_every_source_has_its_case():
 
 
 @pytest.mark.parametrize("key", CASES)
-def test_a_source_only_answers_with_its_permission(key, make_admin, spy):
-    text, code = CASES[key]
+def test_a_source_only_answers_with_its_permission(key, make_admin, world, spy):
+    text, *codes = CASES[key]
     account = make_admin(R.SHOP_MANAGER)
     client = admin_client(account)
 
     give(R.SHOP_MANAGER)  # cap permís: cap resultat i cap font consultada
     assert results(client, text) == [] and spy == []
 
-    give(R.SHOP_MANAGER, code)
+    give(R.SHOP_MANAGER, *codes)
     assert group_of(client, key, text)["results"] and key in spy
 
     spy.clear()
@@ -102,7 +157,7 @@ def test_a_source_only_answers_with_its_permission(key, make_admin, spy):
 
 
 @pytest.mark.parametrize("key", CASES)
-def test_an_account_without_any_role_gets_nothing(key, make_admin, spy):
+def test_an_account_without_any_role_gets_nothing(key, make_admin, world, spy):
     assert results(admin_client(make_admin()), CASES[key][0]) == [] and spy == []
 
 
@@ -222,17 +277,6 @@ def test_the_two_settings_are_for_the_administrator_and_the_migration_can_be_und
 # --- Obertes fa poc: només els títols que el compte pot veure ara ---------------------------------
 
 
-@pytest.fixture
-def member(make_person):
-    return Member.objects.create(
-        person=make_person("Aina", "Inventada"),
-        type=MembershipType.objects.get(code="full"),
-        member_number=42,
-        joined_on=date(2026, 1, 10),
-        status=Member.Status.ACTIVE,
-    )
-
-
 def recent(client, *paths):
     response = client.post(URL, {"q": "", "recent": paths})
     assert not response.context["searched"]
@@ -305,14 +349,15 @@ def test_the_text_is_in_no_log_no_audit_no_session_no_table(make_admin, every_lo
     client = admin_client(make_admin(R.ADMINISTRATOR))
     entries = AuditEntry.objects.count()
     settings.DEBUG = False
-    with CaptureQueriesContext(
-        connection,
-    ) as queries:
+    with CaptureQueriesContext(connection) as queries:
         response = client.post(URL, {"q": UNIQUE_TEXT})
         client.get(URL)  # 405, que Django escriu al registre
     assert response.status_code == 200 and UNIQUE_TEXT not in str(response.headers)
-    written = " ".join([*every_log, *(query["sql"] for query in queries)]).casefold()
-    assert "zirconi" not in written  # ni a cap consulta: el PostgreSQL no el veu
+    assert "zirconi" not in " ".join(every_log).casefold()
+    # Al PostgreSQL hi arriba per llegir, i prou: cap consulta que escrigui no el porta. Que el
+    # PostgreSQL no l'apunti al seu registre ho prova `test_servidor_proves_portatil`.
+    asked = [q["sql"].lstrip() for q in queries if "zirconi" in q["sql"].casefold()]
+    assert asked and all(sql.startswith("SELECT") for sql in asked)
     assert AuditEntry.objects.count() == entries
     assert not any("irconi" in str(s.get_decoded()) for s in Session.objects.all())
 

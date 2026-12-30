@@ -44,6 +44,13 @@ def test_the_real_search_only_with_the_keyboard(page, live_server, member, revie
     expect(dialog.get_by_text("Pantalles i accions")).to_be_visible()
     review("cerca-de-debo")
 
+    # (b): una persona, amb una lletra girada, i la seva fitxa
+    box.fill("inevntada")
+    expect(options).to_have_count(1)
+    expect(options.first).to_contain_text("Soci 0042 · Aina Inventada")
+    expect(options.first).to_have_attribute("href", ficha)
+    review("cerca-persones")
+
     box.fill("moviments")
     expect(dialog.locator("mark").first).to_have_text("Moviments")
     expect(options.first).to_have_attribute("aria-selected", "true")
