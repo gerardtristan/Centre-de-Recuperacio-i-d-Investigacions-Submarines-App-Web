@@ -2,7 +2,7 @@
 
 | Data i hora (Europa/Madrid) | Commit | Proves | CI |
 |---|---|---|---|
-| 30/12/2026 19:50 | 36b807931 | 4 unitàries i 4 de navegador, en local | [A comprovar] |
+| 30/12/2026 19:50 | 36b807931 | 6 unitàries i 4 de navegador, en local | [A comprovar] |
 
 **En tres línies:** per tenir dues pantalles de l'administració de costat, la segona s'obre dins d'un marc. Fins ara, cap pantalla no s'hi podia obrir. Ara només ho poden fer les del menú de l'administració, i mai les d'entrar, el doble factor, els comptes ni els permisos.
 
@@ -16,6 +16,12 @@
 
 ## Problemes trobats
 La prova va trobar oberta la pantalla d'invitar un soci a crear el compte. Ja és tancada.
+
+El 31/12/2026, la revisió independent en va trobar una altra: «Qui edita aquesta pàgina», que dona permisos i pel nom no ho semblava. Ara una prova mira quin permís demana de debò cada pantalla, i no només el nom. També es tanquen:
+- «Elements sense responsable», que demana gestionar comptes.
+- Les sol·licituds de RGPD: aprovar-hi un esborrat desactiva comptes.
+- L'editor i les versions d'una pàgina web: els seus errors no es veurien dins d'un marc.
+- L'avís de sessió caducada, que ara s'obre sencer.
 
 ## Com se sap que funciona
 Una prova recorre totes les adreces de la plataforma i mira la capçalera de cada una. Una altra obre al navegador entrar, el doble factor, els permisos i la seguretat del compte dins d'un marc, des de la mateixa administració i des d'una web de fora: cap no s'hi obre.
