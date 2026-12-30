@@ -17,7 +17,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
 from apps.core.charges import euros
-from apps.core.listing import Listing, ListingForm, between, by_label, matches
+from apps.core.listing import Listing, ListingForm, between, by_label
 from apps.core.money import EuroDecimalField
 from apps.core.permissions import has_perm, require_perm
 from apps.core.quick_add import offer
@@ -163,10 +163,8 @@ def inventory_view(request):
     bar = ListingForm(
         request, search_label=gettext_lazy("Codi o tipus"), date_label=gettext_lazy("Alta")
     )
-    items = inventory.with_use(EquipmentItem.objects.select_related("type"))
+    items = inventory.listed(bar.filters.get("q"))
     items = items.filter(between(bar.filters, "created_at__date"))
-    if text := bar.filters.get("q"):
-        items = items.filter(matches(text, "code", "type__name"))
     listing = Listing(request, bar, items, orders=ORDERS, default="-alta")
     context = {
         "listing": listing,

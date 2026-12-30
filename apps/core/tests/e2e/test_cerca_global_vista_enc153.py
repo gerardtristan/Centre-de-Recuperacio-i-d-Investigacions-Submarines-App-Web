@@ -9,6 +9,7 @@ from django.urls import reverse
 from playwright.sync_api import expect
 
 from apps.core.models import Person, RolePermission
+from apps.equipment.models import EquipmentItem, EquipmentType
 from apps.members.models import Member, MembershipType
 
 from .conftest import login_admin, make_admin
@@ -79,6 +80,38 @@ def test_the_real_search_only_with_the_keyboard(page, live_server, member, revie
     page.keyboard.press("Escape")
     expect(field).to_be_focused()
     expect(field).to_have_value("a mitges")
+
+
+def test_the_material_and_a_synonym(page, live_server, transactional_db, review, page_checks):
+    """(c): «neopre» troba el tipus, la peça i, pel sinònim, la pantalla; la llista s'edita."""
+    page_checks.ignore("/cerca/ (net::ERR_ABORTED)")
+    kind = EquipmentType.objects.get(name="Neoprè")
+    EquipmentItem.objects.create(code="PROVA-7", type=kind, size="M")
+    login_admin(page, live_server.url, make_admin("cerca.sinonim", "administrator").login)
+    dialog = page.get_by_role("dialog", name="Cerca-ho tot")
+    box, options = dialog.get_by_role("combobox"), dialog.get_by_role("option")
+    page.keyboard.press("Control+k")
+    box.fill("neopre")
+    expect(options.filter(has_text="PROVA-7 · Neoprè")).to_have_count(1)
+    expect(options.filter(has_text="Inventari")).to_have_count(1)
+    review("cerca-material-i-sinonim")
+
+    url = reverse("administration:setting_detail", args=["core", "core.search_synonyms"])
+    page.goto(f"{live_server.url}{url}")
+    field = page.get_by_label("Valor nou")
+    field.fill("cobrar = Pagaments\ncaixeta = No existeix")
+    page.get_by_role("button", name="Desa el valor").click()
+    expect(page.get_by_role("alert")).to_contain_text("Línia 2: cap pantalla del menú")
+    review("cerca-ajust-sinonims-error")
+    field.fill("cobrar = Pagaments\ncaixeta = Moviments")
+    page.get_by_role("button", name="Desa el valor").click()
+    expect(page.locator("#valor")).to_contain_text("caixeta = Moviments")
+    review("cerca-ajust-sinonims")
+    page.keyboard.press("Control+k")
+    box.fill("caixeta")
+    expect(options.first).to_contain_text("Moviments")
+    page.keyboard.press("Enter")
+    page.wait_for_url(f"**{reverse('administration:treasury_movements')}")
 
 
 def test_without_javascript_the_administration_is_the_same(

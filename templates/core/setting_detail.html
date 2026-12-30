@@ -13,9 +13,9 @@
   {% mode_consulta %}
   {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
   <dl class="dades-soci" id="valor">
-    <div><dt>{% translate "Vigent" %}</dt><dd>{{ row.current }}</dd></div>
+    <div><dt>{% translate "Vigent" %}</dt><dd>{{ row.current|linebreaksbr }}</dd></div>
     {% if row.scheduled %}<div><dt>{% translate "Programat" %}</dt><dd>{% blocktranslate with value=row.scheduled date=row.scheduled_from|date:"d/m/Y" %}{{ value }} des del {{ date }}{% endblocktranslate %}</dd></div>{% endif %}
-    <div><dt>{% translate "Inicial" %}</dt><dd>{{ row.initial }}</dd></div>
+    <div><dt>{% translate "Inicial" %}</dt><dd>{{ row.initial|linebreaksbr }}</dd></div>
     <div><dt>{% translate "Rang" %}</dt><dd>{{ row.range }}</dd></div>
   </dl>
   {% if row.editable %}
@@ -62,8 +62,8 @@
             <tr>
               <th scope="row" class="cel-nom">{{ version.changed_at|date:"d/m/Y H:i" }}</th>
               <td data-etiqueta="{% translate 'Qui' %}"><span class="codi">{{ version.changed_by.get_username }}</span></td>
-              <td{% if is_text %} class="text-llarg"{% endif %} data-etiqueta="{% translate 'Anterior' %}">{% if is_text %}{{ previous|linebreaksbr|default:per_defecte }}{% else %}{{ previous }}{% endif %}</td>
-              <td{% if is_text %} class="text-llarg"{% endif %} data-etiqueta="{% translate 'Nou' %}">{% if is_text %}{{ value|linebreaksbr|default:per_defecte }}{% else %}{{ value }}{% endif %}</td>
+              <td{% if is_text %} class="text-llarg"{% endif %} data-etiqueta="{% translate 'Anterior' %}">{% if is_text %}{{ previous|linebreaksbr|default:per_defecte }}{% else %}{{ previous|linebreaksbr }}{% endif %}</td>
+              <td{% if is_text %} class="text-llarg"{% endif %} data-etiqueta="{% translate 'Nou' %}">{% if is_text %}{{ value|linebreaksbr|default:per_defecte }}{% else %}{{ value|linebreaksbr }}{% endif %}</td>
               <td data-etiqueta="{% translate 'En vigor des de' %}">{{ version.effective_from|date:"d/m/Y"|default:"—" }}</td>
               <td{% if version.note|length > 30 %} class="text-llarg"{% endif %} data-etiqueta="{% translate 'Nota' %}">{{ version.note|default:"—" }}</td>
             </tr>

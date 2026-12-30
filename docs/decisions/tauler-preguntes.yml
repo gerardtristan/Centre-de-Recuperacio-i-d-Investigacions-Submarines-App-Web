@@ -204,6 +204,15 @@ opcions:
       És el que ja veu a la pantalla de pagaments: la cerca no li ensenyaria res de nou. Demana canviar una frase de la
       regla RN-M01-110.
     data: 2026-12-30
+  P-1377:
+    opcions:
+      A: "Com ara: pel número, qui veu les llicències amb els seus camps; pel nom, només qui veu també els socis."
+      B: "Pel número i pel nom, qui veu les llicències, com al llistat."
+    recomanada: B
+    perque: >-
+      El llistat de llicències ja ensenya el nom a qui el pot obrir. Amb la A, el responsable de cursos i el
+      President hi troben una llicència pel número, però no pel nom.
+    data: 2026-12-30
 
 noves:
   P-444:

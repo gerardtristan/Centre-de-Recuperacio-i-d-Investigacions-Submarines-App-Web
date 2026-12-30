@@ -5,12 +5,14 @@
   la llista de participants, que és el que el compte pot obrir.
 - **Participants:** amb AC8, les mateixes persones i el mateix abast que aquella llista. És com
   l'instructor troba els seus alumnes, i ningú més. Qui té els llistats de socis i de no socis ja hi
-  troba tothom: no se li repeteixen."""
+  troba tothom: no se li repeteixen.
+- **Llocs de sortida (part c):** pel nom, amb AC21, com a la seva pantalla."""
 
 import datetime
 
 from django.db.models import Q
 from django.urls import reverse
+from django.utils.translation import gettext as _now
 from django.utils.translation import gettext_lazy as _
 
 from apps.core import page_titles, search
@@ -21,11 +23,12 @@ from apps.core.permissions import has_perm
 from apps.members.permissions import P4, P24, READ
 
 from . import reports
-from .models import Activity, Enrolment
-from .permissions import MANAGE, PARTICIPANTS, taught_by
+from .models import Activity, Enrolment, Place
+from .permissions import MANAGE, PARTICIPANTS, PLACES_VIEW, taught_by
 
 SEARCHED = ("title", "place__name", "place_text")
 DETAIL, LIST = "administration:activity_detail", "administration:activity_participants"
+PLACE, PLACES = "administration:place_detail", "administration:places"
 HIDDEN = (Activity.Status.DRAFT, Activity.Status.CANCELLED)
 
 
@@ -94,6 +97,22 @@ def find_participants(account, permissions, words, limit):
     ]
 
 
+def find_places(account, permissions, words, limit):
+    rows = Place.objects.filter(matches(words.text, "name")).order_by("-active", "name")
+    return [
+        search.Result(
+            place.name,
+            reverse(PLACE, args=[place.pk]),
+            "" if place.active else _now("Desactivat"),
+        )
+        for place in rows[:limit]
+    ]
+
+
+def _place_title(account, permissions, pk):
+    return Place.objects.filter(pk=pk).values_list("name", flat=True).first()
+
+
 def _title(account, permissions, pk):
     return Activity.objects.filter(pk=pk).values_list("title", flat=True).first()
 
@@ -127,5 +146,18 @@ def register() -> None:
             find=find_participants,
         )
     )
+    places = (((PLACES_VIEW, READ),),)
+    search.register(
+        search.Source(
+            key="places",
+            label=_("Llocs de sortida"),
+            icon="map-pin",
+            order=43,
+            needs=places,
+            find=find_places,
+            more=PLACES,
+        )
+    )
+    page_titles.register(PLACE, places, _place_title, "map-pin")
     page_titles.register(DETAIL, (manage,), _title, "calendar-days")
     page_titles.register(LIST, (participants,), _list_title, "calendar-days")

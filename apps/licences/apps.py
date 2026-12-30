@@ -52,3 +52,7 @@ class LicencesConfig(AppConfig):
 
         texts.register_emails(email_texts.EMAILS)
         texts.register_help(email_texts.HELP)  # ENC-172
+
+        from . import search  # ENC-153
+
+        search.register()

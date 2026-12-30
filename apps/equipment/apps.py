@@ -121,3 +121,7 @@ class EquipmentConfig(AppConfig):
         from . import email_texts
 
         texts.register_emails(email_texts.EMAILS)
+
+        from . import search  # ENC-153
+
+        search.register()

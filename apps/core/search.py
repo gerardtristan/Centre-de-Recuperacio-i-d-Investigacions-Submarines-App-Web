@@ -20,7 +20,7 @@ from dataclasses import dataclass, replace
 from difflib import SequenceMatcher
 
 from django.contrib.postgres.search import TrigramStrictWordSimilarity
-from django.core.exceptions import ImproperlyConfigured
+from django.core.exceptions import ImproperlyConfigured, ValidationError
 from django.db.models import F, Func, Q, TextField, Value
 from django.db.models.functions import Replace
 from django.db.models.lookups import Contains
@@ -36,6 +36,7 @@ from .permission_catalog import CATALOG
 MIN_LETTERS = 2
 MAX_LENGTH = 100
 PER_GROUP = "core.search_results_per_group"  # VC-90
+SYNONYMS = "core.search_synonyms"  # VC-91
 # «Gracia» i «Garcia» només tenen 0,27 de semblança (pg_trgm), menys que «Gracia» i «Grau» (0,33).
 # Per això la base de dades en tria els candidats i `closeness` decideix, lletra per lletra.
 SIMILAR = 0.2
@@ -205,15 +206,51 @@ def _by_name(results, words, limit):
     return sorted(results, key=lambda result: not found_in(words, result.title))[:limit]
 
 
-def _find_screens(account, permissions, words, limit):
+def _synonyms(text) -> list[tuple]:
+    """Les línies «paraula = nom de la pantalla»: `(número, paraula, pantalla)`."""
+    lines = [
+        (n, *line.partition("=")) for n, line in enumerate(text.splitlines(), 1) if line.strip()
+    ]
+    return [(n, word.strip(), screen.strip()) for n, word, _equals, screen in lines]
+
+
+def check_synonyms(text) -> None:
+    """Una paraula per línia, una sola vegada, i una pantalla del menú."""
     from apps.accounts import navigation
+
+    names = {fold(label) for _name, label, _children in navigation.ENTRIES}
+    seen, errors = set(), []
+    for number, word, screen in _synonyms(text):
+        error = ""
+        if len(words_of(word)) != 1 or len(word) < MIN_LETTERS or not screen:
+            error = _("escriu una paraula, un igual i el nom de la pantalla: cobrar = Pagaments.")
+        elif fold(word) in seen:
+            error = _("«%(word)s» ja hi és.") % {"word": word}
+        elif fold(screen) not in names:
+            error = _(
+                "cap pantalla del menú no es diu «%(name)s». Escriu el nom com surt a la cerca."
+            ) % {"name": screen}
+        if error:
+            errors.append(_("Línia %(n)s: %(error)s") % {"n": number, "error": error})
+        seen.add(fold(word))
+    if errors:
+        raise ValidationError(errors)
+
+
+def _find_screens(account, permissions, words, limit):
+    """Pel nom, el lloc del menú o un sinònim, que no obre res: `screens` ja mira el permís."""
+    from apps.accounts import navigation
+
+    synonyms = {}
+    for _number, word, screen in _synonyms(business_settings.get(SYNONYMS)):
+        synonyms.setdefault(fold(screen), []).append(word)
 
     screens = navigation.screens(account, permissions)
     return _by_name(
         [
             Result(str(s.label), s.url, s.place, s.icon)
             for s in screens
-            if found_in(words, s.label, s.place)
+            if found_in(words, s.label, s.place, *synonyms.get(fold(s.label), ()))
         ],
         words,
         limit,
@@ -250,6 +287,8 @@ def _find_settings(account, permissions, words, limit):
 
 def register_base() -> None:
     from apps.accounts import navigation
+
+    business_settings.register_check(SYNONYMS, check_synonyms)
 
     register(
         Source(

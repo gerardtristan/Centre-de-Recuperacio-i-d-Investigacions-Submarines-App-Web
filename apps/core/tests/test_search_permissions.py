@@ -33,9 +33,12 @@ from apps.core.models import (
     Setting,
 )
 from apps.core.tests.test_guest_links import admin_client
+from apps.equipment.models import DiveCentre, EquipmentItem, EquipmentType
+from apps.licences.models import Licence, LicenceType
 from apps.members.models import Member, MembershipType
 from apps.payments.tests.test_payments_list import SYSTEM, fee, in_progress
 from apps.treasury.models import CostCentre, Movement, TreasuryAccount
+from apps.website.models import FaqEntry, FaqTopic, Page
 
 pytestmark = pytest.mark.django_db
 R = Role.Code
@@ -53,6 +56,13 @@ CASES = {
     "payments": ("quota inventada", "payments.view", "members.list"),
     "charges": ("carrec inventat", "payments.view", "members.list"),
     "movements": ("arqueig", "treasury.view"),
+    "licences": ("inventada", "licences.list", "members.list"),
+    "equipment_items": ("prova-7", "equipment.inventory.manage"),
+    "equipment_types": ("neopre", "equipment.centres.manage"),
+    "dive_centres": ("centre inventat", "equipment.centres.manage"),
+    "places": ("medes", "activities.places.view"),
+    "website_pages": ("pagina inventada", "website.pages"),
+    "website_help": ("pregunta inventada", "website.help"),
 }
 
 
@@ -81,7 +91,8 @@ def member(make_person):
 
 @pytest.fixture
 def world(member, make_person):
-    """El que troben els casos: una sòcia, un no soci inscrit a una sortida, i diners."""
+    """El que troben els casos: una sòcia, un no soci inscrit a una sortida, diners, una
+    llicència, material i la web."""
     guest = make_person(
         "Pol", "Inventat", contact_email="pol.correu@example.org", phone="+34600333444",
         landline="93 555 66 77", id_document_type="passport", id_document_number="PROVA0099",
@@ -105,9 +116,27 @@ def world(member, make_person):
         concept="Ajust d'arqueig", department=centre.department, cost_centre=centre,
         reason="Prova",
     )  # fmt: skip
+    kind = LicenceType.objects.create(
+        name="Anual inventada", category="amateur", validity_rule="calendar_year"
+    )
+    licence = Licence.objects.create(
+        person=member.person, licence_type=kind, validity_rule=kind.validity_rule, origin="club",
+        status="active", federation_number="FED-9001", starts_on=date(2026, 1, 1),
+        expires_on=date(2026, 12, 31), price_kind="member", price_cents=9000,
+    )  # fmt: skip
+    item = EquipmentItem.objects.create(
+        code="PROVA-7", type=EquipmentType.objects.get(name="Neoprè")
+    )
+    dive_centre = DiveCentre.objects.create(name="Centre Inventat")
+    page = Page.objects.create(title="Pàgina inventada", slug="pagina-inventada")
+    question = FaqEntry.objects.create(
+        topic=FaqTopic.objects.create(name="Tema inventat"), question="Pregunta inventada?",
+        answer="Resposta.",
+    )  # fmt: skip
     return SimpleNamespace(
         member=member, guest=guest, outing=outing, enrolment=enrolment, attempt=attempt,
-        charge=charge, movement=movement,
+        charge=charge, movement=movement, licence=licence, item=item, dive_centre=dive_centre,
+        page=page, question=question,
     )  # fmt: skip
 
 

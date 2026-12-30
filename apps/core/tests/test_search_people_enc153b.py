@@ -22,6 +22,8 @@ from apps.core.tests.test_search_permissions import (  # noqa: F401 (fixtures)
     results,
     world,
 )
+from apps.equipment.models import EquipmentItem
+from apps.licences.models import Licence
 from apps.members.models import Member, MemberRequest, MembershipType
 from apps.payments.tests.test_payments_list import fee, in_progress
 
@@ -229,6 +231,10 @@ def test_the_number_of_queries_does_not_grow_with_the_rows(make_admin, world, ma
             fee(person, f"Altra repetida {number}")
             make_person("Repetida", f"Convidada {number}")
             Activity.objects.create(**outing_data(world.outing.place, title=f"Repetida {number}"))
+            licence = Licence.objects.get(pk=world.licence.pk)
+            licence.pk, licence.person, licence.federation_number = None, person, str(number)
+            licence.save()
+            EquipmentItem.objects.create(code=f"REPETIDA-{number}", type=world.item.type)
 
     def queries():
         with CaptureQueriesContext(connection) as captured:

@@ -25,9 +25,9 @@
         {% for row in rows %}
           <tr>
             <th scope="row" class="cel-nom">{{ row.label }}</th>
-            <td data-etiqueta="{% translate 'Vigent' %}"><strong>{{ row.current|default:"—" }}</strong></td>
+            <td data-etiqueta="{% translate 'Vigent' %}"><strong>{{ row.current|default:"—"|linebreaksbr }}</strong></td>
             <td data-etiqueta="{% translate 'Programat' %}"{% if not row.scheduled %} class="cel-buida"{% endif %}>{% if row.scheduled %}{% blocktranslate with value=row.scheduled date=row.scheduled_from|date:"d/m/Y" %}{{ value }} des del {{ date }}{% endblocktranslate %}{% else %}—{% endif %}</td>
-            <td data-etiqueta="{% translate 'Inicial' %}"{% if not row.initial %} class="cel-buida"{% endif %}>{{ row.initial|default:"—" }}</td>
+            <td data-etiqueta="{% translate 'Inicial' %}"{% if not row.initial %} class="cel-buida"{% endif %}>{{ row.initial|default:"—"|linebreaksbr }}</td>
             <td data-etiqueta="{% translate 'Rang' %}">{{ row.range }}</td>
             <td class="cel-accions"><a href="{% url 'administration:setting_detail' section row.setting.key %}">{% if row.editable %}<span class="visualment-amagat">{% blocktranslate with label=row.label %}Canvia: {{ label }}{% endblocktranslate %}</span><span aria-hidden="true">{% translate "Canvia" %}</span>{% else %}<span class="visualment-amagat">{% blocktranslate with label=row.label %}Historial: {{ label }}{% endblocktranslate %}</span><span aria-hidden="true">{% translate "Historial" %}</span>{% endif %}</a></td>
           </tr>
