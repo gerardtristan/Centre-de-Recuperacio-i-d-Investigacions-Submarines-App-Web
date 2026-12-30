@@ -86,6 +86,16 @@ urlpatterns = [
     path("web/fotos/<str:ref>/", photo_views.photo_view, name="website_photo"),
     # ENC-178: la biblioteca de fotos (WP3; triar-ne, també qui edita).
     path("web/biblioteca/", photos_views.library_view, name="website_library"),
+    path("web/biblioteca/nova/", photos_views.add_view, name="website_library_add"),
+    path("web/biblioteca/<uuid:key>/", photos_views.photo_view, name="website_library_photo"),
+    path(
+        "web/biblioteca/carpetes/nova/", photos_views.folder_view, name="website_library_folder_add"
+    ),
+    path(
+        "web/biblioteca/carpetes/<int:pk>/",
+        photos_views.folder_view,
+        name="website_library_folder",
+    ),
     # T-M07-29 (WP1): activitats destacades.
     path("web/destacades/", featured_views.featured_view, name="website_featured"),
     path("web/destacades/afegeix/", featured_views.featured_add_view, name="website_featured_add"),

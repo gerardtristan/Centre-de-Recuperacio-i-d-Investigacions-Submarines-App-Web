@@ -6,15 +6,17 @@ es poden publicar.
 web: ho fan, cada cop, `MediaAsset.publishable` i les funcions de `media`."""
 
 from django.contrib.postgres.aggregates import StringAgg
+from django.db import transaction
 from django.http import Http404
 from django.utils.translation import gettext as _
 
 from apps.activities.permissions import MANAGE
+from apps.core import audit
 from apps.core.listing import matches
 from apps.core.permissions import has_perm
 
 from . import media, news, pages
-from .models import MediaAsset
+from .models import MediaAsset, MediaFolder, MediaTag
 
 PICKERS = (pages.PERMISSION, news.PERMISSION, MANAGE)  # WP1a, WP2 i AC7: trien, res més
 
@@ -66,3 +68,45 @@ def people_text(photo) -> str:
     else:
         yes, no = _("Persones, amb consentiment"), _("Persones, sense consentiment")
     return yes if photo.people_consent else no
+
+
+@transaction.atomic
+def add(uploaded, *, actor, tags=(), **details) -> MediaAsset:
+    asset = media.upload(uploaded, actor=actor, **details)
+    _set_tags(asset, tags)
+    return asset
+
+
+@transaction.atomic
+def save(asset: MediaAsset, *, actor, tags=(), **details) -> MediaAsset:
+    """Canvia les dades. Un altre autor deixa de ser la persona de la plataforma d'abans (P-849)."""
+    if details.get("author", asset.author) != asset.author:
+        details["author_person"] = None
+    asset = media.update_details(asset, actor=actor, **details)
+    _set_tags(asset, tags)
+    return asset
+
+
+def _set_tags(asset, names) -> None:
+    asset.tags.set(
+        MediaTag.objects.get_or_create(name__iexact=name, defaults={"name": name})[0]
+        for name in names
+    )
+
+
+def save_folder(folder: MediaFolder | None, name: str, *, actor) -> MediaFolder:
+    media.require(actor)
+    folder = folder or MediaFolder()
+    folder.name = " ".join(name.split())
+    folder.full_clean()
+    folder.save()
+    return folder
+
+
+@transaction.atomic
+def delete_folder(folder: MediaFolder, *, actor) -> None:
+    """Les fotos es queden a la biblioteca, sense carpeta, i a les pàgines on surten."""
+    media.require(actor)
+    audit.record(media.ACTION_CHANGED, actor=actor, target=folder, field="name", old=folder.name,
+                 details={"photos": folder.photos.count()})  # fmt: skip
+    folder.delete()

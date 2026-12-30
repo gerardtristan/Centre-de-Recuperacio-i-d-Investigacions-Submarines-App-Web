@@ -1,0 +1,36 @@
+{% extends "base_admin.html" %}
+{% load i18n static %}
+{# ENC-178 (RN-M07-29): una foto de la biblioteca. Canviar-la, només amb WP3 (`form`); el servidor ho torna a comprovar. #}
+{% block title %}{{ photo.alt_text }} · C.R.I.S.{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/fototeca.css' %}">{% endblock %}
+{% block content %}
+  <header class="capcalera-pagina">
+    <p class="etiqueta-seccio"><a href="{% url 'administration:website_library' %}">{% translate "Fotos" %}</a></p>
+    <h1>{{ photo.alt_text }}</h1>
+  </header>
+  {% include "website/admin/_library_messages.html" %}
+  <section class="targeta" aria-labelledby="titol-foto">
+    <h2 id="titol-foto">{% translate "La foto" %}</h2>
+    <span class="fototeca-imatge"><img src="{% url 'administration:website_photo' photo.key %}?w=960" alt="{{ photo.alt_text }}"></span>
+    <dl class="dades-soci">
+      <div><dt>{% translate "Web" %}</dt><dd>{% include "website/admin/_library_state.html" with ok=photo.publishable %}</dd></div>
+      <div><dt>{% translate "Persones" %}</dt><dd>{{ people }}</dd></div>
+      <div><dt>{% translate "Autor" %}</dt><dd>{{ photo.author|default:"—" }}</dd></div>
+      <div><dt>{% translate "Permís d'ús" %}</dt><dd>{{ photo.licence_note|default:"—" }}</dd></div>
+      <div><dt>{% translate "Carpeta" %}</dt><dd>{{ photo.folder|default:"—" }}</dd></div>
+      <div><dt>{% translate "Etiquetes" %}</dt><dd>{{ photo.tags.all|join:", "|default:"—" }}</dd></div>
+    </dl>
+  </section>
+  {% if form %}
+    <section class="targeta" aria-labelledby="titol-dades">
+      <h2 id="titol-dades">{% translate "Dades de la foto" %}</h2>
+      <form class="formulari" method="post" action="{% url 'administration:website_library_photo' photo.key %}" novalidate>
+        {% csrf_token %}
+        {% include "_errata.html" %}
+        <p>{% translate "Si treus el consentiment, la foto deixa de veure's a la web de seguida." %}</p>
+        {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+        <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa" %}</button></div>
+      </form>
+    </section>
+  {% endif %}
+{% endblock %}

@@ -1,0 +1,84 @@
+"""La biblioteca de fotos al navegador (ENC-178; RN-M07-29), sense JavaScript propi: pujar,
+cercar i canviar una foto. Sense entrada de menú (DISSENY):
+s'hi va per l'adreça. A 1280, 390 i 320 px. Dades i imatges inventades."""
+
+import io
+
+import pytest
+from django.urls import reverse
+from PIL import Image
+from playwright.sync_api import expect
+
+from apps.website import media
+
+from .conftest import login_admin, make_admin
+
+pytestmark = pytest.mark.e2e
+
+
+def picture(colour) -> bytes:
+    out = io.BytesIO()
+    Image.new("RGB", (640, 480), colour).save(out, "JPEG")
+    return out.getvalue()
+
+
+@pytest.fixture
+def admin(page, live_server, transactional_db):
+    account = make_admin("comunicacio.fotos", "administrator")
+    login_admin(page, live_server.url, account.login)
+    return account
+
+
+@pytest.fixture
+def shot(page, review):
+    """La captura, quan les fotos ja s'han carregat."""
+
+    def take(name):
+        page.evaluate("for (const i of document.images) i.loading = 'eager'")
+        page.wait_for_function("[...document.images].every(i => i.complete && i.naturalWidth)")
+        review(name)
+
+    return take
+
+
+def opened(page, live_server, name="website_library", *args):
+    page.goto(live_server.url + reverse(f"administration:{name}", args=args))
+
+
+def photo(admin, alt_text, colour, **details):
+    data = {"author": "Autora Inventada", "licence_note": "Cedida al club", **details}
+    return media.store_image(picture(colour), actor=admin, alt_text=alt_text,
+                             shows_people=data.pop("shows_people", False), **data)  # fmt: skip
+
+
+def test_upload_find_and_change_a_photo(page, live_server, admin, shot):
+    opened(page, live_server)
+    expect(page.get_by_text("Encara no hi ha cap foto.")).to_be_visible()
+    page.get_by_role("link", name="Carpeta nova").click()
+    page.get_by_label("Nom de la carpeta").fill("Medes 2026")
+    shot("carpeta-nova")
+    page.get_by_role("button", name="Desa la carpeta").click()
+    page.get_by_role("link", name="Puja una foto").click()
+    shot("puja-una-foto")
+    page.get_by_label("Foto", exact=True).set_input_files(
+        {"name": "barca.jpg", "mimeType": "image/jpeg", "buffer": picture((20, 90, 140))}
+    )
+    page.get_by_label("Text alternatiu").fill("Una barca blava")
+    page.get_by_role("group", name="S'hi veuen persones?").get_by_label("No").check()
+    page.get_by_label("Carpeta").select_option(label="Medes 2026")
+    page.get_by_label("Etiquetes").fill("estiu, barca")
+    page.get_by_role("button", name="Desa la foto").click()
+    expect(page.get_by_text("Foto desada a la biblioteca.")).to_be_visible()
+    expect(page.get_by_text("No es pot publicar")).to_be_visible()  # hi falta el permís d'ús
+    page.get_by_label("Permís d'ús").fill("Cedida al club")
+    page.get_by_role("button", name="Desa", exact=True).click()
+    expect(page.locator(".estat-ok")).to_have_text("✓ Es pot publicar")
+    shot("fitxa-de-la-foto")
+
+    photo(admin, "Un grup al port", (150, 90, 40), shows_people=True)
+    opened(page, live_server)
+    page.get_by_label("Cerca una foto").fill("ESTIU")
+    page.get_by_role("button", name="Filtra").click()
+    expect(page.locator("#llistat-resum")).to_have_text("1 foto")
+    assert "estiu" not in page.url.lower()
+    shot("biblioteca-cercada")
