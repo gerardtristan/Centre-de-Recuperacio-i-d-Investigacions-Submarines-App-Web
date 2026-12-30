@@ -26,8 +26,12 @@ def test_a_member_saves_an_activity(page, live_server, transactional_db, review)
 
     log_in(page, live_server, account)
     page.goto(f"{live_server.url}{reverse('activities:public_detail', args=[outing.pk])}")
-    page.get_by_role("button", name=re.compile("^Guarda.*a les illes")).click()
+    page.evaluate("window.seguim = true")
+    page.get_by_role("button", name=re.compile("^Guarda.*a les illes")).focus()
+    page.keyboard.press("Enter")
     expect(page.get_by_role("button", name="Treu-la de les guardades")).to_be_visible()
+    expect(page.locator(".guarda-cinta").first).to_have_css("height", "32px")  # la cinta es queda
+    assert page.evaluate("window.seguim")  # sense recarregar
     review("guardades-fitxa")
     page.goto(f"{live_server.url}{reverse('activities:public_list')}")
     expect(page.get_by_role("button", name="Treu-la de les guardades")).to_be_visible()
@@ -40,3 +44,25 @@ def test_a_member_saves_an_activity(page, live_server, transactional_db, review)
     review("guardades-llista")
     page.get_by_role("button", name=re.compile("^Treu-la.*a les illes")).click()
     expect(page.get_by_role("heading", name="Sortida inventada a les illes")).to_have_count(0)
+
+
+def test_without_an_account_the_browser_remembers_and_hands_them_over(
+    page, live_server, transactional_db, review
+):
+    manager = make_admin("cursos.prova", "courses_manager")
+    an_open_outing(manager, title="Sortida inventada a les illes")
+    account = a_member("Sòcia")
+
+    page.goto(f"{live_server.url}{reverse('activities:public_list')}")
+    offer = page.locator("[data-guardades-oferta]")
+    expect(offer).to_be_hidden()
+    page.get_by_role("button", name=re.compile("^Guarda.*a les illes")).click()
+    expect(offer.get_by_role("link", name="Crea el compte")).to_be_visible()
+    review("guardades-sense-compte")
+    page.reload()
+    expect(page.get_by_role("button", name="Treu-la de les guardades")).to_be_visible()
+
+    log_in(page, live_server, account)
+    page.wait_for_function("() => !localStorage.getItem('cris-guardades')")
+    page.goto(f"{live_server.url}{reverse('activities:saved')}")
+    expect(page.get_by_role("heading", name="Sortida inventada a les illes")).to_be_visible()

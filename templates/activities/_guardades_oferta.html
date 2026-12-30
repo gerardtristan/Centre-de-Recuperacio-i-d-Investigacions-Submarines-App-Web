@@ -1,0 +1,7 @@
+{% load i18n website_nav %}
+{# ENC-167: sense compte, les guardades són només d'aquest navegador; s'ofereix el compte i, amb `amb_butlleti`, el butlletí (al catàleg amb activitats no s'enllaça: L-M02-09). Surt (guardar.js) quan n'hi ha alguna. #}
+{% newsletter_enabled as butlleti_ences %}
+<aside class="targeta guarda-oferta" data-guardades-oferta hidden aria-label="{% translate 'Les teves guardades' %}">
+  <p>{% translate "Les activitats que guardes es recorden només en aquest navegador." %} {% if amb_butlleti and butlleti_ences %}{% translate "Crea el compte per tenir-les a tot arreu, o rep el butlletí per saber quan n'obrim de noves." %}{% else %}{% translate "Crea el compte per tenir-les a tot arreu." %}{% endif %}</p>
+  <p class="accions"><a class="boto boto-petit" href="{% url 'accounts:signup' %}">{% translate "Crea el compte" %}</a>{% if amb_butlleti and butlleti_ences %} <a class="boto boto-petit boto-text" href="{% url 'website:newsletter' %}">{% translate "Rep el butlletí" %}</a>{% endif %}</p>
+</aside>

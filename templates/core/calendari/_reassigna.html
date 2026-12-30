@@ -1,7 +1,7 @@
 {% load i18n %}{# ENC-165 (b), Reasigna (design-system §6.44). `reassigna`: {accio_url, cancel_url, falta (nom o buit), error (text o buit), avisats (text: a qui s'avisarà), sessions: [{id, hora, data (date), titol, actual (text), versio, propostes: [{id, nom}], proposat (id o res), motiu (per què no hi ha ningú)}]}. Envia per a cada sessió `sessio`, `versio-<id>` i `instructor-<id>` (buit: sense canvis). Res no canvia fins a «Confirma els canvis»; el servidor torna a comprovar cada tria i la versió, i si algú ha canviat la sessió no la trepitja i ho diu a `error`. Cal reasigna.css. #}
 <div class="reasigna">
   {% if reassigna.error %}<p class="avis avis-error" role="alert">{{ reassigna.error }}</p>{% endif %}
-  <form class="formulari reasigna-cols" method="post" action="{{ reassigna.accio_url }}">
+  <form class="formulari reasigna-cols" method="post" action="{{ reassigna.accio_url }}"{% if form_id %} id="{{ form_id }}"{% endif %}>
     {% csrf_token %}
     <div class="reasigna-agenda" role="region" tabindex="0" aria-label="{% translate 'Sessions per repartir' %}">
       <table class="taula">
@@ -41,7 +41,7 @@
       <p class="ajuda">{% translate "Res no canvia fins que confirmes. Només surten instructors lliures que compleixen els requisits." %}</p>
       <div class="accions">
         {# Només si alguna sessió té algú lliure; `ifchanged` el pinta una sola vegada #}
-        {% for s in reassigna.sessions %}{% if s.propostes %}{% ifchanged %}<button type="submit" class="boto boto-principal">{% translate "Confirma els canvis" %}</button>{% endifchanged %}{% endif %}{% endfor %}
+        {% for s in reassigna.sessions %}{% if s.propostes %}{% ifchanged %}<button type="submit" class="boto boto-principal">{% if etiqueta_confirma %}{{ etiqueta_confirma }}{% else %}{% translate "Confirma els canvis" %}{% endif %}</button>{% endifchanged %}{% endif %}{% endfor %}
         <a class="boto" href="{{ reassigna.cancel_url }}">{% translate "Cancel·la" %}</a>
       </div>
     </div>
