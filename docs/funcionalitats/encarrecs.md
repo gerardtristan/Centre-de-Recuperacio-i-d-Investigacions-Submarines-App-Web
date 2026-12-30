@@ -187,7 +187,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-175](../plans/millores-2026-12/lot-h.md#enc-175) | DISSENY i PILOT | Millora | Dues pantalles de costat | l'ENC-156 | — |
 | [ENC-176](../plans/millores-2026-12/lot-j.md#enc-176) | PILOT i DISSENY | Millora | El mapa de la web | l'ENC-158 | fet a la #1341 i la #1342; pantalla, a la #1349 |
 | [ENC-177](../plans/millores-2026-12/lot-j.md#enc-177) | DISSENY i PILOT | Millora | Aspecte de tota la pàgina i vista per amplades | l'ENC-158 | fet a la #1322 i la #1330 |
-| [ENC-178](../plans/millores-2026-12/lot-j.md#enc-178) | PILOT i DISSENY | Millora | La biblioteca de fotos del club | l'ENC-161 | en part: el servidor i unes pantalles senzilles, de la #1331 a la #1335 |
+| [ENC-178](../plans/millores-2026-12/lot-j.md#enc-178) | PILOT i DISSENY | Millora | La biblioteca de fotos del club | l'ENC-161 | fet de la #1331 a la #1335; pantalla, a la #1351 |
 | [ENC-179](#enc-179) | PILOT | Important | Les respostes del 28/12/2026 i nou mancances del lot del 24/12/2026 | — (decisió 137) | fet: (a), a la #1228; (b), a la #1227; (c), a la #1223 |
 | [ENC-180](#enc-180) | PILOT | Important | Les respostes del 30/12/2026 i «Ho porto tot», abans de l'onada 6 | — (decisió 140) | (a) fet a la #1291; (b) fet a la #1294; (c) fet a la #1300 i la #1301; (d) fet a la #1293; (e) fet a la #1295 |
 | [ENC-181](#enc-181) | PILOT | Important | Les set respostes del 30/12/2026 a la tarda, abans de l'onada 7 | — (decisió 141) | fet a la #1313 |
