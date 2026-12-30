@@ -1170,6 +1170,7 @@ MAP = {
         "templates/payments/refund_decision.html",
         "templates/payments/_motiu_devolucio.html",
     ),
+    "test_marcs_enc175.py": ("apps/accounts/frames.py", "apps/accounts/navigation.py"),
     "test_menu_avisos_dx343.py": (
         "apps/accounts/navigation.py",
         "apps/members/navigation.py",
