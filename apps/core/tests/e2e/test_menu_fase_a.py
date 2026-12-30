@@ -82,6 +82,7 @@ def test_money_is_in_three_groups_without_prefixes(page, live_server, transactio
     assert menu["Cobraments"] == [
         "Quotes i impagats",
         "Pagaments",
+        "Pendents per antiguitat",  # ENC-166
         "Pagaments de persones sense compte",  # ENC-140
         "Devolucions",  # ENC-002
         "Remeses i retornats",  # T-DX-332: dues pestanyes
@@ -100,6 +101,7 @@ def test_money_is_in_three_groups_without_prefixes(page, live_server, transactio
         "Factura manual",  # ENC-009 f; DISSENY (#934): amb la facturació encesa
         "Hores de voluntariat",  # ENC-009 e
         "Informe per departament",  # ENC-009 d
+        "Finances per àmbit",  # ENC-166
         "Proveïdors i categories",  # ENC-009 a
         "Tancament de períodes",
         "Convocatòries d'ajut",  # T-DX-329
