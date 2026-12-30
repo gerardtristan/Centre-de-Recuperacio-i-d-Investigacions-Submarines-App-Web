@@ -123,7 +123,39 @@
   if (page) window.setInterval(retry, Number(page.getAttribute("data-interval")));
   window.addEventListener("online", retry);
   window.addEventListener("beforeunload", function (event) {
-    if (dirty || pending || waiting) { event.preventDefault(); event.returnValue = ""; }
+    if (dirty || pending || waiting || Object.keys(chosen).length) { event.preventDefault(); event.returnValue = ""; }
+  });
+
+  // Aspecte de tota la pàgina (ENC-177): es veu de seguida a la vista prèvia i es desa al cap d'un
+  // moment (amb les fletxes es passa per unes quantes opcions). `chosen`: el que encara no s'ha enviat.
+  var LOOK = { accent: "pagina-accent-", font_pair: "pagina-lletra-", corners: "pagina-cantons-" };
+  var chosen = {};
+  var lookTimer = null;
+  function paint() {
+    var look = document.querySelector("[data-aspecte]");
+    var root = preview && preview.contentDocument && preview.contentDocument.querySelector("[data-blocs]");
+    if (!look || !root) return;
+    Object.keys(LOOK).forEach(function (name) {
+      var value = chosen[name] || look.elements.namedItem(name).value;
+      Array.prototype.slice.call(root.classList).forEach(function (old) {
+        if (old.indexOf(LOOK[name]) === 0) root.classList.remove(old);
+      });
+      root.classList.add(LOOK[name] + value);
+    });
+  }
+  function sendLook() {
+    if (busy) { lookTimer = window.setTimeout(sendLook, 200); return; }
+    var look = document.querySelector("[data-aspecte]"); // el servidor pot haver-lo repintat
+    Object.keys(chosen).forEach(function (name) { look.elements.namedItem(name).value = chosen[name]; });
+    chosen = {};
+    look.requestSubmit();
+  }
+  document.addEventListener("change", function (event) {
+    if (!event.target.closest("[data-aspecte]")) return;
+    chosen[event.target.name] = event.target.value;
+    paint();
+    window.clearTimeout(lookTimer);
+    lookTimer = window.setTimeout(sendLook, 400);
   });
 
   // Obre els textos del bloc triat a la vista prèvia. Amb una acció en curs, no (vegeu `act`).
@@ -139,8 +171,9 @@
     });
     if (!busy) write();
   }
-  function wire() { // a cada càrrega de la vista prèvia: la marca i les dreceres
+  function wire() { // a cada càrrega de la vista prèvia: la marca, les dreceres i l'aspecte triat
     mark();
+    paint();
     if (preview && preview.contentDocument) preview.contentDocument.addEventListener("keydown", keys);
   }
   if (preview) preview.addEventListener("load", wire);
@@ -177,6 +210,7 @@
         else root.insertBefore(node, place);
       });
     }
+    paint();
     mark();
   }
 
