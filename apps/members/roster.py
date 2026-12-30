@@ -21,6 +21,7 @@ from datetime import date
 import xlsxwriter
 from django import forms
 from django.db.models import Prefetch, Q
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
 from apps.core import listing
@@ -57,6 +58,20 @@ def visibility_for(user, perms) -> Visibility:
         birth_date=full and has_perm(user, BIRTH_DATE, permissions=perms),
         fees=has_perm(user, FEES, permissions=perms),
     )
+
+
+def page_title(account, permissions, pk) -> str | None:
+    """El títol de la fitxa, amb el nom (ENC-153): qui té P4 en qualsevol abast ja l'hi veu. D'una
+    persona anonimitzada, només la referència (RN-M01-110)."""
+    member = Member.objects.select_related("person").filter(pk=pk).first()
+    if member is None or member.person.status == Person.Status.ANONYMISED:
+        return member and str(member.person)
+    if member.member_number is None:
+        return gettext("Soci sense número · %(name)s") % {"name": member.person}
+    return gettext("Soci %(number)04d · %(name)s") % {
+        "number": member.member_number,
+        "name": member.person,
+    }
 
 
 # --- Filtres (HU-M01-05) ------------------------------------------------------------------

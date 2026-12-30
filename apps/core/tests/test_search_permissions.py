@@ -1,12 +1,12 @@
 """ENC-153 (RN-M01-110; decisions 134 i 140): la prova que mana. Cada font de la cerca global, amb
 un compte sense permís: no en treu res i ni tan sols se li pregunta. Una font nova sense cas aquí
-fa fallar la prova. A part: qui hi entra, el límit i que el text no queda enlloc. Només dades
-inventades."""
+fa fallar la prova. A part: qui hi entra, el límit, les obertes fa poc i que el text no queda
+enlloc. Només dades inventades."""
 
 import importlib
 import logging
 from dataclasses import replace
-from datetime import timedelta
+from datetime import date, timedelta
 
 import pytest
 from django.apps import apps as django_apps
@@ -18,15 +18,17 @@ from django.urls import reverse
 
 from apps.accounts.models import EmailLinkRequest
 from apps.accounts.security import AREA_PERSONAL
-from apps.core import business_settings, permissions, search
+from apps.core import business_settings, page_titles, permissions, search
 from apps.core.models import (
     AuditEntry,
     PermissionMatrixVersion,
+    Person,
     Role,
     RolePermission,
     Setting,
 )
 from apps.core.tests.test_guest_links import admin_client
+from apps.members.models import Member, MembershipType
 
 pytestmark = pytest.mark.django_db
 R = Role.Code
@@ -215,6 +217,73 @@ def test_the_two_settings_are_for_the_administrator_and_the_migration_can_be_und
     assert state() == (0, 0, 0)
     migration.load(django_apps, None)
     assert state() == (2, 2, 1)
+
+
+# --- Obertes fa poc: només els títols que el compte pot veure ara ---------------------------------
+
+
+@pytest.fixture
+def member(make_person):
+    return Member.objects.create(
+        person=make_person("Aina", "Inventada"),
+        type=MembershipType.objects.get(code="full"),
+        member_number=42,
+        joined_on=date(2026, 1, 10),
+        status=Member.Status.ACTIVE,
+    )
+
+
+def recent(client, *paths):
+    response = client.post(URL, {"q": "", "recent": paths})
+    assert not response.context["searched"]
+    return [(r.title, r.url) for g in response.context["groups"] for r in g["results"]]
+
+
+def test_recent_pages_get_their_title_with_the_permission_of_now(make_admin, member):
+    ficha = reverse("administration:member_detail", args=[member.pk])
+    roster = reverse("administration:members_list")
+    give(R.SHOP_MANAGER, "members.list")
+    client = admin_client(make_admin(R.SHOP_MANAGER))
+    assert recent(client, ficha, roster) == [
+        ("Soci 0042 · Aina Inventada", ficha),
+        ("Llistat de socis", roster),
+    ]
+    give(R.SHOP_MANAGER, "treasury.view")  # ja no la pot obrir: desapareix sense dir-ho
+    assert recent(client, ficha, roster) == []
+
+
+def test_an_anonymised_member_is_only_the_reference(make_admin, member):
+    Person.objects.filter(pk=member.person_id).update(
+        status=Person.Status.ANONYMISED, anonymous_ref="A-0777"
+    )
+    client = admin_client(make_admin(R.ADMINISTRATOR))
+    url = reverse("administration:member_detail", args=[member.pk])
+    assert recent(client, url) == [("A-0777", url)]
+
+
+def test_only_paths_of_the_administration_and_ten_at_most(make_admin, member):
+    client = admin_client(make_admin(R.ADMINISTRATOR))
+    roster = reverse("administration:members_list")
+    outside = [
+        f"//example.org{roster}", f"https://example.org{roster}", f"http://testserver{roster}",
+        f"/\\example.org{roster}", "javascript:alert(1)", "", "x", f"{roster}?q=anna",
+        f"{roster}#x", reverse("members:card"), reverse("administration:logout"),
+        reverse("administration:member_detail", args=[10**30]),
+    ]  # fmt: skip
+    for path in outside:
+        assert recent(client, path) == [], path
+    assert len(recent(client, *[roster] * 15)) == 10
+
+
+def test_a_page_with_an_id_asks_its_permission_before_its_title(make_admin, monkeypatch):
+    asked = []
+    route = "administration:member_detail"
+    needs, _title, icon = page_titles._PAGES[route]
+    monkeypatch.setitem(
+        page_titles._PAGES, route, (needs, lambda *args, **kwargs: asked.append(args), icon)
+    )
+    recent(admin_client(make_admin()), reverse(route, args=[1]))
+    assert asked == []
 
 
 # --- El text no queda enlloc ----------------------------------------------------------------------

@@ -58,6 +58,15 @@ class MembersConfig(AppConfig):
 
         mail.register_recipient(recipients.email_for)
 
+        # ENC-153 i 155: el títol de la fitxa, per a les pantalles obertes, amb P4, com la fitxa.
+        from apps.core import page_titles
+
+        from . import roster
+
+        page_titles.register(
+            "administration:member_detail", (((roster.LIST, False),),), roster.page_title, "user"
+        )
+
         core_privacy.register(
             "socis",
             core_privacy.Module(

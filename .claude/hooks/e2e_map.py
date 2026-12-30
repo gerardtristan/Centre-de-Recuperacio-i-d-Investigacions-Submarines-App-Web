@@ -1451,6 +1451,14 @@ MAP = {
         "static/js/cerca-global.js",
         "static/css/cerca-global.css",
     ),
+    "test_cerca_global_vista_enc153.py": (
+        "apps/core/search.py",
+        "apps/core/page_titles.py",
+        "apps/core/views/search.py",
+        "apps/accounts/navigation.py",
+        "templates/core/_cerca_*.html",
+        "static/js/cerca-global.js",
+    ),
     "test_peces_llistat.py": (
         "apps/previews/screens/peces_llistat.py",
         "templates/previews/peces_llistat.html",
