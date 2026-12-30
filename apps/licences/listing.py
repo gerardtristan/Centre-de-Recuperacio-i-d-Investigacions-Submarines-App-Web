@@ -89,12 +89,11 @@ def orders(details: bool, today: datetime.date) -> dict:
 
 def found(
     actor, *, today=None, licence_type=None, category=None, status=None, expiring_within=None,
-    text="", by_name=True, dates=None,
+    text="", dates=None,
 ):  # fmt: skip
     """LC4; sense permís, «no trobat». Filtres: tipus, categoria, estat que es veu, venciment
     (`expiring_within` dies), dates de caducitat i text (titular i, amb C6, número federatiu; una
-    persona anonimitzada no es busca). Filtrar per categoria o caducitat demana C6. Sense `by_name`,
-    el text només es busca al número: a la cerca global, el nom demana P4 (RN-M01-110)."""
+    persona anonimitzada no es busca). Filtrar per categoria o caducitat demana C6."""
     perms = effective_permissions(actor)
     if not has_perm(actor, LIST_PERMISSION, permissions=perms):
         raise Http404
@@ -116,8 +115,7 @@ def found(
         between(dates or {}, "shown_expiry")
     )
     if text:
-        asked = (("full_name", by_name), ("federation_number", details))
-        fields = [name for name, allowed in asked if allowed]
+        fields = ["full_name", "federation_number"] if details else ["full_name"]
         licences = licences.alias(full_name=full_name("person__")).filter(
             matches(text, *fields), person__status=Person.Status.ACTIVE
         )

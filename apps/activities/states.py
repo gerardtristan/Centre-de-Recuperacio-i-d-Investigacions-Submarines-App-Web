@@ -35,6 +35,7 @@ al registre d'activitat amb l'estat anterior, el nou, qui l'ha fet i el motiu.
   de si la cua ha passat.
 
 **Senyal:** `mark_done` envia `extensions.activity_done` dins la mateixa transacció (T-M02-09).
+Tancar les inscripcions, a mà o pel rellotge, envia `extensions.registration_closed` (ENC-181).
 
 **Omplir les places no tanca les inscripcions** (decisió 103): l'activitat continua `open` i qui
 arriba després va a la llista d'espera. El sistema només tanca per la data límit.
@@ -128,6 +129,8 @@ def _apply(locked, target, *, actor, now, reason="", request=None) -> None:
         reason=reason,
         request=request,
     )
+    if target == S.REGISTRATION_CLOSED:
+        extensions.registration_closed.send(sender=Activity, activity=locked)
 
 
 def _refresh(activity, locked) -> Activity:

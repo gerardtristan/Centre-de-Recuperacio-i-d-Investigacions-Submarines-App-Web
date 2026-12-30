@@ -35,16 +35,17 @@
   </table>
   <table class="taula">
     <caption>{% translate "Documents del projecte" %}</caption>
-    <thead><tr><th scope="col">{% translate "Document" %}</th><th scope="col">{% translate "Data" %}</th><th scope="col">{% translate "Sortida" %}</th></tr></thead>
+    <thead><tr><th scope="col">{% translate "Document" %}</th><th scope="col">{% translate "Data" %}</th><th scope="col">{% translate "Sortida" %}</th>{% if upload_form %}<th scope="col">{% translate "Acció" %}</th>{% endif %}</tr></thead>
     <tbody>
       {% for document in documents %}
         <tr>
           <th scope="row" class="cel-nom"><a href="{% url 'administration:private_file' document.file_id %}">{{ document.title }}</a></th>
           <td data-etiqueta="{% translate 'Data' %}"><time datetime="{{ document.uploaded_at|date:'Y-m-d' }}">{{ document.uploaded_at|date:"d/m/Y" }}</time></td>
           <td data-etiqueta="{% translate 'Sortida' %}">{% if document.activity %}<a href="{% url 'administration:activity_environment' document.activity_id %}">{{ document.activity.title }}</a>{% else %}—{% endif %}</td>
+          {% if upload_form %}<td class="cel-accions" data-etiqueta="{% translate 'Acció' %}">{% if not document.activity_id %}<a class="boto boto-petit" href="{% url 'administration:research_document_project' document.pk %}">{% translate "Canvia el projecte" %}<span class="visualment-amagat">: {{ document.title }}</span></a>{% endif %}</td>{% endif %}
         </tr>
       {% empty %}
-        <tr><td colspan="3">{% translate "Cap. Els fitxers dels comentaris es veuen a la pestanya «Impacte ambiental» de cada sortida." %}</td></tr>
+        <tr><td colspan="{% if upload_form %}4{% else %}3{% endif %}">{% translate "Cap. Els fitxers dels comentaris es veuen a la pestanya «Impacte ambiental» de cada sortida." %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

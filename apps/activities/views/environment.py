@@ -22,6 +22,7 @@ from django import forms
 from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.db.models import Q
 from django.http import Http404, HttpResponse, HttpResponseForbidden, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
@@ -625,6 +626,20 @@ class ResearchDocumentForm(forms.Form):
     document = forms.FileField(label=gettext_lazy("Document (PDF)"))
 
 
+class DocumentProjectForm(forms.Form):
+    project = forms.ModelChoiceField(
+        label=gettext_lazy("Projecte"), required=False, empty_label=gettext_lazy("Cap"),
+        queryset=EnvironmentalProject.objects.all(),
+        help_text=gettext_lazy("El document surt també a la fitxa del projecte."),
+    )  # fmt: skip
+
+    def __init__(self, *args, document, **kwargs):
+        super().__init__(*args, initial={"project": document.project_id}, **kwargs)
+        # Els que es poden triar en pujar-lo i el que ja té, encara que sigui acabat.
+        offered = Q(status=EnvironmentalProject.Status.ACTIVE) | Q(pk=document.project_id)
+        self.fields["project"].queryset = EnvironmentalProject.objects.filter(offered)
+
+
 def _upload_form(account, department_id, project_id=None):
     """El formulari de pujada, amb el departament i el projecte ja triats, si el compte en pot
     pujar. Un projecte acabat no és a la llista: no en surt cap de triat."""
@@ -657,3 +672,32 @@ def research_document_upload_view(request):
             messages.success(request, _("Document desat."))
             return HttpResponseRedirect(documents, status=303)
     return render(request, "activities/research_document_form.html", {"form": form})
+
+
+@never_cache
+@permission_required(ENVIRONMENT, write=True)
+@require_http_methods(["GET", "POST"])
+def research_document_project_view(request, document_id):
+    """ENC-181 (P-1373 B): posar, canviar o treure el projecte d'un document del departament. El
+    d'un adjunt és el de la seva sortida: «no trobat». El servei torna a comprovar el permís."""
+    document = get_object_or_404(research_documents.of_departments(), pk=document_id)
+    # Un camp que no s'ha enviat no és «Cap»: es torna a ensenyar el formulari i no canvia res.
+    sent = request.POST if "project" in request.POST else None
+    form = DocumentProjectForm(sent, document=document)
+    if form.is_valid():
+        try:
+            changed = research_documents.set_project(
+                document, form.cleaned_data["project"], by=request.user, request=request
+            )
+        except ValidationError as error:
+            form.add_error("project", error)
+        else:
+            messages.success(
+                request, _("Projecte desat.") if changed else _("No s'ha canviat res.")
+            )
+            documents = reverse(
+                "administration:environment_overview", kwargs={"vista": "documents"}
+            )
+            return HttpResponseRedirect(documents, status=303)
+    context = {"form": form, "document": document}
+    return render(request, "activities/research_document_project.html", context)

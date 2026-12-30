@@ -1,6 +1,7 @@
-"""Les llicències de la cerca global (ENC-153, c; RN-M01-110): LC4, amb la consulta del llistat. El
-número federatiu només s'hi busca i hi surt amb C6, i el nom, amb P4. Porten a la fitxa de la
-persona si el compte hi veu les llicències; si no, al llistat, amb el tipus triat."""
+"""Les llicències de la cerca global (ENC-153, c; RN-M01-110): LC4, amb la consulta del llistat, que
+ja ensenya el nom del titular (P-1377 B, decisió 141). El número federatiu només s'hi busca i hi
+surt amb C6. Porten a la fitxa de la persona si el compte hi veu les llicències; si no, al llistat,
+amb el tipus triat."""
 
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
@@ -16,18 +17,15 @@ LIST = "administration:licences"
 
 
 def find_licences(account, permissions, words, limit):
-    named = P4 in permissions
-    if not named and listing.DETAILS_FIELD not in permissions:
-        return []
-    found = listing.found(account, text=words.text, by_name=named)[:limit]
+    found = listing.found(account, text=words.text)[:limit]
     return [
         search.Result(
-            str(licence.person) if named else row.licence_type,
+            str(licence.person),
             _url(account, permissions, licence),
             " · ".join(
                 str(part)
                 for part in (
-                    named and row.licence_type,
+                    row.licence_type,
                     row.federation_number,
                     Licence.Display(row.status).label,
                 )

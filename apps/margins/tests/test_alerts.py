@@ -1,9 +1,13 @@
 """T-M09-13: avís de marge baix (RN-M09-14, CA-M09-12). Només dades inventades."""
 
+from datetime import timedelta
+
 import pytest
 from django.db import IntegrityError, transaction
+from django.utils import timezone
 
-from apps.activities.models import Enrolment
+from apps.activities import states
+from apps.activities.models import Activity, Enrolment
 from apps.activities.tests.test_attendance import enrolled
 from apps.core import business_settings, notices
 from apps.core.models import AppendOnlyError, AuditEntry, OutgoingEmail
@@ -71,6 +75,70 @@ def test_el_llindar_es_un_ajust(activity, treasurer, addresses, monkeypatch):  #
     monkeypatch.setattr(alerts.business_settings, "get", lambda key, at=None: -5000)
     planned.set_planned_cost(activity, boat(), 1000, by=treasurer)
     assert not sent().exists()  # −1000 no és per sota de −5000
+
+
+# --- P-1397 B (decisió 141): també en tancar les inscripcions -------------------------------------
+
+
+@pytest.fixture
+def opened(empty, treasurer, addresses):  # noqa: F811
+    """Oberta, amb un cost previst que surt a compte si s'omple: en desar-lo, cap avís."""
+    Activity.objects.filter(pk=empty.pk).update(
+        status="open", registration_closes_at=timezone.now() + timedelta(days=1),
+        starts_on=timezone.localdate() + timedelta(days=9),
+        ends_on=timezone.localdate() + timedelta(days=9),
+    )  # fmt: skip
+    empty.refresh_from_db()
+    Enrolment.objects.filter(activity=empty).delete()
+    planned.set_planned_cost(empty, boat(), 10000, by=treasurer)
+    assert not sent().exists()
+    return empty
+
+
+def closed_by_hand(activity, manager):
+    states.close_registration(activity, by=manager)
+
+
+def closed_by_the_clock(activity, manager):
+    states.advance_by_clock(now=activity.registration_closes_at)
+    states.advance_by_clock(now=activity.registration_closes_at)  # la cua hi torna a passar
+
+
+@pytest.mark.parametrize("close", [closed_by_hand, closed_by_the_clock])
+def test_en_tancar_les_inscripcions_compta_els_inscrits(opened, make_admin, close):  # noqa: F811
+    enrolled(opened)
+    price = Enrolment.objects.get(activity=opened).price_cents
+    close(opened, make_admin("courses_manager"))
+    opened.refresh_from_db()
+    assert opened.status == "registration_closed"
+    assert LowMarginAlert.objects.get().margin_cents == price - 10000 < 0
+    assert sent().count() == 2 and "si s'omple" not in sent().first().body_text
+
+
+def test_tancar_i_reobrir_no_repeteix_l_avis(opened, make_admin):  # noqa: F811
+    manager = make_admin("courses_manager")
+    enrolled(opened)
+    for _ in range(2):
+        states.close_registration(opened, by=manager)
+        states.reopen_registration(opened, by=manager)
+    assert sent().count() == 2 and LowMarginAlert.objects.count() == 1
+    enrolled(opened, "Una altra")  # la previsió ha canviat i encara no surt a compte
+    states.close_registration(opened, by=manager)
+    assert sent().count() == 4 and LowMarginAlert.objects.count() == 2
+
+
+def test_l_avis_de_desar_el_cost_no_es_repeteix_en_tancar(opened, treasurer, make_admin):  # noqa: F811
+    enrolled(opened)
+    planned.set_planned_cost(opened, boat(), 11000, by=treasurer)
+    assert sent().count() == 2
+    states.close_registration(opened, by=make_admin("courses_manager"))
+    assert sent().count() == 2
+
+
+def test_en_tancar_sense_ningu_inscrit_val_el_marge_si_s_omple(opened, make_admin):  # noqa: F811
+    """P-1364: sense cap inscripció, la previsió és per totes les places, i surt a compte."""
+    states.close_registration(opened, by=make_admin("courses_manager"))
+    assert not sent().exists() and not LowMarginAlert.objects.exists()
 
 
 def test_treure_un_cost_previst_tambe_comprova_el_marge(activity, treasurer, addresses):  # noqa: F811
