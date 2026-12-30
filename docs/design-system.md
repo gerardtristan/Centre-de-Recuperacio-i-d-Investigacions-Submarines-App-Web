@@ -922,9 +922,10 @@ Una sola finestra (`<dialog>`, `templates/core/_dialeg.html` i `static/js/dialeg
 | Teletipo: la marca de la fila activa llisca | `gest-llisca` (`teletipo.css`) | en moure's amb les fletxes (`--m-rapid`) |
 | Recoveco: el contingut d'una secció baixa | `seccio-plegable` (`disposicio.css`, `::details-content`) | en obrir-la (`--m-rapid`); en carregar la pàgina, no. Al navegador que no ho sap fer, s'obre de cop |
 | Hojaldre: la finestra de sota s'enfonsa | `dialeg-enfonsat` (§6.39) | en obrir la segona finestra (`--m-rapid`) |
+| Archivo: la carpeta baixa el davant i la fletxa cau a la safata | `icona-viva` (`inici.css`, §6.52) | en apuntar-hi, amb el focus o en prémer (`--m-panell`, `--m-entrada`) |
 
 - Tots són només CSS: sense JavaScript hi són igual, i amb el moviment reduït `tokens.css` els atura.
-- **Els gestos, per mirar-los** (`/en-construccio/recursos-comparacio/`): els nostres, funcionant. No s'hi posa cap captura dels originals: el repositori és públic (el propietari, 27/12/2026). Cap recurs es dona per fet fins que el propietari l'hi ha vist i ha dit que sí. Acceptats: Solapas, Trámite i Teletipo (decisió 135); Retorno (28/12/2026); Recoveco i Hojaldre (decisió 137).
+- **Els gestos, per mirar-los** (`/en-construccio/recursos-comparacio/`): els nostres, funcionant. No s'hi posa cap captura dels originals: el repositori és públic (el propietari, 27/12/2026). Cap recurs es dona per fet fins que el propietari l'hi ha vist i ha dit que sí. Acceptats: Solapas, Trámite i Teletipo (decisió 135); Retorno (28/12/2026); Recoveco i Hojaldre (decisió 137). Per validar: Archivo (ENC-154).
 - **Buit, carregant i error:** els de la peça on el gest viu; el gest no n'afegeix cap.
 
 ### 6.41 La barra del soci recorda on eres (Retorno, ENC-174)
@@ -1038,6 +1039,32 @@ Peces: `equipment/_costos_material.html` amb `costos` i `equipment/_canvi_preu.h
 - **Preu que puja:** el preu d'abans i el nou, «Mentre no responguis, val el preu d'abans.» i dos botons que diuen què passarà: «Accepto pagar 18,00 €» i «No el vull llogar».
 - **Buit:** «Encara no hi ha material llogat ni del club en aquesta activitat.» **Carregant:** la pinta el servidor. **Error:** a dalt i al camp; el que s'ha escrit es queda.
 - **Permisos:** la peça només pinta el que rep; una fila amb `bloqueig` (un càrrec pagat) no es pot editar. El servidor ho torna a comprovar.
+
+### 6.51 La cerca global, Ctrl+K (ENC-153, decisions 134 i 140; RN-M01-110)
+
+A la capçalera de tota l'administració (`templates/core/_cerca_global.html`, `static/js/cerca-global.js`, `static/css/cerca-global.css`). Mostrari: `/en-construccio/cerca-global/`. Sense JavaScript no surt i l'administració funciona com abans.
+
+- **La barra:** `cerca-obre`, una pastilla amb la lupa, «Cerca-ho tot» i la drecera (<kbd>Ctrl K</kbd>; al Mac, <kbd>⌘ K</kbd>). A l'escriptori, a la dreta; fins a 599 px, només la lupa (el nom queda per al lector). Només hi és si hi ha la vista que cerca (`administration:search`).
+- **La finestra:** `<dialog class="cerca">`, a dalt i centrada; al mòbil, tota la pantalla. `Ctrl+K` l'obre des d'on sigui, també des d'un camp de text, sense tocar el que hi ha escrit. Esc, el fons o «Tanca» la tanquen i el focus torna on era.
+- **Teclat i lector:** el focus és sempre al camp (`combobox`). Les fletxes mouen l'opció triada (`aria-activedescendant`), que fa la volta, i Retorn l'obre. Una regió `role="status"` diu quants resultats hi ha o quin estat és.
+- **Resultats** (`templates/core/_cerca_resultats.html`): grups amb el seu títol; cada resultat, un enllaç amb icona, nom i detall, de 44 px com a mínim. El text trobat es ressalta (`mark`) sense comptar accents ni majúscules. Un grup pot portar «Obre el llistat» (`cerca-mes`). Mai no es diu quants resultats queden amagats.
+- **Estats:** sense res escrit (el que s'ha obert fa poc), menys de 2 lletres, cercant (`esquelet`), cap resultat, massa cerques (429), sessió caducada i error.
+- **Privacitat:** el text va per `POST` i no queda a l'adreça, als registres ni al navegador. A `sessionStorage` (`cris-recents`) només hi ha els camins de les últimes 10 pantalles, sense paràmetres; els títols els torna el servidor amb els permisos del moment. S'esborra en sortir i en obrir una pàgina sense sessió d'administració. En tancar la finestra no queda cap nom a la pàgina.
+- **Moviment:** cap animació.
+- **Contracte amb el servidor:** `POST` amb `q` (fins a 100) i, si `q` és buit, `recent` repetit. Torna el fragment amb `groups` = `[{label, results: [{url, title, detail, icon}], more: {url, label}}]` i `searched`.
+
+### 6.52 La pàgina d'inici de l'administració (ENC-154, decisions 134 i 140)
+
+`templates/accounts/admin_home.html` i `static/css/inici.css`. Mostrari: `/en-construccio/inici-admin/`. De dalt a baix, en una columna centrada: el logotip (quiet i decoratiu; l'`h1` és per al lector), el cercador, les dreceres, «Per fer ara» i «Avisos». Les targetes i els botons que repetien el menú han marxat.
+
+- **El cercador** (`core/_inici_cerca.html`): un camp gran que obre la finestra de §6.51 en escriure-hi, en clicar-lo o amb Retorn, amb el text ja posat. Amb ratolí, hi ha el cursor en carregar; al mòbil, no (obriria el teclat). Sense JavaScript no surt.
+- **Les dreceres** (`core/_dreceres.html`, `core/_icona_viva.html`, `static/js/dreceres.js`): una reixa de `drecera` (icona daurada en un quadrat fosc i el nom a sota). L'última, amb la vora de punts, és «Afegeix una drecera» i obre un formulari (§6.39): adreça, nom (amb «No hi posis dades de ningú») i icona. S'ordenen arrossegant i, sota «Ordena o treu dreceres», amb «Amunt», «Avall» i «Treu»; sense JavaScript i al tacte, amb els botons. Al màxim, el botó d'afegir marxa i es diu per què.
+- **Estats:** sense cap drecera, només l'«Afegeix»; carregant, no n'hi ha (la pàgina ve feta del servidor); l'error de desar el diu el missatge comú.
+- **«Fes-ne una drecera»** (`core/_fes_drecera.html`): al peu de la barra lateral, a les pantalles del menú (menys a l'inici) i a les fitxes que el servidor accepta (`admin_nav.shortcut_url`). Obre un formulari amb el nom; només es proposa a les pantalles del menú, i a una fitxa queda buit. S'envien `url` i `next` amb el camí i els filtres, sense `icon` (la posa el servidor).
+- **«Accions habituals»** (§6.17) només surt mentre el compte no té cap drecera pròpia (P-1381).
+- **Permisos:** el servidor dona només les dreceres que el compte pot obrir i torna a validar en desar. Amagar un botó no és cap control.
+- **Moviment:** només el gest de les icones de carpeta i descàrrega (§6.40).
+- **Contracte amb el servidor:** `shortcuts` = `[{id, name, url, icon}]` (ja filtrades i ordenades), `shortcut_count`, `shortcuts_max`, `shortcut_icons` = `[(codi, nom)]`. `POST` `shortcut_add` (`url`, `name`, `icon`), `shortcut_remove` (`id`) i `shortcut_order` (`id` repetit amb l'ordre de les visibles, o un `id` i `move` = `up` o `down`); tots tornen a l'inici.
 
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.

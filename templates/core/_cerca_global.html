@@ -1,0 +1,24 @@
+{% load i18n icones %}
+{# ENC-153 (§6.51; RN-M01-110): la cerca global de l'administració. `url` és la vista que cerca, per POST: el text no queda a l'adreça ni als registres. `inici` és l'adreça de l'inici, que no surt entre les obertes fa poc. Sense JavaScript no surt: el botó porta `hidden`. #}
+<button type="button" class="cerca-obre" data-cerca-obre hidden aria-haspopup="dialog" aria-keyshortcuts="Control+K Meta+K">
+  {% icona "search" %}<span class="cerca-obre-text">{% translate "Cerca-ho tot" %}</span><kbd aria-hidden="true" data-cerca-tecla>Ctrl K</kbd>
+</button>
+<dialog class="cerca" data-cerca data-url="{{ url }}" data-inici="{{ inici }}" aria-label="{% translate 'Cerca-ho tot' %}" data-un="{% translate '1 resultat' %}" data-molts="{% translate '%s resultats' %}">
+  {% csrf_token %}
+  <div class="cerca-cap">
+    {% icona "search" %}
+    <input type="search" class="cerca-camp" role="combobox" aria-label="{% translate 'Què busques?' %}" placeholder="{% translate 'Què busques?' %}" aria-autocomplete="list" aria-expanded="false" aria-controls="cerca-resultats" autocomplete="off" spellcheck="false" enterkeyhint="go" maxlength="100">
+    <button type="button" class="boto boto-petit boto-text" data-cerca-tanca>{% translate "Tanca" %}</button>
+  </div>
+  <p class="visualment-amagat" role="status" data-cerca-recompte></p>
+  <div class="cerca-cos" id="cerca-resultats" aria-label="{% translate 'Resultats' %}"></div>
+  <p class="cerca-peu">
+    <span><kbd>↑</kbd> <kbd>↓</kbd> {% translate "per moure't" %}</span>
+    <span><kbd>{% translate "Retorn" %}</kbd> {% translate "obre" %}</span>
+    <span><kbd>Esc</kbd> {% translate "tanca" %}</span>
+  </p>
+  <template data-cerca-estat="carregant">{% include "core/_cerca_estat.html" with estat="carregant" %}</template>
+  <template data-cerca-estat="massa">{% include "core/_cerca_estat.html" with estat="massa" %}</template>
+  <template data-cerca-estat="sessio">{% include "core/_cerca_estat.html" with estat="sessio" %}</template>
+  <template data-cerca-estat="error">{% include "core/_cerca_estat.html" with estat="error" %}</template>
+</dialog>

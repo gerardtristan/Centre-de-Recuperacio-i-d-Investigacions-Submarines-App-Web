@@ -82,6 +82,12 @@ def teaches(account, obj) -> bool:
     return False
 
 
+def taught_by(account):
+    """Les activitats de «les seves sessions», per a una consulta: com `teaches`, d'una en una."""
+    taught = Session.objects.filter(cancelled=False, instructors=account.person_id)
+    return taught.values("activity")
+
+
 def responsible_for(account, obj) -> bool:
     """«Les seves activitats»."""
     person_id, obj = getattr(account, "person_id", None), _unwrap(obj)

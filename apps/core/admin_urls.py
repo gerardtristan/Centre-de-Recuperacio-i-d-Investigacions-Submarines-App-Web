@@ -18,9 +18,12 @@ from .views import (
     permission_matrix,
     private_file,
     roles,
+    search,
 )
 
 urlpatterns = [
+    # ENC-153 (RN-M01-110): la cerca global, sense permís propi: cada font hi comprova el seu.
+    path("cerca/", search.search_view, name="search"),
     # ENC-004: la safata d'avisos del compte d'administrador, sense permís propi (només els seus).
     path("avisos/", notices.notices_view, name="notices"),
     path("avisos/<int:pk>/llegit/", notices.notice_read_view, name="notice_read"),

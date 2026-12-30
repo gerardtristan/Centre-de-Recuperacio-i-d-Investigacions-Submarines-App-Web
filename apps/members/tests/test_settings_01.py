@@ -11,7 +11,7 @@ from django.http import Http404
 from django.urls import reverse
 from django.utils import timezone
 
-from apps.accounts import google, invitations, passkeys
+from apps.accounts import google, invitations, passkeys, shortcuts
 from apps.core import audit, business_settings
 from apps.core.models import AuditEntry, OutgoingEmail, Setting
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
@@ -76,6 +76,7 @@ EDITORS = {
     values.LEFT_PROFILE_ANONYMISE_ENABLED: {"administrator"},
     values.DETAIL_ROWS: {"administrator"},  # ENC-123 (AJ01-21)
     invitations.SWITCH: {"administrator"},  # ENC-140 (AJ01-22): autenticació
+    shortcuts.MAX: {"administrator"},  # ENC-154 (AJ01-23)
 }
 ROLES = ["treasurer", "administrator", "secretary", "president", "board", "instructor"]
 
@@ -90,6 +91,7 @@ def test_the_01_values_are_settings_with_their_initial_values():
         values.CARD_BACK_TEXT: Setting.objects.get(key=values.CARD_BACK_TEXT).initial_value,
         values.CLASSIC_MEMBER_YEARS: 0,
         values.DETAIL_ROWS: 5,  # ENC-123 (VC-80)
+        shortcuts.MAX: 24,  # ENC-154 (VC-92)
         values.INSTALMENTS_ENABLED: False,  # T-M01-49: apagat
         values.INSTALMENTS_TOTAL: 9600,  # 3 × 32 €, provisional (097)
         values.INSTALMENTS_SURCHARGE: 600,  # provisional (P-998 A)

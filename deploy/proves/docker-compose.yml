@@ -45,7 +45,8 @@ services:
       POSTGRES_USER: cris
       POSTGRES_DB: cris
     # Poca memòria: el servidor de proves corre en un portàtil de 4 GB (decisió 099).
-    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=30", "-c", "work_mem=2MB"]
+    # ENC-153 (RN-M01-110): cap consulta al registre, ni lenta ni amb error: porta el que es busca.
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=30", "-c", "work_mem=2MB", "-c", "log_statement=none", "-c", "log_min_duration_statement=-1", "-c", "log_min_error_statement=panic"]
     volumes:
       - dades-postgres:/var/lib/postgresql/data
     healthcheck:

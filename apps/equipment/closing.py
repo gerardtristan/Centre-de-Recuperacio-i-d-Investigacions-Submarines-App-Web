@@ -3,7 +3,8 @@ L-M03-05; CA-M03-09 i 14).
 
 - `pending_reasons(activity)`: es registra al 02 amb `extensions.register_closing_check` (el 02 el
   crida a `closing_blockers`, i el 09 abans de tancar). Motius sense dades personals: peces
-  previstes o lliurades sense tancar (CA-M03-09), necessitats «necessito» sense cap assignació i
+  previstes o lliurades sense tancar (CA-M03-09), necessitats «necessito» sense totes les unitats,
+  amb el mateix càlcul que la graella i tret que algú marqui que no li calen (`grid.missing`), i
   llistes de lloguer no enviades, i els càrrecs de lloguer sense pagar (CA-M03-19; només amb
   l'interruptor de RN-M03-11 encès n'hi pot haver). En una activitat cancel·lada no hi ha cap
   llista per enviar: només compten les ja enviades, per avisar el centre (L-M03-05).
@@ -15,15 +16,14 @@ L-M03-05; CA-M03-09 i 14).
 """
 
 from django.db import transaction
-from django.db.models import Exists, OuterRef
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
 
 from apps.activities.models import Activity, Enrolment
 from apps.core import audit
 
-from . import rental_charges
-from .models import EquipmentAssignment, EquipmentNeed
+from . import grid, rental_charges
+from .models import EquipmentAssignment
 from .rentals import unsent
 
 A = EquipmentAssignment.Status
@@ -45,19 +45,12 @@ def pending_reasons(activity) -> list[str]:
             )
             % {"count": count}
         )
-    covered = EquipmentAssignment.objects.filter(
-        enrolment=OuterRef("enrolment"), equipment_type=OuterRef("equipment_type")
-    ).exclude(status=A.CANCELLED)
-    needs = EquipmentNeed.objects.filter(
-        enrolment__activity=activity,
-        enrolment__status=Enrolment.Status.CONFIRMED,
-        brings_own=False,
-    ).exclude(Exists(covered))
-    if count := needs.count():
+    people = Enrolment.objects.filter(activity=activity, status=Enrolment.Status.CONFIRMED)
+    if count := len(grid.missing(grid.build(activity, people))):
         reasons.append(
             ngettext(
-                "Hi ha %(count)s necessitat de material sense assignar.",
-                "Hi ha %(count)s necessitats de material sense assignar.",
+                "Hi ha %(count)s necessitat de material sense totes les unitats assignades.",
+                "Hi ha %(count)s necessitats de material sense totes les unitats assignades.",
                 count,
             )
             % {"count": count}
@@ -80,6 +73,15 @@ def pending_reasons(activity) -> list[str]:
                 count,
             )
             % {"count": count}
+        )
+    charged = EquipmentAssignment.objects.filter(activity=activity, charge__isnull=False)
+    charged = list(charged.values_list("charge", flat=True))
+    if charged and rental_charges.left_by_ended(charged).exists():  # P-1396
+        reasons.append(
+            _(
+                "Hi ha material d'una inscripció cancel·lada per cobrar: el tresorer en pot "
+                "anul·lar el càrrec a «Devolucions»."
+            )
         )
     if activity.status != Activity.Status.CANCELLED and (count := len(unsent(activity))):
         reasons.append(

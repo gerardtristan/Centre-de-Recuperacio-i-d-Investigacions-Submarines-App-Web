@@ -58,6 +58,11 @@ class MembersConfig(AppConfig):
 
         mail.register_recipient(recipients.email_for)
 
+        # ENC-153 i 155: la cerca global i el títol de les fitxes, per a les pantalles obertes.
+        from . import search
+
+        search.register()
+
         core_privacy.register(
             "socis",
             core_privacy.Module(

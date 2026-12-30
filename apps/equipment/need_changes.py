@@ -7,6 +7,9 @@
 - **Qui porta el material** (`change_for`; MT6 per a l'activitat), d'un tipus, mentre l'activitat no
   sigui tancada ni cancel·lada. No treu cap peça ni toca cap càrrec: la pantalla n'avisa.
 
+- **Qui porta el material** també pot marcar que a algú no li cal res més, encara que li faltin
+  unitats (`mark_enough`; RN-M03-13, P-1358). Si després canvia el que demana, la marca cau.
+
 Les respostes es comproven com en inscriure's (`needs.answers`). `seen` és el que ensenyava la
 pantalla (`state`): si algú ho ha canviat entremig, no es desa res. Cada canvi queda al registre
 d'activitat, amb el valor anterior.
@@ -39,6 +42,7 @@ S = EquipmentAssignment.Status
 OVER = gettext_lazy("L'activitat ja s'ha fet o s'ha cancel·lat.")
 ENDED = gettext_lazy("Aquesta inscripció ja no està activa.")
 REFUSED = "ja no el vol"  # al registre, com `_said`
+ENOUGH = "no li cal res més"  # al registre, com `_said`
 NOTHING = gettext_lazy("No hi havia cap canvi per desar.")
 MOVED = gettext_lazy("Algú ho ha canviat mentre ho miraves. Torna-ho a mirar.")
 
@@ -189,3 +193,27 @@ def change_for(enrolment, equipment_type, data, *, by, seen, request=None) -> li
     if why := why_not_for(row, lines):
         raise ValidationError(why)
     return _save(row, lines, data, by=by, seen=seen, request=request)
+
+
+@transaction.atomic
+def mark_enough(enrolment, equipment_type, enough, *, by, request=None) -> None:
+    """P-1358 (RN-M03-13): amb el que té en té prou, o torna a comptar tot el que va demanar."""
+    require(by, ASSIGN, enrolment.activity)
+    row = _lock(enrolment)
+    if why := why_not_for(row, asked=True):
+        raise ValidationError(why)
+    need = EquipmentNeed.objects.filter(
+        enrolment=row, equipment_type=equipment_type, brings_own=False
+    ).first()
+    if need is None:
+        raise ValidationError(MOVED)
+    if need.enough == enough:
+        return
+    need.enough = enough
+    need.save(update_fields=["enough"])
+    said, marked = _said(need), f"{_said(need)} · {ENOUGH}"
+    audit.record(
+        CHANGED, actor=by, target=row, field=equipment_type.name, request=request,
+        old=said if enough else marked, new=marked if enough else said,
+        details={"equipment_type": equipment_type.pk, "enough": enough},
+    )  # fmt: skip

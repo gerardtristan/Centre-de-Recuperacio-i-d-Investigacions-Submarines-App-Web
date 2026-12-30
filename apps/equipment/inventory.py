@@ -10,6 +10,7 @@ from django.db.models import Exists, OuterRef
 from django.utils.translation import gettext_lazy as _
 
 from apps.core import audit
+from apps.core.listing import matches
 from apps.core.models import AuditEntry
 
 from .access import INVENTORY, require
@@ -34,6 +35,12 @@ def with_use(items):
         item=OuterRef("pk"), status=EquipmentAssignment.Status.DELIVERED
     )
     return items.annotate(in_use=Exists(out))
+
+
+def listed(text=""):
+    """Les peces de l'inventari, pel codi o el tipus: el llistat i la cerca global (ENC-153)."""
+    items = with_use(EquipmentItem.objects.select_related("type"))
+    return items.filter(matches(text, "code", "type__name")) if text else items
 
 
 def lock_codes() -> None:

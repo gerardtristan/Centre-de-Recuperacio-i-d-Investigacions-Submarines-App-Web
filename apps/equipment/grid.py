@@ -12,19 +12,27 @@ va demanar o hi té, encara que ja no siguin a la llista. Cap consulta per perso
 - `unanswered`: és obligatori i no va respondre, que no vol dir que en porti;
 - `none`: no el demana: és opcional (ENC-148) o no és a la llista.
 
-En calen les de la llista de l'activitat, si la persona ha dit que ho necessita; si no, una. Compten
+En calen les de la llista de l'activitat, si la persona ha dit que ho necessita; si no, una. Si qui
+porta el material ha marcat que no li cal res més (`EquipmentNeed.enough`), les que té. Compten
 les previstes, les lliurades i les retornades; una que no s'ha fet servir, només quan l'activitat ja
 s'ha fet, que és la quantitat real (MT10) i no una peça per substituir.
 
-El material d'una classe de reforç (RN-M03-19) surt a `rows`, però no cobreix el de l'activitat.
+El material d'una classe de reforç (RN-M03-19) surt a `rows`, però no cobreix el de l'activitat. Als
+cursos, el que s'assigna classe per classe sí: compten les unitats de la classe que en té més, i no
+la suma, perquè cada dia torna.
+
+`missing` diu què falta; també ho fa servir el tancament (`closing`, P-1358).
 
 `piece` ho posa en la forma de la peça comuna `equipment/_graella_material.html` (§6.48).
 """
+
+from collections import Counter
 
 from django.utils import timezone
 from django.utils.formats import localize
 from django.utils.text import capfirst
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 
 from apps.activities.models import Activity, Enrolment
 
@@ -50,6 +58,9 @@ def _measure(thing) -> str:
     return thing.size or (f"{localize(thing.litres)} l" if thing.litres else "")
 
 
+ENOUGH = gettext_lazy("No li cal res més")
+
+
 def said(need) -> str:
     """El que va respondre la persona."""
     if need.brings_own:
@@ -63,7 +74,8 @@ def answer(need, required) -> str:
     """Sense resposta a un obligatori, ho diu: mai com si en portés."""
     if need is None:
         return _("No ha respost si el necessita") if required else _("No el demana")
-    return _("Va dir: %(answer)s") % {"answer": said(need)}
+    text = _("Va dir: %(answer)s") % {"answer": said(need)}
+    return f"{text}. {ENOUGH}" if need.enough else text
 
 
 def what(row, need) -> str:
@@ -74,13 +86,20 @@ def what(row, need) -> str:
         parts = [row.item.code, _measure(row.item)]
     elif row.centre:
         parts = [row.centre.name, _measure(need) if need else ""]
-    if row.session_id:
+    if _reinforcement(row):
         parts.append(_("classe de reforç"))
+    elif row.session_id:
+        day = timezone.localdate(row.session.starts_at)
+        parts.append(_("classe del %(day)s") % {"day": f"{day:%d/%m/%Y}"})
     return " · ".join(filter(None, parts))
 
 
+def _reinforcement(row) -> bool:
+    return row.session_id is not None and row.session.reinforcement_for_id is not None
+
+
 def counts(row, activity) -> bool:
-    if row.session_id is not None or row.status == S.CANCELLED:
+    if _reinforcement(row) or row.status == S.CANCELLED:
         return False
     done = activity.status in (Activity.Status.DONE, Activity.Status.CLOSED)
     return done or row.status != S.NOT_USED
@@ -94,7 +113,7 @@ def _state(enrolment, need, complete, required) -> str:
     if enrolment.status != Enrolment.Status.CONFIRMED:  # ja no se li pot assignar res
         return NONE
     if need is not None:
-        return MISSING
+        return NONE if need.enough else MISSING
     return UNANSWERED if required else NONE
 
 
@@ -133,7 +152,10 @@ def build(activity, enrolments) -> dict:
         needs_it = need is not None and not need.brings_own
         confirmed = enrolment.status == Enrolment.Status.CONFIRMED
         wanted = line.quantity_per_participant if line and needs_it and confirmed else 1
-        have = sum(row.counts for row in given)
+        by_session = Counter(row.session_id for row in given if row.counts)
+        have = by_session.pop(None, 0) + max(by_session.values(), default=0)
+        if needs_it and need.enough:
+            wanted = min(wanted, have)
         return {
             "key": f"{enrolment.pk}-{kind.pk}",
             "enrolment": enrolment,
@@ -144,11 +166,21 @@ def build(activity, enrolments) -> dict:
             "rows": given,
             "have": have,
             "wanted": wanted,
-            "state": _state(enrolment, need, have >= wanted, required),
+            "state": _state(enrolment, need, have and have >= wanted, required),
         }
 
     people = [{"enrolment": e, "cells": [cell(e, kind) for kind in columns]} for e in enrolments]
     return {"types": columns, "people": people}
+
+
+def missing(material) -> list[dict]:
+    """Les cel·les de `build` on algú necessita material i encara no el té tot."""
+    return [
+        cell
+        for person in material["people"]
+        for cell in person["cells"]
+        if cell["state"] == MISSING
+    ]
 
 
 def _as_asked(row, need) -> bool:
@@ -180,15 +212,20 @@ def _piece_cell(cell, can_assign) -> dict:
         notes.append(main.get_status_display())
         if not _as_asked(main, need):
             notes.append(cell["answer"])
+        elif need.enough:
+            notes.append(str(ENOUGH))
     elif state == MISSING:
         detail = said(need)
         if cell["wanted"] > 1:
             units = _("%(have)s de %(wanted)s") % {"have": cell["have"], "wanted": cell["wanted"]}
             detail = f"{units} · {detail}"
+    elif need and need.enough:  # no en té cap, i no li cal
+        notes.append(str(ENOUGH))
     notes += [f"{row.what}: {row.get_status_display()}" for row in rows if row is not main]
     notes += [str(capfirst(row.blocked)) for row in rows if row.blocked]
     # Qui porta el material també obre la d'un opcional que ningú no ha demanat: el pot demanar.
-    opens = rows or state != NONE or (can_assign and cell["line"])
+    enough = need and need.enough
+    opens = rows or state != NONE or enough or (can_assign and cell["line"])
     return {
         "tipus": cell["type"].name,
         "estat": FROM[main.origin] if main else WITHOUT[state],

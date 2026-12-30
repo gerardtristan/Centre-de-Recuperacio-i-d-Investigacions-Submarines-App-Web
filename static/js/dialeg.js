@@ -82,9 +82,16 @@
     (field || stay).focus();
   }
 
+  // Un contingut dins un <template> es posa a la pàgina el primer cop que s'obre
+  document.querySelectorAll('details[data-dialeg][hidden]').forEach(function (details) {
+    if (details.querySelector(':scope > template')) details.hidden = false;
+  });
+
   function fromDetails(dialog, summary) {
     var details = summary.parentElement;
     var body = dialog.firstElementChild;
+    var model = details.querySelector(':scope > template');
+    if (model) model.replaceWith(model.content);
     var moved = Array.prototype.filter.call(details.children, function (node) { return node !== summary; });
     var title = document.createElement('h2');
     title.textContent = details.getAttribute('data-dialeg');

@@ -44,7 +44,23 @@ def test_comparison_gestures_work_by_keyboard(page, live_server, builder, member
     page.keyboard.press("Escape")
     expect(sunk).to_have_count(0)
 
+    page.keyboard.press("Escape")  # la primera finestra continuava oberta
+    expect(page.locator("dialog[open]")).to_have_count(0)
+    # El focus torna una mica més tard a qui l'havia obert: s'espera abans de moure'l.
+    expect(page.locator("summary", has_text="Obre una finestra")).to_be_focused()
+    # Archivo (ENC-154): amb el focus al botó, la fletxa cau i la carpeta baixa el davant.
+    folder = page.get_by_role("button", name="Carpeta")
+    folder.focus()
+    flap = folder.locator(".icona-viva-davant")
+    expect(flap).not_to_have_css("transform", "none")
+    download = page.get_by_role("button", name="Descàrrega")
+    download.focus()
+    assert download.evaluate(ANIMATIONS_JS) > 0
+
     page.emulate_media(reduced_motion="reduce")
+    assert flap.evaluate("e => getComputedStyle(e).transitionDuration") == "0s"
+    arrow = download.locator(".icona-viva-fletxa")
+    assert arrow.evaluate("e => getComputedStyle(e).animationName") == "none"
     assert mark.evaluate("e => getComputedStyle(e).transitionDuration") == "0s"
     assert set(section.evaluate(DURATION_JS).split(", ")) == {"0s"}
     step = page.locator(".tramite-pas.es-nou")

@@ -717,6 +717,7 @@ MAP = {
     ),
     # ENC-151 (b): «Costos i preus»
     "test_material_preus.py": (
+        "apps/equipment/rental_charges.py",  # ENC-180 (c)
         "apps/equipment/prices.py",
         "apps/equipment/views_prices.py",
         "templates/equipment/activity_prices.html",
@@ -1135,6 +1136,7 @@ MAP = {
         "templates/members/_licence_records.html",
     ),
     "test_devolucions_enc002.py": (
+        "apps/equipment/rental_charges.py",  # ENC-180 (c)
         "apps/core/listing.py",
         "apps/payments/listings.py",
         "apps/payments/refund_views.py",
@@ -1450,6 +1452,37 @@ MAP = {
         "apps/activities/views/admin_places.py",
         "apps/equipment/views_kinds.py",
         "apps/equipment/views_centres.py",
+    ),
+    "test_cerca_global_enc153.py": (
+        "apps/previews/screens/cerca_global.py",
+        "templates/previews/cerca_global.html",
+        "templates/core/_cerca_*.html",
+        "static/js/cerca-global.js",
+        "static/css/cerca-global.css",
+    ),
+    "test_cerca_global_vista_enc153.py": (
+        "apps/core/page_titles.py",
+        "apps/core/views/search.py",
+        "apps/*/search.py",
+        "apps/accounts/navigation.py",
+        "templates/core/_cerca_*.html",
+        "static/js/cerca-global.js",
+    ),
+    "test_inici_enc154.py": (
+        "apps/previews/screens/inici_admin.py",
+        "templates/previews/inici_admin.html",
+        "templates/core/_inici_*.html",
+        "templates/core/_fes_drecera.html",
+        "templates/core/_dreceres.html",
+        "templates/core/_icona_viva.html",
+        "static/js/dreceres.js",
+        "static/js/cerca-global.js",
+        "static/css/inici.css",
+        "templates/accounts/admin_home.html",
+        "templates/accounts/_admin_nav.html",
+        "apps/accounts/shortcuts.py",
+        "apps/accounts/shortcut_views.py",
+        "apps/accounts/internal_address.py",
     ),
     "test_peces_llistat.py": (
         "apps/previews/screens/peces_llistat.py",

@@ -1,0 +1,17 @@
+{% load i18n icones %}{# ENC-154 (§6.52): «Fes-ne una drecera» de la pantalla on ets. El nom només es proposa a les pantalles del menú; a una fitxa queda buit, que hi podria sortir el nom d'algú. El servidor torna a validar l'adreça i només en desa el camí i els filtres. El formulari és dins un <template> fins que s'obre (dialeg.js), perquè els seus camps no es barregin amb els de la pantalla; sense JavaScript, les dreceres es fan des de l'inici. #}
+<details class="lateral-drecera" data-dialeg="{% translate 'Fes-ne una drecera' %}" hidden>
+  <summary>{% icona "plus" %} <span class="lateral-text">{% translate "Fes-ne una drecera" %}</span></summary>
+  <template>
+  <form class="formulari" method="post" action="{{ add_url }}">
+    {% csrf_token %}
+    <input type="hidden" name="url" value="{{ admin_nav.shortcut_url }}">
+    <input type="hidden" name="next" value="{{ admin_nav.shortcut_url }}">
+    <div class="camp">
+      <label for="fes-drecera-nom">{% translate "Nom" %}</label>
+      <input id="fes-drecera-nom" name="name" required maxlength="40" autocomplete="off" value="{% for e in admin_nav.entries %}{% if e.url == request.path %}{{ e.label }}{% endif %}{% endfor %}" aria-describedby="fes-drecera-ajuda">
+      <p class="ajuda" id="fes-drecera-ajuda">{% translate "No hi posis dades de ningú." %}</p>
+    </div>
+    <div class="accions"><button type="submit" class="boto">{% translate "Desa la drecera" %}</button></div>
+  </form>
+  </template>
+</details>

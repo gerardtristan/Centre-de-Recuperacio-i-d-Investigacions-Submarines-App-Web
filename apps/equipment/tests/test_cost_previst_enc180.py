@@ -14,7 +14,7 @@ from apps.activities.tests.test_attendance import a_session, enrolled, opened
 from apps.core import business_settings
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.dashboard import panels
-from apps.equipment import assignments, costs, handover, inventory
+from apps.equipment import assignments, costs, handover, inventory, need_changes
 from apps.equipment.models import (
     ActivityTypicalEquipment,
     EquipmentAssignment,
@@ -321,3 +321,20 @@ def test_a_done_course_counts_its_sessions_and_nothing_else(course, practices, k
     lend(course, practices[0], keeper)
     assert found(opened(course, S.IN_PROGRESS)) == (1500, 0)
     assert found(opened(course, S.DONE)) == (500, 0)
+
+
+# --- P-1358: qui ja en té prou --------------------------------------------------------------------
+
+
+def test_who_needs_nothing_else_costs_only_what_they_have(activity, keeper):  # noqa: F811
+    """En calen dos jaquets i en té un del club (5,00 €): el que falta, 25,00 € al centre. Si algú
+    marca «No li cal res més», queden els 5,00 €."""
+    ActivityTypicalEquipment.objects.filter(
+        activity=activity, equipment_type=kind("Jaquet")
+    ).update(quantity_per_participant=2)
+    who = enrolled(activity, "Ana")
+    says(who, Jaquet="need", Ampolla="own")
+    club_jacket(who, keeper)
+    assert found(activity) == (500, 2500)
+    need_changes.mark_enough(who, kind("Jaquet"), True, by=keeper)
+    assert found(activity) == (500, 0)

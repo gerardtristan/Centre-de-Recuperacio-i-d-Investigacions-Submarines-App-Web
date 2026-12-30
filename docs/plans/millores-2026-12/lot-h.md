@@ -15,15 +15,16 @@
 |---|---|---|
 | Socis i usuaris | Nom, número, correu, telèfon; document, amb C2 | El del llistat |
 | Activitats i cursos | Nom, lloc, data | El del llistat |
-| Pagaments, càrrecs i moviments | Referència, concepte, import | P4 i T |
-| Llicències i material | Número, codi de la peça | LC i MT |
+| Pagaments, càrrecs i moviments | Referència, concepte, import | B6 i P4; els moviments, T1 |
+| Llicències | Número, amb C6; nom de la persona, amb P4 | LC4 |
+| Material: peces, tipus, centres i llocs | Codi, tipus o nom | El de cada pantalla: MT3, MT8 i AC21 |
 | Pantalles i accions | Nom i sinònims («cobrar», «neoprè») | El del menú |
 | Ajustos | Nom i ajuda | El de l'apartat |
-| Pàgines i ajuda de la web | Títol | WP |
+| Pàgines i ajuda de la web | Títol | WP1 (només les assignades, si és per pàgina) i WP4 |
 
-- **Com:** `apps/core/search.py` amb un registre, com el del menú: cada mòdul hi declara què s'hi busca, amb quin permís i on porta. El servidor només consulta el que el compte pot obrir. `unaccent` i `pg_trgm`, amb índexs, per trobar «Garcia» amb «garcia» o «Gracia».
+- **Com:** `apps/core/search.py` amb un registre, com el del menú: cada mòdul hi declara què s'hi busca, amb quin permís i on porta. El servidor només consulta el que el compte pot obrir. `unaccent` i `pg_trgm`, per trobar «Garcia» amb «garcia» o «Gracia». Sense índexs: mesurat el 30/12/2026, amb un any de dades el PostgreSQL no en faria servir cap, i amb 5.000 persones només s'estalviarien 5 ms.
 - **Privacitat:** el text va per `POST` i no queda ni a l'adreça ni al registre d'activitat. Mai no es diu que hi ha resultats amagats. El recent es desa al navegador només com a adreces, mentre dura la sessió.
-- **Configurable:** `core.search_per_minute` (30 per compte; de 5 a 300), `core.search_results_per_group` (5; de 3 a 20) i els sinònims, una llista editable. El límit de la P-895 no canvia.
+- **Configurable:** `core.search_per_minute` (30 per compte; de 5 a 300), `core.search_results_per_group` (5; de 3 a 20) i `core.search_synonyms` (una línia per paraula: «cobrar = Pagaments»). El límit de la P-895 no canvia.
 - **PR:** (a) registre, pantalles, accions i ajustos; (b) persones, activitats i diners; (c) la resta i els sinònims.
 - **Regla del pla:** RN-M01-110 nova, amb la taula i la privacitat.
 - **Criteris d'acceptació:** (1) una prova recorre cada font amb un compte sense permís i no en treu res; (2) un instructor no troba cap persona de fora de les seves sessions; (3) amb les dades de demostració, respon en menys de mig segon; (4) es fa servir només amb teclat i el lector diu quants resultats hi ha; (5) dins d'un camp de text, `Ctrl+K` també funciona i no perd el que s'hi ha escrit; (6) una persona anonimitzada només surt per la referència.
@@ -35,7 +36,7 @@
 
 - **Què cal fer:** el logotip, el cercador de l'ENC-153 amb el cursor a dins, **les teves dreceres**, amb les icones animades d'Archivo (la carpeta s'obre, la descàrrega cau a la safata), i, a sota, «Per fer ara» (P-1121). Marxen les targetes que repeteixen el menú.
 - **Dades:** `accounts.Shortcut` (compte, nom, adreça interna, icona d'una llista, ordre). Fins a 24 per compte (`accounts.max_shortcuts`).
-- **Crear-les:** enganxant un enllaç, o amb «Fes-ne una drecera» a qualsevol pantalla. Com que els filtres són a l'adreça (lot A), «Socis impagats» pot ser una drecera.
+- **Crear-les:** enganxant un enllaç, o amb «Fes-ne una drecera» a les pantalles del menú i a les fitxes que ja saben quin permís demanen (`apps/core/page_titles.py`). Com que els filtres són a l'adreça (lot A), «Socis impagats» pot ser una drecera.
 - **On:** `templates/accounts/admin_home.html` i `apps/accounts/work_queue.py`, que no canvia.
 - **Criteris d'acceptació:** (1) només s'accepten adreces de l'administració: una de fora, `//` o `javascript:` es rebutgen; (2) una drecera a una pantalla sense permís no surt; (3) s'ordenen arrossegant i amb botons; (4) el nom el posa la persona, i se li diu que no hi posi dades de ningú; (5) cada compte veu les seves.
 

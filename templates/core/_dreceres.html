@@ -1,0 +1,63 @@
+{% load i18n icones %}
+{# ENC-154 (§6.52): les dreceres del compte. El servidor dona només les que el compte pot obrir, ja ordenades, i torna a validar l'adreça, el nom, el màxim i l'ordre en desar: aquí no hi ha cap control. #}
+<section class="dreceres" aria-labelledby="{{ prefix }}dreceres-titol">
+  <h2 id="{{ prefix }}dreceres-titol">{% translate "Les teves dreceres" %}</h2>
+  <ul class="dreceres-llista">
+    {% for s in shortcuts %}
+      <li data-id="{{ s.id }}"><a class="drecera" href="{{ s.url }}" draggable="false"><span class="drecera-icona">{% include "core/_icona_viva.html" with nom=s.icon %}</span><span class="drecera-nom">{{ s.name }}</span></a></li>
+    {% endfor %}
+    {% if shortcut_count < shortcuts_max %}
+      <li>
+        <details data-dialeg="{% translate 'Afegeix una drecera' %}">
+          <summary class="drecera drecera-nova">{% icona "plus" %}<span class="drecera-nom">{% translate "Afegeix una drecera" %}</span></summary>
+          <form class="formulari" method="post" action="{{ add_url }}">
+            {% csrf_token %}
+            <div class="camp">
+              <label for="{{ prefix }}drecera-adreca">{% translate "Adreça" %}</label>
+              <input id="{{ prefix }}drecera-adreca" name="url" required maxlength="500" autocomplete="off" aria-describedby="{{ prefix }}drecera-adreca-ajuda">
+              <p class="ajuda" id="{{ prefix }}drecera-adreca-ajuda">{% translate "Enganxa l'enllaç d'una pantalla de l'administració. Els filtres es conserven." %}</p>
+            </div>
+            <div class="camp">
+              <label for="{{ prefix }}drecera-nom">{% translate "Nom" %}</label>
+              <input id="{{ prefix }}drecera-nom" name="name" required maxlength="40" autocomplete="off" aria-describedby="{{ prefix }}drecera-nom-ajuda">
+              <p class="ajuda" id="{{ prefix }}drecera-nom-ajuda">{% translate "No hi posis dades de ningú." %}</p>
+            </div>
+            <fieldset>
+              <legend>{% translate "Icona" %}</legend>
+              <div class="dreceres-icones">
+                {% for codi, etiqueta in shortcut_icons %}
+                  <label class="casella"><input type="radio" name="icon" value="{{ codi }}"{% if forloop.first %} checked{% endif %}> {% include "core/_icona_viva.html" with nom=codi %} <span>{{ etiqueta }}</span></label>
+                {% endfor %}
+              </div>
+            </fieldset>
+            <div class="accions"><button type="submit" class="boto boto-principal">{% translate "Desa la drecera" %}</button></div>
+          </form>
+        </details>
+      </li>
+    {% endif %}
+  </ul>
+  {% if shortcut_count >= shortcuts_max %}<p class="text-2">{% blocktranslate %}Ja en tens {{ shortcuts_max }}, el màxim. Treu-ne una per afegir-ne una altra.{% endblocktranslate %}</p>{% endif %}
+  {% if shortcuts %}
+    <details class="dreceres-gestio">
+      <summary class="boto boto-petit boto-text">{% translate "Ordena o treu dreceres" %}</summary>
+      <ol class="dreceres-ordre">
+        {% for s in shortcuts %}
+          <li>
+            <span>{{ s.name }}</span>
+            <form method="post" action="{{ order_url }}" class="accions">
+              {% csrf_token %}<input type="hidden" name="id" value="{{ s.id }}">
+              <button type="submit" class="boto boto-petit" name="move" value="up"{% if forloop.first %} disabled{% endif %}>{% translate "Amunt" %}<span class="visualment-amagat">: {{ s.name }}</span></button>
+              <button type="submit" class="boto boto-petit" name="move" value="down"{% if forloop.last %} disabled{% endif %}>{% translate "Avall" %}<span class="visualment-amagat">: {{ s.name }}</span></button>
+            </form>
+            <form method="post" action="{{ remove_url }}">
+              {% csrf_token %}<input type="hidden" name="id" value="{{ s.id }}">
+              <button type="submit" class="boto boto-petit boto-text">{% translate "Treu" %}<span class="visualment-amagat">: {{ s.name }}</span></button>
+            </form>
+          </li>
+        {% endfor %}
+      </ol>
+    </details>
+    {# L'ordre sencer que s'envia en deixar anar una drecera arrossegada (dreceres.js) #}
+    <form method="post" action="{{ order_url }}" data-dreceres-ordre hidden>{% csrf_token %}</form>
+  {% endif %}
+</section>

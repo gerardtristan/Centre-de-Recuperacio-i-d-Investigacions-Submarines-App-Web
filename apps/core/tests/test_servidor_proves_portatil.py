@@ -72,6 +72,15 @@ def test_generated_secrets_are_valid_and_compose_safe():
     assert first["DATABASE_URL"] == f"postgres://cris:{first['POSTGRES_PASSWORD']}@db:5432/cris"
 
 
+def test_the_database_writes_no_query_to_its_log():
+    """ENC-153 (RN-M01-110): una consulta, lenta o amb error, porta el text que es busca."""
+    path = settings.BASE_DIR / "deploy" / "proves" / "docker-compose.yml"
+    compose = path.read_text(encoding="utf-8")
+    for option in ("log_statement=none", "log_min_duration_statement=-1",
+                   "log_min_error_statement=panic"):  # fmt: skip
+        assert f'"-c", "{option}"' in compose
+
+
 def test_the_laptop_script_shows_every_demo_account_and_saves_the_password_locally():
     """La contrasenya curta es demana i es queda a `local/` (fora del repositori); els dotze
     comptes que ensenya l'script són els de la guia."""

@@ -21,9 +21,10 @@ from datetime import date
 import xlsxwriter
 from django import forms
 from django.db.models import Prefetch, Q
+from django.utils.translation import gettext
 from django.utils.translation import gettext_lazy as _
 
-from apps.core import listing
+from apps.core import listing, search
 from apps.core.models import Charge, Person
 from apps.core.normalization import normalize_document
 from apps.core.permission_catalog import SCOPE_ALL
@@ -57,6 +58,24 @@ def visibility_for(user, perms) -> Visibility:
         birth_date=full and has_perm(user, BIRTH_DATE, permissions=perms),
         fees=has_perm(user, FEES, permissions=perms),
     )
+
+
+def page_title(account, permissions, pk) -> str | None:
+    member = Member.objects.select_related("person").filter(pk=pk).first()
+    return member and title_of(member)
+
+
+def title_of(member) -> str:
+    """El títol de la fitxa, amb el nom (ENC-153): qui té P4 en qualsevol abast ja l'hi veu. D'una
+    persona anonimitzada, només la referència (RN-M01-110)."""
+    if member.person.status == Person.Status.ANONYMISED:
+        return str(member.person)
+    if member.member_number is None:
+        return gettext("Soci sense número · %(name)s") % {"name": member.person}
+    return gettext("Soci %(number)s · %(name)s") % {
+        "number": f"{member.member_number:04d}",
+        "name": member.person,
+    }
 
 
 # --- Filtres (HU-M01-05) ------------------------------------------------------------------
@@ -99,9 +118,12 @@ def orders_for(vis: Visibility) -> dict:
     return orders
 
 
-def filtered_members(data, *, can_search_document, can_see_birth_date=False):
+def filtered_members(
+    data, *, can_search_document, can_see_birth_date=False, can_search_contact=False
+):
     """Socis segons els filtres vàlids. La cerca per document només per a qui pot veure'l (C2):
-    sense C2, un document escrit a la cerca no troba ningú per aquesta via. El filtre «sense data
+    sense C2, un document escrit a la cerca no troba ningú per aquesta via. Pel correu i el telèfon
+    només s'hi busca a la cerca global, i amb P4 sencer (RN-M01-110). El filtre «sense data
     de naixement», només amb C1. Una persona anonimitzada no surt en cap llistat, cerca ni
     exportació (spec 00, CA-19.2; T-M01-22)."""
     members = Member.objects.select_related("person", "type").filter(
@@ -123,6 +145,9 @@ def filtered_members(data, *, can_search_document, can_see_birth_date=False):
     if text:
         members = members.alias(full_name=listing.full_name("person__"))
         match = listing.matches(text, "full_name")
+        if can_search_contact:
+            match = listing.matches(text, "full_name", "person__contact_email")
+            match |= search.has_phone("person__", text)
         if text.isdecimal():  # `isdigit` també accepta «²», que `int` no llegeix
             match |= Q(member_number=int(text))
         if can_search_document and normalize_document(text):

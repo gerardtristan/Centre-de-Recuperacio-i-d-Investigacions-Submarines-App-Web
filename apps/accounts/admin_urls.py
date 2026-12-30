@@ -2,13 +2,17 @@
 
 from django.urls import include, path
 
-from . import admin_creation_views, views
+from . import admin_creation_views, shortcut_views, views
 from .security import AREA_ADMIN
 
 app_name = "administration"
 
 urlpatterns = [
     path("", views.admin_home, name="home"),
+    # ENC-154: les dreceres de l'inici, només POST i només les del compte.
+    path("dreceres/afegeix/", shortcut_views.add_view, name="shortcut_add"),
+    path("dreceres/treu/", shortcut_views.remove_view, name="shortcut_remove"),
+    path("dreceres/ordena/", shortcut_views.order_view, name="shortcut_order"),
     path("comptes/", views.admin_accounts_view, name="accounts"),
     # P-1107 (RN-M01-108): crear un compte d'administrador, amb M3 (protegit, només l'admin.).
     path("comptes/nou/", admin_creation_views.account_create_view, name="account_create"),

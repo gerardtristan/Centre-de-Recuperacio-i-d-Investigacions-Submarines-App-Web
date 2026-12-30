@@ -7378,6 +7378,10 @@ Llegenda de la columna **Canvi**: **—** ja és com ha de ser; **058** vol dir 
 | VC-86 | 06 | `licences.expiry_max_years`: anys que pot faltar, com a màxim, perquè caduqui una llicència quan algú n'escriu la data (RN-M06-14) | — | Ajustos | 10 | 2 a 30 | Administrador (AJ06-8) | Sí | — | 137 (P-1285) |
 | VC-87 | 02 | `activities.comment_file_types`: els formats dels fitxers que es poden adjuntar als comentaris d'una activitat, entre els que el codi sap comprovar (RN-M02-68). HEIC no hi és ([P-1304](decisions/pendents.md)) | — | Ajustos (una o més opcions) | Tots: JPG, PNG, WebP, PDF, Word, PowerPoint, Excel, LibreOffice (text, presentació i full de càlcul), text i CSV | Almenys un de la llista | Administrador (AJ02-33) | Sí | — | 134 (ENC-146) |
 | VC-88 | 03 | `equipment.needs_edit_until_days`: dies abans de l'activitat fins als quals el participant canvia el material que va demanar | — | Ajustos | 2 | 0 a 30 | Responsable de material (AJ03-5) | Sí | — | 134 (ENC-150) |
+| VC-89 | 00 | `core.search_per_minute`: cerques globals que pot fer un compte en un minut (RN-M01-110) | — | Ajustos (secció AJ00) | 30 | 5 a 300 | Administrador (AJ00-4) | Sí | — | 134 (ENC-153) |
+| VC-90 | 00 | `core.search_results_per_group`: resultats de cada grup de la cerca global (RN-M01-110) | — | Ajustos (secció AJ00) | 5 | 3 a 20 | Administrador (AJ00-5) | Sí | — | 134 (ENC-153) |
+| VC-91 | 00 | `core.search_synonyms`: paraules que porten a una pantalla del menú a la cerca global, una per línia («cobrar = Pagaments»); la pantalla continua demanant el seu permís (RN-M01-110) | — | Ajustos (secció AJ00) | Cobrar, domiciliació, morós, neoprè i ampolla | Fins a 2.000 caràcters; cada paraula, una sola vegada i amb una pantalla del menú | Administrador (AJ00-6) | Sí | — | 134 (ENC-153) |
+| VC-92 | 01 | `accounts.max_shortcuts`: dreceres que pot tenir cada compte a la pàgina d'inici de l'administració | — | Ajustos | 24 | 4 a 60 | Administrador (AJ01-23) | Sí | — | 134 (ENC-154) |
 
 **Fora d'aquesta llista.** Els valors de la spec 00 són a la [spec 00](../specs/00-base-comuna/spec.md) fins que la 00 tingui secció. Els rols i els permisos són dades editables per l'administrador ([059](decisions/059-rols-i-permisos-editables.md)): la configuració inicial és a l'[apèndix de rols i permisos](#rols-i-permisos-059-matriu), i qui canvia cada valor d'aquesta llista és un permís `settings.edit.<clau>` (RN-RP-17). La peça comuna d'ajustos (model, pantalla base, registre i data d'entrada en vigor) és de la 00 i és a la [055](#valors-configurables-055).
 
@@ -7525,6 +7529,9 @@ Per la RN-RP-23, l'administrador té «Sí» a 18 accions que no tenia: M9, M14,
 | M13 | Consultar dades bloquejades | — | — | — | — | Sí | — | Sí | — | — | **Protegit** (028) |
 | M14 | Registrar un cobrament manual | — | — | — | — | Sí | — | Sí | — | — | Nou (P-12; 072, Q-037: qui veu i edita la tresoreria; demana T1). + Admin. (decisió 134, RN-RP-23); abans començava sense (P-331) |
 | AJ00-3 | Editar `core.notices_keep_read_days`: dies que es guarden els avisos llegits (VC-78) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-127); també l'edita qui té «Sí» a AJ00 (els altres rols, cap d'inici) |
+| AJ00-4 | Editar `core.search_per_minute`: cerques globals per compte i minut (VC-89) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-153); també l'edita qui té «Sí» a AJ00 (els altres rols, cap d'inici) |
+| AJ00-5 | Editar `core.search_results_per_group`: resultats de cada grup de la cerca global (VC-90) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-153); també l'edita qui té «Sí» a AJ00 (els altres rols, cap d'inici) |
+| AJ00-6 | Editar `core.search_synonyms`: les paraules que porten a una pantalla a la cerca global (VC-91) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-153); també l'edita qui té «Sí» a AJ00 (els altres rols, cap d'inici) |
 | AJ00-C | Ajustos › Calendari del club: els festius i els dies tancats (`settings.section.calendar`; «Cons.» veu, «Sí» veu i edita) (VC-81) | — | Sí | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-170): els festius els hi posa la secretaria |
 
 ### 01 Socis i carnet
@@ -7552,6 +7559,7 @@ Per la RN-RP-23, l'administrador té «Sí» a 18 accions que no tenia: M9, M14,
 | C2 | Camps: document d'identitat, adreça i consentiments d'altres | — | Sí | — | — | — | — | Sí | — | — | El tresorer aprova sense veure'ls (D-04) |
 | AJ01-21 | Editar `members.detail_rows`: files de cada secció de la fitxa del soci (VC-80) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-123); també l'edita qui té «Sí» a AJ01 (els altres rols, cap d'inici) |
 | AJ01-22 | Editar `accounts.invite_new_users`: la invitació automàtica del compte a qui no és soci (VC-85) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-140); també l'edita qui té «Sí» a AJ01 (els altres rols, cap d'inici) |
+| AJ01-23 | Editar `accounts.max_shortcuts`: màxim de dreceres per compte a l'inici de l'administració (VC-92) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-154); també l'edita qui té «Sí» a AJ01 (els altres rols, cap d'inici) |
 
 ### 04 Tresoreria
 | # | Permís | Instr. | Secr. | RCS | RM | Tres. | DH | Admin. | Pres. | Junta | Canvi |

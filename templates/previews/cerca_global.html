@@ -1,0 +1,22 @@
+{% extends "base_admin.html" %}
+{% load i18n static %}
+{% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/cerca-global.css' %}">{% endblock %}
+{% block cerca %}{% include "core/_cerca_global.html" with url="resultats/" inici="" %}{% endblock %}
+{% block content %}
+  {# ENC-153: la barra de dalt obre la finestra (també amb Ctrl+K). En construcció: aquí no hi ha cap cerca de veritat. #}
+  <section class="en-construccio-bloc" aria-describedby="ec-cerca">
+    {% include "_en_construccio.html" with id="ec-cerca" mostrari=True %}
+    <h1>{{ screen_title }}</h1>
+    <p class="text-2">{% translate "La barra de dalt de l'administració i la seva finestra. Obre-la amb el botó o amb Ctrl+K. Aquí no hi ha cap cerca de veritat: la fa el servidor." %}</p>
+    <h2>{% translate "Resultats" %}</h2>
+    <div class="cerca cerca-mostra">{% include "core/_cerca_resultats.html" with searched=True %}</div>
+    <h2>{% translate "Sense res escrit" %}</h2>
+    <div class="cerca cerca-mostra">{% include "core/_cerca_resultats.html" with groups=None searched=False %}</div>
+    <h2>{% translate "Cap resultat" %}</h2>
+    <div class="cerca cerca-mostra">{% include "core/_cerca_resultats.html" with groups=None searched=True %}</div>
+    <h2>{% translate "Cercant, massa cerques, sessió caducada i error" %}</h2>
+    {% for estat in estats %}<div class="cerca cerca-mostra">{% include "core/_cerca_estat.html" %}</div>{% endfor %}
+  </section>
+{% endblock %}

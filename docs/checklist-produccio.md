@@ -45,7 +45,7 @@ Requisits PWA: HTTPS, manifest, service worker, carnet i llista d'assistència d
 | A5 | README | Com instal·lar, executar, provar, desplegar, fer una còpia i restaurar; qui és responsable | Una persona nova ho posa en marxa seguint-lo | 0 |
 | A6 | Pla de marxa enrere | Cada desplegament es pot revertir; migracions de base de dades compatibles amb la versió anterior | Reversió provada a staging | 3 · N1 |
 | A7 | Domini propi i SSL | Domini existent del club, certificat renovat automàticament, redirecció a HTTPS | Alerta de caducitat; prova externa de SSL | 1 |
-| A8 | Extensions de PostgreSQL abans de migrar | Abans de migrar `equipment/0009` i `core/0134` a producció, qui administra la base de dades executa `CREATE EXTENSION btree_gist;` i `CREATE EXTENSION unaccent;` (la cerca dels llistats, ENC-120). Per tornar enrere el codi no cal desfer la `core/0134`; si mai es desfà, ho ha de fer el propietari de l'extensió. L'usuari de l'aplicació no té permisos d'administrador ([P-474](decisions/pendents.md), provisional fins que ho confirmi informàtica; [105](decisions/105-respostes-del-propietari-a-les-preguntes-per-al-pilot-del-23-11-2026.md)) | Pas a la llista del desplegament; la migració passa sense error | 1 |
+| A8 | Extensions de PostgreSQL abans de migrar | Abans de migrar `equipment/0009`, `core/0134` i `core/0149` a producció, qui administra la base de dades executa `CREATE EXTENSION btree_gist;`, `CREATE EXTENSION unaccent;` (la cerca dels llistats, ENC-120) i `CREATE EXTENSION pg_trgm;` (els noms semblants de la cerca global, ENC-153). Per tornar enrere el codi no cal desfer la `core/0134` ni la `core/0149`; si mai es desfan, ho ha de fer el propietari de l'extensió. L'usuari de l'aplicació no té permisos d'administrador ([P-474](decisions/pendents.md), provisional fins que ho confirmi informàtica; [105](decisions/105-respostes-del-propietari-a-les-preguntes-per-al-pilot-del-23-11-2026.md)) | Pas a la llista del desplegament; la migració passa sense error | 1 |
 
 ### B. Proves
 | ID | Requisit | Com s'aplica al C.R.I.S. | Com es comprova | Porta |
@@ -91,7 +91,7 @@ Requisits PWA: HTTPS, manifest, service worker, carnet i llista d'assistència d
 ### E. Observabilitat
 | ID | Requisit | Com s'aplica al C.R.I.S. | Com es comprova | Porta |
 |---|---|---|---|---|
-| E1 | Registres | Estructurats, sense contrasenyes ni dades personals innecessàries | Revisió d'exemples | 2 |
+| E1 | Registres | Estructurats, sense contrasenyes ni dades personals innecessàries. PostgreSQL no escriu cap consulta, perquè porten el text que es busca i dades de persones: `log_statement=none`, `log_min_duration_statement=-1` i `log_min_error_statement=panic` (el valor per defecte, `error`, hi escriu la consulta que falla). Les consultes lentes (E5) es miren amb `pg_stat_statements`, que no en desa els valors (RN-M01-110) | Revisió d'exemples i `SHOW` dels tres valors a la base de producció | 2 |
 | E2 | Seguiment d'errors | Avís amb la traça cada vegada que hi ha un error en producció | Error provocat a staging | 2 |
 | E3 | Monitoratge de disponibilitat | Comprovació externa cada pocs minuts de la web i del carnet | Alerta quan cau | 3 · N1: web i API del flux de mandat · N2: carnet |
 | E4 | Alertes | Qui rep què: errors, caiguda, còpia fallida, certificat a punt de caducar, despesa | Simulacre | 3 · N1: caiguda, errors, certificat, còpia fallida · N2: la resta (despesa) |

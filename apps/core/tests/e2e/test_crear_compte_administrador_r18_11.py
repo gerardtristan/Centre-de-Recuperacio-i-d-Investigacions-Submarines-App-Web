@@ -18,7 +18,7 @@ from apps.core import roles
 from apps.core.models import Person
 from conftest import NEW_PASSWORD
 
-from .conftest import TOTP_KEY, login_admin, make_admin
+from .conftest import TOTP_KEY, login_admin, make_admin, menu_entry
 
 pytestmark = pytest.mark.e2e
 
@@ -29,7 +29,7 @@ NOTE = "Nova secretaria; alta acordada a la junta"
 def test_administrator_creates_an_administrator_account(page, live_server, texts, review):
     Person.objects.create(first_name="Marta", last_name="Roca Inventada", origin="in_person")
     login_admin(page, live_server.url, texts.login)
-    page.get_by_role("main").get_by_role("link", name="Comptes d'administrador").click()
+    menu_entry(page, "Comptes d'administrador").click()
     page.get_by_role("main").get_by_role("link", name="Crea un compte d'administrador").click()
     expect(page.get_by_role("heading", name="Crea un compte d'administrador")).to_be_visible()
     # El menú marca l'entrada pròpia.

@@ -10,7 +10,7 @@ _TEXT = re.compile(
     r"""\{%\s*(?:translate|trans)\s+(["'])(.*?)\1|\{%\s*blocktranslate[^%]*%\}(.*?)\{%\s*endblocktranslate""",
     re.S,
 )
-ALLOWED = re.compile(r"^(Carregant|Buscant|Desant|Enviant|Comprovant|Tria)\b")
+ALLOWED = re.compile(r"^(Carregant|Buscant|Cercant|Desant|Enviant|Comprovant|Tria)\b")
 
 
 def test_no_button_text_ends_with_an_ellipsis():

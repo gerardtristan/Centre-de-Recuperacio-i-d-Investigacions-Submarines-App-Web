@@ -228,6 +228,27 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.core",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
+    _perm(  # ENC-153 (decisió 134; VC-89), `core/0148`, com el de sota
+        "settings.edit.core.search_per_minute",
+        "AJ00-4",
+        _("Cerca global: màxim de cerques per compte i per minut"),
+        requires=("settings.section.core",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
+    _perm(  # VC-90
+        "settings.edit.core.search_results_per_group",
+        "AJ00-5",
+        _("Cerca global: màxim de resultats de cada grup"),
+        requires=("settings.section.core",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
+    _perm(  # VC-91, `core/0150`
+        "settings.edit.core.search_synonyms",
+        "AJ00-6",
+        _("Cerca global: paraules que porten a una pantalla (una per línia: cobrar = Pagaments)"),
+        requires=("settings.section.core",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
     # ENC-170 (decisió 134; VC-81), `core/0136`: els festius els hi posa la secretaria.
     _perm(
         "settings.section.calendar",
@@ -1122,6 +1143,13 @@ PERMISSIONS: tuple[Permission, ...] = (
         "settings.edit.accounts.invite_new_users",
         "AJ01-22",
         _("Enviar sola la invitació per crear el compte a qui no és soci"),
+        requires=("settings.section.members",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
+    _perm(  # ENC-154 (decisió 134; VC-92), `accounts/0017`
+        "settings.edit.accounts.max_shortcuts",
+        "AJ01-23",
+        _("Pàgina d'inici de l'administració: màxim de dreceres per compte"),
         requires=("settings.section.members",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
