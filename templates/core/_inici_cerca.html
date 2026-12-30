@@ -1,6 +1,6 @@
 {% load i18n icones %}{# ENC-154 (§6.52): el camp gran de l'inici. No cerca res ell sol: en escriure-hi s'obre la finestra de l'ENC-153 amb el text. Sense formulari ni `name`: el que s'escriu no va a l'adreça ni queda desat pel navegador. #}
 <div class="inici-cerca" data-cerca-inici hidden>
   {% icona "search" %}
-  <input type="search" aria-label="{% translate 'Cerca-ho tot' %}" placeholder="{% translate 'Cerca una persona, una sortida, un pagament, una pantalla…' %}" aria-haspopup="dialog" autocomplete="off" spellcheck="false" maxlength="100">
+  <input type="search" aria-label="{% translate 'Cerca-ho tot' %}" placeholder="{% translate 'Cerca una persona, una sortida, un pagament o una pantalla' %}" aria-haspopup="dialog" autocomplete="off" spellcheck="false" maxlength="100">
   <kbd aria-hidden="true" data-cerca-tecla>Ctrl K</kbd>
 </div>

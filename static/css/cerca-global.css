@@ -6,7 +6,7 @@
 }
 .capcalera-compte .cerca-obre[hidden] { display: none; }
 .cerca-obre-text, .cerca-obre kbd { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.cerca kbd, .cerca-obre kbd { padding: 0 var(--e-2); border: var(--v-fina) solid var(--c-linia-forta); border-radius: var(--r-s); font-family: var(--f-codi); font-size: var(--t-xs); }
+.cerca kbd, .cerca-obre kbd, .inici-cerca kbd { padding: 0 var(--e-2); border: var(--v-fina) solid var(--c-linia-forta); border-radius: var(--r-s); font-family: var(--f-codi); font-size: var(--t-xs); }
 @media (min-width: 600px) {
   .capcalera-compte .cerca-obre { justify-content: flex-start; padding: 0 var(--e-4); }
   .cerca-obre-text, .cerca-obre kbd { position: static; width: auto; height: auto; overflow: visible; clip: auto; }

@@ -21,7 +21,7 @@ from apps.core.models import ErasureRequest, Person, PrivateFile
 from apps.members.models import Member
 from conftest import PASSWORD
 
-from .conftest import TOTP_KEY, login_admin
+from .conftest import TOTP_KEY, login_admin, menu_entry
 
 pytestmark = pytest.mark.e2e
 
@@ -92,7 +92,7 @@ def test_admin_rejects_and_approves_erasure_requests_with_the_keyboard(
 
     login_admin(page, live_server.url, texts.login)
     # exact: la xifra de la cua («… sol·licituds RGPD pendents») també conté aquest text.
-    page.get_by_role("main").get_by_role("link", name="Sol·licituds RGPD", exact=True).click()
+    menu_entry(page, "Sol·licituds RGPD").click()
     expect(page.get_by_role("heading", name="Sol·licituds RGPD")).to_be_visible()
     expect(page.get_by_role("heading", name="Pendents (2)")).to_be_visible()
     review("llista-pendents")
