@@ -1074,6 +1074,16 @@ A la capçalera de tota l'administració (`templates/core/_cerca_global.html`, `
 - **Moviment:** només el gest de les icones de carpeta i descàrrega (§6.40).
 - **Contracte amb el servidor:** `shortcuts` = `[{id, name, url, icon}]` (ja filtrades i ordenades), `shortcut_count`, `shortcuts_max`, `shortcut_icons` = `[(codi, nom)]`. `POST` `shortcut_add` (`url`, `name`, `icon`), `shortcut_remove` (`id`) i `shortcut_order` (`id` repetit amb l'ordre de les visibles, o un `id` i `move` = `up` o `down`); tots tornen a l'inici.
 
+### 6.53 Signatures de correu (ENC-168, decisió 134)
+
+Adaptació d'Antefirma. Pantalla `/administracio/signatures/`, al grup «Configuració»; la veu qualsevol compte d'administrador (no ensenya cap dada). Peça: `static/css/antefirma.css` i `static/js/antefirma.js`.
+
+- **Dades:** nom, càrrec, àrea i telèfon opcionals, correu (el del club, ja posat) i adreça del club. Sense `name` ni formulari: **res no arriba al servidor ni es desa**. Amb el nom i el càrrec buits, és la signatura general.
+- **Aspecte:** tres plantilles («Clàssica», «Amb línia», «Compacta») i dos colors del club (marí i daurat). La vista prèvia es pinta amb classes; els estils en línia, només al text copiat.
+- **Copiada al correu:** una taula amb el logotip sobre un disc blanc (`static/img/marca/cris-correu-192.png`, servit per la plataforma), sense color de lletra, perquè es llegeixi en clar i en fosc.
+- **Gestos:** la línia nova s'escriu d'esquerra a dreta, la plantilla o el color nous entren i, en copiar, es dibuixa una rúbrica del color triat. Amb el moviment reduït els temps són zero.
+- **Estats:** buit, la signatura general; copiat, el missatge (`role="status"`); correu mal escrit, s'avisa i no es copia; el navegador no deixa copiar, surt l'HTML per copiar a mà; sense JavaScript, un avís.
+
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.
 - El **selector de tema** és un control segmentat de tres opcions, **Sistema / Clar / Fosc** (◐ ○ ●), fet amb botons de ràdio dins d'un `fieldset` amb la llegenda «Tema». Funciona amb el teclat (Tab i fletxes). Cada opció es veu de 32 px d'alt, però té una àrea tàctil de 44 × 44 px (§4). Als prototips, al mòbil només es veuen les icones (el text continua disponible per al lector de pantalla) i a partir de tauleta, la icona i el text. **A la plataforma (T-M01-45), la capçalera de comptes, socis i administració mostra la icona i el text a totes les mides**, com demana la revisió de pantalles; a 320 px el selector passa a la seva fila (`comptes.css`).
@@ -1423,11 +1433,8 @@ Del recurs Convite ([pla dels recursos externs](plans/recursos-disseny-extern.md
 - **Quan funcioni:** les places que queden surten del servidor i mai no diuen qui hi va. «M'hi apunto» obre el flux d'inscripció (Camilla, T-DX-24) i no apunta ningú pel navegador. L'`.ics` es genera al servidor i no porta dades de cap persona; l'enllaç que es copia és el de la plataforma. Totes les hores són locals. El recordatori per defecte serà un ajust.
 - **Del recurs no s'hi fa:** «La meva hora», la foto d'arxiu, el full que vola en arc fins a la icona, el comptador que roda ni la campana que es balanceja; les fotos del lloc són de Fototeca i Expositor (T-DX-37) i el mapa 3D, de més endavant (12).
 ### T-DX-41 Antefirma: signatures de correu
-Del recurs Antefirma ([pla dels recursos externs](plans/recursos-disseny-extern.md)): les dades de la signatura, les plantilles, el color, la vista prèvia en un full de correu i els botons de copiar. Lloc: eina de signatures de correu de l'administració, fora de mòdul (P-92, resposta A).
-- **Peça:** `static/css/antefirma.css`. `antefirma-dades` (càrrec, àrea, correu del club, telèfon opcional; plantilla amb `segmentat` i color entre tokens, triat amb anella i negreta), `antefirma-full` (el full de correu amb la `antefirma-signatura`, que entra **una sola vegada**, D20) i `antefirma-segell`.
-- **Pantalla:** `/en-construccio/signatures/`, «Signatures de correu», a l'administració, amb la signatura d'exemple d'un càrrec (cap nom). Les dades, «Copiar amb format», «Copiar el text pla» i «Mostra l'HTML per copiar» (abans «Veure el codi», T-DX-253) van dins d'un `fieldset disabled`.
-- **Quan funcioni:** només dades de càrrec i de contacte del club (cris@cris1954.cat, [decisió 116](decisions/116-domini-del-correu-cris1954-cat.md)), mai el telèfon personal si la persona no ho vol; plantilles i colors com a dades (tokens); res no es desa ni s'envia: la signatura s'arma i es copia. Només el text copiat porta estils en línia, perquè és per als clients de correu i no es pinta a cap pantalla nostra.
-- **Del recurs no s'hi fa:** la línia nova que es ressalta en escriure, la validació en directe del correu i del telèfon ni la còpia al porta-retalls (cal JavaScript; per a quan funcioni).
+Ja funciona (ENC-168): la peça i la pantalla són a [§6.53](#653-signatures-de-correu-enc-168-decisió-134).
+
 ### T-DX-22 Deposito: transferències i pagaments a revisar
 Del recurs Deposito ([pla dels recursos externs](plans/recursos-disseny-extern.md)): el panell del negoci que confirma o rebutja amb motiu el que arriba per revisar. Reutilitza el panell de revisió de §6.17. Lloc: tresoreria, transferències per revisar (T-M04-12) i pagaments a revisar (T-M05b-16).
 - **Peça:** `static/css/deposito-revisar.css`, només el bloc de la pantalla i el de cada element; els comptadors (`deposito-comptadors`, «per revisar» en ambre) i la fila d'accions (`deposito-accions`, aquí un `fieldset disabled`) són els de `deposito.css`. Cada element és una `targeta` amb l'import i la data o el mètode, l'`estat` («✓ Proposada» o «! A revisar») i `dades-soci`. Transferències: «Confirma la conciliació» i «Exclou…» amb el motiu que s'obre a sota; si l'import no coincideix, un `avis avis-avis` «No es pot confirmar» al lloc del botó. Pagaments: el motiu (per exemple, un pagament duplicat) i «Fes la devolució…».

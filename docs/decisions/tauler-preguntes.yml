@@ -165,6 +165,15 @@ opcions:
       Quan es tanquen les inscripcions ja se sap qui ve i encara s'és a temps de canviar alguna cosa. Amb la C, l'avís
       sortiria a gairebé totes les activitats noves i ningú no se'l miraria.
     data: 2026-12-30
+  P-1398:
+    opcions:
+      A: "S'escriu cada vegada a la pantalla de signatures (construït)."
+      B: "És un ajust, «Adreça postal del club», i surt ja posat a totes les signatures."
+      C: "La signatura no porta adreça postal, només el correu i la web."
+    recomanada: B
+    perque: >-
+      Totes les signatures de la junta dirien la mateixa adreça sense que ningú l'hagi de picar, i el dia que canviï es canvia en un sol lloc.
+    data: 2026-12-30
   P-1372:
     opcions:
       A: "No: la còpia només diu que hi ha un comentari retirat i de quin dia és."

@@ -1,0 +1,62 @@
+{% extends "base_admin.html" %}
+{% load i18n static %}
+{% block title %}{% translate "Signatures de correu" %} · C.R.I.S.{% endblock %}
+{% block cos_classe %}cos-ample{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/antefirma.css' %}">{% endblock %}
+{% block content %}
+  {# ENC-168 (design-system §6.53): els camps no tenen `name` i no hi ha cap formulari, així res del que s'escriu no pot arribar al servidor. #}
+  <section class="antefirma">
+    <h1>{% translate "Signatures de correu" %}</h1>
+    <p class="text-2">{% translate "Escriu el que ha de dir la signatura i copia-la al programa de correu. El que escrius es queda en aquesta pàgina: no es desa ni s'envia." %}</p>
+    <div class="antefirma-app" data-antefirma data-web="{{ web }}" data-logo="{{ logo }}"
+         data-alt="{% translate 'Logotip del C.R.I.S.' %}"
+         data-format="{% translate 'Copiada amb format. Enganxa-la al programa de correu.' %}"
+         data-pla="{% translate 'Copiada com a text pla.' %}"
+         data-error="{% translate 'El navegador no ha deixat copiar. Copia l’HTML de sota a mà.' %}"
+         data-correu="{% translate 'Revisa el correu abans de copiar la signatura.' %}">
+      <div class="antefirma-dades">
+        <p class="ajuda">{% translate "Amb el nom i el càrrec buits, és la signatura general del club." %}</p>
+        <div class="camp"><label for="af-nom">{% translate "Nom (opcional)" %}</label><input id="af-nom" type="text" data-af="nom" maxlength="80" autocomplete="off"></div>
+        <div class="camp"><label for="af-carrec">{% translate "Càrrec (opcional)" %}</label><input id="af-carrec" type="text" data-af="carrec" maxlength="80" autocomplete="off"></div>
+        <div class="camp"><label for="af-area">{% translate "Àrea (opcional)" %}</label><input id="af-area" type="text" data-af="area" maxlength="80" autocomplete="off"></div>
+        <div class="camp"><label for="af-correu">{% translate "Correu" %}</label><input id="af-correu" type="email" data-af="correu" maxlength="120" value="{{ email }}" autocomplete="off"></div>
+        <div class="camp"><label for="af-tel">{% translate "Telèfon (opcional)" %}</label><input id="af-tel" type="tel" data-af="telefon" maxlength="30" aria-describedby="af-tel-ajuda" autocomplete="off"><p id="af-tel-ajuda" class="ajuda">{% translate "Només si la persona ho vol: mai un telèfon personal per defecte." %}</p></div>
+        <div class="camp"><label for="af-adreca">{% translate "Adreça del club (opcional)" %}</label><input id="af-adreca" type="text" data-af="adreca" maxlength="120" autocomplete="off"></div>
+        <fieldset class="antefirma-grup">
+          <legend>{% translate "Plantilla" %}</legend>
+          <div class="segmentat">
+            <label><input class="visualment-amagat" type="radio" name="plantilla" value="classica" checked><span class="opcio"><span class="marca-activa" aria-hidden="true">✓</span>{% translate "Clàssica" %}</span></label>
+            <label><input class="visualment-amagat" type="radio" name="plantilla" value="linia"><span class="opcio"><span class="marca-activa" aria-hidden="true">✓</span>{% translate "Amb línia" %}</span></label>
+            <label><input class="visualment-amagat" type="radio" name="plantilla" value="compacta"><span class="opcio"><span class="marca-activa" aria-hidden="true">✓</span>{% translate "Compacta" %}</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="antefirma-grup">
+          <legend>{% translate "Color" %}</legend>
+          <div class="antefirma-colors">
+            <label class="antefirma-color"><input class="visualment-amagat" type="radio" name="color" value="mari" checked><span class="antefirma-mostra antefirma-mostra-mari" aria-hidden="true"></span>{% translate "Marí" %}</label>
+            <label class="antefirma-color"><input class="visualment-amagat" type="radio" name="color" value="accent"><span class="antefirma-mostra antefirma-mostra-accent" aria-hidden="true"></span>{% translate "Daurat" %}</label>
+          </div>
+        </fieldset>
+      </div>
+      <section class="antefirma-previa" aria-labelledby="af-previa-h">
+        <h2 id="af-previa-h">{% translate "Vista prèvia" %}</h2>
+        <div class="antefirma-full">
+          <p class="text-2">{% translate "Salutacions," %}</p>
+          <div class="antefirma-signatura" data-af-signatura data-plantilla="classica" data-color="mari">
+            <img class="antefirma-logo" src="{% static 'img/marca/cris-correu-192.png' %}" alt="{% translate 'Logotip del C.R.I.S.' %}" width="72" height="72">
+            <div class="antefirma-linies" data-af-linies></div>
+          </div>
+        </div>
+        <div class="antefirma-accions">
+          <button type="button" class="boto boto-principal" data-af-copia="format">{% translate "Copiar amb format" %}</button>
+          <button type="button" class="boto" data-af-copia="pla">{% translate "Copiar el text pla" %}</button>
+          <button type="button" class="boto boto-text" data-af-codi aria-expanded="false" aria-controls="af-codi">{% translate "Mostra l'HTML per copiar" %}</button>
+        </div>
+        <p class="antefirma-estat" role="status" data-af-estat></p>
+        <div class="camp" id="af-codi" hidden><label for="af-codi-text">{% translate "HTML de la signatura" %}</label><textarea id="af-codi-text" rows="6" readonly></textarea></div>
+      </section>
+    </div>
+    <noscript><p class="avis">{% translate "Per muntar la signatura cal el JavaScript del navegador." %}</p></noscript>
+  </section>
+  <script src="{% static 'js/antefirma.js' %}" defer></script>
+{% endblock %}
