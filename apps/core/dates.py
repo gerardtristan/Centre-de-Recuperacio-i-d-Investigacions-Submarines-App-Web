@@ -9,6 +9,7 @@ veure**: el nucli no ho torna a filtrar."""
 import datetime
 
 from django import forms
+from django.contrib import messages
 from django.utils import timezone
 from django.utils.formats import date_format
 from django.utils.translation import gettext as _
@@ -77,6 +78,13 @@ def midnights(form, *names) -> list[str]:
         if form.fields[name].widget.hour_unset
         and timezone.localtime(form.cleaned_data[name]).time() == datetime.time()
     ]
+
+
+def warn(request, *days) -> None:
+    """Els avisos de `warnings` en una pantalla; un dia buit no compta."""
+    if days := {day for day in days if day}:
+        for text in warnings(days):
+            messages.warning(request, text)
 
 
 def warnings(days: set[datetime.date]) -> list[str]:
