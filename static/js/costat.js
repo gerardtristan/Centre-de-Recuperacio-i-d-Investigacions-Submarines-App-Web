@@ -88,12 +88,14 @@
       anomena(titol);
       crides.carregat(p.url, titol);
       var avui = p;
-      doc.addEventListener('input', function (e) {
+      // Només la pantalla, com solapas.js: una finestra de dins (`dialeg.js`) té el seu propi avís.
+      var cos = doc.getElementById('contingut') || doc;
+      cos.addEventListener('input', function (e) {
         var f = e.target.closest('form');
         if (e.target.type === 'search' || !f || f.id === 'llistat-form') return;
         if (f.method === 'post' || f.hasAttribute('hx-post')) avui.brut = true;
       });
-      doc.addEventListener('submit', function () { avui.brut = false; });
+      cos.addEventListener('submit', function () { avui.brut = false; });
       // Un enllaç de dins el marc no passa per l'avís de fora: es pregunta des de dins.
       doc.defaultView.addEventListener('beforeunload', function (e) {
         if (!avui.brut) return;

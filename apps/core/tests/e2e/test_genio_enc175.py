@@ -202,6 +202,14 @@ def test_nothing_typed_at_the_side_is_lost_without_asking(
     assert asked == ["beforeunload"]
     expect(name).to_have_value("Cala inventada")
 
+    # Enviar una finestra de dins el marc no dona per desat el que hi ha escrit a la pantalla.
+    frame.locator("body").evaluate(
+        """body => { const d = body.ownerDocument.createElement("dialog");
+           d.innerHTML = "<form><input></form>"; body.append(d);
+           const f = d.firstChild; f.addEventListener("submit", e => e.preventDefault());
+           f.requestSubmit(); d.remove(); }"""
+    )
+
     # Tancar la pestanya d'ara navega: es pregunta abans de treure-la de la barra.
     current = page.locator(".solapa.es-activa")
     current.get_by_role("button", name="Tanca la pestanya").click()

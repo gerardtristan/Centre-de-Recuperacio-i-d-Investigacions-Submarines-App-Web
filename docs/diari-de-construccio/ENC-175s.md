@@ -19,7 +19,8 @@ La prova va trobar oberta la pantalla d'invitar un soci a crear el compte. Ja é
 
 El 31/12/2026, la revisió independent en va trobar una altra: «Qui edita aquesta pàgina», que dona permisos i pel nom no ho semblava. Ara una prova mira quin permís demana de debò cada pantalla, i no només el nom. També es tanquen:
 - «Elements sense responsable», que demana gestionar comptes.
-- Les sol·licituds de RGPD: aprovar-hi un esborrat desactiva comptes.
+- Les sol·licituds i l'exportació de RGPD: aprovar-hi un esborrat desactiva comptes.
+- La pantalla d'editar un ajust, perquè també s'hi tria com s'entra.
 - L'editor i les versions d'una pàgina web: els seus errors no es veurien dins d'un marc.
 - L'avís de sessió caducada, que ara s'obre sencer.
 

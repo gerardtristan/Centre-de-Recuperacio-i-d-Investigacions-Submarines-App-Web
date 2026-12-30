@@ -24,6 +24,8 @@ NEVER_ROUTES = frozenset({
     "administration:website_page_editors",
     "administration:gdpr_request_detail",
     "administration:gdpr_in_person",
+    "administration:gdpr_notes_export",
+    "administration:setting_detail",  # també s'hi tria com s'entra (Google, claus d'accés)
     # L'editor ja té una vista prèvia al costat, i les seves accions, que no són al menú, tornen a
     # pintar la pantalla amb l'error: dins d'un marc no es veuria.
     "administration:website_page_editor",
