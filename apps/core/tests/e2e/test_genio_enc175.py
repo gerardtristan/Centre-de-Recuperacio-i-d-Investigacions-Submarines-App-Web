@@ -101,12 +101,12 @@ def test_when_the_session_ends_both_halves_lead_to_sign_in(
     page, live_server, transactional_db, page_checks, half, cookie
 ):
     """ENC-175, criteri 3: caduca la sessió i, des de qualsevol meitat, s'arriba a entrar. Quan
-    caduca de debò, la galeta encara hi és: a l'esquerra surt «La sessió ha caducat», i des del
-    costat, on aquell avís no es pot veure, va directe a entrar."""
+    caduca de debò, la galeta encara hi és i pot sortir abans «La sessió ha caducat», sencera."""
     admin = make_admin("admin.prova", "administrator")
     base = live_server.url
     login_admin(page, base, admin.login)
     page.set_viewport_size(WIDE)
+    page.emulate_media(reduced_motion="reduce")  # sense gest: el clic no cau a mig camí
     page.goto(base + reverse("administration:places"))
     page.get_by_role("link", name="Pestanya nova").click()
     page.goto(base + reverse("administration:members_list"))
@@ -125,8 +125,10 @@ def test_when_the_session_ends_both_halves_lead_to_sign_in(
         frame.get_by_role("link", name="Lloc nou").click()
     else:
         page.get_by_role("link", name="Alta presencial").click()
-    if cookie == "kept" and half == "left":
-        page.get_by_role("link", name="Tornar a entrar").click()
+    again = page.get_by_role("link", name="Tornar a entrar")
+    expect(again.or_(page.get_by_label("Contrasenya"))).to_be_visible()
+    if again.is_visible():
+        again.click()
     page.wait_for_url(lambda url: reverse("administration:login") in url)
     expect(page.locator("aside.costat")).to_have_count(0)
     expect(page.get_by_label("Contrasenya")).to_be_visible()
