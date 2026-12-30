@@ -700,7 +700,7 @@ Programa de l'escriptori aprovat pel propietari el 18/11/2026 (secció 3.8, PR 9
 Del recurs Gastos ([pla dels recursos externs](plans/recursos-disseny-extern.md#9-inventari-dús)): on van els diners, en un anell de segments amb el total al mig i una llegenda. Era la peça de la pantalla en construcció «Finances per àmbit» (§16, T-DX-33) i ara és un component.
 - **Peça:** l'etiqueta `{% anell_gastos segments etiqueta %}` (`apps/margins/templatetags/gastos.py`), el parcial `templates/_gastos_anell.html` i `static/css/gastos.css` (al bloc `estils`). `segments` són parelles (nom, cèntims); el servidor ordena, calcula els percentatges i els segments sobre `pathLength="100"`, i el navegador només pinta l'SVG (cap `style=`).
 - **Colors:** cinc de `tokens.css` (`gastos-seg-1` a `-5`). Amb més de cinc segments, els menors s'ajunten a «Altres» (el cinquè, en `--c-text-2`), perquè un grup no passi de cinc colors (B16). Cada segment també surt en text a la llegenda: «nom · N %» i l'import, mai només color.
-- **Sense moviment:** del recurs no s'hi fa el total que roda, la porció que se separa ni el filtre amb FLIP (D20).
+- **Moviment (ENC-166):** l'anell es dibuixa un sol cop en obrir la pàgina o en canviar la suma (§6.56). Del recurs no s'hi fa el total que roda, la porció que se separa ni el filtre amb FLIP.
 - **On:** el marge d'una activitat (previst i real, 09): on van els costos, per categoria i el cost de material, amb «Costos» i el total al mig; al costat de les xifres a partir de 1024 px (`gastos-cols`), a sobre al mòbil, i més petit dins d'una targeta (192 px): la xifra principal és el marge (D13). Sense costos, no surt.
 - **On (T-DX-107):** «Despeses sense factura» (09): l'import pendent per departament, amb «Sense factura» i el total al mig, de tota la llista; al costat, el filtre per departament (GET, només els departaments que hi surten), tots dos dins d'una `targeta gastos-cols`. El filtre tria les files de la taula i la llegenda de la taula en diu el total («Total» o «Total del departament»). A la capçalera, «Registra una despesa» (l'«Afegir despesa» del recurs), només amb MG1. La despesa nova es queda com era: el formulari no té res de Gastos. Sense cap despesa, ni anell ni filtre.
 ### 6.24 Convite: la capçalera de la fitxa d'una activitat (T-DX-109)
@@ -1104,6 +1104,16 @@ Adaptació d'Antefirma. Pantalla `/administracio/signatures/`, al grup «Configu
 - **Plantilles (Probador, adaptat):** en crear una pàgina, una miniatura de debò de cada plantilla (l'exemple, sense desar res); «Mostra-la en gran» l'obre en una finestra, i des d'allà es pot triar.
 - **Estats:** la miniatura carregant és el fons buit; si no es pot pintar, el nom de la plantilla hi és igualment. L'error de desar l'aspecte el diu l'editor, com qualsevol canvi.
 - **Permisos:** el servidor torna a comprovar el permís de la pàgina, la revisió i que el valor sigui de la llista; la miniatura demana el permís de crear pàgines.
+
+### 6.56 Finances per àmbit i pendents per antiguitat (ENC-166, decisió 134)
+
+`templates/margins/scopes.html`, `templates/treasury/aging.html`, `gastos.css` i `cartola.css`. Mostrari: `/en-construccio/recursos-comparacio/`.
+
+- **Finances per àmbit (Gastos):** «Despeses i ajuts → Finances per àmbit» (MG8). En marcar o desmarcar un àmbit, la suma, la taula i l'anell es tornen a demanar al servidor i canvien sense recarregar; el focus es queda a la casella, l'adreça guarda la tria i el recompte («Àmbits sumats: N de M») s'anuncia. Sense JavaScript, el botó «Suma els marcats».
+- **Pendents per antiguitat (Cartola):** «Cobraments → Pendents per antiguitat» (T1; els noms, amb P4). Sota l'import de cada tram, la barra del que pesa en el total (SVG amb l'amplada com a atribut, decorativa: l'import i el recompte ja hi són escrits). El tram vençut, en el color d'avís.
+- **Moviment:** les barres i l'anell es dibuixen un sol cop (`--m-entrada`); amb el moviment reduït, hi són dibuixats d'entrada.
+- **Estats:** sense res al període o sense cap càrrec, una frase que ho diu. Carregant, es manté el que hi havia. L'error és el de la pàgina.
+- **Permisos:** els del servidor; el menú només ensenya l'entrada a qui pot obrir la pantalla.
 
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.

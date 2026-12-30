@@ -32,7 +32,11 @@ CONTEXT = {
         _recurs("montaje", "Montaje", _("El bloc nou cau al lloc on s'ha clicat «+».")),
         _recurs("reflujo", "Reflujo", _("En estrènyer, les peces es recol·loquen.")),
         _recurs("probador", "Probador", _("La miniatura de la plantilla s'obre en gran.")),
+        _recurs("cartola", "Cartola", _("Les barres de cada tram es dibuixen un sol cop.")),
+        _recurs("gastos", "Gastos", _("L'anell dels costos es dibuixa un sol cop.")),
     ],
+    "anell": [(_("Barca"), 42000), (_("Material"), 18000), (_("Assegurances"), 9000)],
+    "trams": [(_("Fins a 30 dies"), 60), (_("Més de 60 dies"), 25)],
     "miniatura": NUDIBRANQUI,
     "projectes": {
         "columns": 3,

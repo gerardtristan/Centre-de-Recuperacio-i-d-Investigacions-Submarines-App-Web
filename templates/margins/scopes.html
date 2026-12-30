@@ -19,10 +19,10 @@
     <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Mostra les finances" %}</button></div>
   </form>
   {% if rows %}
-    <form method="get">
+    <p class="llista-resum" role="status" id="finances-resum">{% blocktranslate with total=rows|length %}Àmbits sumats: {{ on_count }} de {{ total }}.{% endblocktranslate %}</p>
+    <form class="gastos" id="finances-resultat" method="get" hx-get="{{ request.path }}" hx-trigger="change" hx-target="this" hx-select="#finances-resultat" hx-swap="outerHTML" hx-select-oob="#finances-resum:innerHTML" hx-push-url="true" hx-sync="this:replace">
       {% for name, value in filters %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
       <input type="hidden" name="tria" value="1">
-      <p class="llista-resum" role="status">{% blocktranslate with total=rows|length %}Àmbits sumats: {{ on_count }} de {{ total }}.{% endblocktranslate %}</p>
       <div class="gastos-taula" role="region" tabindex="0" aria-label="{% translate 'Resultat per àmbit' %}">
         <table class="taula">
           <caption>{% translate "Ingressos, costos i benefici de cada àmbit" %}</caption>
@@ -39,7 +39,7 @@
           <tbody>
             {% for row in rows %}
               <tr>
-                <th scope="row" class="cel-nom"><label class="casella"><input type="checkbox" name="ambit" value="{{ row.key }}"{% if row.on %} checked{% endif %}> <span>{{ row.name }}</span></label></th>
+                <th scope="row" class="cel-nom"><label class="casella"><input type="checkbox" name="ambit" id="ambit-{{ forloop.counter }}" value="{{ row.key }}"{% if row.on %} checked{% endif %}> <span>{{ row.name }}</span></label></th>
                 <td data-etiqueta="{% translate 'Ingressos' %}" class="cel-import"><span class="import">{{ row.income }}</span></td>
                 <td data-etiqueta="{% translate 'Costos' %}" class="cel-import"><span class="import">{{ row.costs }}</span></td>
                 <td data-etiqueta="{% translate 'Ajustos posteriors' %}" class="cel-import"><span class="import">{{ row.adjustments }}</span></td>
@@ -62,15 +62,15 @@
       </div>
       <p class="ajuda">{% translate "Un ajust posterior és el que entra dins el període per a una activitat que ja era tancada: una devolució, una comissió, un ingrés o una factura." %}</p>
       <div class="accions">
-        <button class="boto" type="submit">{% translate "Suma els marcats" %}</button>
+        <noscript><button class="boto" type="submit">{% translate "Suma els marcats" %}</button></noscript>
         {% if everything %}<a class="boto boto-text" href="{{ everything }}">{% translate "Marca'ls tots" %}</a>{% endif %}
       </div>
+      {% if ring %}
+        <section class="targeta" aria-label="{% translate 'On van els costos' %}">
+          {% translate "Costos" as ring_label %}{% anell_gastos ring ring_label %}
+        </section>
+      {% endif %}
     </form>
-    {% if ring %}
-      <section class="targeta" aria-label="{% translate 'On van els costos' %}">
-        {% translate "Costos" as ring_label %}{% anell_gastos ring ring_label %}
-      </section>
-    {% endif %}
   {% elif form.is_bound and form.is_valid %}
     <p>{% translate "Cap activitat tancada, cap ajut, cap despesa ni cap altre ingrés dins el període." %}</p>
   {% endif %}
