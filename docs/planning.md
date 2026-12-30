@@ -6942,6 +6942,7 @@ App `dashboard`.
 |---|---|---|---|
 | `dashboard.low_occupancy_pct` | 50 [A validar: responsable de cursos i sortides] | 0 a 100 | RCS, administrador |
 | `dashboard.default_period` | Any natural | Mes, trimestre, any natural, darrers 12 mesos | Administrador |
+| `dashboard.duration_min_cases` (VC-93) | 5 | 3 a 50 | Administrador |
 | `dashboard.help_texts` | Buit per a cada indicador | Un text curt per indicador del catàleg | Apartat «Dashboard» dels ajustos, amb els permisos «veure» i «veure i editar» (d'inici, l'administrador; P-488) |
 
 Es reaprofiten, sense duplicar-los: el llindar de marge baix (VC-31), els dies de «per renovar» de les llicències (VC-41) i els avisos dels ajuts (VC-36). El temps de memòria cau és tècnic (entorn).
@@ -7382,6 +7383,11 @@ Llegenda de la columna **Canvi**: **—** ja és com ha de ser; **058** vol dir 
 | VC-90 | 00 | `core.search_results_per_group`: resultats de cada grup de la cerca global (RN-M01-110) | — | Ajustos (secció AJ00) | 5 | 3 a 20 | Administrador (AJ00-5) | Sí | — | 134 (ENC-153) |
 | VC-91 | 00 | `core.search_synonyms`: paraules que porten a una pantalla del menú a la cerca global, una per línia («cobrar = Pagaments»); la pantalla continua demanant el seu permís (RN-M01-110) | — | Ajustos (secció AJ00) | Cobrar, domiciliació, morós, neoprè i ampolla | Fins a 2.000 caràcters; cada paraula, una sola vegada i amb una pantalla del menú | Administrador (AJ00-6) | Sí | — | 134 (ENC-153) |
 | VC-92 | 01 | `accounts.max_shortcuts`: dreceres que pot tenir cada compte a la pàgina d'inici de l'administració | — | Ajustos | 24 | 4 a 60 | Administrador (AJ01-23) | Sí | — | 134 (ENC-154) |
+| VC-93 | 08 | `dashboard.duration_min_cases`: casos acabats que calen per dir quant triga un tràmit; amb menys, el bloc diu «Encara n'hi ha pocs» | — | Ajustos | 5 | 3 a 50 | Administrador (AJ08-7) | Sí | — | 134 (ENC-173) |
+| VC-94 | 04 | `treasury.aging_buckets`: els dies que separen els trams dels pagaments pendents per antiguitat | — | Ajustos (apartat de pagaments) | 30 i 60 | D'1 a 5 valors, de menys a més, d'1 a 365 | Tresorer o administrador (AJ5b-19) | Sí | — | 134 (ENC-166) |
+| VC-95 | 02 | `activities.instructor_rest_hours`: hores de descans d'un instructor entre dues sessions, a la proposta del quadrant | — | Ajustos | 0 | 0 a 48 | Responsable de cursos i sortides o administrador (AJ02-34) | Sí | — | 134 (ENC-171) |
+| VC-96 | 02 | `activities.instructor_max_sessions_week`: sessions que pot fer, com a màxim, un instructor en una setmana, a la proposta del quadrant | — | Ajustos | 0 (sense límit) | 0 a 50 | Responsable de cursos i sortides o administrador (AJ02-35) | Sí | — | 134 (ENC-171) |
+| VC-97 | 02 | `activities.availability_keep_days`: dies que es guarda la disponibilitat passada dels instructors abans d'esborrar-la | — | Ajustos | 90 | 7 a 365 | Responsable de cursos i sortides o administrador (AJ02-36) | Sí | — | 134 (ENC-171) |
 
 **Fora d'aquesta llista.** Els valors de la spec 00 són a la [spec 00](../specs/00-base-comuna/spec.md) fins que la 00 tingui secció. Els rols i els permisos són dades editables per l'administrador ([059](decisions/059-rols-i-permisos-editables.md)): la configuració inicial és a l'[apèndix de rols i permisos](#rols-i-permisos-059-matriu), i qui canvia cada valor d'aquesta llista és un permís `settings.edit.<clau>` (RN-RP-17). La peça comuna d'ajustos (model, pantalla base, registre i data d'entrada en vigor) és de la 00 i és a la [055](#valors-configurables-055).
 
@@ -7599,6 +7605,7 @@ Per la RN-RP-23, l'administrador té «Sí» a 18 accions que no tenia: M9, M14,
 | AJ5b-13 | Editar l'interruptor del pagament amb targeta que el banc no confirma (VC-70) | — | — | — | — | Sí | — | Sí | — | — | Nou ([117](decisions/117-respostes-del-propietari-del-15-12-2026.md), P-982) |
 | AJ5b-14 | Editar els minuts abans de passar a revisar un pagament amb targeta (VC-71) | — | — | — | — | Sí | — | Sí | — | — | Nou (117, P-982) |
 | AJ5b-18 | Editar els dies abans de cobrar amb la targeta guardada en què s'avisa el soci (VC-77) | — | — | — | — | Sí | — | Sí | — | — | Nou (decisió 131, P-302) |
+| AJ5b-19 | Editar els trams dels pagaments pendents per antiguitat (VC-94) | — | — | — | — | Sí | — | Sí | — | — | Nou (decisió 134, ENC-166) |
 
 ### 02 Activitats (cursos i sortides)
 | # | Permís | Instr. | Secr. | RCS | RM | Tres. | DH | Admin. | Pres. | Junta | Canvi |
@@ -7637,6 +7644,9 @@ Per la RN-RP-23, l'administrador té «Sí» a 18 accions que no tenia: M9, M14,
 | AJ02-31 | Editar `activities.filing_waiting_days`: dies del filtre de les homologacions que esperen la federació (VC-79) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-135); també l'edita qui té «Sí» a AJ02 (els altres rols, cap d'inici) |
 | AJ02-32 | Editar `activities.filing_identity_copy`: demanar una còpia del DNI per a les homologacions (VC-84) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-134); també l'edita qui té «Sí» a AJ02 (els altres rols, cap d'inici) |
 | AJ02-33 | Editar `activities.comment_file_types`: els formats dels fitxers dels comentaris d'una activitat (VC-87) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-146); també l'edita qui té «Sí» a AJ02 (els altres rols, cap d'inici) |
+| AJ02-34 | Editar `activities.instructor_rest_hours`: hores de descans d'un instructor entre dues sessions (VC-95) | — | — | Sí | — | — | — | Sí | — | — | Nou (decisió 134, ENC-171); com VC-46 |
+| AJ02-35 | Editar `activities.instructor_max_sessions_week`: màxim de sessions d'un instructor en una setmana (VC-96) | — | — | Sí | — | — | — | Sí | — | — | Nou (decisió 134, ENC-171); com VC-46 |
+| AJ02-36 | Editar `activities.availability_keep_days`: dies que es guarda la disponibilitat passada (VC-97) | — | — | Sí | — | — | — | Sí | — | — | Nou (decisió 134, ENC-171); com VC-46 |
 
 ### 11 Conferències i contingut històric (mòdul pendent)
 | # | Permís | Instr. | Secr. | RCS | RM | Tres. | DH | Admin. | Pres. | Junta | Canvi |
@@ -7725,6 +7735,7 @@ Abast precisat a [M08-4](#M08-4-rols) (secció aprovada pel propietari el 24/11/
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | DB1 | Veure el dashboard sencer, amb les xifres econòmiques | — | Sí | Sí | Sí | Sí | Sí | Sí | Sí | Sí | Abans: parcial per a Secr., RCS, RM i DH; Junta «Sí» (en lectura, sense DB2) per [P-1122](decisions/pendents.md) A (resposta del propietari del 19/12/2026) |
 | DB2 | Fer accions des del dashboard (si n'hi ha) | — | — | Sí | — | Sí | — | Sí | Sí | — | «Complet» de la taula |
+| AJ08-7 | Editar `dashboard.duration_min_cases`: casos que calen per dir quant triga un tràmit (VC-93) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-173); l'AJ08-6 va ser un ajust retirat a l'ENC-128 |
 
 Sempre amb RN-RP-16: cap dada personal que el rol no pugui veure per un altre permís.
 
