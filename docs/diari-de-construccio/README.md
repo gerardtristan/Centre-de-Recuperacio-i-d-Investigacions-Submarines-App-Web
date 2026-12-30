@@ -1285,3 +1285,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-176 (a)](ENC-176a.md) | El mapa de la web, en taules: quina pàgina porta a quina i quins enllaços no porten enlloc | 30/12/2026 18:34 | 090d83faa | 15 unitàries i una de navegador noves, i les de la web, en local | [A comprovar] |
 | [ENC-176 (b)](ENC-176b.md) | Des del mapa de la web, afegir una pàgina al menú i canviar on porta un botó | 30/12/2026 19:07 | 4c294ac47 | 19 unitàries i una de navegador noves, i les de la web, en local | [A comprovar] |
 | [ENC-173 (pantalla)](ENC-173-pantalla.md) | Quant triga cada tràmit: etiqueta «on s'encalla» i barres en obrir | 30/12/2026 19:31 | 1828499d6 | dashboard, comparació, vistes prèvies i navegador, en local | [A comprovar] |
+| [ENC-175 (servidor)](ENC-175s.md) | Quines pantalles es poden posar de costat, i quines mai | 30/12/2026 19:50 | 36b807931 | 4 unitàries i 4 de navegador, en local | [A comprovar] |
