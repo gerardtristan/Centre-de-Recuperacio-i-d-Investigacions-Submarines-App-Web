@@ -7,11 +7,14 @@ from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
+
+from apps.core import dates
 
 from . import editor, link_map, pages, schedule
 from .models import Page, ScheduledAction
@@ -24,7 +27,7 @@ class ScheduleForm(forms.Form):
     action = forms.ChoiceField(label=gettext_lazy("Acció"), choices=ScheduledAction.Action.choices)
     run_at = forms.DateTimeField(
         label=gettext_lazy("Dia i hora"), help_text=gettext_lazy("Hora de Barcelona."),
-        widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+        widget=dates.DateTimeInput(gettext_lazy("Dia i hora"), format="%Y-%m-%dT%H:%M"),
     )  # fmt: skip
 
 
@@ -105,8 +108,14 @@ def schedule_view(request, pk):
     if not form.is_valid():
         return _versions(request, page, form)
     data = form.cleaned_data
-    return _done(request, page, lambda: schedule.schedule(
-        page, data["action"], data["run_at"], request.user), _("Acció programada."))  # fmt: skip
+
+    def program():
+        schedule.schedule(page, data["action"], data["run_at"], request.user)
+        dates.warn(request, timezone.localdate(data["run_at"]))
+        for text in dates.midnights(form, "run_at"):
+            messages.warning(request, text)
+
+    return _done(request, page, program, _("Acció programada."))
 
 
 @never_cache

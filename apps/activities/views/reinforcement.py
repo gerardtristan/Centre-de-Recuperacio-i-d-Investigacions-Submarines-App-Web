@@ -22,7 +22,7 @@ from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_http_methods
 
-from apps.core import money
+from apps.core import dates, money
 from apps.core.listing import Listing, ListingForm, matches
 from apps.core.models import Person
 
@@ -139,11 +139,10 @@ def _decide(request, activity):
             )
             messages.success(request, _("Proposta rebutjada."))
         else:
-            reinforcement.confirm(
-                proposal, by=request.user, request=request,
-                sessions_data=_sessions_data(request.POST, proposal.classes),
-            )  # fmt: skip
+            data = _sessions_data(request.POST, proposal.classes)
+            reinforcement.confirm(proposal, by=request.user, request=request, sessions_data=data)
             messages.success(request, _("Reforç confirmat: s'han creat les classes."))
+            dates.warn(request, *(timezone.localdate(row["starts_at"]) for row in data))
     except ValidationError as exc:
         messages.error(request, " ".join(exc.messages))
 

@@ -4,9 +4,10 @@ la previsualització i la confirmació, de l'avís previ i de la descàrrega. No
 from datetime import timedelta
 
 import pytest
+from django.contrib.messages import get_messages
 from django.urls import reverse
 
-from apps.core.models import Role
+from apps.core.models import ClubDay, Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 from apps.payments import remittances
 from apps.payments.models import DirectDebitRemittance
@@ -73,7 +74,11 @@ def test_previsualitzar_no_crea_res_i_confirmar_crea_la_remesa(client, fees):
         URL, form(confirm="1", collection_date=later)
     )  # data canviada: torna a previsualitzar
     assert not DirectDebitRemittance.objects.exists()
-    response = client.post(URL, form(confirm="1"))
+    day = remittances.earliest_collection_date()
+    ClubDay.objects.create(date=day, name="Festa inventada", kind="holiday")
+    assert 'data-calendari="id_collection_date"' in client.get(URL).content.decode()  # ENC-170
+    response = client.post(URL, form(confirm="1", collection_date=day, previewed=day))
+    assert "Festa inventada" in str([str(m) for m in get_messages(response.wsgi_request)])
 
     remittance = DirectDebitRemittance.objects.get()
     assert response.url == reverse("administration:payments_remittance", args=[remittance.pk])

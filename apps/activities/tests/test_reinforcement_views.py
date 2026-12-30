@@ -10,7 +10,7 @@ from django.utils import timezone
 from apps.accounts.security import AREA_ADMIN
 from apps.activities import permissions
 from apps.activities.models import ReinforcementRequest, Session, TrainingCatalogueEntry
-from apps.core.models import AuditEntry, Charge, Role
+from apps.core.models import AuditEntry, Charge, ClubDay, Role
 from apps.core.tests.conftest import main_of, make_admin  # noqa: F401 (fixture)
 
 from .helpers import a_place
@@ -68,15 +68,20 @@ def test_ca_m02_18_the_manager_confirms_with_sessions_and_charge(
     )  # fmt: skip
     proposal = ReinforcementRequest.objects.get()
     client = login_as(manager, AREA_ADMIN)
-    assert "Confirma el reforç" in main_of(client.get(list_url(today_course)).content.decode())
+    page = main_of(client.get(list_url(today_course)).content.decode())
+    assert (
+        "Confirma el reforç" in page and f'data-calendari="dia-{proposal.pk}-1"' in page
+    )  # ENC-170
     day = timezone.localdate() + datetime.timedelta(days=7)
+    ClubDay.objects.create(date=day, name="Festa inventada", kind="holiday")
     data = {
         "proposta": proposal.pk, "confirma": "1", "dia-1": day.isoformat(), "inici-1": "10:00",
         "final-1": "11:00", "classe-1": "pool", "lloc-1": a_place(manager, prices=None).pk,
         "instructor-1": today_course.own.person.pk,
     }  # fmt: skip
     response = client.post(list_url(today_course), data, follow=True)
-    assert "Reforç confirmat" in response.content.decode()
+    told = response.content.decode()
+    assert "Reforç confirmat" in told and "Festa inventada" in told
     proposal.refresh_from_db()
     assert proposal.status == "confirmed"
     session = Session.objects.get(reinforcement_for=today_course.student)
