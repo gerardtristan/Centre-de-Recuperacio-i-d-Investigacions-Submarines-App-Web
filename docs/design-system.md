@@ -1115,6 +1115,15 @@ Adaptació d'Antefirma. Pantalla `/administracio/signatures/`, al grup «Configu
 - **Estats:** sense res al període o sense cap càrrec, una frase que ho diu. Carregant, es manté el que hi havia. L'error és el de la pàgina.
 - **Permisos:** els del servidor; el menú només ensenya l'entrada a qui pot obrir la pantalla.
 
+### 6.57 Quant triga cada tràmit (ENC-173, decisió 134)
+
+`templates/dashboard/_tramits.html` i `grafic.css`. Mostrari: `/en-construccio/recursos-comparacio/`.
+
+- **Peça:** la taula del dashboard (habitualment, el 10 % més lent, on s'encalla, acabats i oberts) i, a sota, cada etapa en un `<details>` amb el gràfic de barres (§6.30) i la seva taula. L'etapa que frena porta l'`estat estat-avis` «on s'encalla» (icona i paraules, mai només color).
+- **Moviment (Lapso, adaptat):** en obrir una etapa, les barres creixen un sol cop (`--m-entrada`); amb el moviment reduït, hi són d'entrada.
+- **Estats:** amb pocs casos, «Encara n'hi ha pocs»; si el bloc no es pot calcular, l'avís del dashboard.
+- **Permisos:** veure el bloc no obre cap llistat: cada enllaç demana el permís del seu mòdul.
+
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.
 - El **selector de tema** és un control segmentat de tres opcions, **Sistema / Clar / Fosc** (◐ ○ ●), fet amb botons de ràdio dins d'un `fieldset` amb la llegenda «Tema». Funciona amb el teclat (Tab i fletxes). Cada opció es veu de 32 px d'alt, però té una àrea tàctil de 44 × 44 px (§4). Als prototips, al mòbil només es veuen les icones (el text continua disponible per al lector de pantalla) i a partir de tauleta, la icona i el text. **A la plataforma (T-M01-45), la capçalera de comptes, socis i administració mostra la icona i el text a totes les mides**, com demana la revisió de pantalles; a 320 px el selector passa a la seva fila (`comptes.css`).

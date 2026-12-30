@@ -19,6 +19,9 @@
 /* Totes les barres surten del mateix lloc, a l'esquerra de la pista. */
 .grafic-pista { display: block; inline-size: 100%; block-size: var(--e-3); overflow: visible; }
 .grafic-barra { fill: var(--c-grafic); rx: var(--e-1); }
+/* ENC-173 (Lapso, §6.57): en obrir l'etapa d'un tràmit, les barres creixen un sol cop. */
+.tramit-etapa[open] .grafic-barra { transform-box: fill-box; transform-origin: 0 50%; animation: barra-creix var(--m-entrada) var(--m-corba) backwards; }
+@keyframes barra-creix { from { transform: scaleX(0); } }
 .grafic-valor { font-size: var(--t-s); font-variant-numeric: tabular-nums; text-align: end; }
 /* T-DX-201: el total, sempre visible sota les barres, alineat amb les xifres */
 .grafic-barres > .grafic-total { max-width: none; }  /* no és text corregut: sense la mesura de `.cos-compte p` */

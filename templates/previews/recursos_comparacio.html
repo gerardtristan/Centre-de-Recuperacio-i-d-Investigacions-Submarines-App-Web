@@ -2,7 +2,7 @@
 {% load i18n static icones gastos %}
 {% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
-{% block estils %}<link rel="stylesheet" href="{% static 'css/solapas.css' %}"><link rel="stylesheet" href="{% static 'css/teletipo.css' %}"><link rel="stylesheet" href="{% static 'css/inici.css' %}"><link rel="stylesheet" href="{% static 'css/antefirma.css' %}">{% include "website/blocs/_estils.html" %}<link rel="stylesheet" href="{% static 'css/editor-web.css' %}"><link rel="stylesheet" href="{% static 'css/editor-previa.css' %}"><link rel="stylesheet" href="{% static 'css/deposito.css' %}"><link rel="stylesheet" href="{% static 'css/cartola.css' %}"><link rel="stylesheet" href="{% static 'css/gastos.css' %}"><script src="{% static 'js/editor-tauler.js' %}" defer></script>{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/solapas.css' %}"><link rel="stylesheet" href="{% static 'css/teletipo.css' %}"><link rel="stylesheet" href="{% static 'css/inici.css' %}"><link rel="stylesheet" href="{% static 'css/antefirma.css' %}">{% include "website/blocs/_estils.html" %}<link rel="stylesheet" href="{% static 'css/editor-web.css' %}"><link rel="stylesheet" href="{% static 'css/editor-previa.css' %}"><link rel="stylesheet" href="{% static 'css/deposito.css' %}"><link rel="stylesheet" href="{% static 'css/cartola.css' %}"><link rel="stylesheet" href="{% static 'css/gastos.css' %}"><link rel="stylesheet" href="{% static 'css/parrilla.css' %}"><link rel="stylesheet" href="{% static 'css/grafic.css' %}"><script src="{% static 'js/editor-tauler.js' %}" defer></script>{% endblock %}
 {% block content %}
   {# ENC-157 (design-system §6.40): els gestos són només CSS; res no envia res. #}
   <section class="en-construccio-bloc disposicio-pagina" aria-describedby="ec-comparacio">
@@ -88,6 +88,12 @@
           </div>
         {% elif recurs.codi == "gastos" %}
           {% translate "Costos" as ring_label %}{% anell_gastos anell ring_label %}
+        {% elif recurs.codi == "lapso" %}
+          <details class="parrilla-definicio tramit-etapa">
+            <summary>{% translate "Alta de soci · Pagament de la quota" %}</summary>
+            {% translate "Com es reparteixen els casos" as lapso_title %}
+            {% include "_grafic_barres.html" with id="lapso-mostra" titol=lapso_title files=lapso total="" amaga_titol=True %}
+          </details>
         {% else %}
           <fieldset class="gest-llisca">
             <legend class="visualment-amagat">{% translate "Resultats d'exemple" %}</legend>

@@ -34,6 +34,12 @@ CONTEXT = {
         _recurs("probador", "Probador", _("La miniatura de la plantilla s'obre en gran.")),
         _recurs("cartola", "Cartola", _("Les barres de cada tram es dibuixen un sol cop.")),
         _recurs("gastos", "Gastos", _("L'anell dels costos es dibuixa un sol cop.")),
+        _recurs("lapso", "Lapso", _("En obrir una etapa, les barres creixen un sol cop.")),
+    ],
+    "lapso": [
+        (_("Fins a 7 dies"), "4", 80),
+        (_("De 8 a 30 dies"), "2", 40),
+        (_("Més de 30 dies"), "1", 20),
     ],
     "anell": [(_("Barca"), 42000), (_("Material"), 18000), (_("Assegurances"), 9000)],
     "trams": [(_("Fins a 30 dies"), 60), (_("Més de 60 dies"), 25)],
