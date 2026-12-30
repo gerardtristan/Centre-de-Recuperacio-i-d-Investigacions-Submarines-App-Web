@@ -20,10 +20,10 @@ MAX_LENGTH = 500
 # Els filtres dels llistats i de les altres pantalles del menú. Un de nou s'hi afegeix; mai un camp
 # de text lliure (`test_dreceres_enc154.py` ho comprova amb els formularis dels llistats).
 FILTERS = frozenset(
-    "account action agrupacio categoria cost_centre data departament department des_de espera "
-    "estat fins_a mes metode modul mostra motiu on ordre pagaments pagina periode places projecte "
-    "quota rol sense_compte sense_comprovar sense_data sentit subtipus target_type tipus tram "
-    "venciment".split()
+    "account action agrupacio carpeta categoria cost_centre data departament department des_de "
+    "espera estat etiqueta fins_a mes metode modul mostra motiu on ordre pagaments pagina "
+    "periode places projecte quota rol sense_comprovar sense_compte sense_data sentit subtipus "
+    "target_type tipus tram venciment".split()
 )
 _CODE = re.compile(r"[\w.:-]{1,64}")  # un codi, un número o una data; mai una frase ni un correu
 

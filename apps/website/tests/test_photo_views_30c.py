@@ -40,7 +40,7 @@ def test_a_retired_activity_photo_is_not_found(admin, manager, photos):  # noqa:
 
 
 def test_without_wp1a_or_wp3_not_found(make_admin, admin):  # noqa: F811
-    asset = _photo(admin, **COMPLETE)
+    asset = _photo(admin)  # amb AC7, només les publicables (ENC-178)
     assert admin_client(make_admin(R.TREASURER)).get(url(str(asset.key))).status_code == 404
 
 

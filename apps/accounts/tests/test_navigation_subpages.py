@@ -16,12 +16,14 @@ STANDALONE = {
     "administration:activity_environment_photo_reauthorise",  # T-M02-58 (P-845), només POST
     "administration:activity_environment_photo_people",  # ENC-024 (P-1050 B), només POST
     "administration:activity_environment_photo_author_search",  # T-M02-61, fragment del selector
+    # ENC-171 (a): fins que DISSENY els posa entrada al grup «Activitats».
+    "administration:instructor_availability",
+    "administration:instructor_roster",
+    "administration:instructor_availability_person",
+    "administration:instructor_availability_remove",  # només POST
     "administration:tab_titles",  # ENC-155: els títols de les pestanyes, només POST
     "administration:tab_pin",  # ENC-156, només POST, com la de sota
     "administration:tab_pin_order",
-    # ENC-166: totes dues, fins que DISSENY els doni l'entrada del menú.
-    "administration:margin_scopes",
-    "administration:treasury_aging",
     "administration:search",  # ENC-153: el fragment de la cerca global, només POST
     "administration:shortcut_add",  # ENC-154, només POST, com els dos de sota
     "administration:shortcut_remove",
@@ -52,6 +54,18 @@ STANDALONE = {
     "administration:website_page_library",
     # T-M07-30: les fotos del selector i de la vista prèvia (una imatge, no una pantalla).
     "administration:website_photo",
+    # ENC-178: la biblioteca de fotos, fins que DISSENY li doni l'entrada del menú.
+    "administration:website_library",
+    "administration:website_library_add",
+    "administration:website_library_photo",
+    "administration:website_library_retire",
+    "administration:website_library_folder_add",
+    "administration:website_library_folder",
+    "administration:website_library_activities",
+    "administration:website_library_activity",
+    "administration:website_library_move",
+    "administration:website_library_use",
+    "administration:website_library_undo",
     "administration:cluber_undo",  # ENC-001, només POST, des de la prova de Cluber
     "administration:certification_import_undo",  # T-M02-31, només POST, des de la importació
     "administration:physical_card_delivered",  # T-DX-227b, només POST, des de la llista
@@ -65,6 +79,8 @@ STANDALONE = {
     "administration:previews:reassignar",  # ENC-165: el mateix
     "administration:previews:calendari_mes",
     "administration:previews:moure_activitat",
+    "administration:previews:finances_ambit",  # ENC-166: només hi redirigeix
+    "administration:previews:pendents_antiguitat",  # ENC-166: el mateix
     "administration:notice_read",  # ENC-004, només POST, des de la safata
     "administration:notices_read_all",  # ENC-059, només POST, des de la safata
     "administration:notice_remove",  # ENC-127, només POST, des de la safata

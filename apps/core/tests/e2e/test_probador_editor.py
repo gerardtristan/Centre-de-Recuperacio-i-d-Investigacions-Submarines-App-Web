@@ -36,12 +36,13 @@ def test_the_president_previews_a_page_on_each_device(page, live_server, transac
     assert previa["x"] >= blocs["x"] + blocs["width"]
     # L'escriptori es pinta a 1280 px i s'escala fins a l'amplada del marc.
     dispositius.get_by_text("Escriptori").click()
-    assert finestra.evaluate("e => getComputedStyle(e).width") == "1280px"
+    # L'amplada hi arriba amb una transició (ENC-177): s'espera que acabi.
+    expect(finestra).to_have_css("width", "1280px")
     assert finestra.bounding_box()["width"] <= vista.bounding_box()["width"] + 1
     review("probador-escriptori")
 
     dispositius.get_by_text("Mòbil").click()
     expect(dispositius.get_by_label("Mòbil")).to_be_checked()
-    assert finestra.evaluate("e => getComputedStyle(e).width") == "390px"
+    expect(finestra).to_have_css("width", "390px")
     assert abs(finestra.bounding_box()["width"] - 390) <= 1  # hi cap sense escalar
     review("probador-mobil")

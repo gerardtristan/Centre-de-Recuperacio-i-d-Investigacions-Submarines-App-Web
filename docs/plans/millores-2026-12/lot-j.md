@@ -83,6 +83,7 @@
 - **Permís:** WP3 per pujar, moure i retirar; qui edita una pàgina o una activitat, només triar-ne. Les internes d'una activitat, amb el permís d'aquella activitat.
 - **PR:** (a) carpetes, etiquetes i cercador; (b) selecció múltiple, arrossegar i «Fes-la servir a…».
 - **Criteris d'acceptació:** (1) una foto diu on es fa servir, i no es pot retirar sense avisar-ho; (2) moure-la de carpeta no trenca cap pàgina; (3) canviar el consentiment a «no» la treu de la web al moment; (4) moure 50 fotos es pot desfer; (5) esborrar una carpeta no esborra les fotos; (6) tot es pot fer amb el teclat i, al mòbil, amb «Selecciona».
+- **Correccions en construir-la (30/12/2026):** surt en cinc PR apilades, no dues, perquè no hi cabia. El cercador també mira les etiquetes, l'autor i la carpeta. Programar una publicació no comprovava les fotos fins a l'hora de publicar: ara també ho fa en programar-la. Una foto antiga que no diu si hi surten menors no es podia canviar: ara sí, i continua sense poder-se publicar. Les imatges dels comentaris d'una activitat surten a la seva carpeta, però mai no es publiquen. Als PDF i als vídeos no s'hi arriba des d'aquí. El criteri 6 (teclat i «Selecciona») és de DISSENY; la pantalla mínima ja funciona sense JavaScript.
 
 ## Com sabrem que és com WordPress
 

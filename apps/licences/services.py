@@ -73,19 +73,38 @@ def current(person, on: datetime.date) -> CurrentLicence | None:
     cap, una «pendent de confirmar» que ha començat (RN-M06-24, `unconfirmed`); si tampoc, una
     `requested`, `paid` o `filed` que la cobriria, com a «en tràmit»; si no, `None`.
     Les cancel·lades i les no tramitades a temps no compten."""
-    candidates = (
+    return _chosen(_candidates([person], on, on), on)
+
+
+def current_on(people, days) -> dict[tuple[int, datetime.date], CurrentLicence | None]:
+    """`current` per a unes quantes persones i dies, amb una sola consulta."""
+    rows = {}
+    if days:
+        for licence in _candidates(people, min(days), max(days)):
+            rows.setdefault(licence.person_id, []).append(licence)
+    return {(p.pk, day): _chosen(rows.get(p.pk, ()), day) for p in people for day in days}
+
+
+def _candidates(people, first, last):
+    """Les que cobreixen algun dia entre `first` i `last`, la que caduca més tard primer."""
+    return (
         Licence.objects.filter(
-            Q(expiry_confirmed=False) | Q(expires_on__gte=on),
-            person=person,
-            starts_on__lte=on,
+            Q(expiry_confirmed=False) | Q(expires_on__gte=first),
+            person__in=people,
+            starts_on__lte=last,
             status__in=[Licence.Status.ACTIVE, *IN_PROGRESS],
         )
         .select_related("licence_type")
         .order_by(F("expires_on").desc(nulls_last=True), "-pk")
     )
+
+
+def _chosen(candidates, on) -> CurrentLicence | None:
     rank = {CurrentStatus.ACTIVE: 0, CurrentStatus.UNCONFIRMED: 1, CurrentStatus.IN_PROGRESS: 2}
     chosen, chosen_status = None, None
     for licence in candidates:
+        if licence.starts_on > on or (licence.expiry_confirmed and licence.expires_on < on):
+            continue
         if licence.status != Licence.Status.ACTIVE:
             status = CurrentStatus.IN_PROGRESS
         elif licence.expiry_confirmed:

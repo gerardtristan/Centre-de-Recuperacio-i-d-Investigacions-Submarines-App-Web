@@ -13,6 +13,7 @@ from .views import admin_series as series
 from .views import (
     assessment,
     attendance,
+    availability,
     calendar,
     card_photos,
     custom_fields,
@@ -27,11 +28,25 @@ from .views import (
     reinforcement,
     reports,
     requirement_acceptance,
+    roster,
 )
 
 urlpatterns = [
     path("activitats/", activities.activities_view, name="activities"),
     path("activitats/cursos/", activities.courses_view, name="courses"),  # ENC-143
+    # ENC-171 (a): quan pot cada instructor (el mateix, o AC7)
+    path("activitats/disponibilitat/", availability.index_view, name="instructor_availability"),
+    path(
+        "activitats/disponibilitat/<int:pk>/",
+        availability.person_view,
+        name="instructor_availability_person",
+    ),
+    path(
+        "activitats/disponibilitat/esborra/<int:pk>/",
+        availability.remove_view,
+        name="instructor_availability_remove",
+    ),
+    path("activitats/quadrant/", roster.roster_view, name="instructor_roster"),  # ENC-171 (b)
     # ENC-165: el calendari (AC7, tot; amb AC9, les sessions on fa classe)
     path("activitats/calendari/", calendar.week_view, name="activity_calendar"),
     path("activitats/calendari/mes/", calendar.month_view, name="activity_calendar_month"),

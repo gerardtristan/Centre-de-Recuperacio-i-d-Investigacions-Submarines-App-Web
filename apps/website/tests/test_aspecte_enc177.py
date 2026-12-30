@@ -139,18 +139,24 @@ def test_undo_and_redo_carry_the_blocks_and_the_look(page, president):
     assert seen == [(1, NEW), (1, START), (1, NEW), (2, NEW)]
 
 
-def test_a_history_of_before_with_only_blocks_still_works(page, president):
-    client = admin_client(president)
-    post(client, page, {"action": "look", **NEW})
-    session = client.session
-    history = session[f"website.editor.{page.pk}"]
-    history["undo"] = [[H2]]  # com es desava abans
-    session[f"website.editor.{page.pk}"] = history
-    session.save()
-    post(client, page, {"action": "undo"})
-    assert draft(page) == [H2] and look(page) == NEW
-    post(client, page, {"action": "redo"})
-    assert draft(page) == [H1] and look(page) == NEW
+def test_undo_has_no_limit_in_practice_and_each_block_is_kept_once(page, president):
+    """«Desfer i refer sense límit dins de la sessió» (lot J): moltes passes, i cada bloc es desa a
+    la sessió una sola vegada."""
+    client, steps = admin_client(president), 70
+    pages.save_draft(page, [H1, H2], president)
+    for _step in range(steps):
+        post(client, page, {"action": "down", "index": "0"})
+    post(client, page, {"action": "remove", "index": "0"})
+    history = client.session[f"website.editor2.{page.pk}"]
+    assert len(history["undo"]) == steps + 1 and len(history["pool"]) == 2
+    for _step in range(steps + 1):
+        assert draft(page) != [] and post(client, page, {"action": "undo"}).status_code < 400
+    assert draft(page) == [H1, H2]
+    history = client.session[f"website.editor2.{page.pk}"]
+    assert history["undo"] == [] and len(history["redo"]) == steps + 1
+    for _step in range(steps + 1):
+        post(client, page, {"action": "redo"})
+    assert draft(page) == [H2]
 
 
 def test_a_scheduled_publication_publishes_the_look(page, president):
