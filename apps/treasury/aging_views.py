@@ -74,11 +74,20 @@ def aging_view(request):
         orders["persona"] = [person_name("person__")]
     charges = charges.select_related("person__member")
     found = Listing(request, form, charges, orders=orders, default="antiguitat")
+    total = sum(bucket.cents for bucket in buckets)
     context = {
         "names": names,
-        "buckets": [{"bucket": b, "amount": euros(b.cents)} for b in buckets],
+        # `share` és el tant per cent del total: és l'amplada de la barra del tram (mínim 1).
+        "buckets": [
+            {
+                "bucket": b,
+                "amount": euros(b.cents),
+                "share": max(1, round(100 * b.cents / total)) if b.cents else 0,
+            }
+            for b in buckets
+        ],
         "chosen": data.get("tram", ""),
-        "total": euros(sum(bucket.cents for bucket in buckets)),
+        "total": euros(total),
         "count": sum(bucket.count for bucket in buckets),
         "rows": [
             {

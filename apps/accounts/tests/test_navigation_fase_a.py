@@ -80,6 +80,7 @@ def test_money_is_in_three_groups_by_job():
     assert group("Cobraments") == (
         "administration:fees",
         "administration:payments_list",
+        "administration:treasury_aging",  # ENC-166
         "administration:guest_links",  # ENC-140
         "administration:payments_refunds",  # ENC-002
         "administration:payments_remittances",  # T-DX-332: «Remeses i retornats»
@@ -93,6 +94,7 @@ def test_money_is_in_three_groups_by_job():
         "administration:invoice_manual",  # ENC-009 f; DISSENY (#934)
         "administration:volunteer_hours",  # ENC-009 e
         "administration:margin_report",  # ENC-009 d
+        "administration:margin_scopes",  # ENC-166
         "administration:expense_catalogues",  # ENC-009 a
         "administration:margin_periods",
         "administration:grants",  # T-DX-329

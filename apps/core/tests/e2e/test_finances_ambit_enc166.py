@@ -33,7 +33,8 @@ def test_the_treasurer_turns_the_scopes_on_and_off(page, live_server, transactio
     review("finances-tots")
 
     page.get_by_role("checkbox", name="Ajuts").uncheck()
-    page.get_by_role("button", name="Suma els marcats").click()
+    # Se suma sol en marcar o desmarcar, i el focus no es mou de la casella.
+    expect(page.get_by_role("checkbox", name="Ajuts")).to_be_focused()
     expect(page.get_by_text("Àmbits sumats: 3 de 4.")).to_be_visible()
     expect(total).to_contain_text(euros(12000 - 5500 - 4300 + 11970))
 
