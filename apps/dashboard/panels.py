@@ -42,6 +42,7 @@ from apps.payments import campaigns
 from apps.treasury import balances as treasury
 from apps.website import counts as website
 
+from . import procedures
 from .indicators import CATALOG
 
 logger = logging.getLogger(__name__)
@@ -63,6 +64,7 @@ class Block:
     code: str
     value: int | None = None  # xifra sola (recompte, % o cèntims); None = sense dades
     breakdowns: tuple = ()  # desglossaments (Breakdown)
+    procedures: tuple = ()  # els tràmits de l'ENC-173 (`procedures.Result`)
     error: bool = False  # RN-M08-11: «No s'ha pogut calcular»
 
 
@@ -181,6 +183,10 @@ def grants_closing(r):
     return len(grants_calendar.closing(r.today))
 
 
+def procedure_times(r):
+    return procedures.results(r.starts_on, r.ends_on)
+
+
 def joins_and_leaves(r):
     monthly = r.monthly()
     joined = {month: stats.joined for month, stats in monthly.items()}
@@ -287,6 +293,7 @@ READS = {
     "licences_to_renew": licences_to_renew,
     "equipment_to_review": equipment_to_review,
     "grants_closing": grants_closing,
+    "procedure_times": procedure_times,
     "joins_and_leaves": joins_and_leaves,
     "active_by_type": active_by_type,
     "retention": retention,
@@ -318,6 +325,8 @@ def _block(code, reads) -> Block | None:
         return Block(code, error=True)
     if result is NOT_AVAILABLE:
         return None
+    if code == "procedure_times":
+        return Block(code, procedures=result)
     if isinstance(result, tuple):
         return Block(code, breakdowns=result)
     return Block(code, value=result)

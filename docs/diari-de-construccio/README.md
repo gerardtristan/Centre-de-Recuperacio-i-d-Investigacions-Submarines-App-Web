@@ -1267,3 +1267,6 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-150 i 151 (retocs)](ENC-151r.md) | La finestra del material i el preu bloquejat | 30/12/2026 14:53 | dc98ebf60 | les de navegador del material i del diàleg, en local | [A comprovar] |
 | [ENC-181](ENC-181.md) | La cerca amb el permís de cada llistat, el projecte d'un document de recerca, els comentaris retirats i el marge baix en tancar les inscripcions | 30/12/2026 17:00 | 1392b180e | 1.563 unitàries i 51 de navegador (cerca, medi ambient, marges, llicències, pagaments i les pantalles tocades) | [A comprovar] |
 | [ENC-168](ENC-168.md) | Les signatures de correu funcionen | 30/12/2026 16:47 | 1232ea84b | les de la pantalla, la comparació, les vistes prèvies i el menú, en local | [A comprovar] |
+| [ENC-166 (a)](ENC-166a.md) | Finances per àmbit: ingressos, costos i benefici del que es tria | 30/12/2026 17:02 | 1a9b474bf | 398 unitàries i 1 de navegador, en local | [A comprovar] |
+| [ENC-166 (b)](ENC-166b.md) | Pendents per antiguitat: el que es deu, per trams de dies | 30/12/2026 17:13 | 8cdd4576e | 1.023 unitàries i 2 de navegador, en local | [A comprovar] |
+| [ENC-173](ENC-173.md) | Quant triga cada tràmit i on s'encalla, al dashboard | 30/12/2026 17:35 | 026108da1 | 335 unitàries i 1 de navegador, en local | [A comprovar] |

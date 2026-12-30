@@ -2104,6 +2104,7 @@ Cap altra app escriu als models de la 04. Noms de codi en anglès (entre parènt
 | `treasury.record_settlement(provider_code, data)` (`registrar_liquidacio`) | proveïdor, identificador extern, brut, comissions, net, llista de pagaments | liquidació | `DuplicateSettlement`, `UnknownPayment` (→ «a revisar») | 05b |
 | `treasury.create_transit_account(provider_code, name)` | proveïdor | compte de trànsit (o l'existent) | — | 05a |
 | `treasury.balance(account, on=date)`, `treasury.movements(filters)` | — | només lectura | — | 08; 01 (rebuts) |
+| `treasury.aging(today)` (ENC-166, decisió 134) | — | els càrrecs pendents i retornats per trams d'antiguitat (VC-94), amb el recompte i l'import de cada un (lectura): la suma dels trams és el total pendent i el que encara no ha vençut és en un tram a part. Des de quin dia es compta: [P-1382](decisions/pendents.md) | — | Pantalla «Pendents per antiguitat» (T1; el nom de qui paga, només amb P4) |
 
 **Consumeix**
 | Servei | Mòdul | Per a què |
@@ -5016,7 +5017,7 @@ Llegenda com a [M01-4](#M01-4-rols). A les taules, «[A validar]» sense propiet
 | MG5 | Costos previstos d'una activitat | — | — | — | — | — | Les seves | — | Sí | — | — | — | Sí | — |
 | MG6 | Veure el marge d'una activitat | — | — | — | — | — | Consulta [A validar: Q-01, S-M02-18] | — | Sí | — | — | Consulta | Sí | — |
 | MG7 | Tancar econòmicament una activitat | — | — | — | — | — | — | — | Sí | — | — | — | Sí | — |
-| MG8 | Informes per departament, subtipus i projecte | — | — | — | — | — | — | — | Sí | — | Consulta del seu departament [A validar] | Consulta | Sí | — |
+| MG8 | Informes per departament, subtipus i projecte, i finances per àmbit | — | — | — | — | — | — | — | Sí | — | Consulta del seu departament [A validar] | Consulta | Sí | — |
 | MG9 | Emetre factures i rectificatives | — | — | — | — | — | — | — | Sí | — | — | — | Sí | — |
 | MG10 | Veure i descarregar les seves factures | — | Propi (enllaç) | Propi | Propi | Propi | Propi | Propi | Propi | Propi | Propi | Propi | Propi | Propi |
 | MG11 | Tancar un període | — | — | — | — | — | — | — | Sí | — | — | — | Sí | — |
@@ -5223,6 +5224,7 @@ Cap altra app escriu als models del 09. Tots els serveis que escriuen deixen reg
 | `margins.activity_margin(activity, kind)` | activitat, `forecast` o `real` | detall de RN-M09-01 | — | Fitxa de l'activitat (02), 08 |
 | `margins.close_activity(activity, actor)` | — | `MarginSnapshot` i `activities.mark_closed` | `ClosingBlocked`, `MissingInvoices` | Vistes |
 | `margins.department_report(period, department, group_by)` | — | ingressos, despeses, marges i ajuts (lectura) | — | 08; apartat d'ajuts |
+| `margins.scopes(dimension, starts_on, ends_on, department)` (ENC-166, decisió 134) | — | ingressos, costos, ajustos posteriors i benefici de cada departament, tipus d'activitat, subtipus, projecte o activitat (lectura); són els imports de `department_report` sense sumar, i cadascun surt en un sol àmbit: el que no és de cap activitat, a «Ajuts» o a «Sense activitat» | — | Pantalla «Finances per àmbit» (MG8) |
 | `margins.is_period_closed(date)` | data | sí o no | — | Guarda de la 04 (si s'aprova); el mateix 09 |
 | `invoicing.on_charge_paid(event)` | esdeveniment `charge.paid` | factura `requested` i petició a la cua (si la facturació està activada per aquell tipus) | — | Subscriptor ([049](decisions/049-peces-noves-a-moduls-aprovats-per-al-02.md)) |
 | `invoicing.issue_manual(customer, lines, actor)`, `invoicing.issue_rectification(invoice, refund_movement, reason, actor)` | — | factura | `InvoicingDisabled`, `AlreadyRectified` | Vistes |
@@ -6885,6 +6887,7 @@ Només serveis de lectura que ja ofereixen els mòduls (cap escriptura, cap cons
 | 09 (ajuts) | `grants.calendar`, `grants.granted_by_department` | Properes dates i concedit per departament |
 | 06 | `licences.expiring(days)` | Llicències per renovar |
 | 07 | `website.counts()` | Subscriptors i missatges de contacte pendents |
+| 00, 01, 02 i 06 | `core.durations.charge_cases`, `members.durations.join_cases`, `activities.durations.homologation_cases` i `leave_cases`, `licences.durations.licence_cases` (ENC-173, decisió 134) | Quant triga cada tràmit: els moments dels acabats dins del període, sense cap nom, i el nombre d'oberts |
 | 00 | Permisos (DB1, DB2 i els de cada mòdul), ajustos | Accés, enllaços, llindars |
 
 **Què depèn del 08.** Res.
@@ -6925,13 +6928,13 @@ Cap codi nou: valen les files **DB1** i **DB2** que ja són a la [matriu](#rols-
 ## M08-6 Entitats i camps
 
 App `dashboard`.
-- **Catàleg d'indicadors (codi, no base de dades):** `code`, `panel`, `definition` (descriu exactament el càlcul; per això viu amb el càlcul, [P-488](decisions/pendents.md)), `source` (servei del mòdul), `unit` (recompte, percentatge, cèntims), `kind` (persones, diners o altres; no canvia com es mostra la xifra, RN-M08-02), permís del detall i ruta.
+- **Catàleg d'indicadors (codi, no base de dades):** `code`, `panel`, `definition` (descriu exactament el càlcul; per això viu amb el càlcul, [P-488](decisions/pendents.md)), `source` (servei del mòdul), `unit` (recompte, percentatge, cèntims, dies), `kind` (persones, diners o altres; no canvia com es mostra la xifra, RN-M08-02), permís del detall i ruta.
 - `DashboardLayout`: `account` (compte d'administrador), `order` (llista de codis), `hidden` (llista de codis), `updated_at`. És una preferència, no una dada de negoci.
 
 **Indicadors inicials** (F §8.4)
 | Panell | Indicadors |
 |---|---|
-| General | Socis actius; altes del període; socis impagats; places lliures a les properes activitats; avisos (llicències per renovar, material per revisar, ajuts que tanquen aviat) |
+| General | Socis actius; altes del període; socis impagats; places lliures a les properes activitats; avisos (llicències per renovar, material per revisar, ajuts que tanquen aviat); quant triga cada tràmit (ENC-173) |
 | Econòmic | Marge de les activitats realitzades; ingressos i despeses per departament; ajuts concedits per departament; despeses sense factura (recompte i import); saldos de tresoreria |
 | Activitat | Ocupació de cursos i sortides; assistència; inscripcions per setmana |
 | Socis | Altes i baixes per mes; actius per tipus; retenció; impagats; llicències per renovar; mandats signats (mentre hi ha campanya) |
@@ -6963,6 +6966,7 @@ Es reaprofiten, sense duplicar-los: el llindar de marge baix (VC-31), els dies d
 | RN-M08-09 | **Hora de les dades.** Les xifres es calculen en obrir el panell, amb una memòria cau curta compartida per a tots els comptes (les xifres no depenen del rol); els enllaços es calculen per a cada compte. El bloc diu de quina hora són |
 | RN-M08-10 | **Definicions inicials** ([P-488](decisions/pendents.md)): **ocupació** = places ocupades (inscripcions confirmades) / places totals de les activitats del període; **assistència** = assistències registrades / inscrits confirmats de les sessions fetes; **retenció** = 1 − baixes del període / socis actius el primer dia del període; **impagats** = socis amb estat «impagat» (RN-M01-07, sense entrar en P-71) |
 | RN-M08-11 | **Mòdul absent.** Si un servei no hi és (per exemple, l'11), el bloc no surt; si falla, el bloc diu «No s'ha pogut calcular» i la resta del panell es veu |
+| RN-M08-12 | **Quant triga cada tràmit** (ENC-173, decisió 134): per als tràmits acabats dins del període, la mediana, els dies del 10 % que més triga i l'etapa amb la mediana més gran, en dies de l'hora del club. Una etapa que s'ha saltat no compta i cap no dona temps negatius. Els oberts surten a part. Amb menys casos acabats que `dashboard.duration_min_cases` (VC-93), «Encara n'hi ha pocs» i cap mitjana |
 
 <a id="M08-8-serveis"></a>
 ## M08-8 Serveis i interfícies

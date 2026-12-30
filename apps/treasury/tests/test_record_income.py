@@ -321,8 +321,10 @@ class TestRejected:
         # diners, `entry_views`, que només apunten l'ingrés d'un pagament a mà amb M14, P-12), que
         # el bucle de sota també revisa.
         treasury = {module for module in modules if module.startswith("apps.treasury")}
-        # `structure_views` (T-M04-22) només manté departaments, centres de cost i comptes.
+        # `structure_views` (T-M04-22) només manté departaments, centres de cost i comptes, i
+        # `aging_views` (ENC-166) només llegeix els càrrecs per cobrar.
         assert modules and treasury <= {
+            "apps.treasury.aging_views",
             "apps.treasury.views",
             "apps.treasury.entry_views",
             "apps.treasury.structure_views",

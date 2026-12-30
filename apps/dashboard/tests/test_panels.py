@@ -62,6 +62,7 @@ def services(monkeypatch):
         panels.grants_calendar, "calendar", lambda start, end: [object()] * (end - start).days
     )
     monkeypatch.setattr(panels.campaigns, "open_campaign_now", lambda: None)
+    monkeypatch.setattr(panels.procedures, "results", lambda start, end: (start, end))
     real_get = panels.business_settings.get
     monkeypatch.setattr(panels.activity_stats, "low_occupancy_count", lambda pct, today: pct // 10)
     values = {
@@ -79,7 +80,11 @@ def num(block):
 
 
 def values(blocks):
-    return {code: num(block) for code, block in blocks.items() if not block.breakdowns}
+    return {
+        code: num(block)
+        for code, block in blocks.items()
+        if not (block.breakdowns or block.procedures)
+    }
 
 
 def test_ca_m08_04_general_panel_reads_each_service(services):
@@ -94,6 +99,7 @@ def test_ca_m08_04_general_panel_reads_each_service(services):
         "equipment_to_review": 4,  # equipment.reviews.due_items
         "grants_closing": 30,  # grants.closing: d'avui al tram més llarg de VC-36
     }
+    assert blocks["procedure_times"].procedures == Q1  # core.durations i els de cada mòdul
     assert not any(block.error for block in blocks.values())
 
 
