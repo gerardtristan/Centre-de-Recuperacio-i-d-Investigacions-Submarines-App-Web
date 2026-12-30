@@ -1273,3 +1273,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-161 (a)](ENC-161a.md) | La web accepta fotos WebP, les converteix i en treu la ubicació; una HEIC diu què cal fer | 30/12/2026 16:55 | d32a8837 | 80 unitàries, en local | [A comprovar] |
 | [ENC-161 (b)](ENC-161b.md) | Pujar una foto des de la pàgina, retallar-la i triar-ne el punt central (servidor) | 30/12/2026 17:16 | 6d39efe88 | 36 unitàries noves i les de la web, i 60 de navegador, en local | [A comprovar] |
 | [ENC-177 (servidor)](ENC-177s.md) | L'aspecte de tota la pàgina i l'exemple de cada plantilla | 30/12/2026 17:53 | e99800aba | 1.805 unitàries i 52 de navegador, en local | [A comprovar] |
+| [ENC-160](ENC-160.md) | A l'editor de la web, afegir blocs des d'un «+» amb un tauler amb cercador; els projectes amb Vistazo i Desfile | 30/12/2026 18:06 | dbf775fa2 | les de l'editor, la comparació, els blocs i les vistes prèvies, en local | [A comprovar] |

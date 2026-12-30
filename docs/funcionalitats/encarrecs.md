@@ -169,7 +169,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-157](../plans/millores-2026-12/lot-i.md#enc-157) | DISSENY | Millora | Estructura i gest | — | en part a la #1149 i la #1164: Solapas, Trámite i Teletipo, acceptats (decisió 135); Retorno, a la #1194, acceptat pel propietari el 28/12/2026; Recoveco i Hojaldre, a la #1204, acceptats pel propietari el 28/12/2026 (decisió 137) |
 | [ENC-158](../plans/millores-2026-12/lot-j.md#enc-158) | PILOT i DISSENY | Millora | J-1. Triar i moure un bloc sense recarregar | — | fet a la #1138 i la #1141; dues persones, #1168 |
 | [ENC-159](../plans/millores-2026-12/lot-j.md#enc-159) | PILOT | Millora | J-2. Escriure sobre la pàgina | l'ENC-158 | fet a la #1160, la #1161 i la #1162; retocs a la #1198 |
-| [ENC-160](../plans/millores-2026-12/lot-j.md#enc-160) | DISSENY i PILOT | Millora | J-3. «+» entre blocs i seccions ja fetes | l'ENC-158 | — |
+| [ENC-160](../plans/millores-2026-12/lot-j.md#enc-160) | DISSENY i PILOT | Millora | J-3. «+» entre blocs i seccions ja fetes | l'ENC-158 | fet a la #1323 |
 | [ENC-161](../plans/millores-2026-12/lot-j.md#enc-161) | PILOT i DISSENY | Millora | J-4. Fotos sense sortir de la pàgina | l'ENC-158 | en part: el servidor, a la #1320 i la #1321 |
 | [ENC-162](../plans/millores-2026-12/lot-j.md#enc-162) | PILOT i DISSENY | Millora | J-5. Arrossegar a la pàgina i columnes | l'ENC-160 | — |
 | [ENC-163](../plans/millores-2026-12/lot-a.md#enc-163) | DISSENY i PILOT | Millora | Els imports es veuen i s'escriuen com a euros | — | fet: (a) a la #1140, (b) a la #1158 |

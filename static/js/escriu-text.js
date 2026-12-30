@@ -262,6 +262,11 @@
     var keys = Object.assign({
       "Mod-k": function () { return panel.enter(true); }, "Alt-F10": function () { return panel.enter(); },
       Escape: function () { panel.bar(null); return true; }, // la barra pot tapar el bloc de sobre
+      "/": function (state) { // en una línia buida, el tauler per afegir un bloc (ENC-160)
+        if (state.selection.$from.parent.content.size) return false;
+        panel.add();
+        return true;
+      },
     }, KEYS);
     return mount(element, field, first, keys, function (doc) { return markdown(doc, first, chunks); }, panel,
       { nodeViews: { paragraph: paragraph }, transformPastedHTML: pasted });
