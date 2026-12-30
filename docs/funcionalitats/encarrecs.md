@@ -189,7 +189,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-177](../plans/millores-2026-12/lot-j.md#enc-177) | DISSENY i PILOT | Millora | Aspecte de tota la pàgina i vista per amplades | l'ENC-158 | — |
 | [ENC-178](../plans/millores-2026-12/lot-j.md#enc-178) | PILOT i DISSENY | Millora | La biblioteca de fotos del club | l'ENC-161 | — |
 | [ENC-179](#enc-179) | PILOT | Important | Les respostes del 28/12/2026 i nou mancances del lot del 24/12/2026 | — (decisió 137) | fet: (a), a la #1228; (b), a la #1227; (c), a la #1223 |
-| [ENC-180](#enc-180) | PILOT | Important | Les respostes del 30/12/2026 i «Ho porto tot», abans de l'onada 6 | — (decisió 140) | (a) fet a la #1291; (d) fet a la #1293 |
+| [ENC-180](#enc-180) | PILOT | Important | Les respostes del 30/12/2026 i «Ho porto tot», abans de l'onada 6 | — (decisió 140) | (a) fet a la #1291; (b) fet a la #1294; (d) fet a la #1293; (e) fet a la #1295 |
 
 Els encàrrecs ENC-119 a ENC-178 són els deu lots de millores de la [decisió 134](../decisions/134-millores-de-la-plataforma-lots-a-a-j.md). L'especificació de cadascun i l'ordre són a [`docs/plans/millores-2026-12/`](../plans/millores-2026-12/README.md).
 

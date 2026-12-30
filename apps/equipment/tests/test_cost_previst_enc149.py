@@ -106,8 +106,8 @@ def test_nobody_enrolled_the_required_lines_for_every_place(activity):
     got = costs.forecast_material_cost(activity)
     assert (got.club_cents, got.rental_cents, got.total_cents) == (7000, 25000, 32000)
     assert (got.places, got.unanswered, got.missing) == (10, 0, ())
-    margin = margins.activity_margin(activity)
-    assert (margin.income_enrolments_cents, margin.margin_cents) == (0, -32000)
+    margin = margins.activity_margin(activity)  # P-1364: si s'omple, a 45,00 € per plaça
+    assert (margin.income_enrolments_cents, margin.margin_cents) == (45000, 13000)
 
 
 def test_what_each_one_needs(activity, three):

@@ -135,6 +135,12 @@ MAP = {
         "apps/previews/screens/material_llista.py",
         "static/css/material.css",
     ),
+    "test_ho_porto_tot_enc180.py": (
+        "static/js/porto-tot.js",
+        "templates/core/inscripcio/_material_tria.html",
+        "templates/activities/member_enrol.html",
+        "templates/equipment/needs_change.html",
+    ),
     "test_material_enc150.py": (
         "templates/equipment/_graella_material.html",
         "templates/previews/material_graella.html",

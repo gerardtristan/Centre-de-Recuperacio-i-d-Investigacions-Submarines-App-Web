@@ -24,6 +24,7 @@ from apps.activities.tests.helpers import (
     an_outing,
     moment,
 )
+from apps.activities.tests.test_attendance import enrolled
 from apps.activities.tests.test_reinforcement import confirmed
 from apps.core.charges import euros
 from apps.equipment import typical
@@ -182,7 +183,8 @@ def test_an_unpaid_reinforcement_is_voided_and_the_course_closes(
 def test_the_forecast_material_says_which_cost_is_missing(
     page, live_server, transactional_db, review
 ):
-    """RN-M09-06: ningú inscrit, el jaquet per totes les places i cap cost posat a la llanterna."""
+    """RN-M09-06: ningú inscrit, el jaquet per totes les places i cap cost posat a la llanterna. El
+    marge és «si s'omple», a preu de soci, i es diu (P-1364); amb algú inscrit, ja no."""
     activity = an_outing(
         make_admin("cursos.prova", "courses_manager"), title="Sortida inventada a Tossa"
     )
@@ -199,7 +201,17 @@ def test_the_forecast_material_says_which_cost_is_missing(
     page.goto(f"{live_server.url}{reverse('administration:activity_margin', args=[activity.pk])}")
     expect(page.get_by_text("Falta el cost de Llanterna.")).to_be_visible()
     expect(page.get_by_text("Encara no hi ha ningú inscrit")).to_be_visible()
+    expect(page.get_by_role("heading", name="Marge previst si s'omple")).to_be_visible()
+    expect(page.locator("section", has=page.locator("#titol-previst"))).to_contain_text(
+        euros(activity.price_member_cents * activity.max_places)
+    )
     expect(page.locator("section", has=page.locator("#titol-previst"))).to_contain_text(
         euros(500 * activity.max_places * 2)  # dos dies
     )
     review("marge-material-previst")
+
+    enrolled(activity)
+    page.reload()
+    expect(page.get_by_role("heading", name="Marge previst", exact=True)).to_be_visible()
+    expect(page.get_by_text("si s'omple")).to_have_count(0)
+    review("marge-amb-inscrits")
