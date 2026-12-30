@@ -161,7 +161,8 @@ def test_the_shortcuts_with_the_real_server(page, live_server, transactional_db,
     expect(page.locator(".solapa a").first).not_to_have_text("…")  # el títol ha arribat
     review("inici-real")
     page.evaluate("scrollTo(0, 0)")
-    said = page.locator(".solapes + .missatges-pagina")  # sota la barra, a la vista i al DOM
+    # Sota la barra, a la vista i al DOM.
+    said = page.locator("main > .missatges-pagina:first-child")
     assert page.locator(".solapes").bounding_box()["y"] < said.bounding_box()["y"]
     heights = page.locator(".dreceres-llista .drecera").evaluate_all(
         "cards => cards.map(card => card.getBoundingClientRect().height)"

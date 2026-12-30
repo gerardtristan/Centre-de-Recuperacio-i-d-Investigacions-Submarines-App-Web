@@ -72,13 +72,16 @@
   {% if admin_nav %}{% include "accounts/_admin_nav.html" %}{% endif %}
   {# Navegació de l'àrea del soci (Ramillete, T-DX-08 i T-DX-59): barra a baix fins a 1023 px i panell lateral a partir de 1024 px. Abans del contingut: l'ordre del teclat és navegació → contingut a totes les mides. Sense JavaScript, la de la capçalera. #}
   {% if user.is_authenticated and user.kind == "personal" %}{% include "members/_ramillete.html" %}{% endif %}
+  {# ENC-155: a l'administració, la barra de pestanyes i el contingut fan una columna; la barra va de punta a punta. #}
+  {% if admin_nav %}<div class="columna-admin">{% endif %}
+  {# Solapas (§6.11; ENC-155). Sense JavaScript no surt, i sense la vista dels títols tampoc. #}
+  {% if admin_nav %}{% url 'administration:tab_titles' as titols_url %}<nav class="solapes" aria-label="{% translate 'Pestanyes obertes' %}" data-solapes data-titols="{{ titols_url }}" data-filtres="{{ admin_nav.address_filters }}" data-inici="{% url 'administration:home' %}" data-nova="{% translate 'Pàgina nova' %}" data-tanca="{% translate 'Tanca la pestanya' %}" data-mes="{% translate '%s pestanyes obertes' %}" data-avis-titol="{% translate 'Vols tancar la pestanya?' %}" data-avis-canvis="{% translate 'Aquesta pantalla té canvis sense desar. Si la tanques, es perden. Vols tancar-la?' %}" data-avis-si="{% translate 'Tanca-la sense desar' %}" data-avis-no="{% translate 'Continua editant' %}" hidden>{% include "core/_solapes.html" %}</nav>{% endif %}
   <main id="contingut" class="cos-compte {% block cos_classe %}{% endblock %}">
-    {# Solapas (§6.11; ENC-155). Sense JavaScript no surt, i sense la vista dels títols tampoc. #}
-    {% if admin_nav %}{% url 'administration:tab_titles' as titols_url %}<nav class="solapes" aria-label="{% translate 'Pestanyes obertes' %}" data-solapes data-titols="{{ titols_url }}" data-filtres="{{ admin_nav.address_filters }}" data-inici="{% url 'administration:home' %}" data-nova="{% translate 'Pàgina nova' %}" data-tanca="{% translate 'Tanca %s' %}" data-mes="{% translate '%s pestanyes obertes' %}" data-avis-titol="{% translate 'Vols tancar la pestanya?' %}" data-avis-canvis="{% translate 'Aquesta pantalla té canvis sense desar. Si la tanques, es perden. Vols tancar-la?' %}" data-avis-si="{% translate 'Tanca-la sense desar' %}" data-avis-no="{% translate 'Continua editant' %}" hidden>{% include "core/_solapes.html" %}</nav>{% endif %}
     {% block content %}{% endblock %}
     {# ENC-154: «Fes-ne una drecera» torna a qualsevol pantalla. Si la plantilla no ha ensenyat els missatges, surten aquí, i el CSS els posa a dalt. #}
     {% if admin_nav and messages and not messages.used %}<div class="missatges-pagina">{% include "activities/_missatges.html" %}</div>{% endif %}
   </main>
+  {% if admin_nav %}</div>{% endif %}
   {# Peu desat de la web pública (T-DX-170 part 2), per a qui no ha entrat; una pantalla el pot treure amb el bloc buit. #}
   {% if not user.is_authenticated %}{% block peu_public %}{% chrome_public %}{% endblock %}{% endif %}
   {# ENC-169 (§6.39): la finestra comuna de les reconfirmacions. #}

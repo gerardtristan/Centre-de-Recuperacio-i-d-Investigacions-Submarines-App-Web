@@ -49,6 +49,12 @@ def tabs(page):
     return page.get_by_role("navigation", name="Pestanyes obertes").locator(".solapes-llista a")
 
 
+def cross(page, box, title):
+    """La × d'una pestanya, dins la tira o la llista del mòbil."""
+    entry = page.locator(f"{box} li").filter(has_text=title)
+    return entry.get_by_role("button", name="Tanca la pestanya")
+
+
 def test_tabs_for_every_screen_without_names_in_the_browser(
     page, live_server, secretary, member, other, review, page_checks
 ):
@@ -170,23 +176,30 @@ def test_searched_text_never_stays_in_the_browser(
 def test_unsaved_changes_mark_the_tab_and_leaving_asks_first(
     page, live_server, secretary, member, other, page_checks
 ):
-    _, _, one, _ = paths(member, other)
+    home, lst, one, _ = paths(member, other)
     login_admin(page, live_server.url, secretary.login)
+    asked = []
+    page.on("dialog", lambda dialog: (asked.append(dialog.type), dialog.dismiss()))
+    # El que es busca no es desa: se'n marxa sense preguntar.
+    page.goto(live_server.url + lst)
+    page.locator("#llistat-form input[type=search]").fill("Prova")
+    page.get_by_role("link", name="Pestanya nova").click()
+    expect(page).to_have_url(live_server.url + home)
+    assert asked == []
+
     page.goto(live_server.url + one)
     page.locator("summary", has_text="Revoca el carnet").click()
     page.get_by_label("Motiu de la revocació").fill("Motiu inventat")
     expect(page.locator(".solapa.es-activa")).to_have_class("solapa es-activa es-bruta")
 
     # En tancar-la, es pregunta; si es diu que no, la fitxa es queda.
-    page.get_by_role("button", name=f"Tanca {names(member, other)[one]}").first.click()
+    cross(page, ".solapes-llista", names(member, other)[one]).click()
     ask = page.get_by_role("dialog", name="Vols tancar la pestanya?")
     expect(ask.get_by_role("button", name="Continua editant")).to_be_focused()
     ask.get_by_role("button", name="Continua editant").click()
-    expect(tabs(page)).to_have_count(2)  # l'inici d'entrar i la fitxa
+    expect(tabs(page).filter(has_text=names(member, other)[one])).to_have_count(1)
 
     # En marxar pel menú, avisa el navegador.
-    asked = []
-    page.on("dialog", lambda dialog: (asked.append(dialog.type), dialog.dismiss()))
     page.get_by_role("link", name="Pestanya nova").click()
     page.wait_for_timeout(300)
     assert asked == ["beforeunload"]
@@ -212,7 +225,7 @@ def test_at_390_a_button_with_the_number_opens_the_list(
     review("llista-al-mobil")
     page.set_viewport_size({"width": 390, "height": 900})  # la captura el deixa a 1280
     page.set_viewport_size({"width": 390, "height": 900})
-    menu.get_by_role("button", name=f"Tanca {titles[one]}").press("Enter")
+    cross(page, "#solapes-menu", titles[one]).press("Enter")
     expect(page.get_by_role("button", name="2 pestanyes obertes")).to_be_visible()
     page.keyboard.press("Escape")
     expect(menu).to_be_hidden()

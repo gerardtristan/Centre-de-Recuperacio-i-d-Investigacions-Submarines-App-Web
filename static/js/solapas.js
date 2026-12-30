@@ -36,7 +36,7 @@
 
     var main = document.getElementById('contingut');
     var avisos = main.querySelector('.missatges-pagina');
-    if (avisos) tira.after(avisos); // ENC-154: també al DOM a dalt: es llegeix en l'ordre que es veu
+    if (avisos) main.prepend(avisos); // ENC-154: també al DOM a dalt: es llegeix en l'ordre que es veu
     var llista = tira.querySelector('.solapes-llista');
     var mes = tira.querySelector('.solapes-mes');
     var menu = mes.querySelector('ul');
@@ -150,12 +150,13 @@
       pinta();
     }
 
-    function enllac(s) {
+    function enllac(s, prefix) {
       var a = document.createElement('a');
       a.href = s.url;
       a.draggable = false; // l'arrossegament natiu de l'enllaç es menjaria el de la pestanya
       a.title = nom(s);
       var text = document.createElement('span');
+      text.id = prefix + s.id;
       text.textContent = a.title;
       a.append(text);
       if (s === meva) a.setAttribute('aria-current', 'page');
@@ -166,11 +167,14 @@
       });
       return a;
     }
-    function creu(s) {
+    // El nom és sempre el mateix; quina pestanya és, a la descripció (un títol al nom es confonia
+    // amb els camps de la pantalla)
+    function creu(s, prefix) {
       var x = document.createElement('button');
       x.type = 'button';
       x.className = 'solapa-tanca';
-      x.setAttribute('aria-label', tira.dataset.tanca.replace('%s', nom(s)));
+      x.setAttribute('aria-label', tira.dataset.tanca);
+      x.setAttribute('aria-describedby', prefix + s.id);
       x.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 7 10 10M17 7 7 17"/></svg>';
       x.addEventListener('click', function () { tanca(s); });
       return x;
@@ -210,10 +214,10 @@
       var punt = document.createElement('span');
       punt.className = 'solapa-punt';
       punt.setAttribute('aria-hidden', 'true');
-      var a = enllac(s);
+      var a = enllac(s, 'solapa-nom-');
       a.tabIndex = s === meva ? 0 : -1;
       tecles(s, a);
-      var x = creu(s);
+      var x = creu(s, 'solapa-nom-');
       x.tabIndex = s === meva ? 0 : -1;
       li.append(punt, a, x);
       arrossega(li, s);
@@ -267,7 +271,7 @@
       estat.tabs.forEach(function (s) {
         llista.append(pestanya(s));
         var li = document.createElement('li'); // al mòbil, la llista surt del botó amb el nombre
-        li.append(enllac(s), creu(s));
+        li.append(enllac(s, 'solapa-menu-nom-'), creu(s, 'solapa-menu-nom-'));
         menu.append(li);
       });
       mes.querySelector('.solapes-mes-n').textContent = estat.tabs.length;
@@ -297,15 +301,15 @@
     // Canvis sense desar en un formulari que desa: punt a la pestanya i avís en marxar
     main.addEventListener('input', function (e) {
       var f = e.target.closest('form');
+      // El que es busca o es filtra no es desa: no hi ha res a perdre
+      if (e.target.type === 'search' || (f && f.id === 'llistat-form')) return;
       if (!f || bruta || (f.method !== 'post' && !f.hasAttribute('hx-post'))) return;
       bruta = true;
       var li = llista.querySelector('.solapa.es-activa');
       if (li) li.classList.add('es-bruta');
     });
+    // Només enviar el formulari el dona per desat: un POST que el redibuixa no desa res
     main.addEventListener('submit', function () { bruta = false; });
-    document.addEventListener('htmx:afterRequest', function (e) {
-      if (e.detail.successful && e.detail.requestConfig.verb === 'post') bruta = false;
-    });
     window.addEventListener('beforeunload', function (e) {
       if (!bruta) return;
       e.preventDefault();

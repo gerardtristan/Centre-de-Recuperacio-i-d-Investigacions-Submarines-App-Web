@@ -250,7 +250,14 @@ def test_an_expired_session_asks_before_leaving_the_form(page, live_server, form
     open_form(page, form_url)
     page_checks.ignore("/gestio/calendari/", "Failed to load resource", "consola: ")
     start, asked = page.locator("#id_starts_on"), []
-    page.on("dialog", lambda question: (asked.append(question.type), question.dismiss()))
+    leave = []
+    page.on(
+        "dialog",
+        lambda question: (
+            asked.append(question.type),
+            question.accept() if leave else question.dismiss(),
+        ),
+    )
     expired = {"status": 401, "headers": {"HX-Redirect": "/gestio/entrar/"}, "body": ""}
     start.fill("2027-03-30")
     page.get_by_role("link", name=OPEN_START).click()
@@ -267,9 +274,25 @@ def test_an_expired_session_asks_before_leaving_the_form(page, live_server, form
     expect(start).to_have_value("2027-04-01")
     expect(page.locator("#id_starts_on_nota")).to_be_empty()  # no el dia d'abans
     page.unroute(re.compile("/calendari/"))
-    page.get_by_role("link", name="Tornar a les activitats").click()  # no ho torna a preguntar
-    expect(page).to_have_url(re.compile("/activitats/$"))
+    # El calendari no ho torna a preguntar, però el formulari té canvis sense desar (ENC-155):
+    # en marxar es pregunta una vegada, i amb el sí se'n surt.
     assert len(asked) == 1
+    leave.append(True)
+    page.get_by_role("link", name="Tornar a les activitats").click()
+    expect(page).to_have_url(re.compile("/activitats/$"))
+    assert len(asked) == 2
+
+
+def test_a_form_that_redraws_itself_still_counts_as_unsaved(
+    page, live_server, form_url, page_checks
+):
+    login_admin(page, live_server.url, "cursos.prova")
+    open_form(page, form_url)  # es redibuixa amb els camps del tipus: no s'ha desat res
+    asked = []
+    page.on("dialog", lambda question: (asked.append(question.type), question.dismiss()))
+    page.get_by_role("link", name="Pestanya nova").click()
+    page.wait_for_timeout(300)
+    assert asked == ["beforeunload"]
 
 
 def test_an_hour_nobody_chose_is_never_silent(page, live_server, form_url, review):

@@ -670,6 +670,7 @@ def test_reconciliation_with_the_panel_of_the_chosen_line(
 
     # Sessió caducada: HTMX porta tota la pàgina a l'entrada; res s'encasta al panell.
     page.goto(f"{base}{reverse('administration:treasury_reconciliation')}")
+    page.wait_for_load_state("networkidle")  # les pestanyes ja han demanat els noms
     page.context.clear_cookies()
     rows[4].get_by_role("link", name="Casa a mà").click()
     expect(page).to_have_url(re.compile(r"/entrar/"))

@@ -2,8 +2,11 @@
    l'administració. Del recurs: la pestanya arrodonida per dalt que s'uneix amb la fulla, la franja
    de color de l'activa, la × que surt en passar-hi o a l'activa i el punt de canvis sense desar.
    Totes de la mateixa mida; quan no hi caben, la tira corre. Només tokens. */
-/* T-DX-317: `main` és una graella (`.cos-compte`): sense `min-width: 0` la tira faria la columna tan ampla com totes les pestanyes. */
-.solapes { order: -2; position: sticky; top: 0; z-index: 4; align-self: start; display: flex; align-items: flex-end; gap: var(--e-2); min-width: 0; margin: 0 0 var(--e-4); border-bottom: var(--v-fina) solid var(--c-linia); background: var(--c-fons); }
+/* Com al dibuix h1: de punta a punta de la columna, sota la capçalera, amb una franja més fosca.
+   T-DX-317: sense `min-width: 0` la tira faria la columna tan ampla com totes les pestanyes. */
+.solapes { position: sticky; top: 0; z-index: 4; display: flex; align-items: flex-end; gap: var(--e-2); min-width: 0; padding: var(--e-2) var(--e-4) 0; border-bottom: var(--v-fina) solid var(--c-linia); background: var(--c-superficie-2); }
+@media (min-width: 600px) { .solapes { padding-inline: var(--e-5); } }
+.columna-admin:has(> .solapes:not([hidden])) > .cos-compte { padding-top: var(--e-4); }
 /* La barra queda a la vista mentre es baixa: canviar de pestanya no fa perdre on eres. Les àncores i el focus no hi queden a sota. */
 html:has(.solapes:not([hidden])) { scroll-padding-top: calc(var(--tactil) + var(--e-5)); }
 .solapes a, .solapes button { scroll-margin-top: calc(-1 * (var(--tactil) + var(--e-5))); } /* la barra ja és a dalt: enfocar-la no mou la pàgina */
@@ -24,17 +27,17 @@ html:has(.solapes:not([hidden])) { scroll-padding-top: calc(var(--tactil) + var(
 @keyframes solapa-corre { 0%, 10%, 100% { transform: none; } 45%, 60% { transform: translateX(var(--corre, 0)); } }
 .solapa a:focus-visible { outline: var(--v-focus) solid var(--c-focus); outline-offset: calc(-1 * var(--v-focus)); border-radius: var(--r-s); }
 @media (hover: hover) { .solapa:hover { background: var(--c-superficie-flotant); color: var(--c-text); } }
-.solapa.es-activa { background: var(--c-fons); color: var(--c-text); box-shadow: inset 0 var(--v-activa) 0 var(--c-zona), 0 0 0 var(--v-fina) var(--c-linia); }
+/* L'activa: la franja daurada del menú, i el nom en negreta: mai només el color */
+.solapa.es-activa { background: var(--c-fons); color: var(--c-text); box-shadow: inset 0 var(--v-activa) 0 var(--c-accent), 0 0 0 var(--v-fina) var(--c-linia); }
+.solapa.es-activa a { font-weight: var(--p-negreta); }
 .solapa.es-arrossega { z-index: 1; cursor: grabbing; background: var(--c-superficie-flotant); box-shadow: var(--ombra-flotant); }
 .solapa-tanca {
   display: grid; place-items: center; flex: none; width: var(--selector-alcada); height: var(--selector-alcada); padding: 0; border: 0;
-  border-radius: var(--r-s); background: transparent; color: var(--c-text-2); cursor: pointer; opacity: 0;
-  transition: opacity var(--m-rapid) var(--m-corba), background-color var(--m-rapid) var(--m-corba);
+  border-radius: var(--r-s); background: transparent; color: var(--c-text-2); cursor: pointer;
+  transition: background-color var(--m-rapid) var(--m-corba);
 }
 .solapa-tanca svg { width: var(--icona); height: var(--icona); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.solapa.es-activa .solapa-tanca, .solapa:focus-within .solapa-tanca, .solapa-tanca:focus-visible, .solapes-mes .solapa-tanca { opacity: 1; }
-@media (hover: hover) { .solapa:hover .solapa-tanca { opacity: 1; } .solapa-tanca:hover { background: var(--c-pindola); color: var(--c-text); } }
-@media (hover: none) { .solapa-tanca { opacity: 1; } }
+@media (hover: hover) { .solapa-tanca:hover { background: var(--c-pindola); color: var(--c-text); } }
 .solapa-tanca:active { transform: scale(var(--escala-premut)); }
 .solapa-tanca:focus-visible { outline: var(--v-focus) solid var(--c-focus); }
 /* Canvis sense desar a la pestanya activa */
@@ -59,5 +62,5 @@ html:has(.solapes:not([hidden])) { scroll-padding-top: calc(var(--tactil) + var(
 .gest-creix { display: flex; gap: var(--e-1); margin: 0; padding: 0; border: 0; border-bottom: var(--v-fina) solid var(--c-linia); }
 .gest-creix label { display: flex; align-items: center; flex: 1 1 0; min-width: 0; min-height: var(--tactil); padding: 0 var(--e-2); font-size: var(--t-s); font-weight: var(--p-semi); cursor: pointer; transition: flex-grow var(--m-panell); }
 .gest-creix label span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.gest-creix label:has(:checked) { flex-grow: 2.5; box-shadow: inset 0 var(--v-activa) 0 var(--c-zona), 0 0 0 var(--v-fina) var(--c-linia); }
+.gest-creix label:has(:checked) { flex-grow: 2.5; box-shadow: inset 0 var(--v-activa) 0 var(--c-accent), 0 0 0 var(--v-fina) var(--c-linia); }
 .gest-creix label:has(:focus-visible) { outline: var(--v-focus) solid var(--c-focus); outline-offset: calc(-1 * var(--v-focus)); }
