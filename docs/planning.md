@@ -7527,6 +7527,8 @@ Per la RN-RP-23, l'administrador té «Sí» a 18 accions que no tenia: M9, M14,
 | M13 | Consultar dades bloquejades | — | — | — | — | Sí | — | Sí | — | — | **Protegit** (028) |
 | M14 | Registrar un cobrament manual | — | — | — | — | Sí | — | Sí | — | — | Nou (P-12; 072, Q-037: qui veu i edita la tresoreria; demana T1). + Admin. (decisió 134, RN-RP-23); abans començava sense (P-331) |
 | AJ00-3 | Editar `core.notices_keep_read_days`: dies que es guarden els avisos llegits (VC-78) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-127); també l'edita qui té «Sí» a AJ00 (els altres rols, cap d'inici) |
+| AJ00-4 | Editar `core.search_per_minute`: cerques globals per compte i minut (VC-89) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-153); també l'edita qui té «Sí» a AJ00 (els altres rols, cap d'inici) |
+| AJ00-5 | Editar `core.search_results_per_group`: resultats de cada grup de la cerca global (VC-90) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-153); també l'edita qui té «Sí» a AJ00 (els altres rols, cap d'inici) |
 | AJ00-C | Ajustos › Calendari del club: els festius i els dies tancats (`settings.section.calendar`; «Cons.» veu, «Sí» veu i edita) (VC-81) | — | Sí | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-170): els festius els hi posa la secretaria |
 
 ### 01 Socis i carnet

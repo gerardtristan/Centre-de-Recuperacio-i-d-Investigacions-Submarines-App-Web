@@ -162,7 +162,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-150](../plans/millores-2026-12/lot-f.md#enc-150) | PILOT i DISSENY | Millora | Pestanya «Material» de l'activitat | l'ENC-148 | fet a les #1277, #1278 i #1281 |
 | [ENC-151](../plans/millores-2026-12/lot-f.md#enc-151) | PILOT i DISSENY | Millora | Costos i preus en bloc, i preu del material del club | l'ENC-150; encendre-ho, la P-1269 (junta) | fet, amb els càrrecs apagats: el preu i el càrrec, a les #1280 i #1282; el canvi en bloc, la pantalla i l'acceptació del participant, a les #1284 a #1287 |
 | [ENC-152](../plans/millores-2026-12/lot-f.md#enc-152) | DISSENY i PILOT | Millora | Les pantalles del grup Material | l'ENC-148 | fet a les #1276 i #1283 |
-| [ENC-153](../plans/millores-2026-12/lot-h.md#enc-153) | PILOT i DISSENY | Millora | Cerca global amb Ctrl+K | l'ENC-120 | — |
+| [ENC-153](../plans/millores-2026-12/lot-h.md#enc-153) | PILOT i DISSENY | Millora | Cerca global amb Ctrl+K | l'ENC-120 | (a) feta a la #1297, la #1298 i la #1299 |
 | [ENC-154](../plans/millores-2026-12/lot-h.md#enc-154) | DISSENY i PILOT | Millora | La pàgina d'inici | l'ENC-153 | — |
 | [ENC-155](../plans/millores-2026-12/lot-h.md#enc-155) | DISSENY i PILOT | Millora | Una barra de pestanyes per a tot | l'ENC-136 | — |
 | [ENC-156](../plans/millores-2026-12/lot-h.md#enc-156) | PILOT i DISSENY | Millora | Fixar, tancar-les totes, córrer i tirar enrere | l'ENC-155 | — |
@@ -189,7 +189,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-177](../plans/millores-2026-12/lot-j.md#enc-177) | DISSENY i PILOT | Millora | Aspecte de tota la pàgina i vista per amplades | l'ENC-158 | — |
 | [ENC-178](../plans/millores-2026-12/lot-j.md#enc-178) | PILOT i DISSENY | Millora | La biblioteca de fotos del club | l'ENC-161 | — |
 | [ENC-179](#enc-179) | PILOT | Important | Les respostes del 28/12/2026 i nou mancances del lot del 24/12/2026 | — (decisió 137) | fet: (a), a la #1228; (b), a la #1227; (c), a la #1223 |
-| [ENC-180](#enc-180) | PILOT | Important | Les respostes del 30/12/2026 i «Ho porto tot», abans de l'onada 6 | — (decisió 140) | — |
+| [ENC-180](#enc-180) | PILOT | Important | Les respostes del 30/12/2026 i «Ho porto tot», abans de l'onada 6 | — (decisió 140) | (a) fet a la #1291; (d) fet a la #1293 |
 
 Els encàrrecs ENC-119 a ENC-178 són els deu lots de millores de la [decisió 134](../decisions/134-millores-de-la-plataforma-lots-a-a-j.md). L'especificació de cadascun i l'ordre són a [`docs/plans/millores-2026-12/`](../plans/millores-2026-12/README.md).
 

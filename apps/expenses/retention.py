@@ -169,7 +169,7 @@ def destroy_expired(today=None) -> int:
 # --- El pagador (P-1235 A, decisió 132) i el document (P-1264 A, decisió 133) d'«Altres ingressos»
 
 
-def _income_dates(income) -> list[datetime.date]:
+def income_dates(income) -> list[datetime.date]:
     """Els dies de què compta el termini: l'ingrés i, si es va anul·lar, el contramoviment."""
     movement = income.movement
     dates = [movement.value_date, timezone.localdate(movement.recorded_at)]
@@ -190,7 +190,7 @@ def destroy_payers(today=None) -> int:
     for income in OtherIncome.objects.select_related("movement__reversal").order_by("pk"):
         if income.payer == income.reference:
             continue
-        limit = limit_after(max(_income_dates(income)))
+        limit = limit_after(max(income_dates(income)))
         if today <= limit:
             continue
         try:
@@ -222,7 +222,7 @@ def destroy_income_documents(today=None) -> int:
             dates = [
                 day
                 for income in incomes.select_related("movement__reversal")
-                for day in _income_dates(income)
+                for day in income_dates(income)
             ]
             limit = _held_limit(dates, _INCOME_HOLDS, incomes)
             if limit is None or today <= limit:

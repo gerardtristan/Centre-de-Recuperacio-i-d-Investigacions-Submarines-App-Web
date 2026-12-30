@@ -10,6 +10,8 @@ import pytest
 from django.urls import reverse
 from playwright.sync_api import expect
 
+from apps.activities import services
+from apps.activities.models import Activity
 from apps.activities.tests.helpers import a_project, cleaning
 from apps.activities.tests.test_environment import env_outing
 from apps.activities.tests.test_valors_propis_enc164 import CARD, a_field, one_of_each, record
@@ -62,6 +64,41 @@ def test_the_results_ask_for_a_field_of_each_kind(page, live_server, transaction
     for text in ("1.234,5 m²", "45,50 €", "Cala inventada", "14/06/2027", "Bona", "Tarda"):
         expect(data).to_contain_text(text)
     review("resultats-desats")
+
+
+def test_who_saves_over_a_change_sees_it_and_loses_nothing(
+    page, live_server, transactional_db, review
+):
+    """ENC-180 (P-1346 B): algú altre desa mentre el formulari és obert."""
+    manager = make_admin("cursos.prova", "courses_manager")
+    outing = env_outing(manager, title="Neteja inventada del port", status="open")
+    surface = a_field(manager)
+    zone = a_field(manager, name="Zona de trobada", unit="", kind="text", **CARD)
+    login_admin(page, live_server.url, manager.login)
+
+    page.goto(live_server.url + reverse("administration:activity_edit", args=[outing.pk]))
+    page.get_by_label("Zona de trobada").fill("Moll inventat")
+    services.update_activity(outing, by=manager, custom={zone.pk: "Platja inventada"})
+    page.get_by_role("button", name="Desa l'activitat").click()
+    expect(page.get_by_text("Algú ha canviat les dades pròpies")).to_be_visible()
+    expect(page.get_by_text("Ara hi ha «Platja inventada».")).to_be_visible()
+    expect(page.get_by_label("Zona de trobada")).to_have_value("Moll inventat")
+    review("fitxa-canviada-mentrestant")
+    page.get_by_role("button", name="Desa l'activitat").click()
+    expect(page.locator("dl", has_text="Moll inventat")).to_be_visible()
+
+    Activity.objects.filter(pk=outing.pk).update(status=Activity.Status.DONE)
+    outing.refresh_from_db()
+    page.goto(live_server.url + reverse("administration:activity_environment", args=[outing.pk]))
+    page.get_by_label("Residus recollits (kg)").fill("2,5")
+    record(outing, manager, {surface: Decimal("7")}, waste_grams=5000, species="Sípia")
+    page.get_by_role("button", name="Desa els resultats").click()
+    expect(page.get_by_text("Algú ha canviat els resultats")).to_be_visible()
+    expect(page.locator("dl", has_text="Residus recollits")).to_contain_text("5 kg")
+    expect(page.get_by_label("Residus recollits (kg)")).to_have_value("2,5")
+    review("resultats-canviats-mentrestant")
+    page.get_by_role("button", name="Desa els resultats").click()
+    expect(page.get_by_text("Resultats desats.")).to_be_visible()
 
 
 def test_the_subtype_brings_its_fields_without_losing_anything(

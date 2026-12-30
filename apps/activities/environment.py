@@ -13,6 +13,8 @@
 
 - Els resultats es registren quan la sortida ja s'ha fet (`done` o tancada econòmicament): el
   procés diu «després d'una sortida».
+- Si els resultats han canviat des que algú va obrir el formulari (`version`), no es desa res
+  (P-1346 B, decisió 140; RN-M02-68).
 - Les espècies es desen netes: sense línies buides ni repetides.
 - Les dades que es registren són les del supòsit S-M02-14 (residus, espècies i observacions)
   [A validar: junta].
@@ -75,13 +77,20 @@ def results_for(activity) -> EnvironmentalResult | None:
     return EnvironmentalResult.objects.filter(activity=activity).first()
 
 
+def version(activity, result=None) -> str:
+    """Empremta dels resultats, amb les dades pròpies: el formulari porta la del que ha ensenyat."""
+    result = result or results_for(activity)
+    main = [getattr(result, name) for name in FIELDS] if result else []
+    return custom_fields.version(activity, custom_fields.RESULTS, *main)
+
+
 @transaction.atomic
 def record_results(
     activity, *, by, waste_grams=None, species="", observations="", custom=None, now=None,
-    request=None,
+    seen=None, request=None,
 ) -> EnvironmentalResult:  # fmt: skip
     """Desa els resultats de la sortida, o els corregeix si ja n'hi havia. `custom`: les dades
-    pròpies (`custom_fields.save`)."""
+    pròpies (`custom_fields.save`). `seen`: la versió que ha vist qui desa (`version`)."""
     permissions.require(by, permissions.ENVIRONMENT)
     locked = (
         Activity.objects.select_for_update(of=("self",))
@@ -108,10 +117,19 @@ def record_results(
             _("El text és massa llarg (màxim, %(max)s caràcters).") % {"max": MAX_TEXT}
         )
     result = EnvironmentalResult.objects.select_for_update().filter(activity=locked).first()
+    stale = seen is not None and seen != version(locked, result)
     changed = custom_fields.save(
         locked, custom_fields.RESULTS, custom or {}, by=by, request=request,
         action=RESULTS_RECORDED if result is None else RESULTS_UPDATED,
     )  # fmt: skip
+    if stale and (changed or any(getattr(result, name, None) != new[name] for name in FIELDS)):
+        raise ValidationError(  # desfà també les dades pròpies
+            _(
+                "Algú ha canviat els resultats mentrestant i no s'ha desat res. A «Resultats» hi "
+                "ha el que hi ha ara; al formulari, el que has escrit. Compara-ho i torna a desar."
+            ),
+            code=custom_fields.CHANGED,
+        )
     if result is None:
         result = EnvironmentalResult.objects.create(
             activity=locked, recorded_by=by, recorded_at=now or timezone.now(), **new

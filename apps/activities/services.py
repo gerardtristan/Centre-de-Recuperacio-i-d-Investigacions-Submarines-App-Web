@@ -298,10 +298,10 @@ def _create(*, by, request, details: bool, **fields) -> Activity:
     return activity
 
 
-def _save_custom(activity, custom, by, action, request) -> bool:
+def _save_custom(activity, custom, by, action, request, seen=None) -> bool:
     """Les dades pròpies de la fitxa (RN-M02-71): {id del camp: valor}."""
     return bool(custom) and custom_fields.save(
-        activity, custom_fields.ACTIVITY, custom, by=by, action=action, request=request
+        activity, custom_fields.ACTIVITY, custom, by=by, action=action, seen=seen, request=request
     )
 
 
@@ -456,13 +456,14 @@ def _logged(name, value):
 
 @transaction.atomic
 def update_activity(
-    activity, *, by, today=None, request=None, required_specialities=None, custom=None, reason="",
-    **fields,
+    activity, *, by, today=None, request=None, required_specialities=None, custom=None,
+    custom_seen=None, reason="", **fields,
 ) -> list[str]:  # fmt: skip
     """Canvia dades d'una activitat que encara no s'ha fet ni cancel·lat. Torna els camps que han
     canviat; el registre en guarda el valor anterior. Si canvien les dates, deixa a
     `activity.date_notices` els avisos dels altres mòduls (`extensions.follow_dates`). `reason` va
-    al registre; si canvia el preu, hi va el del preu."""
+    al registre; si canvia el preu, hi va el del preu. `custom_seen`: la versió de les dades pròpies
+    que ha vist qui desa (P-1346)."""
     permissions.require(by, permissions.MANAGE)
     _reject_unknown(fields, EDITABLE_FIELDS[activity.kind])
     activity.date_notices = []
@@ -572,7 +573,7 @@ def update_activity(
             new=wanted,
             request=request,
         )
-    if _save_custom(locked, custom, by, ACTIVITY_UPDATED, request):
+    if _save_custom(locked, custom, by, ACTIVITY_UPDATED, request, custom_seen):
         changes["custom"] = None
     if {"starts_on", "ends_on"} & set(changes):  # RN-M03-02 (ENC-095)
         activity.date_notices = extensions.follow_dates(locked, by=by, request=request)
