@@ -925,7 +925,8 @@ class AdminNav:
     entries: tuple[Entry, ...]
     username: str
     totp_active: bool
-    can_be_shortcut: bool = False  # ENC-154: la pantalla actual admet «Fes-ne una drecera»
+    # ENC-154: l'adreça de «Fes-ne una drecera», sense el text d'una cerca. Buida: no se'n pot fer.
+    shortcut_url: str = ""
 
     @property
     def address_filters(self) -> str:
@@ -1094,8 +1095,10 @@ def _build(request) -> AdminNav | None:
         for name, label, children in visible_entries(account, permissions)
     )
     here = getattr(request.resolver_match, "view_name", None)
-    can_be_shortcut = page_titles.has_title(here) or any(entry.name == here for entry in entries)
-    return AdminNav(entries, account.get_username(), account.has_totp, can_be_shortcut)
+    shortcut_url = ""
+    if page_titles.has_title(here) or any(entry.name == here for entry in entries):
+        shortcut_url = internal_address.clean(request, request.get_full_path()) or ""
+    return AdminNav(entries, account.get_username(), account.has_totp, shortcut_url)
 
 
 def admin_nav_for(request) -> AdminNav | None:

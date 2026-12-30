@@ -288,10 +288,12 @@ def test_p_1396_a_charge_shared_with_a_live_enrolment_stays(left, manager):  # n
 
 
 def test_p_1396_closing_an_activity_only_looks_at_its_own_material(left, manager):  # noqa: F811
+    """Sense càrrecs, ni ho pregunta: mirava el material de tot el club a cada tancament."""
     other = outing(manager)
-    assert says(left.activity) and not says(other)
-    query = str(rental_charges.left_by_ended(other).query)
-    assert f'"activity_id" = {other.pk}' in query  # sense, mirava tot el material del club
+    assert says(left.activity)
+    with mock.patch.object(rental_charges, "left_by_ended") as asked:
+        assert not says(other)
+    asked.assert_not_called()
 
 
 # --- Alhora ---------------------------------------------------------------------------------------
