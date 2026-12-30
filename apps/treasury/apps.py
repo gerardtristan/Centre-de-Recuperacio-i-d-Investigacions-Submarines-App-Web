@@ -6,9 +6,12 @@ class TreasuryConfig(AppConfig):
     verbose_name = "Tresoreria"
 
     def ready(self):
+        from apps.core import business_settings
         from apps.core.imports import bank_statement
 
-        from . import reconciliation
+        from . import aging, reconciliation
+
+        business_settings.register_check(aging.BUCKETS, aging.check_buckets)  # VC-94
 
         bank_statement.changed.connect(
             reconciliation.on_statement_changed, dispatch_uid="treasury.reconciliation"
