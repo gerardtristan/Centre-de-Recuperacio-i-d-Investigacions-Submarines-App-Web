@@ -120,6 +120,22 @@ def test_ca_m07_33_a_retired_page_is_recovered_as_a_draft_with_its_last_version(
     assert {pages.ACTION_RETIRED, pages.ACTION_RECOVERED} <= set(actions)
 
 
+def test_the_comparison_says_what_changed_in_the_look(page, admin):
+    """ENC-177: amb els mateixos blocs, si canvia l'aspecte la comparació ho diu."""
+    client = admin_client(admin)
+    pages.publish_page(page, [H1], admin)
+    pages.save_draft(page, [H1], admin, {"corners": "square"})
+    rows = client.get(url("versions", page)).context["rows"]
+    assert rows[0] == ("changed", "Cantonades: Rodones", "Cantonades: Rectes")
+    assert [state for state, _before, _after in rows] == ["changed", "same"]
+    # Una versió d'abans de l'ENC-177 no en té: no es diu res que no se sap.
+    PageVersion.objects.bulk_create(
+        [PageVersion(page=page, number=2, blocks=[H1], published_by=admin)]
+    )
+    rows = client.get(url("versions", page) + "?a=2&b=esborrany").context["rows"]
+    assert [state for state, _before, _after in rows] == ["same"]
+
+
 def test_the_versions_screen_compares_schedules_cancels_retires_and_recovers(page, admin):
     client = admin_client(admin)
     pages.publish_page(page, [H1], admin)

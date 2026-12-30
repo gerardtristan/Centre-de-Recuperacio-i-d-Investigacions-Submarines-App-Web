@@ -7,6 +7,7 @@ from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.text import capfirst
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 from django.views.decorators.cache import never_cache
@@ -33,24 +34,42 @@ def _page(request, pk) -> Page:
     return page
 
 
-def _blocks(page, choice: str):
+def _content(page, choice: str) -> tuple:
+    """(Els blocs, l'aspecte); una versió que no hi és, `(None, {})`."""
     if choice == DRAFT:
-        return editor.editing_blocks(page)
+        return editor.editing_blocks(page), pages.draft_look(page)
     version = page.versions.filter(number=choice).first() if choice.isdigit() else None
-    return version.blocks if version else None
+    return (version.blocks, version.look) if version else (None, {})
+
+
+def _look_rows(old: dict, new: dict) -> list[tuple]:
+    """El que ha canviat de l'aspecte (ENC-177). D'una versió d'abans que s'hi desés, res."""
+
+    def text(field, value):
+        return f"{capfirst(field.verbose_name)}: {dict(field.choices)[value]}"
+
+    fields = [Page._meta.get_field(name) for name in pages.LOOK if name in old and name in new]
+    return [
+        ("changed", text(field, old[field.name]), text(field, new[field.name]))
+        for field in fields
+        if old[field.name] != new[field.name]
+    ]
 
 
 def _versions(request, page, form=None):
     versions = list(page.versions.order_by("-number"))
     a = request.GET.get("a") or (str(versions[0].number) if versions else "")
     b = request.GET.get("b") or DRAFT
-    old, new = _blocks(page, a), _blocks(page, b)
+    (old, old_look), (new, new_look) = _content(page, a), _content(page, b)
+    rows = None
+    if old is not None and new is not None:
+        rows = [*_look_rows(old_look, new_look), *schedule.compare(old, new)]
     context = {
         "page": page,
         "versions": versions,
         "a": a,
         "b": b,
-        "rows": schedule.compare(old, new) if old is not None and new is not None else None,
+        "rows": rows,
         "scheduled": page.scheduled.select_related("created_by").order_by("-run_at")[:20],
         "form": form or ScheduleForm(),
         "can_publish": pages.can_publish(request.user, page),  # WP1b (T-M07-26)
