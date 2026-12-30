@@ -226,6 +226,8 @@ figure { margin: 0; }
 .lateral-aparenca summary::-webkit-details-marker, .lateral-drecera > summary::-webkit-details-marker { display: none; }
 .lateral-aparenca summary:hover, .lateral-drecera > summary:hover { color: var(--c-lateral-text); }
 .lateral-drecera { font-size: var(--t-s); }
+/* ENC-154: els missatges que la pantalla no ha ensenyat (base.html): són al final del contingut i es veuen a dalt */
+.missatges-pagina { order: -1; grid-column: 1 / -1; }
 .lateral-aparenca .selector-tema { --neu-base: var(--c-lateral-fons-2); flex-wrap: wrap; border-radius: var(--r-m); border-color: var(--c-lateral-text-2); }
 .lateral-aparenca .selector-tema .opcio { color: var(--c-lateral-text-2); }
 .lateral-aparenca .selector-tema input:checked + .opcio { color: var(--c-lateral-text); background: var(--c-lateral-fons); border-color: var(--c-lateral-text-2); }
