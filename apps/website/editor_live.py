@@ -7,7 +7,7 @@ adreça pública."""
 from django.contrib import messages
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.utils.translation import gettext as _
@@ -15,7 +15,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.clickjacking import xframe_options_sameorigin
 from django.views.decorators.http import require_GET, require_POST
 
-from . import csp, editor, pages
+from . import csp, editor, page_templates, pages
 from . import render as renderer
 from .editor_forms import summary
 from .editor_views import DetailsForm, preview_parts, revision_of, save_block
@@ -38,9 +38,27 @@ def _page(request, pk) -> Page:
 def preview_view(request, pk):
     """RN-M07-23: l'esborrany amb els blocs reals; cada bloc porta el seu número per triar-lo."""
     page = _page(request, pk)
-    content = renderer.render_blocks(editor.editing_blocks(page), page, preview=True)
+    return _preview(request, page, editor.editing_blocks(page))
+
+
+@never_cache
+@xframe_options_sameorigin
+@csp.public
+@require_GET
+def template_preview_view(request, template):
+    """ENC-177 (3): l'exemple d'una plantilla, pintat com la pàgina que se'n crearà, per a la
+    miniatura de «Pàgina nova». No desa res; demana el mateix que crear una pàgina."""
+    pages.require(request.user)
+    if template not in Page.Template.values:
+        raise Http404
+    page = Page(template=template, title=Page.Template(template).label)
+    return _preview(request, page, page_templates.example(template))
+
+
+def _preview(request, page, blocks):
+    content = renderer.render_blocks(blocks, page, preview=True)
     theme = "dark" if request.GET.get("tema") == "fosc" else "light"
-    context = {"page": page, "content": content, "theme": theme}
+    context = {"page": page, "content": content, "theme": theme, **pages.look_context(page)}
     # No torna a desar la sessió: si acaba després d'una acció, hi tornaria l'historial d'abans.
     request.session.modified = False
     return render(request, "website/admin/page_preview.html", context)
@@ -158,7 +176,8 @@ def revert_view(request, pk, number):
     try:
         with transaction.atomic():  # sobre una revisió antiga, ni es publica ni es desa res
             new = pages.revert_to(version, request.user)
-            editor.change(request, page, lambda _blocks: new.blocks, revision=revision_of(request))
+            editor.change(request, page, lambda _blocks: new.blocks, look=version.look,
+                          revision=revision_of(request))  # fmt: skip
     except pages.DraftConflict as error:
         messages.error(request, " ".join(error.messages))
         return render_editor(request, page, status=409)  # amb l'esborrany tal com és ara

@@ -68,7 +68,7 @@
 ## ENC-177 · Aspecte de tota la pàgina i vista per amplades (Montaje, Reflujo i Probador) · DISSENY i PILOT · M · `risc:mitja` · després de l'ENC-158
 
 - **Què cal fer:**
-  1. **Aspecte:** un panell que canvia tota la pàgina alhora: color d'accent (`Page.accent`, ja hi és), parella de lletres i forma de les cantonades. Es tria entre opcions del club que ja compleixen el contrast; no hi ha color ni lletra lliures.
+  1. **Aspecte:** un panell que canvia tota la pàgina alhora: color d'accent (`Page.accent` ja hi és, però fins ara cap pantalla no el canviava), parella de lletres i forma de les cantonades. Es tria entre opcions del club que ja compleixen el contrast; no hi ha color ni lletra lliures.
   2. **Amplades:** a més dels botons de mòbil, tauleta i ordinador, la vora de la vista prèvia s'estira i les peces van al seu lloc nou. Un regle diu l'amplada i on canvia la composició.
   3. **Plantilles:** en crear una pàgina, es trien amb una miniatura de debò que s'obre en gran, i no d'una llista de noms.
 - **On:** `static/js/probador-previa.js` i `apps/website/page_templates.py`.

@@ -107,20 +107,22 @@ def _history(request, page, revision: int) -> dict:
 
 
 @transaction.atomic
-def _write(request, page, compute, revision) -> tuple[list, int, PageDraft]:
-    """Amb la pàgina bloquejada: `compute(blocs actuals)` dona la llista nova. `revision`: la que
-    té la pantalla; si no coincideix, `pages.DraftConflict` i no es desa res."""
-    Page.objects.select_for_update().get(pk=page.pk)
-    previous, current = pages.draft_state(page)
+def _write(request, page, compute, revision, look=None) -> tuple[dict, int, PageDraft]:
+    """Amb la pàgina bloquejada: `compute(blocs actuals)` dona la llista nova i `look`, el que
+    canvia de l'aspecte. `revision`: la que té la pantalla; si no coincideix,
+    `pages.DraftConflict` i no es desa res. Torna primer el pas per desfer-ho."""
+    page = Page.objects.select_for_update().get(pk=page.pk)
+    blocks, current = pages.draft_state(page)
     if revision is not None and revision != current:
         raise pages.DraftConflict
-    return previous, current, pages.save_draft(page, compute(previous), request.user)
+    before = {"blocks": blocks, "look": pages.draft_look(page)}
+    return before, current, pages.save_draft(page, compute(blocks), request.user, look)
 
 
-def change(request, page, compute, *, revision: int | None) -> tuple[PageDraft, int]:
+def change(request, page, compute, *, revision: int | None, look=None) -> tuple[PageDraft, int]:
     """Desa l'esborrany i apunta l'estat anterior per desfer-lo. Torna l'esborrany i la revisió
     que hi havia abans. `ValidationError` (també `DraftConflict`): res."""
-    previous, before, draft = _write(request, page, compute, revision)
+    previous, before, draft = _write(request, page, compute, revision, look)
     history = _history(request, page, before)
     history["undo"] = (history["undo"] + [previous])[-HISTORY_MAX:]
     history["redo"] = []
@@ -135,7 +137,11 @@ def step(request, page, action: str, *, revision: int) -> bool:
     history = _history(request, page, revision)
     if not history[source]:
         return False
-    current, _before, draft = _write(request, page, lambda _blocks: history[source][-1], revision)
+    entry = history[source][-1]
+    if isinstance(entry, list):  # una sessió d'abans de l'ENC-177: només els blocs
+        entry = {"blocks": entry, "look": None}
+    current, _before, draft = _write(request, page, lambda _blocks: entry["blocks"], revision,
+                                     entry["look"])  # fmt: skip
     history[source].pop()
     history[target] = (history[target] + [current])[-HISTORY_MAX:]
     history["revision"] = draft.revision

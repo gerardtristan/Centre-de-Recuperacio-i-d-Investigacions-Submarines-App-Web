@@ -35,6 +35,16 @@ class Page(models.Model):
         MARI = "mari", _("Marí")
         INFO = "info", _("Blau")
 
+    class FontPair(models.TextChoices):  # ENC-177: les lletres, amb fitxers del repositori
+        CLUB = "club", _("Club")
+        SOBER = "sobria", _("Sòbria")
+        LOGBOOK = "bitacola", _("Bitàcola")
+
+    class Corners(models.TextChoices):
+        ROUND = "round", _("Rodones")
+        SOFT = "soft", _("Suaus")
+        SQUARE = "square", _("Rectes")
+
     class Status(models.TextChoices):
         DRAFT = "draft", _("Esborrany")
         PUBLISHED = "published", _("Publicada")
@@ -47,6 +57,12 @@ class Page(models.Model):
     )
     accent = models.CharField(
         _("color d'accent"), max_length=20, choices=Accent.choices, default=Accent.ACCENT
+    )
+    font_pair = models.CharField(
+        _("parella de lletres"), max_length=20, choices=FontPair.choices, default=FontPair.CLUB
+    )
+    corners = models.CharField(
+        _("cantonades"), max_length=20, choices=Corners.choices, default=Corners.ROUND
     )
     menu_order = models.PositiveSmallIntegerField(_("ordre al menú"), default=0)
     in_menu = models.BooleanField(_("al menú"), default=False)
@@ -79,6 +95,8 @@ class PageVersion(AppendOnlyModel):
     )
     number = models.PositiveIntegerField(_("número"))
     blocks = models.JSONField(_("blocs"), default=list)
+    # {accent, font_pair, corners} (ENC-177); buit, una versió d'abans que l'aspecte s'hi desés.
+    look = models.JSONField(_("aspecte"), default=dict)
     published_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
@@ -108,6 +126,7 @@ class PageDraft(models.Model):
         Page, on_delete=models.PROTECT, related_name="draft", verbose_name=_("pàgina")
     )
     blocks = models.JSONField(_("blocs"), default=list)
+    look = models.JSONField(_("aspecte"), default=dict)  # com el de `PageVersion`
     updated_by = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="+",
         verbose_name=_("desat per"),
