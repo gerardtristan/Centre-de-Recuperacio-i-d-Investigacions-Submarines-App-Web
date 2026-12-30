@@ -1039,6 +1039,19 @@ Peces: `equipment/_costos_material.html` amb `costos` i `equipment/_canvi_preu.h
 - **Buit:** «Encara no hi ha material llogat ni del club en aquesta activitat.» **Carregant:** la pinta el servidor. **Error:** a dalt i al camp; el que s'ha escrit es queda.
 - **Permisos:** la peça només pinta el que rep; una fila amb `bloqueig` (un càrrec pagat) no es pot editar. El servidor ho torna a comprovar.
 
+### 6.51 La cerca global, Ctrl+K (ENC-153, decisions 134 i 140; RN-M01-110)
+
+A la capçalera de tota l'administració (`templates/core/_cerca_global.html`, `static/js/cerca-global.js`, `static/css/cerca-global.css`). Mostrari: `/en-construccio/cerca-global/`. Sense JavaScript no surt i l'administració funciona com abans.
+
+- **La barra:** `cerca-obre`, una pastilla amb la lupa, «Cerca-ho tot» i la drecera (<kbd>Ctrl K</kbd>; al Mac, <kbd>⌘ K</kbd>). A l'escriptori, a la dreta; fins a 599 px, només la lupa (el nom queda per al lector). Només hi és si hi ha la vista que cerca (`administration:search`).
+- **La finestra:** `<dialog class="cerca">`, a dalt i centrada; al mòbil, tota la pantalla. `Ctrl+K` l'obre des d'on sigui, també des d'un camp de text, sense tocar el que hi ha escrit. Esc, el fons o «Tanca» la tanquen i el focus torna on era.
+- **Teclat i lector:** el focus és sempre al camp (`combobox`). Les fletxes mouen l'opció triada (`aria-activedescendant`), que fa la volta, i Retorn l'obre. Una regió `role="status"` diu quants resultats hi ha o quin estat és.
+- **Resultats** (`templates/core/_cerca_resultats.html`): grups amb el seu títol; cada resultat, un enllaç amb icona, nom i detall, de 44 px com a mínim. El text trobat es ressalta (`mark`) sense comptar accents ni majúscules. Un grup pot portar «Obre el llistat» (`cerca-mes`). Mai no es diu quants resultats queden amagats.
+- **Estats:** sense res escrit (el que s'ha obert fa poc), menys de 2 lletres, cercant (`esquelet`), cap resultat, massa cerques (429), sessió caducada i error.
+- **Privacitat:** el text va per `POST` i no queda a l'adreça, als registres ni al navegador. A `sessionStorage` (`cris-recents`) només hi ha els camins de les últimes 10 pantalles, sense paràmetres; els títols els torna el servidor amb els permisos del moment. S'esborra en sortir i en obrir una pàgina sense sessió d'administració. En tancar la finestra no queda cap nom a la pàgina.
+- **Moviment:** cap animació.
+- **Contracte amb el servidor:** `POST` amb `q` (fins a 100) i, si `q` és buit, `recent` repetit. Torna el fragment amb `groups` = `[{label, results: [{url, title, detail, icon}], more: {url, label}}]` i `searched`.
+
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.
 - El **selector de tema** és un control segmentat de tres opcions, **Sistema / Clar / Fosc** (◐ ○ ●), fet amb botons de ràdio dins d'un `fieldset` amb la llegenda «Tema». Funciona amb el teclat (Tab i fletxes). Cada opció es veu de 32 px d'alt, però té una àrea tàctil de 44 × 44 px (§4). Als prototips, al mòbil només es veuen les icones (el text continua disponible per al lector de pantalla) i a partir de tauleta, la icona i el text. **A la plataforma (T-M01-45), la capçalera de comptes, socis i administració mostra la icona i el text a totes les mides**, com demana la revisió de pantalles; a 320 px el selector passa a la seva fila (`comptes.css`).

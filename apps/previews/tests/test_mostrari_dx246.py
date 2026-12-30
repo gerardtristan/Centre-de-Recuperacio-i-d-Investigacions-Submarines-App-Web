@@ -11,7 +11,7 @@ from apps.accounts.security import AREA_PERSONAL
 from apps.previews.screens import discover
 
 pytestmark = pytest.mark.django_db
-SHOWCASES = {"blocs_web", "peces_llistat", "selector_persones"}
+SHOWCASES = {"blocs_web", "cerca_global", "peces_llistat", "selector_persones"}
 
 
 def test_the_showcases_are_declared():
@@ -27,7 +27,7 @@ def test_the_index_lists_the_showcases_apart(login_as, personal_account):
 
 
 @override_settings(SHOW_UNDER_CONSTRUCTION=True)
-@pytest.mark.parametrize("name", ["blocs_web", "peces_llistat", "selector_persones", "calendari"])
+@pytest.mark.parametrize("name", [*sorted(SHOWCASES), "calendari"])
 def test_the_label_says_showcase_only_on_a_showcase(name, login_as, personal_account):
     html = login_as(personal_account, AREA_PERSONAL).get(reverse(f"previews:{name}")).content
     label = html.decode().split('class="en-construccio"', 1)[1].split("</span>", 1)[0]

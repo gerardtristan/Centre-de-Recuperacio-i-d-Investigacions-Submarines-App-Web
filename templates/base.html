@@ -34,6 +34,9 @@
   <script src="{% static 'js/dialeg.js' %}" defer></script>
   <script src="{% static 'js/eclipse.js' %}" defer></script>
   <script src="{% static 'js/ramillete.js' %}" defer></script>
+  {# ENC-153 (§6.51): la cerca global. El guió va a totes les pàgines perquè, fora de l'administració, esborri les adreces desades. #}
+  <script src="{% static 'js/cerca-global.js' %}" defer></script>
+  {% if admin_nav %}<link rel="stylesheet" href="{% static 'css/cerca-global.css' %}">{% endif %}
   {# Web instal·lable i carnet sense connexió (T-M01-21; decisió 041) #}
   <link rel="manifest" href="{% static 'manifest.json' %}">
   <link rel="apple-touch-icon" href="{% static 'img/icones/cris-180.png' %}">
@@ -56,6 +59,8 @@
     </a>
     {# El botó només es mostra amb JavaScript (menu-admin.js); sense, la barra lateral es veu sempre. #}
     {% if admin_nav %}<button class="boto boto-petit boto-menu" type="button" aria-expanded="false" aria-controls="barra-lateral" hidden><span aria-hidden="true">☰</span> {% translate "Menú" %}{% if admin_nav.unread %}<span class="baliza-punt" aria-hidden="true"></span><span class="visualment-amagat"> · {% translate "hi ha avisos sense llegir" %}</span>{% endif %}</button>{% endif %}
+    {# ENC-153 (§6.51): la cerca, només amb sessió d'administració i quan hi ha la vista que cerca. #}
+    {% block cerca %}{% if admin_nav %}{% url 'administration:search' as cerca_url %}{% if cerca_url %}{% url 'administration:home' as cerca_inici %}{% include "core/_cerca_global.html" with url=cerca_url inici=cerca_inici %}{% endif %}{% endif %}{% endblock %}
     {# Tema (decisió del propietari del 16/11/2026): a la part pública, l'interruptor Eclipse; amb sessió, el tema és a la configuració del compte (T-DX-05b). #}
     {# Menú de la web pública (T-DX-170): el que desa WP9, per a qui no ha entrat. Una pantalla el pot treure amb el bloc buit. #}
     {% if not user.is_authenticated %}{% block menu_public %}{% menu_public %}{% endblock %}{% endif %}

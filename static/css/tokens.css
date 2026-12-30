@@ -1063,7 +1063,7 @@ iframe.zm-vista { height: calc(var(--e-8) * 6); }
 }
 .dialeg[open] { animation: dialeg-entra 220ms var(--m-corba); }
 @keyframes dialeg-entra { from { opacity: 0; transform: translateY(10px) scale(.98); } }
-.dialeg::backdrop { background: rgba(8, 18, 26, .62); backdrop-filter: blur(3px); }
+.dialeg::backdrop, .cerca::backdrop { background: rgba(8, 18, 26, .62); backdrop-filter: blur(3px); }
 .dialeg-cap { display: flex; align-items: start; justify-content: space-between; gap: var(--e-3); padding: var(--e-5) var(--e-5) 0; }
 .dialeg-cap h2 { margin: 0; font-size: var(--t-2xl); }
 .dialeg-cos { display: grid; gap: var(--e-4); padding: var(--e-4) var(--e-5) var(--e-5); }
