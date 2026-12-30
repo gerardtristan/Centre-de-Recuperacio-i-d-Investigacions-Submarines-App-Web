@@ -9,12 +9,13 @@
   retirada, o que no surt a la versió vigent de cap pàgina publicada ni a cap notícia publicada,
   és «no trobat» a la petició següent, sense cap memòria cau.
 
-**Pujades (RN-M07-19, addenda M07 de la 106, amb la P-633 A de la 108; CA-M07-28; T-M07-07b):**
-només JPEG i PNG (cap WebP ni SVG) i PDF, fins a `website.upload_max_mb`. El tipus surt del
+**Pujades (RN-M07-19; CA-M07-28; T-M07-07b i ENC-161):** JPEG, PNG i WebP (cap SVG; un HEIC es
+rebutja i es demana en JPG, P-1374) i PDF, fins a `website.upload_max_mb`. El tipus surt del
 contingut i l'extensió hi ha de correspondre (`core.files.validate_upload`); Pillow ha de poder
 obrir la imatge com a aquest format i la torna a codificar, cosa que en treu l'EXIF, el GPS, els
-comentaris i qualsevol altra metadada (la rotació de l'EXIF s'aplica abans). Es desen també les
-mides en WebP (les fa el servidor, P-633 A) de `RENDITION_WIDTHS` més petites que l'original. El
+comentaris i qualsevol altra metadada (la rotació de l'EXIF s'aplica abans). Un WebP es desa com a
+JPEG o, si té transparència, com a PNG; d'un fitxer amb diverses imatges, només la principal. Es
+desen també les mides en WebP de `RENDITION_WIDTHS` més petites que l'original. El
 punt focal (`focal_x`, `focal_y`, en %) s'edita amb `update_details`. D'un PDF se'n treuen les
 metadades (hi pot sortir el nom de qui l'ha fet), els adjunts i el JavaScript (`pdf_clean`, P-691 A
 de la decisió 131), i la vista pública el serveix com a descàrrega. La pujada de PDF continua
@@ -44,6 +45,7 @@ from apps.activities import public as activities
 from apps.core import audit, business_settings, files
 from apps.core.models import Setting
 from apps.core.permissions import has_perm
+from apps.core.photos import PIL_FORMAT
 from apps.members import services as people
 
 from . import blocks as catalog
@@ -55,13 +57,12 @@ logger = logging.getLogger(__name__)
 PERMISSION = "website.media"  # WP3
 ACTION_CHANGED = "website.media_changed"
 ACTION_RETIRED = "website.media_retired"
-# RN-M07-19 amb la P-633 A (108): només JPEG i PNG (cap WebP, HEIC ni SVG) i els PDF. Les mides
-# automàtiques, en canvi, les fa el servidor en WebP.
+# RN-M07-19 (ENC-161, decisió 134; canvia la P-633): JPEG, PNG i WebP (cap SVG), i els PDF.
 PDF = "application/pdf"
 MP4 = "video/mp4"
-WEB_IMAGE_TYPES = frozenset({"image/jpeg", "image/png"})
+HEIC = "image/heic"  # es reconeix per dir què cal fer, però no s'admet (P-1374)
+WEB_IMAGE_TYPES = frozenset({"image/jpeg", "image/png", "image/webp"})
 UPLOAD_TYPES = WEB_IMAGE_TYPES | {PDF}
-_PIL_FORMAT = {"image/jpeg": "JPEG", "image/png": "PNG"}
 MAX_MB_KEY = "website.upload_max_mb"
 PDF_SWITCH = "website.pdf_uploads_enabled"  # apagat
 PDF_SECONDS = 20  # límit tècnic: menys que els 30 s de gunicorn, que tallaria la petició
@@ -74,6 +75,10 @@ DETAIL_FIELDS = (
     "shows_minors", "credit", "focal_x", "focal_y",
 )  # fmt: skip
 NOT_AN_IMAGE = gettext_lazy("El fitxer no és una imatge vàlida.")
+HEIC_PHOTO = gettext_lazy(
+    "Les fotos HEIC no es poden obrir aquí: desa-la com a JPG, o fes-ne una captura de pantalla, i "
+    "torna-la a pujar."
+)
 NOT_A_PDF = gettext_lazy("Aquest PDF està malmès o no es pot llegir. Torna'l a desar i prova-ho.")
 PDF_ENCRYPTED = gettext_lazy("Aquest PDF està protegit. Desa'n una còpia sense contrasenya.")
 PDF_INLINE_PHOTO = gettext_lazy(
@@ -150,7 +155,9 @@ def upload_video(uploaded, *, actor, alt_text, shows_people, **details) -> Media
 
 def _store(uploaded, *, actor, alt_text, shows_people, **details) -> MediaAsset:
     _check_size(uploaded)
-    content_type = files.validate_upload(uploaded, allowed=UPLOAD_TYPES)
+    content_type = files.validate_upload(uploaded, allowed=UPLOAD_TYPES | {HEIC})
+    if content_type == HEIC:
+        raise ValidationError(HEIC_PHOTO, code="heic")
     if content_type == PDF and not business_settings.get(PDF_SWITCH):
         raise ValidationError(_("Ara mateix no es poden pujar PDF a la web."), code="type")
     uploaded.seek(0)
@@ -158,7 +165,7 @@ def _store(uploaded, *, actor, alt_text, shows_people, **details) -> MediaAsset:
     if content_type == PDF:
         data = _clean_pdf(data)
     else:
-        data, renditions = _reencode(data, content_type)
+        data, content_type, renditions = _reencode(data, content_type)
     return _save(ContentFile(data), content_type, renditions, actor=actor, alt_text=alt_text,
                  shows_people=shows_people, **details)  # fmt: skip
 
@@ -227,10 +234,11 @@ def _clean_pdf(data: bytes) -> bytes:
     return done.stdout
 
 
-def _reencode(data: bytes, content_type: str) -> tuple[bytes, dict[int, bytes]]:
-    """La imatge codificada de nou, sense cap metadada, i les mides en WebP. Una imatge que Pillow
-    no obre com al format detectat, o massa gran (bomba de descompressió), es rebutja."""
-    fmt = _PIL_FORMAT[content_type]
+def _reencode(data: bytes, content_type: str) -> tuple[bytes, str, dict[int, bytes]]:
+    """La imatge codificada de nou, sense cap metadada, el tipus amb què es desa i les mides en
+    WebP. Una imatge que Pillow no obre com al format detectat, o massa gran (bomba de
+    descompressió: la mida es mira a la capçalera, abans de descodificar res), es rebutja."""
+    fmt = PIL_FORMAT[content_type]
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("error", Image.DecompressionBombWarning)
@@ -244,6 +252,11 @@ def _reencode(data: bytes, content_type: str) -> tuple[bytes, dict[int, bytes]]:
     # Pillow torna a escriure algunes metadades de `info` (el comentari del JPEG, l'XMP): fora totes
     # menys la transparència.
     image.info = {k: v for k, v in image.info.items() if k == "transparency"}
+    if fmt == "WEBP":
+        # Es desa en un format que també obren els programes i els correus antics (ENC-161).
+        transparent = image.mode == "RGBA" and image.getextrema()[3][0] < 255
+        fmt, content_type = ("PNG", "image/png") if transparent else ("JPEG", "image/jpeg")
+        image = image if transparent else image.convert("RGB")
     out = io.BytesIO()
     options = {"icc_profile": icc} if icc else {}  # el perfil de color no és cap dada personal
     if fmt == "JPEG":
@@ -261,7 +274,7 @@ def _reencode(data: bytes, content_type: str) -> tuple[bytes, dict[int, bytes]]:
         rendition = io.BytesIO()
         copy.save(rendition, "WEBP", quality=80)
         renditions[width] = rendition.getvalue()
-    return out.getvalue(), renditions
+    return out.getvalue(), content_type, renditions
 
 
 def _check_author_person(person) -> None:

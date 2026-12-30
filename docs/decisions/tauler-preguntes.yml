@@ -25,6 +25,16 @@
 # Quan la resposta s'incorpora al pla o a una decisió, l'entrada de «noves» s'esborra.
 
 opcions:
+  P-1374:
+    opcions:
+      A: "Es rebutgen i es demanen en JPG, a tot arreu (construït)."
+      B: "S'hi afegeix `pillow-heif`, sabent que porta x265 (GPL v2): només s'executa al nostre servidor i no se'n reparteix cap còpia. Si un dia es donés la imatge del servidor a algú altre, caldria complir la GPL."
+      C: "Es compila `pillow-heif` al servidor sense x265 (només libheif i libde265, LGPL). S'ha de tornar a compilar a mà a cada avís de seguretat, i a Windows no es podria provar."
+    recomanada: A
+    perque: >-
+      L'iPhone acostuma a passar la foto a JPG tot sol quan el camp no accepta HEIC, i només falla una foto copiada abans
+      a l'ordinador. Aquestes biblioteques obren fitxers de fora i tenen avisos de seguretat sovint.
+    data: 2026-12-30
   P-123:
     opcions:
       A: Qualsevol IBAN vàlid (format i dígits de control), com s'ha construït.
