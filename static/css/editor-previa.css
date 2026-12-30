@@ -22,3 +22,26 @@
 /* Montaje: el bloc nou cau al seu lloc (una vegada; amb el moviment reduït, de cop). */
 .editor-cau { animation: editor-cau var(--m-entrada) var(--m-corba) both; }
 @keyframes editor-cau { from { opacity: 0; translate: 0 calc(-1 * var(--e-6)); } }
+
+/* ENC-162 (design-system §6.58): columnes i arrossegar sobre la pàgina. */
+[data-blocs] [data-dins] { position: relative; }
+.bloc-columna[data-columna] { min-block-size: calc(var(--tactil) * 2); }
+[data-bloc][data-triat], [data-dins][data-triat] { outline: var(--v-focus) solid var(--c-focus); outline-offset: var(--v-plena); border-radius: var(--r-m); }
+[data-dins]:hover > .editor-mes, [data-dins][data-triat] > .editor-mes { opacity: 1; }
+[data-dins] > .editor-mes { inset-block-end: calc((var(--e-4) + var(--tactil-minim)) / -2); }
+[data-dins] > .editor-mes.es-abans { inset-block: calc((var(--e-4) + var(--tactil-minim)) / -2) auto; }
+.bloc-columna > .editor-mes-buit { block-size: auto; display: grid; place-items: center; min-block-size: calc(var(--tactil) * 2); border: var(--v-fina) dashed var(--c-linia-forta); border-radius: var(--r-m); }
+.bloc-columna > .editor-mes-buit .editor-mes { position: static; translate: none; }
+.editor-agafa {
+  position: absolute; z-index: 3; inset-block-start: calc(var(--tactil-minim) / -2); inset-inline-start: calc(var(--tactil-minim) / -2);
+  display: grid; place-items: center; inline-size: var(--tactil-minim); block-size: var(--tactil-minim);
+  border: var(--v-fina) solid var(--c-linia-forta); border-radius: var(--r-s); background: var(--c-superficie);
+  cursor: grab; user-select: none; touch-action: none; opacity: 0; pointer-events: none;
+}
+[data-bloc]:hover > .editor-agafa, [data-dins]:hover > .editor-agafa, [data-triat] > .editor-agafa { opacity: 1; pointer-events: auto; }
+@media (hover: none) { .editor-agafa { opacity: 1; pointer-events: auto; } }
+.arrossega-mostra { display: grid; gap: var(--e-4); margin: 0; padding: 0; list-style: none; }
+.arrossega-mostra .editor-agafa { opacity: 1; pointer-events: auto; } /* a la mostra, sempre a la vista */
+/* La línia d'on caurà */
+.editor-aqui, .editor-aqui[data-bloc], .editor-aqui[data-dins] { block-size: var(--e-1); min-block-size: 0; overflow: hidden; border-radius: var(--r-pastilla); outline: 0; background: var(--c-mari); padding: 0; }
+.editor-aqui > * { visibility: hidden; }

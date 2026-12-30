@@ -9,9 +9,10 @@
   if (list && form && window.Sortable) {
     window.Sortable.create(list, {
       handle: "[data-nansa]",
+      draggable: "li:not([data-niat])", // els de dins d'una columna es mouen a la vista prèvia o amb «Mou a»
       onEnd: function (event) {
         if (event.oldIndex === event.newIndex) return;
-        var order = Array.prototype.map.call(list.querySelectorAll("[data-index]"), function (item) {
+        var order = Array.prototype.map.call(list.querySelectorAll("[data-index]:not([data-niat])"), function (item) {
           return item.getAttribute("data-index");
         });
         form.querySelector("[name=order]").value = order.join(",");
@@ -165,9 +166,9 @@
   function mark() {
     var current = document.querySelector("[data-editor-blocs] [aria-current]");
     var index = current && current.getAttribute("data-index");
-    if (!preview || !preview.contentDocument) return;
-    preview.contentDocument.querySelectorAll("[data-bloc]").forEach(function (node) {
-      node.toggleAttribute("data-triat", node.getAttribute("data-bloc") === index);
+    if (!preview || !preview.contentDocument || !preview.contentWindow.llocDe) return;
+    preview.contentDocument.querySelectorAll("[data-bloc], [data-dins]").forEach(function (node) {
+      node.toggleAttribute("data-triat", preview.contentWindow.llocDe(node) === index);
     });
     if (!busy) write();
   }
@@ -203,6 +204,8 @@
       Object.keys(old).forEach(function (key) {
         if (kept.indexOf(old[key]) < 0) old[key].remove();
       });
+      // Un bloc tret d'una columna arrossegant-lo: el de debò ja ve pintat (ENC-162).
+      root.querySelectorAll(":scope > [data-dins]").forEach(function (node) { node.remove(); });
       // El que ja és al seu lloc no es mou: perdria el cursor.
       var place = root.querySelector(":scope > [data-bloc]");
       kept.forEach(function (node) {
@@ -327,7 +330,8 @@
     busy = true;
     if (!own) hold(true);
     if (inline && !own) inline.stop(); // el panell es tornarà a pintar: el que s'hi escrigués es perdria
-    document.querySelector('[data-tros="missatges"]').hidden = true; // els de l'acció d'abans
+    // Els de l'acció d'abans. El contenidor no s'amaga mai: el lector de pantalla hi ha de veure entrar els nous.
+    document.querySelector('[data-tros="missatges"]').replaceChildren();
     unsent.hidden = true;
     (pending || Promise.resolve(true))
       .then(function (ok) { return dirty && !own ? tick() : ok; })
@@ -430,11 +434,31 @@
     if (panel) document.getElementById(panel.getAttribute("aria-labelledby")).click();
     field.focus();
   });
+  // Un bloc arrossegat a la vista prèvia (ENC-162): el mou el servidor. Si no el pot moure, o hi ha
+  // una altra acció en curs, la vista prèvia es torna a carregar: ha de dir el que hi ha de debò.
+  function reload() { preview.contentWindow.location.reload(); }
+  function move(from, to) {
+    if (busy) { reload(); return; }
+    var bar = document.querySelector('[data-tros="barra"]');
+    act(function () {
+      var data = new FormData();
+      data.append("csrfmiddlewaretoken", page.getAttribute("data-csrf"));
+      data.append("revision", document.querySelector("[name=revision]").value);
+      data.append("action", "move");
+      data.append("index", from);
+      data.append("to", to);
+      return ask(bar.getAttribute("action"), { method: "POST", body: data }).then(function (done) {
+        if (!done) reload();
+        return done;
+      });
+    });
+  }
   // Clic a un bloc de la vista prèvia (previa-web.js): el tria, després de desar el que hi hagi
   // pendent.
   window.addEventListener("message", function (event) {
-    if (event.origin !== location.origin || typeof event.data.bloc !== "number") return;
-    select(event.data.bloc);
+    if (event.origin !== location.origin) return;
+    if (typeof event.data.bloc === "string") select(event.data.bloc);
+    else if (Array.isArray(event.data.mou)) move(event.data.mou[0], event.data.mou[1]);
   });
 
   // Pestanyes amb el patró ARIA (fletxes, Inici i Fi): les del panell («Contingut» i «Aspecte»)
