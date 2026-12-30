@@ -6,7 +6,7 @@
       <h2 id="tauler-titol">{% translate "Afegeix un bloc" %}</h2>
       <form method="dialog"><button class="boto boto-petit boto-text" type="submit">{% icona "x" %}<span class="visualment-amagat">{% translate "Tanca" %}</span></button></form>
     </div>
-    <div class="camp tauler-cerca"><label class="visualment-amagat" for="tauler-cerca">{% translate "Busca un bloc" %}</label>{% icona "search" %}<input id="tauler-cerca" type="search" autocomplete="off" placeholder="{% translate 'Busca un bloc: foto, botó, columnes…' %}" data-tauler-cerca></div>
+    <div class="camp tauler-cerca"><label class="visualment-amagat" for="tauler-cerca">{% translate "Busca un bloc" %}</label>{% icona "search" %}<input id="tauler-cerca" type="search" autocomplete="off" placeholder="{% translate 'Busca un bloc: foto, botó o columnes' %}" data-tauler-cerca></div>
     <form {% if demo %}method="dialog"{% else %}data-sense-recarregar method="post" action="{% url 'administration:website_page_editor_action' page.pk %}"{% endif %} data-tauler-blocs>
       {% if not demo %}{% csrf_token %}<input type="hidden" name="revision" value="{{ revision }}"><input type="hidden" name="action" value="add">{% endif %}<input type="hidden" name="index" value="-1">
       {% for label, kinds in groups %}
