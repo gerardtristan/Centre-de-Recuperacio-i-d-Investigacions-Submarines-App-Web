@@ -43,6 +43,7 @@
     </form></noscript>
   </section>
   {% include "website/admin/_editor_trossos.html" with tros="panell" %}
+  {% include "website/admin/_editor_trossos.html" with tros="aspecte" %}
   {# T-DX-114 (Probador, design-system §6.28): a partir de 1024 px, la columna de la dreta, fixa en baixar. Els botons de dispositiu només canvien l'amplada a què es pinta la vista prèvia (probador-previa.js); sense JavaScript no surten i la vista prèvia ocupa la columna. #}
   <section class="targeta editor-previa" aria-labelledby="titol-previa">
     <h2 id="titol-previa">{% translate "Vista prèvia" %}</h2>
@@ -55,10 +56,17 @@
       </div></fieldset>
       <p class="accions">{% if theme == "fosc" %}<a class="boto boto-petit" data-tema="clar" href="?{% if selected is not None %}bloc={{ selected }}&amp;{% endif %}tema=clar">{% translate "Mostra-la en clar" %}</a>{% else %}<a class="boto boto-petit" data-tema="fosc" href="?{% if selected is not None %}bloc={{ selected }}&amp;{% endif %}tema=fosc">{% translate "Mostra-la en fosc" %}</a>{% endif %}</p>
     </div>
+    {# ENC-177 (Reflujo, §6.55): el regle d'amplada; amb les fletxes, o estirant la vora de la vista prèvia. #}
+    <div class="regle" data-probador-regle hidden>
+      <label for="probador-amplada">{% translate "Amplada" %}</label>
+      <output for="probador-amplada" data-mobil="{% translate 'mòbil' %}" data-tauleta="{% translate 'tauleta' %}" data-escriptori="{% translate 'ordinador' %}"></output>
+      <input id="probador-amplada" type="range" min="320" max="1280" step="1" value="390">
+      <span class="regle-marques" aria-hidden="true"><span class="regle-600">600</span><span class="regle-1024">1024</span></span>
+    </div>
     {% include "website/admin/_editor_trossos.html" with tros="barra" %}
     <div class="probador-marc editor-marc">
       <div class="probador-barra" aria-hidden="true"><span></span><span></span><span></span><span class="probador-adreca">/{{ page.slug }}/ · {% translate "esborrany" %}</span></div>
-      <div class="editor-marc-vista" data-probador-vista><iframe class="editor-marc-finestra" data-vista-previa title="{% translate "Vista prèvia de l'esborrany" %}" src="{% url 'administration:website_page_preview' page.pk %}?tema={{ theme }}"></iframe></div>
+      <div class="editor-marc-vista" data-probador-vista><iframe class="editor-marc-finestra" data-vista-previa title="{% translate "Vista prèvia de l'esborrany" %}" src="{% url 'administration:website_page_preview' page.pk %}?tema={{ theme }}"></iframe><span class="editor-marc-nansa" data-probador-nansa aria-hidden="true" hidden></span></div>
     </div>
   </section>
   {# ENC-159: la barra de format dels textos. La mostra escriu-web.js, flotant sobre la vista prèvia, quan el cursor és en un text; el que fa surt del format permès (RN-M07-10) i ho torna a decidir el servidor. #}

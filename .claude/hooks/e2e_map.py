@@ -955,6 +955,16 @@ MAP = {
         "templates/website/admin/page_preview.html",
         "templates/website/blocs/*.html",
     ),
+    "test_aspecte_pantalla_enc177.py": (  # ENC-177: aspecte, amplada i plantilles
+        "templates/website/admin/_editor_trossos.html",
+        "templates/website/admin/page_editor.html",
+        "templates/website/admin/pages.html",
+        "static/js/editor-web.js",
+        "static/js/probador-previa.js",
+        "static/js/plantilles-web.js",
+        "static/css/editor-web.css",
+        "static/css/tokens.css",
+    ),
     "test_tauler_enc160.py": (  # ENC-160: el tauler per afegir blocs
         "apps/website/editor_forms.py",
         "templates/website/admin/_tauler_blocs.html",

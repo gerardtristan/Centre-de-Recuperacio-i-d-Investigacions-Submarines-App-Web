@@ -1,7 +1,8 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
+{% load i18n static %}
 {# T-M07-06a i 22 (WP1, decisió 106; RN-M07-25): les pàgines de la web, crear-ne una en esborrany i, les retirades, l'enllaç per recuperar-les. Només amb WP1 («Sí»); el servidor ho torna a comprovar i valida l'adreça (CA-M07-19). #}
 {% block title %}{% translate "Pàgines de la web" %} · C.R.I.S.{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/editor-web.css' %}"><script src="{% static 'js/plantilles-web.js' %}" defer></script>{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Pàgines i destacades" %}</p>
@@ -34,9 +35,33 @@
     <form class="formulari" method="post" action="{% url 'administration:website_pages' %}" novalidate>
       {% csrf_token %}
       {% include "_errata.html" %}
-      {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
+      {% for field in form %}{% if field.name != "template" %}{% include "accounts/_camp.html" %}{% endif %}{% endfor %}
+      {# ENC-177 (Probador, §6.55): la plantilla es tria per una miniatura de debò (la pàgina d'exemple, sense desar res) que s'obre en gran. #}
+      <fieldset class="plantilles">
+        <legend>{{ form.template.label }}</legend>
+        {{ form.template.errors }}
+        <div class="plantilles-reixa">
+          {% for value, label in form.template.field.choices %}{% if value %}
+            <div class="plantilla">
+              <label class="plantilla-tria">
+                <input type="radio" name="template" value="{{ value }}" id="plantilla-{{ value }}"{% if value == form.template.value %} checked{% endif %} required>
+                <span class="plantilla-miniatura" aria-hidden="true"><iframe src="{% url 'administration:website_template_preview' value %}" title="{% blocktranslate %}Miniatura: {{ label }}{% endblocktranslate %}" loading="lazy" tabindex="-1"></iframe></span>
+                <span>{{ label }}</span>
+              </label>
+              <button type="button" class="boto boto-petit boto-text" data-plantilla-gran="{% url 'administration:website_template_preview' value %}" data-nom="{{ label }}" data-valor="{{ value }}" hidden>{% translate "Mostra-la en gran" %}<span class="visualment-amagat">: {{ label }}</span></button>
+            </div>
+          {% endif %}{% endfor %}
+        </div>
+      </fieldset>
       <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Crea l'esborrany" %}</button></div>
     </form>
   </section>
+  <dialog class="dialeg plantilla-dialeg" data-plantilla-dialeg aria-labelledby="plantilla-gran-titol">
+    <div class="dialeg-cos">
+      <h2 id="plantilla-gran-titol"></h2>
+      <iframe title="{% translate "Exemple de la plantilla" %}"></iframe>
+      <form method="dialog" class="accions"><button class="boto" type="submit" value="tanca">{% translate "Tanca" %}</button><button class="boto boto-principal" type="submit" value="tria">{% translate "Tria aquesta plantilla" %}</button></form>
+    </div>
+  </dialog>
   {% endif %}
 {% endblock %}

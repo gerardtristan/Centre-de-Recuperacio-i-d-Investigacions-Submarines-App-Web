@@ -1095,6 +1095,16 @@ Adaptació d'Antefirma. Pantalla `/administracio/signatures/`, al grup «Configu
 - **Moviment (Probador i Montaje, adaptats):** el tauler creix des de dalt (`--m-entrada`) i el bloc nou cau al seu lloc una vegada. Amb el moviment reduït, de cop.
 - **«Projectes» (Vistazo i Desfile):** per defecte, el carril de Desfile. Amb ratolí i 1024 px o més, una llista on la foto del projecte que s'apunta segueix el cursor, amb una cortina. En prémer el tabulador torna a ser el carril, amb totes les fotos a la vista. Cap contingut depèn només d'apuntar-hi: els noms, els textos i els enllaços hi són sempre, i la foto té el seu text alternatiu.
 
+### 6.55 L'aspecte de la pàgina, l'amplada i les plantilles (ENC-177, decisió 134)
+
+`_editor_trossos.html` (tros `aspecte`), `static/js/editor-web.js`, `probador-previa.js`, `plantilles-web.js`, `editor-web.css` i `tokens.css`. Mostrari: `/en-construccio/recursos-comparacio/`.
+
+- **Aspecte:** tres grups de targetes amb mostra, només amb opcions del club: color d'accent (Daurat, Marí, Blau), lletres (Club, Sòbria, Bitàcola; del repositori) i cantonades (Rodones, Suaus, Rectes). Triar-ne una es veu de seguida a la vista prèvia i es desa sola; «Desfés» la torna. Les classes `pagina-lletra-*` i `pagina-cantons-*` van a `.blocs-pagina`. Sense JavaScript, botó «Desa l'aspecte».
+- **Amplada (Reflujo, adaptat):** a més de Mòbil, Tauleta i Ordinador, un regle de 320 a 1280 px amb les marques de 600 i 1024, on canvia la composició, i la vora de la vista prèvia que s'estira. Amb les fletxes, de 10 en 10 (Re Pàg i Av Pàg, de 100). En triar un dispositiu, les peces es recol·loquen de mica en mica; amb el moviment reduït, de cop. La vista prèvia és la pàgina de debò a aquella amplada.
+- **Plantilles (Probador, adaptat):** en crear una pàgina, una miniatura de debò de cada plantilla (l'exemple, sense desar res); «Mostra-la en gran» l'obre en una finestra, i des d'allà es pot triar.
+- **Estats:** la miniatura carregant és el fons buit; si no es pot pintar, el nom de la plantilla hi és igualment. L'error de desar l'aspecte el diu l'editor, com qualsevol canvi.
+- **Permisos:** el servidor torna a comprovar el permís de la pàgina, la revisió i que el valor sigui de la llista; la miniatura demana el permís de crear pàgines.
+
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.
 - El **selector de tema** és un control segmentat de tres opcions, **Sistema / Clar / Fosc** (◐ ○ ●), fet amb botons de ràdio dins d'un `fieldset` amb la llegenda «Tema». Funciona amb el teclat (Tab i fletxes). Cada opció es veu de 32 px d'alt, però té una àrea tàctil de 44 × 44 px (§4). Als prototips, al mòbil només es veuen les icones (el text continua disponible per al lector de pantalla) i a partir de tauleta, la icona i el text. **A la plataforma (T-M01-45), la capçalera de comptes, socis i administració mostra la icona i el text a totes les mides**, com demana la revisió de pantalles; a 320 px el selector passa a la seva fila (`comptes.css`).
