@@ -3,6 +3,7 @@ conviuen, la finestra estreta no perd el que s'ha escrit, s'encongeix fins a la 
 pantalla que no es pot emmarcar s'obre sencera. Dades inventades."""
 
 import pytest
+from django.contrib.sessions.models import Session
 from django.urls import reverse
 from playwright.sync_api import expect
 
@@ -96,11 +97,14 @@ def test_two_screens_side_by_side(page, live_server, transactional_db, review, p
     expect(panel).to_have_count(0)
 
 
+@pytest.mark.parametrize("cookie", ["kept", "gone"])
 @pytest.mark.parametrize("half", ["left", "side"])
 def test_when_the_session_ends_both_halves_lead_to_sign_in(
-    page, live_server, transactional_db, page_checks, half
+    page, live_server, transactional_db, page_checks, half, cookie
 ):
-    """ENC-175, criteri 3: caduca la sessió i, des de qualsevol meitat, s'arriba a entrar."""
+    """ENC-175, criteri 3: caduca la sessió i, des de qualsevol meitat, s'arriba a entrar. Quan
+    caduca de debò, la galeta encara hi és: a l'esquerra surt «La sessió ha caducat», i des del
+    costat, on aquell avís no es pot veure, va directe a entrar."""
     admin = make_admin("admin.prova", "administrator")
     base = live_server.url
     login_admin(page, base, admin.login)
@@ -114,12 +118,17 @@ def test_when_the_session_ends_both_halves_lead_to_sign_in(
     frame = page.frame_locator("aside.costat iframe")
     expect(frame.get_by_role("heading", level=1)).to_have_text("Llocs")
 
-    page_checks.ignore("ERR_BLOCKED_BY_RESPONSE", "X-Frame-Options")
-    page.context.clear_cookies()
+    page_checks.ignore("ERR_BLOCKED_BY_RESPONSE", "X-Frame-Options", "401")
+    if cookie == "gone":
+        page.context.clear_cookies()
+    else:
+        Session.objects.all().delete()
     if half == "side":
         frame.get_by_role("link", name="Lloc nou").click()
     else:
         page.get_by_role("link", name="Alta presencial").click()
+    if cookie == "kept" and half == "left":
+        page.get_by_role("link", name="Tornar a entrar").click()
     page.wait_for_url(lambda url: reverse("administration:login") in url)
     expect(page.locator("aside.costat")).to_have_count(0)
     expect(page.get_by_label("Contrasenya")).to_be_visible()

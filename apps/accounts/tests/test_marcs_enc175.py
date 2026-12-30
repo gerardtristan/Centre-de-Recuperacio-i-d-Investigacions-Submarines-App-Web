@@ -11,6 +11,7 @@ from django.urls import resolve, reverse
 
 from apps.accounts.frames import FrameOptionsMiddleware, can_be_framed
 from apps.accounts.security import AREA_PERSONAL
+from apps.core import permissions
 from apps.core.models import Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_access import _routes
@@ -25,7 +26,6 @@ SECURITY = re.compile(
 # Porten una d'aquestes paraules i no són de la seguretat de cap compte.
 OTHER_MEANING = {
     "administration:treasury_accounts",  # comptes del banc
-    "administration:orphans",  # elements sense responsable
 }
 
 
@@ -54,6 +54,36 @@ def test_the_rest_of_the_site_keeps_deny():
     assert "django.middleware.clickjacking.XFrameOptionsMiddleware" not in settings.MIDDLEWARE
     assert "apps.accounts.frames.FrameOptionsMiddleware" in settings.MIDDLEWARE
     assert not can_be_framed(None)  # una adreça que no existeix
+
+
+@pytest.mark.django_db
+def test_no_framed_screen_asks_to_manage_accounts(make_admin, monkeypatch):  # noqa: F811
+    """No es mira el nom de la ruta, sinó el permís que demana de debò cada pantalla."""
+    asked = {}
+
+    def everything(_account, code, *_args, **_kwargs):
+        asked.setdefault(name, set()).add(code)
+        return True
+
+    client = admin_client(make_admin(Role.Code.ADMINISTRATOR))
+    client.raise_request_exception = False
+    monkeypatch.setattr(permissions, "has_perm", everything)  # el que crida `require_perm`
+    for name, kwargs in ROUTES:
+        if name.startswith("administration:"):
+            client.get(reverse(name, kwargs=kwargs))
+    power = {
+        name for name, codes in asked.items()
+        if any(code.startswith(("core.accounts.", "core.permissions.")) for code in codes)
+    }  # fmt: skip
+    assert "administration:website_page_editors" in power  # la prova ho sap veure
+    assert {name for name in power if can_be_framed(name)} == set()
+
+
+@pytest.mark.django_db
+def test_an_expired_session_is_never_shown_inside_a_frame(client):
+    client.cookies[settings.SESSION_COOKIE_NAME] = "caducada"
+    response = client.get(reverse("administration:members_list"))
+    assert (response.status_code, response[HEADER]) == (401, "DENY")
 
 
 @pytest.mark.django_db
