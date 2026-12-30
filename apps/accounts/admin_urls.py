@@ -15,6 +15,8 @@ urlpatterns = [
     path("dreceres/ordena/", shortcut_views.order_view, name="shortcut_order"),
     # ENC-155: els títols de les pestanyes obertes, només POST.
     path("pestanyes/titols/", tab_views.titles_view, name="tab_titles"),
+    path("pestanyes/fixa/", tab_views.pin_view, name="tab_pin"),  # ENC-156, com la de sota
+    path("pestanyes/ordena/", tab_views.order_view, name="tab_pin_order"),
     path("comptes/", views.admin_accounts_view, name="accounts"),
     # P-1107 (RN-M01-108): crear un compte d'administrador, amb M3 (protegit, només l'admin.).
     path("comptes/nou/", admin_creation_views.account_create_view, name="account_create"),
