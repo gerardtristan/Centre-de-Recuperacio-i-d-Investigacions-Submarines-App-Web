@@ -189,6 +189,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-177](../plans/millores-2026-12/lot-j.md#enc-177) | DISSENY i PILOT | Millora | Aspecte de tota la pàgina i vista per amplades | l'ENC-158 | — |
 | [ENC-178](../plans/millores-2026-12/lot-j.md#enc-178) | PILOT i DISSENY | Millora | La biblioteca de fotos del club | l'ENC-161 | — |
 | [ENC-179](#enc-179) | PILOT | Important | Les respostes del 28/12/2026 i nou mancances del lot del 24/12/2026 | — (decisió 137) | fet: (a), a la #1228; (b), a la #1227; (c), a la #1223 |
+| [ENC-180](#enc-180) | PILOT | Important | Les respostes del 30/12/2026 i «Ho porto tot», abans de l'onada 6 | — (decisió 140) | — |
 
 Els encàrrecs ENC-119 a ENC-178 són els deu lots de millores de la [decisió 134](../decisions/134-millores-de-la-plataforma-lots-a-a-j.md). L'especificació de cadascun i l'ordre són a [`docs/plans/millores-2026-12/`](../plans/millores-2026-12/README.md).
 
@@ -1147,3 +1148,15 @@ Les respostes del propietari del 28/12/2026 que demanen codi i les mancances que
 - **(b) Cobraments:** P-1294 B, P-1295 B, MAN-75, MAN-76 i MAN-80.
 - **(c) Ajuts, despeses i retenció:** MAN-77, MAN-82, MAN-83 i MAN-84.
 - **Criteris d'acceptació:** (1) cada mancança té una prova que fallava abans de l'arreglo; (2) mai no hi ha dues invitacions vigents per a la mateixa persona, tampoc amb dues inscripcions alhora; (3) sense P4, el concepte d'un carnet físic no porta el número de soci ni al llistat ni a la fitxa de «Pagaments», i tampoc no s'hi pot buscar; (4) el rebut només s'obre amb B6; (5) l'interruptor de les destruccions continua apagat, i apagat no destrueix res; (6) un paquet de justificació ja enviat es continua obrint.
+
+<a id="enc-180"></a>
+## ENC-180 · per a PILOT · important
+
+Les respostes del propietari del 30/12/2026 que demanen codi i el botó «Ho porto tot» ([decisió 140](../decisions/140-respostes-del-propietari-del-30-12-2026.md)). Va abans de l'onada 6 de la 134.
+
+- **(a) Textos del pla:** P-1306, P-1333, P-1337, P-1351, P-1361, P-1365, P-1366, P-1367 i P-1391, i les regles que canvien amb (b), (c) i (d). Una PR només amb això.
+- **(b) Marge previst:** P-1364 B (si no hi ha cap inscripció, cost i ingressos per totes les places, al preu de soci), P-1366 B (en un curs, només els dies amb pràctica), P-1368 B (en un curs, el més alt entre el demanat i l'assignat) i P-1369 B (un cop feta, només el que es va assignar).
+- **(c) Càrrecs del material, apagats:** P-1357 B (un sol correu al convidat), P-1371 B (als cursos no es cobra el del club), P-1390 B (una peça no feta servir no es paga), P-1396 D (el tresorer anul·la, amb motiu) i, a part de l'interruptor, P-1358 B (falten unitats: material pendent).
+- **(d) Medi ambient, dades personals i ajuts:** P-1332 B (un document de recerca, lligat a un projecte), P-1335 C (el text dels comentaris a l'exportació, si s'ha revisat), P-1346 B (dues persones desen alhora els resultats) i P-1297 B (la resolució substituïda, amb el seu termini).
+- **(e) «Ho porto tot»** a la inscripció: marca tots els obligatoris com a «el porto»; cada un es pot canviar després. Sense JavaScript, el botó no hi és i tot funciona com ara.
+- **Criteris d'acceptació:** (1) el càlcul del marge previst té cobertura completa i exemples numèrics; (2) amb les dades de demostració d'un any, el marge real i els períodes tancats són els mateixos, al cèntim, abans i després; (3) amb `equipment.rental_charges_enabled` apagat no es crea cap càrrec ni surt cap correu; (4) amb les destruccions apagades no es destrueix res; (5) cap text d'un comentari no surt en una exportació sense que algú l'hagi revisat; (6) qui desa uns resultats que han canviat no tapa res i veu el que hi ha ara.
