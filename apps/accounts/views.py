@@ -27,7 +27,18 @@ from apps.core import audit, roles
 from apps.core.models import AccountRole
 from apps.core.permissions import has_perm, permission_required
 
-from . import email_links, emergency, google, invitations, limits, passkeys, signup, tokens, totp
+from . import (
+    email_links,
+    emergency,
+    google,
+    invitations,
+    limits,
+    passkeys,
+    shortcuts,
+    signup,
+    tokens,
+    totp,
+)
 from .forms import (
     CodeForm,
     DisableTotpForm,
@@ -791,5 +802,6 @@ def admin_home(request):
         "emergency_ready": emergency.warning_for(request.user),
         "emergency_minimum": emergency.MINIMUM,
         "queue": work_queue(request),  # T-DX-334 (P-1121 A): la cua de feina del perfil
+        **shortcuts.home_context(request),  # ENC-154
     }
     return render(request, "accounts/admin_home.html", context)

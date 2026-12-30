@@ -456,3 +456,22 @@ class Passkey(models.Model):
 
     def __str__(self):
         return self.name
+
+
+class Shortcut(models.Model):
+    """Drecera de la pàgina d'inici de l'administració (ENC-154): el nom el posa la persona. Només
+    la veu el seu compte (`shortcuts.py`), i s'esborra en anonimitzar la persona."""
+
+    account = models.ForeignKey(Account, on_delete=models.CASCADE, related_name="shortcuts")
+    name = models.CharField(_("nom"), max_length=40)
+    path = models.CharField(_("camí intern, amb els filtres"), max_length=500)
+    icon = models.CharField(_("icona"), max_length=30)
+    position = models.PositiveIntegerField(_("ordre"))
+
+    class Meta:
+        verbose_name = _("drecera")
+        verbose_name_plural = _("dreceres")
+        ordering = ["position", "pk"]
+
+    def __str__(self):
+        return self.name

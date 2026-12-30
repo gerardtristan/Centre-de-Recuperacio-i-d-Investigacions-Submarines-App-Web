@@ -10,6 +10,7 @@ El crida `apps.core.privacy`, que porta l'exportació i l'esborrat d'una persona
   activar tampoc no deixaria entrar. Les invitacions vives s'invaliden (079, punt 10).
 - **Google (T-M01-54):** l'enllaç (l'identificador de Google) s'elimina.
 - **Claus d'accés (T-M01-55):** s'eliminen.
+- **Dreceres de l'inici (ENC-154):** s'eliminen: el nom és text lliure.
 - **TOTP i codis de recuperació:** s'eliminen (decisió 081, punt 18), amb el nombre de codis
   eliminats al registre. Els enllaços del correu també deixen de valer, perquè l'empremta dels
   testimonis inclou l'estat i la contrasenya (`tokens.py`).
@@ -28,6 +29,7 @@ from .models import (
     GoogleIdentity,
     Passkey,
     RecoveryCode,
+    Shortcut,
     TotpDevice,
 )
 
@@ -49,6 +51,7 @@ def export(person) -> list[dict]:
                 {"nom": k.name, "afegida": k.created_at, "ultima_entrada": k.last_used_at}
                 for k in account.passkeys.all()
             ],
+            "dreceres": [{"nom": s.name, "adreca": s.path} for s in account.shortcuts.all()],
             "creat_el": account.created_at,
             "ultima_entrada": account.last_login,
         }
@@ -111,6 +114,7 @@ def anonymise(person, *, by, known_addresses=(), request=None) -> list[int]:
         codes_removed, _ = RecoveryCode.objects.filter(account=account).delete()
         GoogleIdentity.objects.filter(account=account).delete()  # T-M01-54: l'identificador
         Passkey.objects.filter(account=account).delete()  # T-M01-55: les claus d'accés
+        Shortcut.objects.filter(account=account).delete()  # ENC-154
         audit.record(
             audit.Action.ACCOUNT_DISABLED_BY_ERASURE,
             actor=by,
