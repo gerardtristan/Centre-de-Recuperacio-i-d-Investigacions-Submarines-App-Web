@@ -77,6 +77,7 @@ TEMPLATE_PRIORITIES = {
     "clau-acces-afegida": _Priority.ACCOUNT,  # T-M01-55: avís sense enllaç al titular
     # Enllaços de convidat (T-M00-02; V-07, segona posició).
     "enllac-convidat": _Priority.GUEST_LINK,
+    "avis-carrecs-convidat": _Priority.GUEST_LINK,  # RN-M03-11, un enllaç per càrrec (P-1357)
     # Confirmacions i avisos d'una cosa que ja ha passat.
     "alta-aprovada": _Priority.CONFIRMATION,
     "alta-rebutjada": _Priority.CONFIRMATION,

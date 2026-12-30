@@ -14,8 +14,11 @@ from playwright.sync_api import expect
 
 from apps.activities import cancellation
 from apps.activities.tests.helpers import BEFORE_DEADLINE, an_open_outing
+from apps.activities.tests.test_attendance import enrolled
 from apps.activities.tests.test_cancellation import enrol, pay
 from apps.core.models import Charge
+from apps.equipment import assignments, handover, inventory, rental_charges
+from apps.equipment.models import EquipmentType, UsagePrice
 from apps.payments.models import Receipt, RefundRequest
 from apps.payments.providers import fake
 
@@ -122,3 +125,39 @@ def test_the_treasurer_gives_back_part_of_a_payment(page, live_server, paid_enro
     review("torna-els-diners-feta")
     row.charge.refresh_from_db()
     assert row.charge.status == Charge.Status.PAID  # en part: continua «pagat»
+
+
+def test_the_treasurer_voids_the_material_of_a_cancelled_enrolment(
+    page, live_server, transactional_db, review, monkeypatch
+):
+    """ENC-180 (c), P-1396: el material ja s'havia lliurat. Amb els càrrecs encesos només aquí."""
+    monkeypatch.setattr(rental_charges, "enabled", lambda: True)
+    keeper = make_admin("material.prova", "courses_manager", "equipment_manager")
+    activity = an_open_outing(keeper, title="Sortida inventada amb material")
+    jacket = EquipmentType.objects.get(name="Jaquet")
+    UsagePrice.objects.create(
+        equipment_type=jacket, member_price_cents=600, non_member_price_cents=900,
+        valid_from=activity.starts_on,
+    )  # fmt: skip
+    student = enrolled(activity, "Alumna")
+    piece = inventory.create_item(equipment_type=jacket, by=keeper, size="M")
+    row = assignments.assign_club(student, piece, by=keeper)
+    handover.deliver(row, by=keeper)
+    cancellation.cancel_enrolment(student, by=keeper, reason=REASON)
+    treasurer = make_admin("tresoreria.prova", "treasurer")
+
+    login_admin(page, live_server.url, treasurer.login)
+    menu_entry(page, "Devolucions").click()
+    table = page.get_by_role("table", name="Devolucions")
+    expect(table).to_contain_text("Material d'una inscripció cancel·lada")
+    review("devolucions-material")
+    table.get_by_role("link", name="Revisa").click()
+    expect(page.get_by_text("El participant ja no el podrà pagar")).to_be_visible()
+    page.get_by_role("button", name="Anul·la el càrrec").click()  # sense motiu
+    expect(page.get_by_role("alert")).to_contain_text("motiu")
+    review("devolucions-material-sense-motiu")
+    page.get_by_label("Motiu per anul·lar-lo").fill("No va arribar a venir (motiu inventat)")
+    page.get_by_role("button", name="Anul·la el càrrec").click()
+    expect(page.get_by_text("Càrrec anul·lat. No s'ha tornat cap diner.")).to_be_visible()
+    row.charge.refresh_from_db()
+    assert row.charge.status == Charge.Status.CANCELLED

@@ -40,6 +40,7 @@ def export_personal_data(person) -> dict:
                 "porta_el_seu": need.brings_own,
                 "talla": need.size,
                 "litres": need.litres,
+                "no_li_cal_res_mes": need.enough,
             }
             for need in _needs(person).order_by("pk")
         ],

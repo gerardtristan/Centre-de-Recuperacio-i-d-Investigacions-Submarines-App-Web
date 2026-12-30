@@ -78,7 +78,10 @@ def test_a_day_is_picked_with_the_mouse_and_the_deadline_is_told(
     page.set_viewport_size({"width": 390, "height": 844})  # estrènyer amb el calendari obert
     settle(page)  # la finestra encara pot estar entrant, una mica més petita
     assert page.evaluate(GRID_OVERFLOW_JS) <= 0
-    assert round(dialog.bounding_box()["width"]) == 390  # de banda a banda
+    page.wait_for_function(  # de banda a banda, quan s'ha acabat d'obrir
+        "() => Math.round(document.querySelector('dialog[open]').getBoundingClientRect().width)"
+        " === 390"
+    )
     expect(dialog.get_by_text("quantes activitats hi ha")).to_be_visible()
     page.set_viewport_size({"width": 1280, "height": 720})
     review("calendari-obert")

@@ -47,7 +47,7 @@ def usage(kind) -> dict:
     given = EquipmentAssignment.objects.filter(
         enrolment=OuterRef("enrolment"), equipment_type=kind
     ).exclude(status=EquipmentAssignment.Status.CANCELLED)
-    asked = EquipmentNeed.objects.filter(equipment_type=kind, brings_own=False)
+    asked = EquipmentNeed.objects.filter(equipment_type=kind, brings_own=False, enough=False)
     asked = asked.exclude(enrolment__activity__status__in=_OVER)
     asked = asked.exclude(enrolment__status__in=_GONE)
     typical = ActivityTypicalEquipment.objects.filter(equipment_type=kind)

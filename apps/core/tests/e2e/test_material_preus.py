@@ -7,7 +7,7 @@ from django.urls import reverse
 from playwright.sync_api import expect
 
 from apps.accounts.models import Account
-from apps.activities.tests.helpers import an_outing
+from apps.activities.tests.helpers import an_open_course, an_outing
 from apps.activities.tests.test_attendance import enrolled
 from apps.core.tests.test_guest_links import last_token
 from apps.equipment import assignments, inventory, prices, rental_charges
@@ -129,3 +129,24 @@ def test_enc_151_b_the_guest_does_not_want_it(page, live_server, rises, review):
     review("material-preu-convidat-no")
     rises[1].refresh_from_db()
     assert rises[1].status == "cancelled"
+
+
+def test_enc_180_c_in_a_course_the_club_material_is_included(
+    page, live_server, transactional_db, review, monkeypatch
+):
+    """P-1371: la graella i «Costos i preus» ho diuen, i el preu no s'hi pot escriure."""
+    monkeypatch.setattr(rental_charges, "enabled", lambda: True)
+    treasurer = make_admin("tresorer.prova", "treasurer", "courses_manager", "equipment_manager")
+    course, jacket = an_open_course(treasurer), EquipmentType.objects.get(name="Jaquet")
+    piece = inventory.create_item(equipment_type=jacket, by=treasurer, size="M")
+    assignments.assign_club(enrolled(course, "Alumna"), piece, by=treasurer)
+    login_admin(page, live_server.url, treasurer.login)
+
+    url = reverse("administration:equipment_activity_assignments", args=[course.pk])
+    page.goto(f"{live_server.url}{url}")
+    expect(page.get_by_text("el material del club va inclòs al preu")).to_be_visible()
+    review("material-curs-graella")
+    page.get_by_role("link", name="Costos i preus").click()
+    expect(page.get_by_text("Va inclòs al preu del curs")).to_be_visible()
+    expect(page.get_by_label("Preu per unitat")).to_be_disabled()
+    review("material-curs-costos")

@@ -51,7 +51,9 @@
     {% endif %}
   {% else %}
     <section class="targeta" aria-labelledby="titol-previst">
-      <h2 id="titol-previst">{% translate "Marge previst" %}</h2>
+      {# P-1364: sense cap inscripció, el marge és hipotètic i es diu al títol, a l'avís i a la fila d'ingressos. #}
+      <h2 id="titol-previst">{% if forecast.places_if_full %}{% translate "Marge previst si s'omple" %}{% else %}{% translate "Marge previst" %}{% endif %}</h2>
+      {% if forecast.places_if_full %}<div class="avis avis-info"><strong>{% translate "Encara no hi ha ningú inscrit." %}</strong> {% blocktranslate count places=forecast.places_if_full %}Aquest marge és per si s'omple la plaça que hi ha, a preu de soci. Cap d'aquests ingressos no és segur.{% plural %}Aquest marge és per si s'omplen les {{ places }} places, totes a preu de soci. Cap d'aquests ingressos no és segur.{% endblocktranslate %}</div>{% endif %}
       {% include "equipment/_material_previst.html" with material=forecast.material_notes %}
       <div class="gastos-cols">{% translate "Costos" as costs %}{% anell_gastos forecast.segments costs %}{% include "margins/_lines.html" with lines=forecast %}</div>
     </section>

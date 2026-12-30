@@ -102,7 +102,7 @@ def journey_stages(enrolments, *, viewer=None, permissions=None) -> dict:
     rows = A.objects.filter(enrolment__in=seen, session=None).exclude(status=A.Status.CANCELLED)
     for row in rows:
         given[row.enrolment_id].append(row)
-    for need in EquipmentNeed.objects.filter(enrolment__in=seen, brings_own=False):
+    for need in EquipmentNeed.objects.filter(enrolment__in=seen, brings_own=False, enough=False):
         needed[need.enrolment_id].add(need.equipment_type_id)
     found = {}
     for pk in seen:
