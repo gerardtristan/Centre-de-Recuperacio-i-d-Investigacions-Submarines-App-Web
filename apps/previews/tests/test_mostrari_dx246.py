@@ -11,7 +11,7 @@ from apps.accounts.security import AREA_PERSONAL
 from apps.previews.screens import discover
 
 pytestmark = pytest.mark.django_db
-SHOWCASES = {"blocs_web", "cerca_global", "peces_llistat", "selector_persones"}
+SHOWCASES = {"blocs_web", "cerca_global", "inici_admin", "peces_llistat", "selector_persones"}
 
 
 def test_the_showcases_are_declared():

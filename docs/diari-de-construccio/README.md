@@ -1250,3 +1250,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-153 (a, 2)](ENC-153a2.md) | Les pantalles obertes fa poc, amb el títol que posa el servidor | 30/12/2026 10:43 | 910d8f40 | 158 unitàries i 2 de navegador noves | [A comprovar] |
 | [ENC-180 (d)](ENC-180d.md) | Documents de recerca amb projecte, dues persones que desen alhora, i dades personals i ajuts | 30/12/2026 10:00 | d43e1b73 | 1.152 unitàries i 54 de navegador (medi ambient, activitats, ajuts i les pantalles tocades) | [A comprovar] |
 | [ENC-154 (servidor)](ENC-154a.md) | Les dreceres de l'inici: el model, les adreces que s'accepten, l'ordre i el màxim | 30/12/2026 11:14 | c60a65b3e | 17 noves i les de comptes, permisos, ajustos i RGPD, en local | [A comprovar] |
+| [ENC-154 (peça)](ENC-154d.md) | La pàgina d'inici de l'administració: cercador, dreceres i icones amb moviment | 30/12/2026 10:42 | 72626297 | 2 de navegador noves i 3.084 en local | [A comprovar] |

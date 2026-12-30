@@ -11,8 +11,8 @@
   <p>{% translate "Res pendent ara." %}</p>
   {% endif %}
 </section>
-{% if queue.shortcuts %}
-{# Accions habituals (revisió de la #881): el que el perfil comença, a un clic de l'Inici; les mateixes entrades del menú i amb el mateix criteri de permisos que les xifres. #}
+{% if queue.shortcuts and not shortcut_count %}
+{# Accions habituals (revisió de la #881): el que el perfil comença, a un clic de l'Inici; les mateixes entrades del menú i amb el mateix criteri de permisos que les xifres. Quan el compte té dreceres pròpies (ENC-154), manen les seves (P-1381). #}
 <section class="targeta" aria-labelledby="accions-habituals">
   <h2 id="accions-habituals">{% translate "Accions habituals" %}</h2>
   <p class="accions">{% for entry in queue.shortcuts %}<a class="boto" href="{{ entry.url }}">{{ entry.label }}</a>{% endfor %}</p>

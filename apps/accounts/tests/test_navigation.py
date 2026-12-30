@@ -22,7 +22,6 @@ from django.urls import reverse
 from apps.accounts.navigation import (
     ENTRIES,
     REPLACED_BY,
-    SOLTS,
     SWITCHES,
     TAB_SETS,
     admin_nav_for,
@@ -202,20 +201,15 @@ def test_logout_from_the_menu_is_a_post_with_csrf(make_admin):  # noqa: F811
     assert client.get(home).status_code == 302
 
 
-def test_admin_home_lists_the_same_entries_as_the_menu(login_as, make_admin):  # noqa: F811
-    """L'inici de l'administració fa servir el mateix menú: cap llista d'enllaços a part, i cap
-    botó sense estil (T-M01-45, punt 4)."""
-    # L'administrador conserva les targetes; el tresorer i la secretaria tenen la cua (T-DX-334).
+def test_admin_home_does_not_repeat_the_menu_and_has_no_bare_button(login_as, make_admin):  # noqa: F811
+    """ENC-154: les entrades són al menú comú i l'inici no les torna a llistar; cap botó sense estil
+    (T-M01-45, punt 4)."""
     response = login_as(make_admin("administrator"), AREA_ADMIN).get(reverse("administration:home"))
     html = response.content.decode()
-    # La cua de feina («Per fer ara») són tasques, no el menú: es compara només la graella.
-    main = re.search(r'<div class="graella-targetes inici-admin">.*?</div>\s', html, re.S)[0]
-    loose = {reverse(name) for name in SOLTS}  # T-DX-144: les soltes no són de cap grup
-    in_menu = [url for url in menu_links(response)[1:] if url not in loose]  # tot menys «Inici»
-    assert re.findall(r'<a class="boto" href="([^"]+)"', main) == in_menu
+    main = html[html.index('id="contingut"') :].split("</main>")[0]
+    assert reverse("administration:members_list") not in main
     assert "Sortir" not in html
-    # La barra de la cerca (ENC-153, §6.51) té el seu estil, `cerca-obre`.
-    assert not re.search(r"<button(?![^>]*class=\"(?:boto|cerca-obre))", html)
+    assert not re.search(r"<button(?![^>]*class=\"(?:boto|cerca-obre))", main)
 
 
 # --- Sense sessió d'administració: ni menú ni consultes -----------------------------------------
