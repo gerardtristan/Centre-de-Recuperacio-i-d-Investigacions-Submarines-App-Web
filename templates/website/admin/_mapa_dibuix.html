@@ -1,0 +1,26 @@
+{% load i18n %}{# ENC-176 (Alambique, §6.60): el dibuix del mapa; el col·loca mapa-web.js. Sense JavaScript i en pantalles estretes, les taules. #}
+<div class="mapa" data-mapa data-desa="{% url 'administration:website_map_place' %}" hidden>
+  {% csrf_token %}
+  <div class="mapa-eines">
+    <button class="boto boto-petit" type="button" data-zoom="-1"><span aria-hidden="true">−</span><span class="visualment-amagat">{% translate "Allunya" %}</span></button>
+    <button class="boto boto-petit" type="button" data-zoom="1"><span aria-hidden="true">+</span><span class="visualment-amagat">{% translate "Apropa" %}</span></button>
+    <button class="boto boto-petit" type="button" data-zoom="0">{% translate "Ajusta" %}</button>
+    {% if placed %}<form method="post" action="{% url 'administration:website_map_place' %}">{% csrf_token %}<button class="boto boto-petit" type="submit" name="reset" value="1">{% translate "Torna a col·locar les targetes" %}</button></form>{% endif %}
+  </div>
+  <p class="ajuda">{% translate "Toca una pàgina per veure només els seus cables. Arrossega el punt d'un botó o del menú fins a una altra pàgina per connectar-les. Amb el teclat, les fletxes mouen la targeta; per connectar, fes servir la taula." %}</p>
+  <p class="visualment-amagat" role="status" data-mapa-estat data-tria="{% translate "Es veuen els cables de «%s»." %}" data-totes="{% translate "Es veuen tots els cables." %}" data-error="{% translate "No s'ha pogut desar on has posat la targeta." %}"></p>
+  <div class="mapa-llenc">
+    <div class="mapa-mida">
+      <div class="mapa-mon">
+        <svg class="mapa-cables" aria-hidden="true" focusable="false"></svg>
+        {% for card in cards %}
+          <div class="mapa-targeta{% if not card.page %} es-menu{% endif %}{% if card.alone %} es-sola{% endif %}{% if card.page.status == "retired" %} es-retirada{% endif %}" data-dibuix="{{ card.key }}"{% if card.page and card.page.status != "retired" %} data-adreca="/{{ card.page.slug }}/"{% endif %}{% if card.position %} data-x="{{ card.position.0 }}" data-y="{{ card.position.1 }}"{% endif %} tabindex="0" role="button" aria-pressed="false">
+            {% if card.page %}<span class="mapa-mini" aria-hidden="true"><i></i><i></i></span>{% endif %}
+            <strong>{{ card.title }}</strong>
+            <small>{% if card.page.status == "retired" %}{% translate "Retirada" %}{% if card.inbound %}, {% blocktranslate count n=card.inbound|length %}amb {{ n }} enllaç{% plural %}amb {{ n }} enllaços{% endblocktranslate %}{% endif %}{% elif card.alone %}{% translate "Ningú no hi arriba" %}{% elif card.page %}/{{ card.page.slug }}/{% if card.page.status != "published" %} · {{ card.page.get_status_display }}{% endif %}{% else %}{% blocktranslate count n=card.links|length %}{{ n }} entrada{% plural %}{{ n }} entrades{% endblocktranslate %}{% endif %}</small>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>

@@ -26,11 +26,11 @@
     return dialog;
   }
 
-  // Només es perd el que s'ha escrit en una finestra vinguda d'un enllaç: el d'un plegable torna a la pàgina.
+  // Només es perd el que s'ha canviat en una finestra vinguda d'un enllaç: el d'un plegable torna a la
+  // pàgina. Es recorda el canvi a la finestra: comparar amb els valors inicials no veu desplegables ni
+  // caselles, ni el que el servidor torna a pintar amb el que s'havia escrit.
   function hasTyped(dialog) {
-    return dialog.dataset.deEnllac && Array.prototype.some.call(
-      dialog.querySelectorAll('textarea, input:not([type=hidden]):not([type=checkbox]):not([type=radio])'),
-      function (field) { return field.value !== field.defaultValue; });
+    return dialog.dataset.deEnllac && dialog.dataset.canvis;
   }
 
   function leave(dialog) {
@@ -41,6 +41,9 @@
 
   Array.prototype.forEach.call(layers, function (dialog) {
     dialog.addEventListener('close', function () { if (!dialog.open) finish(dialog); });
+    ['input', 'change'].forEach(function (type) {
+      dialog.addEventListener(type, function () { dialog.dataset.canvis = 'si'; });
+    });
     dialog.addEventListener('cancel', function (event) {
       if (!event.cancelable || !hasTyped(dialog)) return;
       event.preventDefault();
@@ -67,6 +70,7 @@
     stay.hidden = false;
     delete dialog.dataset.enviat;
     delete dialog.dataset.deEnllac;
+    delete dialog.dataset.canvis;
     if (dialog === layers[1]) layers[0].classList.add('dialeg-enfonsat');
     pending.set(dialog, function () {
       layers[0].classList.remove('dialeg-enfonsat');

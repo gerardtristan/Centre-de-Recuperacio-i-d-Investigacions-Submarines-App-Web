@@ -100,6 +100,26 @@ opcions:
       L'iPhone acostuma a passar la foto a JPG tot sol quan el camp no accepta HEIC, i només falla una foto copiada abans
       a l'ordinador. Aquestes biblioteques obren fitxers de fora i tenen avisos de seguretat sovint.
     data: 2026-12-30
+  P-1420:
+    opcions:
+      A: "Totes les pestanyes iguals, com ara (ENC-155); el gest de créixer es queda a la mostra."
+      B: "La pestanya oberta creix i les altres li fan lloc, sempre."
+      C: "Creix només quan n'hi ha tantes que el títol de l'oberta no s'hi llegeix."
+    recomanada: A
+    perque: >-
+      Amb amplades iguals cada pestanya és sempre al mateix lloc i es troba sense mirar. Si algun
+      títol no s'hi llegeix, la C és un canvi petit.
+    data: 2026-12-30
+  P-1421:
+    opcions:
+      A: "Es deixen com són: les pantalles ja s'entenen sense aquests gestos."
+      B: "Es fan tots quatre."
+      C: "Només el del resum de la inscripció, que és el que ajuda a no equivocar-se."
+    recomanada: A
+    perque: >-
+      Cap pantalla no depèn del gest per entendre's ni per fer-se servir, i amb el moviment reduït es
+      veuria igual que ara. Si en proveu una i us falta, es fa aquella.
+    data: 2026-12-30
   P-1398:
     opcions:
       A: "S'escriu cada vegada a la pantalla de signatures (construït)."

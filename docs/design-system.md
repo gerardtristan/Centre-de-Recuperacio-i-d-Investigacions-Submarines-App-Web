@@ -933,7 +933,7 @@ Una sola finestra (`<dialog>`, `templates/core/_dialeg.html` i `static/js/dialeg
 | Archivo: la carpeta baixa el davant i la fletxa cau a la safata | `icona-viva` (`inici.css`, §6.52) | en apuntar-hi, amb el focus o en prémer (`--m-panell`, `--m-entrada`) |
 
 - Tots són només CSS: sense JavaScript hi són igual, i amb el moviment reduït `tokens.css` els atura.
-- **Els gestos, per mirar-los** (`/en-construccio/recursos-comparacio/`): els nostres, funcionant. No s'hi posa cap captura dels originals: el repositori és públic (el propietari, 27/12/2026). Cap recurs es dona per fet fins que el propietari l'hi ha vist i ha dit que sí. Acceptats: Solapas, Trámite i Teletipo (decisió 135); Retorno (28/12/2026); Recoveco i Hojaldre (decisió 137). Per validar: Archivo (ENC-154).
+- **Els gestos, per mirar-los** (`/en-construccio/recursos-comparacio/`): els nostres, funcionant. No s'hi posa cap captura dels originals: el repositori és públic (el propietari, 27/12/2026). Cap recurs es dona per fet fins que el propietari l'hi ha vist i ha dit que sí. Acceptats: Solapas, Trámite i Teletipo (decisió 135); Retorno (28/12/2026); Recoveco i Hojaldre (decisió 137). Per validar: Archivo (ENC-154). Al final de la pàgina, «Els que ja són a la seva pantalla»: els d'encàrrecs ja fets (Averia, Camilla i Comanda, Parrilla, Cartelera, Horario, Solape, Asueto, Reasigna), amb la mostra o, des de l'administració, l'enllaç a la pantalla.
 - **Buit, carregant i error:** els de la peça on el gest viu; el gest no n'afegeix cap.
 
 ### 6.41 La barra del soci recorda on eres (Retorno, ENC-174)
@@ -1058,7 +1058,7 @@ A la capçalera de tota l'administració (`templates/core/_cerca_global.html`, `
 - **Resultats** (`templates/core/_cerca_resultats.html`): grups amb el seu títol; cada resultat, un enllaç amb icona, nom i detall, de 44 px com a mínim. El text trobat es ressalta (`mark`) sense comptar accents ni majúscules. Un grup pot portar «Obre el llistat» (`cerca-mes`). Mai no es diu quants resultats queden amagats.
 - **Estats:** sense res escrit (el que s'ha obert fa poc), menys de 2 lletres, cercant (`esquelet`), cap resultat, massa cerques (429), sessió caducada i error.
 - **Privacitat:** el text va per `POST` i no queda a l'adreça, als registres ni al navegador. A `sessionStorage` (`cris-recents`) només hi ha els camins de les últimes 10 pantalles, sense paràmetres; els títols els torna el servidor amb els permisos del moment. S'esborra en sortir i en obrir una pàgina sense sessió d'administració. En tancar la finestra no queda cap nom a la pàgina.
-- **Moviment:** cap animació.
+- **Moviment (Teletipo, decisió 135):** una sola marca (`cerca-marc`, pastilla amb la barra d'accent) llisca fins a l'opció triada en `--m-rapid`; amb el moviment reduït, hi salta. La marca és decorativa: l'opció triada la diu `aria-selected`.
 - **Contracte amb el servidor:** `POST` amb `q` (fins a 100) i, si `q` és buit, `recent` repetit. Torna el fragment amb `groups` = `[{label, results: [{url, title, detail, icon}], more: {url, label}}]` i `searched`.
 
 ### 6.52 La pàgina d'inici de l'administració (ENC-154, decisions 134 i 140)
@@ -1134,6 +1134,36 @@ Adaptació d'Antefirma. Pantalla `/administracio/signatures/`, al grup «Configu
 - **Moviment:** els veïns es recol·loquen; amb el moviment reduït, de cop.
 - **Estats:** si el moviment no es pot desar (una altra acció en curs o algú altre ha canviat la pàgina), es torna a pintar la vista prèvia i surt l'avís de l'editor.
 - **Permisos:** els del servidor: el permís de la pàgina, la revisió, d'1 a 3 columnes i cap secció dins d'una columna.
+
+### 6.59 Fotos sense sortir de la pàgina (ENC-161, decisió 134)
+
+`_puja_foto.html`, `_retall_foto.html`, `static/js/fotos-web.js`, `editor-previa.css`, `editor-web.css` i `blocs-web.css`. Mostrari: `/en-construccio/recursos-comparacio/`.
+
+- **Deixar anar:** una foto de l'ordinador sobre la vista prèvia: damunt d'una foto la substitueix; a la resta, hi fa un bloc nou a sota. El lloc es marca amb una vora o una línia marina.
+- **Eines de la foto:** «Substitueix» i «Retalla i centra» damunt la foto, en apuntar-hi o en posar-hi el focus. Sense arrossegar ni passar per la vista prèvia, els botons del panell.
+- **Pujar:** un diàleg amb tot el que cal (text alternatiu, permís d'ús, persones i consentiment), i l'avís que després no es pot corregir des d'aquí.
+- **Retall i centre:** estirant sobre la foto o amb els reguladors; un clic posa el centre. El retall és del bloc i no amaga res: cap text no el proposa per treure ningú. El centre es nota on la foto es retalla (`object-fit`), amb les classes `centre-x-*` i `centre-y-*`, sense `style=`.
+- **Estats:** enviant, el botó porta `aria-busy`; errors sota de cada camp i focus al primer; sense connexió o amb la sessió caducada, es diu i no es perd el que hi ha escrit. Amb les fotos de la web apagades, el diàleg ho avisa.
+- **Permisos:** els del servidor: qui edita la pàgina hi puja fotos, i no guanya cap altre permís sobre la biblioteca. Un bloc compartit no ofereix cap d'aquestes eines al panell.
+
+### 6.60 El mapa de la web (ENC-176, decisió 134)
+
+Recurs Alambique (el cable s'enganxa). Pantalla: `administration:website_map` (s'hi entra des de «Pàgines»). Peces: `website/admin/_mapa_dibuix.html`, `static/css/mapa-web.css` i `static/js/mapa-web.js`; la mostra, a la comparació (`data-mostra`).
+
+- **Què es veu:** una targeta per pàgina amb miniatura, títol i adreça («Esborrany» si no és publicada); el menú, el peu i les preguntes freqüents, fosques; els cables, des del punt de cada botó o del menú. Trencats en vermell i acabats en un punt; canvis pendents de publicar, puntejats; on no arriba ningú, vora discontínua.
+- **Gestos:** tocar una targeta deixa només els seus cables (i es diu amb `role="status"`); arrossegar la targeta la desa per a aquest compte; les fletxes la mouen 16 px. Arrossegar el punt d'un botó o del menú: el cable el segueix, s'enganxa a la targeta on es pot deixar (vora discontínua, punt gros, amb ressort) i en connectar es dibuixa. Amb el moviment reduït, s'enganxa de cop i no es dibuixa.
+- **Sense arrossegar:** «Veu-ho en una taula» (es recorda) hi fa el mateix amb formularis. En estret i sense JavaScript, les taules.
+- **Buit:** el dibuix sempre té el menú, el peu i l'ajuda; la taula d'enllaços diu «Encara no hi ha cap enllaç.». **Error:** el del servidor, a dalt; si no es pot desar la posició, al text d'estat. **Carregant:** són formularis normals.
+- **Permisos:** tot el decideix el servidor; el dibuix només estira el que la taula ja deixa fer (un formulari per fila).
+
+### 6.61 La biblioteca de fotos (ENC-178, decisió 134)
+
+Recurs Fototeca (rectangle i ventall cap a la carpeta). Pantalla: `administration:website_library`, al menú «Web pública › Fotos» (WP3, WP1a, WP2 o AC7). Peces: `fototeca.css` i `static/js/fototeca-web.js`; la mostra, a la comparació (`data-mostra`).
+
+- **Què es veu:** les carpetes al costat (a sobre al mòbil) i la graella; cada foto diu si es pot publicar, si hi ha persones o menors i on es fa servir. Amb alguna triada, «Mou les triades a» queda enganxat a dalt.
+- **Triar:** la casella; arrossegar un rectangle (amb Maj o Ctrl, s'hi afegeixen); Maj clic o Maj+Espai, de l'última fins a aquesta; amb alguna triada, clicar la imatge. Sense cap triada, clicar la imatge obre la fitxa. En pantalla tàctil o estreta, «Selecciona» mostra les caselles.
+- **Moure:** arrossegar les triades: una pila amb el nombre segueix el punter, la carpeta de sota s'il·lumina i en deixar-les hi van en ventall. Amb el moviment reduït, van de cop. Sense arrossegar, el desplegable. «Desfés l'últim moviment» el posa el servidor.
+- **Permisos:** només qui les gestiona (WP3) té caselles, carpetes on deixar anar i moure; el servidor ho torna a comprovar. Ser a la biblioteca no vol dir que es pugui publicar.
 
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.

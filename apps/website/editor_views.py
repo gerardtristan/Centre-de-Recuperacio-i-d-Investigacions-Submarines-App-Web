@@ -156,6 +156,7 @@ def _editor(request, page, *, form=None, selected=None, status=200, details=None
         "last": len(blocks) - 1,
         "form": form,
         "photo_form": PhotoForm(auto_id="foto-%s"),  # ENC-161: s'envia a `website_page_photo_add`
+        "images_on": business_settings.get(renderer.IMAGES),  # apagades, el diàleg ho avisa
         "groups": [
             (label, [(k, KINDS[k], icon(k), SYNONYMS[k]) for k in kinds])
             for label, kinds in groups()

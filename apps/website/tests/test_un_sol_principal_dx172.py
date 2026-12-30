@@ -17,6 +17,7 @@ from apps.website.tests.test_featured_29 import an_activity
 
 pytestmark = pytest.mark.django_db
 NOTICE = re.compile(r'<aside class="avis" aria-labelledby="avis-butlleti-titol">.*?</aside>', re.S)
+DIALOG = re.compile(r"<dialog\b.*?</dialog>", re.S)
 
 
 def test_the_newsletter_notice_does_not_add_a_second_primary_button(
@@ -37,7 +38,8 @@ def test_the_editor_with_a_block_chosen_has_one_primary_button(make_admin):  # n
     pages.save_draft(page, [block("heading", text="Inventat")], president)
     url = reverse("administration:website_page_editor", args=[page.pk]) + "?bloc=0"
     html = admin_client(president).get(url).content.decode()
-    assert "Desa el bloc" in html and html.count("boto-principal") == 1
+    screen = DIALOG.sub("", html)  # un diàleg obert és una altra vista, amb el seu botó
+    assert "Desa el bloc" in screen and screen.count("boto-principal") == 1
 
 
 def test_the_featured_action_cell_has_no_label_on_mobile(login_as, make_admin):  # noqa: F811

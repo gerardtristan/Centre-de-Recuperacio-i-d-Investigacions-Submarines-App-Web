@@ -1,17 +1,25 @@
 {% extends "base_admin.html" %}
-{% load i18n %}
-{# ENC-176 (WP1a; RN-M07-30): el mapa de la web en dues taules, la informació sencera del dibuix. Plantilla mínima: les targetes i els cables els hi posa DISSENY, que els pot llegir dels `data-…` de les files. El servidor decideix què veu cada compte (`link_map`): d'una pàgina que no és seva, només el que ja és públic. Cap enllaç de fora no es visita. #}
+{% load i18n static %}
+{# ENC-176 (WP1a; RN-M07-30; §6.60): el mapa de la web, dibuixat (mapa-web.js) i en dues taules amb la mateixa informació; el dibuix llegeix els `data-…` de les files. El servidor decideix què veu cada compte (`link_map`): d'una pàgina que no és seva, només el que ja és públic. Cap enllaç de fora no es visita. #}
 {% block title %}{% translate "Mapa de pàgines" %} · C.R.I.S.{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/mapa-web.css' %}"><script src="{% static 'js/mapa-web.js' %}" defer></script>{% endblock %}
 {% block content %}
+  <div data-mapa-arrel>
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio"><a href="{% url 'administration:website_pages' %}">{% translate "Pàgines" %}</a></p>
     <h1>{% translate "Mapa de pàgines" %}</h1>
     <p class="text-2">{% translate "Què porta a què: el que veu el públic i el que hi ha als esborranys." %}</p>
+    <div class="accions">
+      <button class="boto" type="button" data-mapa-vista data-text-taula="{% translate "Veu-ho en una taula" %}" data-text-dibuix="{% translate "Veu el dibuix" %}" hidden></button>
+      {% if broken %}<button class="boto" type="button" data-mapa-trencats aria-pressed="false" hidden>{% blocktranslate count n=broken %}{{ n }} enllaç trencat{% plural %}{{ n }} enllaços trencats{% endblocktranslate %}</button>{% endif %}
+    </div>
   </header>
   {% for message in messages %}
     {% if message.level_tag == "error" %}<div class="avis avis-error" role="alert">{{ message }}</div>
     {% else %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endif %}
   {% endfor %}
+  {% include "website/admin/_mapa_dibuix.html" %}
+  <div data-mapa-taules>
   {% if broken %}<div class="avis avis-avis" role="status">{% blocktranslate count n=broken %}{{ n }} enllaç no porta a cap pàgina que es vegi.{% plural %}{{ n }} enllaços no porten a cap pàgina que es vegi.{% endblocktranslate %}</div>{% endif %}
   <section class="targeta" aria-labelledby="titol-pagines">
     <h2 id="titol-pagines">{% translate "Pàgines" %}</h2>
@@ -53,5 +61,6 @@
     <datalist id="destinacions">{% for card in cards %}{% if card.page and card.page.status != "retired" %}<option value="/{{ card.page.slug }}/">{{ card.title }}</option>{% endif %}{% endfor %}</datalist>
     <p class="ajuda">{% translate "El canvi queda a l'esborrany de la pàgina, i s'ha de publicar. El text del botó no canvia. Un enllaç dins d'un text o d'un bloc compartit es canvia a l'editor." %}</p>
   </section>
-  {% if placed %}<form class="accions" method="post" action="{% url 'administration:website_map_place' %}">{% csrf_token %}<button class="boto boto-text" type="submit" name="reset" value="1">{% translate "Torna a col·locar les targetes" %}</button></form>{% endif %}
+  </div>
+  </div>
 {% endblock %}

@@ -33,7 +33,7 @@
 .bloc-columna > .editor-mes-buit { block-size: auto; display: grid; place-items: center; min-block-size: calc(var(--tactil) * 2); border: var(--v-fina) dashed var(--c-linia-forta); border-radius: var(--r-m); }
 .bloc-columna > .editor-mes-buit .editor-mes { position: static; translate: none; }
 .editor-agafa {
-  position: absolute; z-index: 3; inset-block-start: calc(var(--tactil-minim) / -2); inset-inline-start: calc(var(--tactil-minim) / -2);
+  position: absolute; z-index: 3; inset-block-start: calc(var(--tactil-minim) * -0.75); inset-inline-start: calc(var(--tactil-minim) * -0.75);
   display: grid; place-items: center; inline-size: var(--tactil-minim); block-size: var(--tactil-minim);
   border: var(--v-fina) solid var(--c-linia-forta); border-radius: var(--r-s); background: var(--c-superficie);
   cursor: grab; user-select: none; touch-action: none; opacity: 0; pointer-events: none;
@@ -45,3 +45,16 @@
 /* La línia d'on caurà */
 .editor-aqui, .editor-aqui[data-bloc], .editor-aqui[data-dins] { block-size: var(--e-1); min-block-size: 0; overflow: hidden; border-radius: var(--r-pastilla); outline: 0; background: var(--c-mari); padding: 0; }
 .editor-aqui > * { visibility: hidden; }
+
+/* ENC-161 (§6.59): les fotos a la vista prèvia: les eines damunt la foto i on caurà la que es deixa anar. */
+img[data-foto] { cursor: pointer; }
+img[data-foto]:focus-visible { outline: var(--v-focus) solid var(--c-focus); outline-offset: var(--v-fina); }
+.foto-eines {
+  position: absolute; z-index: 4; display: flex; flex-wrap: wrap; gap: var(--e-2); margin-inline-start: var(--e-2);
+  translate: 0 calc(-100% - var(--e-2)); padding: var(--e-1); border-radius: var(--r-m); background: var(--c-superficie);
+}
+.foto-eines[hidden] { display: none; }
+img.es-deixa { outline: var(--v-focus) dashed var(--c-mari); outline-offset: var(--v-plena); }
+[data-bloc].es-deixa:not(:has(img.es-deixa)), [data-dins].es-deixa { box-shadow: 0 var(--e-1) 0 var(--c-mari); }
+.bloc-columna.es-deixa, [data-blocs].es-deixa { outline: var(--v-focus) dashed var(--c-mari); }
+

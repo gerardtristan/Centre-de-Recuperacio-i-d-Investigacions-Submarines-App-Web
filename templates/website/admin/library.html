@@ -2,7 +2,7 @@
 {% load i18n static %}
 {# ENC-178 (RN-M07-29): la biblioteca de fotos. Plantilla mínima, sense JavaScript; la selecció amb rectangle, arrossegar i el teclat són de DISSENY. La cerca va per POST: el text no surt a l'adreça. Ser aquí no vol dir que es pugui publicar: cada foto diu si es pot. #}
 {% block title %}{% translate "Fotos" %} · C.R.I.S.{% endblock %}
-{% block estils %}<link rel="stylesheet" href="{% static 'css/fototeca.css' %}">{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/fototeca.css' %}"><script src="{% static 'js/fototeca-web.js' %}" defer></script>{% endblock %}
 {% block content %}
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Web pública" %}</p>
@@ -16,11 +16,11 @@
   {% endif %}
   {% include "core/_llistat_barra.html" %}
   <p class="llista-resum" id="llistat-resum" role="status">{% blocktranslate count total=listing.page.paginator.count %}{{ total }} foto{% plural %}{{ total }} fotos{% endblocktranslate %}</p>
-  <div id="llistat" class="fototeca-app">
+  <div id="llistat" class="fototeca-app fototeca-dos" data-biblioteca>
     <nav class="fototeca-lateral" aria-label="{% translate 'Carpetes' %}">
       <ul class="fototeca-carpetes">
         {% for value, name, total in folders %}
-          <li><a class="fototeca-carpeta" href="{{ request.path }}{% if value %}?carpeta={{ value }}{% endif %}"{% if value == folder %} aria-current="true"{% endif %}><span class="fototeca-icona" aria-hidden="true"></span>{{ name }} <span class="fototeca-n">{{ total }}</span></a></li>
+          <li><a class="fototeca-carpeta" href="{{ request.path }}{% if value %}?carpeta={{ value }}{% endif %}"{% if value == folder %} aria-current="true"{% endif %}{% if can_manage and value %} data-carpeta="{{ value }}"{% endif %}><span class="fototeca-icona" aria-hidden="true"></span>{{ name }} <span class="fototeca-n">{{ total }}</span></a></li>
         {% endfor %}
         <li><a class="fototeca-carpeta" href="{% url 'administration:website_library_activities' %}"><span class="fototeca-icona" aria-hidden="true"></span>{% translate "Fotos d'activitats" %}</a></li>
       </ul>
@@ -31,15 +31,18 @@
       <form class="formulari" method="post" action="{% url 'administration:website_library_move' %}" id="fotos-mou">
         {% csrf_token %}
         <input type="hidden" name="origen" value="{{ folder }}">
+        <p class="fototeca-triades" role="status" data-triades data-una="{% translate "1 foto triada" %}" data-moltes="{% translate "%s fotos triades" %}"></p>
         <div class="camp"><label for="fotos-desti">{% translate "Mou les triades a" %}</label>
           <select name="folder" id="fotos-desti"><option value="">{% translate "Tria una carpeta" %}</option>{% for value, name, _total in folders %}{% if value %}<option value="{{ value }}">{{ name }}</option>{% endif %}{% endfor %}</select></div>
-        <div class="accions"><button class="boto" type="submit">{% translate "Mou les fotos" %}</button></div>
+        <div class="accions"><button class="boto" type="submit">{% translate "Mou les fotos" %}</button><button class="boto boto-text" type="button" data-desmarca hidden>{% translate "Desmarca" %}</button></div>
       </form>
+      <div class="accions"><button class="boto" type="button" data-selecciona aria-pressed="false" data-text="{% translate "Selecciona" %}" data-fet="{% translate "Fet" %}" hidden></button></div>
+      <p class="ajuda" data-ajuda-gestos hidden>{% translate "Arrossega un rectangle per triar-ne unes quantes (amb Maj, n'hi afegeixes) i arrossega les triades fins a una carpeta." %}</p>
       {% endif %}
       <ul class="fototeca-graella" aria-label="{% translate 'Fotos de la biblioteca' %}">
         {% for photo in listing.page %}
           <li class="fototeca-foto">
-            <span class="fototeca-imatge {% cycle 'fotos-to-1' 'fotos-to-2' 'fotos-to-3' 'fotos-to-4' %}" aria-hidden="true"><img src="{% url 'administration:website_photo' photo.key %}?w=480" alt="" loading="lazy" decoding="async"></span>
+            <span class="fototeca-imatge {% cycle 'fotos-to-1' 'fotos-to-2' 'fotos-to-3' 'fotos-to-4' %}" aria-hidden="true"><img src="{% url 'administration:website_photo' photo.key %}?w=480" alt="" loading="lazy" decoding="async" draggable="false"></span>
             {% if can_manage %}<label class="casella"><input type="checkbox" name="photos" value="{{ photo.key }}" form="fotos-mou"> <span>{% translate "Tria" %}<span class="visualment-amagat"> «{{ photo.alt_text }}»</span></span></label>{% endif %}
             <a href="{% url 'administration:website_library_photo' photo.key %}">{{ photo.alt_text }}</a>
             {% include "website/admin/_library_state.html" with ok=photo.publishable %}
