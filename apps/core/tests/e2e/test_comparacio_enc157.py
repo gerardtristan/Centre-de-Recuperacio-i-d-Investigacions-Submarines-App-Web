@@ -73,6 +73,14 @@ def test_comparison_gestures_work_by_keyboard(page, live_server, builder, member
     page.keyboard.press("Tab")  # amb el teclat, els projectes tornen a ser un carril
     expect(page.locator("html")).not_to_have_class(re.compile("es-vistazo"))
     expect(photo).to_have_css("opacity", "1")
+    # Reflujo (ENC-177): en estrènyer, les peces es recol·loquen.
+    pieces = page.locator(".reflujo-mostra")
+    wide = pieces.bounding_box()["width"]
+    page.get_by_text("Estret", exact=True).click()
+    page.wait_for_function(
+        "w => document.querySelector('.reflujo-mostra').getBoundingClientRect().width < w",
+        arg=wide / 2,
+    )
     # Archivo (ENC-154): amb el focus al botó, la fletxa cau i la carpeta baixa el davant.
     folder = page.get_by_role("button", name="Carpeta")
     folder.focus()

@@ -1106,3 +1106,11 @@ iframe.zm-vista { height: calc(var(--e-8) * 6); }
   .sr-vora { stroke: var(--c-text); }
   .zm-llum { display: none; }
 }
+
+/* Aspecte d'una pàgina de la web (ENC-177; design-system §6.55): només opcions del club, sobre la
+   pàgina (`.blocs-pagina`) i a les mostres del panell. Lletres del repositori (static/fonts/). */
+.pagina-lletra-sobria { --f-titol: var(--f-text); }
+.pagina-lletra-bitacola { --f-titol: var(--f-codi); }
+.pagina-lletra-bitacola :is(h1, h2, h3, h4, blockquote p) { font-weight: var(--p-mitja); font-synthesis: none; overflow-wrap: anywhere; }
+.pagina-cantons-soft { --r-s: 2px; --r-m: 4px; --r-l: 6px; --r-xl: 8px; --r-pastilla: 8px; }
+.pagina-cantons-square { --r-s: 0px; --r-m: 0px; --r-l: 0px; --r-xl: 0px; --r-pastilla: 0px; }
