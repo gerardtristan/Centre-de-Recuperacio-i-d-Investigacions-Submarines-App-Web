@@ -6887,6 +6887,7 @@ Només serveis de lectura que ja ofereixen els mòduls (cap escriptura, cap cons
 | 09 (ajuts) | `grants.calendar`, `grants.granted_by_department` | Properes dates i concedit per departament |
 | 06 | `licences.expiring(days)` | Llicències per renovar |
 | 07 | `website.counts()` | Subscriptors i missatges de contacte pendents |
+| 00, 01, 02 i 06 | `core.durations.charge_cases`, `members.durations.join_cases`, `activities.durations.homologation_cases` i `leave_cases`, `licences.durations.licence_cases` (ENC-173, decisió 134) | Quant triga cada tràmit: els moments dels acabats dins del període, sense cap nom, i el nombre d'oberts |
 | 00 | Permisos (DB1, DB2 i els de cada mòdul), ajustos | Accés, enllaços, llindars |
 
 **Què depèn del 08.** Res.
