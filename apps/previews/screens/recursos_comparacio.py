@@ -19,5 +19,6 @@ CONTEXT = {
         _recurs("retorno", "Retorno", _("Al mòbil, cada botó de la barra recorda on eres.")),
         _recurs("recoveco", "Recoveco", _("La secció s'obre amb el contingut que baixa.")),
         _recurs("hojaldre", "Hojaldre", _("En obrir una altra finestra, la de sota s'enfonsa.")),
+        _recurs("archivo", "Archivo", _("La carpeta baixa el davant i la fletxa cau a la safata.")),
     ],
 }

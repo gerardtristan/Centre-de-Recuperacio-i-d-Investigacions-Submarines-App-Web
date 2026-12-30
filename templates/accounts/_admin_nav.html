@@ -23,6 +23,8 @@
       {% endfor %}
     </ul>
   </nav>
+  {# ENC-154: fora de `.lateral-compte`, que els seus formularis són els de sortir. Només a les pantalles que el servidor accepta. #}
+  {% url 'administration:shortcut_add' as add_url %}{% if add_url and admin_nav.can_be_shortcut and request.path != admin_nav.home.url %}{% include "core/_fes_drecera.html" %}{% endif %}
   <div class="lateral-compte">
     <span class="codi">{{ admin_nav.username }}</span>
     <span class="lateral-estat">{% if admin_nav.totp_active %}{% translate "Compte d'administrador · TOTP actiu" %}{% else %}{% translate "Compte d'administrador · TOTP no activat" %}{% endif %}</span>

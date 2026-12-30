@@ -54,7 +54,7 @@ def test_the_secretary_home_is_her_queue_and_each_figure_opens_its_list(
         ["2 altes pendents", "1 missatge de contacte nou"]
     )
     # El menú ja no es repeteix en targetes: és a la barra lateral.
-    expect(page.locator(".inici-admin")).to_have_count(0)
+    expect(page.locator(".inici-admin-grup")).to_have_count(0)
     # Accions habituals: el que la secretaria comença, a un clic.
     shortcuts = page.get_by_role("region", name="Accions habituals")
     expect(shortcuts.get_by_role("link")).to_have_text(["Llistat de socis", "Alta presencial"])
@@ -76,7 +76,7 @@ def test_the_treasurer_home_has_her_figures(page, live_server, transactional_db,
     treasurer = make_admin("tresoreria.prova", "treasurer")
     login_admin(page, live_server.url, treasurer.login)
     expect(tray(page).get_by_role("link")).to_have_text(["1 notificació sense intent"])
-    expect(page.locator(".inici-admin")).to_have_count(0)
+    expect(page.locator(".inici-admin-grup")).to_have_count(0)
     review("inici-tresorer")
 
 

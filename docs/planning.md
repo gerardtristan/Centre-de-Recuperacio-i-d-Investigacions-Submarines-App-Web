@@ -7381,6 +7381,7 @@ Llegenda de la columna **Canvi**: **—** ja és com ha de ser; **058** vol dir 
 | VC-89 | 00 | `core.search_per_minute`: cerques globals que pot fer un compte en un minut (RN-M01-110) | — | Ajustos (secció AJ00) | 30 | 5 a 300 | Administrador (AJ00-4) | Sí | — | 134 (ENC-153) |
 | VC-90 | 00 | `core.search_results_per_group`: resultats de cada grup de la cerca global (RN-M01-110) | — | Ajustos (secció AJ00) | 5 | 3 a 20 | Administrador (AJ00-5) | Sí | — | 134 (ENC-153) |
 | VC-91 | 00 | `core.search_synonyms`: paraules que porten a una pantalla del menú a la cerca global, una per línia («cobrar = Pagaments»); la pantalla continua demanant el seu permís (RN-M01-110) | — | Ajustos (secció AJ00) | Cobrar, domiciliació, morós, neoprè i ampolla | Fins a 2.000 caràcters; cada paraula, una sola vegada i amb una pantalla del menú | Administrador (AJ00-6) | Sí | — | 134 (ENC-153) |
+| VC-92 | 01 | `accounts.max_shortcuts`: dreceres que pot tenir cada compte a la pàgina d'inici de l'administració | — | Ajustos | 24 | 4 a 60 | Administrador (AJ01-23) | Sí | — | 134 (ENC-154) |
 
 **Fora d'aquesta llista.** Els valors de la spec 00 són a la [spec 00](../specs/00-base-comuna/spec.md) fins que la 00 tingui secció. Els rols i els permisos són dades editables per l'administrador ([059](decisions/059-rols-i-permisos-editables.md)): la configuració inicial és a l'[apèndix de rols i permisos](#rols-i-permisos-059-matriu), i qui canvia cada valor d'aquesta llista és un permís `settings.edit.<clau>` (RN-RP-17). La peça comuna d'ajustos (model, pantalla base, registre i data d'entrada en vigor) és de la 00 i és a la [055](#valors-configurables-055).
 
@@ -7558,6 +7559,7 @@ Per la RN-RP-23, l'administrador té «Sí» a 18 accions que no tenia: M9, M14,
 | C2 | Camps: document d'identitat, adreça i consentiments d'altres | — | Sí | — | — | — | — | Sí | — | — | El tresorer aprova sense veure'ls (D-04) |
 | AJ01-21 | Editar `members.detail_rows`: files de cada secció de la fitxa del soci (VC-80) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-123); també l'edita qui té «Sí» a AJ01 (els altres rols, cap d'inici) |
 | AJ01-22 | Editar `accounts.invite_new_users`: la invitació automàtica del compte a qui no és soci (VC-85) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-140); també l'edita qui té «Sí» a AJ01 (els altres rols, cap d'inici) |
+| AJ01-23 | Editar `accounts.max_shortcuts`: màxim de dreceres per compte a l'inici de l'administració (VC-92) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-154); també l'edita qui té «Sí» a AJ01 (els altres rols, cap d'inici) |
 
 ### 04 Tresoreria
 | # | Permís | Instr. | Secr. | RCS | RM | Tres. | DH | Admin. | Pres. | Junta | Canvi |

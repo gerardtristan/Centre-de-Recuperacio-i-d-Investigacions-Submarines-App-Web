@@ -2,7 +2,7 @@
 {% load i18n static icones %}
 {% block title %}{{ screen_title }} · C.R.I.S.{% endblock %}
 {% block cos_classe %}cos-ample{% endblock %}
-{% block estils %}<link rel="stylesheet" href="{% static 'css/solapas.css' %}"><link rel="stylesheet" href="{% static 'css/teletipo.css' %}">{% endblock %}
+{% block estils %}<link rel="stylesheet" href="{% static 'css/solapas.css' %}"><link rel="stylesheet" href="{% static 'css/teletipo.css' %}"><link rel="stylesheet" href="{% static 'css/inici.css' %}">{% endblock %}
 {% block content %}
   {# ENC-157 (design-system §6.40): els gestos són només CSS; res no envia res. #}
   <section class="en-construccio-bloc disposicio-pagina" aria-describedby="ec-comparacio">
@@ -44,6 +44,12 @@
               <p>{% translate "Aquesta és a sobre: la de sota s'ha enfonsat. Esc la tanca." %}</p>
             </details>
           </details>
+        {% elif recurs.codi == "archivo" %}
+          <div class="accions">
+            <button type="button" class="boto icona-viva-boto">{% include "core/_icona_viva.html" with nom="folder" %} {% translate "Carpeta" %}</button>
+            <button type="button" class="boto icona-viva-boto">{% include "core/_icona_viva.html" with nom="download" %} {% translate "Descàrrega" %}</button>
+          </div>
+          <p class="text-2">{% translate "Apunta-hi o posa-hi el focus. A l'inici, són les icones de les dreceres." %}</p>
         {% else %}
           <fieldset class="gest-llisca">
             <legend class="visualment-amagat">{% translate "Resultats d'exemple" %}</legend>

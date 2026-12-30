@@ -162,8 +162,8 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-150](../plans/millores-2026-12/lot-f.md#enc-150) | PILOT i DISSENY | Millora | Pestanya «Material» de l'activitat | l'ENC-148 | fet a les #1277, #1278 i #1281 |
 | [ENC-151](../plans/millores-2026-12/lot-f.md#enc-151) | PILOT i DISSENY | Millora | Costos i preus en bloc, i preu del material del club | l'ENC-150; encendre-ho, la P-1269 (junta) | fet, amb els càrrecs apagats: el preu i el càrrec, a les #1280 i #1282; el canvi en bloc, la pantalla i l'acceptació del participant, a les #1284 a #1287 |
 | [ENC-152](../plans/millores-2026-12/lot-f.md#enc-152) | DISSENY i PILOT | Millora | Les pantalles del grup Material | l'ENC-148 | fet a les #1276 i #1283 |
-| [ENC-153](../plans/millores-2026-12/lot-h.md#enc-153) | PILOT i DISSENY | Millora | Cerca global amb Ctrl+K | l'ENC-120 | (a) feta a la #1297, la #1298 i la #1299 |
-| [ENC-154](../plans/millores-2026-12/lot-h.md#enc-154) | DISSENY i PILOT | Millora | La pàgina d'inici | l'ENC-153 | — |
+| [ENC-153](../plans/millores-2026-12/lot-h.md#enc-153) | PILOT i DISSENY | Millora | Cerca global amb Ctrl+K | l'ENC-120 | (a) feta a la #1297, la #1298 i la #1299; (b) a la #1302 i la #1303; (c) a la #1307 |
+| [ENC-154](../plans/millores-2026-12/lot-h.md#enc-154) | DISSENY i PILOT | Millora | La pàgina d'inici | l'ENC-153 | feta a la #1304, la #1305 i la #1306 |
 | [ENC-155](../plans/millores-2026-12/lot-h.md#enc-155) | DISSENY i PILOT | Millora | Una barra de pestanyes per a tot | l'ENC-136 | — |
 | [ENC-156](../plans/millores-2026-12/lot-h.md#enc-156) | PILOT i DISSENY | Millora | Fixar, tancar-les totes, córrer i tirar enrere | l'ENC-155 | — |
 | [ENC-157](../plans/millores-2026-12/lot-i.md#enc-157) | DISSENY | Millora | Estructura i gest | — | en part a la #1149 i la #1164: Solapas, Trámite i Teletipo, acceptats (decisió 135); Retorno, a la #1194, acceptat pel propietari el 28/12/2026; Recoveco i Hojaldre, a la #1204, acceptats pel propietari el 28/12/2026 (decisió 137) |

@@ -31,7 +31,7 @@
   var triat = null;
 
   obrir.hidden = false;
-  if (/Mac|iPhone|iPad/.test(navigator.platform)) obrir.querySelector('[data-cerca-tecla]').textContent = '⌘ K';
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) document.querySelectorAll('[data-cerca-tecla]').forEach(function (t) { t.textContent = '⌘ K'; });
 
   function atura() {
     clearTimeout(temps);
@@ -118,9 +118,10 @@
     pintat();
   }
 
-  function obre() {
+  function obre(text) {
     if (caixa.open) { camp.select(); return; }
     buida();
+    camp.value = text || '';
     caixa.showModal(); // el navegador reté el focus i el torna en tancar
     camp.focus();
     busca();
@@ -128,7 +129,26 @@
 
   // L'avís de «tancada» pot arribar tard: si la finestra ja s'ha tornat a obrir, no es toca res
   caixa.addEventListener('close', function () { if (!caixa.open) buida(); });
-  obrir.addEventListener('click', obre);
+  obrir.addEventListener('click', function () { obre(); });
+
+  // El camp gran de l'inici (ENC-154): amb el cursor a dins si hi ha ratolí (al mòbil no, que obriria
+  // el teclat), i en escriure-hi el text passa a la finestra. Mai no en queda res al camp.
+  var inici = document.querySelector('[data-cerca-inici]');
+  if (inici) {
+    var entrada = inici.querySelector('input');
+    var passa = function (e) {
+      if (e.isComposing) return; // accents amb tecla morta: s'espera la lletra sencera
+      var text = entrada.value;
+      entrada.value = '';
+      obre(text);
+    };
+    inici.hidden = false;
+    entrada.addEventListener('input', passa);
+    entrada.addEventListener('compositionend', passa);
+    entrada.addEventListener('click', function () { obre(); });
+    entrada.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); obre(); } });
+    if (window.matchMedia('(pointer: fine)').matches) entrada.focus();
+  }
   caixa.querySelector('[data-cerca-tanca]').addEventListener('click', function () { caixa.close(); });
   caixa.addEventListener('click', function (e) { if (e.target === caixa) caixa.close(); }); // clic al fons
 

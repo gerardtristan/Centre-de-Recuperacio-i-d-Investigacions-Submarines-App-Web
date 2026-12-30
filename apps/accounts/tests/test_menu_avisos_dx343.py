@@ -105,9 +105,7 @@ def test_the_home_has_the_notices_card_but_no_second_button_for_them(login_as, m
     html = page(
         login_as(admin_with_notices(make_admin, unread=1), AREA_ADMIN), "administration:home"
     )
-    buttons = html[html.index("inici-admin-solts") :].split("</p>")[0]
-    assert reverse("administration:notices") not in buttons
-    assert reverse("administration:dashboard") in buttons
+    assert "inici-admin-solts" not in html  # ENC-154: l'Inici no repeteix el menú en botons
     assert "Veure tots els avisos" in html  # la targeta de l'Inici continua
 
 
