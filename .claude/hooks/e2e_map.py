@@ -415,6 +415,12 @@ MAP = {
         "templates/activities/my_activities.html",
         "templates/activities/certificate.html",
     ),
+    "test_activitats_guardades_enc167.py": (
+        "apps/activities/saved.py",
+        "apps/activities/views/saved.py",
+        "templates/activities/saved.html",
+        "templates/activities/_guarda.html",
+    ),
     "test_activitats_informes.py": (
         "apps/activities/views/reports.py",
         "apps/activities/reports.py",

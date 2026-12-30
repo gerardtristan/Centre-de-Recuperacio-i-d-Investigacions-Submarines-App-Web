@@ -44,6 +44,9 @@ fa classe** i les **activitats de què és responsable**.
   també el d'un comentari retirat (P-1372 B, decisió 141).
   En anonimitzar, el comentari i els fitxers es queden, perquè són del club; l'autor surt amb la
   referència, i el motiu d'haver-lo retirat (text lliure) es neutralitza, també al registre.
+- **Activitats guardades** (ENC-167; RN-M02-72): a l'exportació, el títol i quan la va guardar. En
+  anonimitzar, les files s'esborren. El resum de qui aprova l'esborrat no en diu res: ningú més no
+  ha de saber què s'ha guardat una persona.
 """
 
 from django.db.models import Count, Q
@@ -71,6 +74,7 @@ from .models import (
     PracticeAssessment,
     RefundProposal,
     ReinforcementRequest,
+    SavedActivity,
     Session,
 )
 
@@ -248,6 +252,12 @@ def export(person) -> dict:
             }
             for c in _comments(person)
         ],
+        "activitats_guardades": [
+            {"activitat": s.activity.title, "guardada_el": s.saved_at}
+            for s in SavedActivity.objects.filter(person=person)
+            .select_related("activity")
+            .order_by("saved_at", "pk")
+        ],
         "activitats_de_que_es_responsable": [
             {"activitat": a.title, "data_d_inici": a.starts_on, "estat": a.get_status_display()}
             for a in Activity.objects.filter(responsible=person)
@@ -375,6 +385,7 @@ def anonymise(person, *, by, request=None) -> None:
     # T-M02-43 (RN-M02-54): les fotos dels carnets s'esborren al moment. La 00 fa caducar els
     # fitxers (`ERASABLE_KINDS`) a la mateixa transacció i els esborra en confirmar-la.
     CertificationCardPhoto.objects.filter(certification__person=person).delete()
+    SavedActivity.objects.filter(person=person).delete()  # ENC-167
     # T-M02-16c, R18-08 i P-1138 B: els motius són text lliure. L'estat, el preu, qui i quan es
     # queden. La base de dades demana un motiu (cancel·lada, acceptada, no apte, rebutjada): un
     # text neutre.

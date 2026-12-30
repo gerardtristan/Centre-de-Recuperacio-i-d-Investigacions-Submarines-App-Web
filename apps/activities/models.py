@@ -1080,6 +1080,29 @@ class ActivityComment(models.Model):
         return _("Comentari %(number)s") % {"number": self.pk}
 
 
+class SavedActivity(models.Model):
+    """Una activitat que algú s'ha guardat (ENC-167; RN-M02-72). Només la veu qui l'ha guardada: cap
+    pantalla, recompte, exportació d'altri ni registre no diu qui ho ha fet."""
+
+    person = models.ForeignKey(
+        Person, on_delete=models.CASCADE, related_name="+", verbose_name=_("persona")
+    )
+    activity = models.ForeignKey(
+        Activity, on_delete=models.CASCADE, related_name="+", verbose_name=_("activitat")
+    )
+    saved_at = models.DateTimeField(_("guardada el"), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("activitat guardada")
+        verbose_name_plural = _("activitats guardades")
+        constraints = [
+            models.UniqueConstraint(fields=["person", "activity"], name="saved_activity_once")
+        ]
+
+    def __str__(self):
+        return _("Activitat guardada")
+
+
 class ActivityCommentFile(models.Model):
     """Fitxer d'un comentari (`core.files`, tipus `activity_file`), xifrat."""
 
