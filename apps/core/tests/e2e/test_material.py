@@ -147,6 +147,10 @@ def test_the_keeper_assigns_delivers_and_returns(page, live_server, transactiona
     review("material-participants")
     window = opens(page, "Club", "Jaquet", "Alumna")
     review("material-casella")
+    # A la finestra, el títol de sota no s'enganxa als botons de la targeta.
+    card = window.locator("section.targeta").last.bounding_box()
+    below = window.get_by_role("heading", name="Assigna'n una altra").bounding_box()
+    assert below["y"] - card["y"] - card["height"] >= 12, (card, below)
     window.get_by_role("button", name="Retorna i posa-la en revisió").click()
     expect(page.get_by_text("Retornat.")).to_be_visible()
     expect(page.get_by_role("table", name="Material de cada participant")).to_contain_text(
