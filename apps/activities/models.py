@@ -1018,6 +1018,12 @@ class ResearchDocument(models.Model):
         Activity, on_delete=models.PROTECT, null=True, blank=True,
         related_name="research_documents", verbose_name=_("sortida"),
     )  # fmt: skip
+    # ENC-180 (P-1332 B): el projecte d'un document del departament, opcional. El d'un adjunt és el
+    # de la seva sortida.
+    project = models.ForeignKey(
+        EnvironmentalProject, on_delete=models.PROTECT, null=True, blank=True,
+        related_name="research_documents", verbose_name=_("projecte"),
+    )  # fmt: skip
     # ENC-078 (P-1133 C): un adjunt retirat no surt a la llista ni es pot obrir; el fitxer es
     # conserva i qui l'ha retirat i per què és al registre d'activitat.
     withdrawn_at = models.DateTimeField(_("retirat el"), null=True, blank=True)

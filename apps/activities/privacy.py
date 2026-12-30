@@ -39,7 +39,9 @@ fa classe** i les **activitats de què és responsable**.
   l'autorització (quan i qui la va registrar) es queda, i els valors del registre passen a la
   referència (`audit_targets`).
 - **Comentaris al fil d'una activitat** (ENC-146): a l'exportació, l'activitat, la data i quants
-  fitxers porta, sense el text: l'escriu l'administració i pot parlar d'altres persones (P-1335).
+  fitxers porta, i que el text s'ha de revisar: pot parlar d'altres persones. El text és a les notes
+  (`admin_notes`) i només surt si qui atén la sol·licitud l'ha revisat (P-1335 C, decisió 140). El
+  d'un comentari retirat no surt ni es revisa: ningú no el pot tornar a obrir (P-1372).
   En anonimitzar, el comentari i els fitxers es queden, perquè són del club; l'autor surt amb la
   referència, i el motiu d'haver-lo retirat (text lliure) es neutralitza, també al registre.
 """
@@ -50,6 +52,7 @@ from django.utils.translation import ngettext
 
 from apps.core import audit, business_settings
 from apps.core.models import AuditEntry
+from apps.core.privacy import note
 
 from . import environment_photos, public, states
 from .attendance import day_of
@@ -78,6 +81,25 @@ PHOTO_PERSON_REMOVED = "activities.environment_photo.person_removed"
 
 def _certifications(person):
     return DiverCertification.objects.filter(person=person).select_related("level", "speciality")
+
+
+def _comments(person):
+    """Els que ha escrit la persona, i cap altre."""
+    rows = ActivityComment.objects.filter(author__person=person).select_related("activity")
+    return rows.annotate(file_count=Count("files")).order_by("created_at", "pk")
+
+
+def admin_notes(person) -> list[dict]:
+    """El text dels seus comentaris, per a l'exportació amb les notes revisades (`core.privacy`)."""
+    return [
+        note(
+            f"activities.comment.{c.pk}",
+            _("Comentari seu a l'activitat «%(title)s»") % {"title": c.activity.title},
+            c.created_at,
+            c.text,
+        )
+        for c in _comments(person).filter(withdrawn_at=None)
+    ]
 
 
 def export(person) -> dict:
@@ -205,19 +227,22 @@ def export(person) -> dict:
             .select_related("result__activity")
             .order_by("uploaded_at", "pk")
         ],  # fmt: skip
-        # ENC-146 (P-1335)
+        # ENC-146 i ENC-180 (P-1335 C): el text, només a les notes revisades (`admin_notes`).
         "comentaris_a_les_activitats": [
             {
                 "activitat": c.activity.title,
                 "publicat_el": c.created_at,
                 "fitxers": c.file_count,
                 "retirat_el": c.withdrawn_at,
+                "text": _("Retirat: el text no s'inclou.")
+                if c.withdrawn_at
+                else _(
+                    "S'ha de revisar abans de donar-te'l, perquè pot parlar d'altres persones. Si "
+                    "ja s'ha revisat, és a les notes d'aquest fitxer; si no, demana'l al club."
+                ),
             }
-            for c in ActivityComment.objects.filter(author__person=person)
-            .select_related("activity")
-            .annotate(file_count=Count("files"))
-            .order_by("created_at", "pk")
-        ],  # fmt: skip
+            for c in _comments(person)
+        ],
         "activitats_de_que_es_responsable": [
             {"activitat": a.title, "data_d_inici": a.starts_on, "estat": a.get_status_display()}
             for a in Activity.objects.filter(responsible=person)

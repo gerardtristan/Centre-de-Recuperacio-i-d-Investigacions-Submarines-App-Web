@@ -34,6 +34,7 @@
       {% if form %}
         <form class="formulari" method="post" novalidate>
           {% csrf_token %}
+          <input type="hidden" name="versio" value="{{ form.version }}">{# P-1346: si algú ha desat mentrestant, no es desa i a «Resultats» hi ha el que hi ha ara #}
           <h2>{% if result %}{% translate "Corregeix els resultats" %}{% else %}{% translate "Registra els resultats" %}{% endif %}</h2>
           {% include "_errata.html" %}
           <div class="targeta formulari">
