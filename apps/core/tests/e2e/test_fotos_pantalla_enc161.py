@@ -117,6 +117,12 @@ def test_a_photo_is_dropped_replaced_and_cropped_without_leaving_the_page(
     with page.expect_response(lambda r: "bloc=" in r.url):  # mentre es tria, el panell és inert
         page.locator("[data-editor-blocs] a", has_text="Imatge").press("Enter")
     expect(page.get_by_role("button", name="Puja una foto nova")).to_be_visible()
+    tile = page.locator(".fototeca-foto").first  # el nom va sota la foto, no al costat
+    name, image_box = (
+        tile.locator(c).bounding_box() for c in (".fototeca-nom", ".fototeca-imatge")
+    )
+    assert name["y"] >= image_box["y"] + image_box["height"]
+    review("fotos-panell")
     page.get_by_role("button", name="Retalla i centra la foto").press("Enter")
     expect(crop).to_be_visible()
     expect(crop.get_by_label("Amplada")).to_have_value("50")

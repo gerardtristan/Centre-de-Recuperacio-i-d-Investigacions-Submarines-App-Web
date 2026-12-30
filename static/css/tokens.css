@@ -815,7 +815,7 @@ summary { min-height: var(--tactil-minim); }
 }
 .camp .ajuda { font-size: var(--t-s); color: var(--c-text-2); margin: 0; }
 /* Un RadioSelect dins de `.camp` (la llista que fa Django), com la `casella` de «Com pago la quota». */
-.camp label:not(.casella):has(> :is(input[type="radio"], input[type="checkbox"])) {
+.camp label:not(.casella, .fototeca-foto):has(> :is(input[type="radio"], input[type="checkbox"])) {
   display: flex; gap: var(--e-2); align-items: center; min-height: var(--tactil); font-weight: var(--p-normal);
 }
 .camp label:not(.casella) > :is(input[type="radio"], input[type="checkbox"]):not(.visualment-amagat) {
