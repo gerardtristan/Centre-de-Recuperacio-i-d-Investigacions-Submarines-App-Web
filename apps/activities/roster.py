@@ -2,7 +2,8 @@
 tenen menys dels que calen, P-1383) i qui les podria donar. Mirar-lo o proposar no desa res.
 
 - **Qui pot donar una sessió** (`Roster.blocks`): compleix la RN-M02-26 aquell dia, també si l'ajust
-  VC-46 només avisa; té, verificada, la titulació que demana la fitxa del curs, si en demana cap
+  VC-46 només avisa; té, verificada o d'un curs del club, la titulació que demana la fitxa del
+  curs, si en demana cap
   (P-1384; la mateixa comparació que la RN-M02-27); ha dit que pot (`availability.state`: «no ho ha
   dit» no val); no en té cap altra a la mateixa hora; i respecta el descans (VC-95) i el màxim de la
   setmana (VC-96).
@@ -216,7 +217,7 @@ def explained(rule, names, level=None) -> dict:
         ),
         CANNOT: (_("Han dit que no poden"), _("Canvia la sessió de dia o d'hora.")),
         LEVEL: (
-            _("No consta, verificada, la titulació d'instructor que demana el curs"),
+            _("No els consta la titulació d'instructor que demana el curs, verificada o del club"),
             _(
                 "Cal «%(level)s» o un nivell més alt: carrega'ls o verifica'ls la titulació, o "
                 "canvia la que demana la fitxa del curs."

@@ -60,8 +60,8 @@ class TrainingCatalogueEntry(models.Model):
     instructor_level = models.ForeignKey(
         "CertificationLevel", on_delete=models.PROTECT, null=True, blank=True,
         related_name="+", verbose_name=_("titulació d'instructor que demana"),
-        help_text=_("El quadrant només proposa qui té aquest nivell o un de més alt, verificat. "
-                    "Buit: no es comprova."),
+        help_text=_("El quadrant només proposa qui té aquest nivell o un de més alt, verificat o "
+                    "d'un curs del club. Buit: no es comprova."),
     )  # fmt: skip
     requirements = models.TextField(_("altres requisits (nota)"), blank=True)
     default_places = models.PositiveSmallIntegerField(_("places per defecte"))

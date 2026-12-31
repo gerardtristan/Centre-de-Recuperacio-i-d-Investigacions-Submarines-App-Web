@@ -142,6 +142,8 @@ def test_the_activity_and_the_roster_say_the_same(staff, manager, sea):
     assert "Hi ha sessions on falten instructors." in detail and "Falta 1 instructor<" in detail
     week = main_of(staff.get(URL).content.decode())
     assert "Falten instructors a 1 sessió" in week and "Falta 1 instructor<" in week
+    # Ja té en Jordi: el calendari només el deixaria canviar, i a la fitxa se n'hi afegeix un altre
+    assert f'href="{url}#sessio-{sea.pk}"' in week and f'id="sessio-{sea.pk}" open' in detail
     sessions.set_instructors(sea, _people("Jordi", "Laia"), by=manager)
     assert "alten instructors" not in main_of(staff.get(url).content.decode())
     assert "tenen els instructors que calen" in main_of(staff.get(URL).content.decode())
@@ -212,7 +214,7 @@ def test_the_screen_names_the_rule_and_what_would_fix_it(staff, manager, one):
     ready("Laia")
     _ask_level(manager, one)
     page = main_of(staff.get(PROPOSE).content.decode())
-    assert "la titulació d&#x27;instructor que demana el curs:</strong> Laia Prova." in page
+    assert "que demana el curs, verificada o del club:</strong> Laia Prova." in page
     assert "Cal «Nivell inventat 20» o un nivell més alt" in page
 
 

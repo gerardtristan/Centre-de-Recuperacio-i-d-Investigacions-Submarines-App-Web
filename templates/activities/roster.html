@@ -50,7 +50,7 @@
   </div>
   {% if falten %}
     <section aria-labelledby="falten-titol">
-      <h2 id="falten-titol">{% blocktranslate count n=falten|length %}En falta {{ n }} per cobrir{% plural %}En falten {{ n }} per cobrir{% endblocktranslate %}</h2>
+      <h2 id="falten-titol">{% blocktranslate count n=falten|length %}{{ n }} sessió per cobrir{% plural %}{{ n }} sessions per cobrir{% endblocktranslate %}</h2>
       <p>{% translate "És la millor proposta que s'ha trobat amb el que ha dit cadascú." %}</p>
       {% for s in falten %}
         <article class="targeta reten-motiu">
@@ -60,7 +60,7 @@
             {% for r in s.regles %}<li><strong>{{ r.norma }}:</strong> {{ r.qui }}. {{ r.arregla }}</li>
             {% empty %}<li>{% translate "No hi ha cap instructor més. Dona aquest rol a algú." %}</li>{% endfor %}
           </ul>
-          <a class="boto boto-petit" href="{{ s.url }}">{% translate "Obre el dia al calendari" %}<span class="visualment-amagat">: {{ s.titol }}</span></a>
+          <a class="boto boto-petit" href="{{ s.url }}">{% if s.te_algu %}{% translate "Afegeix-hi un instructor" %}{% else %}{% translate "Obre el dia al calendari" %}{% endif %}<span class="visualment-amagat">: {{ s.titol }}</span></a>
         </article>
       {% endfor %}
     </section>

@@ -1170,7 +1170,7 @@ Del recurs Retén (el zip encara no hi és: s'ha fet a partir del dibuix `i_quad
 - **Peça:** `static/css/reten.css` i `activities/roster.html`: `reten` (targeta que es desplaça de costat), `reten-graella` (files per instructor i «Falta algú» a dalt; els noms, fixos), `reten-sessio` (`es-proposada`, amb vora discontínua i la paraula «Proposada»; `es-falta`, en vermell), `reten-cannot` / `reten-unsaid` (ratllat, sempre amb el text del que ha dit) i `reten-motiu` (la regla que ho impedeix i què ho arreglaria).
 - **Estats:** buit (totes les sessions tenen els instructors que calen: ho diu i no hi ha «Proposa»; cap instructor: ho diu a la graella); carregant (és una pàgina sencera); error (si alguna cosa ha canviat, no es desa res i ho diu a dalt). Amb el moviment reduït, tot surt alhora.
 - **Sense desar:** «Proposa» és un GET; només «Confirma i avisa» (a dalt i al panell de §6.44, el mateix formulari) escriu, i el servidor ho torna a comprovar tot.
-- **Quants en falten i el nivell (decisió 142):** una targeta per lloc que falta, amb «Falta 1 instructor» o «instructor 2 de 3», i, si el curs demana una titulació d'instructor, el motiu diu quina.
+- **Quants en falten i el nivell (decisió 142):** a «Falta algú», una targeta per sessió amb «Falten 2 instructors»; a «Sessions per repartir», una fila per lloc («instructor 2 de 3»). Si la sessió ja té algú, l'enllaç porta a la fitxa, on se n'hi afegeix un altre. I, si el curs demana una titulació d'instructor, el motiu diu quina.
 - **Del dibuix no s'hi fa:** «Demana-li a l'Oriol» (no hi ha cap acció per demanar-ho).
 
 ### 6.63 Dues pantalles de costat (ENC-175, decisió 134)

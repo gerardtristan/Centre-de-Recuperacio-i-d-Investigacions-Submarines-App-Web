@@ -216,6 +216,7 @@ def add_session(
             "kind": session.kind,
             "starts_at": session.starts_at.isoformat(),
             "place": place.pk,
+            "instructors_needed": session.instructors_needed,
             "instructors": sorted(p.pk for p in people),
         },
         request=request,

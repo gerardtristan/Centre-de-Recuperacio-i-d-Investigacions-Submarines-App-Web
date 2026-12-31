@@ -59,7 +59,12 @@ def _gap(week, session, done) -> dict:
     level = roster.level_asked(session)
     rules = [roster.explained(rule, names, level) for rule, names in week.why(session, done)]
     text = ngettext("Falta %(n)s instructor", "Falten %(n)s instructors", left) % {"n": left}
-    return _lesson(session) | {"falten": left, "text": text, "regles": rules}
+    gap = _lesson(session) | {"falten": left, "text": text, "regles": rules}
+    if session.instructors.all():
+        # Al dia del calendari només hi ha «Canvia qui la dona», que substitueix qui ja hi ha
+        detail = reverse("administration:activity_detail", args=[session.activity_id])
+        gap |= {"url": f"{detail}#sessio-{session.pk}", "te_algu": True}
+    return gap
 
 
 def _rows(week, done) -> list[dict]:

@@ -127,7 +127,7 @@
   <section aria-labelledby="sessions-titol">
     <h2 id="sessions-titol">{% translate "Sessions" %}</h2>
     {% if missing_sessions %}<div class="avis avis-error" role="status"><strong>{% translate "Aquest curs no es pot publicar: encara no té cap sessió." %}</strong> {% translate "Afegeix-n'hi almenys una, amb instructor. Pots desar el curs com a esborrany mentrestant." %}</div>
-    {% elif blocks_publish %}<div class="avis avis-error" role="status"><strong>{% translate "Aquest curs no es pot publicar: hi ha sessions sense instructor." %}</strong> {% translate "Cada sessió en necessita un. Pots desar el curs com a esborrany mentrestant." %}{% if first_unassigned %} <a href="#sessio-{{ first_unassigned }}">{% translate "Afegeix un instructor" %}</a>{% endif %}</div>
+    {% elif blocks_publish %}<div class="avis avis-error" role="status"><strong>{% translate "Aquest curs no es pot publicar: hi ha sessions sense instructor." %}</strong> {% translate "Per publicar-lo, cada sessió n'ha de tenir almenys un. Pots desar el curs com a esborrany mentrestant." %}{% if first_unassigned %} <a href="#sessio-{{ first_unassigned }}">{% translate "Afegeix un instructor" %}</a>{% endif %}</div>
     {% elif missing_instructors %}<div class="avis avis-avis" role="status"><strong>{% translate "Hi ha sessions on falten instructors." %}</strong> {% translate "Posa'ls-hi abans que es facin." %}</div>{% endif %}
     {% if session_rows %}
       <table class="taula">
@@ -164,7 +164,7 @@
         </tbody>
       </table>
       {% for row in session_rows %}{% if row.form %}
-        <details id="sessio-{{ row.session.pk }}"{% if row.form.errors or row.unassigned %} open{% endif %}>
+        <details id="sessio-{{ row.session.pk }}"{% if row.form.errors or row.unassigned or row.missing_instructors %} open{% endif %}>
           <summary>{% blocktranslate with kind=row.session.get_kind_display when=row.session.starts_at|date:"d/m/Y H:i" %}Canvia la sessió: {{ kind }}, {{ when }}{% endblocktranslate %}</summary>
           <form class="formulari" method="post" novalidate>
             {% csrf_token %}

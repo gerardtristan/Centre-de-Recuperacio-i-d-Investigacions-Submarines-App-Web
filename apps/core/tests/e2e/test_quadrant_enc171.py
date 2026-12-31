@@ -36,7 +36,7 @@ def test_the_week_roster(page, live_server, transactional_db, review):
     expect(page.get_by_role("heading", name="Falten instructors a 3 sessions")).to_be_visible()
     review("quadrant")
     page.get_by_role("link", name="Proposa").click()
-    expect(page.get_by_role("heading", name="En falta 1 per cobrir")).to_be_visible()
+    expect(page.get_by_role("heading", name="1 sessió per cobrir")).to_be_visible()
     expect(page.get_by_text("No han dit si poden:")).to_be_visible()
     review("quadrant-proposta")
     assert not teachers(first) | teachers(second) | teachers(third)
@@ -90,6 +90,10 @@ def test_the_roster_covers_only_who_is_missing(page, live_server, transactional_
     expect(page.locator(".reten-motiu")).to_contain_text("Oriol Prova. Cal «Nivell inventat")
     expect(page.get_by_text("Les persones inscrites, no.")).to_be_visible()
     review("quadrant-quants-falten")
+    page.get_by_role("link", name="Afegeix-hi un instructor").click()  # i no el canvia per en Jordi
+    expect(page.locator(f"#sessio-{session.pk}")).to_be_in_viewport()
+    expect(page.locator(f"#id_sessio-{session.pk}-instructors_needed")).to_be_visible()
+    page.go_back()
     page.get_by_role("button", name="Confirma i avisa").first.click()
     expect(page.get_by_text("Fet: s'han posat instructors a 1 sessió.")).to_be_visible()
     assert teachers(session) == {"Jordi", "Laia"}
