@@ -1,6 +1,6 @@
 # C. Activitats, llicències i material
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` d94dbc48 (31/12/2026). Mòduls: 02 Activitats (cursos i sortides), 06 Llicències i 03 Material. Apps: `activities`, `licences`, `equipment`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` ac1fb68c (31/12/2026). Mòduls: 02 Activitats (cursos i sortides), 06 Llicències i 03 Material. Apps: `activities`, `licences`, `equipment`.
 
 Des de la #1237, el menú té dos grups: **Cursos** (Cursos, Catàleg de cursos, Passar llista, Reforços, Homologacions i Importació de titulacions) i **Activitats** (Activitats, Calendari, Medi ambient, Llocs, Sol·licituds de baixa i Informes).
 
@@ -13,14 +13,14 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Responsables d'activitats (AC6, veure i editar).
 - **On:** Cursos → Catàleg de cursos (`/gestio/activitats/cataleg/`, fitxa nova `/gestio/activitats/cataleg/nova/`, fitxa `/gestio/activitats/cataleg/<id>/`)
-- **Entra i surt:** nom, tipus (curs o especialitat), requisits per defecte (nivell mínim, especialitats, edat, llicència, mode de requisits), preu de reforç; surt la fitxa, que es fa servir en crear un curs. Si no es tria cap mode de requisits, val l'ajust general, i des de la #1018 (ENC-049) l'opció ho diu: «El de l'ajust general (Avís)». Res no s'esborra: s'activa o es desactiva. Des de la #1003 (ENC-047) s'hi tria també el «Nivell oficial que es tramita»: quan s'emet el certificat d'un apte (C-41), s'obre la tramitació de primera estrella (C-47), també als cursos ja creats de la fitxa; amb «Cap», no es tramita res. Només s'hi trien nivells actius de l'agència de destinació; el que la fitxa ja tenia s'hi queda encara que es desactivi. D'inici no hi ha cap nivell: primer s'han de crear a C-03 amb aquella agència. Quins cursos en porten [A verificar: responsable de cursos i sortides].
+- **Entra i surt:** nom, tipus (curs o especialitat), requisits per defecte (nivell mínim, especialitats, edat, llicència, mode de requisits), preu de reforç; surt la fitxa, que es fa servir en crear un curs. Si no es tria cap mode de requisits, val l'ajust general, i des de la #1018 (ENC-049) l'opció ho diu: «El de l'ajust general (Avís)». Res no s'esborra: s'activa o es desactiva. Des de la #1003 (ENC-047) s'hi tria també el «Nivell oficial que es tramita»: quan s'emet el certificat d'un apte (C-41), s'obre la tramitació de primera estrella (C-47), també als cursos ja creats de la fitxa; amb «Cap», no es tramita res. Només s'hi trien nivells actius de l'agència de destinació; el que la fitxa ja tenia s'hi queda encara que es desactivi. D'inici no hi ha cap nivell: primer s'han de crear a C-03 amb aquella agència. Des de la #1361 (P-1384 = B, decisió 142), la fitxa pot dir també la «titulació d'instructor que demana»: neix buida a totes i, buida, no es comprova res. Només la mira el quadrant (C-112). Quins cursos porten nivell oficial [A verificar: responsable de cursos i sortides].
 - **Estats:** fitxa activa ↔ desactivada.
 - **Ajustos i interruptors:** `activities.default_requirements_mode` (mode de requisits general, «avís» d'inici; la pantalla en mostra el valor i l'enllaç a l'ajust); `activities.homologation_target_agency` (FECDAS: de quina agència són els nivells oficials).
 - **Avisos i correus:** —
 - **Registre d'activitat:** `activities.catalogue.entry_created`, `activities.catalogue.entry_updated`, `activities.catalogue.active_changed`.
 - **Estat:** funciona.
 - **Depèn de:** C-03 (nivells i agències); A-92 («Afegeix-ne un de nou»: nivell i departament).
-- **Alimenta:** C-02; C-09; C-24 (requisits copiats); C-39 (preu de reforç); C-41; C-47 (nivell oficial); C-80.
+- **Alimenta:** C-02; C-09; C-24 (requisits copiats); C-39 (preu de reforç); C-41; C-47 (nivell oficial); C-80; C-112 (la titulació d'instructor).
 
 <a id="c-02"></a>
 ### C-02 · Preus de les fitxes del catàleg (i «inclou la primera llicència»)
@@ -155,21 +155,21 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Responsables d'activitats (AC7, veure i editar).
 - **On:** Cursos o Activitats → fitxa (`/gestio/activitats/<id>/`)
-- **Entra i surt:** sessió (teoria, piscina o mar; data, hora, lloc actiu, instructors), canviar-la o cancel·lar-la amb motiu; blocs del programa d'una sortida (hora, activitat, funció de qui se n'encarrega, lloc). Els instructors han de ser soci actiu amb llicència tècnica vigent el dia (un soci impagat no compta com a actiu, #904). Des de la #1096 (ENC-095), en canviar el dia d'una sessió, les seves peces de material la segueixen, com a C-10, des de la #1110 també els lloguers i, des de la #1126, el material propi. Cancel·lar una sessió deixa lliure el material que tenia previst i no se n'hi pot assignar de nou (C-91; #1110, P-1255 = A). La data d'una sessió té el mateix calendari i l'avís de dia festiu o tancat que C-09 (#1191 i #1192). Des de la #1329 (ENC-171), les sessions sense instructor també es poden omplir totes alhora des del quadrant de la setmana (C-112).
+- **Entra i surt:** sessió (teoria, piscina o mar; data, hora, lloc actiu, quants instructors calen i quins), canviar-la o cancel·lar-la amb motiu; blocs del programa d'una sortida (hora, activitat, funció de qui se n'encarrega, lloc). Els instructors han de ser soci actiu amb llicència tècnica vigent el dia (un soci impagat no compta com a actiu, #904). Des de la #1096 (ENC-095), en canviar el dia d'una sessió, les seves peces de material la segueixen, com a C-10, des de la #1110 també els lloguers i, des de la #1126, el material propi. Cancel·lar una sessió deixa lliure el material que tenia previst i no se n'hi pot assignar de nou (C-91; #1110, P-1255 = A). La data d'una sessió té el mateix calendari i l'avís de dia festiu o tancat que C-09 (#1191 i #1192). Des de la #1361 (P-1383 = B, decisió 142), cada sessió diu quants instructors calen, d'1 a 99; d'inici 1, també a les que ja hi havia. Si en falten, la fitxa diu «Falta 1 instructor» o «Falten 2 instructors». Per publicar un curs n'hi continua havent prou amb un per sessió. Des de la #1329 (ENC-171), els que falten també es poden posar tots alhora des del quadrant de la setmana (C-112).
 - **Estats:** sessió viva → cancel·lada.
 - **Ajustos i interruptors:** `activities.instructor_requirements_mode` («bloqueig» d'inici: qui no compleix no s'assigna; amb «avís», s'assigna marcat).
-- **Avisos i correus:** `canvi-programa` als inscrits amb plaça quan s'afegeix, canvia o es cancel·la una sessió i, des de la #1082 (ENC-083), quan canvia el programa del dia. Un correu per desat; en un esborrany, cap. Qui és a la llista d'espera no en rep.
+- **Avisos i correus:** `canvi-programa` als inscrits amb plaça quan s'afegeix, canvia o es cancel·la una sessió i, des de la #1082 (ENC-083), quan canvia el programa del dia. Un correu per desat; en un esborrany, cap. Canviar quins instructors té o quants en calen no avisa els inscrits. Qui és a la llista d'espera no en rep.
 - **Registre d'activitat:** `activities.session.added`, `activities.session.updated`, `activities.session.cancelled`, `activities.session.instructors_changed`, `activities.programme.changed`.
 - **Estat:** funciona.
 - **Depèn de:** C-04; C-77; A (Soci actiu; un impagat no compta, A-70); A (Comptes d'administrador i rols, rol d'instructor); F-18 (text dels correus); C-09; C-19; C-08; A-92 («Afegeix-ne un de nou»: lloc); A-91 (l'avís d'un dia festiu o tancat); C-99 (les sessions d'una sèrie); C-103 (l'instructor canviat des del calendari); C-104 (les sessions mogudes des del calendari); C-112 (els instructors confirmats al quadrant).
-- **Alimenta:** C-82 (els dies del material); C-91 (cancel·lar-la allibera el material previst); C-12 (publicar demana sessions, si és un curs, i instructors); C-15 (els dies); C-35; C-36; C-42; C-58; A (Elements sense responsable); A-89 (l'avís a la safata de l'alumne); C-39; C-102 (el calendari); C-111 (les sessions assignades); C-112 (les que no tenen instructor).
+- **Alimenta:** C-82 (els dies del material); C-91 (cancel·lar-la allibera el material previst); C-12 (publicar demana sessions, si és un curs, i instructors); C-15 (els dies); C-35; C-36; C-42; C-58; A (Elements sense responsable); A-89 (l'avís a la safata de l'alumne); C-39; C-102 (el calendari); C-111 (les sessions assignades); C-112 (les sessions on falten instructors).
 
 <a id="c-99"></a>
 ### C-99 · Sessions que es repeteixen
 
 - **Qui:** Responsables d'activitats (AC7, veure i editar), com per afegir una sessió.
 - **On:** des de la #1197 (ENC-170): Cursos o Activitats → fitxa → «Afegeix sessions que es repeteixen» (`/gestio/activitats/<id>/sessions/serie/`). Només mentre l'activitat es pot editar.
-- **Entra i surt:** dia de la setmana, a partir de quin dia, quantes sessions (d'1 a 52) i l'hora de començar i d'acabar → les dates proposades, que se salten els dies festius i tancats del calendari del club (A-91) i diuen quins i per què. Cada data es pot canviar o treure; la classe, el lloc i els instructors són els mateixos per a totes. Es desen totes o cap, amb les regles de C-11. Si ja hi són totes iguals, no se'n repeteix cap; si n'hi ha alguna, ho diu i no en desa cap. Una data fora de les de l'activitat surt amb un avís, però es pot desar (P-1278, opció per defecte). Després són sessions com les altres: un festiu nou no en mou cap.
+- **Entra i surt:** dia de la setmana, a partir de quin dia, quantes sessions (d'1 a 52) i l'hora de començar i d'acabar → les dates proposades, que se salten els dies festius i tancats del calendari del club (A-91) i diuen quins i per què. Cada data es pot canviar o treure; la classe, el lloc, quants instructors calen (#1361) i quins són els mateixos per a totes. Es desen totes o cap, amb les regles de C-11. Si ja hi són totes iguals, no se'n repeteix cap; si n'hi ha alguna, ho diu i no en desa cap. Una data fora de les de l'activitat surt amb un avís, però es pot desar (P-1278, opció per defecte). Després són sessions com les altres: un festiu nou no en mou cap.
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** `canvi-programa` als inscrits amb plaça: un sol correu per tota la sèrie; en un esborrany, cap.
@@ -183,14 +183,14 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Responsables d'activitats (AC7, veure i editar).
 - **On:** Cursos o Activitats → fitxa → botons d'estat (`/gestio/activitats/<id>/`)
-- **Entra i surt:** l'acció; per reobrir, una data límit nova opcional. Publicar demana data límit futura, llocs actius i (curs) alguna sessió i totes amb instructor. Des de la #1059 (ENC-074, P-1116 = B), un curs sense cap sessió no es pot publicar, i la fitxa ho diu. Des de la #1249 (ENC-142), una activitat d'un tipus sense inscripció es publica sense data límit i no té el pas de tancar ni reobrir inscripcions. Des de la #1339, la data per reobrir té el calendari del club (A-91). Des de la #1313 (P-1397 = B, decisió 141), en tancar inscripcions es torna a mirar el marge previst (D-12).
+- **Entra i surt:** l'acció; per reobrir, una data límit nova opcional. Publicar demana data límit futura, llocs actius i (curs) alguna sessió i totes amb instructor. Des de la #1059 (ENC-074, P-1116 = B), un curs sense cap sessió no es pot publicar, i la fitxa ho diu. Des de la #1249 (ENC-142), una activitat d'un tipus sense inscripció es publica sense data límit i no té el pas de tancar ni reobrir inscripcions. Des de la #1339, la data per reobrir té el calendari del club (A-91). Des de la #1313 (P-1397 = B, decisió 141), en tancar inscripcions es torna a mirar el marge previst (D-12). Des de la #1362, si es tanquen sense cap inscrit i l'activitat té costos, l'avís diu això. Si l'avís no es pot posar a la cua, les inscripcions no es tanquen ([MAN-89](../mancances.md#millora)).
 - **Estats:** esborrany → oberta; oberta → tancada a inscripcions; tancada → oberta (reobrir); oberta, tancada o en curs → finalitzada. Omplir les places no tanca: s'entra a la llista d'espera.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** `activities.activity.status_changed`.
 - **Estat:** funciona.
 - **Depèn de:** C-09; C-11; C-99 (les sessions d'una sèrie); A-91 (l'avís d'un dia festiu o tancat).
-- **Alimenta:** C-20; C-21; C-17; C-27 (amb les inscripcions tancades no s'ofereix cap plaça); D (Tancament d'activitat); C-18; C-51; D-12 (l'avís de marge baix, en tancar inscripcions).
+- **Alimenta:** C-20; C-21; C-17; C-27 (amb les inscripcions tancades no s'ofereix cap plaça); D (Tancament d'activitat); C-18; C-51; D-12 (l'avís de marge baix o de tancada sense inscrits).
 
 <a id="c-13"></a>
 ### C-13 · Cancel·lar una activitat
@@ -211,7 +211,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Responsables d'activitats (AC7, veure i editar).
 - **On:** Cursos o Activitats → fitxa → «Duplica» amb la data d'inici nova (`/gestio/activitats/<id>/`); des de la #1150 (ENC-125), també a la fila del llistat, en una finestra. En acabar, obre l'esborrany nou
-- **Entra i surt:** data d'inici; surt una còpia en esborrany amb dates desplaçades, preus, requisits, programa, sessions i instructors (sense els que ja no poden fer classe ni els llocs desactivats), i el material de l'original (C-80). El cost de material previst no es copia: surt sol (C-15). Des de la #1109, la còpia d'una sortida d'un projecte ja acabat surt sense projecte, i un avís ho diu (P-1260 = A, provisional). Des de la #1261 (ENC-164), copia les dades pròpies de la fitxa que encara es demanen (C-106); les dels resultats, no. Des de la #1339, la data nova té el calendari del club, i s'avisa si l'activitat o alguna sessió de la còpia cau en un dia festiu o tancat (A-91).
+- **Entra i surt:** data d'inici; surt una còpia en esborrany amb dates desplaçades, preus, requisits, programa, sessions (des de la #1361, amb quants instructors calen) i instructors (sense els que ja no poden fer classe ni els llocs desactivats), i el material de l'original (C-80). El cost de material previst no es copia: surt sol (C-15). Des de la #1109, la còpia d'una sortida d'un projecte ja acabat surt sense projecte, i un avís ho diu (P-1260 = A, provisional). Des de la #1261 (ENC-164), copia les dades pròpies de la fitxa que encara es demanen (C-106); les dels resultats, no. Des de la #1339, la data nova té el calendari del club, i s'avisa si l'activitat o alguna sessió de la còpia cau en un dia festiu o tancat (A-91).
 - **Estats:** còpia en «esborrany».
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** des de la #1087 (ENC-087), `avis-canvi-diners` al Tresorer i a la Junta, i l'avís a la safata, si la còpia porta un preu diferent de l'estàndard (F-15).
@@ -267,14 +267,14 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** El sistema (tasca cada 10 minuts, `activities.advance_by_clock`).
 - **On:** —
-- **Entra i surt:** tanca les inscripcions de les activitats que han arribat a la data límit i posa «en curs» els cursos que han començat. Una activitat sense inscripció no es tanca sola (#1249). Des de la #1313, en tancar-les també es mira el marge previst (D-12).
+- **Entra i surt:** tanca les inscripcions de les activitats que han arribat a la data límit i posa «en curs» els cursos que han començat. Una activitat sense inscripció no es tanca sola (#1249). Des de la #1313, en tancar-les també es mira el marge previst i, des de la #1362, si no hi ha cap inscrit (D-12). Si aquell avís no es pot posar a la cua, l'activitat no es tanca i les que venen darrere esperen la passada següent ([MAN-89](../mancances.md#millora)); mentrestant ningú no s'hi pot apuntar, perquè la data límit ja ha passat.
 - **Estats:** oberta → tancada a inscripcions; tancada → en curs.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** `activities.activity.status_changed` (actor «sistema»).
 - **Estat:** funciona.
 - **Depèn de:** C-12.
-- **Alimenta:** C-21; C-27; D-12 (l'avís de marge baix).
+- **Alimenta:** C-21; C-27; D-12 (l'avís de marge baix o de tancada sense inscrits).
 
 <a id="c-102"></a>
 ### C-102 · Calendari de l'administració: setmana, dia i quatre setmanes
@@ -323,7 +323,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** El sistema (tasca cada 10 minuts, `activities.release_former_instructors`, i a l'acte quan l'administrador retira el rol d'instructor).
 - **On:** —
-- **Entra i surt:** treu de les sessions futures la persona que ha perdut el rol, té el compte desactivat o és anonimitzada; la sessió surt «sense instructor».
+- **Entra i surt:** treu de les sessions futures la persona que ha perdut el rol, té el compte desactivat o és anonimitzada; la sessió surt amb «Falta 1 instructor» si es queda amb menys dels que calen (C-11).
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
@@ -361,17 +361,17 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Alimenta:** C-112; C-60 (surt a les dades de la persona i s'esborra amb ella); A-89 (l'avís).
 
 <a id="c-112"></a>
-### C-112 · Quadrant de la setmana: proposar qui dona les sessions sense instructor
+### C-112 · Quadrant de la setmana: proposar qui dona les sessions on falten instructors
 
 - **Qui:** Responsables d'activitats (AC7, veure i editar).
-- **On:** Activitats → Quadrant (`/gestio/activitats/quadrant/`). Des de les #1328, #1329 i #1354 (ENC-171).
-- **Entra i surt:** la setmana, amb una fila per instructor i, a dalt, «Falta algú», amb les sessions que no en tenen cap. «Proposa» omple el quadrant i no desa res. Només hi posa qui compleix els requisits (soci actiu amb llicència tècnica vigent, també si l'ajust general només avisa), ha dit que pot (C-111), no té cap altra sessió a la mateixa hora i respecta el descans i el màxim de la setmana; primer, qui té menys sessions aquell mes. Amb les mateixes dades surt sempre la mateixa proposta. Del que no hi cap, diu per quina regla i què ho arreglaria. «Confirma i avisa» ho torna a comprovar i ho desa tot o res. Només mira les sessions sense cap instructor (P-1383, oberta), i no té en compte el nivell del curs (P-1384, oberta).
+- **On:** Activitats → Quadrant (`/gestio/activitats/quadrant/`). Des de les #1328, #1329 i #1354 (ENC-171); quants en calen, la titulació i a qui s'avisa, des de la #1361 (ENC-182).
+- **Entra i surt:** la setmana, amb una fila per instructor i, a dalt, «Falta algú», amb les sessions que tenen menys instructors dels que calen (C-11; P-1383 = B, decisió 142) i quants en falten. «Proposa» busca només els que falten i no desa res: no treu els que ja hi són ni posa ningú dues vegades a la mateixa sessió, i mira primer que cap sessió no es quedi sense ningú. Només hi posa qui compleix els requisits (soci actiu amb llicència tècnica vigent, també si l'ajust general només avisa), té la titulació d'instructor que demana la fitxa del curs, si en demana cap (C-01; P-1384 = B), o una de més alta, verificada o d'un curs del club (P-1422, oberta; val aquesta opció), ha dit que pot (C-111), no té cap altra sessió a la mateixa hora i respecta el descans i el màxim de la setmana; primer, qui té menys sessions aquell mes. Amb les mateixes dades surt sempre la mateixa proposta. Si no les pot cobrir del tot, diu quants en falten, per quina regla i què ho arreglaria; si la sessió ja té algú, un botó porta a la fitxa de l'activitat per afegir-n'hi un altre. «Confirma i avisa» ho torna a comprovar i ho desa tot o res. La titulació, el descans i el màxim només valen aquí: assignar algú a mà no canvia.
 - **Estats:** —
 - **Ajustos i interruptors:** `activities.instructor_rest_hours` (0, de 0 a 48; VC-95, AJ02-34) i `activities.instructor_max_sessions_week` (0 = sense límit, fins a 50; VC-96, AJ02-35): Responsable de cursos i sortides i Administrador.
-- **Avisos i correus:** en confirmar, un avís a la safata de cada instructor (A-89) i `canvi-programa` als inscrits amb plaça, un per activitat, que no diu cap nom (P-1385, oberta: si cal avisar-los). D'un esborrany no se n'avisa ningú.
+- **Avisos i correus:** en confirmar, un avís a la safata de cada instructor (A-89). Des de la #1361, els inscrits no en reben cap (P-1385 = B, decisió 142). D'un esborrany no se n'avisa ningú.
 - **Registre d'activitat:** `activities.session.instructors_changed`.
 - **Estat:** funciona.
-- **Depèn de:** C-111 (qui ha dit que pot); C-11 (les sessions sense instructor); C-77 (la llicència tècnica); C-103 (el mateix servei per desar); F-13 (el descans i el màxim); F-18 (text del correu).
+- **Depèn de:** C-111 (qui ha dit que pot); C-11 (les sessions on falten instructors); C-01 (la titulació que demana el curs); C-41 i C-49 (la que té cada instructor); C-77 (la llicència tècnica); C-103 (el mateix servei per desar); F-13 (el descans i el màxim).
 - **Alimenta:** C-11 (l'instructor de cada sessió); A-89 (l'avís).
 
 ## Inscripcions
@@ -409,7 +409,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 
 - **Qui:** Responsables d'activitats (AC5, veure i editar). Des de la #1250, AC5 es pot donar també només per a «les seves activitats»; cap rol no ho té així d'inici, i qui no tingués també AC7 no tindria cap enllaç per arribar-hi (P-1336 = A, decisió 140: es queda així).
 - **On:** Cursos o Activitats → fitxa, amb les inscripcions obertes → «Inscripció presencial» (`/gestio/activitats/<id>/inscripcio-presencial/`, i `material/`, `opcions/` i `resum/`), des de les #1240 i #1242 (ENC-144). Substitueix els dos formularis que hi havia a la fitxa (el de la #914, ENC-013, i el d'un convidat).
-- **Entra i surt:** quatre passos: **Persona**, **Material**, **Opcions** i **Resum**. No es desa res fins a «Confirma la inscripció»; dues pulsacions fan una sola inscripció, i «Descarta-la i comença de nou» ho buida. **Persona que ja existeix** (P-1203 = A): es busca pel nom (3 lletres) o el número de soci (A-39), també en una activitat només per a socis, i paga el preu que li toca; el seu correu surt emmascarat al resum. **«Crea un no soci»**, només si és «Oberta a no socis»: nom, cognoms, correu, telèfon, data de naixement, oposició a correus comercials i el dia que va signar en paper la política de privacitat (ni posterior a avui ni anterior a la versió vigent; P-1306 = A, decisió 140); es crea una persona nova, que mai es fusiona amb una altra. **Material:** el mateix que en inscriure's des de l'àrea del soci (C-81), també amb «Ho porto tot» (#1295). Si l'activitat és plena, el botó diu «Apunta-la a la llista d'espera». Si queda pendent de pagament i no té compte actiu, rep l'enllaç per pagar i, si no és soci, a part, la invitació per crear el compte (A-95). **Menor de 14 anys que no és soci**, nou o que ja existeix (#959, P-1052 = B): cal també el representant i la seva autorització (C-94), i del menor no es desa ni correu ni telèfon. Des de la #1250, l'edat mínima val també per a un no soci que ja té fitxa i, si no hi consta la data de naixement, es demana i es desa. Si s'ha lliurat la declaració de salut no s'apunta enlloc (P-1305 = A, decisió 140). L'oposició a correus comercials també atura el butlletí d'aquella adreça (#1032; amb un menor de 14 anys, la del representant: #1045).
+- **Entra i surt:** quatre passos: **Persona**, **Material**, **Opcions** i **Resum**. No es desa res fins a «Confirma la inscripció»; dues pulsacions fan una sola inscripció, i «Descarta-la i comença de nou» ho buida. **Persona que ja existeix** (P-1203 = A): es busca pel nom (3 lletres) o el número de soci (A-39), també en una activitat només per a socis, i paga el preu que li toca; el seu correu surt emmascarat al resum. **«Crea un no soci»**, només si és «Oberta a no socis»: nom, cognoms, correu, telèfon, data de naixement, oposició a correus comercials i el dia que va signar en paper la política de privacitat (ni posterior a avui ni anterior a la versió vigent; P-1306 = A, decisió 140); es crea una persona nova, que mai es fusiona amb una altra. **Material:** el mateix que en inscriure's des de l'àrea del soci (C-81), també amb «Ho porto tot» (#1295). Des de la #1363 (P-1421 = C, decisió 142), el resum del costat s'omple mentre es tria, amb cada material i la seva talla o els litres; no toca cap import. Sense JavaScript, surt com abans. Si l'activitat és plena, el botó diu «Apunta-la a la llista d'espera». Si queda pendent de pagament i no té compte actiu, rep l'enllaç per pagar i, si no és soci, a part, la invitació per crear el compte (A-95). **Menor de 14 anys que no és soci**, nou o que ja existeix (#959, P-1052 = B): cal també el representant i la seva autorització (C-94), i del menor no es desa ni correu ni telèfon. Des de la #1250, l'edat mínima val també per a un no soci que ja té fitxa i, si no hi consta la data de naixement, es demana i es desa. Si s'ha lliurat la declaració de salut no s'apunta enlloc (P-1305 = A, decisió 140). L'oposició a correus comercials també atura el butlletí d'aquella adreça (#1032; amb un menor de 14 anys, la del representant: #1045).
 - **Estats:** com C-21.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** `enllac-convidat` (enllaç segur per pagar), amb l'avís RGPD de tercers; si la persona té menys de 14 anys, va al representant (des de la #938; el d'un convidat, des de la #959). `invitacio-no-soci` (A-95).
@@ -726,7 +726,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Registre d'activitat:** `activities.certificate.issued`, `activities.filing.requested`.
 - **Estat:** funciona.
 - **Depèn de:** C-40; C-01; F-18 (text dels correus).
-- **Alimenta:** C-34; C-43; C-47; C-48; A-89 (l'avís a la safata de l'alumne); A-96 («Com va»).
+- **Alimenta:** C-34; C-43; C-47; C-48; A-89 (l'avís a la safata de l'alumne); A-96 («Com va»); C-112 (la titulació, si és la que demana el curs).
 
 <a id="c-42"></a>
 ### C-42 · Recordatoris de les sessions
@@ -840,7 +840,7 @@ Totes les rutes d'administració són sota `/gestio/` (sessió d'administració 
 - **Registre d'activitat:** `activities.certification.loaded`, `activities.certification.verified`, `activities.certification.rejected`.
 - **Estat:** funciona.
 - **Depèn de:** C-03; C-43 (les que declara el soci); C-50 (les importades); C-57 (l'enllaç); A (Fitxa del soci); A-92 («Afegeix-ne un de nou»: nivell); A-93 (la fitxa d'un no soci).
-- **Alimenta:** A-89 (l'avís); C-24; C-25; C-43; C-35 (titulacions a la llista); C-57; C-60.
+- **Alimenta:** A-89 (l'avís); C-24; C-25; C-43; C-35 (titulacions a la llista); C-57; C-60; C-112 (la titulació de l'instructor, verificada).
 
 <a id="c-50"></a>
 ### C-50 · Importar titulacions de Cluber

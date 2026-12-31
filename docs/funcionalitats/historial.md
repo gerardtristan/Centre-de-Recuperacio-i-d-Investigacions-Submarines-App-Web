@@ -10,9 +10,19 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 - «Disponibilitat», a Activitats: cada instructor diu quins dies i a quines hores pot fer classe, sense haver d'explicar per què. Si ho canvia i ja tenia una sessió assignada aquell dia, l'app avisa qui gestiona les activitats (#1326, #1327 i #1354, [ENC-171 (a)](../diari-de-construccio/ENC-171a.md)).
 - «Quadrant», a Activitats: la setmana sencera, amb una fila per instructor i les sessions que no tenen ningú. «Proposa» les reparteix entre qui pot, i res no es desa fins que una persona ho confirma (#1328, #1329 i #1354, [ENC-171](../diari-de-construccio/ENC-171-pantalla.md)).
 - A l'ordinador, l'administració pot tenir dues pantalles de costat, amb una ratlla al mig que es mou (#1357, [ENC-175](../diari-de-construccio/ENC-175-pantalla.md)).
+- Si les inscripcions d'una activitat es tanquen sense que s'hi hagi apuntat ningú i ja té costos, el responsable i el tresorer reben un avís que ho diu, un sol cop (#1362, [ENC-182 (b)](../diari-de-construccio/ENC-182b.md)).
+- Cada curs del catàleg pot dir quina titulació d'instructor demana. D'entrada és buida a tots, i llavors no es comprova res (#1361, [ENC-182 (a)](../diari-de-construccio/ENC-182a.md)).
 
 **Millores de la interfície**
+- L'adreça postal del club s'escriu una vegada a «Ajustos» i surt ja posada a les signatures de correu. Fins que la secretaria no l'escrigui, és buida (#1362, [ENC-182 (b)](../diari-de-construccio/ENC-182b.md)).
+- A l'administració, la pestanya oberta creix quan el títol no s'hi llegeix (#1363, [ENC-182 (c)](../diari-de-construccio/ENC-182c.md)).
+- A la inscripció presencial, el resum del material s'omple mentre es tria (#1363, [ENC-182 (c)](../diari-de-construccio/ENC-182c.md)).
 - Si guardar una activitat falla, el botó torna a respondre (#1356, [ENC-167](../diari-de-construccio/ENC-167-retoc.md)).
+
+**Canvis de com funciona**
+- Cada sessió diu quants instructors calen (un, si no es canvia). El quadrant busca els que falten i, si no els troba tots, diu quants en queden i per què (#1361, [ENC-182 (a)](../diari-de-construccio/ENC-182a.md)).
+- En confirmar el quadrant s'avisa cada instructor, i les persones inscrites ja no reben cap correu (#1361, [ENC-182 (a)](../diari-de-construccio/ENC-182a.md)).
+- Qui ha pujat una foto a la web en pot corregir el text alternatiu, l'autor i el permís d'ús, a «Fotos» (#1362, [ENC-182 (b)](../diari-de-construccio/ENC-182b.md)).
 
 ## 30/12/2026
 
@@ -591,6 +601,6 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 
 ---
 
-No s'hi apunten les PR que només són de documentació, de proves, de dades de demostració, del servidor de proves, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964, #981, #994, #998, #999, #1004 a #1014, #1019, #1021 a #1024, #1033, #1042, #1047, #1049, #1051, #1053, #1054, #1076, #1079, #1100, #1103, #1104, #1105, #1122, #1123, #1124, #1132, #1133, #1134, #1163, #1166, #1202, #1217, #1219, #1220, #1221, #1222, #1224, #1225, #1226, #1264 a #1270, #1288 a #1292, #1311, #1312) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980, #996, #997, #1016, #1017, #1029, #1034, #1038, #1043, #1048, #1052, #1060, #1072, #1078, #1085, #1094, #1099, #1111, #1120, #1131, #1144, #1152, #1153, #1157, #1296, #1324, #1338, #1344, #1348, #1350, #1353, #1355, #1358).
+No s'hi apunten les PR que només són de documentació, de proves, de dades de demostració, del servidor de proves, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964, #981, #994, #998, #999, #1004 a #1014, #1019, #1021 a #1024, #1033, #1042, #1047, #1049, #1051, #1053, #1054, #1076, #1079, #1100, #1103, #1104, #1105, #1122, #1123, #1124, #1132, #1133, #1134, #1163, #1166, #1202, #1217, #1219, #1220, #1221, #1222, #1224, #1225, #1226, #1264 a #1270, #1288 a #1292, #1311, #1312, #1359, #1360) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980, #996, #997, #1016, #1017, #1029, #1034, #1038, #1043, #1048, #1052, #1060, #1072, #1078, #1085, #1094, #1099, #1111, #1120, #1131, #1144, #1152, #1153, #1157, #1296, #1324, #1338, #1344, #1348, #1350, #1353, #1355, #1358, #1364).
 
-**Revisat fins a la PR #1358, commit `d94dbc48`** (31/12/2026).
+**Revisat fins a la PR #1364, commit `ac1fb68c`** (31/12/2026).

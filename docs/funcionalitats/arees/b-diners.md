@@ -1,6 +1,6 @@
 # B. Diners: tresoreria, mètode de pagament i mandats, cobraments
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` d94dbc48 (31/12/2026). Mòduls: 04 Tresoreria, 05a Alta del mètode de pagament i mandats, 05b Cobraments (i la part de diners de la 00: càrrecs, pagaments i importació de l'extracte). Apps: `treasury`, `payments`, i `core` (`charges.py`, `imports/bank_statement.py`, `views/bank_statement.py`).
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` ac1fb68c (31/12/2026). Mòduls: 04 Tresoreria, 05a Alta del mètode de pagament i mandats, 05b Cobraments (i la part de diners de la 00: càrrecs, pagaments i importació de l'extracte). Apps: `treasury`, `payments`, i `core` (`charges.py`, `imports/bank_statement.py`, `views/bank_statement.py`).
 
 **Abans de llegir.** L'únic proveïdor de pagaments que hi ha és el de proves (`apps/payments/providers/fake.py`, «Proveïdor de proves»); el real (candidat PaynoPain) no està programat (P-44, P-45). El proveïdor de proves no arrenca a producció (decisió 092). El banc de les remeses i dels retornats també és de proves (fitxers pain.008 i pain.002 d'estàndard, no els del banc real). Tres variables de l'entorn tanquen el que mou diners de debò, totes apagades per defecte a `config/settings/base.py`:
 
@@ -275,7 +275,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 
 - **Qui:** Tresorer i Administrador (T1, veure i editar; només es mira). El nom de qui ha de pagar surt, es busca i s'ordena només amb P4.
 - **On:** Cobraments → Pendents per antiguitat, després de «Pagaments» (`/gestio/tresoreria/pendents/`). Des de les #1317 i #1337 (ENC-166).
-- **Entra i surt:** surten els càrrecs pendents i retornats, agrupats segons quant fa que s'haurien d'haver pagat: «Encara no ha vençut», de 0 a 30 dies, de 31 a 60 i més de 60, amb l'import i el nombre de cada tram. Els dies es compten des del venciment de la quota o del termini, des del dia límit per pagar una inscripció o, si no en té cap, des del dia que es va crear el càrrec (P-1382, oberta; val aquesta opció). Es busca pel concepte i, amb P4, per la persona; es filtra per tram i per estat, i s'ordena per antiguitat, concepte, import o persona. També hi surt el càrrec d'una inscripció cancel·lada que el tresorer encara no ha anul·lat (B-60).
+- **Entra i surt:** surten els càrrecs pendents i retornats, agrupats segons quant fa que s'haurien d'haver pagat: «Encara no ha vençut», de 0 a 30 dies, de 31 a 60 i més de 60, amb l'import i el nombre de cada tram. Els dies es compten des del venciment de la quota o del termini, des del dia límit per pagar una inscripció o, si no en té cap, des del dia que es va crear el càrrec (P-1382 = A, decisió 142). Es busca pel concepte i, amb P4, per la persona; es filtra per tram i per estat, i s'ordena per antiguitat, concepte, import o persona. També hi surt el càrrec d'una inscripció cancel·lada que el tresorer encara no ha anul·lat (B-60).
 - **Estats:** només lectura.
 - **Ajustos i interruptors:** `treasury.aging_buckets` (30 i 60 dies; fins a cinc valors, d'1 a 365, de menys a més; VC-94, AJ5b-19, Tresorer i Administrador, a l'apartat Pagaments).
 - **Avisos i correus:** —
