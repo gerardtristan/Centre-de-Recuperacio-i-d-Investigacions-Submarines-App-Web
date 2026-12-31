@@ -57,14 +57,14 @@ def instructors_of(session):
 
 def test_l_m02_05_removing_the_role_frees_their_future_sessions(world):
     shared = a_session(world.course, world.admin, 16, world.i1, world.i2, place=world.place)
-    assert not sessions.sessions_without_instructor(NOW).exists()
+    assert not sessions.sessions_short_of_instructors(NOW).exists()
 
     roles.remove_role(world.i2, "instructor", by=world.admin, note="Plega (inventat).")
 
     assert instructors_of(world.s2) == instructors_of(world.s3) == set()
     assert instructors_of(shared) == {world.i1.person.pk}  # l'altre instructor s'hi queda
     assert instructors_of(world.s1) == {world.i1.person.pk}
-    assert set(sessions.sessions_without_instructor(NOW)) == {world.s2, world.s3}
+    assert set(sessions.sessions_short_of_instructors(NOW)) == {world.s2, world.s3}
     entries = list(released())
     assert {e.target_id for e in entries} == {str(world.s2.pk), str(world.s3.pk), str(shared.pk)}
     assert all(e.actor_account == world.admin and e.reason for e in entries)

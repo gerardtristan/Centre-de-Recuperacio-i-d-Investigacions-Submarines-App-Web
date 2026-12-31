@@ -128,7 +128,7 @@ def test_l_m02_05_losing_the_role_after_publishing_does_not_unpublish(manager, t
     assert not Session.objects.get(pk=session.pk).instructors.exists()
     assert course.status == S.OPEN
     assert session.pk in set(
-        sessions.sessions_without_instructor(BEFORE_DEADLINE).values_list("pk", flat=True)
+        sessions.sessions_short_of_instructors(BEFORE_DEADLINE).values_list("pk", flat=True)
     )
 
 
@@ -193,5 +193,5 @@ def test_a_published_course_keeps_the_usual_warning_without_the_link(login_as, m
     publish(course, manager)
     Session.instructors.through.objects.all().delete()  # L-M02-05: la sessió queda sense instructor
     text = page(login_as(manager, AREA_ADMIN), course)
-    usual_warning = "Hi ha sessions sense instructor."  # sense l'enllaç de publicar
+    usual_warning = "Hi ha sessions on falten instructors."  # sense l'enllaç de publicar
     assert usual_warning in text and LINK not in text

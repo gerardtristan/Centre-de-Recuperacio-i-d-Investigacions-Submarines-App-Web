@@ -127,8 +127,8 @@
   <section aria-labelledby="sessions-titol">
     <h2 id="sessions-titol">{% translate "Sessions" %}</h2>
     {% if missing_sessions %}<div class="avis avis-error" role="status"><strong>{% translate "Aquest curs no es pot publicar: encara no té cap sessió." %}</strong> {% translate "Afegeix-n'hi almenys una, amb instructor. Pots desar el curs com a esborrany mentrestant." %}</div>
-    {% elif blocks_publish %}<div class="avis avis-error" role="status"><strong>{% translate "Aquest curs no es pot publicar: hi ha sessions sense instructor." %}</strong> {% translate "Cada sessió en necessita un. Pots desar el curs com a esborrany mentrestant." %}{% if first_unassigned %} <a href="#sessio-{{ first_unassigned }}">{% translate "Afegeix un instructor" %}</a>{% endif %}</div>
-    {% elif needs_instructor %}<div class="avis avis-avis" role="status"><strong>{% translate "Hi ha sessions sense instructor." %}</strong> {% translate "Posa-n'hi un abans que es facin." %}</div>{% endif %}
+    {% elif blocks_publish %}<div class="avis avis-error" role="status"><strong>{% translate "Aquest curs no es pot publicar: hi ha sessions sense instructor." %}</strong> {% translate "Per publicar-lo, cada sessió n'ha de tenir almenys un. Pots desar el curs com a esborrany mentrestant." %}{% if first_unassigned %} <a href="#sessio-{{ first_unassigned }}">{% translate "Afegeix un instructor" %}</a>{% endif %}</div>
+    {% elif missing_instructors %}<div class="avis avis-avis" role="status"><strong>{% translate "Hi ha sessions on falten instructors." %}</strong> {% translate "Posa'ls-hi abans que es facin." %}</div>{% endif %}
     {% if session_rows %}
       <table class="taula">
         <caption class="visualment-amagat">{% translate "Sessions de l'activitat, per ordre" %}</caption>
@@ -147,7 +147,7 @@
               <th scope="row" class="cel-nom">{{ row.session.get_kind_display }}{% if row.session.is_practice %} <span class="text-2">({% translate "pràctica" %})</span>{% endif %}{% if row.session.cancelled %}<br><span class="estat estat-error"><span aria-hidden="true">✕</span> {% translate "Cancel·lada" %}</span>{% endif %}</th>
               <td data-etiqueta="{% translate 'Horari' %}"><span><time datetime="{{ row.session.starts_at|date:'c' }}">{{ row.session.starts_at|date:"d/m/Y H:i" }}</time> – {{ row.session.ends_at|date:"H:i" }}</span></td>
               <td data-etiqueta="{% translate 'Lloc' %}">{{ row.session.place.name|default:"—" }}</td>
-              <td data-etiqueta="{% translate 'Instructors' %}"><span>{% for person in row.instructors %}{{ person }}{% if not forloop.last %}, {% endif %}{% empty %}{% if row.needs_instructor %}<span class="estat estat-avis"><span aria-hidden="true">!</span> {% translate "Sense instructor" %}</span>{% else %}—{% endif %}{% endfor %}</span></td>
+              <td data-etiqueta="{% translate 'Instructors' %}"><span>{% for person in row.instructors %}{{ person }}{% if not forloop.last %}, {% endif %}{% empty %}{% if not row.missing_instructors %}—{% endif %}{% endfor %}{% if row.missing_instructors %} <span class="estat estat-avis"><span aria-hidden="true">!</span> {% blocktranslate count n=row.missing_instructors %}Falta {{ n }} instructor{% plural %}Falten {{ n }} instructors{% endblocktranslate %}</span>{% endif %}</span></td>
               {% if schedule_editable %}<td class="cel-accions">{% if not row.session.cancelled %}
                 {# T-DX-101: rar i no es desfà: plegat, amb l'etiqueta visible (com «Cancel·la l'activitat»). #}
                 <details>
@@ -164,7 +164,7 @@
         </tbody>
       </table>
       {% for row in session_rows %}{% if row.form %}
-        <details id="sessio-{{ row.session.pk }}"{% if row.form.errors or row.unassigned %} open{% endif %}>
+        <details id="sessio-{{ row.session.pk }}"{% if row.form.errors or row.unassigned or row.missing_instructors %} open{% endif %}>
           <summary>{% blocktranslate with kind=row.session.get_kind_display when=row.session.starts_at|date:"d/m/Y H:i" %}Canvia la sessió: {{ kind }}, {{ when }}{% endblocktranslate %}</summary>
           <form class="formulari" method="post" novalidate>
             {% csrf_token %}

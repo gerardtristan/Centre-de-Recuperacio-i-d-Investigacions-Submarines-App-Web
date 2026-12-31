@@ -160,7 +160,7 @@ SORTIDA = reverse("administration:activity_outing_add")
 PAGES = [
     *[(SORTIDA, key, 1) for key in ("lloc", "tipus-sortida", "subtipus", "projecte", "nivell")],
     (SORTIDA, "departament", 1),
-    (reverse("administration:catalogue_entry_add"), "nivell", 2),
+    (reverse("administration:catalogue_entry_add"), "nivell", 3),  # també el de l'instructor
     (reverse("administration:catalogue_entry_add"), "departament", 1),
     (reverse("administration:equipment_inventory"), "material", 1),
     (reverse("administration:equipment_types"), "material", 1),

@@ -152,16 +152,18 @@ def test_the_entry_screen_offers_the_list_of_levels_and_saves_the_requirements(
     entry = an_entry(manager)
     client = client_of(manager)
     form = client.get(detail(entry)).context["entry_form"]
-    for name in ("level", "min_level"):
+    for name in ("level", "min_level", "instructor_level"):
         assert list(form.fields[name].queryset) == levels[:2]  # actius, per ordre
     data = {
         "desa_fitxa": "1", "name": entry.name, "level": levels[0].pk, "level_note": "",
         "description": "", "default_places": "8", "department": general().pk,
         "default_requirements_mode": "", "min_age": "16", "min_level": levels[0].pk,
         "licence_required": "on", "requirements": "Una nota inventada.",
+        "instructor_level": levels[1].pk,
     }  # fmt: skip
     assert client.post(detail(entry), data).status_code == 303
     entry.refresh_from_db()
+    assert entry.instructor_level == levels[1]  # P-1384 (decisió 142)
     assert (entry.level, entry.min_age, entry.min_level, entry.licence_required) == (
         levels[0], 16, levels[0], True,
     )  # fmt: skip

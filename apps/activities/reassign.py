@@ -6,7 +6,8 @@
 - **Confirmar** (`confirm`): tot o res. Dins d'una sola transacció bloqueja les sessions, les
   activitats i les persones triades, compara la versió de cada sessió amb la que s'ha vist i torna a
   mirar qui és lliure. Substitueix només qui falta: els companys hi continuen.
-- **Avisos** (`notifications.notify_instructors_changed`): qui surt, qui entra i els inscrits.
+- **Avisos** (`notifications.notify_instructors_changed`): qui surt, qui entra i els inscrits (el
+  quadrant, només qui entra: P-1385).
 
 La sessió no té cap camp de versió: n'és una empremta del que es veu (`version`)."""
 
@@ -25,10 +26,12 @@ from .models import Activity, Session
 
 
 def version(session) -> str:
-    """Canvia si algú toca l'hora, el lloc, la classe o els instructors de la sessió."""
+    """Canvia si algú toca l'hora, el lloc, la classe, els instructors de la sessió o quants en
+    calen."""
     seen = (
         session.kind, session.starts_at.isoformat(), session.ends_at.isoformat(), session.place_id,
-        session.is_practice, session.cancelled, sorted(p.pk for p in session.instructors.all()),
+        session.is_practice, session.cancelled, session.instructors_needed,
+        sorted(p.pk for p in session.instructors.all()),
     )  # fmt: skip
     return hashlib.sha256(repr(seen).encode()).hexdigest()[:16]
 
@@ -85,13 +88,17 @@ def _changed(session) -> ValidationError:
 
 
 @transaction.atomic
-def confirm(choices, *, absent=None, by, request=None) -> list[Session]:
-    """Desa `{id de sessió: (versió vista, id de qui la donarà)}`: qui hi entra ocupa el lloc
-    d'`absent`, o s'hi afegeix si la sessió no tenia ningú. Tot o res. Si tot ja és com es demana
-    (dos clics seguits), no fa res i torna una llista buida."""
+def confirm(choices, *, absent=None, by, request=None, tell_enrolled=True) -> list[Session]:
+    """Desa `{id de sessió: (versió vista, [ids de qui la donarà])}`: qui hi entra ocupa el lloc
+    d'`absent` o, sense, un dels que falten. Tot o res. Si tot ja és com es demana (dos clics
+    seguits), no fa res i torna una llista buida."""
     permissions.require(by, permissions.MANAGE)
     if not choices:
         raise ValidationError(_("No has triat ningú: no s'ha canviat res."))
+    if any(len(set(people)) < len(people) for _version, people in choices.values()):
+        raise ValidationError(
+            _("Has triat la mateixa persona dues vegades per a una sessió. No s'ha desat res.")
+        )
     # Sempre en el mateix ordre, com `sessions`: sessions, activitats i, al final, persones. Dues
     # confirmacions que posen la mateixa persona alhora s'esperen, i la segona ja la troba ocupada.
     rows = list(Session.objects.select_for_update().filter(pk__in=choices).order_by("pk"))
@@ -102,31 +109,32 @@ def confirm(choices, *, absent=None, by, request=None) -> list[Session]:
         .filter(pk__in={session.activity_id for session in rows})
         .order_by("pk")
     )
-    wanted = {person_id for _version, person_id in choices.values()}
+    wanted = {pk for _version, people in choices.values() for pk in people}
     list(Person.objects.select_for_update().filter(pk__in=wanted).order_by("pk"))
     teachers = {session.pk: list(session.instructors.all()) for session in rows}
     if all(
-        absent not in teachers[pk] and person_id in {p.pk for p in teachers[pk]}
-        for pk, (_version, person_id) in choices.items()
+        absent not in teachers[pk] and {p.pk for p in teachers[pk]}.issuperset(people)
+        for pk, (_version, people) in choices.items()
     ):
         return []
     able, changes = {}, []
     for session in rows:
-        seen, person_id = choices[session.pk]
+        seen, people = choices[session.pk]
         before = teachers[session.pk]
         if version(session) != seen or not can_change(session):
             raise _changed(session)
-        if absent not in before if absent else before:
+        room = (absent in before) if absent else session.instructors_needed - len(before)
+        if len(people) > room:
             raise _changed(session)
-        person = next((p for p in candidates(session, able=able) if p.pk == person_id), None)
-        if person is None:
+        entering = [p for p in candidates(session, able=able) if p.pk in people]
+        if len(entering) < len(people):
             text = _(
                 "Qui has triat per a «%(title)s» ja no és lliure o no compleix els requisits. No "
                 "s'ha desat res."
             )
             raise ValidationError(text % {"title": session_title(session)})
-        after = [p for p in before if p != absent] + [person]
+        after = [p for p in before if p != absent] + entering
         sessions.set_instructors(session, after, by=by, request=request)
-        changes.append((session, person))
-    notifications.notify_instructors_changed(changes, absent)
+        changes += [(session, person) for person in entering]
+    notifications.notify_instructors_changed(changes, absent, enrolled=tell_enrolled)
     return rows

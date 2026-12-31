@@ -60,7 +60,7 @@ def post_data(client, address, place, **fields):
         for name in form.fields
         if name.startswith("day_")
     }
-    data |= {"sessio-kind": "pool", "sessio-place": place.pk}
+    data |= {"sessio-kind": "pool", "sessio-place": place.pk, "sessio-instructors_needed": "1"}
     return data | {f"sessio-{name}": value for name, value in fields.items()}
 
 
@@ -156,7 +156,8 @@ def test_fewer_dates_than_asked_are_told(client_of, manager, make_admin):  # noq
 def test_the_series_is_saved_like_any_session(client_of, manager, make_admin, holidays, make):  # noqa: F811
     activity, place = make(manager), a_place(manager)
     teacher, client = make_admin(R.INSTRUCTOR).person, client_of(manager)
-    data = post_data(client, url(activity), place, instructors=[teacher.pk], is_practice="on")
+    data = post_data(client, url(activity), place, instructors=[teacher.pk], is_practice="on",
+                     instructors_needed="2")  # fmt: skip
     response = client.post(url(activity), data)
     assert response.status_code == 303 and messages_of(response) == [
         "6 sessions afegides, de 19:00 a 21:00: 01/03/2027, 08/03/2027, 15/03/2027, 22/03/2027, "
@@ -165,6 +166,7 @@ def test_the_series_is_saved_like_any_session(client_of, manager, make_admin, ho
     assert local()[4:] == ["12/04 19:00", "19/04 19:00"] and local("ends_at")[0] == "01/03 21:00"
     for session in activity.sessions.all():
         assert (session.kind, session.place, session.is_practice) == ("pool", place, True)
+        assert session.instructors_needed == 2  # P-1383 (decisió 142)
         assert list(session.instructors.all()) == [teacher]
     added = AuditEntry.objects.filter(action="activities.session.added", actor_account=manager)
     assert added.count() == 6
@@ -247,6 +249,7 @@ def test_a_series_that_differs_in_anything_is_another_series(client_of, manager,
         (url(course), {}),
         (url(course), base | {"is_practice": "on"}),
         (url(course), base | {"kind": "sea"}),
+        (url(course), base | {"instructors_needed": "2"}),
     )
     for n, (address, fields) in enumerate(cases, start=2):
         data = post_data(client, address, place, **fields)

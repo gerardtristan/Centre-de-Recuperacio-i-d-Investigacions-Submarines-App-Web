@@ -1,4 +1,4 @@
-{% load i18n %}{# ENC-165 (b), Reasigna (design-system §6.44). `reassigna`: {accio_url, cancel_url, falta (nom o buit), error (text o buit), avisats (text: a qui s'avisarà), sessions: [{id, hora, data (date), titol, actual (text), versio, propostes: [{id, nom}], proposat (id o res), motiu (per què no hi ha ningú)}]}. Envia per a cada sessió `sessio`, `versio-<id>` i `instructor-<id>` (buit: sense canvis). Res no canvia fins a «Confirma els canvis»; el servidor torna a comprovar cada tria i la versió, i si algú ha canviat la sessió no la trepitja i ho diu a `error`. Cal reasigna.css. #}
+{% load i18n %}{# ENC-165 (b), Reasigna (design-system §6.44). `reassigna`: {accio_url, cancel_url, falta (nom o buit), error (text o buit), avisats (text: a qui s'avisarà), sessions: [{id, hora, data (date), titol, lloc (text o buit: «instructor 2 de 3», quan una sessió surt en més d'una fila), actual (text), versio, propostes: [{id, nom}], proposat (id o res), motiu (per què no hi ha ningú)}]}. Envia per a cada sessió `sessio`, `versio-<id>` i `instructor-<id>` (buit: sense canvis). Res no canvia fins a «Confirma els canvis»; el servidor torna a comprovar cada tria i la versió, i si algú ha canviat la sessió no la trepitja i ho diu a `error`. Cal reasigna.css. #}
 <div class="reasigna">
   {% if reassigna.error %}<p class="avis avis-error" role="alert">{{ reassigna.error }}</p>{% endif %}
   <form class="formulari reasigna-cols" method="post" action="{{ reassigna.accio_url }}"{% if form_id %} id="{{ form_id }}"{% endif %}>
@@ -11,15 +11,15 @@
           {% for s in reassigna.sessions %}
             <tr>
               <td data-etiqueta="{% translate 'Hora' %}"><span><span class="codi">{{ s.hora }}</span> <span class="text-2">{{ s.data|date:"d/m" }}</span></span></td>
-              <th scope="row" class="cel-nom">{{ s.titol }}</th>
+              <th scope="row" class="cel-nom">{{ s.titol }}{% if s.lloc %} <span class="text-2">({{ s.lloc }})</span>{% endif %}</th>
               <td data-etiqueta="{% translate 'Ara la dona' %}"><span>{{ s.actual|default:"—" }}</span></td>
               <td data-etiqueta="{% translate 'Qui la donarà' %}">
                 <input type="hidden" name="sessio" value="{{ s.id }}">
                 <input type="hidden" name="versio-{{ s.id }}" value="{{ s.versio }}">
                 {% if s.propostes %}
                   <div class="camp">
-                    <label class="visualment-amagat" for="instructor-{{ s.id }}">{% blocktranslate with title=s.titol %}Qui donarà «{{ title }}»{% endblocktranslate %}</label>
-                    <select id="instructor-{{ s.id }}" name="instructor-{{ s.id }}">
+                    <label class="visualment-amagat" for="instructor-{{ s.id }}{% if s.lloc %}-{{ forloop.counter }}{% endif %}">{% blocktranslate with title=s.titol %}Qui donarà «{{ title }}»{% endblocktranslate %}{% if s.lloc %} ({{ s.lloc }}){% endif %}</label>
+                    <select id="instructor-{{ s.id }}{% if s.lloc %}-{{ forloop.counter }}{% endif %}" name="instructor-{{ s.id }}">
                       <option value="">{% translate "Sense canvis" %}</option>
                       {% for p in s.propostes %}<option value="{{ p.id }}"{% if p.id == s.proposat %} selected{% endif %}>{{ p.nom }}</option>{% endfor %}
                     </select>

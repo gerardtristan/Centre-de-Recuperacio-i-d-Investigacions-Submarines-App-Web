@@ -26,20 +26,24 @@ def _id(value) -> int | None:
 
 
 def _choices(post) -> dict:
-    """Només les sessions on s'ha triat algú; el que no és de la llista ho rebutja el servei."""
-    return {
-        _id(raw): (post.get(f"versio-{raw}", ""), _id(post.get(f"instructor-{raw}")))
-        for raw in post.getlist("sessio")
-        if _id(raw) is not None and post.get(f"instructor-{raw}")
-    }
+    """Només les sessions on s'ha triat algú; el que no és de la llista ho rebutja el servei. Una
+    sessió surt tantes vegades com instructors li falten (el quadrant)."""
+    found = {}
+    for raw in post.getlist("sessio"):
+        people = [_id(value) for value in post.getlist(f"instructor-{raw}") if value]
+        if _id(raw) is not None and people:
+            found[_id(raw)] = (post.get(f"versio-{raw}", ""), people)
+    return found
 
 
-def _told(rows, absent) -> str:
+def _told(rows, absent, *, enrolled=True) -> str:
     if all(session.activity.status == Activity.Status.DRAFT for session in rows):
         return _("És un esborrany: no s'avisa ningú.")
     if absent:
         text = _("S'avisarà %(name)s, qui triïs i les persones inscrites.")
         text %= {"name": person_name(absent)}
+    elif not enrolled:
+        text = _("S'avisarà qui triïs. Les persones inscrites, no.")
     else:
         text = _("S'avisarà qui triïs i les persones inscrites.")
     if any(session.activity.status == Activity.Status.DRAFT for session in rows):
@@ -47,16 +51,17 @@ def _told(rows, absent) -> str:
     return text
 
 
-def _row(session, free, proposed, choices) -> dict:
+def _row(session, free, proposed, choices, seat="") -> dict:
     chosen = proposed and proposed.pk
     if choices is not None:  # torna amb un error: el que s'havia triat, si encara es pot
-        chosen = choices.get(session.pk, (None, None))[1]
+        chosen = next(iter(choices.get(session.pk, (None, ()))[1]), None)
     start = timezone.localtime(session.starts_at)
     return {
         "id": session.pk,
         "hora": f"{start:%H:%M}",
         "data": start.date(),
         "titol": session_title(session),
+        "lloc": seat,
         "actual": ", ".join(sorted(person_name(p) for p in session.instructors.all())),
         "versio": reassign.version(session),
         "propostes": [{"id": p.pk, "nom": person_name(p)} for p in free],
