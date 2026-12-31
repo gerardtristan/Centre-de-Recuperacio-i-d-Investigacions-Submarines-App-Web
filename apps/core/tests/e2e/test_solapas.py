@@ -149,7 +149,8 @@ def test_going_back_to_a_tab_keeps_your_place_and_losing_permission_drops_it(
     where = page.evaluate("window.scrollY")
     assert where > 100
 
-    tabs(page).first.click()
+    # Sense `click()`: a WebKit, el de Playwright mou abans la pàgina (el ratolí i el teclat, no).
+    tabs(page).first.dispatch_event("click")
     expect(page).to_have_url(live_server.url + filtered)  # amb els mateixos filtres
     tabs(page).nth(1).click()
     expect(page).to_have_url(live_server.url + one)
