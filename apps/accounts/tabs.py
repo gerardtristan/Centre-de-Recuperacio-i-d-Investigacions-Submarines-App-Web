@@ -8,9 +8,11 @@ es diu; si és fixada i el compte recupera el permís, torna al mateix lloc."""
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.db.models import Max
+from django.urls import resolve
 from django.utils.translation import gettext as _
 
 from . import internal_address
+from .frames import can_be_framed
 from .models import Account, PinnedTab
 
 MAX_TABS = 30  # un límit tècnic de la petició: no és cap regla del club
@@ -18,7 +20,13 @@ MAX_TABS = 30  # un límit tècnic de la petició: no és cap regla del club
 
 def titles(urls, account, permissions) -> list[dict]:
     pages = internal_address.openable(urls, account, permissions, menu_label=True)
-    return [{"url": url, "title": page.title, "icon": page.icon} for url, page in pages.items()]
+    return [
+        {
+            "url": url, "title": page.title, "icon": page.icon,
+            "side": can_be_framed(resolve(page.url).view_name),  # ENC-175
+        }
+        for url, page in pages.items()
+    ]  # fmt: skip
 
 
 def pinned(account, permissions) -> list[dict]:

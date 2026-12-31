@@ -78,7 +78,8 @@ def people_text(photo) -> str:
 
 @transaction.atomic
 def add(uploaded, *, actor, tags=(), **details) -> MediaAsset:
-    asset = media.upload(uploaded, actor=actor, **details)
+    media.require(actor)
+    asset = media.store(uploaded, actor=actor, allowed=media.WEB_IMAGE_TYPES, **details)
     _set_tags(asset, tags)
     return asset
 

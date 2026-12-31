@@ -69,12 +69,8 @@ def test_a_second_request_shows_the_error(client_of, member, priced):
 
 def test_next_year_before_the_opening_is_rejected(client_of, member, priced, monkeypatch):
     _account, client = client_of()
-    real = services.business_settings.get
-
-    def fake_get(key, at=None):
-        return "12-31" if key == services.NEXT_YEAR_OPENS_ON else real(key, at)
-
-    monkeypatch.setattr(services.business_settings, "get", fake_get)
+    the_day_before = datetime.date(timezone.localdate().year, 11, 30)  # s'obre l'1 de desembre
+    monkeypatch.setattr(timezone, "localdate", lambda *args, **kwargs: the_day_before)
     html = client.post(URL, {"d-tipus": priced.pk, "d-any_vinent": "on", "demana": "1"}).content
     assert "Encara no es pot demanar la llicència de l&#x27;any vinent." in html.decode()
 

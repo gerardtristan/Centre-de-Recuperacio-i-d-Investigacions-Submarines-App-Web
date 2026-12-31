@@ -66,3 +66,18 @@ def test_without_an_account_the_browser_remembers_and_hands_them_over(
     page.wait_for_function("() => !localStorage.getItem('cris-guardades')")
     page.goto(f"{live_server.url}{reverse('activities:saved')}")
     expect(page.get_by_role("heading", name="Sortida inventada a les illes")).to_be_visible()
+
+
+def test_a_failed_save_leaves_the_button_alive(page, live_server, transactional_db, page_checks):
+    page_checks.ignore("ERR_ABORTED")  # la resposta que no és el 204 es descarta sense llegir
+    manager = make_admin("cursos.prova", "courses_manager")
+    outing = an_open_outing(manager, title="Sortida inventada a les illes")
+    log_in(page, live_server, a_member("Sòcia"))
+    page.goto(f"{live_server.url}{reverse('activities:public_detail', args=[outing.pk])}")
+    save = f"**{reverse('activities:save', args=[outing.pk])}"
+    page.route(save, lambda route: route.fulfill(status=200, body=""))  # no és el 204
+    # L'enviament de sempre navega; aquí es queda, com qui torna enrere a la mateixa pàgina.
+    page.evaluate("HTMLFormElement.prototype.submit = () => {}")
+    for _click in range(2):
+        with page.expect_response(save, timeout=5000):
+            page.get_by_role("button", name=re.compile("^Guarda.*a les illes")).click()

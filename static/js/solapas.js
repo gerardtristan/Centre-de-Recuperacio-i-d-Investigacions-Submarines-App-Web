@@ -13,6 +13,7 @@
    Són enllaços, no `role="tab"`: cadascun porta a una altra pàgina. */
 (function () {
   'use strict';
+  if (window.name === 'cris-costat') return; // ENC-175: dins el marc, l'estat és del de fora
   var CLAU = 'cris-solapes';
   var MAXIM = 30; // pestanyes (i noms que es demanen)
   var PASSOS = 20; // adreces que recorda cada pestanya per a enrere i endavant
@@ -58,6 +59,122 @@
     var ocupat = false;
     var estat = llegeix();
     var meva;
+
+    /* ENC-175: dues pantalles de costat. Del costat es recorda quina pestanya és, si és encongida i
+       l'amplada (a la mateixa clau, només adreces). El servidor diu quines hi poden anar. */
+    var ample = matchMedia('(min-width: 1280px)');
+    var costats = {};
+    var vistos = {}; // el títol de la pantalla del costat, si el servidor no en dona
+    var textos = tira.querySelector('.solapes-costat-text').dataset;
+    var costat = window.crisCostat && window.crisCostat(main.parentNode, main, textos, {
+      icona: function (nom) { return tira.querySelector('.solapes-icona-' + nom).content.firstElementChild.cloneNode(true); },
+      carregat: function (url, titol) {
+        var s = estat.tabs[posicio(estat.costat)];
+        if (!s) return;
+        var on = neta(url);
+        vistos[on] = titol;
+        if (s.url !== on) { s.url = on; desa(); demana(); }
+        if (!noms[on]) repinta();
+      },
+      // No es pot emmarcar (cal tornar a entrar, o és de seguretat): s'obre sencera.
+      bloquejat: function (url) { treuCostat(); location.href = url; },
+      tanca: function () {
+        segurCostat(function () {
+          var id = estat.costat;
+          treuCostat();
+          pinta();
+          var a = llista.querySelector('.solapa[data-id="' + id + '"] a');
+          (a && a.offsetParent ? a : boto).focus();
+        });
+      },
+      minimitza: function () {
+        estat.min = true;
+        desa();
+        costat.encongeix(pestanyaDe(estat.costat)).then(function () {
+          var a = llista.querySelector('.solapa[data-id="' + estat.costat + '"] a');
+          if (a) a.focus();
+        });
+      },
+      ample: function (pct) { estat.ample = pct; desa(); }
+    });
+    function pestanyaDe(id) { return llista.querySelector('.solapa[data-id="' + id + '"]'); }
+    function obreCostat(s) {
+      // La barra queda enganxada a dalt: la segona pantalla comença just a sota.
+      main.parentNode.style.setProperty('--costat-dalt', tira.offsetHeight + 'px');
+      costat.obre(s.url, nom(s), estat.ample);
+    }
+    function treuCostat() {
+      if (costat) costat.treu();
+      delete estat.costat;
+      delete estat.min;
+      desa();
+    }
+    // Pregunta pel que hi ha escrit al costat, sense donar-ho encara per perdut.
+    function preguntaCostat(fes) {
+      if (!costat || !costat.brut()) { fes(); return; }
+      if (window.crisPregunta && window.crisPregunta(d.avisTitol, textos.canvis, textos.continua, d.avisNo, fes)) return;
+      if (window.confirm(textos.canvis)) fes();
+    }
+    function segurCostat(fes) {
+      preguntaCostat(function () { if (costat) costat.desat(); fes(); });
+    }
+    function posaCostat(s) {
+      if (!costat || !ample.matches || s === meva || !costats[s.url]) return;
+      segurCostat(function () {
+        estat.costat = s.id;
+        delete estat.min;
+        desa();
+        pinta();
+        obreCostat(s);
+        costat.surtDe(pestanyaDe(s.id));
+        costat.focus();
+      });
+    }
+    function mostraCostat(s) {
+      if (!costat) return;
+      if (!costat.hiEs()) obreCostat(s);
+      else if (!costat.amagat()) { costat.focus(); return; }
+      delete estat.min;
+      desa();
+      costat.surtDe(pestanyaDe(s.id));
+      costat.focus();
+    }
+    function alCostat(s) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'solapa-costat';
+      b.tabIndex = -1;
+      b.setAttribute('aria-label', textos.posa);
+      b.title = textos.posa;
+      b.setAttribute('aria-describedby', 'solapa-nom-' + s.id);
+      b.append(tira.querySelector('.solapes-icona-costat').content.firstElementChild.cloneNode(true));
+      b.addEventListener('click', function () { posaCostat(s); });
+      return b;
+    }
+    // La guia mentre s'arrossega: la meitat dreta, sota la barra.
+    function guiaCostat(ev, s, guia) {
+      var caixa = main.parentNode.getBoundingClientRect(), barra = tira.getBoundingClientRect();
+      var hiVa = costat && ample.matches && s !== meva && s.id !== estat.costat && costats[s.url] &&
+        ev.clientY > barra.bottom + 16 && ev.clientX > caixa.left + caixa.width / 2;
+      if (!hiVa) { if (guia) guia.remove(); return null; }
+      if (guia) return guia;
+      var nova = document.createElement('div');
+      nova.className = 'costat-guia';
+      nova.textContent = textos.posa;
+      nova.style.left = caixa.left + caixa.width / 2 + 'px';
+      nova.style.width = caixa.width / 2 - 8 + 'px';
+      nova.style.top = barra.bottom + 8 + 'px';
+      nova.style.bottom = '8px';
+      document.body.append(nova);
+      return nova;
+    }
+    ample.addEventListener('change', function () {
+      if (!estat.costat) return;
+      if (!ample.matches) { if (costat && costat.hiEs()) avisa(textos.estret); return; }
+      avisa('');
+      var s = estat.tabs[posicio(estat.costat)];
+      if (s && !estat.min && costat && !costat.hiEs()) obreCostat(s);
+    });
 
     // El camí i els filtres coneguts, com al servidor (accounts/internal_address.py)
     function neta(url) {
@@ -137,7 +254,7 @@
         var on = activa ? Math.max(posicio(activa.id) + 1, fixades().length) : estat.tabs.length;
         estat.tabs.splice(on, 0, meva);
         if (estat.tabs.length > MAXIM) {
-          var sobrera = primera(function (t) { return !t.fix && t !== meva; });
+          var sobrera = primera(function (t) { return !t.fix && t !== meva && t.id !== estat.costat; });
           if (sobrera) estat.tabs.splice(posicio(sobrera.id), 1);
         }
       }
@@ -146,6 +263,7 @@
       meva.url = ara;
       apunta(meva);
       estat.activa = meva.id;
+      if (estat.costat === meva.id) delete estat.costat;
       history.replaceState(Object.assign({}, history.state, { crisTab: meva.id }), '');
       desa();
       return triada && mateixa;
@@ -154,7 +272,7 @@
     function nom(s) {
       var url = s.fix || s.url;
       if (cami(url) === inici) return d.nova;
-      return noms[url] || (s === meva ? document.title.split(' · ')[0] : '…');
+      return noms[url] || vistos[url] || (s === meva ? document.title.split(' · ')[0] : '…');
     }
     function avisa(text) { avis.textContent = text; }
 
@@ -176,10 +294,17 @@
       if (t.length > TANCADES) t.shift();
     }
 
-    function tanca(s) {
+    function tanca(s, ambCostat) { // ambCostat: ja s'ha dit que sí al que hi ha escrit al costat
       var i = posicio(s.id);
       if (i < 0 || s.fix) return;
-      if (s === meva && bruta) { segur(d.avisTitol, d.avisCanvis, d.avisSi, function () { tanca(s); }); return; }
+      if (s.id === estat.costat) { // la del costat: primer se'n va el panell
+        segurCostat(function () { treuCostat(); tanca(s); });
+        return;
+      }
+      // Tancar la d'ara navega: el costat es pregunta abans de treure-la de la barra.
+      if (s === meva && !ambCostat && costat && costat.brut()) { preguntaCostat(function () { tanca(s, true); }); return; }
+      if (s === meva && bruta) { segur(d.avisTitol, d.avisCanvis, d.avisSi, function () { tanca(s, ambCostat); }); return; }
+      if (ambCostat) costat.desat();
       estat.tabs.splice(i, 1);
       recorda(s);
       if (s !== meva) {
@@ -189,13 +314,19 @@
         if (veina && veina.offsetParent) veina.focus(); else boto.focus();
         return;
       }
-      var seguent = estat.tabs[i] || estat.tabs[i - 1];
+      // Amb dues pantalles, en tancar la d'ara l'altra ho torna a ocupar tot.
+      var seguent = (costat && costat.hiEs() && estat.tabs[posicio(estat.costat)]) || estat.tabs[i] || estat.tabs[i - 1];
       if (seguent) ves(seguent, seguent.url); else { desa(); location.href = inici; }
     }
 
     // Totes menys les fixades. La d'ara es recorda l'última: és la primera que es torna a obrir.
-    function totes() {
-      if (bruta && !meva.fix) { segur(d.avisTotes, d.avisTotesCanvis, d.avisTotesSi, totes); return; }
+    function totes(ambCostat) {
+      var al = estat.tabs[posicio(estat.costat)];
+      var solta = al && !al.fix; // la del costat també es tanca
+      if (!ambCostat && (solta || !meva.fix) && costat && costat.brut()) { preguntaCostat(function () { totes(true); }); return; }
+      if (bruta && !meva.fix) { segur(d.avisTotes, d.avisTotesCanvis, d.avisTotesSi, function () { totes(ambCostat); }); return; }
+      if (ambCostat) costat.desat();
+      if (solta) treuCostat();
       estat.tabs.filter(function (t) { return !t.fix; })
         .sort(function (a, b) { return (a === meva) - (b === meva); })
         .forEach(recorda);
@@ -233,7 +364,7 @@
 
     // Les fixades són les del servidor, al davant i en el seu ordre
     function sincronitza(llistaServidor) {
-      var urls = llistaServidor.map(function (f) { noms[f.url] = f.title; return f.url; });
+      var urls = llistaServidor.map(function (f) { noms[f.url] = f.title; costats[f.url] = f.side; return f.url; });
       estat.tabs.forEach(function (t) { if (t.fix && urls.indexOf(t.fix) < 0) delete t.fix; });
       var davant = urls.map(function (u) {
         var t = primera(function (s) { return s.fix === u; }) ||
@@ -303,6 +434,11 @@
       if (s.fix) a.setAttribute('aria-description', d.fixada);
       a.addEventListener('click', function (e) {
         if (e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        if (costat && s.id === estat.costat && ample.matches) { // ja és al costat: hi va el focus
+          e.preventDefault();
+          mostraCostat(s);
+          return;
+        }
         estat.desti = { id: s.id, url: s.url };
         desa();
       });
@@ -348,12 +484,13 @@
       // Una sola parada de tabulador: la pestanya on ets, o la que s'ha triat amb les fletxes
       a.addEventListener('focus', function () {
         llista.querySelectorAll('a').forEach(function (b) { b.tabIndex = b === a ? 0 : -1; });
+        llista.querySelectorAll('button').forEach(function (b) { b.tabIndex = b.parentNode === a.parentNode ? 0 : -1; });
       });
     }
 
     function pestanya(s) {
       var li = document.createElement('li');
-      li.className = 'solapa' + (s.fix ? ' es-fixada' : '') + (s === meva ? ' es-activa' + (bruta ? ' es-bruta' : '') : '');
+      li.className = 'solapa' + (s.fix ? ' es-fixada' : '') + (s === meva ? ' es-activa' + (bruta ? ' es-bruta' : '') : '') + (s.id === estat.costat ? ' es-costat' : '');
       li.dataset.id = s.id;
       var punt = document.createElement('span');
       punt.className = 'solapa-punt';
@@ -363,6 +500,7 @@
       tecles(s, a);
       if (s.fix) li.append(agulla());
       li.append(punt, a);
+      if (s !== meva && s.id !== estat.costat && costats[s.url]) li.append(alCostat(s));
       if (!s.fix) {
         var x = creu(s, 'solapa-nom-');
         x.tabIndex = s === meva ? 0 : -1;
@@ -376,11 +514,14 @@
     function arrossega(li, s) {
       li.addEventListener('pointerdown', function (e) {
         if (e.button !== 0 || e.pointerType === 'touch' || e.target.closest('.solapa-tanca')) return;
-        var x0 = e.clientX, mogut = false, canviat = false, actual = li;
+        var x0 = e.clientX, y0 = e.clientY, mogut = false, canviat = false, actual = li, guia = null;
         function moviment(ev) {
-          if (!mogut && Math.abs(ev.clientX - x0) < 6) return;
+          if (!mogut && Math.abs(ev.clientX - x0) < 6 && Math.abs(ev.clientY - y0) < 6) return;
           mogut = true;
+          if (costat) costat.travessa(true);
           actual.classList.add('es-arrossega');
+          guia = guiaCostat(ev, s, guia);
+          if (guia) return;
           var germanes = Array.prototype.slice.call(llista.children);
           var i = germanes.indexOf(actual);
           var dreta = germanes[i + 1], esquerra = germanes[i - 1];
@@ -395,7 +536,9 @@
         function fi() {
           document.removeEventListener('pointermove', moviment);
           document.removeEventListener('pointerup', fi);
+          if (costat) costat.travessa(false);
           actual.classList.remove('es-arrossega');
+          if (guia) { guia.remove(); posaCostat(s); }
           if (canviat && s.fix) desaOrdre();
           // Després d'arrossegar, el clic de deixar anar no obre la pestanya.
           if (mogut) actual.addEventListener('click', function para(ev) { ev.preventDefault(); ev.stopPropagation(); actual.removeEventListener('click', para, true); }, true);
@@ -467,13 +610,20 @@
       var quan = canvisFixades;
       envia(d.titols, camps).then(function (r) {
         if (!r || !r.tabs) return; // sense sessió o amb un error no es toca res
-        r.tabs.forEach(function (t) { noms[t.url] = t.title; });
+        r.tabs.forEach(function (t) { noms[t.url] = t.title; costats[t.url] = t.side; });
         if (quan === canvisFixades) sincronitza(r.pinned);
         estat.tabs = estat.tabs.filter(function (s) {
-          return s === meva || s.fix || demanades.indexOf(s.url) < 0 || noms[s.url] !== undefined;
+          return s === meva || s.fix || s.id === estat.costat || demanades.indexOf(s.url) < 0 || noms[s.url] !== undefined;
         });
         desa();
         repinta();
+        // ENC-175: al costat només hi queda el que el servidor hi deixa anar (una vista prèvia
+        // s'emmarca sola i no hi compta).
+        var c = estat.costat && estat.tabs[posicio(estat.costat)];
+        if (estat.costat && (!c || costats[c.url] === false)) {
+          treuCostat();
+          if (c) location.href = c.url; else pinta();
+        } else if (c && noms[c.url] && costat) costat.anomena(noms[c.url]);
       }).catch(function () { /* sense xarxa: les pestanyes es queden sense nom */ });
     }
 
@@ -535,12 +685,15 @@
     // Només enviar el formulari el dona per desat: un POST que el redibuixa no desa res
     main.addEventListener('submit', function () { bruta = false; });
     window.addEventListener('beforeunload', function (e) {
-      if (!bruta) return;
+      if (!bruta && !(costat && costat.brut())) return;
       e.preventDefault();
       e.returnValue = '';
     });
 
     pinta();
+    if (estat.costat && posicio(estat.costat) < 0) delete estat.costat;
+    // Torna a obrir la del costat (amb la finestra estreta o encongida, només és una pestanya).
+    if (costat && estat.costat && ample.matches && !estat.min) obreCostat(estat.tabs[posicio(estat.costat)]);
     if (document.fonts) document.fonts.ready.then(mesura); // amb la lletra bona, les amplades canvien
     demana();
   });

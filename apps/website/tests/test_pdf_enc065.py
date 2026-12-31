@@ -21,7 +21,7 @@ from pypdf.generic import (
 
 from apps.core.models import Role, Setting
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
-from apps.website import media, pdf_clean
+from apps.website import media, pdf_clean, photo_library
 from apps.website.models import MediaAsset
 
 AUTHOR = "Autora Inventada"
@@ -288,3 +288,12 @@ def test_a_pdf_over_the_size_limit_is_never_opened(editor, monkeypatch):
     monkeypatch.setattr(media, "_clean_pdf", lambda data: pytest.fail("no s'havia d'obrir"))
     with pytest.raises(ValidationError, match="mida màxima"):
         upload(editor, plain_pdf())
+
+
+@pytest.mark.django_db
+def test_the_photo_library_never_takes_a_pdf(editor):
+    """Encara amb els PDF activats: «Fotos» no l'ensenyaria, i no es podria corregir ni retirar."""
+    with pytest.raises(ValidationError):
+        photo_library.add(SimpleUploadedFile("horari.pdf", full_pdf()), actor=editor,
+                          alt_text="Horari", shows_people=False)  # fmt: skip
+    assert not MediaAsset.objects.exists()

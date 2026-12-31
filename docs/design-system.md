@@ -1172,6 +1172,15 @@ Del recurs Retén (el zip encara no hi és: s'ha fet a partir del dibuix `i_quad
 - **Sense desar:** «Proposa» és un GET; només «Confirma i avisa» (a dalt i al panell de §6.44, el mateix formulari) escriu, i el servidor ho torna a comprovar tot.
 - **Del dibuix no s'hi fa:** «Falta 1 instructor» ni el nivell (cap regla no ho diu: P-1383 i P-1384) ni «Demana-li a l'Oriol» (no hi ha cap acció per demanar-ho).
 
+### 6.63 Dues pantalles de costat (ENC-175, decisió 134)
+Del recurs Genio: dues pantalles de l'administració a la vista. **El gest:** la del costat s'encongeix fins a la seva pestanya, i en torna.
+- **Peça:** `static/js/costat.js` i `static/css/costat.css` (el panell, la ratlla i el gest); `solapas.js` hi posa «Posa-la al costat» a cada pestanya que el servidor deixa emmarcar (`side`), l'arrossegament a la meitat dreta amb la guia, i recorda quina és (a `cris-solapes`, només adreces).
+- **Teclat:** el botó de la pestanya (Tab des del seu nom), la ratlla amb les fletxes, Inici i Fi (30 a 70 %), `F6` d'una meitat a l'altra. Amb el moviment reduït, apareix i desapareix sense moure's.
+- **Lector de pantalla:** el panell i el marc porten el nom de la pantalla que hi ha; en tancar-lo, el focus va a la seva pestanya.
+- **Estats:** buit (una sola pantalla, com sempre); carregant (el marc); error (una pantalla que no es pot emmarcar, o la sessió caducada, s'obre sencera). Els canvis sense desar de la del costat demanen confirmació abans de tancar-la o de marxar.
+- **Límits:** només a partir de 1.280 px; més estreta, la segona torna a ser una pestanya i el que s'hi havia escrit es conserva mentre no es canviï de pantalla (i avisa abans). Sense JavaScript no hi ha barra ni costat.
+- **Seguretat:** només les pantalles de `apps/accounts/frames.py`; la capçalera la posa el servidor.
+
 ## 7. Temes clar i fosc
 - Per defecte, la pàgina segueix `prefers-color-scheme`, la preferència de color del sistema operatiu.
 - El **selector de tema** és un control segmentat de tres opcions, **Sistema / Clar / Fosc** (◐ ○ ●), fet amb botons de ràdio dins d'un `fieldset` amb la llegenda «Tema». Funciona amb el teclat (Tab i fletxes). Cada opció es veu de 32 px d'alt, però té una àrea tàctil de 44 × 44 px (§4). Als prototips, al mòbil només es veuen les icones (el text continua disponible per al lector de pantalla) i a partir de tauleta, la icona i el text. **A la plataforma (T-M01-45), la capçalera de comptes, socis i administració mostra la icona i el text a totes les mides**, com demana la revisió de pantalles; a 320 px el selector passa a la seva fila (`comptes.css`).

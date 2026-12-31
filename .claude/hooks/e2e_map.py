@@ -1269,6 +1269,15 @@ MAP = {
         "templates/payments/refund_decision.html",
         "templates/payments/_motiu_devolucio.html",
     ),
+    "test_marcs_enc175.py": ("apps/accounts/frames.py", "apps/accounts/navigation.py"),
+    "test_genio_enc175.py": (
+        "static/js/costat.js",
+        "static/css/costat.css",
+        "static/js/solapas.js",
+        "templates/core/_solapes.html",
+        "static/js/tema.js",
+        "apps/accounts/frames.py",
+    ),
     "test_menu_avisos_dx343.py": (
         "apps/accounts/navigation.py",
         "apps/members/navigation.py",
