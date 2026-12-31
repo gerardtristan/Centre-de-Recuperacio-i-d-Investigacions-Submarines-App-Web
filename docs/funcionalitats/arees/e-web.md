@@ -1,6 +1,6 @@
 # E. Web pública, butlletí i editor
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` f2f02360 (30/12/2026). Mòduls: 07 Web pública. Apps: `website`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` d94dbc48 (31/12/2026). Mòduls: 07 Web pública. Apps: `website`.
 
 **Abans de llegir.** Gairebé tot el que veu un visitant depèn d'un interruptor d'«Ajustos → Web pública» que comença **apagat**: `website.public_home_enabled` (portada), `website.public_images_enabled` (fotos), `website.contact_enabled` (contacte), `website.newsletter_enabled` (butlletí), `website.youtube_enabled`, `website.video_upload_enabled`, `website.pdf_uploads_enabled`, `website.review_flow_enabled`, `website.client_exception_enabled` i `website.join_emails_enabled`. Amb l'interruptor apagat, la pantalla pública respon «no trobat» i el bloc corresponent no es pinta. La demo i el servidor de proves n'encenen uns quants (vegeu el paràgraf següent). Encendre'n un a producció espera el sí escrit del propietari (decisions 100 i 115), encara que la pregunta ja estigui resposta.
 
@@ -29,13 +29,13 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** Qualsevol persona (pública).
 - **On:** `/<adreça>/` (per exemple `/qui-som/`). És l'última ruta de la plataforma: qualsevol altra ruta passa al davant.
-- **Entra i surt:** surt l'última versió publicada, pintada bloc per bloc. Els blocs amagats no surten. «Properes activitats», «Activitats fetes», «Activitats destacades» i «Sortida destacada» es pinten amb les dades públiques del 02, sense noms de persones. «Notícies recents» i «Preguntes d'un tema» es pinten amb dades del 07. «Subscripció al butlletí» i «Formulari de contacte» només surten si el seu interruptor és encès. Una pàgina en esborrany, retirada o inexistent dona «no trobat». «Fitxer» només surt amb l'interruptor dels PDF encès (E-25). L'adreça antiga d'una pàgina redirigeix (301) cap a l'adreça nova; des de la #972 l'adreça es canvia des de l'editor (E-46), i la redirecció es conserva encara que el canvi es fes amb la pàgina retirada. Porta la política de seguretat de contingut (CSP): tot ve del mateix origen i, només amb YouTube encès, també `youtube-nocookie.com`.
+- **Entra i surt:** surt l'última versió publicada, pintada bloc per bloc. Els blocs amagats no surten. «Properes activitats», «Activitats fetes», «Activitats destacades» i «Sortida destacada» es pinten amb les dades públiques del 02, sense noms de persones. «Notícies recents» i «Preguntes d'un tema» es pinten amb dades del 07. «Subscripció al butlletí» i «Formulari de contacte» només surten si el seu interruptor és encès. Una pàgina en esborrany, retirada o inexistent dona «no trobat». «Fitxer» només surt amb l'interruptor dels PDF encès (E-25). L'adreça antiga d'una pàgina redirigeix (301) cap a l'adreça nova; des de la #972 l'adreça es canvia des de l'editor (E-46), i la redirecció es conserva encara que el canvi es fes amb la pàgina retirada. Porta la política de seguretat de contingut (CSP): tot ve del mateix origen i, només amb YouTube encès, també `youtube-nocookie.com`. Des de la #1322 (ENC-177), cada pàgina surt amb l'aspecte que s'ha triat (accent, lletres i cantonades, E-49), i des de la #1335, els blocs d'activitats ensenyen la foto de la biblioteca posada a l'activitat (E-51).
 - **Estats:** només llegeix pàgines «publicada».
 - **Ajustos i interruptors:** `website.public_images_enabled` (apagat: les fotos arriben buides); `website.newsletter_enabled`; `website.contact_enabled`; `website.youtube_enabled`; `website.pdf_uploads_enabled`.
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** funciona. Fora de la demo no hi ha cap pàgina publicada d'inici (vegeu E-19).
-- **Depèn de:** E-13; E-20; E-21; E-25; E-26; E-27; E-46; C (Llista pública d'activitats i fitxa pública); C (Fotos d'activitat publicables); E-06.
+- **Depèn de:** E-13; E-20; E-21; E-25; E-26; E-27; E-46; C (Llista pública d'activitats i fitxa pública); C (Fotos d'activitat publicables); E-06; E-49 (l'aspecte de la pàgina); E-51 (la foto d'una activitat).
 - **Alimenta:** E-07; E-29; E-34; A (Fer-se soci).
 
 <a id="e-03"></a>
@@ -85,13 +85,13 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** Qualsevol persona (pública).
 - **On:** `/web/fotos/<clau>/` (fotos de la biblioteca de la web; amb `?w=` per a les mides WebP) i `/web/fotos/activitat/<número>/` (fotos d'una activitat del 02).
-- **Entra i surt:** surt la imatge (o el vídeo propi, que es pot servir a trossos; o, des de la #973, el PDF d'un bloc «Fitxer», que es descarrega). Cada petició torna a comprovar que la foto és activa i que surt a la versió vigent d'una pàgina, d'una notícia o d'un tutorial publicats. Una foto d'activitat només surt si el 02 encara la dona com a publicable (amb menors, si tothom que hi surt té el consentiment registrat, C-52); una de la biblioteca amb menors no surt mai (#958). Si no compleix alguna d'aquestes condicions, «no trobat».
+- **Entra i surt:** surt la imatge (o el vídeo propi, que es pot servir a trossos; o, des de la #973, el PDF d'un bloc «Fitxer», que es descarrega). Cada petició torna a comprovar que la foto és activa i que surt a la versió vigent d'una pàgina, d'una notícia o d'un tutorial publicats. Una foto d'activitat només surt si el 02 encara la dona com a publicable (amb menors, si tothom que hi surt té el consentiment registrat, C-52); una de la biblioteca amb menors no surt mai (#958). Si no compleix alguna d'aquestes condicions, «no trobat». Des de la #1321 (ENC-161), una foto retallada en un bloc se serveix amb el retall; la foto sencera continua publicada a la seva adreça. Des de la #1335 (ENC-178), una de la biblioteca també surt si s'ha posat en una sortida o un curs que és a la web (E-51).
 - **Estats:** —
 - **Ajustos i interruptors:** `website.public_images_enabled` (apagat d'inici; AJ07-8, només l'Administrador); un PDF depèn només de `website.pdf_uploads_enabled` (E-25).
 - **Avisos i correus:** —
 - **Registre d'activitat:** —
 - **Estat:** apagada (interruptor `website.public_images_enabled`, espera la P-663, «qui la pot encendre», oberta). A la demo i al servidor de proves és encesa des de la #1027 (P-1130 = B).
-- **Depèn de:** E-22; C (Fotos d'activitat amb permís web); A (Consentiments), a través del permís d'imatge de les persones que hi surten; F-35 (a la demo l'encén).
+- **Depèn de:** E-22; C (Fotos d'activitat amb permís web); A (Consentiments), a través del permís d'imatge de les persones que hi surten; F-35 (a la demo l'encén); E-48 (els retalls); E-51 (les fotos posades en una activitat).
 - **Alimenta:** E-02; E-03; E-05; E-25.
 
 <a id="e-07"></a>
@@ -115,24 +115,24 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** Administrador, President i Responsable de comunicació (WP1a, veure i editar). Amb l'abast «només les seves pàgines», el compte només veu la llista de les pàgines que té assignades i no en pot crear.
 - **On:** Web pública → Pàgines i destacades → pestanya «Pàgines» (`/gestio/web/pagines/`).
-- **Entra i surt:** la llista mostra el títol, l'adreça, l'estat i si hi ha canvis sense publicar. Des de la #970, amb el flux de revisió encès (E-12), també la marca «Enviada a revisió» i «Només les enviades a revisió» (`?estat=per-revisar`), per a qui pot publicar. A l'Administrador, també l'enllaç «Qui l'edita». Per crear una pàgina s'entren el títol, l'adreça i la plantilla, triada d'una llista tancada: Portada, Secció, Article, Projecte, Galeria o Captació. Surt una pàgina en esborrany amb el contingut d'exemple de la plantilla. Es rebutja una adreça repetida o que ja fa servir una pantalla de la plataforma.
+- **Entra i surt:** la llista mostra el títol, l'adreça, l'estat i si hi ha canvis sense publicar. Des de la #970, amb el flux de revisió encès (E-12), també la marca «Enviada a revisió» i «Només les enviades a revisió» (`?estat=per-revisar`), per a qui pot publicar. A l'Administrador, també l'enllaç «Qui l'edita». Per crear una pàgina s'entren el títol, l'adreça i la plantilla, triada d'una llista tancada: Portada, Secció, Article, Projecte, Galeria o Captació. Surt una pàgina en esborrany amb el contingut d'exemple de la plantilla. Es rebutja una adreça repetida o que ja fa servir una pantalla de la plataforma. Des de la #1330 (ENC-177), a «Pàgina nova» cada plantilla té una miniatura, que s'obre en gran (`…/plantilles/<plantilla>/previa/`). Des de la #1341, la llista porta al «Mapa de pàgines» (E-50).
 - **Estats:** pàgina nova → esborrany.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** — (crear una pàgina no deixa cap entrada).
 - **Estat:** funciona.
 - **Depèn de:** E-12 (les pàgines enviades a revisió); E-22 (les fotos de l'exemple); E-19.
-- **Alimenta:** E-09; E-46 (títol i adreça); F-38 (la cerca global).
+- **Alimenta:** E-09; E-46 (títol i adreça); F-38 (la cerca global); E-50 (el mapa).
 
 <a id="e-09"></a>
 ### E-09 · Editar l'esborrany d'una pàgina amb l'editor de blocs
 
 - **Qui:** Administrador, President i Responsable de comunicació (WP1a, veure i editar; o «només les seves pàgines»: fora de l'abast, «no trobat»).
 - **On:** Web pública → Pàgines i destacades → pestanya «Pàgines» → una pàgina (`/gestio/web/pagines/<id>/`).
-- **Entra i surt:** es pot afegir, canviar, pujar, baixar, duplicar, amagar, treure i reordenar blocs, i desfer i refer (fins a 50 passos per pàgina i sessió). Els tipus de bloc es trien en cinc grups:
+- **Entra i surt:** es pot afegir, canviar, pujar, baixar, duplicar, amagar, treure i reordenar blocs, i desfer i refer (fins a 1.000 passos per pàgina i sessió des de la #1336; abans, 50). Els tipus de bloc es trien en cinc grups:
   - **Text:** Títol, Text, Cita, Llista, Pregunta desplegable, Avís destacat.
   - **Mitjans:** Imatge, Galeria, Carrusel d'imatges, Imatge amb text, Mapa, Vídeo, Fitxer.
-  - **Disposició:** Separador, Espai.
+  - **Disposició:** Secció (des de la #1340), Separador, Espai.
   - **Acció:** Botó, Crida «Fes-te soci», Subscripció al butlletí, Formulari de contacte.
   - **Dades del club:** Properes activitats, Activitats destacades, Activitats fetes, Notícies recents, Preguntes d'un tema, Xifres destacades, Targetes de projectes, Sortida destacada.
 
@@ -140,21 +140,25 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
   Des de les #1160 a #1162 i la #1198 (ENC-159), els textos s'escriuen directament sobre la vista prèvia: títols, textos, botons, cites, xifres i targetes. Una barra petita posa negreta, cursiva, enllaç i llista (Ctrl+B, Ctrl+I, Ctrl+K; amb Alt+F10 s'hi arriba amb el teclat), i el botó posat es veu marcat. Si s'enganxa un text del Word, només en queden els títols, la negreta, la cursiva, els enllaços i les llistes. Els blocs compartits, els elements d'una llista i els peus de foto s'escriuen encara al formulari, i sense JavaScript, tot. Una foto o un PDF que no es pot publicar es veu a l'editor i no es perd, i una galeria conserva l'ordre de les fotos.
 
-  Des de la #973, «Bloc nou» només ofereix els blocs que ara sortirien a la web: el butlletí, el contacte, el vídeo i el fitxer demanen el seu interruptor encès. Els que només són fotos (Imatge, Galeria, Carrusel i Mapa) s'ofereixen sempre. El bloc **Secció** (1 a 3 columnes) existeix, però no es pot afegir des de l'editor (P-682); des de la #973, el servidor tampoc no l'accepta. El **Carrusel d'imatges** són de 2 a 24 fotos amb navegació pròpia, sense reproducció automàtica. El **Mapa** és una foto amb un enllaç `https:` a una pàgina de mapes: el mapa no s'incrusta. Les variants (fons, amplada, columnes…) són llistes tancades i el text admet un Markdown restringit, sense HTML. El selector de fotos mostra les miniatures (`/gestio/web/fotos/<ref>/`) i explica què demana una foto per sortir a la web. Al mateix editor també es desen el títol i la descripció per compartir: si són massa llargs, surt un avís. El títol i l'adreça de la pàgina són a «Títol i adreça» (E-46). Cada canvi desa l'esborrany validat; un camp obligatori buit només es rebutja en publicar. El desat automàtic del bloc triat avisa si una altra persona té la pàgina oberta i, si algú altre ha desat entremig, no trepitja el seu canvi: el servidor respon que l'esborrany ha canviat.
+  Des de la #1323 (ENC-160), un bloc s'afegeix amb el «+» que hi ha entre els blocs, o amb «/» en una línia buida: s'obre un tauler amb cercador, i el bloc surt on s'ha clicat. Al tauler també hi ha tres seccions ja fetes («Foto amb text», «Tres targetes» i «Crida per fer-se soci») i els patrons desats (E-11). Els projectes, a la web, són una llista amb la foto que segueix el cursor; al mòbil i amb el teclat, un carril.
+
+  Des de les #1340 i #1345 (ENC-162), el bloc **Secció** es pot afegir i es fa d'una, dues o tres columnes; no n'hi cap una dins d'una altra. Els blocs s'arrosseguen per la nansa sobre la vista prèvia, també entre columnes, i una línia diu on cauran. Sense arrossegar, «Mou a» fa el mateix. Les fotos es posen, se substitueixen i es retallen sense sortir de la pàgina (E-48).
+
+  Des de la #973, «Bloc nou» només ofereix els blocs que ara sortirien a la web: el butlletí, el contacte, el vídeo i el fitxer demanen el seu interruptor encès. Els que només són fotos (Imatge, Galeria, Carrusel i Mapa) s'ofereixen sempre. El **Carrusel d'imatges** són de 2 a 24 fotos amb navegació pròpia, sense reproducció automàtica. El **Mapa** és una foto amb un enllaç `https:` a una pàgina de mapes: el mapa no s'incrusta. Les variants (fons, amplada, columnes…) són llistes tancades i el text admet un Markdown restringit, sense HTML. El selector de fotos mostra les miniatures (`/gestio/web/fotos/<ref>/`) i explica què demana una foto per sortir a la web. Al mateix editor també es desen el títol i la descripció per compartir: si són massa llargs, surt un avís. El títol i l'adreça de la pàgina són a «Títol i adreça» (E-46). Cada canvi desa l'esborrany validat; un camp obligatori buit només es rebutja en publicar. El desat automàtic del bloc triat avisa si una altra persona té la pàgina oberta i, si algú altre ha desat entremig, no trepitja el seu canvi: el servidor respon que l'esborrany ha canviat.
 - **Estats:** pàgina en qualsevol estat; l'esborrany és únic per pàgina, amb un número de revisió.
 - **Ajustos i interruptors:** `website.autosave_seconds` (20); `website.home_activities_count` (6) i `website.news_on_home` (3), que són el màxim que accepta el camp «Quantes».
 - **Avisos i correus:** —
 - **Registre d'activitat:** — (desar un esborrany no en deixa; sí que en deixa publicar, E-13).
 - **Estat:** funciona.
-- **Depèn de:** E-08; E-11; E-22; E-20; E-25 (el bloc «Fitxer»); E-27; C (Llista pública d'activitats).
-- **Alimenta:** E-10; E-12; E-13; E-15; E-46.
+- **Depèn de:** E-08; E-11; E-22; E-20; E-25 (el bloc «Fitxer»); E-27; C (Llista pública d'activitats); E-50 (canvia on porta un botó); E-51 (la foto que s'hi posa).
+- **Alimenta:** E-10; E-12; E-13; E-15; E-46; E-48; E-49; E-50.
 
 <a id="e-10"></a>
 ### E-10 · Vista prèvia en viu i revisor de qualitat
 
 - **Qui:** els mateixos comptes que E-09 (WP1a).
 - **On:** dins de l'editor (`/gestio/web/pagines/<id>/previa/`, amb tema clar o fosc). Des de la #1198, comença amb la mida «Mòbil». Només s'obre amb sessió i des del mateix origen: mai amb una adreça pública.
-- **Entra i surt:** surt l'esborrany pintat amb els blocs reals, amb fotos encara no publicades. El revisor només avisa, no bloqueja: fotos sense text alternatiu, ordre dels títols, enllaços interns trencats, seccions buides, blocs a mig fer, textos per compartir massa llargs, més d'un botó principal i, des de la #973, un bloc que no surt a la web perquè el seu interruptor és apagat. Un enllaç a una adreça antiga que redirigeix no compta com a trencat (#972). Des de la #1138 (ENC-158), cada avís del revisor porta al bloc de què parla. Des de la #1161 (ENC-159), s'hi poden escriure els textos (E-09), amb les mateixes regles de seguretat que la web.
+- **Entra i surt:** surt l'esborrany pintat amb els blocs reals, amb fotos encara no publicades. El revisor només avisa, no bloqueja: fotos sense text alternatiu, ordre dels títols, enllaços interns trencats, seccions buides, blocs a mig fer, textos per compartir massa llargs, més d'un botó principal i, des de la #973, un bloc que no surt a la web perquè el seu interruptor és apagat. Un enllaç a una adreça antiga que redirigeix no compta com a trencat (#972). Des de la #1138 (ENC-158), cada avís del revisor porta al bloc de què parla. Des de la #1161 (ENC-159), s'hi poden escriure els textos (E-09), amb les mateixes regles de seguretat que la web. Des de la #1330 (ENC-177), la vista prèvia es veu a qualsevol amplada, movent la vora o el regle. Des de la #1340, el revisor també mira els blocs de dins de les columnes i els enllaços de les targetes.
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
@@ -168,7 +172,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** desar una pàgina com a patró: Administrador, President i Responsable de comunicació (WP10, veure i editar). Inserir un patró o un bloc compartit: els mateixos rols, amb WP1a i l'abast complet. Fer compartit un bloc o canviar-ne el contingut: els mateixos rols, amb WP9 (veure i editar), des de la #924 (P-1202 = A, decisió 123); sense WP9 l'editor no n'ensenya els botons i el servei respon «no trobat».
 - **On:** dins de l'editor (`/gestio/web/pagines/<id>/biblioteca/`).
-- **Entra i surt:** es desa tota la pàgina com a patró amb nom (cada desada és una versió nova) o s'insereix un patró (se'n copien els blocs). Un bloc es pot fer compartit, i un bloc compartit es pot inserir en altres pàgines. Si se'n canvia el contingut, canvia a l'esborrany de totes les pàgines on surt; a la web, canvia quan es torna a publicar cada pàgina, perquè la publicació en fixa la versió.
+- **Entra i surt:** es desa tota la pàgina com a patró amb nom (cada desada és una versió nova) o s'insereix un patró (se'n copien els blocs). Un bloc es pot fer compartit, i un bloc compartit es pot inserir en altres pàgines. Si se'n canvia el contingut, canvia a l'esborrany de totes les pàgines on surt; a la web, canvia quan es torna a publicar cada pàgina, perquè la publicació en fixa la versió. Des de la #1323, els patrons també són al tauler del «+». Un bloc compartit que porta columnes no es pot posar dins d'una columna (#1340).
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
@@ -196,13 +200,13 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** Administrador, President i Responsable de comunicació (WP1b, veure i editar; o «només les seves pàgines»).
 - **On:** dins de l'editor (`/gestio/web/pagines/<id>/publica/`).
-- **Entra i surt:** s'hi entra una nota opcional. Surt una versió nova numerada que no es pot modificar, i el públic veu aquesta versió. Abans es comprova el bloc sencer i que cada foto tingui autor, permís d'ús, text alternatiu i, si s'hi veuen persones, el consentiment. Una foto d'activitat ha de ser encara publicable al 02. Si algú altre ha canviat l'esborrany mentrestant, no es publica res.
+- **Entra i surt:** s'hi entra una nota opcional. Surt una versió nova numerada que no es pot modificar, i el públic veu aquesta versió. Abans es comprova el bloc sencer i que cada foto tingui autor, permís d'ús, text alternatiu i, si s'hi veuen persones, el consentiment. Una foto d'activitat ha de ser encara publicable al 02. Si algú altre ha canviat l'esborrany mentrestant, no es publica res. La versió també desa l'aspecte de la pàgina (E-49, #1322).
 - **Estats:** esborrany o publicada → publicada (versió n+1).
 - **Ajustos i interruptors:** `website.review_flow_enabled` (vegeu E-12).
 - **Avisos i correus:** —
 - **Registre d'activitat:** `website.page_published` (versió anterior i nova, amb la nota).
 - **Estat:** funciona.
-- **Depèn de:** E-09; E-10; E-12; E-22; C (Fotos d'activitat amb permís web); A (Consentiments).
+- **Depèn de:** E-09; E-10; E-12; E-22; C (Fotos d'activitat amb permís web); A (Consentiments); E-49 (l'aspecte).
 - **Alimenta:** E-01; E-02; E-06; E-07; E-14.
 
 <a id="e-14"></a>
@@ -210,13 +214,13 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** veure i comparar versions: WP1a. «Torna a aquesta versió»: WP1b. En tots dos casos, l'Administrador, el President i el Responsable de comunicació.
 - **On:** Web pública → Pàgines i destacades → pestanya «Pàgines» → una pàgina → Versions (`/gestio/web/pagines/<id>/versions/`); per tornar a una versió, `…/versions/<número>/`.
-- **Entra i surt:** es comparen dues versions, o una versió amb l'esborrany, bloc per bloc (igual, canviat, afegit o tret), amb el nom curt de cada bloc des de la #1138. «Tornar a una versió» publica una còpia d'aquella versió com a versió nova. No se n'esborra cap.
+- **Entra i surt:** es comparen dues versions, o una versió amb l'esborrany, bloc per bloc (igual, canviat, afegit o tret), amb el nom curt de cada bloc des de la #1138. «Tornar a una versió» publica una còpia d'aquella versió com a versió nova. No se n'esborra cap. Des de les #1322 i #1324, la comparació també diu si ha canviat l'aspecte (E-49). Tornar a una versió d'abans que no en té conserva el d'ara.
 - **Estats:** publicada → publicada (versió nova).
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** `website.page_published` (amb la nota «Torna a la versió N»).
 - **Estat:** funciona.
-- **Depèn de:** E-13.
+- **Depèn de:** E-13; E-49 (l'aspecte).
 - **Alimenta:** E-02.
 
 <a id="e-15"></a>
@@ -224,13 +228,13 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** Administrador, President i Responsable de comunicació (WP1b; o «només les seves pàgines»).
 - **On:** Web pública → Pàgines i destacades → pestanya «Pàgines» → una pàgina → Versions (`…/programa/` i `…/programa/<id>/anulla/`).
-- **Entra i surt:** s'hi entra l'acció (publicar o retirar) i el dia i l'hora, en hora de Barcelona. Surt una acció programada lligada a la revisió de l'esborrany, que es pot anul·lar. Des de la #971, la pantalla ho diu clar: es publica l'esborrany tal com és en programar-lo, i si algú el canvia, no es publica.
+- **Entra i surt:** s'hi entra l'acció (publicar o retirar) i el dia i l'hora, en hora de Barcelona. Surt una acció programada lligada a la revisió de l'esborrany, que es pot anul·lar. Des de la #971, la pantalla ho diu clar: es publica l'esborrany tal com és en programar-lo, i si algú el canvia, no es publica. Des de la #1331 (ENC-178), en programar també es comprova que les fotos es puguin publicar. Des de la #1339, la data té el calendari del club i l'avís de dia festiu o tancat (A-91).
 - **Estats:** acció programada → anul·lada (vegeu E-16 per a «feta» i «no s'ha pogut fer»).
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** `website.page_scheduled`, `website.schedule_cancelled`.
 - **Estat:** funciona.
-- **Depèn de:** E-09.
+- **Depèn de:** E-09; A-91 (l'avís d'un dia festiu o tancat).
 - **Alimenta:** E-16.
 
 <a id="e-16"></a>
@@ -252,13 +256,13 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** Administrador, President i Responsable de comunicació (WP1b; o «només les seves pàgines»).
 - **On:** Web pública → Pàgines i destacades → pestanya «Pàgines» → una pàgina → Versions (`…/retira/` i `…/recupera/`); a la llista, «Recupera-la».
-- **Entra i surt:** retirar fa que la pàgina deixi de sortir a la web; cap pàgina no s'esborra. Recuperar torna la pàgina a esborrany amb el contingut de l'última versió, o amb l'esborrany que ja hi havia, si n'hi havia un. El públic no la veu fins que es torna a publicar.
+- **Entra i surt:** retirar fa que la pàgina deixi de sortir a la web; cap pàgina no s'esborra. Recuperar torna la pàgina a esborrany amb el contingut de l'última versió, o amb l'esborrany que ja hi havia, si n'hi havia un. El públic no la veu fins que es torna a publicar. Des de la #1341 (ENC-176), abans i després de retirar-la es diu des de quines pàgines hi porta algun enllaç.
 - **Estats:** publicada → retirada; retirada → esborrany.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** `website.page_retired`, `website.page_recovered`.
 - **Estat:** funciona.
-- **Depèn de:** E-13.
+- **Depèn de:** E-13; E-50 (els enllaços que hi porten).
 - **Alimenta:** E-02; E-07.
 
 <a id="e-18"></a>
@@ -280,7 +284,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** qui instal·la la plataforma, amb l'ordre `python manage.py carrega_pagines_inicials --compte <entrada>`. El compte que s'hi dona ha de tenir WP1 i WP9.
 - **On:** ordre del servidor; no té pantalla.
-- **Entra i surt:** crea en esborrany les pàgines de cris1954.cat (`initial_pages.json`), el menú principal, el menú del peu i la capçalera i el peu, si encara no hi són. No publica res i no toca res del que ja existeixi; des de la #972, tampoc no torna a crear una pàgina que ha canviat d'adreça. A la demo, `seed_demo_data` també ho fa amb les fotos i, a més, publica les pàgines i encén la portada (R18-14) i les imatges (#1027). Des de la #1027 (P-1131 = C), els textos ja no porten codis interns com «(P-728)», i una prova falla si en torna a sortir cap; una pàgina que ja s'havia carregat conserva el text vell. Des de la #1065 (ENC-067) també hi ha «Avís legal» i «Política de galetes», amb un avís visible «Text provisional» (P-1132 = C, P-730 = B; hi falten la inscripció registral i el representant del club: P-1240), i la pàgina de cursos ensenya els propers cursos amb el preu de l'activitat, sense cap preu escrit (P-726 i P-727 = B). A producció, la secretaria ha de validar cada dada (adreça, telèfon, horari i enllaços) abans de publicar-les (H7 de la checklist). La «Política de galetes» diu també què es guarda al navegador de l'administració i de l'àrea personal: si és plegat «Com es fa» de la conciliació (B-47, #1193) i on tornar des de la barra del mòbil (F-31, #1194). Una pàgina que ja s'havia carregat conserva el text vell.
+- **Entra i surt:** crea en esborrany les pàgines de cris1954.cat (`initial_pages.json`), el menú principal, el menú del peu i la capçalera i el peu, si encara no hi són. No publica res i no toca res del que ja existeixi; des de la #972, tampoc no torna a crear una pàgina que ha canviat d'adreça. A la demo, `seed_demo_data` també ho fa amb les fotos i, a més, publica les pàgines i encén la portada (R18-14) i les imatges (#1027). Des de la #1027 (P-1131 = C), els textos ja no porten codis interns com «(P-728)», i una prova falla si en torna a sortir cap; una pàgina que ja s'havia carregat conserva el text vell. Des de la #1065 (ENC-067) també hi ha «Avís legal» i «Política de galetes», amb un avís visible «Text provisional» (P-1132 = C, P-730 = B; hi falten la inscripció registral i el representant del club: P-1240), i la pàgina de cursos ensenya els propers cursos amb el preu de l'activitat, sense cap preu escrit (P-726 i P-727 = B). A producció, la secretaria ha de validar cada dada (adreça, telèfon, horari i enllaços) abans de publicar-les (H7 de la checklist). La «Política de galetes» diu també què es guarda al navegador de l'administració i de l'àrea personal: si és plegat «Com es fa» de la conciliació (B-47, #1193) i on tornar des de la barra del mòbil (F-31, #1194). Una pàgina que ja s'havia carregat conserva el text vell. Des de les #1351 i #1352, hi surten també `cris-mapa` (la vista del mapa de pàgines, E-50) i `cris-guardades` (les activitats guardades sense compte, C-110).
 - **Estats:** pàgines noves → esborrany.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
@@ -294,7 +298,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** Administrador, President i Responsable de comunicació: una pàgina en esborrany, WP1a; una de publicada, WP1b (veure i editar, o «només les seves pàgines»). Des de la #972 (ENC-030 b).
 - **On:** Web pública → Pàgines i destacades → pestanya «Pàgines» → una pàgina → «Títol i adreça» (`/gestio/web/pagines/<id>/dades/`).
-- **Entra i surt:** el títol i l'adreça nous. En una pàgina publicada, el canvi es veu de seguida, sense tornar a publicar, i l'adreça antiga porta a la nova (301), també si es canvia mentre és retirada. Es rebutja una adreça repetida o que ja fa servir una pantalla de la plataforma. La plantilla, l'ordre, el color d'accent i «al menú» encara no es poden canviar ([MAN-34](../mancances.md#millora)).
+- **Entra i surt:** el títol i l'adreça nous. En una pàgina publicada, el canvi es veu de seguida, sense tornar a publicar, i l'adreça antiga porta a la nova (301), també si es canvia mentre és retirada. Es rebutja una adreça repetida o que ja fa servir una pantalla de la plataforma. La plantilla i l'ordre encara no es poden canviar ([MAN-34](../mancances.md#millora)); el color d'accent, sí, des de l'editor (E-49), i al menú s'hi afegeix des del mapa (E-50).
 - **Estats:** — (la pàgina no canvia d'estat).
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
@@ -303,6 +307,48 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 - **Depèn de:** E-08; E-09.
 - **Alimenta:** E-02 (l'adreça i la redirecció); E-10; E-19.
 
+<a id="e-48"></a>
+### E-48 · Fotos sense sortir de l'editor: posar, substituir i retallar
+
+- **Qui:** els mateixos comptes que E-09 (WP1a: Administrador, President i Responsable de comunicació, o «només les seves pàgines»).
+- **On:** dins de l'editor, sobre la vista prèvia (`/gestio/web/pagines/<id>/fotos/`). Des de les #1320, #1321 i #1346 (ENC-161).
+- **Entra i surt:** es deixa anar una foto de l'ordinador entre dos blocs o damunt d'una altra, o es tria. Un diàleg demana el text alternatiu, el permís d'ús i, si s'hi veuen persones, el consentiment: sense tot això no es desa (P-1375, oberta), i amb menors no es pot pujar. La foto queda a la biblioteca (E-22). «Retalla i centra» en tria el tros i el centre: el retall és només d'aquell bloc, l'original no canvia i continua publicat sencer, de manera que no serveix per treure'n ningú. Una foto d'activitat només es pot centrar (P-1379, oberta). Qui l'ha pujat no en pot corregir les dades des d'aquí: ho fa qui té WP3, a la biblioteca (P-1378, oberta). Amb les fotos de la web apagades, el diàleg ho avisa.
+- **Estats:** —
+- **Ajustos i interruptors:** `website.upload_max_mb` (10); `website.public_images_enabled` (apagat: les fotos es veuen a l'editor, però no a la web).
+- **Avisos i correus:** —
+- **Registre d'activitat:** — (la foto desa qui l'ha pujat, però pujar-la no deixa cap entrada).
+- **Estat:** funciona.
+- **Depèn de:** E-09; E-22 (la biblioteca).
+- **Alimenta:** E-22 (la foto nova hi queda); E-06 (els retalls).
+
+<a id="e-49"></a>
+### E-49 · Aspecte de tota la pàgina: accent, lletres i cantonades
+
+- **Qui:** els mateixos comptes que E-09 (WP1a: Administrador, President i Responsable de comunicació, o «només les seves pàgines»).
+- **On:** dins de l'editor, al panell de la pàgina. Des de les #1322 i #1330 (ENC-177).
+- **Entra i surt:** es tria el color d'accent, una parella de lletres (Club, Sòbria o Bitàcola) i les cantonades (Rodones, Suaus o Rectes), de llistes tancades. Es desa a l'esborrany, es veu a la vista prèvia i «Desfés» també ho desfà. A la web canvia quan es publica la pàgina.
+- **Estats:** —
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** — (en publicar, el de E-13).
+- **Estat:** funciona.
+- **Depèn de:** E-09.
+- **Alimenta:** E-02; E-13; E-14 (la comparació ho diu).
+
+<a id="e-50"></a>
+### E-50 · Mapa de pàgines: què porta a què
+
+- **Qui:** Administrador, President i Responsable de comunicació (WP1a; amb «només les seves pàgines», hi veuen les seves i el que ja és públic: P-1388, oberta). Afegir al menú demana també WP9.
+- **On:** Web pública → Pàgines i destacades → pestanya «Pàgines» → «Mapa de pàgines» (`/gestio/web/mapa/`). Des de les #1341, #1342 i #1349 (ENC-176).
+- **Entra i surt:** es veu cada pàgina i a quines altres porta: des dels botons, els textos, les targetes, el menú, el peu, les preguntes freqüents i els blocs compartits, a la versió publicada i a l'esborrany. Diu quins enllaços són trencats, no tenen destinació o porten a una pàgina retirada, sense publicar o a una pantalla apagada, i a quines pàgines no arriba ningú. Els enllaços a altres webs es compten, però no es visiten. En una pantalla ampla és un dibuix, amb una targeta per pàgina i un cable per enllaç; en una d'estreta o sense JavaScript, dues taules. Estirant un cable, o des de la taula, es canvia on porta un botó o una targeta (queda a l'esborrany; el d'un bloc compartit, no) o s'afegeix una pàgina al final del menú (si és publicada, es veu de seguida). Cada compte pot col·locar les targetes al seu gust.
+- **Estats:** —
+- **Ajustos i interruptors:** —
+- **Avisos i correus:** —
+- **Registre d'activitat:** `website.menu_item_saved`, en afegir una pàgina al menú. Canviar un botó o moure una targeta no en deixa cap.
+- **Estat:** funciona.
+- **Depèn de:** E-08 (l'enllaç); E-09 (els enllaços de cada pàgina); E-21 (el menú i el peu).
+- **Alimenta:** E-09 (on porta un botó); E-21 (una pàgina al menú); E-17 (des d'on hi porten).
+
 ## Activitats destacades, menú, fotos i vídeo
 
 <a id="e-20"></a>
@@ -310,13 +356,13 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** Administrador, President i Responsable de comunicació (WP1a amb l'abast complet; amb «només les seves pàgines», no).
 - **On:** Web pública → Pàgines i destacades → pestanya «Activitats destacades» (`/gestio/web/destacades/`, `…/afegeix/`, `…/<id>/`).
-- **Entra i surt:** es tria una activitat publicada del 02 (opcionalment, amb dates de visibilitat «des del» i «fins al»), se'n canvia l'ordre o es treu de la llista. Només es desa la referència, no cap còpia de les dades. A cada petició es tornen a llegir les dades públiques: una activitat que el 02 retira o que ja no és pública es marca a la pantalla i desapareix de la web sense fer res més.
+- **Entra i surt:** es tria una activitat publicada del 02 (opcionalment, amb dates de visibilitat «des del» i «fins al»), se'n canvia l'ordre o es treu de la llista. Només es desa la referència, no cap còpia de les dades. A cada petició es tornen a llegir les dades públiques: una activitat que el 02 retira o que ja no és pública es marca a la pantalla i desapareix de la web sense fer res més. Des de la #1339, les dates de visibilitat tenen el calendari del club (A-91).
 - **Estats:** —
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
 - **Registre d'activitat:** `website.featured_added`, `website.featured_removed`, `website.featured_moved`.
 - **Estat:** funciona.
-- **Depèn de:** C (Publicar una activitat / llista pública d'activitats).
+- **Depèn de:** C (Publicar una activitat / llista pública d'activitats); A-91 (l'avís d'un dia festiu o tancat).
 - **Alimenta:** E-02 (bloc «Activitats destacades»).
 
 <a id="e-21"></a>
@@ -324,28 +370,28 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** Administrador, President i Responsable de comunicació (WP9, veure i editar).
 - **On:** Web pública → Menú, capçalera i peu (`/gestio/web/menu/`, `…/nou/`, `…/<id>/`, `…/<id>/treu/`).
-- **Entra i surt:** per a cada enllaç s'entren el text, una pàgina o una adreça (`https:` o una ruta que existeixi) i l'ordre, amb submenú d'un sol nivell. La capçalera i el peu són un text, i cada desada en crea una versió nova. Al visitant, els enllaços a `/contacte/` i a `/butlleti/` s'amaguen mentre el seu interruptor és apagat. El menú del peu existeix (el creen les pàgines inicials), però aquesta pantalla només edita el menú principal.
+- **Entra i surt:** per a cada enllaç s'entren el text, una pàgina o una adreça (`https:` o una ruta que existeixi) i l'ordre, amb submenú d'un sol nivell. La capçalera i el peu són un text, i cada desada en crea una versió nova. Al visitant, els enllaços a `/contacte/` i a `/butlleti/` s'amaguen mentre el seu interruptor és apagat. El menú del peu existeix (el creen les pàgines inicials), però aquesta pantalla només edita el menú principal. Des de la #1342 (ENC-176), una pàgina també es pot afegir al final del menú des del mapa (E-50).
 - **Estats:** —
 - **Ajustos i interruptors:** `website.contact_enabled`, `website.newsletter_enabled` (amaguen els enllaços).
 - **Avisos i correus:** —
 - **Registre d'activitat:** `website.menu_item_saved`, `website.menu_item_removed`, `website.chrome_saved`.
 - **Estat:** funciona.
-- **Depèn de:** E-13 (les pàgines que s'enllacen); E-19.
-- **Alimenta:** E-01; E-02; E-03; E-04.
+- **Depèn de:** E-13 (les pàgines que s'enllacen); E-19; E-50 (afegir-hi una pàgina).
+- **Alimenta:** E-01; E-02; E-03; E-04; E-50 (els enllaços del menú).
 
 <a id="e-22"></a>
-### E-22 · Biblioteca de fotos i fitxers de la web
+### E-22 · Biblioteca de fotos de la web (abans «Biblioteca de fotos i fitxers»)
 
-- **Qui:** Administrador, President i Responsable de comunicació (WP3, veure i editar), però només a través del servei.
-- **On:** no hi ha cap pantalla per pujar fotos, completar-ne l'autor o el permís, posar el punt focal o retirar-les. La P-843 es va respondre amb «cap pantalla nova» ([MAN-51](../mancances.md#millora)). Les fotos hi entren per tres camins: `seed_demo_data` (només en local i a la demo), les miniatures de YouTube (E-23) i el vídeo propi dels tutorials (E-24). Les fotos d'activitat del 02 no hi entren: es fan servir directament.
-- **Entra i surt:** el servei accepta JPEG i PNG (i PDF, E-25: des de la #1061 se'n treuen les metadades) fins a la mida màxima. Torna a codificar cada imatge (cosa que en treu l'EXIF i el GPS) i en fa mides WebP de 480, 960 i 1600 px. Guarda l'autor (text o una persona de la 00), el permís d'ús, el text alternatiu, si s'hi veuen persones, si hi surten menors d'edat i el consentiment. Des de la #958 (P-1050 = B), una foto o un vídeo amb menors no es publica mai, perquè la biblioteca no pot dir qui hi surt; una foto amb persones d'abans, tampoc. Una foto retirada deixa de sortir a la web a la petició següent.
+- **Qui:** Administrador, President i Responsable de comunicació (WP3, veure i editar): pujar, canviar, moure i retirar. Qui edita pàgines (WP1a) o notícies (WP2) i els Responsables d'activitats (AC7, veure i editar) hi entren només per triar, i només hi veuen les fotos que es poden publicar.
+- **On:** Web pública → Fotos (`/gestio/web/biblioteca/`). Des de les #1331 a #1335 i la #1351 (ENC-178); abans era un servei sense pantalla (P-843; la decisió 134 l'ha obert). També hi entren fotos des de l'editor (E-48), `seed_demo_data` (en local i a la demo), les miniatures de YouTube (E-23) i el vídeo propi (E-24).
+- **Entra i surt:** les fotos es desen en carpetes i amb etiquetes (fins a 10 per foto), i es busquen i es filtren. De cada una es veu si es pot publicar, si hi surten persones i on es fa servir. S'hi puja un JPEG, un PNG o, des de la #1320, un WebP, fins a la mida màxima; un HEIC es rebutja i es demana en JPG (P-1374, oberta). Es torna a codificar (cosa que en treu l'EXIF i el GPS) i se'n fan mides WebP de 480, 960 i 1600 px. Es demanen l'autor (text o una persona), el permís d'ús, el text alternatiu, si s'hi veuen persones, si hi surten menors i el consentiment: es pot completar més tard, però fins llavors no es publica enlloc. Des de la #958 (P-1050 = B), una foto o un vídeo amb menors no es publica mai. Es poden triar unes quantes fotos amb caselles, amb un rectangle o, al mòbil, amb «Selecciona», i moure-les a una carpeta, també arrossegant-les; l'últim moviment es pot desfer. Retirar-ne una demana un motiu i, si es fa servir, confirmar-ho: deixa de sortir a la web a la petició següent. Els PDF no s'hi poden pujar (E-25, [MAN-51](../mancances.md#millora)).
 - **Estats:** foto activa → retirada.
 - **Ajustos i interruptors:** `website.upload_max_mb` (10); `website.unknown_author` («C.R.I.S.»: el crèdit quan no se sap l'autor).
 - **Avisos i correus:** —
-- **Registre d'activitat:** `website.media_changed`, `website.media_retired`.
-- **Estat:** sense pantalla (servei fet).
-- **Depèn de:** A (Persones), per lligar l'autor.
-- **Alimenta:** E-06; E-08; E-09; E-13; E-25; E-26; E-28; E-44; E-23; E-24.
+- **Registre d'activitat:** `website.media_changed` (també en canviar el nom d'una carpeta o moure fotos), `website.media_retired`. Pujar-ne una no deixa cap entrada, però la foto desa qui l'ha pujat.
+- **Estat:** funciona. Les fotos surten a la web només amb `website.public_images_enabled` encès (E-06).
+- **Depèn de:** A (Persones), per lligar l'autor; E-48 (les fotos pujades des de l'editor).
+- **Alimenta:** E-06; E-08; E-09; E-13; E-25; E-26; E-28; E-44; E-23; E-24; E-48; E-51; E-52 (l'entrada).
 
 <a id="e-23"></a>
 ### E-23 · Vídeo de YouTube a la web (clic per carregar)
@@ -380,7 +426,7 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** qui edita la pàgina (WP1a); la pujada, WP3.
 - **On:** bloc «Fitxer» de l'editor (E-09).
-- **Entra i surt:** un PDF de la biblioteca, que es descarrega com a fitxer. Des de la #973 el bloc es pinta a la web i el PDF es serveix, només amb l'interruptor encès; els PDF ja no depenen de l'interruptor de les fotos. No hi ha cap pantalla per pujar-ne: només des del codi (E-22, [MAN-51](../mancances.md#millora)). Des de la #1061 (ENC-065, P-691 = A), en pujar-lo es reescriu sense les metadades (el nom de qui l'ha fet), les dades de les fotos, les signatures, els fitxers adjunts ni el JavaScript; es rebutja un PDF amb contrasenya, malmès, sense cap pàgina o que costa més de 20 segons. Des de la #1259 (ENC-065), si una foto JPG del PDF en porta una altra d'enganxada al darrere, també es treu, i un PDF amb una foto escrita dins del contingut de la pàgina es rebutja, amb el que s'ha de fer per refer-lo (P-1337 = A, decisió 140; la regla del pla ja ho diu).
+- **Entra i surt:** un PDF de la biblioteca, que es descarrega com a fitxer. Des de la #973 el bloc es pinta a la web i el PDF es serveix, només amb l'interruptor encès; els PDF ja no depenen de l'interruptor de les fotos. No hi ha cap pantalla feta per pujar-ne. «Fotos» (E-22) no n'accepta cap, encara amb l'interruptor encès (#1358; [MAN-51](../mancances.md#millora)). Des de la #1061 (ENC-065, P-691 = A), en pujar-lo es reescriu sense les metadades (el nom de qui l'ha fet), les dades de les fotos, les signatures, els fitxers adjunts ni el JavaScript; es rebutja un PDF amb contrasenya, malmès, sense cap pàgina o que costa més de 20 segons. Des de la #1259 (ENC-065), si una foto JPG del PDF en porta una altra d'enganxada al darrere, també es treu, i un PDF amb una foto escrita dins del contingut de la pàgina es rebutja, amb el que s'ha de fer per refer-lo (P-1337 = A, decisió 140; la regla del pla ja ho diu).
 - **Estats:** —
 - **Ajustos i interruptors:** `website.pdf_uploads_enabled` (apagat; AJ07-20, Administrador).
 - **Avisos i correus:** —
@@ -389,6 +435,34 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 - **Depèn de:** E-06 (servir el PDF); E-22.
 - **Alimenta:** E-02; E-09 (s'ofereix a «Bloc nou» amb l'interruptor encès).
 
+<a id="e-51"></a>
+### E-51 · «Fes-la servir»: posar una foto de la biblioteca en una pàgina, una notícia o una activitat
+
+- **Qui:** en una pàgina, qui l'edita (WP1a), i en una notícia, WP2: Administrador, President i Responsable de comunicació. En una sortida o un curs, els Responsables d'activitats (AC7, veure i editar). Amb WP3 sol, cap destinació.
+- **On:** Web pública → Fotos → una foto → «Fes-la servir» (`/gestio/web/biblioteca/fes-la-servir/<ref>/`). Des de la #1335 (ENC-178).
+- **Entra i surt:** en una pàgina, la foto va al final de l'esborrany i no es publica res. En una notícia, substitueix la que hi havia i, si ja és publicada, es veu de seguida. En una sortida o un curs, surt a la fitxa pública i als blocs d'activitats de la web, amb el crèdit, mentre l'activitat és a la web. Una foto d'una activitat només es pot posar en una pàgina. Cada vegada es torna a comprovar que es pugui publicar; si deixa de poder-se, desapareix de la web.
+- **Estats:** —
+- **Ajustos i interruptors:** `website.public_images_enabled` (apagat: la foto queda posada, però no surt a la web).
+- **Avisos i correus:** —
+- **Registre d'activitat:** `website.media_changed`, en posar-la o treure-la d'una activitat; en una pàgina o una notícia, cap.
+- **Estat:** funciona.
+- **Depèn de:** E-22; E-52 (les fotos d'una activitat).
+- **Alimenta:** E-02; E-06; E-09 (el bloc nou a l'esborrany); E-26; C-20 (la fitxa pública).
+
+<a id="e-52"></a>
+### E-52 · Fotos de les activitats, a la biblioteca
+
+- **Qui:** qui entra a la biblioteca (E-22): Administrador, President i Responsable de comunicació, i els Responsables d'activitats (AC7). Les fotos dels resultats que no es poden publicar, només amb AC14; les imatges dels comentaris, amb AC14 o AC7.
+- **On:** Web pública → Fotos → «Activitats» (`/gestio/web/biblioteca/activitats/`, `…/<id>/`). Des de la #1333 (ENC-178).
+- **Entra i surt:** una carpeta per activitat, només per mirar: no s'hi puja, no s'hi canvia ni s'hi mou res, i les fotos no es copien. Hi ha les fotos dels resultats de medi ambient (C-52) i les imatges dels comentaris (C-105), que no es publiquen mai. Una foto interna surt sense miniatura, i obrir-la queda al registre.
+- **Estats:** —
+- **Ajustos i interruptors:** `activities.environment_photos_enabled` (apagat: no hi surten les fotos dels resultats, només les imatges dels comentaris).
+- **Avisos i correus:** —
+- **Registre d'activitat:** `files.opened`, en obrir una foto interna.
+- **Estat:** funciona.
+- **Depèn de:** C-52; C-105; E-22 (l'entrada).
+- **Alimenta:** E-51 (una foto que es pot publicar, en una pàgina).
+
 ## Notícies i ajuda (administració)
 
 <a id="e-26"></a>
@@ -396,13 +470,13 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 - **Qui:** Administrador, President i Responsable de comunicació (WP2, veure i editar).
 - **On:** Web pública → Notícies (`/gestio/web/noticies/`, `…/nova/`, `…/<id>/`, `…/<id>/publica/`, `…/<id>/retira/`).
-- **Entra i surt:** s'entren el títol, l'adreça, la data, el text i una foto de la biblioteca. Per publicar, la foto ha de complir les mateixes condicions que a les pàgines. Per retirar cal un motiu, en una finestra des de la #1143.
+- **Entra i surt:** s'entren el títol, l'adreça, la data, el text i una foto de la biblioteca. Per publicar, la foto ha de complir les mateixes condicions que a les pàgines. Per retirar cal un motiu, en una finestra des de la #1143. Des de la #1335 (ENC-178), la foto també s'hi pot posar des de la biblioteca (E-51).
 - **Estats:** esborrany → publicada → retirada.
 - **Ajustos i interruptors:** `website.news_on_home` (3), per al bloc «Notícies recents».
 - **Avisos i correus:** —
 - **Registre d'activitat:** `website.news_published`, `website.news_retired` (amb el motiu).
 - **Estat:** funciona.
-- **Depèn de:** E-22.
+- **Depèn de:** E-22; E-51 (la foto que s'hi posa).
 - **Alimenta:** E-03; E-02; E-07.
 
 <a id="e-27"></a>
@@ -695,11 +769,11 @@ Permisos de la web (matriu inicial): **WP1a** editar esborranys i triar destacad
 
 ## Notes
 
-- **Cap pantalla per a la biblioteca de fotos (E-22).** No es poden pujar fotos, completar-ne l'autor o el permís, posar-hi el punt focal ni retirar-les des de l'app (la P-843 es va respondre amb «cap pantalla nova»). A producció, les úniques fotos seran les d'activitat del 02, les miniatures de YouTube i el que es carregui a mà. La T-M07-47 (cerca de la persona autora) espera aquesta pantalla.
+- **La biblioteca de fotos té pantalla** des de les #1331 a #1335 i la #1351 (E-22): la P-843 deia «cap pantalla nova», i la decisió 134 l'ha substituït. Encara no s'hi poden pujar PDF ([MAN-51](../mancances.md#millora)). A producció, cap foto no surt a la web fins que s'encenen les imatges públiques (E-06, P-663).
 - **WP7, «Veure i exportar el llistat de subscriptors»:** té pantalla des de la #974 ([E-47](#e-47)), apagada amb el butlletí. No hi ha cap importació de la llista actual de Brevo (P-42).
-- **Dades de la pàgina sense pantalla.** Des de la #972 el títol i l'adreça es canvien des de l'editor ([E-46](#e-46)). Després de crear una pàgina, encara no es poden canviar la plantilla, el color d'accent, «al menú» ni l'ordre ([MAN-34](../mancances.md#millora)).
+- **Dades de la pàgina sense pantalla.** Des de la #972 el títol i l'adreça es canvien des de l'editor ([E-46](#e-46)). Després de crear una pàgina, encara no es poden canviar la plantilla ni l'ordre ([MAN-34](../mancances.md#millora)); el color d'accent, sí des de la #1330 (E-49), i al menú s'hi pot afegir des del mapa (E-50, #1342).
 - **Bloc «Fitxer» (PDF):** des de la #973 es pinta a la web i l'editor només l'ofereix amb l'interruptor encès (E-25). La pujada de PDF és apagada i no té pantalla (`website.pdf_uploads_enabled`); des de la #1061, un PDF es neteja en pujar-lo (P-691 = A).
-- **Bloc «Secció»:** existeix al catàleg, però no es pot afegir des de l'editor (P-682 = A, decisió 131); des de la #973, el servidor també ho rebutja.
+- **Bloc «Secció»:** des de les #1340 i #1345 (ENC-162) es pot afegir i omplir des de l'editor; la P-682, que deia que no, és retirada.
 - **Blocs compartits:** des de la #924 (P-1202 = A, decisió 123) el codi demana WP9 per fer-los i canviar-los, com diu la matriu («Menús, capçalera, peu i blocs compartits»); inserir-ne un continua sent de WP1a. Amb la configuració inicial no canvia res per a ningú.
 - **Excepció de client i correus per fer-se soci:** `website.client_exception_enabled` (AJ07-24) i `website.join_emails_enabled` (AJ07-23) tenen permís, i les P-710 i P-770 són definitives (decisió 115): només falta el sí del propietari per encendre'ls a producció. Els comentaris del codi ja ho diuen així des de la #931 (ENC-010).
 - **Textos dels correus de la web:** des de la #956 (ENC-018), `resposta-contacte`, `butlleti` i `enllac-baixa-butlleti` es canvien a Ajustos (F-18), i des de la #1064 `butlleti-aturat`. `confirmacio-butlleti` i `avis-missatge-contacte` continuen al codi.

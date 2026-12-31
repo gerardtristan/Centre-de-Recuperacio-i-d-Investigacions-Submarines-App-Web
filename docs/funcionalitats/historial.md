@@ -4,9 +4,29 @@ Què ha canviat a la plataforma, explicat per a la gent del club. El més nou, a
 
 Res d'això no és encara a producció: tot es pot provar a la demostració amb dades inventades. Què es pot fer avui, al [catàleg](cataleg.md).
 
+## 31/12/2026
+
+**Funcions noves**
+- «Disponibilitat», a Activitats: cada instructor diu quins dies i a quines hores pot fer classe, sense haver d'explicar per què. Si ho canvia i ja tenia una sessió assignada aquell dia, l'app avisa qui gestiona les activitats (#1326, #1327 i #1354, [ENC-171 (a)](../diari-de-construccio/ENC-171a.md)).
+- «Quadrant», a Activitats: la setmana sencera, amb una fila per instructor i les sessions que no tenen ningú. «Proposa» les reparteix entre qui pot, i res no es desa fins que una persona ho confirma (#1328, #1329 i #1354, [ENC-171](../diari-de-construccio/ENC-171-pantalla.md)).
+- A l'ordinador, l'administració pot tenir dues pantalles de costat, amb una ratlla al mig que es mou (#1357, [ENC-175](../diari-de-construccio/ENC-175-pantalla.md)).
+
+**Millores de la interfície**
+- Si guardar una activitat falla, el botó torna a respondre (#1356, [ENC-167](../diari-de-construccio/ENC-167-retoc.md)).
+
 ## 30/12/2026
 
 **Funcions noves**
+- Es pot guardar una activitat per mirar-la després, des del catàleg o des de la seva fitxa, també sense compte. Es troben a «Activitats guardades», i ningú més no ho sap (#1325 i #1352, [ENC-167](../diari-de-construccio/ENC-167-pantalla.md)).
+- «Fotos», a Web pública: totes les fotos del club en un sol lloc, amb carpetes, etiquetes i cercador. De cada una es veu si es pot publicar i on es fa servir, i se'n poden moure unes quantes de cop (#1331 a #1334 i #1351, [ENC-178](../diari-de-construccio/ENC-178-pantalla.md)).
+- Una foto de la biblioteca es posa en una pàgina, una notícia, una sortida o un curs amb «Fes-la servir», sense tornar-la a pujar (#1335, [ENC-178 (b)](../diari-de-construccio/ENC-178b.md)).
+- A l'editor de la web, una foto es deixa anar sobre la pàgina, se substitueix, es retalla i se'n tria el centre sense sortir-ne (#1320, #1321 i #1346, [ENC-161](../diari-de-construccio/ENC-161-pantalla.md)).
+- Cada pàgina de la web pot tenir el seu color, les seves lletres i les seves cantonades, i es veu com quedarà a qualsevol amplada (#1322 i #1330, [ENC-177](../diari-de-construccio/ENC-177.md)).
+- «Mapa de pàgines»: un dibuix de quina pàgina de la web porta a quina, amb els enllaços trencats marcats. Estirant un cable es canvia on porta un botó (#1341, #1342 i #1349, [ENC-176](../diari-de-construccio/ENC-176-pantalla.md)).
+- «Finances per àmbit», a Despeses i ajuts: ingressos, costos i benefici per departament, tipus, projecte o activitat (#1316 i #1337, [ENC-166 (a)](../diari-de-construccio/ENC-166a.md)).
+- «Pendents per antiguitat», a Cobraments: què es deu al club i des de quan (#1317 i #1337, [ENC-166 (b)](../diari-de-construccio/ENC-166b.md)).
+- «Quant triga cada tràmit», al dashboard: quants dies passen fins que s'acaba una alta, una llicència, una homologació, un cobrament o una baixa, i on s'encallen (#1318, #1319 i #1343, [ENC-173](../diari-de-construccio/ENC-173-pantalla.md)).
+- «Signatures de correu», a Configuració: cada persona del club es fa la signatura i la copia al seu correu (#1314, [ENC-168](../diari-de-construccio/ENC-168.md)).
 - «Cerca-ho tot»: amb `Ctrl+K`, des de qualsevol pantalla de l'administració, es busca tot alhora: socis, no socis, activitats, pagaments, llicències, material, pàgines de la web, pantalles i ajustos. Cadascú només hi troba el que ja pot veure, i el que s'escriu no es desa enlloc (#1297, #1298, #1299, #1302, #1303 i #1307, [ENC-153 (a)](../diari-de-construccio/ENC-153a.md), [(b)](../diari-de-construccio/ENC-153b.md) i [(c)](../diari-de-construccio/ENC-153c.md)).
 - L'inici de l'administració té un cercador gran i «Les teves dreceres»: cadascú hi posa les pantalles que fa servir més, amb el nom i la icona que vol (#1304, #1305 i #1306, [ENC-154](../diari-de-construccio/ENC-154c.md)).
 - Una barra de pestanyes a tota l'administració. En tornar a una pestanya, tot és com s'havia deixat, i l'app avisa abans de perdre un formulari a mitges (#1308 i #1309, [ENC-155](../diari-de-construccio/ENC-155.md)).
@@ -17,16 +37,26 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 - Un document de recerca es pot lligar a un projecte, i surt a la fitxa del projecte (#1293, [ENC-180 (d)](../diari-de-construccio/ENC-180d.md)).
 - A la finestra del material, els apartats es veuen separats, i un preu que no es pot canviar es veu desactivat (#1310, [ENC-151](../diari-de-construccio/ENC-151r.md)).
 - «Cerca-ho tot» entén sinònims («cobrar» porta a «Pagaments»), i l'administrador en pot afegir (#1307, [ENC-153 (c)](../diari-de-construccio/ENC-153c.md)).
+- A l'editor de la web, un «+» entre els blocs obre un tauler amb cercador, i hi ha tres seccions ja fetes (#1323, [ENC-160](../diari-de-construccio/ENC-160.md)).
+- Els blocs de la web s'arrosseguen sobre la pàgina, i una secció es fa d'una, dues o tres columnes (#1340 i #1345, [ENC-162](../diari-de-construccio/ENC-162-pantalla.md)).
+- A l'editor de la web, «Desfés» i «Refés» recorden fins a 1.000 passos; abans, 50 (#1336, [ENC-158](../diari-de-construccio/ENC-158.md)).
+- El calendari del club, amb els dies festius marcats, surt a tots els formularis on es programa un dia (#1339, [ENC-170 (c)](../diari-de-construccio/ENC-170c.md)).
+- El projecte d'un document de recerca es pot canviar o treure (#1313, [ENC-181](../diari-de-construccio/ENC-181.md)).
+- `Esc` ja no tanca una finestra sense preguntar si s'hi ha marcat una casella o triat alguna cosa (#1347, [retocs](../diari-de-construccio/ENC-134-retocs-pantalla.md)).
+- Una pestanya acabada de fixar ja no es desfixa sola a la pantalla (#1315).
 
 **Canvis de com funciona**
 - L'inici ja no té les targetes del menú, per a cap perfil: el menú és a la barra lateral (#1306, [ENC-154](../diari-de-construccio/ENC-154c.md)).
 - Una activitat sense ningú inscrit ensenya el «Marge previst si s'omple», amb els ingressos i els costos de totes les places. En un curs, el material compta només els dies amb pràctica (#1294, [ENC-180 (b)](../diari-de-construccio/ENC-180b.md)).
 - Si a un participant li calen dues unitats d'un material, l'activitat no es pot tancar amb una de sola, tret que qui porta el material marqui «No li cal res més» (#1300, [ENC-180 (c)](../diari-de-construccio/ENC-180c.md)).
 - Si dues persones omplen alhora els resultats de medi ambient, la segona ja no esborra els de la primera: l'app l'avisa i no perd el que havia escrit (#1293, [ENC-180 (d)](../diari-de-construccio/ENC-180d.md)).
+- «Cerca-ho tot» troba els pagaments i les llicències amb el mateix permís que els seus llistats. El nom de qui paga continua demanant el permís de veure els socis (#1313, [ENC-181](../diari-de-construccio/ENC-181.md)).
+- L'avís de marge baix també es mira en tancar les inscripcions (#1313, [ENC-181](../diari-de-construccio/ENC-181.md)).
+- Hi ha cinc ajustos nous: els trams dels pendents, el descans i el màxim de sessions d'un instructor, quant es guarda la seva disponibilitat i quants casos calen per dir quant triga un tràmit (#1315).
 
 **Coses que s'han apagat o encès**
 - El cobrament del material continua apagat, amb les regles noves a punt: d'un curs, el material del club no es cobra; una peça que no s'ha fet servir no es paga, i un convidat rep un sol correu amb tots els càrrecs (#1300 i #1301, [ENC-180 (c2)](../diari-de-construccio/ENC-180c2.md)).
-- El text dels comentaris d'una persona surt a la seva exportació amb notes, si algú l'ha revisat (#1293). També apagat.
+- El text dels comentaris d'una persona surt a la seva exportació amb notes, si algú l'ha revisat (#1293), també el dels comentaris retirats (#1313, [ENC-181](../diari-de-construccio/ENC-181.md)). També apagat.
 - La resolució antiga d'un ajut es destrueix passat el termini legal; la vigent, mai (#1293). També apagat.
 
 ## 29/12/2026
@@ -561,6 +591,6 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 
 ---
 
-No s'hi apunten les PR que només són de documentació, de proves, de dades de demostració, del servidor de proves, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964, #981, #994, #998, #999, #1004 a #1014, #1019, #1021 a #1024, #1033, #1042, #1047, #1049, #1051, #1053, #1054, #1076, #1079, #1100, #1103, #1104, #1105, #1122, #1123, #1124, #1132, #1133, #1134, #1163, #1166, #1202, #1217, #1219, #1220, #1221, #1222, #1224, #1225, #1226, #1264 a #1270, #1288 a #1292) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980, #996, #997, #1016, #1017, #1029, #1034, #1038, #1043, #1048, #1052, #1060, #1072, #1078, #1085, #1094, #1099, #1111, #1120, #1131, #1144, #1152, #1153, #1157, #1296).
+No s'hi apunten les PR que només són de documentació, de proves, de dades de demostració, del servidor de proves, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964, #981, #994, #998, #999, #1004 a #1014, #1019, #1021 a #1024, #1033, #1042, #1047, #1049, #1051, #1053, #1054, #1076, #1079, #1100, #1103, #1104, #1105, #1122, #1123, #1124, #1132, #1133, #1134, #1163, #1166, #1202, #1217, #1219, #1220, #1221, #1222, #1224, #1225, #1226, #1264 a #1270, #1288 a #1292, #1311, #1312) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980, #996, #997, #1016, #1017, #1029, #1034, #1038, #1043, #1048, #1052, #1060, #1072, #1078, #1085, #1094, #1099, #1111, #1120, #1131, #1144, #1152, #1153, #1157, #1296, #1324, #1338, #1344, #1348, #1350, #1353, #1355, #1358).
 
-**Revisat fins a la PR #1310, commit `f2f02360`** (30/12/2026).
+**Revisat fins a la PR #1358, commit `d94dbc48`** (31/12/2026).

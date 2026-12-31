@@ -1,6 +1,6 @@
 # B. Diners: tresoreria, mètode de pagament i mandats, cobraments
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` f2f02360 (30/12/2026). Mòduls: 04 Tresoreria, 05a Alta del mètode de pagament i mandats, 05b Cobraments (i la part de diners de la 00: càrrecs, pagaments i importació de l'extracte). Apps: `treasury`, `payments`, i `core` (`charges.py`, `imports/bank_statement.py`, `views/bank_statement.py`).
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` d94dbc48 (31/12/2026). Mòduls: 04 Tresoreria, 05a Alta del mètode de pagament i mandats, 05b Cobraments (i la part de diners de la 00: càrrecs, pagaments i importació de l'extracte). Apps: `treasury`, `payments`, i `core` (`charges.py`, `imports/bank_statement.py`, `views/bank_statement.py`).
 
 **Abans de llegir.** L'únic proveïdor de pagaments que hi ha és el de proves (`apps/payments/providers/fake.py`, «Proveïdor de proves»); el real (candidat PaynoPain) no està programat (P-44, P-45). El proveïdor de proves no arrenca a producció (decisió 092). El banc de les remeses i dels retornats també és de proves (fitxers pain.008 i pain.002 d'estàndard, no els del banc real). Tres variables de l'entorn tanquen el que mou diners de debò, totes apagades per defecte a `config/settings/base.py`:
 
@@ -26,7 +26,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 - **Registre d'activitat:** `charges.created`, `charges.status_changed`, `charges.amount_changed`, `charges.payment_cancelled`.
 - **Estat:** sense pantalla (servei fet).
 - **Depèn de:** B-53 (departaments); B-54 (centres de cost). Els càrrecs els creen els altres mòduls: A-45, A-61, A-66 i A-83 (quotes, suplement i carnet físic), C-21, C-23, C-39, C-47, C-61, C-64 i C-85 (inscripcions, reforços, tramitacions, llicències i lloguer). B-56 (el torna a pendent); B-60 (l'anul·la); B-07; B-13; B-14.
-- **Alimenta:** B-02; B-03; B-04; B-05; B-16; A (Quotes); C (Inscripcions; Llicències); A (Carnet físic); B-33; B-44; B-61 (els passos); A-96 («Com va»).
+- **Alimenta:** B-02; B-03; B-04; B-05; B-16; A (Quotes); C (Inscripcions; Llicències); A (Carnet físic); B-33; B-44; B-61 (els passos); A-96 («Com va»); F-42 (quant triga cada tràmit); B-62 (els pendents per antiguitat).
 
 <a id="b-02"></a>
 ### B-02 · Avís «càrrec pagat» a la resta de la plataforma
@@ -177,7 +177,7 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 
 - **Qui:** Tresorer i Administrador (B6, veure i editar). El nom del pagador, només a qui té P4 (llistat de socis).
 - **On:** Cobraments → Pagaments (`/gestio/pagaments/`).
-- **Entra i surt:** llista dels intents (en curs, fallits, pagats) i «a revisar»: intents a revisar, notificacions sense intent, transferències conciliades sense rebut (des de la #1062 el rebut surt sol quan acaba l'altre intent; des de la #1077 no tenen comptador a l'Inici) i càrrecs a revisar sense intent (targeta guardada). Una notificació sense intent hi té «Revisa», que des de la #1067 la deixa tancar amb una nota (B-14); passa a «Tancats». Des d'aquí, «Revisa», «Revisada» i «Registra un pagament a mà» (des de la #1128, també amb una transferència només anunciada); i, a la fila d'un intent pagat, «Torna els diners» (B-33, només amb B5; des de la #895) i, si es va registrar a mà, «Anul·la el pagament a mà» (B-56, només amb M14 i amb l'interruptor encès; des de la #953). Qui té B7 hi troba «Reenvia un enllaç de pagament» (B-57, des de la #978). Des de la #1145 (ENC-122), el nom del pagador porta a la seva fitxa, si és soci. Des de la #1167, el concepte porta a la fitxa del pagament (B-61). Des de les #1171 i #1173 (ENC-120, ENC-121), es busca pel concepte, l'import i la referència (la de la transferència, amb T1, amb guions o sense) i, amb P4, pel pagador; hi ha dates i s'ordena per data, càrrec o import. Des de la #1182, un pagament tornat sencer hi diu «Diners tornats», no «Pagat».
+- **Entra i surt:** llista dels intents (en curs, fallits, pagats) i «a revisar»: intents a revisar, notificacions sense intent, transferències conciliades sense rebut (des de la #1062 el rebut surt sol quan acaba l'altre intent; des de la #1077 no tenen comptador a l'Inici) i càrrecs a revisar sense intent (targeta guardada). Una notificació sense intent hi té «Revisa», que des de la #1067 la deixa tancar amb una nota (B-14); passa a «Tancats». Des d'aquí, «Revisa», «Revisada» i «Registra un pagament a mà» (des de la #1128, també amb una transferència només anunciada); i, a la fila d'un intent pagat, «Torna els diners» (B-33, només amb B5; des de la #895) i, si es va registrar a mà, «Anul·la el pagament a mà» (B-56, només amb M14 i amb l'interruptor encès; des de la #953). Qui té B7 hi troba «Reenvia un enllaç de pagament» (B-57, des de la #978). Des de la #1145 (ENC-122), el nom del pagador porta a la seva fitxa, si és soci. Des de la #1167, el concepte porta a la fitxa del pagament (B-61). Des de les #1171 i #1173 (ENC-120, ENC-121), es busca pel concepte, l'import i la referència (la de la transferència, amb T1, amb guions o sense) i, amb P4, pel pagador; hi ha dates i s'ordena per data, càrrec o import. Des de la #1313 (decisió 141), un pagament també es troba des de la cerca global amb B6 sol, i qui el paga, només amb P4 (F-38). Des de la #1182, un pagament tornat sencer hi diu «Diners tornats», no «Pagat».
 - **Estats:** només lectura.
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
@@ -269,6 +269,20 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 - **Estat:** funciona.
 - **Depèn de:** B-12; B-26, B-30 i B-32 (l'alternativa ja enviada); A-33 (l'enllaç de convidat); F-18 (text dels correus); A-49; B-61 (el botó de la fitxa).
 - **Alimenta:** A-34; A-49 (el botó de la fitxa); B-03; B-05.
+
+<a id="b-62"></a>
+### B-62 · Pendents per antiguitat
+
+- **Qui:** Tresorer i Administrador (T1, veure i editar; només es mira). El nom de qui ha de pagar surt, es busca i s'ordena només amb P4.
+- **On:** Cobraments → Pendents per antiguitat, després de «Pagaments» (`/gestio/tresoreria/pendents/`). Des de les #1317 i #1337 (ENC-166).
+- **Entra i surt:** surten els càrrecs pendents i retornats, agrupats segons quant fa que s'haurien d'haver pagat: «Encara no ha vençut», de 0 a 30 dies, de 31 a 60 i més de 60, amb l'import i el nombre de cada tram. Els dies es compten des del venciment de la quota o del termini, des del dia límit per pagar una inscripció o, si no en té cap, des del dia que es va crear el càrrec (P-1382, oberta; val aquesta opció). Es busca pel concepte i, amb P4, per la persona; es filtra per tram i per estat, i s'ordena per antiguitat, concepte, import o persona. També hi surt el càrrec d'una inscripció cancel·lada que el tresorer encara no ha anul·lat (B-60).
+- **Estats:** només lectura.
+- **Ajustos i interruptors:** `treasury.aging_buckets` (30 i 60 dies; fins a cinc valors, d'1 a 365, de menys a més; VC-94, AJ5b-19, Tresorer i Administrador, a l'apartat Pagaments).
+- **Avisos i correus:** —
+- **Registre d'activitat:** —
+- **Estat:** funciona.
+- **Depèn de:** B-01 (els càrrecs i els venciments); F-13 (els trams); F-42 (l'enllaç des del dashboard).
+- **Alimenta:** —
 
 ## Mètode de pagament i mandats
 
@@ -433,13 +447,13 @@ Els permisos citats són de la matriu (`apps/core/permission_catalog.py`): T1–
 
 - **Qui:** Tresorer (B3, protegit; ningú més el pot tenir).
 - **On:** Cobraments → Remeses i retornats → pestanya «Remeses» (`/gestio/pagaments/remeses/`, `…/remeses/<id>/`, «Torna a enviar els avisos que falten»: `…/<id>/avisos/`).
-- **Entra i surt:** entra el període i la data de cobrament (amb prou antelació per a l'avís previ); primer surt la previsualització amb les quotes incloses i les excloses amb el motiu (sense mandat actiu, també el d'un soci de baixa des de la #1044; mandat bloquejat, intent en curs, intents esgotats… i, des de la #1091, ENC-091, «Té un pagament per revisar» o «Té una transferència per confirmar»), i en confirmar-la es crea la remesa amb un rebut per quota. Si no hi ha cap quota per incloure, la pantalla diu quants socis tenen la domiciliació activa. Cada deutor rep l'avís previ (IBAN emmascarat). Surt també el darrer recordatori de la campanya. En una remesa antiga amb les dades del mandat destruïdes (B-58), l'IBAN hi surt com «Ja no es conserva». Des de la #1186 (ENC-121), les remeses fetes es busquen pel període o l'import, es filtren per la data de cobrament i s'ordenen; buscar o filtrar no en crea cap. Des de la #1190, dins d'una remesa el nom porta a la fitxa del soci, amb P4.
+- **Entra i surt:** entra el període i la data de cobrament (amb prou antelació per a l'avís previ); primer surt la previsualització amb les quotes incloses i les excloses amb el motiu (sense mandat actiu, també el d'un soci de baixa des de la #1044; mandat bloquejat, intent en curs, intents esgotats… i, des de la #1091, ENC-091, «Té un pagament per revisar» o «Té una transferència per confirmar»), i en confirmar-la es crea la remesa amb un rebut per quota. Si no hi ha cap quota per incloure, la pantalla diu quants socis tenen la domiciliació activa. Cada deutor rep l'avís previ (IBAN emmascarat). Surt també el darrer recordatori de la campanya. En una remesa antiga amb les dades del mandat destruïdes (B-58), l'IBAN hi surt com «Ja no es conserva». Des de la #1186 (ENC-121), les remeses fetes es busquen pel període o l'import, es filtren per la data de cobrament i s'ordenen; buscar o filtrar no en crea cap. Des de la #1190, dins d'una remesa el nom porta a la fitxa del soci, amb P4. Des de la #1339 (ENC-170), la data té el calendari del club, i la previsualització avisa si cau en un dia festiu o tancat (A-91).
 - **Estats:** remesa esborrany → avisada (tots avisats); intent → enviat al banc; rebut inclòs.
 - **Ajustos i interruptors:** `payments.prenotification_days` (14); `payments.max_direct_debit_attempts` (2); `PAYMENTS_LIVE_CHARGES_ALLOWED`.
 - **Avisos i correus:** `avis-previ-remesa` a cada deutor; `campanya-mandats-darrer-recordatori`.
 - **Registre d'activitat:** `payments.remittance.created`, `payments.remittance.prenotified`.
 - **Estat:** fictícia (banc de proves).
-- **Depèn de:** A (Generació de quotes); B-17; B-19; B-25; F-18 (text dels correus); B-20 i B-22 (un mandat revocat no hi entra); B-58 (apagada); B-32; B-46 (les transferències proposades); B-59 (les quotes d'una remesa anul·lada hi tornen a entrar); B-11.
+- **Depèn de:** A (Generació de quotes); B-17; B-19; B-25; F-18 (text dels correus); B-20 i B-22 (un mandat revocat no hi entra); B-58 (apagada); B-32; B-46 (les transferències proposades); B-59 (les quotes d'una remesa anul·lada hi tornen a entrar); B-11; A-91 (l'avís d'un dia festiu o tancat).
 - **Alimenta:** B-28; B-59; B-23; B-15 (xifra «remeses per enviar»); B-58 (la data de l'últim rebut).
 
 <a id="b-28"></a>
