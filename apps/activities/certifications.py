@@ -70,6 +70,16 @@ def of(person, *, with_rejected=False):
     return rows if with_rejected else rows.filter(rejected_at=None)
 
 
+def levels_that_count(people) -> dict[int, list[DiverCertification]]:
+    """Els nivells de cada persona que compten en mode de bloqueig (RN-M02-30), en una consulta."""
+    found = {person.pk: [] for person in people}
+    rows = DiverCertification.objects.filter(person__in=found, rejected_at=None)
+    for row in rows.exclude(level=None).select_related("level"):
+        if counts(row, "block"):
+            found[row.person_id].append(row)
+    return found
+
+
 _BEST = {VERIFIED: 0, CLUB: 1, UNVERIFIED: 2}
 
 

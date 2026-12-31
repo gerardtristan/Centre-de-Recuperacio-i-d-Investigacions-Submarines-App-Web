@@ -28,7 +28,7 @@ def detail(activity):
 def session_post(place, **fields):
     data = {"sessio-kind": "pool", "sessio-starts_at": "2027-06-14T09:00",
             "sessio-ends_at": "2027-06-14T11:00", "sessio-place": place.pk if place else "",
-            "sessio_nova": "1", **fields}  # fmt: skip
+            "sessio-instructors_needed": "1", "sessio_nova": "1", **fields}  # fmt: skip
     return data
 
 
@@ -92,7 +92,7 @@ def edit_post(session, place, **fields):
     prefix = f"sessio-{session.pk}"
     data = {f"{prefix}-kind": "pool", f"{prefix}-starts_at": "2027-06-14T09:00",
             f"{prefix}-ends_at": "2027-06-14T12:00", f"{prefix}-place": place.pk,
-            "edita_sessio": session.pk}  # fmt: skip
+            f"{prefix}-instructors_needed": "2", "edita_sessio": session.pk}  # fmt: skip
     return {**data, **{f"{prefix}-{k}": v for k, v in fields.items()}}
 
 
@@ -110,6 +110,8 @@ def test_an_existing_session_changes_time_place_and_instructors(login_as, make_a
     assert client.post(detail(course), data).status_code == 303
     session.refresh_from_db()
     assert (session.place, timezone.localtime(session.ends_at).hour) == (other, 12)
+    assert session.instructors_needed == 2  # P-1383 (decisió 142)
+    assert "Falta 1 instructor<" in client.get(detail(course)).content.decode()
     assert list(session.instructors.all()) == [teacher.person]
     assert client.get(detail(course)).status_code == 200  # el formulari amb instructors es pinta
 

@@ -101,6 +101,7 @@ def test_a_session_has_kind_time_place_and_instructors(manager, teacher, pool):
     assert entry.details["activity"] == course.pk
     assert entry.details["instructors"] == [teacher.pk]
     assert entry.details["place"] == pool.pk
+    assert entry.details["instructors_needed"] == 1
 
 
 @pytest.mark.parametrize("kind", ["theory", "pool", "sea"])

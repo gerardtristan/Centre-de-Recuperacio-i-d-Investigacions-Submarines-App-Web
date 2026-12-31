@@ -14,6 +14,9 @@
 .inscripcio-resum dl { margin: 0; }
 .inscripcio-resum dl > div { display: flex; justify-content: space-between; gap: var(--e-3); padding-block: var(--e-2); border-bottom: var(--v-fina) solid var(--c-linia); }
 .inscripcio-resum dd { margin: 0; }
+/* P-1421 C: la fila que hi entra mentre es tria; amb el moviment reduït, `tokens.css` ho atura */
+.inscripcio-resum .es-nova { animation: resum-entra var(--m-panell) var(--m-corba); }
+@keyframes resum-entra { from { opacity: 0; transform: translateY(calc(-1 * var(--e-2))); } }
 .inscripcio-resum .es-total { font-weight: var(--p-negreta); }
 .inscripcio-resum p { margin: 0; }
 @media (min-width: 1024px) { .inscripcio-cols { grid-template-columns: 2fr 1fr; } }

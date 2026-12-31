@@ -148,6 +148,7 @@ def duplicate(activity, new_start, *, by, request=None) -> Activity:
             ends_at=shift(session.ends_at, days),
             place=session.place,
             is_practice=session.is_practice,
+            instructors_needed=session.instructors_needed,
         )
         new.instructors.set([p for p in session.instructors.all() if p.pk in still_teaching])
         copied_sessions += 1

@@ -744,7 +744,7 @@ class EntryForm(forms.ModelForm):
         self.fields["department"].queryset = _keep(
             Department.objects.filter(active=True), Department, entry and entry.department_id
         )
-        for name in ("level", "min_level"):  # la llista de nivells (RN-M02-64)
+        for name in ("level", "min_level", "instructor_level"):  # la llista de nivells (RN-M02-64)
             self.fields[name].queryset = _keep(
                 CertificationLevel.objects.filter(active=True), CertificationLevel,
                 entry and getattr(entry, f"{name}_id"),
@@ -913,6 +913,9 @@ class SessionForm(forms.Form):
     ends_at = moment_field(_("Acaba"))
     place = forms.ModelChoiceField(label=_("Lloc"), queryset=Place.objects.none())
     is_practice = forms.BooleanField(label=_("És una pràctica que s'avalua"), required=False)
+    instructors_needed = forms.IntegerField(
+        label=_("Quants instructors calen"), min_value=1, max_value=sessions.MAX_NEEDED, initial=1
+    )
     instructors = _PersonChoices(
         label=_("Instructors"), queryset=Person.objects.none(), required=False,
         widget=forms.CheckboxSelectMultiple,
@@ -922,7 +925,7 @@ class SessionForm(forms.Form):
         initial, places, people = None, Q(active=True), Q(pk__in=sessions.instructor_people())
         if session is not None:
             initial = {name: getattr(session, name) for name in ("kind", "starts_at", "ends_at",
-                       "place", "is_practice")}  # fmt: skip
+                       "place", "is_practice", "instructors_needed")}  # fmt: skip
             initial["instructors"] = list(session.instructors.all())
             places |= Q(pk=session.place_id)
             people |= Q(pk__in=[person.pk for person in initial["instructors"]])
@@ -1025,7 +1028,7 @@ class SeriesForm(SessionForm):
         return data
 
     def session_data(self) -> dict:
-        names = ("kind", "place", "is_practice", "instructors")
+        names = ("kind", "place", "is_practice", "instructors_needed", "instructors")
         return {name: self.cleaned_data[name] for name in names}
 
 

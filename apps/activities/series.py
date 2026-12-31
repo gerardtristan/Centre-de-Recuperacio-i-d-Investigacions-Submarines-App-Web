@@ -55,7 +55,8 @@ def moment(day: datetime.date, hour: datetime.time) -> datetime.datetime:
 
 @transaction.atomic
 def add(
-    activity, moments, *, by, kind, place, is_practice=False, instructors=(), request=None
+    activity, moments, *, by, kind, place, is_practice=False, instructors_needed=1,
+    instructors=(), request=None,
 ) -> list[Session]:  # fmt: skip
     """Desa una sessió per a cada `(comença, acaba)`. Si ja hi són totes, idèntiques (dos clics
     seguits), no fa res i torna una llista buida; si només n'hi ha alguna, ho diu i no en desa cap.
@@ -66,7 +67,8 @@ def add(
     locked = sessions.lock_editable(activity)
     wanted, people = {tuple(pair) for pair in moments}, {person.pk for person in instructors}
     same = locked.sessions.filter(
-        kind=kind, place=place, is_practice=is_practice, cancelled=False, reinforcement_for=None,
+        kind=kind, place=place, is_practice=is_practice, instructors_needed=instructors_needed,
+        cancelled=False, reinforcement_for=None,
         starts_at__in=[start for start, _end in wanted],
     ).prefetch_related("instructors")  # fmt: skip
     there = wanted & {
@@ -83,7 +85,8 @@ def add(
     added = [
         sessions.add_session(
             locked, starts_at=start, ends_at=end, kind=kind, place=place, is_practice=is_practice,
-            instructors=instructors, by=by, request=request, notify=False,
+            instructors_needed=instructors_needed, instructors=instructors, by=by,
+            request=request, notify=False,
         )
         for start, end in moments
     ]  # fmt: skip

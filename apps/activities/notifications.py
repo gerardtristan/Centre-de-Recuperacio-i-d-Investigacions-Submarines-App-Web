@@ -313,11 +313,12 @@ def notify_activity_change(activity) -> int:
     return sum(_send(CHANGE, row.person, context) for row in rows)
 
 
-def notify_instructors_changed(changes, absent=None) -> None:
+def notify_instructors_changed(changes, absent=None, *, enrolled=True) -> None:
     """ENC-165 (b): ha canviat qui dona unes sessions; `changes` són parelles (sessió, qui hi entra)
     i `absent`, qui en surt. A cada instructor, un avís a la safata del compte d'administrador, amb
     les seves sessions i cap altre nom. Als inscrits, el de la RN-M02-18, un per activitat i sense
-    dir qui la dona (P-1331); el d'un reforç, només al seu alumne. D'un esborrany, cap."""
+    dir qui la dona (P-1331); el d'un reforç, només al seu alumne. D'un esborrany, cap. Amb
+    `enrolled=False` (el quadrant, P-1385), als inscrits no se'ls diu res."""
     changes = [(s, person) for s, person in changes if s.activity.status in LIVE]
     for session, person in changes:
         start, end = timezone.localtime(session.starts_at), timezone.localtime(session.ends_at)
@@ -333,8 +334,10 @@ def notify_instructors_changed(changes, absent=None) -> None:
         for who, title in titles:
             for account in who.accounts.filter(kind="admin"):
                 notices.create(account, title % told, text, url)
-        if session.reinforcement_for_id:
+        if enrolled and session.reinforcement_for_id:
             notify_change(session)
+    if not enrolled:
+        return
     group = {s.activity_id: s.activity for s, _person in changes if not s.reinforcement_for_id}
     for activity in group.values():
         notify_activity_change(activity)

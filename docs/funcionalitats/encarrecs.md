@@ -166,7 +166,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-154](../plans/millores-2026-12/lot-h.md#enc-154) | DISSENY i PILOT | Millora | La pàgina d'inici | l'ENC-153 | feta a la #1304, la #1305 i la #1306 |
 | [ENC-155](../plans/millores-2026-12/lot-h.md#enc-155) | DISSENY i PILOT | Millora | Una barra de pestanyes per a tot | l'ENC-136 | fet a les #1308 i #1309 |
 | [ENC-156](../plans/millores-2026-12/lot-h.md#enc-156) | PILOT i DISSENY | Millora | Fixar, tancar-les totes, córrer i tirar enrere | l'ENC-155 | fet a les #1308 i #1310 |
-| [ENC-157](../plans/millores-2026-12/lot-i.md#enc-157) | DISSENY | Millora | Estructura i gest | — | fet a la #1149 i la #1164: Solapas, Trámite i Teletipo, acceptats (decisió 135); Retorno, a la #1194, acceptat pel propietari el 28/12/2026; Recoveco i Hojaldre, a la #1204, acceptats pel propietari el 28/12/2026 (decisió 137); la resta de recursos, enllaçats des de la comparació a la #1347 (queden la P-1420 i la P-1421) |
+| [ENC-157](../plans/millores-2026-12/lot-i.md#enc-157) | DISSENY | Millora | Estructura i gest | — | fet a la #1149 i la #1164: Solapas, Trámite i Teletipo, acceptats (decisió 135); Retorno, a la #1194, acceptat pel propietari el 28/12/2026; Recoveco i Hojaldre, a la #1204, acceptats pel propietari el 28/12/2026 (decisió 137); la resta de recursos, enllaçats des de la comparació a la #1347 (la P-1420 i la P-1421, a l'ENC-182) |
 | [ENC-158](../plans/millores-2026-12/lot-j.md#enc-158) | PILOT i DISSENY | Millora | J-1. Triar i moure un bloc sense recarregar | — | fet a la #1138 i la #1141; dues persones, #1168; sense límit a la pràctica per desfer, #1336 |
 | [ENC-159](../plans/millores-2026-12/lot-j.md#enc-159) | PILOT | Millora | J-2. Escriure sobre la pàgina | l'ENC-158 | fet a la #1160, la #1161 i la #1162; retocs a la #1198 |
 | [ENC-160](../plans/millores-2026-12/lot-j.md#enc-160) | DISSENY i PILOT | Millora | J-3. «+» entre blocs i seccions ja fetes | l'ENC-158 | fet a la #1323 |
@@ -191,6 +191,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-179](#enc-179) | PILOT | Important | Les respostes del 28/12/2026 i nou mancances del lot del 24/12/2026 | — (decisió 137) | fet: (a), a la #1228; (b), a la #1227; (c), a la #1223 |
 | [ENC-180](#enc-180) | PILOT | Important | Les respostes del 30/12/2026 i «Ho porto tot», abans de l'onada 6 | — (decisió 140) | (a) fet a la #1291; (b) fet a la #1294; (c) fet a la #1300 i la #1301; (d) fet a la #1293; (e) fet a la #1295 |
 | [ENC-181](#enc-181) | PILOT | Important | Les set respostes del 30/12/2026 a la tarda, abans de l'onada 7 | — (decisió 141) | fet a la #1313 |
+| [ENC-182](#enc-182) | PILOT | Important | L'últim lot petit de la 134: les respostes del 31/12/2026, i Firefox i WebKit | — (decisió 142) | fet a la #1360, la #1361, la #1362 i la #1363 |
 
 Els encàrrecs ENC-119 a ENC-178 són els deu lots de millores de la [decisió 134](../decisions/134-millores-de-la-plataforma-lots-a-a-j.md). L'especificació de cadascun i l'ordre són a [`docs/plans/millores-2026-12/`](../plans/millores-2026-12/README.md).
 
@@ -1173,3 +1174,14 @@ Les respostes del propietari del 30/12/2026 a la tarda que demanen codi ([decisi
 - **P-1372 B:** a l'exportació de dades d'una persona, el text d'un comentari retirat hi surt si qui atén la sol·licitud l'ha revisat. Tot continua darrere de `GDPR_ADMIN_NOTES_EXPORT_ENABLED`, apagat.
 - **P-1397 B:** l'avís de marge baix també es mira quan es tanquen les inscripcions, amb els inscrits de debò; un sol avís.
 - **Criteris d'acceptació:** (1) la prova que recorre cada font de la cerca amb un compte sense permís continua verda, i sense P4 no surt ni es pot buscar cap nom de qui paga; (2) canviar el projecte d'un document sense permís es rebutja al servidor; (3) amb l'interruptor apagat, l'exportació és la mateixa que abans; (4) tancar i reobrir les inscripcions no repeteix l'avís si el marge no ha canviat.
+
+<a id="enc-182"></a>
+## ENC-182 · per a PILOT · important
+
+Les respostes del propietari del 31/12/2026 que demanen codi ([decisió 142](../decisions/142-respostes-del-propietari-del-31-12-2026.md)). És l'últim lot de la 134.
+
+- **(a) Instructors.** P-1383 B: cada sessió diu quants instructors calen (d'inici, 1) i el quadrant busca els que falten. P-1384 B: cada curs del catàleg diu quina titulació d'instructor demana; el camp neix buit, i buit vol dir que no es comprova. P-1385 B: en confirmar el quadrant només s'avisa cada instructor.
+- **(b) Avís, adreça i fotos.** P-1354 B: si es tanquen les inscripcions sense cap inscrit i l'activitat té algun cost previst, un sol avís al responsable i al tresorer. P-1398 B: l'adreça postal del club és un ajust que neix buit; l'edita la secretaria. P-1378 B: qui ha pujat una foto des d'una pàgina en pot corregir el text alternatiu, l'autor i el permís d'ús, i res més.
+- **(c) Pantalles.** P-1420 C: la pestanya oberta creix només quan el seu títol no s'hi llegeix. P-1421 C: a la inscripció presencial, el resum del pas «Material» s'omple mentre es tria.
+- **(d) Navegadors.** Les pestanyes, la cerca global i les dues pantalles de costat, a Firefox i a WebKit.
+- **Criteris d'acceptació:** (1) amb una sessió que en demana dos i en té un, el quadrant en busca un i mai no proposa el mateix dues vegades; (2) un curs sense titulació posada proposa el mateix que abans, i amb titulació no proposa qui no la té; (3) en confirmar el quadrant, cap inscrit no rep cap correu; (4) tancar, reobrir i tornar a tancar sense inscrits no repeteix l'avís, i sense cap cost no en surt cap; (5) sense permís de biblioteca, no es pot canviar cap altra dada d'una foto pròpia ni cap de la foto d'un altre; (6) amb el moviment reduït, les dues pantalles fan el mateix sense moure's; (7) sense JavaScript, el resum surt com abans.

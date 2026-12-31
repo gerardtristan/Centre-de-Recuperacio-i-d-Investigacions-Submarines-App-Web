@@ -235,6 +235,10 @@ def test_enc_013_the_desk_finds_an_existing_member(page, live_server, transactio
     for kind, choice in (("Jaquet", "need"), ("Ampolla", "need"), ("Ploms", "own")):
         label = {"need": "El necessito", "own": "El porto"}[choice]
         page.get_by_role("group", name=kind).get_by_text(label).click()
+    summary = page.locator("[data-resum-tria]")  # P-1421 C: ja s'omple, encara sense talles
+    expect(summary.locator("div")).to_have_text(
+        ["AmpollaEl necessita", "JaquetEl necessita", "PlomsEl porta"]
+    )
     page.get_by_role("button", name="Continua").click()
     error = page.get_by_text("Escriu la talla.")
     expect(error).to_be_visible()
@@ -249,6 +253,9 @@ def test_enc_013_the_desk_finds_an_existing_member(page, live_server, transactio
     page.get_by_label("Talla: Jaquet").fill("M")
     page.get_by_label("Litres: Ampolla").fill("12")
     page.get_by_label("Llanterna en vull").check()
+    expect(summary).to_contain_text("JaquetEl necessita · talla M")
+    expect(summary).to_contain_text("AmpollaEl necessita · 12 litres")
+    expect(summary).to_contain_text("LlanternaEn vol")
     review("inscripcio-pas-material")
     go_on(page, "Opcions")
     review("inscripcio-pas-opcions")

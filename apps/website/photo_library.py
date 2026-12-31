@@ -41,6 +41,12 @@ def require_open(account) -> None:
         raise Http404
 
 
+def can_correct(account, asset: MediaAsset) -> bool:
+    """RN-M07-28 (P-1378 B): la va pujar aquest compte, que encara pot editar alguna pàgina. Qui té
+    WP3 ja ho canvia tot, amb `save`."""
+    return asset.uploaded_by_id == account.pk and pages.editable(account).exists()
+
+
 def visible(account):
     """Les fotos actives que el compte veu: amb WP3, totes; qui només en pot triar, les que ara es
     poden publicar."""
@@ -87,11 +93,22 @@ def add(uploaded, *, actor, tags=(), **details) -> MediaAsset:
 @transaction.atomic
 def save(asset: MediaAsset, *, actor, tags=(), **details) -> MediaAsset:
     """Canvia les dades. Un altre autor deixa de ser la persona de la plataforma d'abans (P-849)."""
-    if details.get("author", asset.author) != asset.author:
-        details["author_person"] = None
-    asset = media.update_details(asset, actor=actor, **details)
+    asset = media.update_details(asset, actor=actor, **_with_author_person(asset, details))
     _set_tags(asset, tags)
     return asset
+
+
+def correct(asset: MediaAsset, *, actor, alt_text, author, licence_note) -> MediaAsset:
+    """El que pot corregir qui la va pujar: res de persones, menors, consentiment ni carpeta."""
+    if not can_correct(actor, asset):
+        raise Http404
+    details = {"alt_text": alt_text, "author": author, "licence_note": licence_note}
+    return media.change_details(asset, actor=actor, **_with_author_person(asset, details))
+
+
+def _with_author_person(asset, details) -> dict:
+    changed = details.get("author", asset.author) != asset.author
+    return {**details, "author_person": None} if changed else details
 
 
 def _set_tags(asset, names) -> None:

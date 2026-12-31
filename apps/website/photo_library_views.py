@@ -89,6 +89,18 @@ class LibraryPhotoForm(PhotoForm):
         return data
 
 
+class OwnPhotoForm(PhotoForm):
+    """El que corregeix qui la va pujar des d'una pàgina, sense WP3 (P-1378 B, decisió 142)."""
+
+    def __init__(self, *args, asset, **kwargs):
+        kwargs["initial"] = {name: getattr(asset, name) for name in media.OWN_FIELDS}
+        super().__init__(*args, **kwargs)
+        self.fields = {name: self.fields[name] for name in media.OWN_FIELDS}
+
+    def clean_author(self):
+        return self.cleaned_data["author"] or media.unknown_author()
+
+
 class RetireForm(forms.Form):
     reason = forms.CharField(label=gettext_lazy("Motiu de la retirada"), max_length=300)
     confirmed = forms.BooleanField(
@@ -153,14 +165,20 @@ def add_view(request):
     return render(request, "website/admin/library_add.html", {"form": form})
 
 
+def _form_class(account, photo):
+    if library.can_manage(account):
+        return LibraryPhotoForm
+    return OwnPhotoForm if library.can_correct(account, photo) else None
+
+
 def _photo_page(request, photo, *, form=None, retire_form=None, status=200):
-    manage = library.can_manage(request.user)
+    manage, form_class = library.can_manage(request.user), _form_class(request.user, photo)
     context = {
         "photo": photo,
         "people": library.people_text(photo),
         "uses": uses([str(photo.key)], request.user)[str(photo.key)],
-        "form": (form or LibraryPhotoForm(asset=photo)) if manage else None,
-        "retire_form": retire_form or RetireForm(auto_id="retira-%s"),
+        "form": form or (form_class and form_class(asset=photo)),
+        "retire_form": (retire_form or RetireForm(auto_id="retira-%s")) if manage else None,
     }
     return render(request, "website/admin/library_photo.html", context, status=status)
 
@@ -171,13 +189,15 @@ def photo_view(request, key):
     photo = get_object_or_404(library.visible(request.user), key=key)
     if request.method == "GET":
         return _photo_page(request, photo)
-    if not library.can_manage(request.user):
+    form_class = _form_class(request.user, photo)
+    if form_class is None:
         raise Http404
-    form = LibraryPhotoForm(request.POST, asset=photo)
+    form = form_class(request.POST, asset=photo)
     if not form.is_valid():
         return _photo_page(request, photo, form=form, status=400)
     before = photo.publishable
-    photo = library.save(photo, actor=request.user, **form.cleaned_data)
+    save = library.correct if form_class is OwnPhotoForm else library.save
+    photo = save(photo, actor=request.user, **form.cleaned_data)
     messages.success(request, _("Dades de la foto desades."))
     if before and not photo.publishable:
         messages.warning(request, _("Ara no es pot publicar: ja no es veu enlloc de la web."))

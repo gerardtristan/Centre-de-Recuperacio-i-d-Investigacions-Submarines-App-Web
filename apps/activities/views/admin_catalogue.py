@@ -247,7 +247,9 @@ def _post_classification(request, post, forms_) -> bool:
 @require_http_methods(["GET", "POST"])
 def entry_add_view(request):
     form = EntryForm(request.POST or None, general_choice=_general_mode(request)["choice"])
-    offer(request, form, department=DEPARTMENT, level=LEVEL, min_level=LEVEL)
+    offer(
+        request, form, department=DEPARTMENT, level=LEVEL, min_level=LEVEL, instructor_level=LEVEL
+    )
     created = []
 
     def create(data):
@@ -269,7 +271,14 @@ def entry_detail_view(request, pk):
         entry=entry,
         general_choice=_general_mode(request)["choice"],
     )
-    offer(request, entry_form, department=DEPARTMENT, level=LEVEL, min_level=LEVEL)
+    offer(
+        request,
+        entry_form,
+        department=DEPARTMENT,
+        level=LEVEL,
+        min_level=LEVEL,
+        instructor_level=LEVEL,
+    )
     price_form = CataloguePriceForm(
         post if post and "nou_preu" in post else None, entry=entry, user=request.user
     )

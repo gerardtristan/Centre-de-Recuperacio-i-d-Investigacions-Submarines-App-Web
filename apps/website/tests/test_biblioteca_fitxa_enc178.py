@@ -7,13 +7,15 @@ import datetime
 
 import pytest
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.http import Http404
 from django.urls import reverse
 
-from apps.core.models import AuditEntry
+from apps.core.models import AuditEntry, Role, RolePermission
+from apps.core.permission_catalog import SCOPE_OWN_PAGES
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_guest_links import admin_client
 from apps.website import library, media, news, pages, photo_library
-from apps.website.models import MediaAsset, MediaFolder, Tutorial
+from apps.website.models import MediaAsset, MediaFolder, Page, PageEditor, Tutorial
 from apps.website.tests.test_biblioteca_fotos_enc178 import (  # noqa: F401 (fixtures)
     PEOPLE,
     admin,
@@ -60,6 +62,95 @@ def test_who_only_picks_opens_a_photo_and_changes_nothing(make_admin, admin):  #
         assert client.post(url(name, *args), details(name="No")).status_code == 404, name
     good.refresh_from_db()
     assert good.publishable and MediaFolder.objects.get().name == "Una"
+
+
+# --- P-1378 B (decisió 142): qui la va pujar, sense WP3, en corregeix tres camps ------------------
+
+FIXED = {"alt_text": "Una barca blava", "author": "Autora Corregida", "licence_note": "CC BY 4.0"}
+
+
+@pytest.fixture
+def writer(make_admin):  # noqa: F811
+    return only(make_admin, "website.pages")
+
+
+def mine(writer, admin, **details):
+    """Una foto que `writer` ha pujat des d'una pàgina."""
+    file = SimpleUploadedFile("a.png", PNG)
+    page = pages.save_page(None, actor=admin, slug="amb-fotos", title="Inventada")[0]
+    data = {"alt_text": "Una varca", "author": "Autora Inventada", "licence_note": "Cedida",
+            "shows_people": True, "people_consent": True, "shows_minors": False}  # fmt: skip
+    return pages.upload_photo(page, file, writer, **{**data, **details})
+
+
+def test_who_uploaded_it_corrects_three_fields_and_nothing_else(writer, admin):
+    photo, client = mine(writer, admin), admin_client(writer)
+    folder, address = MediaFolder.objects.create(name="Una"), url("library_photo", photo.key)
+    page = client.get(address)
+    assert list(page.context["form"].fields) == ["alt_text", "author", "licence_note"]
+    assert "Retira la foto" not in page.content.decode()
+    extra = {"shows_people": "no", "people_consent": "", "shows_minors": "si",
+             "folder": folder.pk, "tags": "estiu", "status": "retired", "focal_x": "0",
+             "credit": "Un altre"}  # fmt: skip
+    kept = ("shows_people", "people_consent", "shows_minors", "folder", "status", "focal_x",
+            "credit", "uploaded_by")  # fmt: skip
+    before = [getattr(photo, name) for name in kept]
+    assert client.post(address, {**FIXED, **extra}).status_code == 302
+    photo.refresh_from_db()
+    assert {name: getattr(photo, name) for name in FIXED} == FIXED
+    assert [getattr(photo, name) for name in kept] == before and not photo.tags.exists()
+    entries = AuditEntry.objects.filter(action=media.ACTION_CHANGED, actor_account=writer)
+    assert set(entries.values_list("field", "old_value", "new_value")) == {
+        ("alt_text", "Una varca", "Una barca blava"),
+        ("author", "Autora Inventada", "Autora Corregida"),
+        ("licence_note", "Cedida", "CC BY 4.0"),
+    }
+
+
+def test_who_uploaded_it_cannot_leave_it_unpublishable_retire_it_or_move_it(writer, admin):
+    photo, client = mine(writer, admin), admin_client(writer)
+    address = url("library_photo", photo.key)
+    for name in ("alt_text", "licence_note"):
+        assert client.post(address, {**FIXED, name: "  "}).status_code == 400
+    retired = client.post(url("library_retire", photo.key), {"reason": "No", "confirmed": "on"})
+    moved = client.post(url("library_move"), {"fotos": [str(photo.key)], "carpeta": "cap"})
+    assert (retired.status_code, moved.status_code) == (404, 404)
+    client.post(address, {**FIXED, "author": ""})  # sense autor, com en pujar-la (P-41)
+    photo.refresh_from_db()
+    assert photo.publishable and photo.author == media.unknown_author()
+
+
+def test_a_photo_of_someone_else_is_not_found(writer, admin):
+    photo, client = _photo(admin, **COMPLETE), admin_client(writer)
+    address = url("library_photo", photo.key)
+    assert client.get(address).context["form"] is None
+    assert client.post(address, FIXED).status_code == 404
+    with pytest.raises(Http404):
+        photo_library.correct(photo, actor=writer, **FIXED)
+    photo.refresh_from_db()
+    assert photo.alt_text != FIXED["alt_text"]
+
+
+def test_who_no_longer_edits_any_page_corrects_nothing(writer, admin):
+    photo, client = mine(writer, admin), admin_client(writer)
+    address = url("library_photo", photo.key)
+    role = RolePermission.objects.filter(role__code=Role.Code.COMMUNICATIONS_MANAGER)
+    role.update(scope=SCOPE_OWN_PAGES)  # només les assignades, i no en té cap
+    assert client.post(address, FIXED).status_code == 404
+    editor = PageEditor.objects.create(page=Page.objects.get(slug="amb-fotos"), account=writer)
+    assert client.get(address).context["form"]
+    editor.delete()
+    role.update(permission_code="website.news", scope="all")  # encara pot obrir la biblioteca
+    assert client.get(address).context["form"] is None
+    assert client.post(address, FIXED).status_code == 404
+    photo.refresh_from_db()
+    assert photo.alt_text == "Una varca"
+
+
+def test_without_consent_who_uploaded_it_no_longer_opens_it(writer, admin):
+    photo = mine(writer, admin)
+    photo_library.save(photo, actor=admin, people_consent=False)
+    assert admin_client(writer).post(url("library_photo", photo.key), FIXED).status_code == 404
 
 
 def test_the_photo_page_says_it_has_people_without_consent(client, admin):

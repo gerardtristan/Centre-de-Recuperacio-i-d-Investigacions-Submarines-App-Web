@@ -23,7 +23,7 @@ from apps.equipment.models import (
 )
 from apps.margins import alerts, calc, reports
 from apps.margins import services as margins
-from apps.margins.models import LowMarginAlert
+from apps.margins.models import LowMarginAlert, NoEnrolmentsAlert
 from apps.margins.tests.test_real_margin import spend
 
 from .test_assignments import JUNE, keeper, kind, manager, outing  # noqa: F401 (fixtures)
@@ -67,6 +67,19 @@ def test_with_one_live_enrolment_it_is_no_longer_hypothetical(activity):  # noqa
     enrolled(activity, "Pendent", Enrolment.Status.PENDING_PAYMENT)
     margin = margins.activity_margin(activity)
     assert (margin.income_enrolments_cents, margin.breakdown["places_if_full"]) == (4500, 0)
+
+
+def test_the_material_of_nobody_is_not_a_cost_when_enrolment_closes(activity, make_admin):  # noqa: F811
+    """P-1354 B: els 320,00 € de material són «si s'omple»; si no ve ningú, no es gasten. Una
+    despesa o un cost previst, sí."""
+    assert margins.activity_margin(activity).breakdown["material"].total_cents == 32000
+    assert margins.cost_with_nobody(activity) == 0
+    alerts.on_registration_closed(None, activity=activity)
+    assert not NoEnrolmentsAlert.objects.exists()
+    spend(make_admin("treasurer"), "Embarcació", 10000, activity)
+    assert margins.cost_with_nobody(activity) == 10000
+    alerts.on_registration_closed(None, activity=activity)
+    assert NoEnrolmentsAlert.objects.get().cost_cents == 10000
 
 
 @pytest.mark.parametrize("status", [S.DONE, S.CANCELLED])

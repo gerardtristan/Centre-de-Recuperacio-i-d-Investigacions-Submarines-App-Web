@@ -42,7 +42,7 @@ def _lesson(session, proposed=False) -> dict:
 def _line(week, person, done) -> dict:
     """La fila d'un instructor: una casella per dia, amb el que ha dit i les seves sessions."""
     lessons = [_lesson(s) for s in week.lessons[person.pk] if week.in_week(s)]
-    lessons += [_lesson(s, True) for s, chosen in done.items() if chosen == person]
+    lessons += [_lesson(s, True) for s, chosen in done.items() if person in chosen]
     lessons.sort(key=lambda lesson: (lesson["data"], lesson["hores"]))
     days = []
     for day in week.days:
@@ -54,8 +54,30 @@ def _line(week, person, done) -> dict:
 
 
 def _gap(week, session, done) -> dict:
-    rules = [roster.explained(rule, names) for rule, names in week.why(session, done)]
-    return _lesson(session) | {"regles": rules}
+    """Una sessió on en falten: quants, amb la proposta `done`, i, si n'hi ha, per què."""
+    left = roster.missing(session) - len(done.get(session, ()))
+    level = roster.level_asked(session)
+    rules = [roster.explained(rule, names, level) for rule, names in week.why(session, done)]
+    text = ngettext("Falta %(n)s instructor", "Falten %(n)s instructors", left) % {"n": left}
+    gap = _lesson(session) | {"falten": left, "text": text, "regles": rules}
+    if session.instructors.all():
+        # Al dia del calendari només hi ha «Canvia qui la dona», que substitueix qui ja hi ha
+        detail = reverse("administration:activity_detail", args=[session.activity_id])
+        gap |= {"url": f"{detail}?sessio={session.pk}#sessio-{session.pk}", "te_algu": True}
+    return gap
+
+
+def _rows(week, done) -> list[dict]:
+    """Una fila per cada instructor que falta i algú pot cobrir."""
+    rows = []
+    for session in week.short:
+        free, proposed = week.can[session.pk], done.get(session, [])
+        have, needed = len(session.instructors.all()), session.instructors_needed
+        for n in range(min(needed - have, len(free))):
+            seat = _("instructor %(n)s de %(total)s") % {"n": have + n + 1, "total": needed}
+            chosen = proposed[n] if n < len(proposed) else None
+            rows.append(_row(session, free, chosen, None, seat if needed > 1 else ""))
+    return rows
 
 
 @permission_required(MANAGE, write=True)
@@ -71,7 +93,8 @@ def roster_view(request):
             messages.error(request, " ".join(problem.messages))
             return HttpResponseRedirect(_url(monday, propose=True), status=303)
         text = ngettext(
-            "Fet: %(n)s sessió ja té instructor.", "Fet: %(n)s sessions ja tenen instructor.",
+            "Fet: s'han posat instructors a %(n)s sessió.",
+            "Fet: s'han posat instructors a %(n)s sessions.",
             len(saved),
         )  # fmt: skip
         text = text % {"n": len(saved)} if saved else _("Aquests canvis ja hi són.")
@@ -89,15 +112,14 @@ def roster_view(request):
         "proposant": proposing,
         "dies": week.days,
         "files": [_line(week, person, done) for person in week.people],
-        "sense": [_lesson(session) for session in week.empty],
-        "falten": [_gap(week, s, done) for s in week.empty if s not in done] if proposing else [],
     }
+    gaps = [_gap(week, session, done) for session in week.short]
+    context |= {"sense": gaps, "falten": [g for g in gaps if g["falten"]] if proposing else []}
     if done:
-        rows = [(s, week.can[s.pk], done.get(s)) for s in week.empty if week.can[s.pk]]
         context["reassigna"] = {
             "accio_url": _url(monday),
             "cancel_url": _url(monday),
-            "avisats": _told(week.empty, None),
-            "sessions": [_row(*row, None) for row in rows],
+            "avisats": _told(week.short, None, enrolled=False),
+            "sessions": _rows(week, done),
         }
     return render(request, "activities/roster.html", context)

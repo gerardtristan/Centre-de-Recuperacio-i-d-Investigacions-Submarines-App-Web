@@ -14,12 +14,22 @@ from .conftest import login_admin, make_admin
 pytestmark = pytest.mark.e2e
 
 WIDE = {"width": 1280, "height": 900}
+# El marc que el servidor no deixa obrir: com ho diu cada navegador
+BLOCKED = ("ERR_BLOCKED_BY_RESPONSE", "SEC_ERROR_UNKNOWN", "X-Frame-Options", "Blocked a frame")
 
 
 def _new_tab(page, base):
     """Espera que s'obri: un `goto` just després l'aturaria i canviaria la pestanya d'ara."""
     page.get_by_role("link", name="Pestanya nova").click()
     page.wait_for_url(base + reverse("administration:home"))
+
+
+def _put_aside(tab):
+    """El botó surt amb el cursor a sobre. Els noms, en arribar, tornen a pintar la barra, i Firefox
+    no sap que el cursor hi és fins que es mou: primer, que hagin arribat."""
+    expect(tab.locator(".solapa-costat")).to_have_count(1)
+    tab.hover()
+    tab.get_by_role("button", name="Posa-la al costat").click()
 
 
 def test_two_screens_side_by_side(page, live_server, transactional_db, review, page_checks):
@@ -86,14 +96,13 @@ def test_two_screens_side_by_side(page, live_server, transactional_db, review, p
 
     # La meitat esquerra pot canviar de pantalla i la del costat hi continua.
     tab = page.locator(".solapa:not(.es-activa)").first
-    tab.hover()
-    tab.get_by_role("button", name="Posa-la al costat").click()
+    _put_aside(tab)
     expect(panel).to_be_visible()
     page.goto(base + reverse("administration:members_list"))
     expect(panel).to_be_visible()
 
     # Una pantalla que no es pot emmarcar (els comptes) s'obre sencera.
-    page_checks.ignore("ERR_BLOCKED_BY_RESPONSE", "X-Frame-Options")
+    page_checks.ignore(*BLOCKED)
     page.locator("aside.costat iframe").evaluate(
         """(f, url) => { const a = f.contentDocument.createElement("a"); a.href = url;
            f.contentDocument.body.append(a); a.click(); }""",
@@ -119,12 +128,11 @@ def test_when_the_session_ends_both_halves_lead_to_sign_in(
     _new_tab(page, base)
     page.goto(base + reverse("administration:members_list"))
     tab = page.locator(".solapa:not(.es-activa)").first
-    tab.hover()
-    tab.get_by_role("button", name="Posa-la al costat").click()
+    _put_aside(tab)
     frame = page.frame_locator("aside.costat iframe")
     expect(frame.get_by_role("heading", level=1)).to_have_text("Llocs")
 
-    page_checks.ignore("ERR_BLOCKED_BY_RESPONSE", "X-Frame-Options", "401")
+    page_checks.ignore(*BLOCKED, "401")
     if cookie == "gone":
         page.context.clear_cookies()
     else:
@@ -154,8 +162,7 @@ def _side_by_side(page, base, path, left="administration:members_list"):
     _new_tab(page, base)
     page.goto(base + reverse(left))
     tab = _tab(page, path)
-    tab.hover()
-    tab.get_by_role("button", name="Posa-la al costat").click()
+    _put_aside(tab)
     return page.locator("aside.costat"), page.frame_locator("aside.costat iframe")
 
 
@@ -248,7 +255,7 @@ def test_a_link_that_leaves_the_frame_is_not_where_the_window_goes(
         frame.locator("#fora").click()
     popup.value.close()
 
-    page_checks.ignore("ERR_BLOCKED_BY_RESPONSE", "X-Frame-Options")
+    page_checks.ignore(*BLOCKED)
     page.context.clear_cookies()
     page.locator("aside.costat iframe").evaluate("f => f.contentWindow.location.reload()")
     page.wait_for_url(lambda url: reverse("administration:login") in url)

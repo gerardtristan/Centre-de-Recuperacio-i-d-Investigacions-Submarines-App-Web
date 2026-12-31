@@ -28,6 +28,7 @@ import re
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Count, F
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
@@ -46,7 +47,8 @@ SESSION_CANCELLED = "activities.session.cancelled"
 INSTRUCTORS_CHANGED = "activities.session.instructors_changed"
 PROGRAMME_CHANGED = "activities.programme.changed"
 
-SESSION_FIELDS = ("kind", "starts_at", "ends_at", "place", "is_practice")
+SESSION_FIELDS = ("kind", "starts_at", "ends_at", "place", "is_practice", "instructors_needed")
+MAX_NEEDED = 99  # integritat, no negoci: més instructors en una sessió és un número mal escrit
 BLOCK_FIELDS = ("starts_at", "ends_at", "label", "place", "responsible_label")
 # Un correu o un telèfon no són una funció: el camp no ha de portar dades de contacte (M02-6).
 _CONTACT = re.compile(r"@|\d[\d .-]{5,}\d")
@@ -86,6 +88,11 @@ def _clean_session(data: dict) -> dict:
             _moment(out[name])
     if "is_practice" in out:
         out["is_practice"] = bool(out["is_practice"])
+    if "instructors_needed" in out:
+        needed = out["instructors_needed"]
+        if type(needed) is not int or not 1 <= needed <= MAX_NEEDED:
+            text = _("Una sessió necessita d'1 a %(max)s instructors.")
+            raise ValidationError(text % {"max": MAX_NEEDED})
     return out
 
 
@@ -176,6 +183,7 @@ def add_session(
     ends_at,
     place,
     is_practice=False,
+    instructors_needed=1,
     instructors=(),
     request=None,
     notify=True,
@@ -189,6 +197,7 @@ def add_session(
             "starts_at": starts_at,
             "ends_at": ends_at,
             "is_practice": is_practice,
+            "instructors_needed": instructors_needed,
         }
     )
     _place(place)
@@ -207,6 +216,7 @@ def add_session(
             "kind": session.kind,
             "starts_at": session.starts_at.isoformat(),
             "place": place.pk,
+            "instructors_needed": session.instructors_needed,
             "instructors": sorted(p.pk for p in people),
         },
         request=request,
@@ -421,6 +431,8 @@ def release_former_instructors(*, now=None, actor=None) -> list[int]:
     return sorted(by_session)
 
 
-def sessions_without_instructor(now=None):
-    """Sessions futures sense cap instructor, perquè el responsable n'hi posi un (T-M02-06)."""
-    return _future_sessions(now or timezone.now()).filter(instructors__isnull=True)
+def sessions_short_of_instructors(now=None):
+    """Sessions futures amb menys instructors dels que calen (P-1383, decisió 142), perquè el
+    responsable n'hi posi (T-M02-06). Publicar un curs només en demana un (`states`)."""
+    rows = _future_sessions(now or timezone.now()).annotate(have=Count("instructors"))
+    return rows.filter(have__lt=F("instructors_needed"))

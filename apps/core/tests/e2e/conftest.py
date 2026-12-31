@@ -91,7 +91,20 @@ def transactional_db(_async_unsafe_only_in_e2e, django_db_setup, django_db_block
             )
 
 
+@pytest.fixture
+def browser_context_args(browser_context_args, browser_name):
+    """A WebKit, el que demana una pàgina amb el treballador de servei (`sw.js`) no passa per les
+    respostes simulades (`page.route`). Els de la PWA es proven a Chromium."""
+    if browser_name == "chromium":
+        return browser_context_args
+    return {**browser_context_args, "service_workers": "block"}
+
+
 STATIC_RESOURCE_TYPES = frozenset({"script", "stylesheet", "image", "font"})
+
+
+# Firefox · WebKit
+LEFT_BEHIND = ("NS_BINDING_ABORTED", "<unknown error>", "Load request cancelled", "cancelled")
 
 
 class PageChecks:
@@ -102,7 +115,10 @@ class PageChecks:
         # Consultes automàtiques (HTMX cada pocs segons) que han trobat la sessió ja tancada.
         self.automatic_denied = set()
         self._console_resource = []  # (camí, text): es resolen en acabar
-        self.ignored = ()  # textos d'errors que la prova espera (`ignore`)
+        # Textos d'errors que la prova espera (`ignore`). Safari no coneix `interactive-widget`
+        # (ENC-169) i ho diu: el teclat hi tapa la pàgina com sempre, i res més no canvia.
+        # Una lletra que encara venia de camí, Firefox la diu a la consola (codi d'aturada).
+        self.ignored = ('"interactive-widget" not recognized', "status=2152398850")
         page.on("console", self._console)
         page.on("pageerror", lambda error: self.problems.append(f"JavaScript: {error}"))
         page.on("requestfailed", self._failed)
@@ -149,6 +165,11 @@ class PageChecks:
         if request.failure == "net::ERR_ABORTED" and any(
             path.startswith(prefix) for prefix in self.downloads
         ):
+            return
+        # Firefox i WebKit (`--browser`, ENC-182 d) també diuen que s'atura el que encara venia de
+        # camí quan la pàgina en deixa pas a una altra; Chromium, no. El que falla de debò surt com
+        # a 4xx o 5xx a `_response`.
+        if request.failure in LEFT_BEHIND:
             return
         # Un fitxer estàtic (guió, full d'estil, imatge, lletra) que la pàgina encara carregava
         # quan la prova n'ha obert una altra: Chromium l'avorta. No és cap error de la pàgina, i
@@ -233,7 +254,8 @@ def settle(page):
     captura. Totes són finites (D20: l'única contínua seria Oleaje, que s'atura sola en proves)."""
     page.evaluate(
         "() => Promise.all(document.getAnimations()"
-        ".filter(a => a.effect?.getTiming().iterations !== Infinity).map(a => a.finished))"
+        ".filter(a => a.effect?.getTiming().iterations !== Infinity"
+        " && a.effect.target.checkVisibility()).map(a => a.finished))"
         ".catch(() => null)"
     )
 
@@ -256,11 +278,13 @@ NARROW = 320  # amplada mínima que demana la definició de fet de les pantalles
 ALL_WIDTHS = (1280, 1024, 390, NARROW)  # amb E2E_CAPTURES_ALL=1, en clar i en fosc
 
 
-# Cap transició ni animació amb final en marxa (les que no acaben mai no compten).
+# Cap transició ni animació amb final en marxa (les que no acaben mai no compten, ni les del que no
+# es veu: dins d'un plegable tancat, Firefox no les comença fins que s'obre).
 SETTLED_JS = """
 () => document.getAnimations().every((animation) => {
   const timing = animation.effect && animation.effect.getComputedTiming();
-  return animation.playState !== "running" || !timing || timing.endTime === Infinity;
+  const seen = animation.effect && animation.effect.target.checkVisibility();
+  return animation.playState !== "running" || !timing || timing.endTime === Infinity || !seen;
 })
 """
 

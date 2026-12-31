@@ -188,8 +188,8 @@ def save_page(page: Page | None, *, actor, **fields) -> tuple[Page, list[str]]:
 
 def upload_photo(page: Page, uploaded, actor, *, author="", **details) -> media.MediaAsset:
     """RN-M07-28 (ENC-161): qui edita la pàgina (WP1a sobre aquesta) hi puja una foto, que queda
-    a la biblioteca. No li dona WP3: no la pot canviar ni retirar després, i per això només
-    s'admet si ja es pot publicar (P-1375)."""
+    a la biblioteca. No li dona WP3: després només en corregeix tres camps
+    (`photo_library.correct`), i per això només s'admet si ja es pot publicar (P-1375 A)."""
     require(actor, page)
     details["author"] = author.strip() or media.unknown_author()
     if not media.MediaAsset(**details).publishable:

@@ -19,8 +19,8 @@
           <fieldset class="inscripcio-tria"{% if r.error and r.tria != 'need' or r.error and not r.mida_tipus %} aria-describedby="material-error-{{ r.id }}"{% endif %}>
             <legend class="visualment-amagat">{{ r.nom }}</legend>
             <div class="segmentat">
-              <label><input type="radio" class="visualment-amagat" name="need_{{ r.id }}" value="own" required{% if r.tria == 'own' %} checked{% endif %}><span class="opcio"><span class="marca-activa" aria-hidden="true">✓</span>{% translate "El porto" %}</span></label>
-              <label><input type="radio" class="visualment-amagat" name="need_{{ r.id }}" value="need"{% if r.tria == 'need' %} checked{% endif %}><span class="opcio"><span class="marca-activa" aria-hidden="true">✓</span>{% translate "El necessito" %}</span></label>
+              <label><input type="radio" class="visualment-amagat" name="need_{{ r.id }}" value="own" required{% if r.tria == 'own' %} checked{% endif %} data-nom="{{ r.nom }}"><span class="opcio"><span class="marca-activa" aria-hidden="true">✓</span>{% translate "El porto" %}</span></label>
+              <label><input type="radio" class="visualment-amagat" name="need_{{ r.id }}" value="need"{% if r.tria == 'need' %} checked{% endif %} data-nom="{{ r.nom }}"><span class="opcio"><span class="marca-activa" aria-hidden="true">✓</span>{% translate "El necessito" %}</span></label>
             </div>
           </fieldset>
           {% if r.error and r.tria != 'need' or r.error and not r.mida_tipus %}<ul class="errorlist" id="material-error-{{ r.id }}"><li>{{ r.error }}</li></ul>{% endif %}
@@ -45,7 +45,7 @@
     <legend>{% translate "Material opcional" %}</legend>
     {% for o in material.opcional %}
       <div class="inscripcio-opcio">
-        <label class="casella"><input type="checkbox" name="opcional" value="{{ o.id }}"{% if o.triat %} checked{% endif %}><span><strong>{{ o.nom }}</strong> {% translate "en vull" %}</span>{% if o.preu_centims != None and not material.sense_preu %}<span class="import">{{ o.preu_centims|euros }}</span>{% endif %}</label>
+        <label class="casella"><input type="checkbox" name="opcional" value="{{ o.id }}"{% if o.triat %} checked{% endif %} data-nom="{{ o.nom }}"><span><strong>{{ o.nom }}</strong> {% translate "en vull" %}</span>{% if o.preu_centims != None and not material.sense_preu %}<span class="import">{{ o.preu_centims|euros }}</span>{% endif %}</label>
         {% if o.mida_tipus %}<div class="camp">
           <label for="material-mida-{{ o.id }}">{% if o.mida_tipus == 'size' %}{% translate "Talla" %}{% else %}{% translate "Litres" %}{% endif %}<span class="visualment-amagat">: {{ o.nom }}</span></label>
           <input id="material-mida-{{ o.id }}" class="inscripcio-mida" {% if o.mida_tipus == 'size' %}type="text" name="size_{{ o.id }}" maxlength="10"{% else %}type="number" name="litres_{{ o.id }}" min="0" step="0.1"{% endif %} value="{{ o.mida }}"{% if o.error %} aria-invalid="true" aria-describedby="material-error-{{ o.id }}"{% endif %}>
