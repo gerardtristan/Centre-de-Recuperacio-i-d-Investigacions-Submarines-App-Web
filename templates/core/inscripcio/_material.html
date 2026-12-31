@@ -1,15 +1,18 @@
-{% load i18n payments_money %}{# ENC-144 (design-system §6.47): el pas «Material» de la inscripció presencial. `material`: {accio_url (buit: no es pot continuar), enrere_url, error, obligatori: [{id, nom, tria: own|need|buit, mida_tipus: size|litres|buit, mida, preu_centims (o res), error}], opcional: [{id, nom, preu_centims, triat}], resum: {linies: [{concepte, centims}], total_centims}}. Envia `need_<id>` (own|need), `size_<id>` o `litres_<id>` (com el bloc de material de la inscripció, apps/equipment/needs.py) i `opcional`. Els imports els calcula el servidor. Res no es desa fins a «Confirma la inscripció». Cal inscripcio.css. #}
+{% load i18n payments_money static %}{# ENC-144 (design-system §6.47): el pas «Material» de la inscripció presencial. `material`: {accio_url (buit: no es pot continuar), enrere_url, error, obligatori: [{id, nom, tria: own|need|buit, mida_tipus: size|litres|buit, mida, preu_centims (o res), error}], opcional: [{id, nom, preu_centims, triat}], resum: {linies: [{concepte, centims}], total_centims}}. Envia `need_<id>` (own|need), `size_<id>` o `litres_<id>` (com el bloc de material de la inscripció, apps/equipment/needs.py) i `opcional`. Els imports els calcula el servidor. Res no es desa fins a «Confirma la inscripció». Cal inscripcio.css. #}
 <form class="formulari inscripcio-cols" method="post" action="{{ material.accio_url }}">
   {% csrf_token %}
   <div class="targeta">{% include "core/inscripcio/_material_tria.html" %}</div>
   <div class="targeta inscripcio-resum">
     <h2>{% translate "Resum" %}</h2>
+    {# P-1421 C: l'omple `resum-tria.js` mentre es tria, amb les paraules del resum final; sense JavaScript, és buit #}
+    <dl data-resum-tria data-own="{% translate 'El porta' %}" data-need="{% translate 'El necessita' %}" data-vol="{% translate 'En vol' %}" data-talla="{% translate 'talla %s' %}" data-litres="{% translate '%s litres' %}"></dl>
+    <script src="{% static 'js/resum-tria.js' %}" defer></script>
     <dl>
       {% for l in material.resum.linies %}<div><dt>{{ l.concepte }}</dt><dd class="import">{{ l.centims|euros }}</dd></div>{% endfor %}
       <div class="es-total"><dt>{% translate "Total" %}</dt><dd class="import">{{ material.resum.total_centims|euros }}</dd></div>
     </dl>
     <p>{% translate "El pagament queda pendent al compte de la persona. Aquí no es cobra." %}</p>
-    <p class="ajuda">{% translate "Els imports es posen al dia en continuar." %}</p>
+    {% if not material.sense_preu %}<p class="ajuda">{% translate "Els imports es posen al dia en continuar." %}</p>{% endif %}
     <div class="accions">
       <button type="submit" class="boto boto-principal"{% if not material.accio_url %} disabled{% endif %}>{% translate "Continua" %}</button>
       {% if material.enrere_url %}<a class="boto" href="{{ material.enrere_url }}">{% translate "Enrere" %}</a>{% endif %}

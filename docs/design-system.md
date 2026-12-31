@@ -559,7 +559,7 @@ Del recurs Solapas ([pla dels recursos externs](plans/recursos-disseny-extern.md
 - **Què es desa (RN-M01-110; P-96):** a `sessionStorage` (`cris-solapes`), només l'adreça, l'ordre, el punt de la pàgina i les seccions obertes. De l'adreça, el camí i els filtres coneguts (la mateixa llista que el servidor, `data-filtres`): el text buscat (un nom, un correu, un document) no es desa i, **en tornar a la pestanya, no hi és**. Els noms («Soci 0042 · Nom») els dona el servidor cada cop (`POST` `tab_titles`, `url` repetit; resposta `{"tabs": [{"url", "title"}], "pinned": [...]}`), amb els permisos del moment: la pestanya que no torna, marxa. «Surt» i l'entrada d'administració ho buiden.
 - **No perdre on eres:** la tira queda enganxada a dalt mentre es baixa (amb `scroll-padding-top`, perquè ni les àncores ni el focus hi quedin a sota). Cada pestanya torna a carregar la pàgina. En tornar-hi es recuperen les seccions obertes i el punt de la pàgina; els filtres i la pàgina del llistat van a l'adreça.
 - **Aspecte (dibuix h1):** fora de `main`, de punta a punta de la columna i sota la capçalera, en una franja `--c-superficie-2`; queda enganxada en baixar. L'activa porta la franja daurada del menú (`--c-accent`) i el nom en negreta: mai només el color. La × es veu a totes, i el seu nom és «Tanca la pestanya», amb el títol a la descripció.
-- **Mides:** totes de 12rem i `--tactil` d'alt. Quan no hi caben, la tira corre. Un nom que no hi cap s'esvaeix i, en passar-hi el cursor o el focus, corre una vegada i torna; amb el moviment reduït, no (el nom sencer és al `title`).
+- **Mides:** totes de 12rem i `--tactil` d'alt. L'oberta creix (`es-creix`) només quan el seu títol no s'hi llegeix, i mai més que la tira; en deixar de ser l'oberta, torna a 12rem (P-1420 C, decisió [142](decisions/142-respostes-del-propietari-del-31-12-2026.md)). No es mou en créixer: la barra es pinta de nou a cada pàgina. Quan no hi caben, la tira corre. Un nom d'una altra pestanya que no hi cap s'esvaeix i, en passar-hi el cursor o el focus, corre una vegada i torna; amb el moviment reduït, no (el nom sencer és al `title`).
 - **Fixades (ENC-156):** les desa el compte (`tab_pin`, `tab_pin_order`) i surten a qualsevol ordinador, al davant, amb l'agulla, sense × i tan amples com el nom (fins a 12rem). Una fixada no se'n va del seu lloc: des d'ella, una altra pantalla s'obre en una pestanya a part. Es fixa i es deixa anar amb el botó de l'agulla (`aria-pressed`). Les fixades es reordenen entre elles.
 - **Enrere i endavant (ENC-156):** cada pestanya recorda fins a 20 adreces; les dues fletxes de l'esquerra les recorren. Les fletxes del navegador continuen funcionant i, si cal, tornen a activar la pestanya on era aquella pàgina.
 - **Reobrir i tancar-les totes (ENC-156):** «Torna a obrir l'última» recorda les 10 darreres tancades. «Tanca-les totes» deixa només les fixades; si la d'ara té canvis sense desar, pregunta.
@@ -927,12 +927,13 @@ Una sola finestra (`<dialog>`, `templates/core/_dialeg.html` i `static/js/dialeg
 |---|---|---|
 | Solapas: la pestanya oberta creix i les altres li fan lloc | `gest-creix` (`solapas.css`) | en obrir-la (`--m-panell`) |
 | Trámite: la línia s'omple fins al pas nou | `tramite-pas es-nou` (`tramite.css`) | el pas que s'acaba de fer, en carregar (`--m-panell`) |
+| Camilla i Comanda: el resum s'omple mentre es tria | `es-nova` (`inscripcio.css`, §6.47) | la fila que hi entra (`--m-panell`) |
 | Teletipo: la marca de la fila activa llisca | `gest-llisca` (`teletipo.css`) | en moure's amb les fletxes (`--m-rapid`) |
 | Recoveco: el contingut d'una secció baixa | `seccio-plegable` (`disposicio.css`, `::details-content`) | en obrir-la (`--m-rapid`); en carregar la pàgina, no. Al navegador que no ho sap fer, s'obre de cop |
 | Hojaldre: la finestra de sota s'enfonsa | `dialeg-enfonsat` (§6.39) | en obrir la segona finestra (`--m-rapid`) |
 | Archivo: la carpeta baixa el davant i la fletxa cau a la safata | `icona-viva` (`inici.css`, §6.52) | en apuntar-hi, amb el focus o en prémer (`--m-panell`, `--m-entrada`) |
 
-- Tots són només CSS: sense JavaScript hi són igual, i amb el moviment reduït `tokens.css` els atura.
+- Tots, menys el de Camilla i Comanda, són només CSS: sense JavaScript hi són igual, i amb el moviment reduït `tokens.css` els atura.
 - **Els gestos, per mirar-los** (`/en-construccio/recursos-comparacio/`): els nostres, funcionant. No s'hi posa cap captura dels originals: el repositori és públic (el propietari, 27/12/2026). Cap recurs es dona per fet fins que el propietari l'hi ha vist i ha dit que sí. Acceptats: Solapas, Trámite i Teletipo (decisió 135); Retorno (28/12/2026); Recoveco i Hojaldre (decisió 137). Per validar: Archivo (ENC-154). Al final de la pàgina, «Els que ja són a la seva pantalla»: els d'encàrrecs ja fets (Averia, Camilla i Comanda, Parrilla, Cartelera, Horario, Solape, Asueto, Reasigna), amb la mostra o, des de l'administració, l'enllaç a la pantalla.
 - **Buit, carregant i error:** els de la peça on el gest viu; el gest no n'afegeix cap.
 
@@ -1009,8 +1010,9 @@ Peça: `core/_fil_comentaris.html` amb `fil`; calen `fil.css` i `fil.js`. Mostra
 Peces: `core/_passos.html` (`passos`, `etiqueta`) i `core/inscripcio/_material.html` (`material`); cal `inscripcio.css`. Mostra, amb dades inventades: `/en-construccio/inscripcio-passos/`.
 
 - **Què es veu:** els quatre passos (Persona, Material, Opcions, Resum) en columnes amb la línia de Tramite (§6.13): ✓ als fets i el nom del que s'ha triat a sota. Al pas del material, una `taula` amb «El porto / El necessito» (`segmentat`), la talla o els litres i el preu; l'opcional amb caselles; i al costat (a sota al mòbil) el resum amb «El pagament queda pendent… Aquí no es cobra» i «Continua».
+- **El resum s'omple mentre es tria** (P-1421 C, decisió [142](decisions/142-respostes-del-propietari-del-31-12-2026.md)): `resum-tria.js` hi posa cada material amb resposta, amb les paraules del resum final; la fila que hi entra baixa un cop (`--m-panell`), i amb el moviment reduït surt al seu lloc. No calcula cap import. Sense JavaScript, el resum surt com abans.
 - **Buit:** «Aquesta activitat no demana cap material.». **Carregant:** és un formulari normal. **Error:** a dalt (`avis avis-error`) i a la fila (`camp-error`).
-- **Imports:** els calcula el servidor i es posen al dia en continuar.
+- **Imports:** els calcula el servidor i es posen al dia en continuar. La inscripció presencial no posa preu al material (`sense_preu`), i llavors no ho diu.
 - **Permisos i dades:** la peça només pinta el que rep; res no es desa fins a «Confirma la inscripció». Les talles són dades de la persona.
 
 **Impressió:** en imprimir una pantalla no surt cap navegació (barra lateral, pestanyes ni barra del mòbil) i el contingut fa servir tota l'amplada (`comptes.css`).
