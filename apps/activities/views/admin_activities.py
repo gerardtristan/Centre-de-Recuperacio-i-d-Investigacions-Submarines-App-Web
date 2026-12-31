@@ -483,6 +483,7 @@ def _detail(
             "instructors": list(session.instructors.all()),
             "missing_instructors": short.get(session.pk, 0),
             "unassigned": session.pk in unassigned,
+            "asked": request.GET.get("sessio") == str(session.pk),  # s'hi ve del quadrant
         }
         if editable and not session.cancelled:  # T-M02-06c4
             mine = edited is not None and edited.prefix == f"sessio-{session.pk}"
