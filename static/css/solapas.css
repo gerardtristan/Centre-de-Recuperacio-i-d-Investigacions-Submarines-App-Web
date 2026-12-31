@@ -1,7 +1,7 @@
 /* Solapas (T-DX-07, ENC-155, ENC-156; recurs a design/extern/; design-system §6.11): la barra de
    pestanyes de l'administració. Del recurs: la pestanya arrodonida per dalt que s'uneix amb la fulla, la franja
    de color de l'activa, la × i el punt de canvis sense desar.
-   Totes de la mateixa mida; quan no hi caben, la tira corre. Només tokens. */
+   Totes de la mateixa mida, menys l'oberta quan el títol no hi cap; quan no hi caben, la tira corre. Només tokens. */
 /* Com al dibuix h1: de punta a punta de la columna, sota la capçalera, amb una franja més fosca.
    T-DX-317: sense `min-width: 0` la tira faria la columna tan ampla com totes les pestanyes. */
 .solapes { position: sticky; top: 0; z-index: 4; display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--e-1); min-width: 0; padding: var(--e-2) var(--e-4) 0; border-bottom: var(--v-fina) solid var(--c-linia); background: var(--c-superficie-2); }
@@ -30,6 +30,8 @@ html:has(.solapes:not([hidden])) { scroll-padding-top: calc(var(--tactil) + var(
 /* L'activa: la franja daurada del menú, i el nom en negreta: mai només el color */
 .solapa.es-activa { background: var(--c-fons); color: var(--c-text); box-shadow: inset 0 var(--v-activa) 0 var(--c-accent), 0 0 0 var(--v-fina) var(--c-linia); }
 .solapa.es-activa a { font-weight: var(--p-negreta); }
+/* P-1420 C: l'oberta creix el que li falta al títol, mai més que la tira */
+.solapa.es-creix { flex-basis: calc(12rem + var(--creix)); max-width: 100%; }
 .solapa.es-arrossega { z-index: 1; cursor: grabbing; background: var(--c-superficie-flotant); box-shadow: var(--ombra-flotant); }
 .solapa-tanca {
   display: grid; place-items: center; flex: none; width: var(--selector-alcada); height: var(--selector-alcada); padding: 0; border: 0;
@@ -55,6 +57,7 @@ html:has(.solapes:not([hidden])) { scroll-padding-top: calc(var(--tactil) + var(
 .solapes-accions { display: flex; align-items: center; gap: var(--e-1); flex: none; margin-inline-start: auto; }
 /* Una fixada fa l'amplada del seu nom, sense × i amb l'agulla (el clic hi passa a través) */
 .solapa.es-fixada { flex-basis: auto; max-width: 12rem; padding-inline-end: var(--e-2); }
+.solapa.es-fixada.es-creix { flex-basis: auto; max-width: 100%; }
 .solapa.es-fixada > .icona { position: absolute; inset-inline-start: var(--e-3); pointer-events: none; }
 .solapa.es-fixada a { padding-inline-start: calc(var(--icona) + var(--e-2)); }
 .solapes-avis { flex-basis: 100%; margin: 0; padding: var(--e-1) 0; font-size: var(--t-s); color: var(--c-error-text); }

@@ -548,8 +548,19 @@
       });
     }
 
-    // Un nom que no hi cap s'esvaeix i, en passar-hi el cursor o el focus, corre (solapas.css)
+    // Un nom que no hi cap s'esvaeix i, en passar-hi el cursor o el focus, corre (solapas.css).
+    // La pestanya oberta, en canvi, creix el que li falta (P-1420 C, decisió 142).
     function mesura() {
+      var oberta = llista.querySelector('.es-activa');
+      if (oberta) {
+        oberta.classList.remove('es-creix');
+        var nomObert = oberta.querySelector('a');
+        var falta = nomObert.scrollWidth - nomObert.clientWidth;
+        if (falta > 0) {
+          oberta.style.setProperty('--creix', falta + 'px');
+          oberta.classList.add('es-creix');
+        }
+      }
       llista.querySelectorAll('a').forEach(function (a) {
         var sobra = a.scrollWidth - a.clientWidth;
         a.classList.toggle('es-llarg', sobra > 0);
@@ -592,6 +603,9 @@
       tira.hidden = false;
       botons();
       mesura();
+      centra();
+    }
+    function centra() {
       var aquesta = llista.querySelector('.es-activa');
       if (aquesta) llista.scrollLeft = aquesta.offsetLeft - (llista.clientWidth - aquesta.offsetWidth) / 2;
     }
@@ -694,7 +708,7 @@
     if (estat.costat && posicio(estat.costat) < 0) delete estat.costat;
     // Torna a obrir la del costat (amb la finestra estreta o encongida, només és una pestanya).
     if (costat && estat.costat && ample.matches && !estat.min) obreCostat(estat.tabs[posicio(estat.costat)]);
-    if (document.fonts) document.fonts.ready.then(mesura); // amb la lletra bona, les amplades canvien
+    if (document.fonts) document.fonts.ready.then(function () { mesura(); centra(); }); // amb la lletra bona, les amplades canvien
     demana();
   });
 })();

@@ -21,6 +21,25 @@ def test_the_steps_and_the_material(page, live_server, builder, member, settings
     page.keyboard.press("ArrowLeft")
     expect(wetsuit.get_by_role("radio", name="El porto")).to_be_checked()
 
+    # P-1421 C: el resum s'omple mentre es tria, sense tocar cap import.
+    summary = page.locator("[data-resum-tria]")
+    total = page.locator(".es-total dd").inner_text()
+    expect(summary.locator("div").first).to_have_text("NeoprèEl porta · talla M")
+    expect(summary).to_contain_text("LlanternaEn vol")
+    page.get_by_label("Llanterna en vull").uncheck()
+    expect(summary).not_to_contain_text("Llanterna")
+    page.get_by_label("Talla: Jaquet").fill("<b>L</b>")
+    expect(summary).to_contain_text("JaquetEl necessita · talla <b>L</b>")  # text, mai HTML
+    page.get_by_label("Guants en vull").check()
+    entered = summary.locator(".es-nova")
+    expect(entered).to_have_text("GuantsEn vol")
+    motion = "e => getComputedStyle(e).animationDuration"
+    assert float(entered.evaluate(motion).rstrip("s")) <= 0.6
+    page.emulate_media(reduced_motion="reduce")
+    assert float(entered.evaluate(motion).rstrip("s")) < 0.01
+    page.emulate_media(reduced_motion="no-preference")
+    assert page.locator(".es-total dd").inner_text() == total
+
     steps = page.locator(".tramite-columnes .tramite-pas")
     page.set_viewport_size({"width": 1280, "height": 900})
     settle(page)

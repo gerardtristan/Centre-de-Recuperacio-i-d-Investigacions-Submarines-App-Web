@@ -17,6 +17,7 @@ pytestmark = pytest.mark.e2e
 
 STORED = "sessionStorage.getItem('cris-solapes')"
 TITLES = "**/pestanyes/titols/"
+FITS = "a => a.scrollWidth <= a.clientWidth"
 
 
 @pytest.fixture
@@ -71,14 +72,19 @@ def test_tabs_for_every_screen_without_names_in_the_browser(
     expect(tabs(page)).to_have_text(["Llistat de socis", titles[one]])
     page.goto(live_server.url + two)
     expect(tabs(page)).to_have_text(["Llistat de socis", titles[one], titles[two]])
-    # Totes de la mateixa mida, tingui el nom que tingui.
+    # P-1420 C: totes de la mateixa mida, menys l'oberta si el títol no hi cap, que creix.
     widths = tabs(page).evaluate_all("l => l.map(a => a.parentElement.offsetWidth)")
-    assert len(set(widths)) == 1, widths
+    assert widths[0] == widths[1] < widths[2], widths
+    assert tabs(page).nth(2).evaluate(FITS)
+    assert not tabs(page).nth(1).evaluate(FITS)
     review("tres-pestanyes")
 
     # Una pestanya porta a la seva pantalla, i una fitxa ja oberta s'hi salta.
     tabs(page).first.click()
     expect(page).to_have_url(live_server.url + lst)
+    expect(tabs(page).nth(2)).to_have_text(titles[two])
+    widths = tabs(page).evaluate_all("l => l.map(a => a.parentElement.offsetWidth)")
+    assert len(set(widths)) == 1, widths  # el títol de l'oberta ja s'hi llegeix: cap no creix
     page.goto(live_server.url + one)
     expect(tabs(page)).to_have_count(3)
     expect(tabs(page).nth(1)).to_have_attribute("aria-current", "page")
@@ -97,17 +103,16 @@ def test_tabs_for_every_screen_without_names_in_the_browser(
     page.keyboard.press("Shift+ArrowLeft")  # Alt+fletxa és del navegador
     expect(tabs(page)).to_have_text(["Llistat de socis", titles[two], titles[one]])
     expect(tabs(page).nth(1)).to_be_focused()
-    page.keyboard.press("Delete")
-    expect(tabs(page)).to_have_text(["Llistat de socis", titles[one]])
 
-    # Un nom que no hi cap corre amb el focus; amb el moviment reduït, no.
+    # El nom d'una altra pestanya que no hi cap corre amb el focus; amb el moviment reduït, no.
     long = tabs(page).nth(1)
-    long.focus()
     running = "a => getComputedStyle(a.firstChild).animationName"
     assert long.evaluate(running) == "solapa-corre"
     page.emulate_media(reduced_motion="reduce")
     assert long.evaluate(running) == "none"
     page.emulate_media(reduced_motion="no-preference")
+    page.keyboard.press("Delete")
+    expect(tabs(page)).to_have_text(["Llistat de socis", titles[one]])
 
     # «+» obre l'inici en una pestanya nova.
     page.get_by_role("link", name="Pestanya nova").click()
@@ -144,7 +149,8 @@ def test_going_back_to_a_tab_keeps_your_place_and_losing_permission_drops_it(
     where = page.evaluate("window.scrollY")
     assert where > 100
 
-    tabs(page).first.click()
+    # Sense `click()`: a WebKit, el de Playwright mou abans la pàgina (el ratolí i el teclat, no).
+    tabs(page).first.dispatch_event("click")
     expect(page).to_have_url(live_server.url + filtered)  # amb els mateixos filtres
     tabs(page).nth(1).click()
     expect(page).to_have_url(live_server.url + one)
@@ -199,7 +205,7 @@ def test_unsaved_changes_mark_the_tab_and_leaving_asks_first(
     page.goto(live_server.url + one)
     page.locator("summary", has_text="Revoca el carnet").click()
     page.get_by_label("Motiu de la revocació").fill("Motiu inventat")
-    expect(page.locator(".solapa.es-activa")).to_have_class("solapa es-activa es-bruta")
+    expect(page.locator(".solapa.es-activa")).to_contain_class("es-bruta")
 
     # En tancar-la, es pregunta; si es diu que no, la fitxa es queda.
     cross(page, ".solapes-llista", names(member, other)[one]).click()
@@ -288,6 +294,7 @@ def test_a_pinned_tab_stays_first_keeps_its_screen_and_follows_the_account(
 
     tabs(page).first.click()
     expect(page).to_have_url(live_server.url + unpaid)
+    expect(pinned).to_have_count(1)  # la barra ja és pintada
     before = tabs(page).count()
     action(page, "Fixa aquesta pestanya").click()
     expect(pinned).to_have_count(0)
@@ -301,7 +308,8 @@ def test_pinning_before_the_titles_arrive_keeps_the_pin(
     login_admin(page, live_server.url, secretary.login)
     waiting = []
     page.route("**/pestanyes/titols/", lambda route: waiting.append((route, route.fetch())))
-    page.goto(live_server.url + paths(member, other)[1])
+    with page.expect_request("**/pestanyes/titols/"):
+        page.goto(live_server.url + paths(member, other)[1])
     pin = action(page, "Fixa aquesta pestanya")
     with page.expect_response("**/pestanyes/fixa/"):
         pin.click()
