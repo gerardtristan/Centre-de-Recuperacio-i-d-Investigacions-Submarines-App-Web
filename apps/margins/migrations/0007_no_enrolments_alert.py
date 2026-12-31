@@ -45,7 +45,7 @@ class Migration(migrations.Migration):
                 ),
                 (
                     "cost_cents",
-                    models.PositiveBigIntegerField(verbose_name="costos previstos (cèntims)"),
+                    models.PositiveBigIntegerField(verbose_name="costos (cèntims)"),
                 ),
                 ("sent_at", models.DateTimeField(auto_now_add=True, verbose_name="enviat")),
                 (

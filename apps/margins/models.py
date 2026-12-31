@@ -211,7 +211,7 @@ class NoEnrolmentsAlert(AppendOnlyModel):
         related_name="+",
         verbose_name=_("activitat"),
     )
-    cost_cents = models.PositiveBigIntegerField(_("costos previstos (cèntims)"))
+    cost_cents = models.PositiveBigIntegerField(_("costos (cèntims)"))
     sent_at = models.DateTimeField(_("enviat"), auto_now_add=True)
 
     class Meta:

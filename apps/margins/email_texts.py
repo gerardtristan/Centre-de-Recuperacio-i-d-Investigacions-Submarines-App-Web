@@ -34,7 +34,7 @@ EMAILS = {
         gettext_lazy(
             "Tancada sense cap inscrit: {activitat}\n\nHola,\n\n"
             "Les inscripcions de l'activitat «{activitat}» s'han tancat sense cap inscrit i "
-            "l'activitat té {cost} de costos previstos.\n\n"
+            "l'activitat té {cost} de costos.\n\n"
             "Aquest correu només és un avís de la plataforma del club."
         ),
         {
@@ -43,7 +43,7 @@ EMAILS = {
                 gettext_lazy("Sortida inventada a la costa"),
                 lambda c: c["activity"],
             ),
-            "cost": Var(gettext_lazy("costos previstos"), "100,00 €", lambda c: c["cost"]),
+            "cost": Var(gettext_lazy("costos de l'activitat"), "100,00 €", lambda c: c["cost"]),
         },
         required=("activitat", "cost"),
     ),

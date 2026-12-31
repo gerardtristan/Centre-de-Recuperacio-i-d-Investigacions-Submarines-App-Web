@@ -49,8 +49,7 @@ def _closed_empty(activity) -> None:
     NoEnrolmentsAlert.objects.create(activity=activity, cost_cents=cost)
     context = {"activity": activity.title, "cost": euros(cost)}
     text = _(
-        "«%(activity)s»: les inscripcions s'han tancat sense cap inscrit i té %(cost)s de costos "
-        "previstos."
+        "«%(activity)s»: les inscripcions s'han tancat sense cap inscrit i té %(cost)s de costos."
     )
     emails = _send(
         activity, EMPTY_TEMPLATE, context, _("Inscripcions tancades sense cap inscrit"), text

@@ -151,7 +151,7 @@ def test_tancada_sense_inscrits_i_amb_costos_un_avis_que_diu_aixo(
     """Surt a compte si s'omple: no és cap avís de marge baix. Diu què ha passat i quant costa."""
     manager, secretary = make_admin("courses_manager"), make_admin("secretary")
     close(opened, manager)
-    said = "sense cap inscrit i l'activitat té 100,00\xa0€ de costos previstos"
+    said = "sense cap inscrit i l'activitat té 100,00\xa0€ de costos"
     assert sorted(empty_sent().values_list("to_address", flat=True)) == [
         "responsable@example.org", "tresoreria@example.org",
     ]  # fmt: skip
@@ -160,7 +160,7 @@ def test_tancada_sense_inscrits_i_amb_costos_un_avis_que_diu_aixo(
     assert not sent().exists() and not LowMarginAlert.objects.exists()
     text = (
         "«Sortida inventada»: les inscripcions s'han tancat sense cap inscrit i té "
-        "100,00\xa0€ de costos previstos."
+        "100,00\xa0€ de costos."
     )
     url = f"/gestio/marges/{opened.pk}/"
     title = "Inscripcions tancades sense cap inscrit"
