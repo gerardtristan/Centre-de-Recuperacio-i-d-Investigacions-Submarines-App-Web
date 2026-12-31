@@ -61,7 +61,9 @@ MIDDLEWARE = [
     # El menú marca «Cursos» o «Activitats» a les pantalles d'una activitat (ENC-143).
     "apps.activities.middleware.ActivityKindMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
-    # `DENY`, tret de les pantalles que es poden obrir de costat (ENC-175).
+    # `DENY`, tret de les pantalles que es poden obrir de costat (ENC-175). El de Django va a fora:
+    # respecta el que ha dit el nostre i, si no ha dit res, posa `DENY`.
+    "django.middleware.clickjacking.XFrameOptionsMiddleware",
     "apps.accounts.frames.FrameOptionsMiddleware",
 ]
 

@@ -51,8 +51,10 @@ def test_every_route_is_closed_unless_it_hangs_from_the_menu():
 
 def test_the_rest_of_the_site_keeps_deny():
     assert settings.X_FRAME_OPTIONS == "DENY"
-    assert "django.middleware.clickjacking.XFrameOptionsMiddleware" not in settings.MIDDLEWARE
-    assert "apps.accounts.frames.FrameOptionsMiddleware" in settings.MIDDLEWARE
+    # El nostre, a dins (decideix); el de Django, a fora (`DENY` si ningú no ha dit res).
+    assert settings.MIDDLEWARE.index(
+        "django.middleware.clickjacking.XFrameOptionsMiddleware"
+    ) < settings.MIDDLEWARE.index("apps.accounts.frames.FrameOptionsMiddleware")
     assert not can_be_framed(None)  # una adreça que no existeix
 
 
