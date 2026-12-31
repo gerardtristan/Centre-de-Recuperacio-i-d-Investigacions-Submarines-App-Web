@@ -1,4 +1,4 @@
-{% load i18n %}{# ENC-161 (§6.59, RN-M07-28): pujar una foto des de la pàgina, tot de cop, perquè qui l'edita no la podrà corregir després. El servidor comprova el fitxer, el text alternatiu, el permís d'ús i el consentiment. #}
+{% load i18n %}{# ENC-161 (§6.59, RN-M07-28): pujar una foto des de la pàgina, tot de cop, perquè qui l'edita després només en podrà corregir el text alternatiu, l'autor i el permís d'ús, a «Fotos». El servidor comprova el fitxer, el text alternatiu, el permís d'ús i el consentiment. #}
 <dialog class="dialeg" data-puja-foto aria-labelledby="puja-foto-titol" data-substitueix="{% translate 'Substitueix' %}" data-retalla-text="{% translate 'Retalla i centra' %}">
   <form method="post" action="{% url 'administration:website_page_photo_add' page.pk %}" enctype="multipart/form-data" novalidate>
     {% csrf_token %}
@@ -7,7 +7,7 @@
       {% if images_on is False %}<p class="avis avis-avis">{% translate "Les fotos de la web estan apagades: la foto queda a la biblioteca, però no es veurà fins que s'encenguin." %}</p>{% endif %}
       <p class="avis avis-error" role="alert" data-foto-errors data-revisa="{% translate 'Revisa els camps marcats.' %}" data-connexio="{% translate "No s'ha pogut pujar. Comprova la connexió i que la sessió no hagi caducat." %}" hidden></p>
       {% for field in photo_form %}{% include "accounts/_camp.html" %}{% endfor %}
-      <p class="text-2">{% translate "Revisa-ho abans: un cop pujada, des d'aquí no es pot corregir." %}</p>
+      <p class="text-2">{% translate "Revisa-ho abans. Un cop pujada, a «Fotos» en podràs corregir el text alternatiu, l'autor i el permís d'ús; la resta, només qui porta la biblioteca." %}</p>
     </div>
     <div class="dialeg-peu"><button type="button" class="boto" data-tanca>{% translate "Cancel·la" %}</button><button type="submit" class="boto boto-principal">{% translate "Puja-la" %}</button></div>
   </form>

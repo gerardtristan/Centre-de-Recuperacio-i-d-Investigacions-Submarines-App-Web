@@ -384,7 +384,7 @@ def with_frame(block: dict, ref: str, crop: str, focal: str) -> dict:
 
 class PhotoForm(forms.Form):
     """Una foto pujada des de la pàgina (ENC-161): el mateix que demana la biblioteca, tot de cop,
-    perquè qui edita la pàgina no la podrà completar després (RN-M07-28)."""
+    perquè qui edita la pàgina no en podrà canviar després el consentiment (RN-M07-28)."""
 
     photo = forms.FileField(
         label=_("Foto"), help_text=_("JPG, PNG o WebP. Se li treu la ubicació."),

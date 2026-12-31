@@ -6,6 +6,7 @@ import io
 import re
 
 import pytest
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 from django.utils import timezone
 from PIL import Image
@@ -104,6 +105,27 @@ def test_upload_find_change_and_retire_a_photo(page, live_server, admin, shot, p
     page.get_by_role("button", name="Retira la foto").click()
     expect(page.get_by_text("Foto retirada")).to_be_visible()
     shot("biblioteca")
+
+
+def test_who_uploaded_a_photo_corrects_its_text_without_managing_the_library(
+    page, live_server, transactional_db, shot
+):
+    """ENC-182 (P-1378 B): qui només edita pàgines corregeix tres camps de la seva foto."""
+    writer = make_admin("comunicacio.textos", "communications_manager", without=(media.PERMISSION,))
+    web = pages.save_page(None, actor=writer, slug="inventada", title="Pàgina inventada")[0]
+    upload = SimpleUploadedFile("barca.jpg", picture((20, 90, 140)))
+    asset = pages.upload_photo(web, upload, writer, alt_text="Una varca", author="Autora Inventada",
+                               licence_note="Cedida al club", shows_people=False)  # fmt: skip
+    login_admin(page, live_server.url, writer.login)
+    opened(page, live_server, "website_library_photo", asset.key)
+    expect(page.get_by_text("Has pujat aquesta foto")).to_be_visible()
+    expect(page.get_by_text("Retira la foto")).to_have_count(0)
+    expect(page.get_by_text("S'hi veuen persones?")).to_have_count(0)
+    page.get_by_label("Text alternatiu").fill("Una barca blava")
+    shot("corregeix-la-seva-foto")
+    page.get_by_role("button", name="Desa", exact=True).click()
+    expect(page.get_by_text("Dades de la foto desades.")).to_be_visible()
+    expect(page.get_by_role("heading", level=1)).to_have_text("Una barca blava")
 
 
 def test_move_several_photos_and_undo_it(page, live_server, admin, shot):

@@ -150,7 +150,7 @@ def test_criterion_5_who_edits_a_page_gains_nothing_else(page, admin, writer):
     assert client.get(url(page, "photo_add")).status_code == 405
     assert send(client, page).status_code == 201
     mine = MediaAsset.objects.get()
-    for asset in (add(admin), mine):  # ni les seves (P-1378)
+    for asset in (add(admin), mine):  # ni les seves, tret de tres camps (P-1378 B)
         with pytest.raises(Http404):
             media.retire(asset, actor=writer, reason="Inventat")
         with pytest.raises(Http404):

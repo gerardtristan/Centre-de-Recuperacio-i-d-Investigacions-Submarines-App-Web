@@ -1,6 +1,6 @@
 {% extends "base_admin.html" %}
 {% load i18n static %}
-{# ENC-178 (RN-M07-29): una foto de la biblioteca. Canviar-la i retirar-la, només amb WP3 (`form`); el servidor ho torna a comprovar. #}
+{# ENC-178 (RN-M07-29): una foto de la biblioteca. Canviar-la i retirar-la, només amb WP3 (`retire_form`); qui la va pujar en corregeix tres camps (`form`, RN-M07-28); el servidor ho torna a comprovar. #}
 {% block title %}{{ photo.alt_text }} · C.R.I.S.{% endblock %}
 {% block estils %}<link rel="stylesheet" href="{% static 'css/fototeca.css' %}">{% endblock %}
 {% block content %}
@@ -34,11 +34,14 @@
       <form class="formulari" method="post" action="{% url 'administration:website_library_photo' photo.key %}" novalidate>
         {% csrf_token %}
         {% include "_errata.html" %}
-        <p>{% translate "Si treus el consentiment, la foto deixa de veure's a la web de seguida." %}</p>
+        {% if retire_form %}<p>{% translate "Si treus el consentiment, la foto deixa de veure's a la web de seguida." %}</p>
+        {% else %}<p>{% translate "Has pujat aquesta foto: en pots corregir aquestes dades. El canvi es veu de seguida a tot arreu on surt." %}</p>{% endif %}
         {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
         <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa" %}</button></div>
       </form>
     </section>
+  {% endif %}
+  {% if retire_form %}
     <section class="targeta" aria-labelledby="titol-retira">
       <h2 id="titol-retira">{% translate "Retirar" %}</h2>
       <details data-dialeg="{% translate 'Vols retirar la foto?' %}"{% if retire_form.errors %} open{% endif %}>

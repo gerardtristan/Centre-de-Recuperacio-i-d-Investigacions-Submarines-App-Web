@@ -5,6 +5,8 @@ import pytest
 from django.urls import reverse
 from playwright.sync_api import expect
 
+from apps.core.views.signatures import ADDRESS
+
 from .conftest import login_admin
 
 pytestmark = pytest.mark.e2e
@@ -14,6 +16,32 @@ CLIPBOARD = """async () => {
   const part = async (type) => (await item.getType(type)).text();
   return [await part('text/html'), await part('text/plain')];
 }"""
+
+
+def test_the_club_address_from_the_settings_is_already_there(
+    page, live_server, secretary, review, page_checks
+):
+    """ENC-182 (P-1398 B): la secretaria la posa a «Ajustos» i surt a la signatura, com a text."""
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    login_admin(page, live_server.url, secretary.login)
+    signatures = live_server.url + reverse("administration:signatures")
+    page.goto(signatures)
+    expect(page.get_by_label("Adreça del club (opcional)")).to_have_value("")
+    page.goto(live_server.url + reverse("administration:setting_detail", args=["members", ADDRESS]))
+    address = "Carrer Inventat, 0 <b>baixos</b>, 00000 Vila Inventada"
+    page.get_by_label("Valor nou").fill(address)
+    review("ajust-adreca-postal")
+    page.get_by_role("button", name="Desa").click()
+    expect(page.get_by_text("Valor desat.")).to_be_visible()
+
+    page.goto(signatures)
+    expect(page.get_by_label("Adreça del club (opcional)")).to_have_value(address)
+    expect(page.locator("[data-af-linies] p").last).to_have_text(address)
+    review("signatures-amb-adreca")
+    page.get_by_role("button", name="Copiar amb format").press("Enter")
+    expect(page.get_by_role("status").filter(has_text="Copiada amb format")).to_be_visible()
+    html, text = page.evaluate(CLIPBOARD)
+    assert "&lt;b&gt;baixos" in html and address in text
 
 
 def test_write_preview_and_copy_without_sending_anything(

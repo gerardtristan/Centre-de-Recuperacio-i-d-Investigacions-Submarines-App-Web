@@ -199,3 +199,25 @@ class LowMarginAlert(AppendOnlyModel):
 
     def __str__(self):
         return f"{self.activity_id}: {self.margin_cents} c"
+
+
+class NoEnrolmentsAlert(AppendOnlyModel):
+    """Avís que s'han tancat les inscripcions sense ningú i hi ha costos (ENC-182 b; RN-M09-14,
+    P-1354 B). Només INSERT, i un de sol per activitat: tancar i reobrir no el repeteix."""
+
+    activity = models.OneToOneField(
+        "activities.Activity",
+        on_delete=models.PROTECT,
+        related_name="+",
+        verbose_name=_("activitat"),
+    )
+    cost_cents = models.PositiveBigIntegerField(_("costos previstos (cèntims)"))
+    sent_at = models.DateTimeField(_("enviat"), auto_now_add=True)
+
+    class Meta:
+        verbose_name = _("avís de tancada sense inscrits")
+        verbose_name_plural = _("avisos de tancada sense inscrits")
+        ordering = ["pk"]
+
+    def __str__(self):
+        return f"{self.activity_id}: {self.cost_cents} c"

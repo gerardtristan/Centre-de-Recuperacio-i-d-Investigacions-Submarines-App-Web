@@ -2,7 +2,7 @@
 
 - `upload`, `update_details` i `retire`: WP3 (`website.media`, «Sí») al servidor (catàleg i
   matriu inicial, T-M07-02). Qui edita una pàgina també hi puja fotos (`pages.upload_photo`,
-  RN-M07-28), sense cap altre permís de la biblioteca.
+  RN-M07-28), sense cap altre permís de la biblioteca; de les seves en corregeix `OWN_FIELDS`.
 - `ensure_crops(blocks)`: els retalls que porten els blocs, com una mida més de cada foto.
 - `check_publishable(keys)`: la crida `pages.publish_page`; cap foto en un bloc publicat sense
   autor, permís d'ús, text alternatiu i, si s'hi veuen persones, el consentiment. Una foto
@@ -87,6 +87,8 @@ DETAIL_FIELDS = (
     "alt_text", "author", "author_person", "licence_note", "shows_people", "people_consent",
     "shows_minors", "credit", "focal_x", "focal_y", "folder",
 )  # fmt: skip
+# P-1378 B (decisió 142): el que corregeix qui la va pujar i no té WP3 (`photo_library.correct`).
+OWN_FIELDS = ("alt_text", "author", "licence_note")
 NOT_AN_IMAGE = gettext_lazy("El fitxer no és una imatge vàlida.")
 HEIC_PHOTO = gettext_lazy(
     "Les fotos HEIC no es poden obrir aquí: desa-la com a JPG, o fes-ne una captura de pantalla, i "
@@ -364,10 +366,15 @@ def _pk(value):
     return getattr(value, "pk", value)
 
 
-@transaction.atomic
 def update_details(asset: MediaAsset, *, actor, **fields) -> MediaAsset:
     """Autor, permís, persones i consentiment, amb el valor anterior al registre (RN-M07-14)."""
     require(actor)
+    return change_details(asset, actor=actor, **fields)
+
+
+@transaction.atomic
+def change_details(asset: MediaAsset, *, actor, **fields) -> MediaAsset:
+    """Com `store`, no mira cap permís: ho ha de fer qui ho crida."""
     if set(fields) - set(DETAIL_FIELDS):
         raise ValueError(f"Camps no editables: {sorted(set(fields) - set(DETAIL_FIELDS))}")
     asset = MediaAsset.objects.select_for_update().get(pk=asset.pk)

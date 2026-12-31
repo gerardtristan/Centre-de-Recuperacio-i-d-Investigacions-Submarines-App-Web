@@ -13,7 +13,7 @@ from apps.core import business_settings, notices
 from apps.core.models import AppendOnlyError, AuditEntry, OutgoingEmail
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.margins import alerts, planned
-from apps.margins.models import LowMarginAlert
+from apps.margins.models import LowMarginAlert, NoEnrolmentsAlert, PlannedCost
 from apps.margins.tests.test_planned import activity as empty  # noqa: F401 (fixture)
 from apps.margins.tests.test_planned import boat, treasurer  # noqa: F401 (fixture)
 
@@ -135,10 +135,82 @@ def test_l_avis_de_desar_el_cost_no_es_repeteix_en_tancar(opened, treasurer, mak
     assert sent().count() == 2
 
 
-def test_en_tancar_sense_ningu_inscrit_val_el_marge_si_s_omple(opened, make_admin):  # noqa: F811
-    """P-1364: sense cap inscripció, la previsió és per totes les places, i surt a compte."""
-    states.close_registration(opened, by=make_admin("courses_manager"))
+# --- P-1354 B (decisió 142): tancada sense cap inscrit --------------------------------------------
+
+
+def empty_sent():
+    return OutgoingEmail.objects.filter(template=alerts.EMPTY_TEMPLATE)
+
+
+@pytest.mark.parametrize("close", [closed_by_hand, closed_by_the_clock])
+def test_tancada_sense_inscrits_i_amb_costos_un_avis_que_diu_aixo(
+    opened, treasurer, make_admin, close  # noqa: F811
+):  # fmt: skip
+    """Surt a compte si s'omple: no és cap avís de marge baix. Diu què ha passat i quant costa."""
+    manager, secretary = make_admin("courses_manager"), make_admin("secretary")
+    close(opened, manager)
+    said = "sense cap inscrit i l'activitat té 100,00\xa0€ de costos previstos"
+    assert sorted(empty_sent().values_list("to_address", flat=True)) == [
+        "responsable@example.org", "tresoreria@example.org",
+    ]  # fmt: skip
+    assert "Sortida inventada" in empty_sent().first().subject
+    assert all(said in email.body_text for email in empty_sent())
     assert not sent().exists() and not LowMarginAlert.objects.exists()
+    text = (
+        "«Sortida inventada»: les inscripcions s'han tancat sense cap inscrit i té "
+        "100,00\xa0€ de costos previstos."
+    )
+    url = f"/gestio/marges/{opened.pk}/"
+    title = "Inscripcions tancades sense cap inscrit"
+    assert tray(treasurer) == [(title, text, url)] and not tray(secretary)
+    entry = AuditEntry.objects.get(action=alerts.EMPTY_ALERT_SENT)
+    assert entry.details == {"cost": 10000, "emails": 2}
+
+
+def test_tancar_reobrir_i_tornar_a_tancar_sense_ningu_no_repeteix_l_avis(opened, make_admin):  # noqa: F811
+    manager = make_admin("courses_manager")
+    for _ in range(3):
+        states.close_registration(opened, by=manager)
+        states.reopen_registration(opened, by=manager)
+    assert empty_sent().count() == 2 and NoEnrolmentsAlert.objects.get().cost_cents == 10000
+
+
+def test_mai_surten_alhora_el_de_sense_inscrits_i_el_de_marge_baix(opened, treasurer, make_admin):  # noqa: F811
+    """Encara que tampoc no surti a compte si s'omple, en tancar buida només surt l'un."""
+    planned.set_planned_cost(opened, boat(), 900000, by=treasurer)
+    assert sent().count() == 2  # el de desar el cost
+    manager = make_admin("courses_manager")
+    PlannedCost.objects.filter(activity=opened).update(amount_cents=950000)
+    states.close_registration(opened, by=manager)
+    assert (sent().count(), empty_sent().count()) == (2, 2)
+    states.reopen_registration(opened, by=manager)
+    enrolled(opened)  # amb algú, val el marge, com sempre
+    states.close_registration(opened, by=manager)
+    assert (sent().count(), empty_sent().count()) == (4, 2)
+
+
+def test_qui_espera_placa_o_l_ha_deixat_passar_no_es_cap_inscrit(opened, make_admin):  # noqa: F811
+    for status in ("waitlisted", "expired"):  # els mateixos que no compten al marge (P-1364)
+        enrolled(opened, status, status)
+    states.close_registration(opened, by=make_admin("courses_manager"))
+    assert empty_sent().count() == 2
+
+
+def test_sense_cap_cost_no_hi_ha_cap_avis(opened, make_admin, monkeypatch):  # noqa: F811
+    """Tampoc el de marge baix, encara que el llindar sigui més alt que el marge si s'omple."""
+    PlannedCost.objects.filter(activity=opened).delete()
+    monkeypatch.setattr(alerts.business_settings, "get", lambda key, at=None: 10**9)
+    states.close_registration(opened, by=make_admin("courses_manager"))
+    assert not OutgoingEmail.objects.exists()
+    assert not NoEnrolmentsAlert.objects.exists() and not LowMarginAlert.objects.exists()
+
+
+def test_l_enllac_del_de_sense_inscrits_nomes_si_pot_obrir_el_marge(opened, make_admin):  # noqa: F811
+    secretary = make_admin("secretary")  # responsable, però sense MG6
+    Activity.objects.filter(pk=opened.pk).update(responsible=secretary.person)
+    opened.refresh_from_db()
+    states.close_registration(opened, by=make_admin("courses_manager"))
+    assert [url for _title, _text, url in tray(secretary)] == [""]
 
 
 def test_treure_un_cost_previst_tambe_comprova_el_marge(activity, treasurer, addresses):  # noqa: F811

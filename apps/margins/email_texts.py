@@ -28,6 +28,25 @@ EMAILS = {
         },
         required=("activitat", "marge", "llindar"),
     ),
+    f"{AREA}.avis-sense-inscrits": EmailText(
+        "avis-sense-inscrits",
+        gettext_lazy("Avís: inscripcions tancades sense cap inscrit"),
+        gettext_lazy(
+            "Tancada sense cap inscrit: {activitat}\n\nHola,\n\n"
+            "Les inscripcions de l'activitat «{activitat}» s'han tancat sense cap inscrit i "
+            "l'activitat té {cost} de costos previstos.\n\n"
+            "Aquest correu només és un avís de la plataforma del club."
+        ),
+        {
+            "activitat": Var(
+                gettext_lazy("nom de l'activitat"),
+                gettext_lazy("Sortida inventada a la costa"),
+                lambda c: c["activity"],
+            ),
+            "cost": Var(gettext_lazy("costos previstos"), "100,00 €", lambda c: c["cost"]),
+        },
+        required=("activitat", "cost"),
+    ),
     f"{AREA}.avis-reobertura-periode": EmailText(
         "avis-reobertura-periode",
         gettext_lazy("Avís: un període reobert"),
