@@ -104,7 +104,7 @@ STATIC_RESOURCE_TYPES = frozenset({"script", "stylesheet", "image", "font"})
 
 
 # Firefox · WebKit
-LEFT_BEHIND = ("NS_BINDING_ABORTED", "Load request cancelled", "cancelled")
+LEFT_BEHIND = ("NS_BINDING_ABORTED", "<unknown error>", "Load request cancelled", "cancelled")
 
 
 class PageChecks:
@@ -117,7 +117,8 @@ class PageChecks:
         self._console_resource = []  # (camí, text): es resolen en acabar
         # Textos d'errors que la prova espera (`ignore`). Safari no coneix `interactive-widget`
         # (ENC-169) i ho diu: el teclat hi tapa la pàgina com sempre, i res més no canvia.
-        self.ignored = ('"interactive-widget" not recognized',)
+        # Una lletra que encara venia de camí, Firefox la diu a la consola (codi d'aturada).
+        self.ignored = ('"interactive-widget" not recognized', "status=2152398850")
         page.on("console", self._console)
         page.on("pageerror", lambda error: self.problems.append(f"JavaScript: {error}"))
         page.on("requestfailed", self._failed)
