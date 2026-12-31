@@ -166,7 +166,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-154](../plans/millores-2026-12/lot-h.md#enc-154) | DISSENY i PILOT | Millora | La pàgina d'inici | l'ENC-153 | feta a la #1304, la #1305 i la #1306 |
 | [ENC-155](../plans/millores-2026-12/lot-h.md#enc-155) | DISSENY i PILOT | Millora | Una barra de pestanyes per a tot | l'ENC-136 | fet a les #1308 i #1309 |
 | [ENC-156](../plans/millores-2026-12/lot-h.md#enc-156) | PILOT i DISSENY | Millora | Fixar, tancar-les totes, córrer i tirar enrere | l'ENC-155 | fet a les #1308 i #1310 |
-| [ENC-157](../plans/millores-2026-12/lot-i.md#enc-157) | DISSENY | Millora | Estructura i gest | — | fet a la #1149 i la #1164: Solapas, Trámite i Teletipo, acceptats (decisió 135); Retorno, a la #1194, acceptat pel propietari el 28/12/2026; Recoveco i Hojaldre, a la #1204, acceptats pel propietari el 28/12/2026 (decisió 137); la resta de recursos, enllaçats des de la comparació a la #1347 (la P-1420 i la P-1421, a l'ENC-182) |
+| [ENC-157](../plans/millores-2026-12/lot-i.md#enc-157) | DISSENY | Millora | Estructura i gest | — | fet a la #1149 i la #1164: Solapas, Trámite i Teletipo, acceptats (decisió 135); Retorno, a la #1194, acceptat pel propietari el 28/12/2026; Recoveco i Hojaldre, a la #1204, acceptats pel propietari el 28/12/2026 (decisió 137); la resta de recursos, enllaçats des de la comparació a la #1347 (la P-1420 i la P-1421, a l'ENC-182). Tancat: Parrilla, Reasigna i Solape no es fan (decisió 142) |
 | [ENC-158](../plans/millores-2026-12/lot-j.md#enc-158) | PILOT i DISSENY | Millora | J-1. Triar i moure un bloc sense recarregar | — | fet a la #1138 i la #1141; dues persones, #1168; sense límit a la pràctica per desfer, #1336 |
 | [ENC-159](../plans/millores-2026-12/lot-j.md#enc-159) | PILOT | Millora | J-2. Escriure sobre la pàgina | l'ENC-158 | fet a la #1160, la #1161 i la #1162; retocs a la #1198 |
 | [ENC-160](../plans/millores-2026-12/lot-j.md#enc-160) | DISSENY i PILOT | Millora | J-3. «+» entre blocs i seccions ja fetes | l'ENC-158 | fet a la #1323 |
@@ -191,7 +191,7 @@ Feina que surt de les [mancances](mancances.md) i que alguna sessió ha de fer. 
 | [ENC-179](#enc-179) | PILOT | Important | Les respostes del 28/12/2026 i nou mancances del lot del 24/12/2026 | — (decisió 137) | fet: (a), a la #1228; (b), a la #1227; (c), a la #1223 |
 | [ENC-180](#enc-180) | PILOT | Important | Les respostes del 30/12/2026 i «Ho porto tot», abans de l'onada 6 | — (decisió 140) | (a) fet a la #1291; (b) fet a la #1294; (c) fet a la #1300 i la #1301; (d) fet a la #1293; (e) fet a la #1295 |
 | [ENC-181](#enc-181) | PILOT | Important | Les set respostes del 30/12/2026 a la tarda, abans de l'onada 7 | — (decisió 141) | fet a la #1313 |
-| [ENC-182](#enc-182) | PILOT | Important | L'últim lot petit de la 134: les respostes del 31/12/2026, i Firefox i WebKit | — (decisió 142) | fet a la #1360, la #1361, la #1362 i la #1363 |
+| [ENC-182](#enc-182) | PILOT | Important | L'últim lot petit de la 134: les respostes del 31/12/2026, i Firefox i WebKit | — (decisió 142) | fet a la #1360, la #1361, la #1362 i la #1363 (fusionades amb la #1364) |
 
 Els encàrrecs ENC-119 a ENC-178 són els deu lots de millores de la [decisió 134](../decisions/134-millores-de-la-plataforma-lots-a-a-j.md). L'especificació de cadascun i l'ordre són a [`docs/plans/millores-2026-12/`](../plans/millores-2026-12/README.md).
 

@@ -1,6 +1,6 @@
 # D. Despeses, marge, ajuts i facturació
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` d94dbc48 (31/12/2026). Mòduls: 09 (marge, despeses i facturació) i el seu apartat d'ajuts (09A). Apps: `expenses`, `margins`, `grants`, `invoicing`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` ac1fb68c (31/12/2026). Mòduls: 09 (marge, despeses i facturació) i el seu apartat d'ajuts (09A). Apps: `expenses`, `margins`, `grants`, `invoicing`.
 
 Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Despeses i ajuts** (Despeses, que des de la #965 és una sola entrada amb les pestanyes «Llistat», «Nova» i «Sense factura»; Altres ingressos, Factura manual —només amb la facturació encesa—, Hores de voluntariat, Informe per departament, Proveïdors i categories, Tancament de períodes, Convocatòries d'ajut, Calendari d'ajuts), excepte el marge d'una activitat, que s'obre des de la fitxa de l'activitat. Sense el permís, totes responen «no trobat». Els serveis tornen a comprovar el permís encara que la pantalla l'hagi comprovat.
 
@@ -177,15 +177,15 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Alimenta:** D-10; D-12.
 
 <a id="d-12"></a>
-### D-12 · Avís de marge baix
+### D-12 · Avís de marge baix o de tancada sense inscrits
 
 - **Qui:** El sistema, en desar un cost previst (D-11) o el de la llicència inclosa (D-13) i, des de la #1313, en tancar les inscripcions, a mà (C-12) o quan arriba la data (C-18).
 - **On:** —
-- **Entra i surt:** si el marge previst queda per sota del llindar i no és el mateix marge de l'últim avís, desa un avís (només afegir) i envia el correu. Des de la #1275 (ENC-149), si no se sap el cost d'algun material, l'avís ho diu: «falta el cost de…» (C-15). Des de la #1294, si encara no hi ha cap inscripció, l'avís diu «si s'omple». Des de la #1313 (P-1397 = B, decisió 141), també es mira en tancar les inscripcions; si el marge previst no ha canviat, l'avís no es repeteix. Si es tanquen sense ningú inscrit, val el marge «si s'omple» (P-1354, oberta).
+- **Entra i surt:** si el marge previst queda per sota del llindar i no és el mateix marge de l'últim avís, desa un avís (només afegir) i envia el correu. Des de la #1275 (ENC-149), si no se sap el cost d'algun material, l'avís ho diu: «falta el cost de…» (C-15). Des de la #1294, si encara no hi ha cap inscripció, l'avís diu «si s'omple». Des de la #1313 (P-1397 = B, decisió 141), també es mira en tancar les inscripcions; si el marge previst no ha canviat, l'avís no es repeteix. **Tancada sense inscrits:** des de la #1362 (P-1354 = B, decisió 142), si es tanquen sense cap inscripció viva, el marge no es mira. Si l'activitat ja té algun cost, previst o fet, un altre avís diu que s'ha tancat sense cap inscrit i quins costos té: un de sol per activitat, encara que es reobri i es torni a tancar. Sense cap cost, no en surt cap. El material que només es gastaria si s'omplís no hi compta (P-1425, oberta; val aquesta opció). Si algun dels dos avisos no es pot posar a la cua, les inscripcions no es tanquen ([MAN-89](../mancances.md#millora)).
 - **Estats:** —
 - **Ajustos i interruptors:** `margin.low_margin_threshold_cents` (llindar; 0 € d'inici; l'editen Tresorer i Administrador a Ajustos → Marges i períodes).
-- **Avisos i correus:** `avis-marge-baix` al responsable de l'activitat i a qui té MG2 (Tresorer i Administrador). Des de la #984 (ENC-035 a), el mateix avís, amb el marge previst i el llindar, arriba també a la safata (A-89) dels seus comptes d'administrador, encara que no tinguin correu de notificació; hi porta l'enllaç al marge si el compte el pot veure (MG6). Un responsable sense compte d'administrador només rep el correu.
-- **Registre d'activitat:** `margins.low_margin_alert_sent`.
+- **Avisos i correus:** `avis-marge-baix` o `avis-sense-inscrits`, al responsable de l'activitat i a qui té MG2 (Tresorer i Administrador). Des de la #984 (ENC-035 a), el mateix avís, amb el marge previst i el llindar (o, sense inscrits, els costos), arriba també a la safata (A-89) dels seus comptes d'administrador, encara que no tinguin correu de notificació; hi porta l'enllaç al marge si el compte el pot veure (MG6). Un responsable sense compte d'administrador només rep el correu.
+- **Registre d'activitat:** `margins.low_margin_alert_sent`, `margins.no_enrolments_alert_sent`.
 - **Estat:** funciona.
 - **Depèn de:** D-10; D-11; D-13; F (Ajustos); F-18 (text dels correus); C-15 (el marge «si s'omple»); C-12 i C-18 (en tancar inscripcions).
 - **Alimenta:** A-89 (l'avís a la safata).
@@ -792,4 +792,4 @@ Totes les pantalles d'administració d'aquesta àrea són al grup de menú **Des
 - **Qui construeix el paquet:** demana AJ7 i AJ12 alhora; d'inici només el Tresorer. L'Administrador veu la pantalla i pot enviar un paquet, però no generar-lo (coherent amb la 051).
 - **Resolució d'un ajut:** qui l'obre és l'opció per defecte de la P-1040 (AJ12: Tresorer i Junta), pendent de confirmar.
 - **Facturació:** tot depèn de `billing.enabled_charge_kinds` (buit) i d'un servei fictici; l'IVA és sempre 0 (pendent de la gestoria). «Les meves factures» és visible al menú del soci tot i que sempre és buida.
-- **Avisos dins l'app:** des de les #984 i #985 (ENC-035), el marge baix (D-12) i els avisos dels ajuts (D-36, D-43, D-44) arriben també a la safata (A-89). Des de la #1015, el correu d'una despesa anul·lada d'un paquet enviat en diu l'import, com l'avís de la safata.
+- **Avisos dins l'app:** des de les #984 i #985 (ENC-035), el marge baix (D-12) i els avisos dels ajuts (D-36, D-43, D-44) arriben també a la safata (A-89); des de la #1362, també el d'una activitat tancada sense inscrits. Des de la #1015, el correu d'una despesa anul·lada d'un paquet enviat en diu l'import, com l'avís de la safata.
