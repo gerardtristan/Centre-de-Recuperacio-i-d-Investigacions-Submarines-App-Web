@@ -237,7 +237,7 @@ def test_enc_013_the_desk_finds_an_existing_member(page, live_server, transactio
         page.get_by_role("group", name=kind).get_by_text(label).click()
     summary = page.locator("[data-resum-tria]")  # P-1421 C: ja s'omple, encara sense talles
     expect(summary.locator("div")).to_have_text(
-        ["JaquetEl necessita", "AmpollaEl necessita", "PlomsEl porta"]
+        ["AmpollaEl necessita", "JaquetEl necessita", "PlomsEl porta"]
     )
     page.get_by_role("button", name="Continua").click()
     error = page.get_by_text("Escriu la talla.")

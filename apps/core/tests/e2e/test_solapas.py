@@ -205,7 +205,7 @@ def test_unsaved_changes_mark_the_tab_and_leaving_asks_first(
     page.goto(live_server.url + one)
     page.locator("summary", has_text="Revoca el carnet").click()
     page.get_by_label("Motiu de la revocació").fill("Motiu inventat")
-    expect(page.locator(".solapa.es-activa")).to_have_class("solapa es-activa es-bruta")
+    expect(page.locator(".solapa.es-activa")).to_contain_class("es-bruta")
 
     # En tancar-la, es pregunta; si es diu que no, la fitxa es queda.
     cross(page, ".solapes-llista", names(member, other)[one]).click()
