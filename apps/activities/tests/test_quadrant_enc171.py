@@ -40,7 +40,9 @@ def setting(key, value):
 
 def proposal(monday=MONDAY):
     week = roster.Roster(monday)
-    return week, {session: person.first_name for session, person in week.propose().items()}
+    done = week.propose()
+    names = {s: ", ".join(sorted(p.first_name for p in people)) for s, people in done.items()}
+    return week, names
 
 
 def rules(week, session):
@@ -130,7 +132,7 @@ def test_it_moves_its_own_proposal_to_cover_more(manager, pool):
     assert proposal()[1] == {first: "Oriol", second: "Laia"}
     third = lesson(course(manager, "Curs C"), pool, (15, 16))
     week, done = proposal()
-    assert len(done) == 2 and set(week.empty) - set(done) <= {second, third}  # la millor
+    assert len(done) == 2 and set(week.short) - set(done) <= {second, third}  # la millor
 
 
 def test_confirm_saves_logs_and_tells_each_instructor(manager, pool, one):
@@ -194,7 +196,7 @@ def test_a_big_week_takes_less_than_two_seconds(manager, pool):
     start = time.perf_counter()
     week = roster.Roster(MONDAY)
     done = week.propose()
-    gaps = [week.why(session, done) for session in week.empty if session not in done]
+    gaps = [week.why(session, done) for session in week.short if session not in done]
     assert time.perf_counter() - start < 2
     assert len(done) > 20 and gaps
 
@@ -217,7 +219,7 @@ class TestTwoAtOnce(CommittedDataTestCase):
         """La disponibilitat i el quadrant bloquegen la mateixa persona: una espera l'altra."""
         manager, laia = _committed_manager(), ready("Laia")
         session = lesson(course(manager, "Curs A"), a_place(manager, prices=None), (10, 11))
-        choices = {session.pk: (reassign.version(session), laia.pk)}
+        choices = {session.pk: (reassign.version(session), [laia.pk])}
 
         def confirm():
             try:

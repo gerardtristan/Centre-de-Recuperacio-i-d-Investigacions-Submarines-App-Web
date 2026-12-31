@@ -56,6 +56,13 @@ class TrainingCatalogueEntry(models.Model):
         help_text=_("Compleix qui té aquest nivell o un de més alt."),
     )  # fmt: skip
     licence_required = models.BooleanField(_("cal llicència vigent"), default=False)
+    # P-1384 (decisió 142; RN-M02-74): només el mira el quadrant. Buit: no es comprova res.
+    instructor_level = models.ForeignKey(
+        "CertificationLevel", on_delete=models.PROTECT, null=True, blank=True,
+        related_name="+", verbose_name=_("titulació d'instructor que demana"),
+        help_text=_("El quadrant només proposa qui té aquest nivell o un de més alt, verificat. "
+                    "Buit: no es comprova."),
+    )  # fmt: skip
     requirements = models.TextField(_("altres requisits (nota)"), blank=True)
     default_places = models.PositiveSmallIntegerField(_("places per defecte"))
     # Preu inicial de la fitxa. El preu vigent en una data surt de les versions
@@ -634,6 +641,8 @@ class Session(models.Model):
     instructors = models.ManyToManyField(
         Person, blank=True, related_name="taught_sessions", verbose_name=_("instructors")
     )
+    # P-1383 (decisió 142; RN-M02-74): els que calen; el quadrant en busca els que falten.
+    instructors_needed = models.PositiveSmallIntegerField(_("instructors que calen"), default=1)
     is_practice = models.BooleanField(_("és una pràctica"), default=False)
     # Si no és buit, és una classe de reforç només d'aquell alumne (T-M02-18; RN-M02-14): no
     # forma part de l'horari del grup ni es copia en duplicar.
@@ -670,6 +679,9 @@ class Session(models.Model):
             ),
             models.CheckConstraint(
                 condition=Q(ends_at__gt=F("starts_at")), name="session_ends_after_it_starts"
+            ),
+            models.CheckConstraint(
+                condition=Q(instructors_needed__gte=1), name="session_needs_an_instructor"
             ),
             models.CheckConstraint(
                 condition=Q(cancelled=False) | ~Q(cancellation_reason=""),

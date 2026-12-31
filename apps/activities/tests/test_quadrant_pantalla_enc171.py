@@ -28,7 +28,7 @@ def test_the_screen_proposes_says_why_and_saves_nothing(staff, manager, pool, on
     late = lesson(course(manager, "Curs B"), pool, (10, 12))
     before = AuditEntry.objects.count()
     page = main_of(staff.get(URL).content.decode())
-    assert "2 sessions sense instructor" in page and "Proposada" not in page
+    assert "Falten instructors a 2 sessions" in page and "Proposada" not in page
     assert "Confirma i avisa</button>" not in page and "No ho ha dit" in page
     page = main_of(staff.get(PROPOSE).content.decode())
     assert "Proposada" in page and "proposta sense desar" in page

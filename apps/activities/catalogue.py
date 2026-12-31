@@ -71,6 +71,7 @@ EDITABLE_FIELDS = (
     "min_age",
     "min_level",
     "licence_required",
+    "instructor_level",
     "requirements",
 )
 INITIAL_PRICE_NOTE = "Preu inicial de la fitxa."
@@ -178,6 +179,7 @@ def create_entry(
     min_age=None,
     min_level=None,
     licence_required=False,
+    instructor_level=None,
     today=None,
     request=None,
 ) -> TrainingCatalogueEntry:
@@ -205,6 +207,7 @@ def create_entry(
         min_age=check_min_age(min_age),
         min_level=_level(min_level),
         licence_required=bool(licence_required),
+        instructor_level=_level(instructor_level),
         department=department,
     )
     TrainingCataloguePrice.objects.create(
@@ -253,7 +256,7 @@ def update_entry(entry, *, by, request=None, **fields) -> list[str]:
         fields["default_requirements_mode"] = _mode(fields["default_requirements_mode"])
     if "min_age" in fields:
         fields["min_age"] = check_min_age(fields["min_age"])
-    for name in ("level", "min_level"):
+    for name in ("level", "min_level", "instructor_level"):
         if name in fields:
             fields[name] = _level(fields[name], getattr(locked, name))
     if "official_level" in fields:

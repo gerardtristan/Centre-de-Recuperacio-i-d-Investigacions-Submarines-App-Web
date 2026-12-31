@@ -1,2 +1,2 @@
-{% load i18n %}{# ENC-171: la fila «Falta algú». `buits`: les sessions sense ningú (amb proposta, les que no s'han pogut cobrir). #}
-<tr><th scope="row">{% translate "Falta algú" %}</th>{% for day in dies %}<td>{% for s in buits %}{% if s.data == day %}<a class="reten-sessio es-falta" href="{{ s.url }}"><strong>{{ s.classe }} · {{ s.hores|slice:":5" }}</strong><span>{{ s.titol }}</span></a>{% endif %}{% endfor %}</td>{% endfor %}</tr>
+{% load i18n %}{# ENC-171: la fila «Falta algú». `buits`: les sessions on falten instructors (amb proposta, les que no s'han pogut cobrir del tot). #}
+<tr><th scope="row">{% translate "Falta algú" %}</th>{% for day in dies %}<td>{% for s in buits %}{% if s.data == day %}<a class="reten-sessio es-falta" href="{{ s.url }}"><strong>{{ s.classe }} · {{ s.hores|slice:":5" }}</strong><span>{{ s.titol }}</span><span>{{ s.text }}</span></a>{% endif %}{% endfor %}</td>{% endfor %}</tr>

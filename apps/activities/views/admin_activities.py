@@ -463,11 +463,11 @@ def _detail(
     block_form=None,
     duplicate_error="",
 ):
-    without_instructor = set(
-        sessions.sessions_without_instructor(timezone.now())
-        .filter(activity=activity)
-        .values_list("pk", flat=True)
-    )
+    # P-1383: el mateix que ensenya el quadrant, sessió per sessió
+    short = {
+        session.pk: session.instructors_needed - session.have
+        for session in sessions.sessions_short_of_instructors().filter(activity=activity)
+    }
     editable = states.is_editable(activity) and has_perm(request.user, MANAGE, write=True)
     # RN-M02-62: un curs en esborrany no es publica sense cap sessió ni si una no té instructor
     unassigned = (
@@ -481,7 +481,7 @@ def _detail(
         row = {
             "session": session,
             "instructors": list(session.instructors.all()),
-            "needs_instructor": session.pk in without_instructor,
+            "missing_instructors": short.get(session.pk, 0),
             "unassigned": session.pk in unassigned,
         }
         if editable and not session.cancelled:  # T-M02-06c4
@@ -502,7 +502,7 @@ def _detail(
         "price_non_member": money.price(activity.price_non_member_cents),
         "standard": _standard(activity),
         "session_rows": session_rows,
-        "needs_instructor": bool(without_instructor),
+        "missing_instructors": bool(short),
         "first_unassigned": unassigned[0] if unassigned and editable else None,
         "blocks_publish": bool(unassigned),
         "missing_sessions": activity.status == S.DRAFT and states.missing_sessions(activity),

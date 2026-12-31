@@ -59,8 +59,9 @@ def data(*pairs):
     return out
 
 
-def choice(session, person):
-    return {session.pk: (reassign.version(Session.objects.get(pk=session.pk)), person.pk)}
+def choice(session, *people):
+    seen = reassign.version(Session.objects.get(pk=session.pk))
+    return {session.pk: (seen, [person.pk for person in people])}
 
 
 def teachers(session):
