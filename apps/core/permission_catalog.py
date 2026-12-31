@@ -1153,6 +1153,13 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.members",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
+    _perm(  # ENC-182 (b) (P-1398 B, decisió 142; VC-98), `core/0152`: un text, com el del carnet
+        "settings.edit.core.club_postal_address",
+        "AJ01-24",
+        _("Adreça postal del club (surt a les signatures de correu)"),
+        requires=("settings.section.members",),
+        initial={R.SECRETARY: _ALL, R.ADMINISTRATOR: _ALL},
+    ),
     # T-M01-49 (097, P-61): els quatre ajustos del pagament a terminis (`members.instalments.*`,
     # família registrada pel 01). Matriu inicial com el preu de la quota (P-396).
     _perm(

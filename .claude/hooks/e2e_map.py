@@ -1627,6 +1627,7 @@ MAP = {
         "apps/members/templatetags/member_nav.py",
     ),
     "test_signatures_enc168.py": (
+        "apps/core/views/signatures.py",
         "templates/core/signatures.html",
         "static/css/antefirma.css",
         "static/js/antefirma.js",

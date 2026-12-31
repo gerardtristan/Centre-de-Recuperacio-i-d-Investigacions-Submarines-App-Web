@@ -1141,7 +1141,7 @@ Adaptació d'Antefirma. Pantalla `/administracio/signatures/`, al grup «Configu
 
 - **Deixar anar:** una foto de l'ordinador sobre la vista prèvia: damunt d'una foto la substitueix; a la resta, hi fa un bloc nou a sota. El lloc es marca amb una vora o una línia marina.
 - **Eines de la foto:** «Substitueix» i «Retalla i centra» damunt la foto, en apuntar-hi o en posar-hi el focus. Sense arrossegar ni passar per la vista prèvia, els botons del panell.
-- **Pujar:** un diàleg amb tot el que cal (text alternatiu, permís d'ús, persones i consentiment), i l'avís que després no es pot corregir des d'aquí.
+- **Pujar:** un diàleg amb tot el que cal (text alternatiu, permís d'ús, persones i consentiment), i l'avís de què se'n podrà corregir després a «Fotos» (el text alternatiu, l'autor i el permís d'ús).
 - **Retall i centre:** estirant sobre la foto o amb els reguladors; un clic posa el centre. El retall és del bloc i no amaga res: cap text no el proposa per treure ningú. El centre es nota on la foto es retalla (`object-fit`), amb les classes `centre-x-*` i `centre-y-*`, sense `style=`.
 - **Estats:** enviant, el botó porta `aria-busy`; errors sota de cada camp i focus al primer; sense connexió o amb la sessió caducada, es diu i no es perd el que hi ha escrit. Amb les fotos de la web apagades, el diàleg ho avisa.
 - **Permisos:** els del servidor: qui edita la pàgina hi puja fotos, i no guanya cap altre permís sobre la biblioteca. Un bloc compartit no ofereix cap d'aquestes eines al panell.

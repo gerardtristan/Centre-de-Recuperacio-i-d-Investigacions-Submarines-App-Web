@@ -21,7 +21,7 @@
         <div class="camp"><label for="af-area">{% translate "Àrea (opcional)" %}</label><input id="af-area" type="text" data-af="area" maxlength="80" autocomplete="off"></div>
         <div class="camp"><label for="af-correu">{% translate "Correu" %}</label><input id="af-correu" type="email" data-af="correu" maxlength="120" value="{{ email }}" autocomplete="off"></div>
         <div class="camp"><label for="af-tel">{% translate "Telèfon (opcional)" %}</label><input id="af-tel" type="tel" data-af="telefon" maxlength="30" aria-describedby="af-tel-ajuda" autocomplete="off"><p id="af-tel-ajuda" class="ajuda">{% translate "Només si la persona ho vol: mai un telèfon personal per defecte." %}</p></div>
-        <div class="camp"><label for="af-adreca">{% translate "Adreça del club (opcional)" %}</label><input id="af-adreca" type="text" data-af="adreca" maxlength="120" autocomplete="off"></div>
+        <div class="camp"><label for="af-adreca">{% translate "Adreça del club (opcional)" %}</label><input id="af-adreca" type="text" data-af="adreca" maxlength="120" value="{{ address }}" autocomplete="off"></div>
         <fieldset class="antefirma-grup">
           <legend>{% translate "Plantilla" %}</legend>
           <div class="segmentat">

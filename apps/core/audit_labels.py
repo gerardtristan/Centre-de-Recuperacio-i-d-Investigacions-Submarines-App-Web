@@ -441,6 +441,7 @@ ACTION_LABELS = {
     "expenses.volunteer_hours_recorded": _("Hores de voluntariat apuntades"),
     "margins.activity_closed": _("Activitat tancada amb el marge real"),
     "margins.low_margin_alert_sent": _("Avís de marge baix enviat"),
+    "margins.no_enrolments_alert_sent": _("Avís de tancada sense inscrits enviat"),
     "margins.margin_recomputed": _("Marge d'una activitat recalculat"),
     "margins.period_closed": _("Període tancat"),
     "margins.period_created": _("Període creat"),

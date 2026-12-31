@@ -17,6 +17,8 @@
 
 Lectura: qui el mostra comprova MG6."""
 
+from dataclasses import replace
+
 from django.db.models import Count, Q, Sum
 
 from apps.activities import attendance, traits
@@ -62,6 +64,10 @@ def _live_enrolments(activity) -> tuple[int, int]:
     return (live["cents"] or 0) + (reinforcement["cents"] or 0), live["n"]
 
 
+def has_live_enrolments(activity) -> bool:
+    return Enrolment.objects.filter(activity=activity, status__in=ALIVE).exists()
+
+
 def activity_margin(activity: Activity, kind: str = calc.FORECAST) -> calc.Margin:
     """`margins.activity_margin` (M09-8). Al previst: inscripcions vives, costos previstos per
     categoria, material previst del 03 i, quan n'hi hagi, els altres ingressos directes, els costos
@@ -92,6 +98,14 @@ def activity_margin(activity: Activity, kind: str = calc.FORECAST) -> calc.Margi
     )
     margin.breakdown.update(material=material, places_if_full=places)
     return margin
+
+
+def cost_with_nobody(activity) -> int:
+    """El que ja té de cost una activitat sense cap inscripció viva (RN-M09-14, P-1354): el del
+    marge previst, sense el material que només es gastaria si s'omplís (`places_if_full`)."""
+    inputs = replace(real_inputs(activity), planned_costs_cents=planned_costs(activity))
+    margin = calc.compute(inputs, calc.FORECAST)
+    return margin.direct_costs_cents + margin.material_cost_cents
 
 
 def _of_charges(activity, sources) -> Q:
