@@ -1,8 +1,10 @@
 """T-M09-13: avís de marge baix (RN-M09-14, CA-M09-12). Només dades inventades."""
 
 from datetime import timedelta
+from importlib import import_module
 
 import pytest
+from django.apps import apps as django_apps
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
@@ -10,7 +12,7 @@ from apps.activities import states
 from apps.activities.models import Activity, Enrolment
 from apps.activities.tests.test_attendance import enrolled
 from apps.core import business_settings, notices
-from apps.core.models import AppendOnlyError, AuditEntry, OutgoingEmail
+from apps.core.models import AppendOnlyError, AuditEntry, OutgoingEmail, Setting
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.margins import alerts, planned
 from apps.margins.models import LowMarginAlert, NoEnrolmentsAlert, PlannedCost
@@ -211,6 +213,17 @@ def test_l_enllac_del_de_sense_inscrits_nomes_si_pot_obrir_el_marge(opened, make
     opened.refresh_from_db()
     states.close_registration(opened, by=make_admin("courses_manager"))
     assert [url for _title, _text, url in tray(secretary)] == [""]
+
+
+def test_la_migracio_de_l_avis_es_desfa_i_es_torna_a_fer():
+    migration = import_module("apps.margins.migrations.0007_no_enrolments_alert")
+    texts = Setting.objects.filter(key=migration.KEY)
+    assert texts.get().initial_value == ""  # val el text del codi
+    migration.unload(django_apps, None)
+    assert not texts.exists()
+    migration.load(django_apps, None)
+    migration.load(django_apps, None)
+    assert texts.count() == 1
 
 
 def test_treure_un_cost_previst_tambe_comprova_el_marge(activity, treasurer, addresses):  # noqa: F811
