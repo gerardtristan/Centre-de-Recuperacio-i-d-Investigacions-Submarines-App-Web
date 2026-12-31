@@ -63,7 +63,7 @@ def _gap(week, session, done) -> dict:
     if session.instructors.all():
         # Al dia del calendari només hi ha «Canvia qui la dona», que substitueix qui ja hi ha
         detail = reverse("administration:activity_detail", args=[session.activity_id])
-        gap |= {"url": f"{detail}#sessio-{session.pk}", "te_algu": True}
+        gap |= {"url": f"{detail}?sessio={session.pk}#sessio-{session.pk}", "te_algu": True}
     return gap
 
 

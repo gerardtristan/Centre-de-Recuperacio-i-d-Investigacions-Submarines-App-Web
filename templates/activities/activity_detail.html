@@ -164,7 +164,7 @@
         </tbody>
       </table>
       {% for row in session_rows %}{% if row.form %}
-        <details id="sessio-{{ row.session.pk }}"{% if row.form.errors or row.unassigned or row.missing_instructors %} open{% endif %}>
+        <details id="sessio-{{ row.session.pk }}"{% if row.form.errors or row.unassigned or row.asked %} open{% endif %}>
           <summary>{% blocktranslate with kind=row.session.get_kind_display when=row.session.starts_at|date:"d/m/Y H:i" %}Canvia la sessió: {{ kind }}, {{ when }}{% endblocktranslate %}</summary>
           <form class="formulari" method="post" novalidate>
             {% csrf_token %}

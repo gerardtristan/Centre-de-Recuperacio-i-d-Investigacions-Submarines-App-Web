@@ -143,7 +143,10 @@ def test_the_activity_and_the_roster_say_the_same(staff, manager, sea):
     week = main_of(staff.get(URL).content.decode())
     assert "Falten instructors a 1 sessió" in week and "Falta 1 instructor<" in week
     # Ja té en Jordi: el calendari només el deixaria canviar, i a la fitxa se n'hi afegeix un altre
-    assert f'href="{url}#sessio-{sea.pk}"' in week and f'id="sessio-{sea.pk}" open' in detail
+    there = f"{url}?sessio={sea.pk}"
+    assert f'href="{there}#sessio-{sea.pk}"' in week
+    assert f'id="sessio-{sea.pk}">' in detail  # plegada, si no s'hi ve del quadrant
+    assert f'id="sessio-{sea.pk}" open' in staff.get(there).content.decode()
     sessions.set_instructors(sea, _people("Jordi", "Laia"), by=manager)
     assert "alten instructors" not in main_of(staff.get(url).content.decode())
     assert "tenen els instructors que calen" in main_of(staff.get(URL).content.decode())
