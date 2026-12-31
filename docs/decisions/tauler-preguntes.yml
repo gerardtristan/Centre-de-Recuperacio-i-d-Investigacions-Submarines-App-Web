@@ -196,3 +196,24 @@ noves:
       No es pot respondre des d'aquí (decisió 110, 06/12/2026): es fa la B (Range i 206, amb proves) i
       la prova en un iPhone real abans d'encendre la pujada de vídeos.
     data: 2026-11-30
+
+  P-1422:
+    opcions:
+      A: "Només compten les verificades i les d'un curs del club."
+      B: "També les que l'instructor ha declarat i encara ningú ha verificat, i el quadrant ho marca."
+      C: "Segons l'ajust de titulacions (VC-46): si bloqueja, només les verificades; si avisa, totes."
+    recomanada: A
+    perque: >-
+      Si el curs demana una titulació, el club n'ha d'haver vist el carnet. A mà s'hi pot continuar
+      posant qualsevol instructor.
+    data: 2026-12-31
+  P-1425:
+    opcions:
+      A: "No: només els costos que hi ha encara que no vingui ningú."
+      B: "Sí: el material «si s'omple» se suma a l'import de l'avís."
+      C: "No se suma, però l'avís també surt i el diu a part."
+      D: "Només compten els costos previstos escrits a mà."
+    recomanada: A
+    perque: >-
+      Sense inscrits, aquell material no es gasta: sumar-lo faria sortir un cost que no existeix.
+    data: 2026-12-31
