@@ -110,7 +110,8 @@ def check_les_revisions(year):
     found = EquipmentReview.objects.values_list("kind", "done_on", "result", "cost_cents")
     assert Counter((kind, day, result or "", cost) for kind, day, result, cost in found) == written
     keeper = year.get("admin", "material-demo")
-    assert Notice.objects.filter(account=keeper, read_at=None).count() == 1
+    unread = Notice.objects.filter(account=keeper, read_at=None)
+    assert unread.filter(title="Hi ha material per revisar").count() == 1
 
 
 def check_els_lots(year):
