@@ -237,6 +237,18 @@ def course_sessions(code: str) -> list[tuple]:
     )
 
 
+@cache
+def needed() -> dict:
+    """{(curs, classe): quants instructors en calen} (9.3)."""
+    return {(r["Curs"], KINDS[r["Mena"]]): int(r["En calen"]) for r in demo_year.table("9.3")}
+
+
+@cache
+def substitutes() -> dict:
+    """{(curs, dia): qui dona la classe en lloc del de sempre} (9.3)."""
+    return {(r["Curs"], r["Dia"]): r["La dona"] for r in demo_year.tables("9.3")[2]}
+
+
 def plan_course(year, row):
     code, programme = row["Codi"], course_sessions(row["Codi"])
     first, last = programme[0][0], programme[-1][0]
@@ -252,7 +264,8 @@ def plan_course(year, row):
     at(first - datetime.timedelta(days=2), "20:00", _clock)
     at(first, programme[0][1], _clock)  # «en curs»
     for day, start, end, *_rest in programme:
-        at(day, end, hold_session, code, day, start, login)
+        held_by = instructors().get(substitutes().get((code, f"{day:%d/%m/%Y}")), login)
+        at(day, end, hold_session, code, day, start, held_by)
     if row["Estat a D"] == "En curs":
         return
     at(last, "22:00", finish_course, code, login)
@@ -303,6 +316,7 @@ def open_course(year, row, programme, login, *, publish=True, **extra):
             course, by=by, kind=kind, place=year.get("place", place), instructors=[teacher],
             starts_at=year._moment(day, start), ends_at=year._moment(day, end),
             is_practice=kind != Session.Kind.THEORY,
+            instructors_needed=needed().get((row["Codi"], kind), 1),
         )  # fmt: skip
     if publish:
         states.publish(course, by=by)
@@ -321,7 +335,7 @@ def enrol(year, code, number, method=""):
     if guardians.unauthorised(row):  # RN-M02-69: un menor, amb l'autorització ja apuntada
         guardians.authorise(row, by=year.get("admin", "cursos-demo"))
     year.put("enrolment", f"{code}/{number}", row)
-    if method:
+    if method and row.charge_id:  # a la llista d'espera encara no es paga
         pay(year, row.charge, method)
 
 
@@ -394,7 +408,11 @@ def _filings(year, code):
 
 
 def file_titles(year, code):
+    todo = {row["Codi"]: row["Què hi falta"] for row in demo_year.table("10.7")}.get(code, "")
+    left = re.search(r"la titulació del (\d+)", todo)
     for filing in _filings(year, code):
+        if left and filing.person_id == year.get("person", left[1]).pk:
+            continue
         filings.mark_filed(filing, by=year.get("admin", "secretaria-demo"))
 
 

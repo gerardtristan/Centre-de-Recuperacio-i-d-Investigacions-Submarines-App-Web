@@ -6,10 +6,23 @@ import re
 from decimal import Decimal
 from functools import cache
 
+from django.utils import timezone
+
 from apps.core import demo_year
 from apps.core.permissions import effective_permissions
 
-from . import attendance, cancellation, catalogue, environment, moving, services, sessions, states
+from . import (
+    attendance,
+    cancellation,
+    catalogue,
+    demo_year_cases,
+    duplicate,
+    environment,
+    moving,
+    services,
+    sessions,
+    states,
+)
 from .demo_year import (
     ENVIRONMENT,
     course_sessions,
@@ -31,6 +44,7 @@ CENTRES = {
     "Trobada": "Sortides/Trobades",
     "Jornada oberta": "Sortides/Trobades",
     "Xerrada": "Història/Conferències",
+    "Jornada amb entitats": "Sortides/Trobades",
 }
 PAYMENT_HOURS = 240  # el màxim: els pendents de pagar no caduquen l'endemà de la càrrega
 
@@ -42,18 +56,26 @@ def plan(year):
     done = {row["Codi"]: row for row in demo_year.table("10.1") + demo_year.table("9")}
     for row in demo_year.table("11"):
         plan_future(year, row, done)
+    demo_year_cases.plan(year)
 
 
 def closed(year):
-    """(codi, últim dia) de les activitats tancades del document: les tanca el 09 (`margins`)."""
+    """(codi, últim dia) de les activitats que tanca el 09 (`margins`): les tancades del document i
+    les cancel·lades, que ja ho han tornat tot."""
     for row in _done():
-        if row["Estat"] == "Tancada":
+        if row["Estat"] != "Feta":
             yield row["Codi"], _last_day(year, row)
 
 
 def _done():
     more = {row["Codi"]: row for row in demo_year.table("10.2")}
     return [more[row["Codi"]] | row for row in demo_year.table("10.1")]
+
+
+@cache
+def _joined() -> dict[str, str]:
+    """{número de soci: dia de l'alta} (4)."""
+    return {row["Núm."]: row["Alta"] for row in demo_year.table("4")}
 
 
 def _last_day(year, row):
@@ -104,6 +126,8 @@ def plan_done(year, row):
         before = first_day - (day - first)
         if moved and before.month == first_day.month:  # ja hi era quan es va moure
             first_day = before
+        if number in _joined():
+            first_day = max(first_day, year.day(_joined()[number]) + DAY)
         year.at(min(first_day, closes), "19:00", enrol, year, code, number, method)
 
     if row["Estat"] == "Cancel·lada":
@@ -137,6 +161,15 @@ def open_outing(year, row, day, ends, closes, *, publish=True, **extra):
     centre = CENTRES.get(place) or centres.get(subtype) or CENTRES.get(row["Tipus"])
     centre = year.get("cost_centre", centre) if centre else None
     where = {"place": year.get("place", place)} if kind.is_diving else {"place_text": place}
+    standard = (
+        catalogue.standard_price_on(where["place"], timezone.localdate())
+        if kind.is_diving
+        else None
+    )
+    if standard and standard.price_member_cents != price:
+        extra["price_override_note"] = (
+            "El preu que ens ha fet el centre aquell dia." if price else "La paga el projecte."
+        )
     outing = services.create_outing(
         by=by, outing_type=kind, subtype=year.get("subtype", subtype) if subtype else None,
         project=year.get("project", project) if project else None,
@@ -147,16 +180,33 @@ def open_outing(year, row, day, ends, closes, *, publish=True, **extra):
         min_level=year.get("level", level) if level else None, licence_required=bool(level),
         meeting_point=row["Punt de trobada"], responsible=by.person,
         department=centre.department if centre else kind.default_department, cost_centre=centre,
+        custom=custom_values(year, row["Codi"], "Fitxa"),
         **where, **extra,
     )  # fmt: skip
     year.put("activity", row["Codi"], outing)
-    until = re.search(r"Fins a les ([\d:]+)", row.get("Nota", ""))
-    block = {"label": "Trobada", "starts_at": datetime.time.fromisoformat(row["Hora"])}
-    if until:
-        block |= {"label": row["Tipus"], "ends_at": datetime.time.fromisoformat(until[1])}
-    sessions.set_programme(outing, [block], by=by)
+    sessions.set_programme(outing, _programme(row), by=by)
     if publish:
         states.publish(outing, by=by)
+
+
+def _programme(row) -> list[dict]:
+    """El de 10.9 o, si no hi és, l'hora de trobada."""
+    hour = datetime.time.fromisoformat
+    blocks = [
+        {
+            "label": r["Què"], "starts_at": hour(r["De"]),
+            "ends_at": hour(r["A"]) if r["A"] else None, "responsible_label": r["Qui"],
+        }
+        for r in demo_year.table("10.9")
+        if r["Codi"] == row["Codi"]
+    ]  # fmt: skip
+    if blocks:
+        return blocks
+    until = re.search(r"Fins a les ([\d:]+)", row.get("Nota", ""))
+    block = {"label": "Trobada", "starts_at": hour(row["Hora"])}
+    if until:
+        block |= {"label": row["Tipus"], "ends_at": hour(until[1])}
+    return [block]
 
 
 def describe(row) -> str:
@@ -226,7 +276,7 @@ def hold(year, code, absent):
         environment.record_results(
             outing, by=by, waste_grams=int(_number(row["Residus"]) * 1000),
             species=row["Espècies observades"].replace(", ", "\n"),
-            observations=row["Observacions"], custom=custom_values(year, row),
+            observations=row["Observacions"], custom=custom_values(year, code, "Resultats", row),
         )  # fmt: skip
 
 
@@ -244,16 +294,28 @@ def _number(written) -> Decimal:
     return Decimal(written.split()[0].replace(".", "").replace(",", "."))
 
 
-def custom_values(year, row) -> dict:
-    """{id del camp: valor} de les dades pròpies de 10.8 que surten als resultats."""
-    values = {}
-    for field in demo_year.table("10.8"):
-        written = row.get(field["Camp"], "")
-        if field["On surt"] == "Resultats" and written:
-            number = field["Tipus de dada"] == "Nombre"
-            pk = year.get("custom_field", field["Camp"]).pk
-            values[pk] = _number(written) if number else written
-    return values
+def custom_values(year, code, where, measures=()) -> dict:
+    """{id del camp: valor} de les dades pròpies (10.8) que surten a `where`: les mesures de la
+    primera taula de 10.6 i les de la segona."""
+    others = {r["Camp"]: r["Valor"] for r in demo_year.tables("10.6")[1] if r["Codi"] == code}
+    written = {**dict(measures), **others}
+    return {
+        year.get("custom_field", field["Camp"]).pk: _value(field["Tipus de dada"], found)
+        for field in demo_year.table("10.8")
+        if field["On surt"] == where and (found := written.get(field["Camp"]))
+    }
+
+
+def _value(kind, written):
+    if kind == "Nombre":
+        return _number(written)
+    if kind == "Import":
+        return demo_year.cents(written)
+    if kind == "Sí o no":
+        return "yes" if written == "Sí" else "no"
+    if kind == "Data":
+        return datetime.datetime.strptime(written, "%d/%m/%Y").date()
+    return written.split("; ") if kind == "Diverses opcions" else written
 
 
 # --- Futures (11) -----------------------------------------------------------------------------
@@ -266,6 +328,9 @@ def plan_future(year, row, done):
     first = year.day(when)
     fields = {"publish": row["Estat"] != "Esborrany", "payment_window_hours": PAYMENT_HOURS}
     like, _with, teacher = row["Com"].partition(" amb ")
+    if like.endswith(", duplicada"):
+        year.at("D−12", "10:00", copy_outing, year, row, like.removesuffix(", duplicada"), first)
+        return
     model = done[like]
     if "Catàleg" not in model:
         name, *more = kind.split(", ")
@@ -277,7 +342,11 @@ def plan_future(year, row, done):
             "Projecte": next((r["Projecte"] for r in demo_year.tables("3.2")[2]
                               if r["Projecte"] in more), ""),
         }  # fmt: skip
-        dates = (first, first, first - 2 * DAY)
+        # Una tanca sola, sense ningú: és el cas de l'avís de la RN-M09-14.
+        alone = row["Estat"].endswith("sense ningú apuntat")
+        dates = (first, first, year.day("D−1") if alone else first - 2 * DAY)
+        if alone:
+            year.at("D−1", "20:01", states.advance_by_clock)
         year.at("D−12", "10:00", open_outing, year, sheet, *dates, **fields)
     else:
         sheet = row | {"Catàleg": model["Catàleg"]}
@@ -295,6 +364,16 @@ def plan_future(year, row, done):
         year.at("D−1", "18:00", close_registration, year, code)
     elif row["Estat"].startswith("Cancel·lada"):
         year.at("D−1", "12:00", cancel, year, code, re.search("«(.+?)»", row["Estat"])[1])
+
+
+def copy_outing(year, row, like, day):
+    by, price = year.get("admin", "cursos-demo"), demo_year.cents(row["Preu"])
+    copy = duplicate.duplicate(year.get("activity", like), day, by=by)
+    services.update_activity(
+        copy, by=by, price_member_cents=price, price_non_member_cents=price,
+        price_override_note="El preu d'aquesta temporada.",
+    )  # fmt: skip
+    year.put("activity", row["Codi"], copy)
 
 
 def close_registration(year, code):

@@ -11,6 +11,7 @@ from django.db.models.functions import TruncMonth
 from django.utils import timezone
 
 from apps.activities import demo_year as activities_year
+from apps.activities import environment
 from apps.activities.models import (
     Activity,
     Attendance,
@@ -19,11 +20,15 @@ from apps.activities.models import (
     CustomField,
     DiverCertification,
     Enrolment,
+    EnvironmentalPhoto,
     EnvironmentalProject,
     EnvironmentalResult,
     Incident,
+    InstructorAvailability,
+    LeaveRequest,
     PracticeAssessment,
     RefundProposal,
+    ReinforcementRequest,
     TrainingCatalogueEntry,
 )
 from apps.core import demo_year
@@ -151,7 +156,7 @@ def check_els_resultats_dels_cursos(year):
     of_c09 = CertificationFiling.objects.filter(
         course_outcome__enrolment__activity=year.get("activity", "C09")
     )
-    assert set(of_c09.values_list("status", flat=True)) == {"filed"}
+    assert set(of_c09.values_list("status", flat=True)) == {"filed", "requested"}  # 10.7
     roger = DiverCertification.objects.get(
         person=year.get("person", "141"), level__name="B1E", source="club_course"
     )
@@ -197,7 +202,7 @@ def check_les_participacions(year):
     absent = sum(
         len(re.findall(r"\d+", found))
         for row in demo_year.table("10.2")
-        for found in re.findall(r"No es presenten? ([^.;]+)", row["Nota"])
+        for found in re.findall(r"No es presenta ([^.;]+)", row["Nota"])
     )
     found = Attendance.objects.filter(
         enrolment__in=_enrolments(_codes("10.1"), year), present=False
@@ -232,7 +237,7 @@ def check_les_activitats_futures(year):
         enrolled = (row["Inscrits"] or "").split("; espera: ")
         counts = Counter(_enrolments([row["Codi"]], year).values_list("status", flat=True))
         waiting = len(enrolled[1].split(", ")) if len(enrolled) > 1 else 0
-        assert counts[S.WAITLISTED] >= waiting, (row["Codi"], counts)
+        assert counts[S.WAITLISTED] + counts[S.OFFERED] >= waiting, (row["Codi"], counts)
     refunds = RefundProposal.objects.filter(enrolment__activity=year.get("activity", "F08"))
     assert {r.status for r in refunds} == {"proposed"} and refunds.count() == 3
 
@@ -253,6 +258,28 @@ def check_el_registre_porta_la_data_dels_fets(year):
 
 
 def check_cap_activitat_sense_cas(year):
-    """Tots els estats d'una activitat hi surten."""
-    found = set(Activity.objects.values_list("status", flat=True))
-    assert found == set(Activity.Status.values), set(Activity.Status.values) - found
+    """Tots els estats de cada cosa hi surten, i tots els tipus de dada pròpia."""
+    for model, field in (
+        (Activity, "status"), (Enrolment, "status"), (EnvironmentalPhoto, "publishable"),
+        (LeaveRequest, "status"), (RefundProposal, "status"), (ReinforcementRequest, "status"),
+        (CertificationFiling, "kind"), (EnvironmentalPhoto, "status"), (CustomField, "kind"),
+        (InstructorAvailability, "can"), (PracticeAssessment, "result"),
+    ):  # fmt: skip
+        choices = {value for value, _name in model._meta.get_field(field).choices or ()}
+        found = set(model.objects.values_list(field, flat=True))
+        assert found == (choices or {True, False}), (model.__name__, field, choices - found)
+
+
+def check_una_homologacio_en_cada_pas(year):
+    filings = CertificationFiling.objects.filter(kind="homologation")
+    assert set(filings.values_list("status", flat=True)) == set(CertificationFiling.Status.values)
+
+
+def check_impacte_ambiental_suma_el_mateix(year):
+    """Els totals de «Medi ambient» són la suma dels resultats, i cada repartiment hi quadra."""
+    rows = environment.overview_rows()
+    total = environment.totals(rows)
+    grams = EnvironmentalResult.objects.aggregate(total=Sum("waste_grams"))["total"]
+    assert total["grams"] == grams
+    for field in ("project", "subtype"):
+        assert sum(g["grams"] or 0 for g in environment.totals_by(rows, field)) == grams, field
