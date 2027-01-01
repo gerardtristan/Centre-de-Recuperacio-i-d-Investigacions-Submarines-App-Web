@@ -222,8 +222,8 @@ Persones que venen a les neteges i a les xerrades i que tenen el títol d'una al
 |---|---|---|---|---|---|---|---|
 | G25 | Advanced Open Water Diver | PADI | 2009 | 03/03/2025 | 05/03/2025 | 12/03/2025 | B2E |
 | G06 | Open Water Diver | PADI | 1998 | 12/05/2025 | 13/05/2025 | 23/05/2025 | B1E |
-| G07 | Open Water Diver | PADI | 2001 | 06/10/2025 | 10/10/2025 | 15/10/2025 | Rebutjada: «El nom del carnet no coincideix amb el del document d'identitat» |
-| G21 | Open Water Diver | PADI | 1996 | 08/06/2026 | 11/06/2026 | 19/06/2026 | B1E |
+| G07 | Open Water Diver | PADI | 2001 | 06/10/2025 | 10/10/2025 | 14/10/2025 | Rebutjada: «El nom del carnet no coincideix amb el del document d'identitat» |
+| G21 | Open Water Diver | PADI | 1996 | 08/06/2026 | 10/06/2026 | 15/06/2026 | B1E |
 
 ## 9. Cursos i especialitats
 Inscripció: el primer alumne de la llista s'inscriu 13 dies abans de la primera sessió, i cada un dels següents, un dia més tard. Paguen el mateix dia. La fitxa de cada curs es publica 30 dies abans. El dossier del club diu que el B1E inclou un any de soci: aquí la quota es cobra a part, com fa l'app.
