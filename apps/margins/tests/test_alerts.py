@@ -7,6 +7,7 @@ import pytest
 from django.apps import apps as django_apps
 from django.db import IntegrityError, transaction
 from django.utils import timezone
+from procrastinate.contrib.django.models import ProcrastinateJob
 
 from apps.activities import states
 from apps.activities.models import Activity, Enrolment
@@ -14,7 +15,7 @@ from apps.activities.tests.test_attendance import enrolled
 from apps.core import business_settings, notices
 from apps.core.models import AppendOnlyError, AuditEntry, OutgoingEmail, Setting
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
-from apps.margins import alerts, planned
+from apps.margins import alerts, planned, tasks
 from apps.margins.models import LowMarginAlert, NoEnrolmentsAlert, PlannedCost
 from apps.margins.tests.test_planned import activity as empty  # noqa: F401 (fixture)
 from apps.margins.tests.test_planned import boat, treasurer  # noqa: F401 (fixture)
@@ -205,6 +206,101 @@ def test_sense_cap_cost_no_hi_ha_cap_avis(opened, make_admin, monkeypatch):  # n
     states.close_registration(opened, by=make_admin("courses_manager"))
     assert not OutgoingEmail.objects.exists()
     assert not NoEnrolmentsAlert.objects.exists() and not LowMarginAlert.objects.exists()
+
+
+# --- MAN-89: un avís que no es pot posar a la cua no atura el tancament ---------------------------
+
+
+@pytest.fixture
+def broken_queue(monkeypatch):
+    """La cua refusa el segon correu de l'activitat (el del tresorer): el primer ja hi era."""
+    real = alerts.mail.queue_email
+
+    def queue(template, *, to, context, **kwargs):
+        if to == "tresoreria@example.org" and context["activity"] == "Sortida inventada":
+            raise RuntimeError("La cua no respon (prova)")
+        return real(template, to=to, context=context, **kwargs)
+
+    monkeypatch.setattr(alerts.mail, "queue_email", queue)
+    return lambda: monkeypatch.setattr(alerts.mail, "queue_email", real)  # torna a anar
+
+
+def retries():
+    return ProcrastinateJob.objects.filter(task_name="margins.retry_closing_alert")
+
+
+def retry():
+    """La passada següent de la cua, amb els arguments que s'hi han desat."""
+    tasks.retry_closing_alert(**retries().get().args)
+
+
+@pytest.mark.parametrize("people", [True, False])
+@pytest.mark.parametrize("close", [closed_by_hand, closed_by_the_clock])
+def test_si_l_avis_falla_es_tanca_igualment_i_surt_un_sol_cop_despres(
+    opened, make_admin, broken_queue, caplog, close, people  # noqa: F811
+):  # fmt: skip
+    if people:
+        enrolled(opened)
+    close(opened, make_admin("courses_manager"))
+    opened.refresh_from_db()
+    assert opened.status == "registration_closed"
+    # Res a mitges: ni el correu que ja era a la cua ni la marca que diria que ja s'ha avisat.
+    assert not OutgoingEmail.objects.exists() and not notices.Notice.objects.exists()
+    assert not LowMarginAlert.objects.exists() and not NoEnrolmentsAlert.objects.exists()
+    assert "La cua no respon (prova)" in caplog.text
+    with pytest.raises(alerts.AlertNotQueued):  # encara no va: la cua ho tornarà a provar
+        retry()
+    broken_queue()
+    for _ in range(2):  # una feina es pot executar dues vegades
+        retry()
+    assert (sent() if people else empty_sent()).count() == OutgoingEmail.objects.count() == 2
+
+
+def test_l_avis_que_falla_no_atura_el_tancament_de_les_altres(opened, treasurer, broken_queue):  # noqa: F811
+    other = Activity.objects.get(pk=opened.pk)
+    other.pk, other.title = None, "Una altra sortida"
+    other.save()
+    planned.set_planned_cost(other, boat(), 5000, by=treasurer)
+    states.advance_by_clock(now=opened.registration_closes_at)
+    assert set(Activity.objects.values_list("status", flat=True)) == {"registration_closed"}
+    assert empty_sent().count() == 2 and NoEnrolmentsAlert.objects.get().activity == other
+    assert retries().get().args == {"activity_id": opened.pk}
+
+
+def test_si_la_cua_no_accepta_ni_el_reintent_tambe_es_tanca(
+    opened, make_admin, broken_queue, monkeypatch, caplog  # noqa: F811
+):  # fmt: skip
+    def refuse(**kwargs):
+        raise RuntimeError("Cap feina nova (prova)")
+
+    monkeypatch.setattr(tasks.retry_closing_alert, "defer", refuse)
+    closed_by_hand(opened, make_admin("courses_manager"))
+    opened.refresh_from_db()
+    assert opened.status == "registration_closed" and "Cap feina nova (prova)" in caplog.text
+
+
+@pytest.mark.parametrize("status", ["open", "cancelled", "closed"])
+def test_el_reintent_no_avisa_si_ja_no_toca(opened, make_admin, broken_queue, status):  # noqa: F811
+    """Reoberta, es tornarà a mirar en tancar; cancel·lada o amb el marge tancat, ja no hi ha què
+    decidir."""
+    closed_by_hand(opened, make_admin("courses_manager"))
+    Activity.objects.filter(pk=opened.pk).update(status=status, cancellation_reason="Prova")
+    broken_queue()
+    retry()
+    assert not OutgoingEmail.objects.exists()
+
+
+def test_un_error_de_dades_en_calcular_el_marge_no_es_tapa(opened, make_admin, monkeypatch):  # noqa: F811
+    """Només es perdona la cua: si el càlcul falla, el tancament es desfà, com abans."""
+
+    def broken(activity):
+        raise ValueError("Dades incoherents (prova)")
+
+    monkeypatch.setattr(alerts.services, "cost_with_nobody", broken)
+    with pytest.raises(ValueError, match="Dades incoherents"):
+        closed_by_hand(opened, make_admin("courses_manager"))
+    opened.refresh_from_db()
+    assert opened.status == "open" and not retries().exists()
 
 
 def test_l_enllac_del_de_sense_inscrits_nomes_si_pot_obrir_el_marge(opened, make_admin):  # noqa: F811
