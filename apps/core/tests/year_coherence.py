@@ -692,6 +692,7 @@ def check_cap_imatge_sense_text_ni_repetida(year):
 
 # El que parla del futur o d'abans del club: terminis, caducitats i hores previstes.
 PLANNED = {
+    "accounts.Account.last_login",  # hi entren les comprovacions de pantalles, amb l'hora de debò
     "activities.Activity.registration_closes_at", "activities.Session.starts_at",
     "activities.Session.ends_at", "activities.Enrolment.payment_due_at",
     "activities.Enrolment.offer_expires_at", "core.GuestLink.expires_at",
