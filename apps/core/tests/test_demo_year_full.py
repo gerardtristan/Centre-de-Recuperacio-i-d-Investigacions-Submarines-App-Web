@@ -56,7 +56,9 @@ def checks():
 
 
 @pytest.mark.django_db
-def test_el_club_sencer_es_el_del_document(make_admin):
+def test_el_club_sencer_es_el_del_document(make_admin, settings):
+    # Les comprovacions entren per «localhost», perquè també valen contra una base ja carregada.
+    settings.ALLOWED_HOSTS = [*settings.ALLOWED_HOSTS, "localhost"]
     year = demo_year.Year(password=PASSWORD, totp_secret=DEMO_TOTP_SECRET, today=TODAY)
     for plan in YEAR_PLANS:
         plan(year)
