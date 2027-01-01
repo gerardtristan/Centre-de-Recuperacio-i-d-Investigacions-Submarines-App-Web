@@ -640,7 +640,7 @@ Un cas de cada estat que pot tenir un pagament. «Carnet físic»: el soci el de
 | D−1 | 18/01/2027 | Avisada | — |
 | D | 20/01/2027 | Esborrany | La 95 s'ha quedat sense correu i no se l'ha pogut avisar |
 
-## 6. Canvis, altes i baixes de l'any
+## 6. Canvis, altes i baixes
 
 ### 6.1 Altes aprovades durant el període
 Del 139 al 173. Demanades 5 dies abans de la data d'alta, aprovades per la secretaria aquell dia (és la data que hi posa l'app, i els números van per ordre d'aprovació) i actives quan es confirma la primera quota.
