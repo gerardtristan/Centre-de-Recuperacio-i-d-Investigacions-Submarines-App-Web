@@ -908,7 +908,7 @@ Regles per a totes:
 | S25 | 115 T, 138 T, 120 T, 105 T, 104 T, 130 T | 6 | Com S24 |
 | S59 | 94, 106, 145, 70, 64, 140, 152, 101, 115, 165 | 10 | No es presenta el 152 |
 | S26 | 142, 135, 112, 110, 141, 108 | 6 | — |
-| S27 | 117, 108, 101, 130, 138, 107, 111, 115, 134 | 9 | No es presenta el 134. La població del centre s'ha de comprovar |
+| S27 | 117, 108, 101, 130, 138, 107, 111, 115, 134 | 9 | No es presenta el 134 |
 | S28 | 144 T, 137 T, 111 T, 150 T, 132 T, 109 F, 142 T | 7 | — |
 | S29 | 108 T, 149 F, 104 T, 129 B, 107 T, 111 T, 132 T | 7 | No es presenta el 132. Es deixa «Feta» SENSE resultats ambientals: és la feina pendent que veurà cursos-demo |
 | X13 | 113, 64, 124, 84, 91, 87, 92, 136, 155, 156, 101, 81, 170, 157; no socis: G05, G07, G11, G20 | 18 | — |
@@ -966,8 +966,8 @@ Regles per a totes:
 | S25 | 0,00 kg | Morena, Estrella vermella, Esponja groga, Reig, Corall vermell, Medusa ou ferrat, Eriçó negre, Congre, Oblada, Salpa, Posidònia, Fadrí, Anèmona | Transsecte de 50 m amb dues parelles. |
 | S59 | 2,79 kg | Sard, Salpa | Molts filtres i gots de plàstic. |
 | S26 | 0,00 kg | Anèmona, Cranc ermità, Donzella, Fadrí, Nudibranqui flabel·lina, Medusa ou ferrat, Castanyola, Pop, Serrà, Sípia, Posidònia | Revisió dels feixos marcats a la primavera. |
-| S27 | 0,70 kg | Reig, Gorgònia vermella, Estrella vermella, Gorgònia blanca, Nacra, Morena, Llagosta, Escórpora, Eriçó negre, Serrà, Castanyola, Nudibranqui vaqueta suïssa | Amb la FECDAS i Blaumar. |
-| S28 | 0,20 kg | Morena, Llagosta, Serrà, Escórpora, Congre, Esponja groga, Corall vermell, Variada, Nudibranqui vaqueta suïssa, Mero, Gorgònia vermella | Cal portar càmera. |
+| S27 | 0,70 kg | Reig, Gorgònia vermella, Estrella vermella, Gorgònia blanca, Nacra, Morena, Llagosta, Escórpora, Eriçó negre, Serrà, Castanyola, Nudibranqui vaqueta suïssa | Amb la FECDAS i el centre de l'Escala. |
+| S28 | 0,20 kg | Morena, Llagosta, Serrà, Escórpora, Congre, Esponja groga, Corall vermell, Variada, Nudibranqui vaqueta suïssa, Mero, Gorgònia vermella | Aigua a 17 graus, bona visibilitat. |
 | S60 | 0,00 kg | Congre, Gorgònia blanca, Llagosta, Sard, Serrà, Nudibranqui flabel·lina, Pop | Aigua a 14 graus, poca llum. Encara falta passar llista. |
 
 ### 10.4 Cartells i imatges
