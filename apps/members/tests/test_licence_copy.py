@@ -54,6 +54,15 @@ def test_ca_m01_28_cancelled_hides_it(member):
     apply(events.LICENCE_CANCELLED, payload(member.person, version=2))
     assert LicenceRecord.objects.get().cancelled_on == D(2027, 3, 20)
     assert licence_record(member.person) is None
+
+
+def test_a_cancelled_record_of_the_file_is_not_passed(member):
+    """`licence_records` (el pas únic al 06) no porta ni les còpies ni les files cancel·lades."""
+    apply(events.LICENCE_ISSUED, payload(member.person))
+    assert licence_records() == []
+    LicenceRecord.objects.update(source=LicenceRecord.Source.CLUBER)
+    assert len(licence_records()) == 1
+    LicenceRecord.objects.update(cancelled_on=D(2027, 3, 20))
     assert licence_records() == []
 
 

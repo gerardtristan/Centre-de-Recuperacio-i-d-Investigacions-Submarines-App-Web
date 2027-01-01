@@ -37,7 +37,9 @@
 .bloc-fons-accent { background: var(--bloc-accent, var(--c-accent)); color: var(--bloc-accent-text, var(--c-accent-text)); }
 .bloc-fons-marine a:not(.boto), .bloc-fons-accent a:not(.boto) { color: inherit; }
 /* Els textos secundaris (peus, dades, el «+») són grisos: sobre un fons de color no es llegirien. */
-:is(.bloc-fons-marine, .bloc-fons-accent) :is(figcaption, .bloc-activitat-dades), :is(.bloc-fons-marine, .bloc-fons-accent) .bloc-disclosure summary::after { color: inherit; }
+:is(.bloc-fons-marine, .bloc-fons-accent) :is(figcaption, .bloc-activitat-dades, .text-2, .etiqueta-seccio), :is(.bloc-fons-marine, .bloc-fons-accent) .bloc-disclosure summary::after { color: inherit; }
+/* Una targeta té fons clar propi: a dins, el text torna al seu color. */
+:is(.bloc-fons-marine, .bloc-fons-accent) .targeta { color: var(--c-text); }
 .pagina-accent-accent { --bloc-accent: var(--c-accent); --bloc-accent-text: var(--c-accent-text); }
 .pagina-accent-mari { --bloc-accent: var(--c-mari); --bloc-accent-text: var(--c-mari-sobre); }
 .pagina-accent-info { --bloc-accent: var(--c-info-fons); --bloc-accent-text: var(--c-info-text); }
@@ -195,7 +197,7 @@ button.bloc-video-marc { cursor: pointer; }
    el navegador no carregava la foto fins que el cursor hi era. */
 .es-vistazo .bloc-projectes.desfile-pista { grid-auto-flow: row; grid-auto-columns: minmax(0, 1fr); gap: 0; overflow: visible; mask-image: none; padding: 0; }
 .es-vistazo .bloc-projecte.targeta {
-  padding: var(--e-4) 0; border: 0; border-block-end: var(--v-fina) solid var(--c-linia-forta); border-radius: 0; background: none; box-shadow: none;
+  padding: var(--e-4) 0; border: 0; border-block-end: var(--v-fina) solid var(--c-linia-forta); border-radius: 0; background: none; box-shadow: none; color: inherit;
 }
 .es-vistazo .bloc-projecte h3 { font-size: var(--t-2xl); transition: translate var(--m-entrada) var(--m-corba); }
 .es-vistazo .bloc-projecte:hover h3 { translate: var(--e-4) 0; }

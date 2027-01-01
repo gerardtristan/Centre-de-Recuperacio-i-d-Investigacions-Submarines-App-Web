@@ -48,3 +48,15 @@ def test_secondary_text_reads_on_a_coloured_background(page, live_server, review
     text = page.locator(".bloc-quote blockquote").evaluate(colour)
     assert page.locator(".bloc-quote figcaption").evaluate(colour) == text
     assert page.locator(".bloc-disclosure summary").evaluate(colour, "::after") == text
+    # Una targeta té fons clar propi: a dins, el text i les dades tornen al color de sempre.
+    card, details, normal = page.locator(".bloc-disclosure").evaluate(
+        """(el) => {
+          el.insertAdjacentHTML("afterend", '<div class="targeta"><p class="bloc-activitat-dades">'
+            + 'Dissabte</p></div>');
+          document.querySelector("main").insertAdjacentHTML("beforeend",
+            '<div class="bloc-fons-soft">Text</div>');
+          return [".targeta", ".bloc-activitat-dades", "main > .bloc-fons-soft"].map(
+            (one) => getComputedStyle(document.querySelector(one)).color);
+        }"""
+    )
+    assert card == details == normal != text
