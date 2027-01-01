@@ -247,9 +247,3 @@ Número de factura: `PROVA-` i l'ordre d'aquesta taula. L'IVA és inclòs a l'im
 | 15/11/2026 | 14 | Cens de biodiversitat | Biologia i Medi Ambient | Projecte Ullastres (S28) |
 | 20/11/2026 | 5 | Revisió de l'inventari | Material | Recompte anual |
 | 13/12/2026 | 7 | Organització d'acte | General | Dinar de Nadal |
-
-### 13.6 Caixa, banc i períodes
-- Arqueig de caixa: 31/12/2025, 31/03, 30/06 i 30/09/2026, sense diferències; el del 30/11/2026, amb 5,00 € de menys i ajust amb motiu «Canvi mal tornat».
-- Traspàs de caixa a banc: 100,00 €, 01/12/2026.
-- L'exercici de 2025 queda **tancat** el 31/01/2026. El 2026, obert.
-- Conciliació bancària: feta fins al 30/11/2026. Al desembre, 6 moviments del banc sense casar, dos dels quals no tenen cap parella: comissió bancària de 4,50 € i transferència de 38,00 € amb el concepte «sortida ullastres».
