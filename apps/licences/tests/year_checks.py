@@ -94,6 +94,9 @@ def check_les_llicencies_cobrades_mes_a_mes(year):
     for payment in Payment.objects.filter(charge__kind=Charge.Kind.LICENCE):
         collected[f"{timezone.localdate(payment.created_at):%m/%Y}"] += payment.amount_cents
     assert collected == written
+    months = {row["Mes"]: demo_year.cents(row["Llicències"])
+              for row in demo_year.table("16.2") if "/" in row["Mes"]}  # fmt: skip
+    assert collected == {month: cents for month, cents in months.items() if cents}
 
 
 def check_els_tipus_i_els_interruptors(year):

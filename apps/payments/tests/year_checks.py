@@ -41,30 +41,74 @@ def check_les_remeses_liquidades(year):
     assert retries == sum("reintent" in r["Nota"] for r in demo_year.table("5"))
 
 
-def check_els_rebuts_retornats(year):
-    returned = DirectDebitItem.objects.filter(status=DirectDebitItem.Status.RETURNED)
-    found = {
-        (i.mandate.member.member_number, i.returned_on, i.return_reason_code) for i in returned
-    }
-    for row in demo_year.table("5"):
+def _direct_debits():
+    """Les files de la taula 5 amb domiciliació, tret de les d'abans del primer dia."""
+    return [
+        row
+        for row in demo_year.table("5")
+        if row["Mètode"] == "Domiciliació" and not row["Nota"].startswith("Anterior")
+    ]
+
+
+def _returns(year) -> list[tuple]:
+    """(soci, dia, codi) de cada rebut retornat, amb els dels reintents."""
+    found = []
+    for row in _direct_debits():
         if row["Estat"] == "Retornada":
+            days = [row["Data"], *re.findall(r"reintent també retornat el (\S+);", row["Nota"])]
             code = re.search(r"Codi (\w{4})", row["Nota"])[1]
-            assert (int(row["Núm."]), year.day(row["Data"]), code) in found, row
+            found += [(int(row["Núm."]), year.day(day), code) for day in days]
+    return found
+
+
+def check_els_rebuts_retornats(year):
+    """Els de la taula 5 i cap més."""
+    found = Counter(
+        DirectDebitItem.objects.filter(status=DirectDebitItem.Status.RETURNED).values_list(
+            "mandate__member__member_number", "returned_on", "return_reason_code"
+        )
+    )
+    expected = Counter(_returns(year))
+    assert found == expected, f"de més {found - expected}, falten {expected - found}"
+
+
+def check_les_remeses_de_cada_estat(year):
+    """Una de liquidada per cada dia de cobrament de la taula 5 i les de 5.6."""
+    status = {
+        "Anul·lada": "cancelled", "Enviada al banc": "sent_to_bank",
+        "Avisada": "notified", "Esborrany": "draft",
+    }  # fmt: skip
+    days = {year.day(row["Data"]) for row in _direct_debits()}
+    days |= {day for _number, day, _code in _returns(year)}
+    settled = DirectDebitRemittance.objects.filter(status="settled")
+    assert sorted(settled.values_list("collection_date", flat=True)) == sorted(days)
+    others = DirectDebitRemittance.objects.exclude(status="settled")
+    found = Counter(others.values_list("status", flat=True))
+    assert found == Counter(status[row["Queda"]] for row in demo_year.table("5.6")), found
 
 
 def check_els_mandats(year):
-    """Qui domicilia en té un d'actiu, tret de les baixes i dels que el banc bloqueja."""
-    rows = [r for r in demo_year.table("5") if not r["Nota"].startswith("Anterior")]
-    numbers = {int(r["Núm."]) for r in rows if r["Mètode"] == "Domiciliació"}
-    for number in numbers:
-        member = Member.objects.get(member_number=number)
-        status = set(SepaMandate.objects.filter(member=member).values_list("status", flat=True))
-        if member.status == Member.Status.LEFT:
-            assert status == {"revoked"}, (number, status)
-        elif number in (78, 86):  # codis AC04 i MD01
-            assert status == {"blocked"}, (number, status)
-        else:
-            assert "active" in status, (number, status)
+    """Qui domicilia en té un d'actiu, tret de les baixes i dels que el banc bloqueja; a més, els
+    de 5.5 i el revocat anterior del 134. I ningú més."""
+    signers = {int(row["Núm."]) for row in _direct_debits()}
+    left = set(Member.objects.filter(status="left").values_list("member_number", flat=True))
+    blocked = {number for number, _day, code in _returns(year) if code in ("AC04", "MD01")}
+    expected = Counter(
+        (number, "revoked" if number in left else "blocked" if number in blocked else "active")
+        for number in signers
+    )
+    cases = {"Mandat caducat": "expired", "Mandat signat": "active"}
+    for row in demo_year.table("5.5"):
+        number = int((row["Soci"] or "0").split()[0])
+        if status := cases.get(row["Cas"]):
+            expected[number, status] += 1
+        elif row["Cas"] == "Mandat revocat pel tresorer":
+            expected[number, "active"] -= 1
+            expected[number, "revoked"] += 1
+    for number in re.findall(r"El (\d+) té, a més, un mandat revocat", demo_year.text("5")):
+        expected[int(number), "revoked"] += 1
+    found = Counter(SepaMandate.objects.values_list("member__member_number", "status"))
+    assert found == +expected, f"de més {found - expected}, falten {expected - found}"
     for mandate in SepaMandate.objects.filter(revoked_reason="baixa", member__status="left"):
         assert timezone.localdate(mandate.revoked_at) == mandate.member.left_on, mandate.reference
 

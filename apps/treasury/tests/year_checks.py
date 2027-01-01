@@ -1,6 +1,7 @@
 """Tresoreria del conjunt «any» (docs/guies/dades-demo-any.md, apartats 3.1, 13.6, 16.2 i 16.3)."""
 
 import datetime
+import re
 from collections import Counter
 
 from apps.core import demo_year
@@ -18,7 +19,7 @@ from apps.treasury.models import (
     TreasuryAccount,
 )
 
-PENDING_AT_D = 7  # com a màxim: quatre del desembre, dues sense parella i la del 147
+NUMBERS = ("cap", "un", "dos", "tres", "quatre", "cinc", "sis")
 
 
 def check_els_departaments_i_els_centres_de_cost(year):
@@ -27,14 +28,15 @@ def check_els_departaments_i_els_centres_de_cost(year):
     assert year.get("cost_centre", "General/Llicències")
 
 
+CAP = "no hi ha cap arqueig: no s'han carregat els plans del banc"
+
+
 def _loaded():
-    """Una càrrega sense els plans del banc no té res a comprovar."""
     return CashCount.objects.exists()
 
 
 def check_els_arqueigs_i_els_traspassos(year):
-    if not _loaded():
-        return
+    assert _loaded(), CAP
     counts, transfers, _cases = demo_year.tables("13.6")
     found = {c.counted_on: c.difference_cents for c in CashCount.objects.all()}
     assert found == {year.day(r["Dia"]): bank_year._signed(r["Diferència"]) for r in counts}
@@ -45,18 +47,24 @@ def check_els_arqueigs_i_els_traspassos(year):
 
 
 def check_el_banc_es_conciliat_fins_al_novembre(year):
-    if not _loaded():
-        return
+    assert _loaded(), CAP
     states = StatementLineState.objects.select_related("statement_line")
     statuses = StatementLineState.Status
     waiting = states.filter(
         status__in=(statuses.PENDING, statuses.PROPOSED), statement_line__in=statement_lines()
     )
-    concepts = {state.statement_line.concept for state in waiting}
-    assert {concept for _day, concept, _cents in bank_year.WITHOUT_MATCH} < concepts
-    assert waiting.count() <= PENDING_AT_D, concepts
+    lines = {(s.statement_line.value_date, s.statement_line.concept, s.statement_line.amount_cents)
+             for s in waiting}  # fmt: skip
+    assert set(bank_year.WITHOUT_MATCH) < lines
+    said = re.search(
+        r"s'importen (\w+) moviments del mes i (\w+) que no tenen", demo_year.text("13.6")
+    )
+    unmatched = [NUMBERS.index(word) for word in said.groups()]
+    assert unmatched[1] == len(bank_year.WITHOUT_MATCH)
     until = bank_year.RECONCILED_UNTIL
     assert min(s.statement_line.value_date for s in waiting) > until
+    proposed = Counter(row["Cas"] for row in demo_year.tables("13.6")[2])
+    assert waiting.count() == sum(unmatched) + proposed["Proposada per la referència"], lines
     assert waiting.filter(status=statuses.PROPOSED).exists()
     assert states.filter(status=statuses.EXCLUDED).count() == 2
     assert not bank_year._entries(demo_year.START, until)
@@ -71,8 +79,7 @@ def check_el_banc_es_conciliat_fins_al_novembre(year):
 
 def check_les_liquidacions_i_la_comissio(year):
     """Un 1 % de cada quota amb targeta o Bizum ja liquidada, i res dels altres cobraments."""
-    if not _loaded():
-        return
+    assert _loaded(), CAP
     settlements = ProviderSettlement.objects
     assert set(settlements.values_list("status", flat=True)) == set(
         ProviderSettlement.Status.values
@@ -130,8 +137,7 @@ def summary(year) -> dict[str, int]:
 
 def check_els_ingressos_de_cada_mes(year):
     """16.2: la suma de cada fila és el total, i el total, el que hi ha a la tresoreria."""
-    if not _loaded():
-        return
+    assert _loaded(), CAP
     rows = {row.pop("Mes"): {k: bank_year._signed(v) for k, v in row.items()}
             for row in demo_year.table("16.2")}  # fmt: skip
     total = rows.pop("**Total**")
@@ -143,8 +149,7 @@ def check_els_ingressos_de_cada_mes(year):
 
 def check_el_resum_de_diners(year):
     """16.3: cada fila i els saldos finals, com surten de la tresoreria."""
-    if not _loaded():
-        return
+    assert _loaded(), CAP
     written = {row["Concepte"]: bank_year._signed(row["Import"].strip("*"))
                for row in demo_year.table("16.3")}  # fmt: skip
     assert written == summary(year)
