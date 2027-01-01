@@ -163,7 +163,8 @@ def check_les_titulacions_i_les_homologacions(year):
         if "en tràmit" in row["Nota"]:
             assert row["Nivell"] not in levels, row
             filing = CertificationFiling.objects.get(person=year.get("person", row["Núm."]))
-            assert filing.status == CertificationFiling.Status.REQUESTED
+            sent = "enviada a la federació" in row["Nota"]
+            assert filing.status == ("filed" if sent else "requested"), row
         else:
             assert row["Nivell"] in levels, (row, levels)
 
