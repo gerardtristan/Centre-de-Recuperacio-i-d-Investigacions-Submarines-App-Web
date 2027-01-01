@@ -208,13 +208,14 @@ Pas 'Preparant la base de dades (si és buida, hi carrega dos anys de vida del c
 Write-Host '    Deixa el portàtil endollat, sense que entri en repòs, i no tanquis aquesta finestra.'
 # L'aplicació i la cua d'abans s'aturen mentre es migra i es carrega; així també hi ha més memòria.
 & docker compose rm -sf web worker *> $null
-Compose up -d carrega
+# Si una altra finestra ja carrega, no es torna a començar: només es segueix.
+if (-not (& docker compose ps -q --status running carrega 2>$null)) { Compose up -d carrega }
 $codi = SegueixCarrega
 if ($null -eq $codi) {
     Atura 'No he pogut seguir la càrrega fins al final. Comprova que Docker Desktop digui «Engine running» i torna a fer doble clic a arrenca.cmd: si encara carrega, la continua seguint; si s''ha tallat, torna a començar.'
 }
 if ($codi -ne 0) {
-    Atura "La preparació de la base de dades ha fallat (codi $codi): el motiu és a les línies de sobre. No ha quedat cap dada a mitges. Torna-ho a provar amb: .\arrenca.cmd -Reinicia"
+    Atura "La preparació de la base de dades ha fallat (codi $codi): el motiu és a les línies de sobre. No han quedat dades a mitges. Torna a fer doble clic a arrenca.cmd; si torna a fallar: .\arrenca.cmd -Reinicia (esborra el que hi hagis provat)"
 }
 
 # 7. Aplicació, cua, bústia i Caddy

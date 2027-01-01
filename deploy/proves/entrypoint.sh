@@ -23,7 +23,7 @@ case "${1:-web}" in
         ;;
       *)
         # La càrrega va en una sola transacció: si falla, la base queda buida, mai a mitges.
-        echo "LA CÀRREGA DE LES DADES INVENTADES HA FALLAT (codi $codi). La base queda buida."
+        echo "LA CÀRREGA DE LES DADES INVENTADES HA FALLAT (codi $codi). No han quedat dades a mitges."
         if [ "$codi" -eq 137 ]; then echo "El codi 137 vol dir que s'ha acabat la memòria."; fi
         exit "$codi"
         ;;
