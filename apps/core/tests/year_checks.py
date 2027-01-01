@@ -33,7 +33,7 @@ def _accounts(year):
 def _opens(client, address):
     # «localhost», perquè també val sense l'amfitrió de les proves de Django.
     page = client.get(address, headers={"host": "localhost"})
-    if page.status_code == 302 and page["Location"].startswith(address):  # la fitxa pròpia
+    if page.status_code in (302, 303) and page["Location"].startswith(address):  # la fitxa pròpia
         page = client.get(page["Location"], headers={"host": "localhost"})
     return page
 
@@ -200,8 +200,11 @@ def check_cada_compte_troba_feina_en_entrar(year):
 
 
 def check_les_importacions(year):
-    """Una d'oberta i una de desfeta, i cap de Cluber."""
-    batches = ImportBatch.objects.all()
+    """Una de confirmada i una de desfeta, i cap de Cluber: la que hi ha és només l'origen dels
+    socis que ja hi eren el primer dia."""
+    batches = ImportBatch.objects.exclude(
+        kind=ImportBatch.Kind.CLUBER, created_at__date=demo_year.START
+    )
     assert batches.filter(status=ImportBatch.Status.CONFIRMED).exists(), "cap importació"
     assert batches.filter(status=ImportBatch.Status.UNDONE).exists(), "cap de desfeta"
     assert not batches.filter(kind=ImportBatch.Kind.CLUBER).exists(), "n'hi ha una de Cluber"

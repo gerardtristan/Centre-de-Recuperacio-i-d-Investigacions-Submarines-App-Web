@@ -18,7 +18,7 @@ Les que cada persona s'ha posat, en aquest ordre. Totes porten a pantalles que e
 | `admin-demo` | Ajustos | `/gestio/ajustos/` | settings |
 | `secretaria-demo` | Altes per aprovar | `/gestio/socis/altes/` | id-card |
 | `secretaria-demo` | Canvis i baixes | `/gestio/socis/sollicituds/` | list |
-| `secretaria-demo` | Llicències per renovar | `/gestio/llicencies/?estat=to_renew` | calendar-days |
+| `secretaria-demo` | Llicències per confirmar | `/gestio/llicencies/per-confirmar/` | calendar-days |
 | `secretaria-demo` | Homologacions | `/gestio/homologacions/` | graduation-cap |
 | `secretaria-demo` | No socis | `/gestio/no-socis/` | users |
 | `tresorer-demo` | Quotes i impagats | `/gestio/quotes/` | coins |
@@ -131,7 +131,7 @@ Els que cap servei no crea i no són a la taula 14.4. Els de més de 30 dies que
 | Data | Per a | Avís | Pantalla |
 |---|---|---|---|
 | 14/10/2026 | admin-demo | Revisa qui té cada rol abans de l'assemblea | `/gestio/comptes/` |
-| D−2 | admin-demo | Hi ha una sol·licitud RGPD per resoldre | `/gestio/rgpd/` |
+| D−2 | admin-demo | Hi ha 2 sol·licituds RGPD per resoldre | `/gestio/rgpd/` |
 | 02/11/2026 | president-demo | Ja hi ha les xifres de l'octubre al dashboard | `/gestio/dashboard/` |
 | D−1 | president-demo | Hi ha 5 altes per aprovar | `/gestio/socis/altes/` |
 | 02/11/2026 | junta-demo | Ja hi ha les xifres de l'octubre al dashboard | `/gestio/dashboard/` |
@@ -159,7 +159,7 @@ La feina pendent de cada perfil, que surt dels altres apartats, i quantes n'hi h
 | `tresorer-demo` | Remeses per enviar | cua to_send | 1 | `/gestio/pagaments/remeses/` |
 | `tresorer-demo` | Devolucions d'activitats per decidir | activities.RefundProposal status=proposed | 1 | `/gestio/pagaments/devolucions/` |
 | `tresorer-demo` | Factures per pagar | expenses.Expense status=to_pay | 2 | `/gestio/despeses/` |
-| `admin-demo` | Sol·licituds RGPD | cua gdpr | 1 | `/gestio/rgpd/` |
+| `admin-demo` | Sol·licituds RGPD | cua gdpr | 2 | `/gestio/rgpd/` |
 | `admin-demo` | Missatges de la web | cua contact | 1 | `/gestio/web/contacte/` |
 | `president-demo` | Altes per aprovar | cua joins | 5 | `/gestio/socis/altes/` |
 | `president-demo` | Un canvi de tipus i una baixa | cua changes | 2 | `/gestio/socis/sollicituds/` |
@@ -230,4 +230,4 @@ Els de partida són a l'apartat 3.1. El que es desactiva no s'esborra: surt a la
 | D | Caixa desactivada | Caixa de la fira (repetida) | — | `tresorer-demo` |
 
 ### 19.12 El dashboard
-Cada panell té xifres en dos períodes que es poden comparar: l'any 2025 sencer i els darrers 12 mesos. I els cinc tràmits de «Quant triga cada tràmit» tenen prou casos tots dos períodes per dir-ne els dies. No hi surten «Assistents a conferències», que encara no existeix, ni «Material en ús» en un any passat, perquè és una xifra d'avui.
+Cada panell té xifres en dos períodes que es poden comparar: l'any 2025 sencer i els darrers 12 mesos. I els cinc tràmits de «Quant triga cada tràmit» tenen prou casos tots dos períodes per dir-ne els dies. No hi surten «Assistents a conferències», que encara no existeix, ni «Material en ús» en un any passat, perquè és una xifra d'avui. «Llicències per renovar» pot ser zero si es carrega al gener: les llicències són d'any natural i les del 2026 ja han caducat.

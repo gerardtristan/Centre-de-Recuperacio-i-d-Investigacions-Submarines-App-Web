@@ -2,6 +2,8 @@
 
 import datetime
 
+from django.utils import timezone
+
 from apps.core import business_settings, demo_year
 from apps.dashboard import panels, procedures
 from apps.dashboard.indicators import CATALOG, PANELS
@@ -9,6 +11,7 @@ from apps.dashboard.views import PERIODS, bounds
 from apps.treasury.tests.test_views import client_for
 
 NEVER = {"conference_attendees"}  # el mòdul d'Història (11) no existeix
+SEASONAL = {"licences_to_renew"}  # d'any natural: al gener encara no en caduca cap
 TODAY_ONLY = {"equipment_in_use"}  # la xifra és la d'avui: en un període passat no surt
 
 
@@ -28,17 +31,18 @@ def _empty(block):
 
 def check_cada_panell_te_xifres_en_dos_periodes(year):
     missing = []
+    now = timezone.make_aware(datetime.datetime.combine(year.today, datetime.time(23, 30)))
     for label, (starts_on, ends_on) in _periods(year).items():
         current = starts_on <= year.today <= ends_on
         for name in PANELS:
-            blocks = panels.panel(name, starts_on, ends_on)
+            blocks = panels.panel(name, starts_on, ends_on, now=now)
             expected = {code for code, i in CATALOG.items() if name in i.panels} - NEVER
             expected -= set() if current else TODAY_ONLY
             missing += [f"{label}, {name}: «{code}» no surt" for code in expected - blocks.keys()]
             for code, block in blocks.items():
                 if block.error:
                     missing.append(f"{label}, {name}: «{code}» falla")
-                elif _empty(block):
+                elif _empty(block) and code not in SEASONAL:
                     missing.append(f"{label}, {name}: «{code}» buit")
     assert not missing, "\n".join(missing)
 
