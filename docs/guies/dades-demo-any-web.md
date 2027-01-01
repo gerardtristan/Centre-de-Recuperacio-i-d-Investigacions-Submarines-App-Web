@@ -13,7 +13,7 @@ Permisos: Comunicació respon els missatges de contacte. El Departament d'Histò
 | Data | Títol | Text | Imatge | Estat |
 |---|---|---|---|---|
 | 05/09/2024 | Comencem la temporada 2024-2025 | Torna l'activitat al club: cursos, sortides, neteges i xerrades fins a l'estiu.<br>Mira el calendari i apunta-t'hi des de la teva àrea de soci. | `port-alba` | Publicada |
-| 18/09/2024 | Portes obertes el 5 d'octubre | Vine a provar l'equip a la piscina de Sant Adrià, de 10.30 a 13 h. No cal experiència. | `cursos-01-batejos.png` | Retirada el 06/10/2024, «La jornada ja s'ha fet» |
+| 18/09/2024 | Portes obertes el 5 d'octubre | Vine a provar l'equip a la piscina de Sant Adrià, de 10.30 a 13 h. No cal experiència. | `cartell-portes-obertes` | Retirada el 06/10/2024, «La jornada ja s'ha fet» |
 | 03/10/2024 | Més de 6 quilos de residus a la platja de Sant Adrià | El 29 de setembre vam netejar la sorra i la primera línia d'aigua. Hi vam trobar un pneumàtic i trossos de corda.<br>Gràcies a tothom que hi va venir, sòcies i no sòcies. | — | Publicada |
 | 23/10/2024 | Hem plantat posidònia a Palamós | Sis bussejadors vam plantar feixos de posidònia i en vam marcar la zona per tornar-hi a la primavera. | `palamos-plantada-posidonia` | Publicada |
 | 04/11/2024 | El CRIS fa setanta anys | El club va néixer el 1954. El Departament d'Història prepara una pàgina amb fotografies i records de tots aquests anys. | `qui-som-tres-bussejadors-historics.jpg` | Publicada |
@@ -24,7 +24,7 @@ Permisos: Comunicació respon els missatges de contacte. El Departament d'Histò
 | 19/05/2025 | Com fer fotos que serveixin per a la ciència | Una espècie per foto, nítida i amb alguna cosa al costat que n'indiqui la mida. A la xerrada del gener ho vam explicar; aquí en tens el resum. | `guia-rapida-minka.png` | Publicada |
 | 20/06/2025 | Neteja a la platja de Sant Adrià | Filtres, gots de plàstic i més de 7 quilos de residus. Hi tornarem l'estiu que ve. | `residus-gots` | Publicada |
 | 02/09/2025 | Torna la temporada: 2025-2026 | Dos cursos nous, sortides cada mes i el seguiment dels Ullastres i les Illes Formigues. | `vaixell-sortida` | Publicada |
-| 21/10/2025 | Xerrada: la història dels vestits de bus | Dijous 23 d'octubre a les 19 h, a la Casa del Mar. Entrada lliure. | `qui-som-tres-bussejadors-historics.jpg` | Retirada el 24/10/2025, «La xerrada ja s'ha fet» |
+| 21/10/2025 | Xerrada: la història dels vestits de bus | Dijous 23 d'octubre a les 19 h, a la Casa del Mar. Entrada lliure. | `cartell-vestits-bus` | Retirada el 24/10/2025, «La xerrada ja s'ha fet» |
 | 18/11/2025 | Xarxes i ampolles al fons del Fòrum | La neteja del 16 de novembre en va treure 46 quilos i mig, sobretot plàstic, vidre i una xarxa vella. | `residus-balanca` | Publicada |
 | 20/11/2025 | Curs de bussejador 2 estrelles, nova edició | Al gener comença una nova edició del curs B2E, amb suport vital bàsic inclòs. | `curs-b2e-cartell.png` | Retirada el 14/01/2026, «Curs començat» |
 | 09/02/2026 | Primer cens de l'any a la Llosa de Palamós | El 8 de febrer vam tornar a la Llosa per continuar el seguiment de la biodiversitat amb MINKA. | `activitat-2026-02-08-llosa-palamos.jpeg` | Publicada |
@@ -130,7 +130,7 @@ Les fotos del club (`static/img/web/cris1954/`) hi són des de l'1/09/2024 i s'o
 | Carpeta | Fotos | Etiquetes |
 |---|---|---|
 | Cursos i especialitats | `cursos-*`, `curs-*` | cursos, cartell |
-| Cartells de sortides | `activitat-*` | sortides, cartell |
+| Cartells | `activitat-*` | sortides, cartell |
 | Jornades i fires | `jornada-*`, `sorteig-*`, `xerrada-*` | jornades |
 | Arxiu històric | `qui-som-*` | història, blanc i negre |
 | Ciència ciutadana | `guia-*` | medi ambient, MINKA |
@@ -145,6 +145,9 @@ Les il·lustracions de la taula 17, amb la carpeta, les etiquetes, el text alter
 | Data | Il·lustracions |
 |---|---|
 | 03/09/2024 | `projecte-*`, `residus-*`, `palamos-*`, `forum-*`, `sant-adria-platja`, `blanes-roca`, `port-alba`, `vaixell-sortida`, `vaixell-llanxa`, `piscina-bateig`, `aula-manuals`, `material-equip-complet`, `mero`, `nacra`, `pop`, `posidonia`, `vaqueta-suissa`, `corall-vermell` |
+| 06/09/2024 | `cartell-portes-obertes` |
+| 17/10/2025 | `cartell-vestits-bus` |
+| 24/11/2026 | `cartell-neteja-sant-adria`, `cartell-plantada-posidonia`, `cartell-gorgonia-vermella`, `cartell-neteja-forum`, `cartell-primers-bussos`, `cartell-dinar-nadal`, `cartell-aneris-platja-aro`, `cartell-cadaques`, `cartell-xarxes` |
 
 Els PDF, de la taula 18, que es baixen des d'una pàgina:
 
@@ -257,7 +260,7 @@ A més de les de cris1954.cat. Els codis només són d'aquest document. «Aspect
 | W09 | 1 | — | Preguntes d'un tema | Fer-se soci | — | — | — |
 | W09 | 1 | — | Crida «Fes-te soci» | T'hi esperem | Omple la sol·licitud des d'aquí: la secretaria et respon en pocs dies. | — | background=marine |
 | W10 | 1 | — | Text | Prova l'equip a la piscina | Dissabte 5 d'octubre, de 10.30 a 13 h. Porta banyador, gorra i tovallola; la resta la hi posem nosaltres. | — | — |
-| W10 | 1 | — | Imatge | Com és un bateig | — | `cursos-01-batejos.png` | — |
+| W10 | 1 | — | Imatge | — | — | `cartell-portes-obertes` | — |
 | W11 | 1 | — | Text | Un any sencer | Del setembre del 2024 al setembre del 2025: quinze cursos i especialitats, sortides cada mes i les primeres neteges obertes a tothom. | — | — |
 | W11 | 1 | — | Xifres destacades | — | 15: cursos i especialitats; 24: sortides de medi ambient; 36 kg: de residus | — | background=marine |
 | W11 | 1 | — | Galeria | Alguns moments | — | `vaixell-sortida`, `palamos-plantada-posidonia`, `residus-pneumatic` | columns=3 |
@@ -276,6 +279,7 @@ A més de les de cris1954.cat. Els codis només són d'aquest document. «Aspect
 | W15 | 1 | — | Text | — | Cada sortida té el seu cartell. Aquests són els d'una primavera. | — | — |
 | W15 | 1 | — | Galeria | Primavera del 2026 | — | `activitat-2026-03-30-llosa-palamos.jpg`, `activitat-2026-04-04-boreas.jpg`, `activitat-2026-04-19-llosa-palamos.jpg`, `activitat-2026-05-01-ullastres.jpg`, `activitat-2026-05-02-gorgonies-formigues.jpg`, `activitat-2026-05-03-blanes.jpg`, `activitat-2026-05-23-boreas.jpg`, `activitat-2026-05-24-llosa-palamos.jpg`, `activitat-2026-05-31-cova-del-dofi.png` | columns=3 |
 | W15 | 2 | — | Galeria | Estiu i tardor del 2026 | — | `activitat-2026-06-13-cadaques.png`, `activitat-2026-08-06-ullastres.png`, `activitat-2026-09-24-cova-del-dofi.jpg`, `activitat-2026-11-15-llosa-palamos.png` | columns=4 |
+| W15 | 2 | — | Galeria | La temporada 2024-2025 | — | `cartell-neteja-sant-adria`, `cartell-plantada-posidonia`, `cartell-gorgonia-vermella`, `cartell-neteja-forum`, `cartell-primers-bussos`, `cartell-dinar-nadal`, `cartell-aneris-platja-aro`, `cartell-cadaques`, `cartell-xarxes` | columns=3 |
 | W16 | 1 | — | Crida «Fes-te soci» | Regala un bateig | Un matí a l'aigua amb un instructor del club, per 100 €. | — | background=accent |
 | W16 | 1 | — | Imatge | — | — | `piscina-bateig` | — |
 

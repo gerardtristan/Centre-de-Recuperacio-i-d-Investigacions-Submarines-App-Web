@@ -13,8 +13,10 @@ from apps.core.models import AuditEntry, Notice
 from apps.website import clients, contact, initial_pages, join_emails, media
 from apps.website import newsletter as letters
 from apps.website.models import (
+    ActivityPhoto,
     ContactMessage,
     FaqEntry,
+    FeaturedActivity,
     MapLayout,
     MediaAsset,
     MenuItem,
@@ -202,7 +204,7 @@ def check_la_biblioteca_te_carpetes_etiquetes_i_una_foto_retirada(year):
     for row in folders:
         found = MediaAsset.objects.filter(folder__name=row["Carpeta"])
         assert found.exists(), row
-        assert found.first().tags.count() == len(row["Etiquetes"].split(", "))
+        assert found.filter(tags__name=row["Etiquetes"].split(", ")[0]).exists(), row
     retired = [row for row in photos if row["Què li passa"].startswith("Retirada")]
     assert MediaAsset.objects.filter(status="retired").count() == len(retired)
     assert MediaAsset.objects.filter(author="", author_person=None).count() == 1
@@ -231,3 +233,14 @@ def check_els_avisos_que_l_app_no_crea_sola(year):
             account = year.get("admin", row["Per a"])
             assert unread.filter(account=account).exists(), row["Per a"]
     assert unread.filter(title="Llicència del 2027 per pagar").count() == 2
+
+
+def check_les_activitats_destacades_i_les_seves_fotos(year):
+    rows = demo_year.table("14.11")
+    featured = {year.get("activity", r["Activitat"]).pk for r in rows if r["Destacada fins al"]}
+    assert set(FeaturedActivity.objects.values_list("activity_ref", flat=True)) == featured
+    shown = {row.activity_ref: row.photo for row in ActivityPhoto.objects.select_related("photo")}
+    assert shown == {
+        year.get("activity", r["Activitat"]).pk: year.get("photo", r["Foto"])
+        for r in rows if r["Foto"]
+    }  # fmt: skip

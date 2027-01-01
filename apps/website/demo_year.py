@@ -12,6 +12,7 @@ import re
 from fnmatch import fnmatch
 
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.text import slugify
 
 from apps.core import (
@@ -32,6 +33,7 @@ from . import (
     contact,
     demo_data,
     demo_year_pages,
+    featured,
     help,
     initial_pages,
     join_emails,
@@ -40,6 +42,7 @@ from . import (
     newsletter,
     pages,
     photo_library,
+    photo_placing,
 )
 from .admin_views import ACTION_REASON
 from .models import ContactReason, MediaAsset, MediaFolder, NewsletterSubscription
@@ -76,6 +79,8 @@ def plan(year):
     _plan_library(year)
     year.at("04/09/2024", "10:00", write_questions, year)
     year.at("10/10/2024", "10:00", write_tutorials, year)
+    for row in demo_year.table("14.11"):
+        year.at(row["Data"], "13:00", show_activity, year, row)
     demo_year_pages.plan(year)
     year.at(year.today, "23:00", leave_notices, year)
 
@@ -317,6 +322,22 @@ def upload_file(year, row):
         shows_people=False, author="C.R.I.S.", licence_note="Document propi del club",
     )  # fmt: skip
     year.put("photo", row["Fitxer"], asset)
+
+
+# --- Destacades (14.11) -----------------------------------------------------------------------
+
+
+def show_activity(year, row):
+    """Destacada a la web, amb la foto de la biblioteca, o només una de les dues coses."""
+    activity, until = year.get("activity", row["Activitat"]), row["Destacada fins al"]
+    if until:
+        featured.add(
+            activity.pk, actor=year.get("admin", EDITOR), visible_from=timezone.localdate(),
+            visible_until=None if until == "Sense límit" else year.day(until),
+        )  # fmt: skip
+    if row["Foto"]:
+        photo = year.get("photo", row["Foto"])
+        photo_placing.in_activity(year.get("admin", "cursos-demo"), str(photo.key), activity.pk)
 
 
 # --- Ajuda (14.10) -----------------------------------------------------------------------------
