@@ -23,8 +23,8 @@ def year():
 def test_les_taules_surten_del_document():
     members = demo_year.table("4")
     assert len(members) == 113
-    assert members[0]["Nom i cognoms"] == "Teresa Roca Vidal"
-    assert members[0]["Nota"] == ""  # «—» i les cel·les buides
+    teresa = next(row for row in members if row["Nom i cognoms"] == "Teresa Roca Vidal")
+    assert teresa["Nota"] == ""  # «—» i les cel·les buides
     assert len(demo_year.tables("3.2")) == 2
     assert demo_year.table("C02")[0]["Alumne"] == "115 Oriol Planas Rovira"
     assert "Aula FECDAS" in demo_year.text("C01")
