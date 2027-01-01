@@ -412,11 +412,13 @@ def licence_record(person) -> LicenceInfo | None:
 
 
 def licence_records() -> list[LicenceInfo]:
-    """Tots els registres mínims de tots els socis, un per registre, per al pas únic al 06
-    (P-M06-H: cada llicència recorda de quin registre surt). Ordenats per persona i amb el mateix
-    ordre que `licence_record`: el primer de cada persona és el que torna `licence_record`."""
+    """Els registres mínims de tots els socis, un per registre, per al pas únic al 06 (P-M06-H:
+    cada llicència recorda de quin registre surt). Sense les còpies de les llicències que ja són
+    del 06: hi tornarien a entrar. Ordenats per persona i amb el mateix ordre que
+    `licence_record`."""
     rows = (
         LicenceRecord.objects.filter(cancelled_on__isnull=True)
+        .exclude(source=LicenceRecord.Source.LICENCES)
         .annotate(**_KNOWN)
         .order_by("member__person_id", *_LICENCE_ORDER)
         .values_list(*_LICENCE_FIELDS)
