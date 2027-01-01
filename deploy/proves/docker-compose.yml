@@ -2,6 +2,7 @@
 # Mai amb dades reals: només les dades inventades de `seed_demo_data`. Pagaments, banc i correu
 # fictícies: cap cobrament, cap correu cap a fora.
 #   db         PostgreSQL (només dins de Docker; cap port obert al portàtil)
+#   carrega    migra i carrega les dades inventades si la base és buida; en acabar, s'atura
 #   web        l'aplicació (gunicorn) amb la configuració de proves
 #   worker     la cua de tasques (correus a la bústia de proves i tasques periòdiques)
 #   mailpit    la bústia de proves: rep tots els correus i no n'envia cap
@@ -45,8 +46,9 @@ services:
       POSTGRES_USER: cris
       POSTGRES_DB: cris
     # Poca memòria: el servidor de proves corre en un portàtil de 4 GB (decisió 099).
+    # 128: la càrrega va en una sola transacció i hi bloqueja unes 2.500 taules i índexs (caben 3.300 amb 64).
     # ENC-153 (RN-M01-110): cap consulta al registre, ni lenta ni amb error: porta el que es busca.
-    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=30", "-c", "work_mem=2MB", "-c", "log_statement=none", "-c", "log_min_duration_statement=-1", "-c", "log_min_error_statement=panic"]
+    command: ["postgres", "-c", "shared_buffers=64MB", "-c", "max_connections=30", "-c", "work_mem=2MB", "-c", "max_locks_per_transaction=128", "-c", "log_statement=none", "-c", "log_min_duration_statement=-1", "-c", "log_min_error_statement=panic"]
     volumes:
       - dades-postgres:/var/lib/postgresql/data
     healthcheck:
@@ -54,8 +56,23 @@ services:
       interval: 5s
       retries: 30
 
+  # Fins que no acaba bé, no arrenca ni l'aplicació ni la cua: mai una web buida ni a mig migrar.
+  # Si falla o es talla no torna a començar sola; es torna a engegar amb arrenca.cmd.
+  carrega:
+    <<: *app
+    restart: "no"
+    command: ["carrega"]
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+
   web:
     <<: *app
+    depends_on:
+      carrega:
+        condition: service_completed_successfully
     volumes:
       - fitxers:/app/var
       - estatics:/app/staticfiles-compartits
@@ -64,16 +81,15 @@ services:
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/salut/')"]
       interval: 10s
-      # La primera vegada migra i carrega un any de dades: uns minuts en un portàtil de 4 GB.
-      start_period: 900s
-      retries: 30
+      start_period: 120s
+      retries: 6
 
   worker:
     <<: *app
     command: ["worker"]
     depends_on:
-      web:
-        condition: service_healthy
+      carrega:
+        condition: service_completed_successfully
 
   mailpit:
     image: axllent/mailpit:v1.31.6
