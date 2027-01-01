@@ -1,41 +1,74 @@
-# Dades de demostració: catàlegs, cursos, activitats i medi ambient
+# Dades de demostració: catàlegs, titulacions, cursos, activitats i medi ambient
 
 Part de la guia [Dades de demostració](dades-demo-any.md), que n'és l'índex i en diu les regles. Les taules les llegeix la càrrega (`apps/core/demo_year.py`): un número d'apartat és a un sol fitxer.
 
-### 3.2 Tipus de sortida, subtipus i projectes
-| Llista | Valors |
-|---|---|
-| Tipus que ja hi són | Immersió, Medi ambient, Sèniors, Jornada oberta |
-| Tipus nous | Xerrada (Història); Trobada (Sortides) |
-| Subtipus de medi ambient | Neteja (ja hi és); Cens de biodiversitat; Seguiment científic; Restauració |
+### 3.2 Tipus d'activitat, subtipus i projectes
+«Com és» diu les característiques del tipus: només el que és de busseig porta un lloc del catàleg i demana nivell. «Ja hi és»: dada inicial de l'app.
 
-| Projecte | Objectiu | Origen |
+| Tipus | Departament | Com és | Origen |
+|---|---|---|---|
+| Immersió | Sortides | Busseig; inscripció; preu; web | Ja hi és: «Sortida de busseig» |
+| Medi ambient | Biologia i Medi Ambient | Busseig; inscripció; preu; medi ambient; web | Ja hi és: «Sortida de medi ambient» |
+| Sèniors | Sortides | Busseig; inscripció; preu; web | Ja hi és |
+| Jornada oberta | Sortides | Busseig; inscripció; preu; web | Ja hi és |
+| Xerrada | Història | Inscripció; web | I |
+| Trobada | Sortides | Inscripció; preu; web | I |
+| Reunió | General | Inscripció | Ja hi és, sense inscripció: el club l'activa |
+| Assemblea | General | Inscripció | Ja hi és |
+| Jornada amb entitats | Sortides | Web | I: sense inscripció ni llista de participants |
+
+| Subtipus | Centre de cost | Origen |
 |---|---|---|
-| MINKA | Censar la biodiversitat marina amb fotografies que es pugen al portal de ciència ciutadana MINKA | R |
-| ANERIS | Projecte europeu de cens de biodiversitat marina, amb la FECDAS i centres de busseig del litoral | R |
-| SEBIOSUB | Seguiment de la biodiversitat dels Ullastres i les Illes Formigues, amb FEDAS Patrimoni Natural | R |
-| Acció Posidònia | Seguiment i recuperació de prades de posidònia | R (nom); activitat I |
-| Litoral net | Neteges de platja i de fons a prop de la seu | I |
+| Neteja | Neteges | Ja hi és |
+| Cens de biodiversitat | Censos de biodiversitat | I |
+| Seguiment científic | Censos de biodiversitat | I |
+| Restauració | Restauració | I |
+
+L'app només distingeix si un projecte és actiu o acabat: el que encara es prepara és actiu, i ho diuen l'objectiu i les dates de les seves activitats.
+
+| Projecte | Objectiu | Estat a D | Creat | Acabat | Origen |
+|---|---|---|---|---|---|
+| MINKA | Censar la biodiversitat marina amb fotografies que es pugen al portal de ciència ciutadana MINKA | En marxa | 01/09/2024 | — | R |
+| ANERIS | Projecte europeu de cens de biodiversitat marina, amb la FECDAS i centres de busseig del litoral | Acabat | 01/09/2024 | 20/11/2026 | R |
+| SEBIOSUB | Seguiment de la biodiversitat dels Ullastres i les Illes Formigues, amb FEDAS Patrimoni Natural | Acabat | 01/09/2024 | 31/10/2026 | R |
+| Acció Posidònia | Seguiment i recuperació de prades de posidònia | En marxa | 01/09/2024 | — | R (nom); activitat I |
+| Litoral net | Neteges de platja i de fons a prop de la seu | En marxa | 01/09/2024 | — | I |
+| Fons sense xarxes | Retirar xarxes i cordes abandonades dels derelictes, amb el vistiplau de la confraria. En preparació: la prova pilot és a la primavera del 2027 | En preparació | 01/12/2026 | — | I |
 
 ### 3.3 Llocs
-| Lloc | Zona | Nivell habitual | Nota pública |
+Ubicació aproximada, per al mapa.
+
+| Lloc | Zona | Nivell habitual | Nota pública | Latitud | Longitud |
+|---|---|---|---|---|---|
+| Ullastres | Palafrugell-Palamós | B1E | Muntanyes submarines amb gorgònies | 41.8864 | 3.2075 |
+| Llosa de Palamós | Palamós | B1E | Escull amb molta vida, ideal per a fotografia | 41.8335 | 3.1385 |
+| Boreas | Palamós | B2E | Derelicte, entre 22 i 32 m | 41.8305 | 3.1245 |
+| Illes Formigues | Palamós-Calella | B1E | Parets i canals | 41.8625 | 3.1870 |
+| Cova del Dofí | Sant Feliu de Guíxols | B1E | Cova oberta | 41.7745 | 3.0420 |
+| Platja d'Aro | Baix Empordà | B1E | Zona de censos ANERIS | 41.8130 | 3.0690 |
+| Cadaqués | Alt Empordà | B1E | Costa rocosa | 42.2870 | 3.2830 |
+| Blanes | La Selva | B1E | Roca i posidònia | 41.6700 | 2.7960 |
+| L'Escala (lloc de prova) | Alt Empordà | B1E | Sortida amb el centre Blaumar | 42.1270 | 3.1380 |
+| Palamós | Baix Empordà | — | Pràctiques de mar dels cursos | 41.8440 | 3.1290 |
+| Llançà | Alt Empordà | — | Pràctiques de mar dels cursos tècnics | 42.3640 | 3.1600 |
+| Platja del Fòrum | Sant Adrià de Besòs | — | A prop de la seu | 41.4090 | 2.2290 |
+| Platja de Sant Adrià | Sant Adrià de Besòs | — | Neteges | 41.4190 | 2.2400 |
+| Seu del club | Moll de la Vela 1, Sant Adrià de Besòs | — | Xerrades | 41.4150 | 2.2330 |
+| Casa del Mar | Carrer Albareda, Barcelona | — | Conferències | 41.3745 | 2.1760 |
+| Aula FECDAS | Barcelona | — | Teoria dels cursos | — | — |
+| Piscina de Sant Adrià | Sant Adrià de Besòs | — | Pràctiques i batejos | 41.4300 | 2.2190 |
+
+Preu estàndard d'uns quants llocs: és el que l'app proposa en crear-hi una sortida, i no canvia les ja creades.
+
+| Lloc | Preu | Vigent des de | Introduït |
 |---|---|---|---|
-| Ullastres | Palafrugell-Palamós | B1E | Muntanyes submarines amb gorgònies |
-| Llosa de Palamós | Palamós | B1E | Escull amb molta vida, ideal per a fotografia |
-| Boreas | Palamós | B2E | Derelicte, entre 22 i 32 m |
-| Illes Formigues | Palamós-Calella | B1E | Parets i canals |
-| Cova del Dofí | Sant Feliu de Guíxols | B1E | Cova oberta |
-| Platja d'Aro | Baix Empordà | B1E | Zona de censos ANERIS |
-| Cadaqués | Alt Empordà | B1E | Costa rocosa |
-| Blanes | La Selva | B1E | Roca i posidònia |
-| L'Escala (lloc de prova) | Alt Empordà | B1E | Sortida amb el centre Blaumar |
-| Palamós | Baix Empordà | — | Pràctiques de mar dels cursos |
-| Platja del Fòrum | Sant Adrià de Besòs | — | A prop de la seu |
-| Platja de Sant Adrià | Sant Adrià de Besòs | — | Neteges |
-| Seu del club | Moll de la Vela 1, Sant Adrià de Besòs | — | Xerrades |
-| Casa del Mar | Carrer Albareda, Barcelona | — | Conferències |
-| Aula FECDAS | Barcelona | — | Teoria dels cursos |
-| Piscina de Sant Adrià | Sant Adrià de Besòs | — | Pràctiques i batejos |
+| Ullastres | 36,00 € | 01/09/2024 | 01/09/2024 |
+| Llosa de Palamós | 36,00 € | 01/09/2024 | 01/09/2024 |
+| Illes Formigues | 36,00 € | 01/09/2024 | 01/09/2024 |
+| Ullastres | 38,00 € | 01/08/2025 | 15/07/2025 |
+| Llosa de Palamós | 38,00 € | 01/08/2025 | 15/07/2025 |
+| Illes Formigues | 38,00 € | 01/08/2025 | 15/07/2025 |
+| Cova del Dofí | 40,00 € | 01/08/2025 | 15/07/2025 |
 
 ### 3.5 Nivells
 Agència FECDAS: B1E (rang 1), B2E (2), B3E (3), IN1E (4), IN2E (5), IN3E (6). Agència PADI: Open Water Diver (1), Advanced Open Water Diver (2), Rescue Diver (3).
@@ -54,7 +87,133 @@ Agència FECDAS: B1E (rang 1), B2E (2), B3E (3), IN1E (4), IN2E (5), IN3E (6). A
 | INTROTEC | Introtec | Especialitat | 300 € | 340 € no soci | 18 | B1E | Llançà; 1 teòrica, 5 pràctiques fora de l'aigua, 2 de mar | — |
 | RECICL | Reciclatge | Especialitat | 80 € | — | 14 | B1E | Repàs i 1 pràctica de mar | `cursos-16-reciclatges.jpg` |
 | BATEIG | Bateig de busseig | Especialitat | 100 € | — | 14 al mar, 10 a la piscina | — | Xerrada, equip, assegurança i diploma | `cursos-01-batejos.png` |
-| IN1E | Instructor 1 estrella | Curs | — | Sense preu publicat: crea'l inactiu | 18 | B3E | — | `cursos-10-instructor-1-estrella.jpg` |
+| IN1E | Instructor 1 estrella | Curs | 600 € | Només s'ofereix quan la federació ho convoca: fitxa inactiva des de l'1/06/2025 | 18 | B3E | 6 teòriques, 2 de piscina i 2 de mar; avaluació de la federació | `cursos-10-instructor-1-estrella.jpg` |
+
+Preus de la temporada anterior, vigents fins al 31/07/2025. El 15/07/2025 s'hi posen els de dalt, amb data d'entrada en vigor l'1/08/2025.
+
+| Codi | Preu | No soci | Altres preus |
+|---|---|---|---|
+| B1E | 380 € | — | — |
+| B2E | 380 € | — | — |
+| B3E | 380 € | — | 450 € amb oxigen |
+| SVB | 70 € | — | — |
+| O2 | 70 € | — | — |
+| NITROX | 120 € | — | — |
+| SEC | 170 € | 200 € | — |
+| NOCT | 85 € | — | — |
+| INTROTEC | 280 € | 320 € | — |
+| RECICL | 75 € | — | — |
+| BATEIG | 90 € | — | — |
+
+### 3.9 Festius i dies de club tancat
+Els que es repeteixen cada any, un sol cop. Els altres, amb la data.
+
+| Dia | Nom | Mena | Cada any |
+|---|---|---|---|
+| 01/01/2024 | Cap d'Any | Festiu | Sí |
+| 06/01/2024 | Reis | Festiu | Sí |
+| 01/05/2024 | Festa del Treball | Festiu | Sí |
+| 24/06/2024 | Sant Joan | Festiu | Sí |
+| 15/08/2024 | La Mare de Déu d'Agost | Festiu | Sí |
+| 11/09/2024 | Diada Nacional de Catalunya | Festiu | Sí |
+| 12/10/2024 | Festa del 12 d'octubre | Festiu | Sí |
+| 01/11/2024 | Tots Sants | Festiu | Sí |
+| 06/12/2024 | Dia de la Constitució | Festiu | Sí |
+| 08/12/2024 | La Immaculada | Festiu | Sí |
+| 25/12/2024 | Nadal | Festiu | Sí |
+| 26/12/2024 | Sant Esteve | Festiu | Sí |
+| 26/03/2027 | Divendres Sant | Festiu | No |
+| 29/03/2027 | Dilluns de Pasqua | Festiu | No |
+| 24/12/2026 | Club tancat per Nadal | Tancat | No |
+| 31/12/2026 | Club tancat per Nadal | Tancat | No |
+| 02/01/2027 | Club tancat: inventari | Tancat | No |
+
+### 8.1 Titulacions
+Totes de la FECDAS i verificades per la secretaria, excepte on es diu. Els nivells guanyats als cursos els crea l'app en tancar el curs.
+
+| Núm. | Soci | Nivell | Any | Nota |
+|---|---|---|---|---|
+| 63 | Josep Oriol Batet Riba | B3E | 1991 | — |
+| 64 | Imma Castellví Roure | B2E | 1992 | — |
+| 65 | Narcís Pagès Torrent | B2E | 1992 | — |
+| 66 | Eulàlia Gispert Mas | B2E | 1993 | — |
+| 67 | Ferran Obiols Prat | B3E | 1993 | — |
+| 68 | Lluïsa Marimon Coll | B1E | 2014 | — |
+| 70 | Jaume Rosselló Pi | B2E | 2015 | — |
+| 71 | Elisenda Trias Mora | B1E | 2015 | — |
+| 72 | Carles Viladomat Serra | B3E | 2015 | — |
+| 73 | Mireia Fontanals Rius | B2E | 2016 | PADI Advanced Open Water, homologada a B2E el 20/05/2023 |
+| 74 | Esteve Comellas Grau | B2E | 2016 | — |
+| 76 | Bernat Armadans Coll | B2E | 2017 | — |
+| 77 | Olga Ventura Nicolau | B1E | 2017 | — |
+| 78 | Tomàs Riudor Sala | B2E | 2017 | — |
+| 80 | Eloi Masdeu Ribas | B2E | 2018 | — |
+| 82 | Joan Ramon Sentís Bosch | B2E | 2019 | — |
+| 83 | Roser Alemany Duran | B1E | 2019 | — |
+| 84 | Guillem Perarnau Vila | B1E | 2019 | — |
+| 85 | Natàlia Estruch Camí | B1E | 2020 | — |
+| 86 | Isidre Palau Ginesta | B2E | 2020 | — |
+| 88 | Arnau Pedrosa Llobet | B1E | 2021 | — |
+| 89 | Carlota Ribalta Serrat | B1E | 2022 | — |
+| 90 | Octavi Solé Fargas | B2E | 2022 | — |
+| 93 | Bruna Salvat Pinyol | B1E | 2023 | — |
+| 94 | Raimon Cirera Bonet | B2E | 2023 | — |
+| 97 | Ignasi Bertran Camps | B1E | 2024 | — |
+| 98 | Maria Teresa Canut Roig | B3E | 2019 | — |
+| 101 | Teresa Roca Vidal | B3E | 1994 | — |
+| 102 | Ramon Pujol Serra | B3E | 1996 | — |
+| 103 | Francesc Bosch Planas | B2E | 1998 | — |
+| 104 | Joan Serra Camps | B2E | 2001 | — |
+| 105 | Sergi Mas Oliver | IN3E | 2004 | — |
+| 106 | Montserrat Vila Puig | B1E | 2006 | — |
+| 107 | Núria Coll Bru | IN1E | 2009 | — |
+| 108 | Albert Font Casals | B3E | 2010 | — |
+| 109 | Anna Costa Mir | IN1E | 2013 | — |
+| 110 | Marc Riera Soler | B2E | 2014 | — |
+| 111 | Laia Prats Sala | B2E | 2016 | — |
+| 112 | David Rius Pons | IN2E | 2016 | — |
+| 115 | Oriol Planas Rovira | B2E | 2017 | — |
+| 116 | Marta Casals Gil | B2E | 2017 | — |
+| 117 | Xavier Torres Marín | B3E | 2017 | — |
+| 118 | Elena Navarro Ruiz | B2E | 2018 | — |
+| 119 | Jordi Bonet Clos | B2E | 2018 | — |
+| 120 | Sílvia Marquès Pla | B1E | 2018 | — |
+| 122 | Cristina Domènech Haro | B2E | 2019 | — |
+| 123 | Miquel Sabaté Llop | B3E | 2019 | — |
+| 124 | Raquel Moreno Cano | B1E | 2019 | — |
+| 125 | Gerard Esteve Comas | B2E | 2020 | — |
+| 126 | Irene López Aguilar | B1E | 2020 | — |
+| 127 | Àlex Molins Tey | B1E | 2020 | — |
+| 129 | Víctor Sánchez Prat | B2E | 2021 | — |
+| 130 | Helena Ribas Mora | B1E | 2021 | — |
+| 131 | Toni Garriga Lluch | B2E | 2022 | — |
+| 132 | Júlia Pascual Roig | B1E | 2022 | — |
+| 133 | Ricard Fuentes Vera | B1E | 2022 | — |
+| 134 | Neus Barberà Coma | B2E | 2023 | — |
+| 135 | Pau Guasch Ribera | B1E | 2023 | — |
+| 137 | Daniel Ortega Pons | B1E | 2022 | — |
+| 138 | Clàudia Vives Marí | B1E | 2022 | — |
+| 140 | Aina Comas Reig | B1E | 2023 | PADI Open Water Diver, homologada a B1E el 20/05/2025 |
+| 147 | Eduard Pons Abella | B2E | 2024 | PADI Advanced Open Water; homologació a B2E feta el 02/02/2026 |
+| 148 | Sara Jiménez Costa | B1E | 2024 | PADI Open Water Diver; homologació a B1E feta el 24/03/2026 |
+| 156 | Bernat Farran Quer | B1E | 2024 | PADI Open Water Diver; homologació a B1E **en tràmit** (demanada el 14/12/2026) |
+| 158 | Pol Esquerra Vila | B1E | 2023 | PADI Open Water Diver; homologació a B1E feta el 20/10/2026 |
+| 165 | Marçal Tubau Riera | B2E | 2023 | PADI Advanced Open Water; homologació a B2E feta el 04/11/2026 |
+| 170 | Sònia Carbonell Pla | B1E | 2023 | PADI Open Water Diver; homologació a B1E **en tràmit** (demanada el 16/11/2026 i enviada a la federació el 18/11/2026) |
+| 173 | Martí Fàbrega Vidal | B1E | 2023 | — |
+
+Per a les inscripcions, el nivell equivalent del 147, el 148 i el 156 compta des de l'alta.
+
+### 8.3 Titulacions que declaren els socis
+Les apunta cada persona des de «Les meves titulacions». Dues esperen que la secretaria les miri.
+
+| Núm. | Nivell | Agència | Any | Dia | Com queda | Motiu o nota |
+|---|---|---|---|---|---|---|
+| 146 | Open Water Diver | PADI | 2021 | 20/11/2025 | Verificada el 25/11/2025 | Homologació demanada l'01/12/2025 i rebutjada el 22/12/2025: «La federació demana el certificat original, i el centre on la va fer ja ha tancat» |
+| 161 | B1E | FECDAS | 2022 | 28/09/2026 | Rebutjada el 02/10/2026 | El carnet que ens ha ensenyat és d'un bateig, no d'un curs |
+| 169 | Advanced Open Water Diver | PADI | 2024 | 08/11/2026 | La retira el 09/11/2026 | S'havia equivocat de nivell |
+| 169 | Open Water Diver | PADI | 2024 | 09/11/2026 | Per verificar | — |
+| 157 | Open Water Diver | PADI | 2019 | 15/12/2026 | Per verificar | — |
 
 ## 9. Cursos i especialitats
 Inscripció: el primer alumne de la llista s'inscriu 13 dies abans de la primera sessió, i cada un dels següents, un dia més tard. Paguen el mateix dia. La fitxa de cada curs es publica 30 dies abans. El dossier del club diu que el B1E inclou un any de soci: aquí la quota es cobra a part, com fa l'app.
@@ -441,16 +600,89 @@ Inscripció: el primer alumne de la llista s'inscriu 13 dies abans de la primera
 | 129 Víctor Sánchez Prat | 04/10/2026, bizum | 300,00 € | Apte |
 
 ### 9.1 Assistència i avaluacions
-- Cursos B1E, B2E i B3E: tothom assisteix a totes les sessions passades, tret d'aquestes faltes: C01, el 143 falta el 28/10, el 6/11 i el 15/11/2025; C03, la 124 falta el 29/01/2026; C04, el 151 falta el 25/04, el 07/05 i el 16/05/2026; C09, la 142 falta el 20/10/2026; C12, el 125 falta el 03/12/2026.
-- Pràctiques de piscina i de mar: «Assolit» per a tothom, tret de: 143 (C01), «No assolit» a les dues últimes sessions de mar; 151 (C04), «No assolit» a l'última; 152 (C04), «Necessita reforç» el 09/05/2026 («Buidat de màscara») i «Assolit» el 16/05/2026; 142 (C09), «Necessita reforç» el 21/11 i el 22/11/2026 («Control de la flotabilitat»).
+Tothom assisteix a totes les sessions passades i té «Assolit» a totes les pràctiques, tret del que diu aquesta taula. Les avaluacions les fa l'instructor de la sessió.
+
+| Curs | Alumne | Dies | Què passa | Nota |
+|---|---|---|---|---|
+| C01 | 143 | 28/10/2025, 06/11/2025, 15/11/2025 | Falta | — |
+| C01 | 143 | 29/11/2025, 30/11/2025 | No assolit | — |
+| C03 | 124 | 29/01/2026 | Falta | — |
+| C04 | 151 | 25/04/2026, 07/05/2026, 16/05/2026 | Falta | — |
+| C04 | 151 | 21/06/2026 | No assolit | — |
+| C04 | 152 | 09/05/2026 | Necessita reforç | Buidat de màscara |
+| C09 | 142 | 20/10/2026 | Falta | — |
+| C09 | 142 | 21/11/2026, 22/11/2026 | Necessita reforç | Control de la flotabilitat |
+| C12 | 125 | 03/12/2026 | Falta | — |
+| C13 | 96 | 15/10/2024 | Falta | — |
+| C13 | G14 | 12/10/2024 | Necessita reforç | Equalització a dos metres |
+| C16 | 89 | 30/01/2025, 08/02/2025 | Falta | — |
+| C16 | 89 | 22/02/2025, 23/02/2025 | No assolit | — |
+| C19 | 129 | 10/04/2025 | Falta | — |
+| C20 | 99 | 24/04/2025, 15/05/2025 | Falta | — |
+| C20 | 99 | 07/06/2025, 08/06/2025 | No assolit | — |
+| C22 | 98 | 28/03/2025 | Falta | — |
+
+Qui no és apte, i per què:
+
+| Curs | Alumne | Motiu |
+|---|---|---|
+| C01 | 143 | No assoleix les dues últimes pràctiques de mar. |
+| C04 | 151 | No assoleix l'última pràctica de mar. |
+| C09 | 142 | Pendent de reforç: control de la flotabilitat. |
+| C16 | 89 | No completa les dues últimes immersions de navegació. |
+| C20 | 99 | No assoleix les dues últimes pràctiques de mar. |
+
+Incidències:
+
+| Curs | Dia | Mena | Descripció |
+|---|---|---|---|
+| C04 | 06/06/2026 | Embarcació | Sortida amb 40 minuts de retard |
+| C09 | 14/11/2026 | Meteorologia | Canvi de cala pel vent |
+| C16 | 16/02/2025 | Meteorologia | Onatge a la badia: la immersió es fa a recer del port |
+| C22 | 10/05/2025 | Material | Dues ampolles amb poca pressió, canviades abans d'entrar |
+
 - La 142 té una **proposta de reforç oberta**, sense data. És el cas perquè `cursos-demo` la programi.
-- Els aptes tenen certificat i titulació nova amb la data de l'última sessió, i tràmit federatiu fet 15 dies després (C09: encara «en tràmit»).
+- Els aptes tenen certificat i titulació nova amb la data de l'última sessió, i tràmit federatiu fet 15 dies després (C09: encara «en tràmit», i el del 141, per enviar).
 - Llicència inclosa: només als cursos B1E.
-- Incidències: C04, 06/06/2026, embarcació, «Sortida amb 40 minuts de retard»; C09, 14/11/2026, meteorologia, «Canvi de cala pel vent».
+
+### 9.2 Reforços respostos
+La proposta la fa l'instructor del curs i la respon `cursos-demo`. La de la 142 al C09 encara espera resposta.
+
+| Curs | Alumne | Proposat el | Classes | Per què | Resposta | Respost el | Classe o motiu |
+|---|---|---|---|---|---|---|---|
+| C13 | G14 | 13/10/2024 | 1 | Equalització a dos metres | Rebutjat | 14/10/2024 | Ho treballarem a la piscina de dissabte, amb tot el grup |
+| C04 | 152 | 10/05/2026 | 1 | Buidat de màscara | Confirmat | 12/05/2026 | 17/05/2026, 12:00-13:00, Piscina de Sant Adrià |
+
+### 9.3 Instructors: quants en calen, quan poden i canvis
+En aquestes sessions en calen dos i només n'hi ha un de posat: són els forats del quadrant.
+
+| Curs | Mena | En calen |
+|---|---|---|
+| F09 | Piscina | 2 |
+| F09 | Mar | 2 |
+| F06 | Piscina | 2 |
+
+Quan pot cadascú, dit des de «La meva disponibilitat». «Cada setmana» repeteix aquell dia.
+
+| Instructor | Pot | Del | Fins al | Cada setmana | Hores |
+|---|---|---|---|---|---|
+| Sergi Mas Oliver | Sí | ds +1 | — | Sí | 08:00-14:00 |
+| Sergi Mas Oliver | No | ds +6 | dg +6 | No | — |
+| Núria Coll Bru | Sí | dt +1 | — | Sí | 18:00-22:00 |
+| Núria Coll Bru | Sí | dj +1 | — | Sí | 18:00-22:00 |
+| Núria Coll Bru | Sí | ds +1 | — | Sí | 08:00-15:00 |
+| David Rius Pons | Sí | dg +1 | — | Sí | 08:00-15:00 |
+| David Rius Pons | No | D+2 | D+12 | No | — |
+
+Un canvi fet des de «Qui falta avui?»: qui hi havia, qui la dona i quan es va canviar.
+
+| Curs | Dia | Hi havia | La dona | Canviat el |
+|---|---|---|---|---|
+| C12 | 10/12/2026 | Sergi Mas Oliver | David Rius Pons | 08/12/2026 |
 
 ## 10. Sortides, medi ambient, xerrades i trobades fetes
 Regles per a totes:
-- **Inscripció:** el primer de la llista s'inscriu 21 dies abans, i cada un dels següents, un dia més tard. Les de S01 i les que caurien abans de l'1/09/2025, l'1/09/2025. Paguen el mateix dia, amb el mètode que hi ha al costat del número (T = targeta, B = Bizum, F = transferència, M = manual (efectiu), D = domiciliació). Gratuïtes: sense mètode.
+- **Inscripció:** el primer de la llista s'inscriu 21 dies abans, i cada un dels següents, un dia més tard. Les que caurien abans de l'1/09/2024, l'1/09/2024; un soci nou, l'endemà de l'alta. Paguen el mateix dia, amb el mètode que hi ha al costat del número (T = targeta, B = Bizum, F = transferència, M = manual (efectiu), D = domiciliació). Gratuïtes: sense mètode.
 - **Publicada** 25 dies abans; inscripcions tancades 2 dies abans; feta el mateix dia al vespre; tancada 10 dies després.
 - Les sortides amb nivell demanen llicència vigent. Les que no diuen «oberta a no socis» són només per a socis.
 - Descripció pública: 2 o 3 frases amb el lloc, el projecte i «Cal portar càmera; si no en tens, te la deixem» a les de medi ambient.
@@ -476,7 +708,7 @@ Regles per a totes:
 | S37 | dg 12/01/2025 | 09:00 | Cens a la Llosa de Palamós | Medi ambient | Cens de biodiversitat | MINKA | Llosa de Palamós | Anemone Diving Center (Palamós) | B1E | 10 | 36,00 € | No | Tancada | I |
 | X08 | dj 16/01/2025 | 19:00 | Xerrada: com fotografiar espècies per a la ciència | Xerrada | — | — | Seu del club | Seu del club, Moll de la Vela 1 | — | 40 | Gratuïta | Oberta | Tancada | I |
 | S64 | dg 26/01/2025 | 09:00 | Immersió a la Llosa de Palamós | Immersió | — | — | Llosa de Palamós | Anemone Diving Center (Palamós) | B1E | 10 | 36,00 € | No | Cancel·lada | I |
-| R02 | dt 28/01/2025 | 19:00 | Assemblea general ordinària 2025 | Reunió | — | — | Seu del club | Seu del club, Moll de la Vela 1 | — | 80 | Gratuïta | No | Tancada | I |
+| R02 | dt 28/01/2025 | 19:00 | Assemblea general ordinària 2025 | Assemblea | — | — | Seu del club | Seu del club, Moll de la Vela 1 | — | 80 | Gratuïta | No | Tancada | I |
 | S38 | dg 09/02/2025 | 08:15 | Cens al Boreas | Medi ambient | Cens de biodiversitat | MINKA | Boreas | Anemone Diving Center (Palamós) | B2E | 8 | 36,00 € | No | Tancada | I |
 | X09 | dj 20/02/2025 | 19:00 | Documental i debat: el mar que no veiem | Xerrada | — | — | Casa del Mar | Carrer Albareda 1-13, Barcelona | — | 80 | Gratuïta | Oberta | Tancada | I |
 | S65 | dg 23/02/2025 | 09:00 | Immersió a la Cova del Dofí | Immersió | — | — | Cova del Dofí | Varadero Dive, Pl. de Pau Casals 10, Sant Feliu de Guíxols | B1E | 10 | 38,00 € | No | Tancada | I |
@@ -521,7 +753,7 @@ Regles per a totes:
 | T01 | dg 14/12/2025 | 14:00 | Dinar de Nadal 2025 | Trobada | — | — | Barcelona | Restaurant (lloc de prova) | — | 60 | 35,00 € | No | Tancada | I |
 | S75 | dg 18/01/2026 | 09:00 | Immersió a la Cova del Dofí | Immersió | — | — | Cova del Dofí | Varadero Dive, Pl. de Pau Casals 10, Sant Feliu de Guíxols | B1E | 10 | 40,00 € | No | Tancada | I |
 | X02 | dl 26/01/2026 | 18:30 | La volta al món de Magallanes – J. S. Elcano | Xerrada | — | — | Casa del Mar | Carrer Albareda 1-13, Barcelona | — | 80 | Gratuïta | Oberta | Tancada | R |
-| R05 | dc 28/01/2026 | 19:00 | Assemblea general ordinària 2026 | Reunió | — | — | Seu del club | Seu del club, Moll de la Vela 1 | — | 80 | Gratuïta | No | Tancada | I |
+| R05 | dc 28/01/2026 | 19:00 | Assemblea general ordinària 2026 | Assemblea | — | — | Seu del club | Seu del club, Moll de la Vela 1 | — | 80 | Gratuïta | No | Tancada | I |
 | X03 | dg 01/02/2026 | 09:30 | Parlem del Mar Roig! | Xerrada | — | — | Seu del club | Moll de la Vela 1, Sant Adrià de Besòs | — | 40 | Gratuïta | Oberta | Tancada | R |
 | S05 | dg 08/02/2026 | 08:00 | Cens a la Llosa de Palamós | Medi ambient | Cens de biodiversitat | MINKA | Llosa de Palamós | Anemone Diving Center (Palamós) | B1E | 10 | 38,00 € | No | Tancada | R |
 | J01 | dv 13/03/2026 | 10:00 | Estand a la Mediterranean Diving Show | Jornada oberta | — | — | Fira de Cornellà | Estand 32, Fira de Cornellà | — | 30 | Gratuïta | Oberta | Tancada | R |
@@ -550,7 +782,7 @@ Regles per a totes:
 | R06 | dj 10/09/2026 | 19:00 | Reunió de planificació de la temporada 2026-2027 | Reunió | — | — | Seu del club | Seu del club, Moll de la Vela 1 | — | 20 | Gratuïta | No | Tancada | I |
 | S23 | dj 24/09/2026 | 09:00 | Immersió a la Cova del Dofí | Immersió | — | — | Cova del Dofí | Sant Feliu de Guíxols | B1E | 10 | 40,00 € | No | Tancada | R |
 | S24 | dg 27/09/2026 | 08:15 | Seguiment SEBIOSUB als Ullastres | Medi ambient | Seguiment científic | SEBIOSUB | Ullastres | Anemone Diving Center (Palamós) | B1E | 7 | 38,00 € | No | Tancada | I |
-| J02 | dl 28/09/2026 | 10:00 | Jornada de busseig inclusiu | Jornada oberta | — | — | Piscina de Sant Adrià | Piscina de Sant Adrià | — | 20 | Gratuïta | No | Tancada | R |
+| J02 | dl 28/09/2026 | 10:00 | Jornada de busseig inclusiu | Jornada amb entitats | — | — | Piscina de Sant Adrià | Piscina de Sant Adrià | — | 20 | Gratuïta | No | Tancada | R |
 | S25 | dg 11/10/2026 | 08:15 | Seguiment SEBIOSUB a les Illes Formigues | Medi ambient | Seguiment científic | SEBIOSUB | Illes Formigues | Anemone Diving Center (Palamós) | B1E | 7 | 38,00 € | No | Tancada | I |
 | S59 | dg 18/10/2026 | 09:30 | Neteja de fons a la platja del Fòrum | Medi ambient | Neteja | Litoral net | Platja del Fòrum | Seu del club, Moll de la Vela 1 | B1E | 16 | Gratuïta | No | Tancada | I |
 | S26 | dg 25/10/2026 | 09:00 | Plantada i seguiment de posidònia | Medi ambient | Restauració | Acció Posidònia | Palamós | Anemone Diving Center (Palamós) | B1E | 8 | Gratuïta | No | Tancada | I |
@@ -720,6 +952,7 @@ Regles per a totes:
 | S26 | 0,00 kg | Anèmona, Cranc ermità, Donzella, Fadrí, Nudibranqui flabel·lina, Medusa ou ferrat, Castanyola, Pop, Serrà, Sípia | Revisió dels feixos marcats a la primavera. |
 | S27 | 0,70 kg | Reig, Gorgònia vermella, Estrella vermella, Gorgònia blanca, Nacra, Corall vermell, Morena, Llagosta, Escórpora, Eriçó negre, Serrà, Castanyola, Nudibranqui vaqueta suïssa | Amb la FECDAS i Blaumar. |
 | S28 | 0,20 kg | Morena, Llagosta, Serrà, Escórpora, Congre, Esponja groga, Corall vermell, Variada, Nudibranqui vaqueta suïssa, Mero | Cal portar càmera. |
+| S60 | 0,00 kg | Congre, Gorgònia blanca, Llagosta, Sard, Serrà, Nudibranqui flabel·lina, Pop | Aigua a 14 graus, poca llum. Encara falta passar llista. |
 
 ### 10.4 Cartells i imatges
 Tots són a `static/img/web/cris1954/`, amb permís (decisió 107). Les activitats que no surten aquí van sense cartell.
@@ -807,36 +1040,278 @@ Dades pròpies de cada activitat de medi ambient. La suma dels cinc residus és 
 | S26 | Sud | 7 | 12 | 101 | Anèmona 18, Cranc ermità 21, Donzella 11, Fadrí 1, Nudibranqui flabel·lina 13, Medusa ou ferrat 12, Castanyola 20, Pop 1, Serrà 1, Sípia 3 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 9 |
 | S27 | Est | 7 | 18 | 135 | Reig 9, Gorgònia vermella 5, Estrella vermella 14, Gorgònia blanca 13, Nacra 20, Corall vermell 16, Morena 9, Llagosta 12, Escórpora 7, Eriçó negre 2, Serrà 12, Castanyola 4, Nudibranqui vaqueta suïssa 12 | 0,49 | 0,00 | 0,07 | 0,14 | 0,00 | 18 |
 | S28 | Nord | 17 | 28 | 108 | Morena 23, Llagosta 13, Serrà 11, Escórpora 13, Congre 4, Esponja groga 14, Corall vermell 3, Variada 12, Nudibranqui vaqueta suïssa 11, Mero 4 | 0,14 | 0,00 | 0,02 | 0,04 | 0,00 | 14 |
+| S60 | Centre | 13 | 22 | 41 | Congre 3, Gorgònia blanca 9, Llagosta 2, Sard 11, Serrà 8, Nudibranqui flabel·lina 5, Pop 3 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 14 |
+
+Altres dades pròpies, només d'unes quantes activitats.
+
+| Codi | Camp | Valor |
+|---|---|---|
+| S05 | Codi de la campanya | MINKA-2026-02 |
+| S05 | Com s'ha comptat | Transsecte; Fotografia |
+| S05 | Pujat al portal | Sí |
+| S05 | Dia que s'ha pujat | 10/02/2026 |
+| S07 | Codi de la campanya | MINKA-2026-03 |
+| S07 | Com s'ha comptat | Transsecte; Fotografia |
+| S07 | Pujat al portal | Sí |
+| S07 | Dia que s'ha pujat | 02/04/2026 |
+| S10 | Codi de la campanya | MINKA-2026-04 |
+| S10 | Com s'ha comptat | Fotografia; Cens lliure |
+| S10 | Pujat al portal | Sí |
+| S10 | Dia que s'ha pujat | 22/04/2026 |
+| S18 | Cost del material gastat | 24,60 € |
+| S57 | Cost del material gastat | 18,90 € |
+| S59 | Cost del material gastat | 31,25 € |
+| S31 | Cost del material gastat | 15,00 € |
+| S25 | Com s'ha comptat | Quadrat; Fotografia |
+| S25 | Codi de la campanya | SEBIOSUB-F2 |
+| S24 | Com s'ha comptat | Quadrat; Fotografia |
+| S24 | Codi de la campanya | SEBIOSUB-F1 |
+| S28 | Pujat al portal | No |
+| S28 | Com s'ha comptat | Fotografia |
+| X02 | Idioma | Castellà |
+| X02 | S'hi arriba sense escales | Sí |
+| X13 | Idioma | Català |
+| X13 | S'hi arriba sense escales | Sí |
+| X05 | Idioma | Castellà |
+| F04 | Idioma | Català |
+| F04 | S'hi arriba sense escales | Sí |
+| F18 | Idioma | Català |
+| T02 | S'hi arriba sense escales | Sí |
+| T02 | Dia límit per avisar el restaurant | 09/12/2026 |
+| J03 | S'hi arriba sense escales | No |
+| S11 | On s'aparca | Al port, zona blava; el cap de setmana és gratuït |
+| S12 | On s'aparca | Al port, zona blava; el cap de setmana és gratuït |
+| F02 | On s'aparca | Al port, zona blava; el cap de setmana és gratuït |
+| S16 | On s'aparca | Al passeig, davant del centre de busseig |
+
+### 10.7 Activitats fetes a mitges
+Estan «Fetes» i encara no tancades. A cada una li falta una cosa diferent, perquè hi hagi feina.
+
+| Codi | Què hi falta | Qui ho fa |
+|---|---|---|
+| S29 | Els resultats ambientals, i dues peces de material sense tornar | cursos-demo i material-demo |
+| S60 | Passar llista: 103, 70 i 158 són sense marcar | cursos-demo |
+| X13 | El resum, les fotos i les hores de voluntariat | cursos-demo |
+| C09 | Programar el reforç de la 142, enviar a la federació la titulació del 141 i acabar la tramitació de les altres | cursos-demo i secretaria-demo |
+| T02 | La factura del restaurant | tresorer-demo |
+
+### 10.8 Dades pròpies
+Camps que el club s'ha creat des de l'app. Els valors són a la taula 10.6, amb el mateix nom de columna.
+
+| Camp | Tipus de dada | Unitat | Opcions | On surt | Tipus d'activitat | Obligatori | Ajuda |
+|---|---|---|---|---|---|---|---|
+| Zona | Una opció | — | Nord; Sud; Est; Oest; Centre | Resultats | Medi ambient | No | La part del lloc on s'ha treballat |
+| Fondària mitjana | Nombre | m | — | Resultats | Medi ambient | No | — |
+| Fondària màxima | Nombre | m | — | Resultats | Medi ambient | No | — |
+| Exemplars comptats | Nombre | — | — | Resultats | Medi ambient | No | La suma de totes les espècies |
+| Exemplars per espècie | Text llarg | — | — | Resultats | Medi ambient | No | Espècie i nombre, separats per comes |
+| Plàstic | Nombre | kg | — | Resultats | Medi ambient | No | — |
+| Metall | Nombre | kg | — | Resultats | Medi ambient | No | — |
+| Vidre | Nombre | kg | — | Resultats | Medi ambient | No | — |
+| Xarxes i cordes | Nombre | kg | — | Resultats | Medi ambient | No | — |
+| Altres residus | Nombre | kg | — | Resultats | Medi ambient | No | — |
+| Hores de voluntariat | Nombre | h | — | Resultats | Medi ambient | Sí | De totes les persones, sense noms |
+| Codi de la campanya | Text curt | — | — | Resultats | Medi ambient | No | El que fa servir el projecte |
+| Com s'ha comptat | Diverses opcions | — | Transsecte; Quadrat; Fotografia; Cens lliure | Resultats | Medi ambient | No | — |
+| Pujat al portal | Sí o no | — | — | Resultats | Medi ambient | No | Si les observacions ja són al portal de ciència ciutadana |
+| Dia que s'ha pujat | Data | — | — | Resultats | Medi ambient | No | — |
+| Cost del material gastat | Import | — | — | Resultats | Medi ambient | No | Bosses, guants i etiquetes |
+| Idioma | Una opció | — | Català; Castellà; Anglès | Fitxa | Xerrada | No | — |
+| S'hi arriba sense escales | Sí o no | — | — | Fitxa | Xerrada; Trobada; Jornada oberta | No | — |
+| On s'aparca | Text curt | — | — | Fitxa | Immersió; Sèniors | No | — |
+| Dia límit per avisar el restaurant | Data | — | — | Fitxa | Trobada | No | — |
+
+### 10.9 Programa del dia sencer
+La resta d'activitats només en tenen l'hora de trobada.
+
+| Codi | De | A | Què | Qui |
+|---|---|---|---|---|
+| J03 | 10:30 | 11:00 | Benvinguda i repartiment de material | Recepció |
+| J03 | 11:00 | 12:30 | Primer tast a la piscina | Instructors del club |
+| J03 | 12:30 | 13:00 | Preguntes i com fer-se soci | Secretaria |
+| J01 | 10:00 | 14:00 | Atenció a l'estand, torn del matí | Junta |
+| J01 | 16:00 | 20:00 | Atenció a l'estand, torn de la tarda | Voluntaris |
+| S17 | 09:30 | 10:15 | Trobada, permisos i repartiment de zones | Medi ambient |
+| S17 | 10:15 | 12:30 | Primera immersió i cens | Caps de grup |
+| S17 | 12:30 | 14:00 | Dinar i còpia de les fotografies | — |
+| S17 | 14:30 | 16:30 | Segona immersió | Caps de grup |
+| S17 | 16:30 | 17:30 | Identificació d'espècies | Medi ambient |
+| F12 | 09:00 | 09:30 | Benvinguda a la seu | Recepció |
+| F12 | 09:30 | 11:00 | Com funciona el club: cursos, sortides i material | Junta |
+| F12 | 11:00 | 11:30 | Esmorzar | — |
+| F12 | 11:30 | 13:00 | Taller d'identificació d'espècies | Medi ambient |
+| F25 | 21:00 | 23:30 | Sopar | — |
+| F25 | 23:30 | — | Sorteig de l'any | Junta |
+
+### 10.10 Casos de les inscripcions
+A més dels inscrits de les taules 10.2 i 11: el que els passa després. «T» i «M», el mètode de pagament; sense mètode, queda per pagar.
+
+| Codi | Qui | Dia | Hora | Què passa | Detall |
+|---|---|---|---|---|---|
+| S37 | 120 | 10/01/2025 | 19:00 | S'accepta el que li falta | Ens ha ensenyat el comprovant de la llicència d'enguany |
+| S37 | 91 | 10/01/2025 | 19:05 | S'accepta el que li falta | Renova amb un altre club i ja l'ha pagada |
+| S59 | 165 | 16/10/2026 | 19:00 | S'accepta el que li falta | La llicència és a la federació: ens ha ensenyat el número provisional |
+| F01 | 115 | D−1 | 19:30 | S'accepta el que li falta | Renova la llicència aquesta setmana, abans de sortir |
+| S58 | 110 | 28/06/2026 | 10:00 | S'inscriu | — |
+| S58 | — | 10/07/2026 | 09:00 | Passen els terminis | La del 110 caduca sense pagar |
+| S28 | 130 | 27/10/2026 | 10:00 | S'inscriu | T |
+| S28 | 130 | 06/11/2026 | 10:00 | El club l'esborra | Ha trucat a secretaria: aquell cap de setmana treballa |
+| S28 | 130 | 09/11/2026 | 10:00 | Devolució feta | Ha avisat amb més d'una setmana |
+| X13 | 130 | 08/11/2026 | 21:00 | Guarda l'activitat | — |
+| F15 | 129 | D−9 | 18:00 | S'inscriu | T |
+| F15 | 134 | D−4 | 20:00 | S'inscriu | — |
+| F15 | 117 | D−4 | 20:10 | S'inscriu | — |
+| F15 | 129 | D−3 | 20:00 | Demana la baixa | Em canvien el torn de la feina i no hi podré anar |
+| F15 | 129 | D−3 | 20:30 | Se li accepta la baixa | D'acord: hi ha gent esperant i encara hi som a temps |
+| F15 | 134 | D−3 | 21:00 | No vol la plaça | — |
+| F15 | 129 | D−2 | 10:00 | Devolució feta | La plaça l'ha agafat algú de la llista d'espera |
+| F15 | — | D−1 | 21:30 | Passen els terminis | El 117 no ha contestat en 48 hores |
+| F15 | 150 | D−1 | 22:00 | Accepta la plaça | T |
+| F02 | 152 | D−1 | 10:00 | Puja a la llista | 2: Comparteix cotxe amb dues persones que ja hi van |
+| F02 | 120 | D−1 | 12:00 | Demana la baixa | Aquell diumenge és l'aniversari de la meva filla |
+| F02 | 120 | D−1 | 12:30 | Se li accepta la baixa | Cap problema: passem la plaça al primer de la llista |
+| F01 | 127 | D−8 | 20:00 | S'inscriu | T |
+| F01 | 127 | D−3 | 09:00 | Demana la baixa | Me'n vaig fora aquell cap de setmana |
+| F01 | 127 | D−3 | 12:00 | Se li accepta la baixa | D'acord, et traiem de la llista |
+| F01 | 127 | D−2 | 10:00 | Devolució no feta | El centre ja ha cobrat la plaça del vaixell i no s'ha pogut omplir |
+| F03 | 119 | D−2 | 20:00 | Demana la baixa | M'ha sortit un altre pla |
+| F03 | 119 | D−1 | 13:00 | No se li accepta la baixa | El centre ja té la llista tancada. Si trobes qui hi vagi en lloc teu, ho canviem |
+| C12 | 125 | D−1 | 20:30 | Demana la baixa | A partir del gener treballo els dissabtes i no podré fer les sessions de mar |
+| F21 | 151 | D−6 | 19:30 | S'inscriu | — |
+| F21 | 151 | D−5 | 09:30 | S'esborra | Ja el faré a la tardor |
+| F12 | 160 | D−7 | 18:00 | S'inscriu sense autorització | — |
+| F12 | 163 | D−6 | 18:00 | S'inscriu sense autorització | — |
+| F12 | 163 | D−4 | 18:00 | Arriba l'autorització | — |
+| F12 | 164 | D−6 | 18:10 | S'inscriu sense autorització | — |
+| F12 | 164 | D−4 | 18:10 | Arriba l'autorització | — |
+| F12 | 164 | D−3 | 18:00 | Es desfà l'autorització | El pare ha avisat que aquell dia no l'hi podran portar; potser hi va amb l'avi |
+| F20 | 124 | D−8 | 21:00 | Guarda l'activitat | — |
+| F16 | 130 | D−7 | 21:00 | Guarda l'activitat | — |
+| F25 | 130 | D−7 | 21:02 | Guarda l'activitat | — |
+| F08 | 130 | D−7 | 21:04 | Guarda l'activitat | — |
+| F05 | 116 | D−5 | 22:00 | Guarda l'activitat | — |
+
+### 10.11 No socis que s'inscriuen al taulell
+Persones noves, sense fitxa ni compte: al web cal tenir-ne. Els menors de 14 anys, amb les dades del representant. Telèfon `+34 600 000 3xx`; correu `nom.cognom@example.org`.
+
+| Codi | Nom i cognoms | Naixement | Telèfon | Dia | Paga | Representant |
+|---|---|---|---|---|---|---|
+| F04 | Cesc Borrell Nadal | 07/03/1971 | 301 | D−6 | — | — |
+| F13 | Lia Torrents Bosc | 19/10/1996 | 302 | D−5 | — | — |
+| F06 | Judith Amat Roure | 25/01/1990 | 303 | D−2 | — | — |
+| F06 | Bruna Ferrer Amat | 14/05/2015 | — | D−4 | M | Judith Amat Roure, 303 |
+| F12 | Èric Solé Puig | 02/09/2014 | — | D−3 | — | Marta Puig Sanz, 304 |
+
+### 10.12 Missatges als inscrits
+| Codi | Dia | Hora | Assumpte | Text |
+|---|---|---|---|---|
+| S17 | 10/06/2026 | 18:00 | Dissabte, a les 9.30 al port de Cadaqués | Porteu esmorzar i dinar. El cotxe es deixa a l'aparcament de l'entrada del poble: des d'allà són deu minuts a peu. |
+| S28 | 13/11/2026 | 18:00 | Canvi d'hora del vaixell | Sortim a les 8.15 i no a les 8.00. El punt de trobada és el mateix. |
+| T02 | 11/12/2026 | 12:00 | Últims detalls del dinar | Si hi ha res que no mengeu, digueu-nos-ho avui. |
+| F13 | D−1 | 18:00 | Què cal portar a la neteja | Guants, aigua i calçat tancat. Les bosses i les pinces, les posa el club. |
+
+### 10.13 Comentaris d'«Impacte ambiental»
+| Codi | Dia | Hora | Qui | Comentari | Fitxers | Retirat |
+|---|---|---|---|---|---|---|
+| S05 | 08/02/2026 | 21:00 | cursos-demo | Ja tinc les fotos de tothom. Demà començo a identificar-les. | full-recompte-especies | — |
+| S05 | 09/02/2026 | 19:20 | admin-demo | Hi ha dues fotos repetides de la gorgònia del segon grup: compta-la un sol cop. | — | — |
+| S05 | 10/02/2026 | 20:10 | cursos-demo | Fet. Tot pujat a MINKA. | dades-cens | — |
+| S10 | 20/04/2026 | 19:00 | cursos-demo | Comparat amb el febrer, hem vist més castanyoles i menys eriçons. Ho tornem a mirar al maig. | castanyola | — |
+| S15 | 25/05/2026 | 19:00 | cursos-demo | Tercera vegada a la Llosa aquest any: ja podem començar la comparació de la temporada. | — | — |
+| S18 | 27/06/2026 | 20:30 | cursos-demo | L'Ajuntament ha recollit les bosses a les 13.00. El pes és el de la seva bàscula. | residus-balanca; full-recompte-residus | — |
+| S18 | 28/06/2026 | 10:00 | cursos-demo | Falta sumar-hi les burilles. | — | 28/06/2026: Ja hi eren sumades |
+| S26 | 26/10/2026 | 18:00 | cursos-demo | De les 40 mates plantades al 2024, en queden 31 de vives. Cal tornar-hi a la primavera. | palamos-plantada-posidonia; informe-posidonia | — |
+| S28 | 16/11/2026 | 19:00 | cursos-demo | Falta pujar les fotos del segon grup al portal. | — | — |
+| S28 | 18/11/2026 | 20:00 | admin-demo | Les tinc jo, les passo aquest cap de setmana. | — | — |
+
+### 10.14 Documents de recerca i adjunts
+Fitxers de la taula 18. Sense activitat, són del departament; amb activitat, són adjunts d'abans d'aquella sortida.
+
+| Document | Títol | Projecte | Activitat | Dia | Retirat |
+|---|---|---|---|---|---|
+| protocol-mostreig | Protocol de mostreig en transsecte | — | — | 12/09/2024 | — |
+| protocol-neteja | Protocol d'una neteja de fons | Litoral net | — | 20/09/2024 | — |
+| informe-cens-ullastres | Informe del cens als Ullastres, tardor de 2025 | MINKA | — | 03/11/2025 | — |
+| informe-posidonia | Seguiment de la posidònia plantada | Acció Posidònia | — | 15/12/2025 | — |
+| informe-gorgonies-boreas | Seguiment de les gorgònies del Boreas | MINKA | — | 02/06/2026 | — |
+| informe-sebiosub | Resum de camp SEBIOSUB, Illes Formigues | SEBIOSUB | — | 20/10/2026 | — |
+| informe-cens-ullastres | Informe del cens del 19 d'octubre | — | S02 | 27/10/2025 | — |
+| protocol-neteja | Com ens repartim les zones | — | S18 | 20/06/2026 | — |
+| informe-cens-ullastres | Informe del cens del 15 de novembre | — | S28 | 17/11/2026 | 18/11/2026: És l'informe de l'any passat |
+
+### 10.15 Fotos de les sortides de medi ambient
+Imatges de la taula 17, amb el seu peu. «Web» diu si es pot publicar.
+
+| Codi | Imatge | Autor | Hi surt gent | Web | Retirada |
+|---|---|---|---|---|---|
+| S31 | residus-pneumatic | 108 | No | Sí | — |
+| S34 | formigues-canal | 73 | No | Sí | — |
+| S33 | palamos-plantada-posidonia | 101 | No | Sí | — |
+| S36 | blanes-posidonia | 109 | No | Sí | — |
+| S37 | llosa-palamos-replans | 109 | No | Sí | — |
+| S38 | boreas-proa | 73 | No | Sí | — |
+| S02 | ullastres-cim | 115 | No | Sí | — |
+| S05 | llosa-palamos-vida | 109 | No | Sí | — |
+| S05 | gorgonia-vermella | 115 | No | Sí | — |
+| S07 | mero | 111 | No | Sí | — |
+| S08 | boreas-pont | 108 | No | Sí | — |
+| S09 | platja-aro-transsecte | 109 | Amb consentiment | Sí | — |
+| S10 | llosa-palamos-peix-lluna | 129 | No | Sí | — |
+| S13 | blanes-pop | 115 | No | Sí | — |
+| S14 | boreas-interior | 111 | Sense consentiment | No | — |
+| S15 | castanyola | 138 | No | Sí | — |
+| S17 | cadaques-nacres | 108 | No | Sí | — |
+| S18 | sant-adria-platja | 109 | No | Sí | — |
+| S18 | residus-ampolles | 109 | No | Sí | — |
+| S19 | platja-aro-roques | 111 | No | No | — |
+| S21 | ullastres-paret-gorgonies | 115 | No | Sí | — |
+| S25 | formigues-dues-aigues | 138 | No | Sí | — |
+| S26 | posidonia | 109 | No | Sí | — |
+| S57 | forum-platja | 109 | No | Sí | — |
+| S59 | forum-fons | 109 | No | Sí | — |
+| S28 | ullastres-fons-gorgonies | 111 | No | Sí | — |
+| S28 | congre | 111 | No | No | 20/11/2026: És d'una altra sortida |
+
+### 10.16 Fotos dels carnets de titulació
+Carnets de prova, amb «MOSTRA» a sobre, pujats pel titular a partir del 15/12/2026, el dia que s'encén l'interruptor.
+
+| Núm. | Dia | Anvers | Revers |
+|---|---|---|---|
+| 147 | 15/12/2026 | carnet-pons-davant | carnet-pons-darrere |
+| 156 | 15/12/2026 | carnet-farran-davant | carnet-farran-darrere |
+| 170 | 16/12/2026 | carnet-carbonell-davant | carnet-carbonell-darrere |
+| 148 | 18/12/2026 | carnet-jimenez-davant | — |
 
 ## 11. Activitats futures
-Dates relatives a D (el dia de la càrrega): «dg +2» vol dir el segon diumenge després de D. Tot inventat. S'inscriuen entre D−10 i D−1.
+«Com» és l'activitat feta de què copia el lloc, el punt de trobada, les sessions i l'instructor, si no se'n diu un altre; «duplicada», que es va fer amb «Duplica» i després se'n va posar el preu d'ara. Dates relatives a D (el dia de la càrrega): «dg +2» vol dir el segon diumenge després de D. Tot inventat. S'inscriuen entre D−10 i D−1.
 
-| Codi | Quan | Títol | Tipus | Nivell | Places | Preu | Estat | Inscrits |
-|---|---|---|---|---|---|---|---|---|
-| F01 | dg +2, 08:15 | Cens a la Llosa de Palamós | Medi ambient, cens, MINKA | B1E | 10 | 38,00 € | Oberta, amb lloc | 115 T, 130 T, 132 T, 150 T; 116 pendent de pagar |
-| F02 | dg +3, 08:15 | Immersió als Ullastres | Immersió | B1E | 6 | 38,00 € | Plena | 107 T, 111 T, 115 T, 120 T, 125 T, 138 T; espera: 124, 135, 152 |
-| F03 | ds +3, 10:30 | Immersió al Boreas | Medi ambient, cens, MINKA | B2E | 8 | 38,00 € | Inscripcions tancades | 105 T, 108 T, 116 B, 119 T, 124 B |
-| F04 | dj +4, 19:00 | Xerrada: història del busseig a Barcelona | Xerrada, a la seu, oberta a no socis | — | 40 | Gratuïta | Oberta | 103, 113, 114, 136, G06, G11 |
-| F05 | ds +5, 10:00 | Neteja de fons a la platja del Fòrum | Medi ambient, neteja, Litoral net | B1E | 16 | Gratuïta | Oberta | 107, 124, 132, 142 |
-| F06 | ds +6, 10:00 | Batejos a la piscina | Especialitat BATEIG, oberta a no socis | — | 6 | 100,00 € | Oberta | G09 T; 136 pendent de pagar |
-| F07 | dg +7, 09:00 | Sortida de sèniors | Sèniors, Cova del Dofí | B1E | 8 | 40,00 € | Esborrany | — |
-| F08 | dg +4, 08:15 | Immersió a les Illes Formigues | Immersió | B1E | 10 | 38,00 € | Cancel·lada a D−1: «El centre no té vaixell aquell dia» | 126 T, 127 B, 137 T; devolució **pendent que la decideixi el tresorer** |
-| F09 | dt +4 fins a 9 setmanes després | Curs de bussejador 1 estrella · hivern 2027 | Curs B1E: 10 teòriques (dt i dj, 19:00-21:00), 5 de piscina (ds, 10:00-12:00), 4 de mar | — | 8 | 400,00 € | Oberta | 155 T, G09 T, Òscar Vilanova (157) pendent de pagar |
-| F10 | dc +7 i +8, 19:00 | Busseig amb nitrox | Especialitat NITROX | B1E | 10 | 130,00 € | Esborrany | — |
-| F11 | dv +5, 20:00 | Busseig nocturn | Especialitat NOCT | B1E | 6 | 90,00 € | Oberta | 130 T, 132 T |
-| F12 | ds +8, 09:00 | Jornada oberta: vine a conèixer el club | Jornada oberta, a la seu, oberta a no socis | — | 50 | Gratuïta | Oberta | 101, 109, 111, G01, G02, G03, G10 |
-| F13 | D+3, 09:30 | Neteja d'hivern a la platja de Sant Adrià | Medi ambient, neteja, Litoral net, oberta a no socis | — | 30 | Gratuïta | Oberta; les inscripcions es tanquen a D+1 | 66, 73, 97, 162, 167, G05, G09, G18 |
-| F14 | D+10, 19:00 | Reunió de la comissió de medi ambient | Reunió, a la seu | — | 20 | Gratuïta | Oberta | 101, 103, 109, 111, 67 |
-| F15 | dg +5, 09:30 | Cens a Blanes | Medi ambient, cens, MINKA | B1E | 8 | 38,00 € | Plena | 67 T, 73 T, 80 B, 84 T, 105 T, 132 T, 138 T, 150 T; espera: 97, 170 |
-| F16 | dg +8, 09:30 | Cens a Cadaqués | Medi ambient, cens, MINKA | B1E | 12 | 40,00 € | Oberta | 98 T, 115 T, 148 T |
-| F17 | ds +9, 09:00 | Seguiment de la posidònia | Medi ambient, restauració, Acció Posidònia | B1E | 8 | Gratuïta | Oberta | 98, 108, 135, 142 |
-| F18 | dj +6, 19:00 | Xerrada: el Besòs i el mar | Xerrada, a la seu, oberta a no socis | — | 40 | Gratuïta | Oberta | 69, 79, 87, 166, 172, G20, G21, G25 |
-| F19 | dg +9, 09:00 | Sortida de sèniors a la Llosa de Palamós | Sèniors | B1E | 8 | 38,00 € | Esborrany | — |
-| F20 | dg +10, 08:15 | Immersió als Ullastres, primavera | Immersió | B1E | 12 | 38,00 € | Oberta, amb pocs inscrits | 76 B |
-| F21 | ds +11, 10:00 | Suport vital bàsic · primavera 2027 | Especialitat SVB | — | 12 | 75,00 € | Oberta | 162 T, 167 B; 172 pendent de pagar |
-| F22 | dg +11, 08:15 | Cens a les Illes Formigues | Medi ambient, cens, MINKA | B1E | 10 | 38,00 € | Oberta | 80 B, 84 T |
-| F23 | ds +10, 10:00 | Administració d'oxigen · primavera 2027 | Especialitat O2 | — | 12 | 75,00 € | Esborrany | — |
-| F24 | dg +12, 08:15 | Fons sense xarxes: prova pilot al Boreas | Medi ambient, neteja, Fons sense xarxes | B2E | 8 | Gratuïta | Esborrany | — |
-| F25 | dv +9, 21:00 | Sopar de primavera | Trobada | — | 60 | 30,00 € | Oberta | 71 T, 87 T, 103 B, 166 F |
+| Codi | Quan | Títol | Tipus | Nivell | Places | Preu | Estat | Inscrits | Com |
+|---|---|---|---|---|---|---|---|---|---|
+| F01 | dg +2, 08:15 | Cens a la Llosa de Palamós | Medi ambient, cens, MINKA | B1E | 10 | 38,00 € | Oberta, amb lloc | 115 T, 130 T, 132 T, 150 T; 116 pendent de pagar | S29 |
+| F02 | dg +3, 08:15 | Immersió als Ullastres | Immersió | B1E | 6 | 38,00 € | Plena | 107 T, 111 T, 115 T, 120 T, 125 T, 138 T; espera: 124, 135, 152 | S01 |
+| F03 | ds +3, 10:30 | Immersió al Boreas | Medi ambient, cens, MINKA | B2E | 8 | 38,00 € | Inscripcions tancades | 105 T, 108 T, 116 B, 119 T, 124 B | S08 |
+| F04 | dj +4, 19:00 | Xerrada: història del busseig a Barcelona | Xerrada, a la seu, oberta a no socis | — | 40 | Gratuïta | Oberta | 103, 113, 114, 136, G06, G11 | X13 |
+| F05 | ds +5, 10:00 | Neteja de fons a la platja del Fòrum | Medi ambient, neteja, Litoral net | B1E | 16 | Gratuïta | Oberta | 107, 124, 132, 142 | S04 |
+| F06 | ds +6, 10:00 | Batejos a la piscina | Especialitat BATEIG, oberta a no socis | — | 6 | 100,00 € | Oberta | G09 T; 136 pendent de pagar | C28 |
+| F07 | dg +7, 09:00 | Sortida de sèniors | Sèniors, Cova del Dofí | B1E | 8 | 40,00 € | Esborrany | — | S16 |
+| F08 | dg +4, 08:15 | Immersió a les Illes Formigues | Immersió | B1E | 10 | 38,00 € | Cancel·lada a D−1: «El centre no té vaixell aquell dia» | 126 T, 127 B, 137 T; devolució **pendent que la decideixi el tresorer** | S12 |
+| F09 | dt +4 fins a 7 setmanes després | Curs de bussejador 1 estrella · hivern 2027 | Curs B1E: 10 teòriques (dt i dj, 19:00-21:00), 5 de piscina (ds, 10:00-12:00), 4 de mar | — | 8 | 400,00 € | Oberta | 155 T, G09 T, Òscar Vilanova (174) pendent de pagar | C01 amb Núria Coll Bru |
+| F10 | dc +7 i +8, 19:00 | Busseig amb nitrox | Especialitat NITROX | B1E | 10 | 130,00 € | Esborrany | — | C05 |
+| F11 | dv +5, 20:30 | Busseig nocturn | Especialitat NOCT | B1E | 6 | 90,00 € | Oberta | 130 T, 132 T | C29 |
+| F12 | ds +8, 09:00 | Jornada oberta: vine a conèixer el club | Jornada oberta, a la seu, oberta a no socis | — | 50 | Gratuïta | Oberta | 101, 109, 111, G01, G02, G03, G10 | J03 |
+| F13 | D+3, 09:30 | Neteja d'hivern a la platja de Sant Adrià | Medi ambient, neteja, Litoral net, oberta a no socis | — | 30 | Gratuïta | Oberta; les inscripcions es tanquen a D+1 | 66, 73, 97, 162, 167, G05, G09, G18 | S49 |
+| F14 | D+10, 19:00 | Reunió de la comissió de medi ambient | Reunió, a la seu | — | 20 | Gratuïta | Oberta | 101, 103, 109, 111, 67 | R06 |
+| F15 | dg +5, 09:30 | Cens a Blanes | Medi ambient, cens, MINKA | B1E | 8 | 38,00 € | Plena | 67 T, 73 T, 80 B, 84 T, 105 T, 132 T, 138 T, 150 T; espera: 97, 170 | S13 |
+| F16 | dg +8, 09:30 | Cens a Cadaqués | Medi ambient, cens, MINKA | B1E | 12 | 40,00 € | Oberta | 98 T, 115 T, 148 T | S45 |
+| F17 | ds +9, 09:00 | Seguiment de la posidònia | Medi ambient, restauració, Acció Posidònia | B1E | 8 | Gratuïta | Oberta | 98, 108, 135, 142 | S56 |
+| F18 | dj +6, 19:00 | Xerrada: el Besòs i el mar | Xerrada, a la seu, oberta a no socis | — | 40 | Gratuïta | Oberta | 69, 79, 87, 166, 172, G20, G21, G25 | X13 |
+| F19 | dg +9, 09:00 | Sortida de sèniors a la Llosa de Palamós | Sèniors | B1E | 8 | 38,00 € | Esborrany | — | S66, duplicada |
+| F20 | dg +10, 08:15 | Immersió als Ullastres, primavera | Immersió | B1E | 12 | 38,00 € | Oberta, amb pocs inscrits | 76 B | S01 |
+| F21 | ds +11, 10:00 | Suport vital bàsic · primavera 2027 | Especialitat SVB | — | 12 | 75,00 € | Oberta | 162 T, 167 B; 172 pendent de pagar | C02 |
+| F22 | dg +11, 08:15 | Cens a les Illes Formigues | Medi ambient, cens, MINKA | B1E | 10 | 38,00 € | Oberta | 80 B, 84 T | S50 |
+| F23 | ds +10, 10:00 | Administració d'oxigen · primavera 2027 | Especialitat O2 | — | 12 | 75,00 € | Esborrany | — | C10 |
+| F24 | dg +12, 08:15 | Fons sense xarxes: prova pilot al Boreas | Medi ambient, neteja, Fons sense xarxes | B2E | 8 | Gratuïta | Esborrany | — | S14 |
+| F25 | dv +9, 21:00 | Sopar de primavera | Trobada | — | 60 | 30,00 € | Oberta | 71 T, 87 T, 103 B, 166 F | T05 |
+| F26 | dc +3, 10:00 | Immersió entre setmana als Ullastres | Immersió | B1E | 6 | 38,00 € | Inscripcions tancades: a D−1 a les 20.00, sense ningú apuntat | — | S01 |
 
 Lloc i punt de trobada: els mateixos que les activitats iguals de l'apartat 10. El curs C12 també té sessions futures. El 155 i la G09 no tenen nivell: per això poden fer F09. Si algun inscrit no té llicència vigent aquell dia, l'activitat es crea amb els requisits en mode «només avisa», i es veu l'avís.
