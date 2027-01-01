@@ -10,7 +10,7 @@ from django.utils import timezone
 from apps.accounts.models import Account
 from apps.activities.models import CertificationFiling, DiverCertification
 from apps.core import consents, demo_year
-from apps.core.models import AuditEntry, Charge, Payment, PrivateFile
+from apps.core.models import AuditEntry, Charge, ErasureRequest, Payment, Person, PrivateFile
 from apps.members import cards, fees
 from apps.members import demo_year as members_year
 from apps.members.models import AnnualFee, Member, MemberRequest, PhysicalCardOrder
@@ -29,7 +29,15 @@ def _numbered():
     return Member.objects.filter(member_number__in=[r["Núm."] for r in demo_year.table("4")])
 
 
+def _managed(action):
+    """Les files de «Altres gestions» (6.6) d'una gestió: {número: fila}."""
+    rows = [row for row in demo_year.table("6.6") if row["Gestió"] == action]
+    return {members_year.code_of(row["Qui"]): row for row in rows}
+
+
 def check_cada_soci_queda_com_a_la_taula(year):
+    corrected, revoked = _managed("Data d'alta corregida"), _managed("Carnet revocat")
+    cleared, renewed = _managed("Correu esborrat"), _managed("Carnet nou")
     for row in demo_year.table("4"):
         member = Member.objects.select_related("type", "person").get(member_number=row["Núm."])
         person = member.person
@@ -41,10 +49,13 @@ def check_cada_soci_queda_com_a_la_taula(year):
         )  # fmt: skip
         assert person.address == f"{row['Adreça']}, {row['CP i població']}"
         assert member.type.code == TYPES[row["Tipus"]], row
-        assert member.joined_on == year.day(row["Alta"]), (row, member.joined_on)
+        joined = corrected[row["Núm."]]["Detall"] if row["Núm."] in corrected else row["Alta"]
+        assert member.joined_on == year.day(joined), (row, member.joined_on)
+        assert not (row["Núm."] in cleared and person.contact_email), row
         assert member.status == STATUS[row["Estat a D"].split()[0]], (row, member.status)
-        # Carnet vigent, tret de les baixes.
-        assert (cards.active_card(member) is None) == (member.status == S.LEFT), row
+        # Carnet vigent, tret de les baixes i dels revocats que no n'han demanat cap de nou.
+        without = member.status == S.LEFT or (row["Núm."] in revoked.keys() - renewed.keys())
+        assert (cards.active_card(member) is None) == without, row
 
 
 def check_recomptes_de_socis(year):
@@ -118,7 +129,8 @@ def check_les_properes_renovacions_surten_soles(year):
     found = {}
     for number in due:
         member = cards.load_member(Member.objects.get(member_number=number).pk)
-        fee = AnnualFee.objects.filter(member=member, charge__status=Charge.Status.PENDING).first()
+        pending = AnnualFee.objects.filter(member=member, charge__status=Charge.Status.PENDING)
+        fee = pending.exclude(kind=AnnualFee.Kind.TYPE_CHANGE_SUPPLEMENT).first()
         found[number] = fee.due_on if fee else fees.next_fee_due(member)
     wrong = {n: (found[n], due[n]) for n in due if found[n] != due[n]}
     assert not wrong, f"núm.: (app, taula) {wrong}"
@@ -163,6 +175,36 @@ def check_els_canvis_de_dades(year):
         actor_account=year.get("account", "128"), field__in=("address", "phone"),
     )  # fmt: skip
     assert contact.count() == 2
+
+
+def check_hi_ha_un_cas_de_cada_estat(year):
+    """Perquè cada llistat i cada filtre de les persones tinguin alguna fila (4.2, 6.3 i 6.6)."""
+    requests = set(MemberRequest.objects.values_list("kind", "status"))
+    kinds = MemberRequest.Kind
+    for kind in (kinds.JOIN, kinds.CHANGE_TYPE, kinds.LEAVE):
+        for status in (R.PENDING, R.APPROVED, R.REJECTED):
+            assert (kind, status) in requests, (kind, status)
+    assert (kinds.CHANGE_TYPE, R.CANCELLED) in requests
+    erasures = set(ErasureRequest.objects.values_list("status", "channel"))
+    assert erasures >= {
+        ("pending", "web"), ("pending", "in_person"), ("rejected", "web"), ("executed", "web"),
+    }, erasures  # fmt: skip
+    orders = PhysicalCardOrder.objects
+    assert orders.filter(paid_at=None).exists()
+    assert orders.filter(paid_at__isnull=False, delivered_at=None).exists()
+    delivered = len(_managed("Carnet físic lliurat")) + 1  # i el del 135, a 6.3
+    assert orders.filter(delivered_at__isnull=False).count() == delivered
+    assert fees.payments_to_review()
+    reviewed = AuditEntry.objects.filter(action=fees.PAYMENT_REVIEWED)
+    assert reviewed.exists()
+    for number in ("116", "127"):
+        assert not consents.has_consent(year.get("person", number), "images"), number
+    assert not consents.has_consent(year.get("person", "128"), "newsletter")
+
+
+def check_les_persones_esborrades_queden_anonimes(year):
+    for code in _managed("Esborrat fet"):
+        assert year.get("person", code).status == Person.Status.ANONYMISED, code
 
 
 def check_res_no_passa_abans_de_l_any_ni_despres_d_avui(year):
