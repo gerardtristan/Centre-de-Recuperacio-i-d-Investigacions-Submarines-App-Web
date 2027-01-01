@@ -24,6 +24,34 @@ from apps.core.models import (
 from apps.core.permissions import active_role_codes, effective_permissions
 from apps.treasury.tests.test_views import client_for
 
+from .year_coherence import (  # noqa: F401 (les troben el CI i la càrrega)
+    check_cada_carrec_pagat_te_pagament_i_moviment,
+    check_cada_devolucio_te_el_seu_origen,
+    check_cada_imatge_correspon_al_que_il_lustra,
+    check_cada_peca_es_a_un_sol_lloc_i_disponible,
+    check_cada_resultat_ambiental_quadra_amb_les_mesures,
+    check_cadascu_paga_el_preu_de_l_activitat,
+    check_cadascu_te_el_nivell_la_llicencia_i_l_edat,
+    check_cap_activitat_passa_de_l_aforament,
+    check_cap_correu_de_debo,
+    check_cap_data_fora_del_periode,
+    check_cap_imatge_sense_text_ni_repetida,
+    check_cap_moviment_en_un_periode_ja_tancat,
+    check_el_banc_i_la_caixa_quadren,
+    check_el_marge_congelat_es_el_d_ara,
+    check_el_material_es_de_qui_hi_va,
+    check_el_valid_fins_al_surt_de_l_ultima_quota_pagada,
+    check_els_instructors_son_socis_titulats_i_amb_llicencia,
+    check_hi_ha_101_socis,
+    check_l_historial_de_cada_soci_no_te_forats,
+    check_les_despeses_en_ordre_i_a_prop_de_l_activitat,
+    check_les_hores_de_voluntariat_son_de_qui_hi_va_anar,
+    check_ningu_a_dos_llocs_alhora,
+    check_ningu_inscrit_abans_de_l_alta_ni_despres_de_la_baixa,
+    check_s_inscriuen_a_temps_i_paguen_abans,
+    check_sol_licitud_aprovacio_quota_i_pagament_en_ordre,
+)
+
 
 def _accounts(year):
     """{usuari: compte} dels de la taula 2.1."""
