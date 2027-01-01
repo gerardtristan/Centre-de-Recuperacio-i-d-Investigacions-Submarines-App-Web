@@ -8,7 +8,7 @@ from apps.core import demo_year
 from apps.members.demo_year import LAST_IMPORTED
 from apps.payments.demo_year import pay
 
-from . import filing, services, tasks
+from . import demo_year_cases, filing, services, tasks
 from .demo_year import INCLUDED
 from .models import Licence
 
@@ -26,6 +26,7 @@ def plan(year):
         last = year.day(row["Dates"].split(" - ")[1])
         if row["Catàleg"] == "B1E" and last < year.today:
             year.at(last + DAY, "10:00", activate_included, year, row["Codi"])
+    demo_year_cases.plan(year)
 
 
 def plan_first_year(year, rows):
@@ -60,10 +61,11 @@ def plan_licence(year, row):
 
 
 def declare(year, code, kind, until, starts_on):
-    services.declare_existing(
+    licence = services.declare_existing(
         year.get("person", code), year.get("licence_type", kind), federation_number=number(code),
         expires_on=until, starts_on=starts_on, actor=year.get("account", code),
     )  # fmt: skip
+    year.put("licence", code, licence)
 
 
 def number(code):
