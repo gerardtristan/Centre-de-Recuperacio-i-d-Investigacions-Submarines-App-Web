@@ -6,10 +6,12 @@ cada procés de pytest-xdist."""
 
 import datetime
 import importlib
+import traceback
 from pathlib import Path
 
 import pytest
 from django.apps import apps
+from django.db import transaction
 
 from apps.accounts.totp import DEMO_TOTP_SECRET
 from apps.core import demo_coverage, demo_year
@@ -59,14 +61,21 @@ def test_el_club_sencer_es_el_del_document(make_admin):
     for plan in YEAR_PLANS:
         plan(year)
     year.run()
+
+    def check_el_mode_consulta(_year):
+        """ENC-132 (c): «Mode consulta» no surt mai al costat d'un botó que canvia res, amb cap rol
+        ni si a la taula de permisos li'n falta un."""
+        lie = screens_that_lie(make_admin)
+        assert not lie, lie
+
     failed = []
-    for name, check in checks():
+    for name, check in (*checks(), ("mode consulta", check_el_mode_consulta)):
+        # Qualsevol error s'apunta i es continua amb les altres; el punt de desat, perquè un error
+        # de la base de dades no les faci fallar totes.
         try:
-            check(year)
-        except AssertionError as error:
-            failed.append(f"{name}: {error}")
-    # ENC-132 (c): «Mode consulta» no surt mai al costat d'un botó que canvia res, amb cap rol ni
-    # si a la taula de permisos li'n falta un.
-    if lie := screens_that_lie(make_admin):
-        failed.append(f"mode consulta: {lie}")
+            with transaction.atomic():
+                check(year)
+        except Exception as error:
+            where = "".join(traceback.format_tb(error.__traceback__, limit=-2))
+            failed.append(f"{name}: {type(error).__name__}: {error}\n{where}")
     assert not failed, "\n\n".join(failed)
