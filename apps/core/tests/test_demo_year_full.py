@@ -9,17 +9,42 @@ import importlib
 from pathlib import Path
 
 import pytest
+from django.apps import apps
 
 from apps.accounts.totp import DEMO_TOTP_SECRET
-from apps.core import demo_year
+from apps.core import demo_coverage, demo_year
 from apps.core.management.commands.seed_demo_data import PASSWORD, YEAR_PLANS
 
 TODAY = datetime.date(2026, 12, 22)  # l'últim dia amb fets datats a la guia
 APPS = Path(__file__).parents[2]
 
 
+def check_cada_funcio_te_dades(year):
+    empty = [
+        f"{row['Funció']}: {part}"
+        for row in demo_coverage.rows()
+        if not row["Dades"].startswith((demo_coverage.NOT_SEEN, demo_coverage.NO_DATA))
+        for part, found in demo_coverage.querysets(row["Dades"])
+        if not found.exists()
+    ]
+    assert not empty, "funcions del catàleg sense dades:\n" + "\n".join(empty)
+
+
+def check_cada_model_te_dades(year):
+    listed = {row["Model"].strip("`") for row in demo_year.table("20.7")}
+    empty = {
+        label
+        for label in demo_coverage.project_models()
+        if not apps.get_model(label)._base_manager.exists()
+    }
+    assert empty <= listed, f"models sense cap fila ni motiu (apartat 20.7): {empty - listed}"
+    assert listed <= empty, f"models de l'apartat 20.7 que ja tenen dades: {listed - empty}"
+
+
 def checks():
     """(nom, funció) de totes les comprovacions, per ordre d'app."""
+    yield "cobertura", check_cada_funcio_te_dades
+    yield "cobertura", check_cada_model_te_dades
     for path in sorted(APPS.glob("*/tests/year_checks.py")):
         module = importlib.import_module(f"apps.{path.parts[-3]}.tests.year_checks")
         for name, check in vars(module).items():
