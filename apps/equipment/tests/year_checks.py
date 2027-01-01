@@ -57,6 +57,14 @@ def check_els_centres_i_les_tarifes(year):
     assert CentrePrice.objects.count() == len(prices)
     for row in usual:
         assert places.proposed_centre(year.get("place", row["Lloc"])) == centres[row["Centre"]], row
+    # Cinc centres actius o més, tots inventats, amb la immersió i lloguer per a soci i no soci.
+    active = [centre for centre in centres.values() if centre.active]
+    assert len(active) >= 5 and all(name.endswith("(prova)") for name in centres)
+    for centre in active:
+        rates = centre.rates.filter(superseded_by=None)
+        assert rates.filter(equipment_type=None).exists(), centre
+        assert rates.exclude(equipment_type=None).exists(), centre
+        assert all(0 < rate.member_price_cents < rate.non_member_price_cents for rate in rates)
 
 
 def check_el_cost_i_el_preu_d_us(year):
