@@ -218,7 +218,7 @@ Entra a `/gestio/entrar/` amb **`tresorer-demo`**. Uns 25 minuts. És el perfil 
 | 31 | Despeses → «Cartells de fauna per a la seu» | Una sola factura, repartida entre dos censos | D-16 |
 | 32 | Despeses i ajuts → Proveïdors i categories (`/gestio/despeses/proveidors-i-categories/`) | Tots acaben en «(prova)». **Copisteria del Barri**, desactivada | D-09 |
 | 33 | Despeses i ajuts → Altres ingressos (`/gestio/despeses/ingressos/`) | **Venda de samarretes a la trobada**, donacions, un patrocini i els ajuts cobrats | D-21 |
-| 34 | Despeses i ajuts → Hores de voluntariat (`/gestio/despeses/voluntariat/`) | **919 hores en total** | D-22 |
+| 34 | Despeses i ajuts → Hores de voluntariat (`/gestio/despeses/voluntariat/`) | **hores en total**, més de 800, per feina i dia. No hi surt mai qui les ha fet | D-22 |
 | 35 | El marge del «Curs de bussejador 1 estrella · tardor 2025» | El que va cobrar menys el que va costar. Es va tornar a calcular quan va arribar una factura tard: es veuen els dos imports i el motiu | D-10, D-15 |
 | 36 | El marge del «Curs de bussejador 1 estrella · hivern 2027» → «Costos previstos» | El que costaran la piscina i el vaixell, abans de fer el curs | D-11 |
 | 37 | El marge de «Projecte La Llosa de Palamós», del 15/11/2026 | «Tanca l'activitat» en fixa el resultat. És de les poques que encara no ho tenen fet | D-14 |
@@ -234,7 +234,7 @@ Entra a `/gestio/entrar/` amb **`tresorer-demo`**. Uns 25 minuts. És el perfil 
 | 47 | Les sol·licituds de «Microajuts per a neteges» i «Esport per a joves» | Dues de tancades. A la segona es va desfer un pas, i queda a l'historial | D-38, D-39 |
 | 48 | Despeses i ajuts → Calendari d'ajuts (`/gestio/ajuts/calendari/`) | Què venç i quan, com el tancament de **Neteges de platja 2027** | D-42 |
 | 49 | Material → Catàleg de material (`/gestio/material/tipus/`) | El cost i el preu d'ús de cada material. **Els càrrecs al participant estan apagats** | C-89 |
-| 50 | El material de «Cens MINKA al Boreas», del 22/08/2026 → «Costos i preus» | L'equip complet d'en Joan Serra, a **20,00 €** en lloc de la tarifa | C-107 |
+| 50 | El material de «Cens MINKA al Boreas», del 22/08/2026 → «Costos i preus» | El lloguer d'en Joan Serra, que surt com a «Jaquet»: **20,00** de cost, en lloc de la tarifa, i el que **El club hi guanya**. L'activitat és tancada i ja no es pot canviar | C-107 |
 | 51 | Ajustos → Ajustos de socis → la quota de ple dret (`/gestio/ajustos/members/members.annual_fee_cents.full/`) | Ara, **90,00 €**. D'aquí a cinc mesos passarà sola a **95,00 €** | F-14 |
 | 52 | Configuració → Tipus de soci (`/gestio/socis/tipus/`) | **Ple dret** i **Simpatitzant**, amb el preu de cada un | A-65 |
 | 53 | Accés i RGPD → Dades bloquejades (`/gestio/dades-bloquejades/`) | Una persona que es va esborrar el **22/10/2025** i que havia pagat un curs. Només en queden els pagaments, i per mirar-los cal dir per què | A-28 |
@@ -308,7 +308,7 @@ Entra a `/gestio/entrar/` amb **`material-demo`**. Uns 8 minuts.
 | 9 | Material → Material dels participants (`/gestio/material/assignacions/`) → «Cens a la Llosa de Palamós», el pròxim | Una graella: qui porta què, què deixa el club i què es lloga. A la **Mar Vendrell** encara li falten peces | C-82 |
 | 10 | El mateix cens → «Llista de lloguer» | El que s'ha de demanar al centre, el **Centre de busseig de Palamós (prova)** | C-84 |
 | 11 | Material dels participants → «Immersió als Ullastres», la pròxima | En **Gerard Esteve** abans portava neoprè i ara el necessita | C-109 |
-| 12 | Material dels participants → Material no retornat a temps (`/gestio/material/assignacions/?estat=no-retornat`) | La **Júlia Pascual** encara té el **NEO-06** i l'**ORD-02** | C-88 |
+| 12 | Material dels participants → Material no retornat a temps (`/gestio/material/assignacions/?estat=no-retornat`) → «Projecte La Llosa de Palamós» | La **Júlia Pascual** encara té el **NEO-06** i l'**ORD-02** | C-88 |
 | 13 | El material de «Seguiment SEBIOSUB a les Illes Formigues», de l'11/10/2026 | El jaquet **JAQ-06** va tornar espatllat i va anar a revisió | C-83 |
 | 14 | El material d'«Immersió als Ullastres», de l'1/05/2026 | En David Rius es va esborrar i les peces que tenia van quedar lliures | C-91 |
 | 15 | Material → Informes (`/gestio/material/informes/`) → el cost del curs d'una estrella de la tardor de 2025 | Què es fa servir més. Aquell curs va gastar **374,00 €** de material del club | C-90 |
@@ -376,7 +376,7 @@ Entra a `/gestio/entrar/` amb **`admin-demo`**. Uns 12 minuts. Ho veu tot; aquí
 | 17 | Configuració → Textos legals (`/gestio/textos-legals/`) → Imatges (`/gestio/textos-legals/images/`) | La versió del **12/01/2026** i la d'abans. Els textos de la junta es publiquen des d'aquí | F-20, F-21, F-22 |
 | 18 | Tresoreria → Departaments, centres de cost i comptes (`/gestio/tresoreria/estructura/`) | **Fotografia submarina** i **Cartells i butlletí en paper**, desactivats | B-53, B-54 |
 | 19 | Configuració → Tipus i preus de llicència (`/gestio/llicencies/preus/`) | Els preus de cada any, i l'**Aficionat jove**, nou per al 2027 | C-71 |
-| 20 | Llicències → «Passa els registres de la fitxa a llicències» (`/gestio/llicencies/pas-de-la-fitxa/`) | Les llicències apuntades a la fitxa que encara no són a la llista, com la de l'**Aurora Llopart** | C-76 |
+| 20 | Llicències → «Passa els registres de la fitxa a llicències» (`/gestio/llicencies/pas-de-la-fitxa/`) | Les llicències apuntades a la fitxa que encara no són a la llista. **Passarà 1 registre a llicència vigent**: el de l'Aurora Llopart. També es pot desfer l'últim pas | C-76 |
 | 21 | Configuració → Pantalles en construcció (`/gestio/en-construccio/`) | La llista de pantalles que encara són un esbós. Només la veu l'administrador | F-34 |
 
 ### 21.20 Les millores de la decisió 134
