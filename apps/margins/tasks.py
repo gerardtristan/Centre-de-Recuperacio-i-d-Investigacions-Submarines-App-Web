@@ -9,6 +9,7 @@ from . import alerts
 # MAN-89: l'avís de tancar les inscripcions que no s'ha pogut posar a la cua. Reintents espaiats
 # (4, 16, 64… segons) durant unes 24 hores, com els dels esdeveniments; després, la feina queda
 # fallida.
+# shortcut: llavors l'avís es perd i no ho diu a ningú; cal que `queue_health` miri les fallides.
 @app.task(
     name="margins.retry_closing_alert",
     queue="maintenance",
