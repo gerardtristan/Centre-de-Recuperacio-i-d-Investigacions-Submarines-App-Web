@@ -418,7 +418,7 @@ Les millores que vas demanar el desembre de 2026, una per una, amb el compte i l
 | ENC-150 | El material d'una activitat, en una graella | `material-demo` | Material → Material dels participants → «Cens a la Llosa de Palamós», el pròxim | A la **Mar Vendrell** li falten peces |
 | ENC-151 | Cost i preu del material del club | `tresorer-demo` | Material → Catàleg de material (`/gestio/material/tipus/`) | El cost i els dos preus del **Neoprè**. Cobrar-lo és apagat (apartat 22) |
 | ENC-152 | Les pantalles de Material, ordenades | `cursos-demo` | Material → Centres de busseig (`/gestio/material/centres/`) | **Mode consulta**: ho pot mirar, i diu qui ho pot canviar. Hi ha els sis centres en marxa, com **Llançà**, i el de **Tossa**, desactivat |
-| ENC-153 | Cercar-ho tot amb Ctrl+K | `tresorer-demo` | La cerca de dalt (`/gestio/cerca/?q=factura`) | Escriu «factura» i surt **Despeses** |
+| ENC-153 | Cercar-ho tot amb Ctrl+K | `tresorer-demo` | La cerca de dalt, o Ctrl+K | Escriu «factura» i surt **Despeses** |
 | ENC-154 | La pàgina d'inici de cadascú | `cursos-demo` | Inici (`/gestio/`) | Les seves dreceres, com **Quadrant d'instructors** |
 | ENC-155 | Una barra de pestanyes | `material-demo` | Qualsevol pantalla, com les llistes (`/gestio/material/llistes/`) | Cada pantalla que obres s'hi queda |
 | ENC-156 | Fixar pestanyes i tancar-les totes | `tresorer-demo` | La barra de pestanyes (`/gestio/pagaments/`) | Tres de fixades, **Tanca-les totes** i **Torna a obrir l'última** |
@@ -446,7 +446,7 @@ Les millores que vas demanar el desembre de 2026, una per una, amb el compte i l
 | ENC-178 | La biblioteca de fotos del club | `comunicacio-demo` | Web pública → Fotos (`/gestio/web/biblioteca/`) | Tria la carpeta **Cartells** |
 | ENC-179 | Nou retocs petits | `tresorer-demo` | Cobraments → Pagaments (`/gestio/pagaments/`) | Un carnet físic surt amb el seu número. I d'una persona només val l'última invitació |
 | ENC-180 | El marge previst d'un curs i «Ho porto tot» | `tresorer-demo` | El marge del «Curs de bussejador 1 estrella · hivern 2027» | La piscina i el vaixell, abans de fer-lo. «Ho porto tot» és a l'apartat 21.7, pas 14 |
-| ENC-181 | Set retocs: la cerca de llicències i l'avís de marge baix | `secretaria-demo` | La cerca de dalt (`/gestio/cerca/?q=PROVA-FED-104`) | Troba la llicència d'en **Joan Serra** pel número. L'avís de marge baix el rep el tresorer |
+| ENC-181 | Set retocs: la cerca de llicències i l'avís de marge baix | `secretaria-demo` | La cerca de dalt, o Ctrl+K | Escriu «PROVA-FED-104»: troba la llicència d'en **Joan Serra**. L'avís de marge baix el rep el tresorer |
 | ENC-182 | Instructors que calen, activitat tancada sense inscrits i adreça a les signatures | `tresorer-demo` | Avisos (`/gestio/avisos/`) | **Immersió entre setmana als Ullastres**, tancada sense cap inscrit. El quadrant diu on falta un segon instructor i les signatures porten **Moll de la Vela, 1** |
 
 ## 22. Què no es pot veure i per què
