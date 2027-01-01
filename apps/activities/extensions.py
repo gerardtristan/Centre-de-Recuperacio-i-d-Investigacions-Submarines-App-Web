@@ -33,7 +33,8 @@ des del seu `AppConfig.ready()`; el 02 només llegeix el que hi ha registrat.
 
 - `activity_done(activity, by)`: l'envia `states.mark_done` (T-M02-03b). Avui no té cap receptor.
 - `registration_closed(activity)`: l'envia `states` cada vegada que es tanquen les inscripcions, a
-  mà o pel rellotge; el 09 hi mira el marge baix (RN-M09-14).
+  mà o pel rellotge; el 09 hi mira el marge baix (RN-M09-14). Un avís que no es pot posar a la
+  cua no atura el tancament: vegeu l'excepció, més avall.
 - `activity_duplicated(original, copy, by)`: l'envia la còpia d'una activitat (T-M02-07).
 - `enrolment_confirmed(enrolment)`: l'envia la confirmació d'una inscripció (T-M02-10).
 - `first_licence_included(activity, filing, licence_type, by)`: l'envia `filings` quan es crea la
@@ -47,7 +48,9 @@ de la 049 amb registre de lliuraments (RN-M02-36; T-M02-35).
 - Cada secció té una clau única. Registrar-ne dues amb la mateixa clau és un error de programació.
 - L'ordre és el de registre.
 - Un senyal s'envia amb `send`: si un mòdul subscrit falla, el canvi es desfà sencer. Val més no
-  marcar una activitat com a feta que deixar el material sense avisar.
+  marcar una activitat com a feta que deixar el material sense avisar. Una sola excepció (MAN-89):
+  qui només avisa d'un canvi es protegeix ell mateix amb un punt de restauració i ho torna a provar
+  després (`margins.alerts`). Un error de dades no en queda fora: el canvi es desfà.
 - Una comprovació de tancament que falla tampoc es calla: l'error puja i l'activitat no es tanca.
 - Qui registra una secció de detall respon de no mostrar-hi res que qui mira no pugui veure: rep
   qui mira (`viewer`) i el lloc (`place`), i pot tornar `None` per no mostrar res.

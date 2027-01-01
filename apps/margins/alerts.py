@@ -12,11 +12,19 @@ l'activitat.
 
 Si les inscripcions es tanquen sense cap inscripció viva, el marge no es mira (P-1354 B, decisió
 142): si l'activitat té algun cost, un altre avís diu això, als mateixos i pels mateixos camins, un
-de sol per activitat (`NoEnrolmentsAlert`)."""
+de sol per activitat (`NoEnrolmentsAlert`).
 
+Un avís que no es pot posar a la cua no atura el tancament (MAN-89): es desfà només l'avís i una
+feina el torna a provar (`retry_closing`). Un error en calcular el marge no es perdona: el
+tancament es desfà."""
+
+import logging
+
+from django.db import transaction
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
+from apps.activities.models import Activity
 from apps.core import audit, business_settings, mail, notices
 from apps.core.charges import euros
 from apps.core.permissions import accounts_with_perm, has_perm
@@ -33,8 +41,44 @@ MARGIN_VIEW = "expenses.margin.view"  # MG6: qui pot obrir l'enllaç de l'avís
 ALERT_SENT = "margins.low_margin_alert_sent"
 EMPTY_ALERT_SENT = "margins.no_enrolments_alert_sent"
 
+logger = logging.getLogger(__name__)
+
+
+class AlertNotQueued(Exception):
+    """El correu o l'avís de la safata no s'ha pogut crear; la causa és a `__cause__`."""
+
 
 def on_registration_closed(sender, *, activity, **kwargs) -> None:
+    """A la transacció de qui tanca: si l'avís no es pot posar a la cua, es tanca igualment."""
+    try:
+        with transaction.atomic():
+            _check_closed(activity)
+    except AlertNotQueued:
+        logger.exception("Avís de tancar les inscripcions de l'activitat %s", activity.pk)
+        _retry_later(activity)
+
+
+def _retry_later(activity) -> None:
+    from .tasks import retry_closing_alert  # `tasks` importa aquest mòdul
+
+    try:
+        with transaction.atomic():
+            retry_closing_alert.defer(activity_id=activity.pk)
+    except Exception:  # shortcut: aquest avís es perd; si passa mai, cal una marca a la base
+        logger.exception("Reintent de l'avís de l'activitat %s, no desat", activity.pk)
+
+
+@transaction.atomic
+def retry_closing(activity_id) -> None:
+    """Torna a provar l'avís; si falla, l'error arriba a la cua, que hi tornarà. Reoberta, es
+    mirarà en tancar-la; cancel·lada o amb el marge tancat, ja no cal."""
+    activity = Activity.objects.select_for_update(of=("self",)).get(pk=activity_id)
+    S = Activity.Status
+    if activity.status not in (S.OPEN, S.CANCELLED, S.CLOSED):
+        _check_closed(activity)
+
+
+def _check_closed(activity) -> None:
     if services.has_live_enrolments(activity):
         check_forecast(activity)
     else:
@@ -92,6 +136,13 @@ def check_forecast(activity) -> bool:
 
 def _send(activity, template, context, title, text) -> int:
     """Al responsable i al tresorer, per correu i a la safata. Torna quants correus ha enviat."""
+    try:
+        return _queue(activity, template, context, title, text)
+    except Exception as error:
+        raise AlertNotQueued from error
+
+
+def _queue(activity, template, context, title, text) -> int:
     sent = set()
     responsible = recipients.email_for(activity.responsible)
     if responsible:

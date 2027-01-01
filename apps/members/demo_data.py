@@ -209,7 +209,7 @@ def create(*, secretary, treasurer, admin, password, with_cluber_batch=True) -> 
     """Crea tots els casos. Qui crida ja és dins d'una transacció."""
     b = _Builder(secretary=secretary, treasurer=treasurer, admin=admin, password=password)
     staff = secretary  # àlies: evita un fals positiu de la regla generic-api-key de gitleaks
-    today, cases = b.today, []
+    cases = []  # el dia es torna a llegir a cada cas (`b.today`): pot canviar d'any a mitja càrrega
 
     def add(label, member, account=None, person=None):
         person = person or member.person
@@ -221,9 +221,9 @@ def create(*, secretary, treasurer, admin, password, with_cluber_batch=True) -> 
         add("Importat de Cluber, llicència amb caducitat desconeguda", unknown)
         declared = b.imported(502, "Ferran", "Rap Cluber", "importat.declarada@example.org")
         account = b.personal(declared.person)
-        licences.declare_expiry(
-            b.unknown_licence(declared), by=account, expires_on=datetime.date(today.year, 12, 31)
-        )
+        record = b.unknown_licence(declared)
+        expires_on = datetime.date(record.issued_on.year, 12, 31)
+        licences.declare_expiry(record, by=account, expires_on=expires_on)
         add("Importat de Cluber, caducitat declarada pel soci", declared, account)
 
     member = b.paid_member(
@@ -239,8 +239,8 @@ def create(*, secretary, treasurer, admin, password, with_cluber_batch=True) -> 
         member,
         by=staff,
         licence_type="Llicència federativa (prova)",
-        issued_on=datetime.date(today.year, 1, 15),
-        expires_on=datetime.date(today.year, 12, 31),
+        issued_on=datetime.date(b.today.year, 1, 15),
+        expires_on=datetime.date(b.today.year, 12, 31),
     )
     valid_token = cards.replace_card(member, by=b.system, reason="Dada de prova: testimoni conegut")
     add("Ple dret pagat, llicència amb caducitat coneguda, carnet vàlid", member, account)
@@ -249,7 +249,7 @@ def create(*, secretary, treasurer, admin, password, with_cluber_batch=True) -> 
         "Biel",
         "Sard Prova",
         "exempt.edat@example.org",
-        datetime.date(today.year - 14, 1, 1),  # 14 anys tot l'any
+        datetime.date(b.today.year - 14, 1, 1),  # 14 anys tot l'any
         b.supporter,
         guardian=True,
         newsletter=True,
@@ -304,7 +304,7 @@ def create(*, secretary, treasurer, admin, password, with_cluber_batch=True) -> 
     # shortcut: el suplement venç 7 dies després de l'aprovació (RN-M01-76); per veure'l vençut
     # avui, el venciment s'avança tres dies després d'aprovar-lo.
     supplement = change.supplement_fee
-    supplement.due_on = today - datetime.timedelta(days=3)
+    supplement.due_on = b.today - datetime.timedelta(days=3)
     supplement.save(update_fields=["due_on"])
     add("Canvi aprovat, suplement vençut", member, account)
 
@@ -317,7 +317,9 @@ def create(*, secretary, treasurer, admin, password, with_cluber_batch=True) -> 
     leave = member_requests.request_leave(
         member, by=staff, reason="Decisió de la junta (dada de prova)."
     )
-    member_requests.approve_leave(leave, by=staff, effective_on=today + datetime.timedelta(days=30))
+    member_requests.approve_leave(
+        leave, by=staff, effective_on=b.today + datetime.timedelta(days=30)
+    )
     add("Baixa programada d'aquí a 30 dies", member)
 
     member = b.paid_member("Joan", "Dorada Baixa", "de.baixa@example.org", b.full)
@@ -326,8 +328,8 @@ def create(*, secretary, treasurer, admin, password, with_cluber_batch=True) -> 
     )
     fees.issue_annual_fee(
         member,
-        period=today.year + 1,
-        due_on=datetime.date(today.year + 1, 1, 15),
+        period=b.today.year + 1,
+        due_on=datetime.date(b.today.year + 1, 1, 15),
         by=b.system,
     )
     leave = member_requests.request_leave(

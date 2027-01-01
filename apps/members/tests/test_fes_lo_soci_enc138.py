@@ -342,7 +342,10 @@ def test_licences_and_certifications_need_their_own_permission(make_admin, guest
         assert client.get(rows(guest, key)).status_code == 404
     give(R.BOARD, LC4)
     page = html(client, guest)
-    assert "Aficionat anual (inventat)" in page and "F-777" not in page and "2027" not in page
+    assert "Aficionat anual (inventat)" in page
+    assert missing(page, ("F-777", "01/05/2027", "31/12/2027")) == [
+        "F-777", "01/05/2027", "31/12/2027",
+    ]  # fmt: skip
     give(R.BOARD, C6, AC29)
     page = html(client, guest)
     assert not missing(page, ("F-777", "31/12/2027", "Nivell inventat", "sense verificar"))
