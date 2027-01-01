@@ -26,7 +26,7 @@ def test_les_taules_surten_del_document():
     assert len(members) == 56
     assert members[0]["Nom i cognoms"] == "Teresa Roca Vidal"
     assert members[0]["Nota"] == ""  # «—» i les cel·les buides
-    assert len(demo_year.tables("3.2")) == 2
+    assert len(demo_year.tables("3.2")) == 3
     assert demo_year.table("C02")[0]["Alumne"] == "115 Oriol Planas Rovira"
     assert "Aula FECDAS" in demo_year.text("C01")
 
