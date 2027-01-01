@@ -356,8 +356,10 @@ class Layer:
 
     def shadow(self, other, x, y, a=0.35, blur=6, color="#06121A", angle=0, squash=1.0):
         """L'ombra projectada d'una peça."""
+        pad = round(blur * 3 * self.k)  # lloc perquè l'ombra es difumini sense vora
         flat = other.like()
-        flat.stamp(other.im.getchannel("A"), (0, 0), color)
+        flat.im = Image.new("RGBA", (other.im.width + 2 * pad, other.im.height + 2 * pad))
+        flat.stamp(other.im.getchannel("A"), (pad, pad), color)
         if squash != 1:
             size = (flat.im.width, max(1, round(flat.im.height * squash)))
             flat.im = flat.im.resize(size)
