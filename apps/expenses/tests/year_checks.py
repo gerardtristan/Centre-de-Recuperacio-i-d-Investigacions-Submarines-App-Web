@@ -3,6 +3,7 @@
 `apps/core/tests/test_demo_year_full.py`, amb una sola càrrega per a totes les apps."""
 
 import datetime
+from collections import Counter
 
 from django.db.models import Case, F, Sum, When
 from django.utils import timezone
@@ -50,6 +51,7 @@ def check_les_despeses_tenen_la_data_l_import_i_l_estat_del_document(year):
         if expense.paid_movement:
             paid_on = expense.invoice_date + datetime.timedelta(days=5)
             assert expense.paid_movement.value_date == paid_on
+            assert _day(expense.paid_movement.recorded_at) == paid_on, row["Ordre"]
 
 
 def check_els_documents_que_falten_son_els_del_document(year):
@@ -98,13 +100,15 @@ def check_els_altres_ingressos_i_les_hores_de_voluntariat(year):
     assert OtherIncome.objects.filter(activity__isnull=False).count() == sum(
         bool(row["Activitat"]) for row in rows
     )
-    hours = demo_year.table("13.5")
-    assert VolunteerHours.objects.aggregate(total=Sum("hours"))["total"] == sum(
-        int(row["Hores"]) for row in hours
+    expected = Counter(
+        (year.day(row["Data"]), int(row["Hores"]), row["Funció"], row["Departament"])
+        for row in demo_year.table("13.5")
     )
-    assert {_day(row.recorded_at) for row in VolunteerHours.objects.all()} == {
-        year.day(row["Data"]) for row in hours
-    }
+    found = Counter(
+        (_day(row.recorded_at), row.hours, row.role_label, row.department.name)
+        for row in VolunteerHours.objects.select_related("department")
+    )
+    assert found == expected, f"de més {found - expected}, falten {expected - found}"
 
 
 def check_les_llistes_tenen_elements_desactivats(year):

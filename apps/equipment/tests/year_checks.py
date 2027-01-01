@@ -1,6 +1,8 @@
 """Centres i material del conjunt «any» (docs/guies/dades-demo-any-material.md, 3.4, 3.8 i 12).
 Les executa `apps/core/tests/test_demo_year_full.py`, amb una sola càrrega per a totes les apps."""
 
+import datetime
+import re
 from collections import Counter
 
 from django.utils import timezone
@@ -21,6 +23,7 @@ from apps.equipment.models import (
     EquipmentItem,
     EquipmentNeed,
     EquipmentReview,
+    EquipmentType,
     RentalList,
     UsagePrice,
     UsageRate,
@@ -70,8 +73,20 @@ def check_els_centres_i_les_tarifes(year):
 def check_el_cost_i_el_preu_d_us(year):
     """Tots els tipus tenen cost, i cap preu no es cobra (P-1269)."""
     rows = demo_year.table("3.8")
-    assert UsageRate.objects.count() == len(rows)
-    assert UsagePrice.objects.count() == sum(1 for row in rows if row["Preu soci"])
+    written = Counter((r["Tipus"], cents(r["Cost"]), year.day(r["Vigent des de"])) for r in rows)
+    rates = UsageRate.objects.values_list(
+        "equipment_type__name", "cost_per_day_cents", "valid_from"
+    )
+    assert Counter(rates) == written
+    assert set(EquipmentType.objects.values_list("name", flat=True)) == {r["Tipus"] for r in rows}
+    written = Counter(
+        (r["Tipus"], cents(r["Preu soci"]), cents(r["Preu no soci"]), year.day(r["Vigent des de"]))
+        for r in rows if r["Preu soci"]
+    )  # fmt: skip
+    prices = UsagePrice.objects.values_list(
+        "equipment_type__name", "member_price_cents", "non_member_price_cents", "valid_from"
+    )
+    assert Counter(prices) == written
     assert not rental_charges.enabled()
     club = A.objects.filter(origin=A.Origin.CLUB)
     assert not club.filter(cost_cents=0).exists()
@@ -89,6 +104,12 @@ def check_l_inventari_es_el_de_la_taula(year):
         assert (item.type, due) == (type_named(row["Tipus"]), row["Propera revisió"][:10]), row
         assert item.status == STATES[row["Estat"].split(":")[0].split(" el ")[0]], row
         assert item.purchase_cost_cents == (cents(row["Cost"]) if row["Cost"] else None), row
+        assert item.purchased_on == year.day(row["Compra"]), row
+        assert item.litres == (int(row["Litres"]) if row["Litres"] else None), row
+        if item.type.sizing == EquipmentType.Sizing.SIZE:
+            assert item.size == row["Talla"], row
+        elif row["Talla"] not in ("", "única"):  # els quilos d'uns ploms
+            assert item.notes == f"{row['Talla'].capitalize()}.", row
         if "«" in row["Estat"] and item.status == I.RETIRED:
             assert item.retired_reason in row["Estat"], row
     batches = ImportBatch.objects.filter(kind=ImportBatch.Kind.EQUIPMENT)
@@ -104,11 +125,17 @@ def check_les_revisions(year):
     results = {result.label: result for result in EquipmentReview.Result}
     written = Counter()
     for row in demo_year.table("12.2"):
-        day = year.day(row["Feta"]) if row["Feta"] else None
-        key = (kinds[row["Mena"]], day, results.get(row["Resultat"], ""))
-        written[(*key, cents(row["Cost"]) if row["Cost"] else None)] += len(row["Peces"].split(","))
-    found = EquipmentReview.objects.values_list("kind", "done_on", "result", "cost_cents")
-    assert Counter((kind, day, result or "", cost) for kind, day, result, cost in found) == written
+        sent, done = (year.day(row[key]) if row[key] else None for key in ("Enviada", "Feta"))
+        cost = cents(row["Cost"]) if row["Cost"] else None
+        for code in row["Peces"].split(", "):
+            result = results.get(row["Resultat"], "")
+            written[code, kinds[row["Mena"]], sent, done, result, cost, row["Nota"]] += 1
+    found = Counter(
+        (row.item.code, row.kind, row.sent_on, row.done_on, row.result or "", row.cost_cents,
+         row.notes)
+        for row in EquipmentReview.objects.select_related("item")
+    )  # fmt: skip
+    assert found == written, f"de més {found - written}, falten {written - found}"
     keeper = year.get("admin", "material-demo")
     unread = Notice.objects.filter(account=keeper, read_at=None)
     assert unread.filter(title="Hi ha material per revisar").count() == 1
@@ -154,8 +181,10 @@ def check_el_que_no_ha_tornat(year):
 
 def check_els_lloguers(year):
     sent = {row.activity_id: row.sent_at for row in RentalList.objects.all()}
-    done = _done()
-    for row in demo_year.table("12.5"):
+    done, rows = _done(), demo_year.table("12.5")
+    assert A.objects.filter(origin=A.Origin.RENTED).count() == len(rows)
+    ahead = re.search(r"la llista s'envia (\d+) dies abans", demo_year.text("12.5"))[1]
+    for row in rows:
         enrolment = year.get("enrolment", f"{row['Activitat']}/{_number(row['Persona'])}")
         found = A.objects.get(
             enrolment=enrolment, origin=A.Origin.RENTED,
@@ -176,7 +205,13 @@ def check_els_lloguers(year):
             assert enrolment.activity_id not in sent, row
         else:
             waits = ends == "Llista per enviar"
-            assert (sent[enrolment.activity_id] is None) == waits, row
+            sent_at = sent[enrolment.activity_id]
+            assert (sent_at is None) == waits, row
+            if sent_at:
+                told = re.match(r"Llista enviada el ([^;]+)", ends)
+                before = enrolment.activity.starts_on - datetime.timedelta(days=int(ahead))
+                expected = year.day(told[1]) if told else before
+                assert timezone.localdate(sent_at) == expected, row
 
 
 def check_el_cost_de_cada_activitat(year):

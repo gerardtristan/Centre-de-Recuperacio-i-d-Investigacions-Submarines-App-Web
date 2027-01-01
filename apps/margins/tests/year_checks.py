@@ -65,9 +65,8 @@ def check_els_recomptes_del_document(year):
         "Activitats futures": future.count(),
     }
     written = {row["Què"]: row["Valor"] for row in demo_year.table("16.1")}
-    assert {key: str(found[key]) for key in written if key in found} == {
-        key: value for key, value in written.items() if key in found
-    }
+    written.pop("Dels d'administració, els de la taula 2.1")  # ho mira members
+    assert {key: str(value) for key, value in found.items()} == written
 
 
 def margins(year) -> list[dict[str, str]]:

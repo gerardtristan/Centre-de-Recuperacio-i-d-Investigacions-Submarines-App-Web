@@ -34,6 +34,24 @@ def check_hi_ha_una_sollicitud_a_cada_estat(year):
     )
 
 
+def check_les_dates_i_els_documents(year):
+    """Quan tanca cada convocatòria, quan es va presentar cada sol·licitud i quins documents són a
+    punt: tots els d'una de presentada i, si no, els primers que diu la taula dels fets."""
+    calls, sheets, facts = demo_year.tables("13.4")
+    closes = {row["Codi"]: row["Tanca"] for row in calls}
+    submitted = {row["Codi"]: year.day(row["Data"]) for row in facts if row["Fet"] == "Presentat"}
+    ready = {row["Codi"]: int(row["Detall"]) for row in facts if row["Fet"] == "Documents a punt"}
+    for row in sheets:
+        code, names = row["Codi"], row["Documents"].split("; ") if row["Documents"] else []
+        grant = year.get("grant", code)
+        assert grant.call.closes_on == (year.day(closes[code]) if closes[code] else None), code
+        assert grant.submitted_on == submitted.get(code), code
+        count = len(names) if code in submitted else ready.get(code, 0)
+        documents = grant.documents.order_by("pk").values_list("name", "ready")
+        expected = [(name, number < count) for number, name in enumerate(names)]
+        assert list(documents) == expected, code
+
+
 def check_les_despeses_imputades(year):
     found = _all(year)
     linked = {
