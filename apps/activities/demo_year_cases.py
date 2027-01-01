@@ -1,6 +1,6 @@
 """Casos del conjunt «any»: un per a cada estat principal d'inscripcions, baixes, devolucions,
 reforços, titulacions, instructors i medi ambient (docs/guies/dades-demo-any-activitats.md, 3.9,
-8.3, 9.2, 9.3 i 10.9 a 10.13)."""
+8.3, 8.8, 9.2, 9.3 i 10.9 a 10.13)."""
 
 import datetime
 import re
@@ -39,6 +39,7 @@ from . import enrolment as enrolments
 from .demo_year import course_sessions, instructors
 from .models import (
     CertificationAgency,
+    DiverCertification,
     Enrolment,
     LeaveRequest,
     RefundProposal,
@@ -59,6 +60,10 @@ def plan(year):
     for row in demo_year.table("8.1"):
         if found := re.search(r"enviada a la federació el (\S+)\)", row["Nota"]):
             year.at(found[1], "11:00", send_homologation, year, row["Núm."])
+    for row in demo_year.table("8.8"):
+        year.at(row["Demanada"], "18:00", bring_homologation, year, row)
+        year.at(row["Enviada"], "12:00", send_homologation, year, row["Núm."])
+        year.at(row["Tancada"], "13:00", close_homologation, year, row)
     for row in demo_year.table("9.2"):
         plan_reinforcement(year, row)
     for row in demo_year.tables("9.3")[1]:
@@ -161,6 +166,28 @@ def send_homologation(year, code):
 def reject_homologation(year, ref, reason):
     by, filing = year.get("admin", "secretaria-demo"), year.get("declared_filing", ref)
     filings.reject(filings.mark_filed(filing, by=by), by=by, reason=reason)
+
+
+def bring_homologation(year, row):
+    """La d'un no soci (8.8): la secretaria carrega el títol i la demana per ell."""
+    by = year.get("admin", "secretaria-demo")
+    origin = certification_records.load(
+        year.get("person", row["Núm."]), by=by, source=DiverCertification.Source.DECLARED,
+        level=year.get("level", row["Nivell"]), issued_on=datetime.date(int(row["Any"]), 1, 1),
+    )  # fmt: skip
+    year.put("homologation", row["Núm."], filings.request_homologation(origin, by=by))
+
+
+def close_homologation(year, row):
+    by, code = year.get("admin", "secretaria-demo"), row["Núm."]
+    filing, outcome = year.get("homologation", code), row["Com queda"]
+    if outcome.startswith("Rebutjada"):
+        filings.reject(filing, by=by, reason=re.search("«(.+)»", outcome)[1])
+        return
+    filings.mark_done(
+        filing, by=by, target_level=year.get("level", outcome),
+        number=f"PROVA-T-{code}", issued_on=year.day(row["Tancada"]),
+    )  # fmt: skip
 
 
 # --- Reforços i instructors (9.2 i 9.3) -------------------------------------------------------

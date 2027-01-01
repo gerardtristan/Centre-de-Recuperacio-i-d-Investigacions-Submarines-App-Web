@@ -215,6 +215,16 @@ Les apunta cada persona des de «Les meves titulacions». Dues esperen que la se
 | 169 | Open Water Diver | PADI | 2024 | 09/11/2026 | Per verificar | — |
 | 157 | Open Water Diver | PADI | 2019 | 15/12/2026 | Per verificar | — |
 
+### 8.8 Homologacions de no socis
+Persones que venen a les neteges i a les xerrades i que tenen el títol d'una altra agència. Porten els papers a la secretaria, que els carrega i demana l'homologació per elles.
+
+| Núm. | Nivell | Agència | Any | Demanada | Enviada | Tancada | Com queda |
+|---|---|---|---|---|---|---|---|
+| G25 | Advanced Open Water Diver | PADI | 2009 | 03/03/2025 | 05/03/2025 | 12/03/2025 | B2E |
+| G06 | Open Water Diver | PADI | 1998 | 12/05/2025 | 13/05/2025 | 23/05/2025 | B1E |
+| G07 | Open Water Diver | PADI | 2001 | 06/10/2025 | 10/10/2025 | 15/10/2025 | Rebutjada: «El nom del carnet no coincideix amb el del document d'identitat» |
+| G21 | Open Water Diver | PADI | 1996 | 08/06/2026 | 11/06/2026 | 19/06/2026 | B1E |
+
 ## 9. Cursos i especialitats
 Inscripció: el primer alumne de la llista s'inscriu 13 dies abans de la primera sessió, i cada un dels següents, un dia més tard. Paguen el mateix dia. La fitxa de cada curs es publica 30 dies abans. El dossier del club diu que el B1E inclou un any de soci: aquí la quota es cobra a part, com fa l'app.
 
@@ -680,6 +690,12 @@ Un canvi fet des de «Qui falta avui?»: qui hi havia, qui la dona i quan es va 
 |---|---|---|---|---|
 | C12 | 10/12/2026 | Sergi Mas Oliver | David Rius Pons | 08/12/2026 |
 
+L'únic instructor a dos llocs alhora, posat expressament perquè el calendari ensenyi un xoc: el club encara ha de dir qui fa una de les dues sessions.
+
+| Instructor | Dia | Un curs | L'altre |
+|---|---|---|---|
+| Núria Coll Bru | ds +6 | F06 | F09 |
+
 ## 10. Sortides, medi ambient, xerrades i trobades fetes
 Regles per a totes:
 - **Inscripció:** el primer de la llista s'inscriu 21 dies abans, i cada un dels següents, un dia més tard. Les que caurien abans de l'1/09/2024, l'1/09/2024; un soci nou, l'endemà de l'alta. Paguen el mateix dia, amb el mètode que hi ha al costat del número (T = targeta, B = Bizum, F = transferència, M = manual (efectiu), D = domiciliació). Gratuïtes: sense mètode.
@@ -902,56 +918,56 @@ Regles per a totes:
 ### 10.3 Resultats ambientals (inventats)
 | Codi | Residus | Espècies observades | Observacions |
 |---|---|---|---|
-| S30 | 0,15 kg | Escórpora, Serrà, Tord, Esponja groga, Mero, Oblada, Nacra, Morena, Donzella, Salpa, Nudibranqui vaqueta suïssa, Posidònia | Dos grups de tres bussejadors amb càmera. |
+| S30 | 0,15 kg | Escórpora, Serrà, Tord, Esponja groga, Mero, Oblada, Morena, Donzella, Salpa, Nudibranqui vaqueta suïssa | Dos grups de tres bussejadors amb càmera. |
 | S31 | 6,38 kg | Eriçó negre, Oblada | Un pneumàtic i trossos de corda. |
 | S34 | 0,25 kg | Sípia, Castanyola, Fadrí, Estrella vermella, Eriçó negre, Congre, Reig | Dos grups de tres bussejadors amb càmera. |
-| S32 | 0,40 kg | Gorgònia vermella, Variada, Donzella, Pop, Corall vermell, Castanyola, Gorgònia blanca, Oblada, Serrà, Nacra, Sard | Bona visibilitat, uns 15 m. |
+| S32 | 0,40 kg | Gorgònia vermella, Variada, Donzella, Pop, Corall vermell, Castanyola, Gorgònia blanca, Oblada, Serrà, Sard | Bona visibilitat, uns 15 m. |
 | S33 | 0,90 kg | Posidònia, Nudibranqui vaqueta suïssa, Mero, Sard | Algunes mates desplaçades pel temporal. |
 | S35 | 3,83 kg | Sard, Eriçó negre | Molts filtres i gots de plàstic. |
-| S36 | 1,20 kg | Fadrí, Sípia, Serrà, Posidònia, Donzella, Mero, Reig, Nudibranqui vaqueta suïssa, Salpa, Castanyola, Congre, Estrella vermella | Termoclina a 18 m. |
-| S37 | 0,00 kg | Variada, Posidònia, Fadrí, Nudibranqui vaqueta suïssa, Estrella vermella, Serrà, Donzella, Gorgònia blanca | Termoclina a 18 m. |
+| S36 | 1,20 kg | Fadrí, Sípia, Serrà, Posidònia, Donzella, Mero, Reig, Nudibranqui vaqueta suïssa, Salpa, Castanyola, Congre, Estrella vermella | Aigua a 15 graus i una mica de mar de fons. |
+| S37 | 0,00 kg | Variada, Posidònia, Fadrí, Nudibranqui vaqueta suïssa, Estrella vermella, Serrà, Donzella, Gorgònia blanca | Aigua a 13 graus i poca llum. |
 | S38 | 0,00 kg | Mero, Congre, Sard, Esponja groga, Nudibranqui flabel·lina, Tord, Sípia, Corall vermell | Aigua a 14 graus i corrent fluix. |
 | S39 | 4,44 kg | Cranc ermità, Posidònia | Un pneumàtic i trossos de corda. |
-| S40 | 0,00 kg | Anèmona, Nudibranqui flabel·lina, Salpa, Eriçó negre, Sard, Nacra, Escórpora, Pop, Corall vermell, Fadrí, Gorgònia blanca, Congre, Mero | Dos grups de tres bussejadors amb càmera. |
-| S41 | 1,20 kg | Medusa ou ferrat, Esponja groga, Eriçó negre, Congre, Morena, Sípia, Cranc ermità, Tord, Corall vermell, Donzella, Llagosta, Sard, Reig | Aigua a 14 graus i corrent fluix. |
+| S40 | 0,00 kg | Anèmona, Nudibranqui flabel·lina, Salpa, Eriçó negre, Sard, Nacra, Escórpora, Pop, Fadrí, Gorgònia blanca, Congre, Mero | Dos grups de tres bussejadors amb càmera. |
+| S41 | 1,20 kg | Esponja groga, Eriçó negre, Congre, Morena, Sípia, Cranc ermità, Tord, Corall vermell, Donzella, Llagosta, Sard, Reig | Aigua a 14 graus i corrent fluix. |
 | S42 | 0,60 kg | Posidònia, Esponja groga, Escórpora, Estrella vermella | Nova zona marcada amb boies petites. |
 | S43 | 0,40 kg | Esponja groga, Escórpora, Salpa, Castanyola, Estrella vermella, Donzella, Gorgònia vermella, Anèmona, Gorgònia blanca, Congre, Corall vermell, Eriçó negre | Visibilitat justa, uns 6 m. |
 | S44 | 1,20 kg | Salpa, Eriçó negre, Sípia, Serrà, Llagosta, Posidònia, Estrella vermella, Reig | Visibilitat justa, uns 6 m. |
-| S45 | 1,20 kg | Gorgònia vermella, Corall vermell, Gorgònia blanca, Salpa, Medusa ou ferrat, Donzella, Esponja groga, Eriçó negre, Castanyola, Tord, Serrà, Nudibranqui vaqueta suïssa | Termoclina a 18 m. |
+| S45 | 1,20 kg | Gorgònia vermella, Corall vermell, Gorgònia blanca, Salpa, Donzella, Esponja groga, Eriçó negre, Castanyola, Tord, Serrà, Nudibranqui vaqueta suïssa | Aigua a 16 graus, bona visibilitat. |
 | S46 | 4,21 kg | Cranc ermità, Variada | Un pneumàtic i trossos de corda. |
-| S47 | 1,20 kg | Eriçó negre, Morena, Sípia, Estrella vermella, Donzella, Nacra, Salpa, Llagosta, Serrà, Nudibranqui vaqueta suïssa | Termoclina a 18 m. |
+| S47 | 1,20 kg | Eriçó negre, Morena, Sípia, Estrella vermella, Donzella, Salpa, Llagosta, Serrà, Nudibranqui vaqueta suïssa | Termoclina a 18 m. |
 | S48 | 0,25 kg | Medusa ou ferrat, Castanyola, Serrà, Escórpora, Esponja groga, Nudibranqui vaqueta suïssa, Llagosta, Morena, Gorgònia blanca | Dos grups de tres bussejadors amb càmera. |
 | S49 | 7,47 kg | Eriçó negre, Variada | Molts filtres i gots de plàstic. |
 | S50 | 0,00 kg | Sard, Morena, Eriçó negre, Anèmona, Posidònia, Estrella vermella, Castanyola, Llagosta | Mar plana i molta llum. |
 | S51 | 0,00 kg | Anèmona, Nacra, Tord, Mero, Reig, Pop, Congre, Esponja groga, Medusa ou ferrat, Estrella vermella, Sard | Dos grups de tres bussejadors amb càmera. |
 | S52 | 0,60 kg | Salpa, Estrella vermella, Tord, Fadrí, Pop, Nudibranqui flabel·lina, Anèmona, Sípia, Donzella | Mar plana i molta llum. |
-| S53 | 0,90 kg | Donzella, Oblada, Sípia, Estrella vermella, Nudibranqui flabel·lina, Variada, Llagosta, Nacra | Aigua a 14 graus i corrent fluix. |
+| S53 | 0,90 kg | Donzella, Oblada, Sípia, Estrella vermella, Nudibranqui flabel·lina, Variada, Llagosta | Termoclina a 18 m: 24 graus a dalt i 16 a baix. |
 | S54 | 0,40 kg | Fadrí, Mero, Salpa, Reig, Gorgònia blanca, Donzella, Esponja groga, Sípia, Pop, Congre, Corall vermell | Mar plana i molta llum. |
 | S55 | 0,25 kg | Anèmona, Reig, Serrà, Nudibranqui vaqueta suïssa, Nudibranqui flabel·lina, Nacra, Tord, Llagosta, Gorgònia vermella, Variada, Salpa, Gorgònia blanca | Bona visibilitat, uns 15 m. |
-| S02 | 1,20 kg | Mero, Medusa ou ferrat, Castanyola, Escórpora, Cranc ermità, Sípia, Gorgònia blanca, Nudibranqui vaqueta suïssa, Serrà, Morena, Nacra, Salpa, Pop, Corall vermell | Bona visibilitat, uns 12 m. Dos grups. |
-| S04 | 46,50 kg | Posidònia, Cranc ermità | Sobretot plàstic, ampolles de vidre i xarxa vella. |
+| S02 | 1,20 kg | Mero, Medusa ou ferrat, Castanyola, Escórpora, Cranc ermità, Sípia, Gorgònia blanca, Nudibranqui vaqueta suïssa, Serrà, Morena, Salpa, Pop, Corall vermell, Nacra | Bona visibilitat, uns 12 m. Dos grups. |
+| S04 | 46,50 kg | Sard, Cranc ermità | Sobretot plàstic, ampolles de vidre i xarxa vella. |
 | S56 | 0,00 kg | Posidònia, Nudibranqui flabel·lina, Gorgònia blanca, Esponja groga | Algunes mates desplaçades pel temporal. |
-| S05 | 0,00 kg | Eriçó negre, Serrà, Mero, Salpa, Anèmona, Llagosta, Gorgònia blanca, Congre, Fadrí, Tord, Pop, Sípia, Esponja groga, Oblada | Aigua a 13 graus. Molts nudibranquis. |
+| S05 | 0,00 kg | Eriçó negre, Serrà, Mero, Salpa, Anèmona, Llagosta, Gorgònia blanca, Congre, Fadrí, Tord, Pop, Sípia, Esponja groga, Oblada, Sard, Donzella, Gorgònia vermella, Nacra, Nudibranqui flabel·lina, Nudibranqui vaqueta suïssa | Aigua a 13 graus. Molts nudibranquis. |
 | S57 | 2,06 kg | Cranc ermità, Sard | Un pneumàtic i trossos de corda. |
-| S07 | 0,30 kg | Pop, Estrella vermella, Reig, Nudibranqui vaqueta suïssa, Sard, Escórpora, Castanyola, Serrà, Esponja groga, Donzella, Cranc ermità, Nacra | Corrent moderat a la segona immersió. |
+| S07 | 0,30 kg | Pop, Estrella vermella, Reig, Nudibranqui vaqueta suïssa, Sard, Escórpora, Castanyola, Serrà, Esponja groga, Donzella, Cranc ermità, Mero | Corrent moderat a la segona immersió. |
 | S08 | 0,00 kg | Salpa, Estrella vermella, Tord, Sípia, Corall vermell, Serrà, Mero, Esponja groga, Pop, Nudibranqui flabel·lina, Oblada | Data nova de la sortida del 29 de març. |
-| S09 | 0,80 kg | Anèmona, Donzella, Nudibranqui vaqueta suïssa, Gorgònia vermella, Salpa, Sard, Corall vermell, Nudibranqui flabel·lina, Morena, Oblada, Estrella vermella, Cranc ermità, Escórpora, Tord | Vaixell i ampolla inclosos. Sortida plena. |
-| S10 | 0,15 kg | Llagosta, Tord, Corall vermell, Congre, Nudibranqui vaqueta suïssa, Salpa, Nacra, Donzella, Variada, Nudibranqui flabel·lina | Càmera deixada pel club a dues persones. |
-| S13 | 2,10 kg | Reig, Fadrí, Anèmona, Eriçó negre, Posidònia, Mero, Sípia, Gorgònia blanca, Nudibranqui flabel·lina, Donzella, Congre, Medusa ou ferrat | Zona de roca i posidònia. |
+| S09 | 0,80 kg | Anèmona, Donzella, Nudibranqui vaqueta suïssa, Gorgònia vermella, Salpa, Sard, Nudibranqui flabel·lina, Morena, Oblada, Estrella vermella, Cranc ermità, Escórpora, Tord | Vaixell i ampolla inclosos. Sortida plena. |
+| S10 | 0,15 kg | Llagosta, Tord, Corall vermell, Congre, Nudibranqui vaqueta suïssa, Salpa, Donzella, Variada, Nudibranqui flabel·lina, Castanyola | Càmera deixada pel club a dues persones. |
+| S13 | 2,10 kg | Reig, Fadrí, Anèmona, Eriçó negre, Posidònia, Mero, Sípia, Gorgònia blanca, Nudibranqui flabel·lina, Donzella, Congre, Pop | Zona de roca i posidònia. |
 | S14 | 0,00 kg | Congre, Sípia, Variada, Cranc ermità, Gorgònia blanca, Nudibranqui vaqueta suïssa, Corall vermell, Esponja groga | Seguiment de gorgònies al derelicte. |
-| S15 | 0,25 kg | Variada, Escórpora, Nudibranqui flabel·lina, Nacra, Fadrí, Llagosta, Eriçó negre, Pop, Medusa ou ferrat | Un peix lluna a prop de la superfície. |
-| S17 | 0,60 kg | Eriçó negre, Anèmona, Llagosta, Estrella vermella, Variada, Reig, Esponja groga, Sard, Morena, Fadrí, Donzella, Corall vermell, Congre | Amb la FECDAS. Aire i vaixell coberts. |
-| S18 | 83,00 kg | Posidònia, Cranc ermità | Neteja de sorra i de primera línia d'aigua, sense bussejar. |
-| S19 | 0,40 kg | Mero, Corall vermell, Anèmona, Castanyola, Sípia, Llagosta, Medusa ou ferrat, Oblada | Aigua a 24 graus, molt bona visibilitat. |
+| S15 | 0,25 kg | Variada, Escórpora, Nudibranqui flabel·lina, Fadrí, Llagosta, Eriçó negre, Pop | Un peix lluna a prop de la superfície. |
+| S17 | 0,60 kg | Eriçó negre, Anèmona, Llagosta, Estrella vermella, Variada, Reig, Esponja groga, Sard, Morena, Fadrí, Donzella, Corall vermell, Congre, Nacra | Amb la FECDAS. Aire i vaixell coberts. |
+| S18 | 83,00 kg | Oblada, Cranc ermità | Neteja de sorra i de primera línia d'aigua, sense bussejar. |
+| S19 | 0,40 kg | Mero, Anèmona, Castanyola, Sípia, Llagosta, Medusa ou ferrat, Oblada, Pop | Aigua a 24 graus, molt bona visibilitat. |
 | S58 | 0,15 kg | Salpa, Mero, Reig, Anèmona, Esponja groga, Posidònia, Cranc ermità | Dos grups de tres bussejadors amb càmera. |
 | S21 | 0,35 kg | Serrà, Corall vermell, Medusa ou ferrat, Esponja groga, Morena, Reig, Llagosta, Oblada | Dos grups, B1E i B2E. |
-| S22 | 0,00 kg | Nacra, Cranc ermità, Medusa ou ferrat, Sípia, Pop, Escórpora, Corall vermell, Gorgònia vermella, Llagosta, Salpa | Segona sortida del mateix dia. |
+| S22 | 0,00 kg | Cranc ermità, Medusa ou ferrat, Sípia, Pop, Escórpora, Corall vermell, Gorgònia vermella, Llagosta, Salpa | Segona sortida del mateix dia. |
 | S24 | 0,10 kg | Tord, Estrella vermella, Medusa ou ferrat, Anèmona, Cranc ermità, Sard, Reig, Gorgònia blanca, Nudibranqui flabel·lina, Castanyola, Variada | Fotografies pujades a MINKA. 7 places, plena. |
 | S25 | 0,00 kg | Morena, Estrella vermella, Esponja groga, Reig, Corall vermell, Medusa ou ferrat, Eriçó negre, Congre, Oblada, Salpa, Posidònia, Fadrí, Anèmona | Transsecte de 50 m amb dues parelles. |
 | S59 | 2,79 kg | Sard, Salpa | Molts filtres i gots de plàstic. |
-| S26 | 0,00 kg | Anèmona, Cranc ermità, Donzella, Fadrí, Nudibranqui flabel·lina, Medusa ou ferrat, Castanyola, Pop, Serrà, Sípia | Revisió dels feixos marcats a la primavera. |
-| S27 | 0,70 kg | Reig, Gorgònia vermella, Estrella vermella, Gorgònia blanca, Nacra, Corall vermell, Morena, Llagosta, Escórpora, Eriçó negre, Serrà, Castanyola, Nudibranqui vaqueta suïssa | Amb la FECDAS i Blaumar. |
-| S28 | 0,20 kg | Morena, Llagosta, Serrà, Escórpora, Congre, Esponja groga, Corall vermell, Variada, Nudibranqui vaqueta suïssa, Mero | Cal portar càmera. |
+| S26 | 0,00 kg | Anèmona, Cranc ermità, Donzella, Fadrí, Nudibranqui flabel·lina, Medusa ou ferrat, Castanyola, Pop, Serrà, Sípia, Posidònia | Revisió dels feixos marcats a la primavera. |
+| S27 | 0,70 kg | Reig, Gorgònia vermella, Estrella vermella, Gorgònia blanca, Nacra, Morena, Llagosta, Escórpora, Eriçó negre, Serrà, Castanyola, Nudibranqui vaqueta suïssa | Amb la FECDAS i Blaumar. |
+| S28 | 0,20 kg | Morena, Llagosta, Serrà, Escórpora, Congre, Esponja groga, Corall vermell, Variada, Nudibranqui vaqueta suïssa, Mero, Gorgònia vermella | Cal portar càmera. |
 | S60 | 0,00 kg | Congre, Gorgònia blanca, Llagosta, Sard, Serrà, Nudibranqui flabel·lina, Pop | Aigua a 14 graus, poca llum. Encara falta passar llista. |
 
 ### 10.4 Cartells i imatges
@@ -990,57 +1006,57 @@ Dades pròpies de cada activitat de medi ambient. La suma dels cinc residus és 
 
 | Codi | Zona | Fondària mitjana (m) | Fondària màxima (m) | Exemplars comptats | Exemplars per espècie | Plàstic (kg) | Metall (kg) | Vidre (kg) | Xarxes i cordes (kg) | Altres residus (kg) | Hores de voluntariat |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| S30 | Centre | 21 | 28 | 164 | Escórpora 15, Serrà 10, Tord 22, Esponja groga 21, Mero 3, Oblada 10, Nacra 14, Morena 10, Donzella 17, Salpa 16, Nudibranqui vaqueta suïssa 2, Posidònia 24 | 0,11 | 0,00 | 0,01 | 0,03 | 0,00 | 16 |
-| S31 | Est | 0 | 1 | 40 | Eriçó negre 18, Oblada 22 | 3,33 | 1,02 | 0,89 | 0,76 | 0,38 | 39 |
-| S34 | Nord | 18 | 25 | 69 | Sípia 11, Castanyola 8, Fadrí 17, Estrella vermella 9, Eriçó negre 11, Congre 1, Reig 12 | 0,18 | 0,00 | 0,02 | 0,05 | 0,00 | 14 |
-| S32 | Sud | 10 | 22 | 110 | Gorgònia vermella 4, Variada 11, Donzella 1, Pop 2, Corall vermell 14, Castanyola 9, Gorgònia blanca 12, Oblada 7, Serrà 7, Nacra 22, Sard 21 | 0,28 | 0,00 | 0,04 | 0,08 | 0,00 | 14 |
-| S33 | Centre | 8 | 12 | 30 | Posidònia 10, Nudibranqui vaqueta suïssa 16, Mero 3, Sard 1 | 0,63 | 0,00 | 0,09 | 0,18 | 0,00 | 12 |
+| S30 | Centre | 21 | 28 | 130 | Escórpora 2, Serrà 10, Tord 11, Esponja groga 21, Mero 3, Oblada 30, Morena 2, Donzella 17, Salpa 32, Nudibranqui vaqueta suïssa 2 | 0,11 | 0,00 | 0,01 | 0,03 | 0,00 | 16 |
+| S31 | Est | 0 | 1 | 84 | Eriçó negre 18, Oblada 66 | 3,33 | 1,02 | 0,89 | 0,76 | 0,38 | 39 |
+| S34 | Nord | 18 | 25 | 89 | Sípia 3, Castanyola 56, Fadrí 8, Estrella vermella 9, Eriçó negre 11, Congre 1, Reig 1 | 0,18 | 0,00 | 0,02 | 0,05 | 0,00 | 14 |
+| S32 | Sud | 10 | 22 | 156 | Gorgònia vermella 4, Variada 11, Donzella 1, Pop 2, Corall vermell 14, Castanyola 63, Gorgònia blanca 12, Oblada 21, Serrà 7, Sard 21 | 0,28 | 0,00 | 0,04 | 0,08 | 0,00 | 14 |
+| S33 | Centre | 8 | 12 | 45 | Posidònia 40, Nudibranqui vaqueta suïssa 1, Mero 3, Sard 1 | 0,63 | 0,00 | 0,09 | 0,18 | 0,00 | 12 |
 | S35 | Nord | 3 | 8 | 19 | Sard 1, Eriçó negre 18 | 2,02 | 0,61 | 0,53 | 0,45 | 0,22 | 27 |
-| S36 | Est | 12 | 18 | 147 | Fadrí 17, Sípia 14, Serrà 9, Posidònia 16, Donzella 20, Mero 16, Reig 13, Nudibranqui vaqueta suïssa 1, Salpa 13, Castanyola 11, Congre 11, Estrella vermella 6 | 0,84 | 0,00 | 0,12 | 0,24 | 0,00 | 12 |
-| S37 | Oest | 14 | 22 | 138 | Variada 21, Posidònia 12, Fadrí 19, Nudibranqui vaqueta suïssa 22, Estrella vermella 17, Serrà 2, Donzella 24, Gorgònia blanca 21 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 10 |
-| S38 | Sud | 23 | 32 | 99 | Mero 20, Congre 3, Sard 3, Esponja groga 22, Nudibranqui flabel·lina 1, Tord 19, Sípia 14, Corall vermell 17 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 12 |
-| S39 | Nord | 7 | 18 | 20 | Cranc ermità 5, Posidònia 15 | 2,32 | 0,71 | 0,62 | 0,53 | 0,26 | 36 |
-| S40 | Nord | 5 | 16 | 154 | Anèmona 1, Nudibranqui flabel·lina 16, Salpa 10, Eriçó negre 20, Sard 11, Nacra 11, Escórpora 17, Pop 5, Corall vermell 24, Fadrí 11, Gorgònia blanca 4, Congre 11, Mero 13 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 16 |
-| S41 | Oest | 22 | 28 | 122 | Medusa ou ferrat 15, Esponja groga 15, Eriçó negre 11, Congre 21, Morena 24, Sípia 8, Cranc ermità 1, Tord 1, Corall vermell 1, Donzella 3, Llagosta 5, Sard 11, Reig 6 | 0,84 | 0,00 | 0,12 | 0,24 | 0,00 | 20 |
-| S42 | Nord | 8 | 12 | 67 | Posidònia 15, Esponja groga 20, Escórpora 13, Estrella vermella 19 | 0,42 | 0,00 | 0,06 | 0,12 | 0,00 | 12 |
-| S43 | Oest | 14 | 22 | 137 | Esponja groga 8, Escórpora 13, Salpa 2, Castanyola 8, Estrella vermella 22, Donzella 5, Gorgònia vermella 17, Anèmona 6, Gorgònia blanca 13, Congre 20, Corall vermell 3, Eriçó negre 20 | 0,28 | 0,00 | 0,04 | 0,08 | 0,00 | 16 |
-| S44 | Oest | 10 | 18 | 135 | Salpa 21, Eriçó negre 14, Sípia 8, Serrà 19, Llagosta 22, Posidònia 23, Estrella vermella 13, Reig 15 | 0,84 | 0,00 | 0,12 | 0,24 | 0,00 | 14 |
-| S45 | Est | 13 | 21 | 117 | Gorgònia vermella 6, Corall vermell 14, Gorgònia blanca 5, Salpa 8, Medusa ou ferrat 4, Donzella 5, Esponja groga 17, Eriçó negre 14, Castanyola 5, Tord 19, Serrà 17, Nudibranqui vaqueta suïssa 3 | 0,84 | 0,00 | 0,12 | 0,24 | 0,00 | 18 |
-| S46 | Oest | 3 | 8 | 23 | Cranc ermità 19, Variada 4 | 2,21 | 0,67 | 0,58 | 0,50 | 0,25 | 33 |
-| S47 | Sud | 25 | 32 | 97 | Eriçó negre 9, Morena 1, Sípia 10, Estrella vermella 6, Donzella 16, Nacra 10, Salpa 1, Llagosta 10, Serrà 10, Nudibranqui vaqueta suïssa 24 | 0,84 | 0,00 | 0,12 | 0,24 | 0,00 | 16 |
-| S48 | Nord | 17 | 28 | 127 | Medusa ou ferrat 1, Castanyola 14, Serrà 11, Escórpora 8, Esponja groga 18, Nudibranqui vaqueta suïssa 24, Llagosta 9, Morena 21, Gorgònia blanca 21 | 0,18 | 0,00 | 0,02 | 0,05 | 0,00 | 16 |
+| S36 | Est | 12 | 18 | 174 | Fadrí 8, Sípia 3, Serrà 9, Posidònia 16, Donzella 20, Mero 2, Reig 4, Nudibranqui vaqueta suïssa 1, Salpa 26, Castanyola 77, Congre 2, Estrella vermella 6 | 0,84 | 0,00 | 0,12 | 0,24 | 0,00 | 12 |
+| S37 | Oest | 14 | 22 | 94 | Variada 21, Posidònia 12, Fadrí 8, Nudibranqui vaqueta suïssa 3, Estrella vermella 3, Serrà 2, Donzella 24, Gorgònia blanca 21 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 10 |
+| S38 | Sud | 23 | 32 | 53 | Mero 3, Congre 2, Sard 3, Esponja groga 22, Nudibranqui flabel·lina 1, Tord 2, Sípia 3, Corall vermell 17 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 12 |
+| S39 | Nord | 0 | 1 | 20 | Cranc ermità 5, Posidònia 15 | 2,32 | 0,71 | 0,62 | 0,53 | 0,26 | 36 |
+| S40 | Nord | 5 | 16 | 85 | Anèmona 1, Nudibranqui flabel·lina 5, Salpa 20, Eriçó negre 20, Sard 11, Nacra 2, Escórpora 4, Pop 3, Fadrí 11, Gorgònia blanca 4, Congre 2, Mero 2 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 16 |
+| S41 | Oest | 22 | 28 | 56 | Esponja groga 15, Eriçó negre 11, Congre 2, Morena 1, Sípia 3, Cranc ermità 1, Tord 1, Corall vermell 1, Donzella 3, Llagosta 4, Sard 11, Reig 3 | 0,84 | 0,00 | 0,12 | 0,24 | 0,00 | 20 |
+| S42 | Nord | 8 | 12 | 70 | Posidònia 38, Esponja groga 20, Escórpora 4, Estrella vermella 8 | 0,42 | 0,00 | 0,06 | 0,12 | 0,00 | 12 |
+| S43 | Oest | 14 | 22 | 139 | Esponja groga 8, Escórpora 4, Salpa 4, Castanyola 56, Estrella vermella 2, Donzella 5, Gorgònia vermella 17, Anèmona 6, Gorgònia blanca 13, Congre 1, Corall vermell 3, Eriçó negre 20 | 0,28 | 0,00 | 0,04 | 0,08 | 0,00 | 16 |
+| S44 | Oest | 10 | 18 | 108 | Salpa 42, Eriçó negre 14, Sípia 3, Serrà 19, Llagosta 3, Posidònia 23, Estrella vermella 2, Reig 2 | 0,84 | 0,00 | 0,12 | 0,24 | 0,00 | 14 |
+| S45 | Est | 13 | 21 | 134 | Gorgònia vermella 6, Corall vermell 14, Gorgònia blanca 5, Salpa 16, Donzella 5, Esponja groga 17, Eriçó negre 14, Castanyola 35, Tord 2, Serrà 17, Nudibranqui vaqueta suïssa 3 | 0,84 | 0,00 | 0,12 | 0,24 | 0,00 | 18 |
+| S46 | Oest | 3 | 8 | 6 | Cranc ermità 2, Variada 4 | 2,21 | 0,67 | 0,58 | 0,50 | 0,25 | 33 |
+| S47 | Sud | 25 | 32 | 50 | Eriçó negre 9, Morena 1, Sípia 2, Estrella vermella 6, Donzella 16, Salpa 2, Llagosta 3, Serrà 10, Nudibranqui vaqueta suïssa 1 | 0,84 | 0,00 | 0,12 | 0,24 | 0,00 | 16 |
+| S48 | Nord | 17 | 28 | 156 | Medusa ou ferrat 1, Castanyola 98, Serrà 11, Escórpora 1, Esponja groga 18, Nudibranqui vaqueta suïssa 1, Llagosta 4, Morena 1, Gorgònia blanca 21 | 0,18 | 0,00 | 0,02 | 0,05 | 0,00 | 16 |
 | S49 | Est | 0 | 1 | 11 | Eriçó negre 1, Variada 10 | 3,91 | 1,19 | 1,04 | 0,89 | 0,44 | 45 |
-| S50 | Est | 13 | 25 | 98 | Sard 4, Morena 14, Eriçó negre 17, Anèmona 22, Posidònia 12, Estrella vermella 9, Castanyola 12, Llagosta 8 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 14 |
-| S51 | Oest | 10 | 16 | 142 | Anèmona 24, Nacra 6, Tord 13, Mero 5, Reig 23, Pop 10, Congre 5, Esponja groga 23, Medusa ou ferrat 6, Estrella vermella 15, Sard 12 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 14 |
-| S52 | Nord | 15 | 22 | 126 | Salpa 18, Estrella vermella 24, Tord 19, Fadrí 11, Pop 6, Nudibranqui flabel·lina 5, Anèmona 16, Sípia 22, Donzella 5 | 0,42 | 0,00 | 0,06 | 0,12 | 0,00 | 12 |
-| S53 | Oest | 15 | 28 | 104 | Donzella 1, Oblada 20, Sípia 21, Estrella vermella 20, Nudibranqui flabel·lina 7, Variada 6, Llagosta 11, Nacra 18 | 0,63 | 0,00 | 0,09 | 0,18 | 0,00 | 14 |
-| S54 | Nord | 14 | 28 | 164 | Fadrí 6, Mero 5, Salpa 18, Reig 22, Gorgònia blanca 13, Donzella 18, Esponja groga 21, Sípia 4, Pop 21, Congre 16, Corall vermell 20 | 0,28 | 0,00 | 0,04 | 0,08 | 0,00 | 14 |
-| S55 | Oest | 9 | 25 | 165 | Anèmona 7, Reig 5, Serrà 23, Nudibranqui vaqueta suïssa 5, Nudibranqui flabel·lina 16, Nacra 24, Tord 10, Llagosta 21, Gorgònia vermella 11, Variada 12, Salpa 24, Gorgònia blanca 7 | 0,18 | 0,00 | 0,02 | 0,05 | 0,00 | 12 |
-| S02 | Centre | 24 | 28 | 110 | Mero 5, Medusa ou ferrat 7, Castanyola 19, Escórpora 5, Cranc ermità 7, Sípia 4, Gorgònia blanca 11, Nudibranqui vaqueta suïssa 18, Serrà 8, Morena 5, Nacra 2, Salpa 4, Pop 7, Corall vermell 8 | 0,84 | 0,00 | 0,12 | 0,24 | 0,00 | 16 |
-| S04 | Centre | 4 | 8 | 31 | Posidònia 15, Cranc ermità 16 | 24,18 | 7,44 | 6,51 | 5,58 | 2,79 | 18 |
-| S56 | Est | 5 | 12 | 27 | Posidònia 3, Nudibranqui flabel·lina 7, Gorgònia blanca 12, Esponja groga 5 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 12 |
-| S05 | Est | 12 | 22 | 194 | Eriçó negre 8, Serrà 4, Mero 4, Salpa 21, Anèmona 12, Llagosta 14, Gorgònia blanca 5, Congre 18, Fadrí 23, Tord 2, Pop 18, Sípia 22, Esponja groga 20, Oblada 23 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 10 |
+| S50 | Est | 13 | 25 | 131 | Sard 4, Morena 3, Eriçó negre 17, Anèmona 1, Posidònia 12, Estrella vermella 9, Castanyola 84, Llagosta 1 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 14 |
+| S51 | Oest | 10 | 16 | 67 | Anèmona 1, Nacra 1, Tord 8, Mero 3, Reig 2, Pop 2, Congre 2, Esponja groga 23, Medusa ou ferrat 6, Estrella vermella 7, Sard 12 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 14 |
+| S52 | Nord | 15 | 22 | 70 | Salpa 36, Estrella vermella 7, Tord 2, Fadrí 11, Pop 1, Nudibranqui flabel·lina 5, Anèmona 1, Sípia 2, Donzella 5 | 0,42 | 0,00 | 0,06 | 0,12 | 0,00 | 12 |
+| S53 | Oest | 15 | 28 | 83 | Donzella 1, Oblada 60, Sípia 1, Estrella vermella 6, Nudibranqui flabel·lina 7, Variada 6, Llagosta 2 | 0,63 | 0,00 | 0,09 | 0,18 | 0,00 | 14 |
+| S54 | Nord | 14 | 28 | 124 | Fadrí 6, Mero 3, Salpa 36, Reig 3, Gorgònia blanca 13, Donzella 18, Esponja groga 21, Sípia 2, Pop 1, Congre 1, Corall vermell 20 | 0,28 | 0,00 | 0,04 | 0,08 | 0,00 | 14 |
+| S55 | Oest | 9 | 25 | 137 | Anèmona 7, Reig 4, Serrà 23, Nudibranqui vaqueta suïssa 5, Nudibranqui flabel·lina 5, Nacra 1, Tord 10, Llagosta 4, Gorgònia vermella 11, Variada 12, Salpa 48, Gorgònia blanca 7 | 0,18 | 0,00 | 0,02 | 0,05 | 0,00 | 12 |
+| S02 | Centre | 24 | 28 | 211 | Mero 2, Medusa ou ferrat 7, Castanyola 140, Escórpora 4, Cranc ermità 7, Sípia 2, Gorgònia blanca 11, Nudibranqui vaqueta suïssa 7, Serrà 11, Morena 1, Salpa 8, Pop 2, Corall vermell 8, Nacra 1 | 0,84 | 0,00 | 0,12 | 0,24 | 0,00 | 16 |
+| S04 | Centre | 4 | 8 | 14 | Sard 9, Cranc ermità 5 | 24,18 | 7,44 | 6,51 | 5,58 | 2,79 | 18 |
+| S56 | Est | 5 | 12 | 58 | Posidònia 34, Nudibranqui flabel·lina 7, Gorgònia blanca 12, Esponja groga 5 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 12 |
+| S05 | Est | 12 | 22 | 276 | Eriçó negre 8, Serrà 4, Mero 3, Salpa 42, Anèmona 12, Llagosta 3, Gorgònia blanca 5, Congre 1, Fadrí 8, Tord 2, Pop 1, Sípia 2, Esponja groga 20, Oblada 69, Sard 23, Donzella 14, Gorgònia vermella 41, Nacra 1, Nudibranqui flabel·lina 9, Nudibranqui vaqueta suïssa 8 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 10 |
 | S57 | Est | 4 | 8 | 25 | Cranc ermità 12, Sard 13 | 1,10 | 0,32 | 0,28 | 0,24 | 0,12 | 27 |
-| S07 | Est | 12 | 22 | 133 | Pop 17, Estrella vermella 4, Reig 17, Nudibranqui vaqueta suïssa 11, Sard 13, Escórpora 6, Castanyola 4, Serrà 1, Esponja groga 23, Donzella 10, Cranc ermità 18, Nacra 9 | 0,21 | 0,00 | 0,03 | 0,06 | 0,00 | 12 |
-| S08 | Nord | 27 | 32 | 151 | Salpa 17, Estrella vermella 6, Tord 19, Sípia 16, Corall vermell 14, Serrà 15, Mero 13, Esponja groga 9, Pop 16, Nudibranqui flabel·lina 23, Oblada 3 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 14 |
-| S09 | Sud | 11 | 16 | 200 | Anèmona 20, Donzella 24, Nudibranqui vaqueta suïssa 17, Gorgònia vermella 14, Salpa 13, Sard 5, Corall vermell 23, Nudibranqui flabel·lina 12, Morena 2, Oblada 24, Estrella vermella 6, Cranc ermità 18, Escórpora 11, Tord 11 | 0,56 | 0,00 | 0,08 | 0,16 | 0,00 | 12 |
-| S10 | Oest | 14 | 22 | 112 | Llagosta 20, Tord 10, Corall vermell 4, Congre 10, Nudibranqui vaqueta suïssa 10, Salpa 12, Nacra 12, Donzella 7, Variada 6, Nudibranqui flabel·lina 21 | 0,11 | 0,00 | 0,01 | 0,03 | 0,00 | 14 |
-| S13 | Est | 6 | 18 | 158 | Reig 13, Fadrí 17, Anèmona 8, Eriçó negre 8, Posidònia 17, Mero 22, Sípia 17, Gorgònia blanca 3, Nudibranqui flabel·lina 8, Donzella 18, Congre 6, Medusa ou ferrat 21 | 1,47 | 0,00 | 0,21 | 0,42 | 0,00 | 12 |
-| S14 | Centre | 26 | 32 | 92 | Congre 17, Sípia 9, Variada 22, Cranc ermità 10, Gorgònia blanca 19, Nudibranqui vaqueta suïssa 8, Corall vermell 6, Esponja groga 1 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 12 |
-| S15 | Oest | 18 | 22 | 120 | Variada 12, Escórpora 13, Nudibranqui flabel·lina 20, Nacra 6, Fadrí 20, Llagosta 14, Eriçó negre 12, Pop 1, Medusa ou ferrat 22 | 0,18 | 0,00 | 0,02 | 0,05 | 0,00 | 14 |
-| S17 | Nord | 13 | 21 | 152 | Eriçó negre 19, Anèmona 5, Llagosta 12, Estrella vermella 3, Variada 12, Reig 7, Esponja groga 22, Sard 6, Morena 15, Fadrí 19, Donzella 11, Corall vermell 1, Congre 20 | 0,42 | 0,00 | 0,06 | 0,12 | 0,00 | 15 |
-| S18 | Nord | 0 | 1 | 34 | Posidònia 11, Cranc ermità 23 | 43,16 | 13,28 | 11,62 | 9,96 | 4,98 | 28 |
-| S19 | Est | 7 | 16 | 119 | Mero 9, Corall vermell 18, Anèmona 12, Castanyola 23, Sípia 5, Llagosta 15, Medusa ou ferrat 14, Oblada 23 | 0,28 | 0,00 | 0,04 | 0,08 | 0,00 | 16 |
-| S58 | Nord | 15 | 25 | 64 | Salpa 3, Mero 1, Reig 7, Anèmona 19, Esponja groga 4, Posidònia 24, Cranc ermità 6 | 0,11 | 0,00 | 0,01 | 0,03 | 0,00 | 16 |
-| S21 | Nord | 15 | 28 | 120 | Serrà 16, Corall vermell 24, Medusa ou ferrat 4, Esponja groga 24, Morena 11, Reig 6, Llagosta 24, Oblada 11 | 0,25 | 0,00 | 0,03 | 0,07 | 0,00 | 18 |
-| S22 | Nord | 25 | 32 | 118 | Nacra 5, Cranc ermità 15, Medusa ou ferrat 20, Sípia 22, Pop 2, Escórpora 1, Corall vermell 6, Gorgònia vermella 20, Llagosta 22, Salpa 5 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 10 |
-| S24 | Centre | 20 | 28 | 148 | Tord 22, Estrella vermella 19, Medusa ou ferrat 6, Anèmona 20, Cranc ermità 3, Sard 10, Reig 17, Gorgònia blanca 15, Nudibranqui flabel·lina 6, Castanyola 15, Variada 15 | 0,07 | 0,00 | 0,01 | 0,02 | 0,00 | 14 |
-| S25 | Centre | 14 | 25 | 217 | Morena 24, Estrella vermella 12, Esponja groga 18, Reig 16, Corall vermell 13, Medusa ou ferrat 22, Eriçó negre 24, Congre 3, Oblada 24, Salpa 15, Posidònia 5, Fadrí 19, Anèmona 22 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 12 |
-| S59 | Centre | 4 | 8 | 25 | Sard 7, Salpa 18 | 1,47 | 0,44 | 0,39 | 0,33 | 0,16 | 30 |
-| S26 | Sud | 7 | 12 | 101 | Anèmona 18, Cranc ermità 21, Donzella 11, Fadrí 1, Nudibranqui flabel·lina 13, Medusa ou ferrat 12, Castanyola 20, Pop 1, Serrà 1, Sípia 3 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 9 |
-| S27 | Est | 7 | 18 | 135 | Reig 9, Gorgònia vermella 5, Estrella vermella 14, Gorgònia blanca 13, Nacra 20, Corall vermell 16, Morena 9, Llagosta 12, Escórpora 7, Eriçó negre 2, Serrà 12, Castanyola 4, Nudibranqui vaqueta suïssa 12 | 0,49 | 0,00 | 0,07 | 0,14 | 0,00 | 18 |
-| S28 | Nord | 17 | 28 | 108 | Morena 23, Llagosta 13, Serrà 11, Escórpora 13, Congre 4, Esponja groga 14, Corall vermell 3, Variada 12, Nudibranqui vaqueta suïssa 11, Mero 4 | 0,14 | 0,00 | 0,02 | 0,04 | 0,00 | 14 |
-| S60 | Centre | 13 | 22 | 41 | Congre 3, Gorgònia blanca 9, Llagosta 2, Sard 11, Serrà 8, Nudibranqui flabel·lina 5, Pop 3 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 14 |
+| S07 | Est | 12 | 22 | 104 | Pop 3, Estrella vermella 4, Reig 4, Nudibranqui vaqueta suïssa 6, Sard 13, Escórpora 3, Castanyola 28, Serrà 1, Esponja groga 23, Donzella 10, Cranc ermità 7, Mero 2 | 0,21 | 0,00 | 0,03 | 0,06 | 0,00 | 12 |
+| S08 | Nord | 27 | 32 | 104 | Salpa 34, Estrella vermella 6, Tord 2, Sípia 2, Corall vermell 14, Serrà 15, Mero 2, Esponja groga 9, Pop 2, Nudibranqui flabel·lina 9, Oblada 9 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 14 |
+| S09 | Sud | 11 | 16 | 182 | Anèmona 1, Donzella 24, Nudibranqui vaqueta suïssa 8, Gorgònia vermella 14, Salpa 26, Sard 5, Nudibranqui flabel·lina 4, Morena 2, Oblada 72, Estrella vermella 6, Cranc ermità 7, Escórpora 2, Tord 11 | 0,56 | 0,00 | 0,08 | 0,16 | 0,00 | 12 |
+| S10 | Oest | 14 | 22 | 184 | Llagosta 1, Tord 10, Corall vermell 4, Congre 1, Nudibranqui vaqueta suïssa 7, Salpa 24, Donzella 7, Variada 6, Nudibranqui flabel·lina 4, Castanyola 120 | 0,11 | 0,00 | 0,01 | 0,03 | 0,00 | 14 |
+| S13 | Est | 6 | 18 | 82 | Reig 4, Fadrí 8, Anèmona 8, Eriçó negre 8, Posidònia 17, Mero 2, Sípia 3, Gorgònia blanca 3, Nudibranqui flabel·lina 8, Donzella 18, Congre 1, Pop 2 | 1,47 | 0,00 | 0,21 | 0,42 | 0,00 | 12 |
+| S14 | Centre | 26 | 32 | 69 | Congre 2, Sípia 1, Variada 22, Cranc ermità 10, Gorgònia blanca 19, Nudibranqui vaqueta suïssa 8, Corall vermell 6, Esponja groga 1 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 12 |
+| S15 | Oest | 18 | 22 | 39 | Variada 12, Escórpora 4, Nudibranqui flabel·lina 6, Fadrí 1, Llagosta 3, Eriçó negre 12, Pop 1 | 0,18 | 0,00 | 0,02 | 0,05 | 0,00 | 14 |
+| S17 | Nord | 13 | 21 | 95 | Eriçó negre 19, Anèmona 5, Llagosta 1, Estrella vermella 3, Variada 12, Reig 2, Esponja groga 22, Sard 6, Morena 1, Fadrí 8, Donzella 11, Corall vermell 1, Congre 1, Nacra 3 | 0,42 | 0,00 | 0,06 | 0,12 | 0,00 | 15 |
+| S18 | Nord | 0 | 1 | 48 | Oblada 42, Cranc ermità 6 | 43,16 | 13,28 | 11,62 | 9,96 | 4,98 | 28 |
+| S19 | Est | 7 | 16 | 258 | Mero 1, Anèmona 12, Castanyola 161, Sípia 3, Llagosta 2, Medusa ou ferrat 9, Oblada 69, Pop 1 | 0,28 | 0,00 | 0,04 | 0,08 | 0,00 | 16 |
+| S58 | Nord | 15 | 25 | 51 | Salpa 6, Mero 1, Reig 2, Anèmona 8, Esponja groga 4, Posidònia 24, Cranc ermità 6 | 0,11 | 0,00 | 0,01 | 0,03 | 0,00 | 16 |
+| S21 | Nord | 15 | 28 | 108 | Serrà 16, Corall vermell 24, Medusa ou ferrat 4, Esponja groga 24, Morena 3, Reig 3, Llagosta 1, Oblada 33 | 0,25 | 0,00 | 0,03 | 0,07 | 0,00 | 18 |
+| S22 | Nord | 25 | 32 | 60 | Cranc ermità 10, Medusa ou ferrat 6, Sípia 2, Pop 2, Escórpora 1, Corall vermell 6, Gorgònia vermella 20, Llagosta 3, Salpa 10 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 10 |
+| S24 | Centre | 20 | 28 | 184 | Tord 11, Estrella vermella 8, Medusa ou ferrat 6, Anèmona 1, Cranc ermità 3, Sard 10, Reig 4, Gorgònia blanca 15, Nudibranqui flabel·lina 6, Castanyola 105, Variada 15 | 0,07 | 0,00 | 0,01 | 0,02 | 0,00 | 14 |
+| S25 | Centre | 14 | 25 | 181 | Morena 1, Estrella vermella 4, Esponja groga 18, Reig 1, Corall vermell 13, Medusa ou ferrat 2, Eriçó negre 24, Congre 2, Oblada 72, Salpa 30, Posidònia 5, Fadrí 8, Anèmona 1 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 12 |
+| S59 | Centre | 4 | 8 | 43 | Sard 7, Salpa 36 | 1,47 | 0,44 | 0,39 | 0,33 | 0,16 | 30 |
+| S26 | Sud | 7 | 12 | 199 | Anèmona 1, Cranc ermità 4, Donzella 11, Fadrí 1, Nudibranqui flabel·lina 2, Medusa ou ferrat 4, Castanyola 140, Pop 1, Serrà 1, Sípia 3, Posidònia 31 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 9 |
+| S27 | Est | 7 | 18 | 83 | Reig 4, Gorgònia vermella 5, Estrella vermella 9, Gorgònia blanca 13, Nacra 1, Morena 1, Llagosta 1, Escórpora 2, Eriçó negre 2, Serrà 12, Castanyola 28, Nudibranqui vaqueta suïssa 5 | 0,49 | 0,00 | 0,07 | 0,14 | 0,00 | 18 |
+| S28 | Nord | 17 | 28 | 78 | Morena 3, Llagosta 4, Serrà 11, Escórpora 4, Congre 1, Esponja groga 14, Corall vermell 3, Variada 12, Nudibranqui vaqueta suïssa 6, Mero 2, Gorgònia vermella 18 | 0,14 | 0,00 | 0,02 | 0,04 | 0,00 | 14 |
+| S60 | Centre | 13 | 22 | 40 | Congre 2, Gorgònia blanca 9, Llagosta 2, Sard 11, Serrà 8, Nudibranqui flabel·lina 5, Pop 3 | 0,00 | 0,00 | 0,00 | 0,00 | 0,00 | 14 |
 
 Altres dades pròpies, només d'unes quantes activitats.
 
@@ -1158,6 +1174,30 @@ A més dels inscrits de les taules 10.2 i 11: el que els passa després. «T» i
 | S28 | 130 | 06/11/2026 | 10:00 | El club l'esborra | Ha trucat a secretaria: aquell cap de setmana treballa |
 | S28 | 130 | 09/11/2026 | 10:00 | Devolució feta | Ha avisat amb més d'una setmana |
 | X13 | 130 | 08/11/2026 | 21:00 | Guarda l'activitat | — |
+| S43 | 120 | 20/03/2025 | 21:00 | S'inscriu | T |
+| S43 | 120 | 24/03/2025 | 21:00 | Demana la baixa | Aquell diumenge tinc un casament |
+| S43 | 120 | 25/03/2025 | 11:00 | Se li accepta la baixa | Cap problema, encara hi som molt a temps |
+| S43 | 120 | 26/03/2025 | 10:00 | Devolució feta | Ha avisat amb temps i la plaça no s'ha hagut de pagar |
+| S44 | 132 | 03/04/2025 | 21:00 | S'inscriu | T |
+| S44 | 132 | 07/04/2025 | 21:00 | Demana la baixa | Aquell cap de setmana tinc una trobada familiar |
+| S44 | 132 | 10/04/2025 | 11:00 | Se li accepta la baixa | D'acord, et traiem de la llista |
+| S44 | 132 | 11/04/2025 | 10:00 | Devolució feta | Ha avisat amb temps i la plaça no s'ha hagut de pagar |
+| S48 | 132 | 08/05/2025 | 21:00 | S'inscriu | T |
+| S48 | 132 | 12/05/2025 | 21:00 | Demana la baixa | Aquell diumenge seré fora |
+| S48 | 132 | 17/05/2025 | 11:00 | Se li accepta la baixa | El centre encara no ha tancat la llista |
+| S48 | 132 | 19/05/2025 | 10:00 | Devolució feta | Ha avisat amb temps i la plaça no s'ha hagut de pagar |
+| S50 | 83 | 04/06/2025 | 21:00 | S'inscriu | T |
+| S50 | 83 | 06/06/2025 | 21:00 | Demana la baixa | No he trobat ningú amb qui compartir cotxe |
+| S50 | 83 | 14/06/2025 | 11:00 | Se li accepta la baixa | D'acord: el centre ens ha confirmat que no ens cobra la plaça |
+| S50 | 83 | 16/06/2025 | 10:00 | Devolució feta | Ha avisat amb temps i la plaça no s'ha hagut de pagar |
+| S52 | 68 | 02/07/2025 | 21:00 | S'inscriu | T |
+| S52 | 68 | 04/07/2025 | 21:00 | Demana la baixa | He avançat les vacances i no hi seré |
+| S52 | 68 | 16/07/2025 | 11:00 | Se li accepta la baixa | D'acord. Perdona la tardança: esperàvem la resposta del centre |
+| S52 | 68 | 17/07/2025 | 10:00 | Devolució feta | Ha avisat amb temps i la plaça no s'ha hagut de pagar |
+| S10 | 132 | 26/03/2026 | 21:00 | S'inscriu | T |
+| S10 | 132 | 31/03/2026 | 21:00 | Demana la baixa | Aquell diumenge treballo |
+| S10 | 132 | 07/04/2026 | 11:00 | Se li accepta la baixa | D'acord, encara hi som a temps |
+| S10 | 132 | 08/04/2026 | 10:00 | Devolució feta | Ha avisat amb temps i la plaça no s'ha hagut de pagar |
 | F15 | 129 | D−9 | 18:00 | S'inscriu | T |
 | F15 | 134 | D−4 | 20:00 | S'inscriu | — |
 | F15 | 117 | D−4 | 20:10 | S'inscriu | — |
@@ -1216,10 +1256,10 @@ Persones noves, sense fitxa ni compte: al web cal tenir-ne. Els menors de 14 any
 |---|---|---|---|---|---|---|
 | S05 | 08/02/2026 | 21:00 | cursos-demo | Ja tinc les fotos de tothom. Demà començo a identificar-les. | full-recompte-especies | — |
 | S05 | 09/02/2026 | 19:20 | admin-demo | Hi ha dues fotos repetides de la gorgònia del segon grup: compta-la un sol cop. | — | — |
-| S05 | 10/02/2026 | 20:10 | cursos-demo | Fet. Tot pujat a MINKA. | dades-cens | — |
+| S05 | 10/02/2026 | 20:10 | cursos-demo | Fet. Tot pujat a MINKA. | — | — |
 | S10 | 20/04/2026 | 19:00 | cursos-demo | Comparat amb el febrer, hem vist més castanyoles i menys eriçons. Ho tornem a mirar al maig. | castanyola | — |
-| S15 | 25/05/2026 | 19:00 | cursos-demo | Tercera vegada a la Llosa aquest any: ja podem començar la comparació de la temporada. | — | — |
-| S18 | 27/06/2026 | 20:30 | cursos-demo | L'Ajuntament ha recollit les bosses a les 13.00. El pes és el de la seva bàscula. | residus-balanca; full-recompte-residus | — |
+| S15 | 25/05/2026 | 19:00 | cursos-demo | Quarta vegada a la Llosa aquest any: ja podem començar la comparació de la temporada. | — | — |
+| S18 | 27/06/2026 | 20:30 | cursos-demo | L'Ajuntament ha recollit les bosses a les 13.00. El pes és el de la seva bàscula. | residus-sacs-platja | — |
 | S18 | 28/06/2026 | 10:00 | cursos-demo | Falta sumar-hi les burilles. | — | 28/06/2026: Ja hi eren sumades |
 | S26 | 26/10/2026 | 18:00 | cursos-demo | De les 40 mates plantades al 2024, en queden 31 de vives. Cal tornar-hi a la primavera. | palamos-plantada-posidonia; informe-posidonia | — |
 | S28 | 16/11/2026 | 19:00 | cursos-demo | Falta pujar les fotos del segon grup al portal. | — | — |
@@ -1257,10 +1297,10 @@ Imatges de la taula 17, amb el seu peu. «Web» diu si es pot publicar.
 | S07 | mero | 111 | No | Sí | — |
 | S08 | boreas-pont | 108 | No | Sí | — |
 | S09 | platja-aro-transsecte | 109 | Amb consentiment | Sí | — |
-| S10 | llosa-palamos-peix-lluna | 129 | No | Sí | — |
+| S10 | castanyola | 129 | No | Sí | — |
 | S13 | blanes-pop | 115 | No | Sí | — |
 | S14 | boreas-interior | 111 | Sense consentiment | No | — |
-| S15 | castanyola | 138 | No | Sí | — |
+| S15 | llosa-palamos-peix-lluna | 138 | No | Sí | — |
 | S17 | cadaques-nacres | 108 | No | Sí | — |
 | S18 | sant-adria-platja | 109 | No | Sí | — |
 | S18 | residus-ampolles | 109 | No | Sí | — |
@@ -1308,9 +1348,9 @@ Carnets de prova, amb «MOSTRA» a sobre, pujats pel titular a partir del 15/12/
 | F18 | dj +6, 19:00 | Xerrada: el Besòs i el mar | Xerrada, a la seu, oberta a no socis | — | 40 | Gratuïta | Oberta | 69, 79, 87, 166, 172, G20, G21, G25 | X13 |
 | F19 | dg +9, 09:00 | Sortida de sèniors a la Llosa de Palamós | Sèniors | B1E | 8 | 38,00 € | Esborrany | — | S66, duplicada |
 | F20 | dg +10, 08:15 | Immersió als Ullastres, primavera | Immersió | B1E | 12 | 38,00 € | Oberta, amb pocs inscrits | 76 B | S01 |
-| F21 | ds +11, 10:00 | Suport vital bàsic · primavera 2027 | Especialitat SVB | — | 12 | 75,00 € | Oberta | 162 T, 167 B; 172 pendent de pagar | C02 |
+| F21 | ds +11, 10:00 | Suport vital bàsic · primavera 2027 | Especialitat SVB | — | 12 | 75,00 € | Oberta | 162 T, 167 B; 172 pendent de pagar | C02 amb Sergi Mas Oliver |
 | F22 | dg +11, 08:15 | Cens a les Illes Formigues | Medi ambient, cens, MINKA | B1E | 10 | 38,00 € | Oberta | 80 B, 84 T | S50 |
-| F23 | ds +10, 10:00 | Administració d'oxigen · primavera 2027 | Especialitat O2 | — | 12 | 75,00 € | Esborrany | — | C10 |
+| F23 | ds +10, 10:00 | Administració d'oxigen · primavera 2027 | Especialitat O2 | — | 12 | 75,00 € | Esborrany | — | C10 amb Sergi Mas Oliver |
 | F24 | dg +12, 08:15 | Fons sense xarxes: prova pilot al Boreas | Medi ambient, neteja, Fons sense xarxes | B2E | 8 | Gratuïta | Esborrany | — | S14 |
 | F25 | dv +9, 21:00 | Sopar de primavera | Trobada | — | 60 | 30,00 € | Oberta | 71 T, 87 T, 103 B, 166 F | T05 |
 | F26 | dc +3, 10:00 | Immersió entre setmana als Ullastres | Immersió | B1E | 6 | 38,00 € | Inscripcions tancades: a D−1 a les 20.00, sense ningú apuntat | — | S01 |
