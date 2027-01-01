@@ -1,5 +1,5 @@
-"""Motor del conjunt «any» de `seed_demo_data` (docs/guies/dades-demo-any.md): un any de vida
-inventat del club. Mai en producció (`seed_demo_data.check_can_run`).
+"""Motor del conjunt «any» de `seed_demo_data` (docs/guies/dades-demo-any.md i les seves parts):
+la vida inventada del club des de l'1/09/2024. Mai en producció (`seed_demo_data.check_can_run`).
 
 - **El document és la font.** Les taules es llegeixen de la guia (`table`), no es tornen a
   escriure al codi: una dada es canvia en un sol lloc.
@@ -30,8 +30,9 @@ from procrastinate.tasks import Task
 from .models import Notice, OutgoingEmail
 from .tasks import send_email
 
-DOCUMENT = settings.BASE_DIR / "docs" / "guies" / "dades-demo-any.md"
-START = datetime.date(2025, 9, 1)
+# La guia i les seves parts («dades-demo-any-persones.md»…): un apartat és a un sol fitxer.
+DOCUMENTS = sorted((settings.BASE_DIR / "docs" / "guies").glob("dades-demo-any*.md"))
+START = datetime.date(2024, 9, 1)
 DEFAULT_TIME = "18:00"
 NOTICES_READ_AFTER = datetime.timedelta(days=30)
 WEEKDAYS = ["dl", "dt", "dc", "dj", "dv", "ds", "dg"]
@@ -46,12 +47,15 @@ FIRST_TRY = SimpleNamespace(job=SimpleNamespace(attempts=0))
 def _sections() -> dict[str, list[str]]:
     """Les línies de cada apartat, pel seu codi: «4», «5.2», «C01»."""
     sections: dict[str, list[str]] = {}
-    lines: list[str] = []
-    for line in DOCUMENT.read_text(encoding="utf-8").splitlines():
-        if heading := re.match(r"#{2,3} (\d+(?:\.\d+)?|[A-Z]\d+)\b", line):
-            lines = sections.setdefault(heading[1], [])
-        else:
-            lines.append(line)
+    for document in DOCUMENTS:
+        lines: list[str] = []
+        for line in document.read_text(encoding="utf-8").splitlines():
+            if heading := re.match(r"#{2,3} (\d+(?:\.\d+)?|[A-Z]\d+)\b", line):
+                if heading[1] in sections:
+                    raise ValueError(f"L'apartat {heading[1]} hi és dues vegades: {document.name}.")
+                lines = sections[heading[1]] = []
+            else:
+                lines.append(line)
     return sections
 
 
