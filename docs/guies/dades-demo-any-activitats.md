@@ -48,7 +48,7 @@ Ubicació aproximada, per al mapa.
 | Platja d'Aro | Baix Empordà | B1E | Zona de censos ANERIS | 41.8130 | 3.0690 |
 | Cadaqués | Alt Empordà | B1E | Costa rocosa | 42.2870 | 3.2830 |
 | Blanes | La Selva | B1E | Roca i posidònia | 41.6700 | 2.7960 |
-| L'Escala (lloc de prova) | Alt Empordà | B1E | Sortida amb el centre Blaumar | 42.1270 | 3.1380 |
+| L'Escala (lloc de prova) | Alt Empordà | B1E | Badia oberta, amb roca i posidònia | 42.1270 | 3.1380 |
 | Palamós | Baix Empordà | — | Pràctiques de mar dels cursos | 41.8440 | 3.1290 |
 | Llançà | Alt Empordà | — | Pràctiques de mar dels cursos tècnics | 42.3640 | 3.1600 |
 | Platja del Fòrum | Sant Adrià de Besòs | — | A prop de la seu | 41.4090 | 2.2290 |
@@ -706,107 +706,107 @@ Regles per a totes:
 ### 10.1 Fitxa de cada activitat
 | Codi | Dia | Hora | Títol | Tipus | Subtipus | Projecte | Lloc | Punt de trobada | Nivell | Places | Preu | No socis | Estat | Origen |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| S61 | dg 08/09/2024 | 09:00 | Immersió a la Cova del Dofí | Immersió | — | — | Cova del Dofí | Varadero Dive, Pl. de Pau Casals 10, Sant Feliu de Guíxols | B1E | 10 | 38,00 € | No | Tancada | I |
+| S61 | dg 08/09/2024 | 09:00 | Immersió a la Cova del Dofí | Immersió | — | — | Cova del Dofí | Centre de busseig de la Costa Brava (prova), Sant Feliu de Guíxols | B1E | 10 | 38,00 € | No | Tancada | I |
 | R01 | dt 10/09/2024 | 19:00 | Reunió de planificació de la temporada 2024-2025 | Reunió | — | — | Seu del club | Seu del club, Moll de la Vela 1 | — | 20 | Gratuïta | No | Tancada | I |
-| S30 | dg 15/09/2024 | 08:15 | Cens als Ullastres | Medi ambient | Cens de biodiversitat | MINKA | Ullastres | Anemone Diving Center (Palamós) | B1E | 10 | 36,00 € | No | Tancada | I |
+| S30 | dg 15/09/2024 | 08:15 | Cens als Ullastres | Medi ambient | Cens de biodiversitat | MINKA | Ullastres | Centre de busseig de Palamós (prova) | B1E | 10 | 36,00 € | No | Tancada | I |
 | S31 | dg 29/09/2024 | 09:30 | Neteja de la platja de Sant Adrià | Medi ambient | Neteja | Litoral net | Platja de Sant Adrià | Seu del club, Moll de la Vela 1 | — | 30 | Gratuïta | Oberta | Tancada | I |
 | J03 | ds 05/10/2024 | 10:30 | Jornada de portes obertes | Jornada oberta | — | — | Piscina de Sant Adrià | Piscina de Sant Adrià | — | 30 | Gratuïta | Oberta | Tancada | I |
-| S34 | dg 06/10/2024 | 08:15 | Seguiment SEBIOSUB a les Illes Formigues | Medi ambient | Seguiment científic | SEBIOSUB | Illes Formigues | Anemone Diving Center (Palamós) | B1E | 7 | 36,00 € | No | Tancada | I |
-| S32 | dg 13/10/2024 | 08:15 | Cens a la Llosa de Palamós | Medi ambient | Cens de biodiversitat | MINKA | Llosa de Palamós | Anemone Diving Center (Palamós) | B1E | 10 | 36,00 € | No | Tancada | I |
-| S33 | dg 20/10/2024 | 09:00 | Plantada de posidònia | Medi ambient | Restauració | Acció Posidònia | Palamós | Anemone Diving Center (Palamós) | B1E | 8 | Gratuïta | No | Tancada | I |
+| S34 | dg 06/10/2024 | 08:15 | Seguiment SEBIOSUB a les Illes Formigues | Medi ambient | Seguiment científic | SEBIOSUB | Illes Formigues | Centre de busseig de Palamós (prova) | B1E | 7 | 36,00 € | No | Tancada | I |
+| S32 | dg 13/10/2024 | 08:15 | Cens a la Llosa de Palamós | Medi ambient | Cens de biodiversitat | MINKA | Llosa de Palamós | Centre de busseig de Palamós (prova) | B1E | 10 | 36,00 € | No | Tancada | I |
+| S33 | dg 20/10/2024 | 09:00 | Plantada de posidònia | Medi ambient | Restauració | Acció Posidònia | Palamós | Centre de busseig de Palamós (prova) | B1E | 8 | Gratuïta | No | Tancada | I |
 | X06 | dj 24/10/2024 | 19:00 | Xerrada: la gorgònia vermella, un bosc sota l'aigua | Xerrada | — | — | Seu del club | Seu del club, Moll de la Vela 1 | — | 40 | Gratuïta | Oberta | Tancada | I |
-| S62 | dg 27/10/2024 | 08:15 | Immersió a les Illes Formigues | Immersió | — | — | Illes Formigues | Anemone Diving Center (Palamós) | B1E | 12 | 36,00 € | No | Tancada | I |
-| S63 | dg 10/11/2024 | 08:15 | Immersió als Ullastres | Immersió | — | — | Ullastres | Anemone Diving Center (Palamós) | B1E | 12 | 36,00 € | No | Tancada | I |
+| S62 | dg 27/10/2024 | 08:15 | Immersió a les Illes Formigues | Immersió | — | — | Illes Formigues | Centre de busseig de Palamós (prova) | B1E | 12 | 36,00 € | No | Tancada | I |
+| S63 | dg 10/11/2024 | 08:15 | Immersió als Ullastres | Immersió | — | — | Ullastres | Centre de busseig de Palamós (prova) | B1E | 12 | 36,00 € | No | Tancada | I |
 | S35 | ds 16/11/2024 | 09:00 | Neteja de fons a la platja del Fòrum | Medi ambient | Neteja | Litoral net | Platja del Fòrum | Seu del club, Moll de la Vela 1 | B1E | 16 | Gratuïta | No | Tancada | I |
 | X07 | dj 21/11/2024 | 19:00 | Xerrada: els primers bussos de Barcelona | Xerrada | — | — | Casa del Mar | Carrer Albareda 1-13, Barcelona | — | 80 | Gratuïta | Oberta | Tancada | I |
-| S36 | dg 01/12/2024 | 09:30 | Cens a Blanes | Medi ambient | Cens de biodiversitat | MINKA | Blanes | Centre Blanes Sub | B1E | 10 | 34,00 € | No | Tancada | I |
+| S36 | dg 01/12/2024 | 09:30 | Cens a Blanes | Medi ambient | Cens de biodiversitat | MINKA | Blanes | Centre de busseig de Blanes (prova) | B1E | 10 | 34,00 € | No | Tancada | I |
 | T03 | dg 15/12/2024 | 14:00 | Dinar de Nadal 2024 | Trobada | — | — | Barcelona | Restaurant (lloc de prova) | — | 60 | 34,00 € | No | Tancada | I |
-| S37 | dg 12/01/2025 | 09:00 | Cens a la Llosa de Palamós | Medi ambient | Cens de biodiversitat | MINKA | Llosa de Palamós | Anemone Diving Center (Palamós) | B1E | 10 | 36,00 € | No | Tancada | I |
+| S37 | dg 12/01/2025 | 09:00 | Cens a la Llosa de Palamós | Medi ambient | Cens de biodiversitat | MINKA | Llosa de Palamós | Centre de busseig de Palamós (prova) | B1E | 10 | 36,00 € | No | Tancada | I |
 | X08 | dj 16/01/2025 | 19:00 | Xerrada: com fotografiar espècies per a la ciència | Xerrada | — | — | Seu del club | Seu del club, Moll de la Vela 1 | — | 40 | Gratuïta | Oberta | Tancada | I |
-| S64 | dg 26/01/2025 | 09:00 | Immersió a la Llosa de Palamós | Immersió | — | — | Llosa de Palamós | Anemone Diving Center (Palamós) | B1E | 10 | 36,00 € | No | Cancel·lada | I |
+| S64 | dg 26/01/2025 | 09:00 | Immersió a la Llosa de Palamós | Immersió | — | — | Llosa de Palamós | Centre de busseig de Palamós (prova) | B1E | 10 | 36,00 € | No | Cancel·lada | I |
 | R02 | dt 28/01/2025 | 19:00 | Assemblea general ordinària 2025 | Assemblea | — | — | Seu del club | Seu del club, Moll de la Vela 1 | — | 80 | Gratuïta | No | Tancada | I |
-| S38 | dg 09/02/2025 | 08:15 | Cens al Boreas | Medi ambient | Cens de biodiversitat | MINKA | Boreas | Anemone Diving Center (Palamós) | B2E | 8 | 36,00 € | No | Tancada | I |
+| S38 | dg 09/02/2025 | 08:15 | Cens al Boreas | Medi ambient | Cens de biodiversitat | MINKA | Boreas | Centre de busseig de Palamós (prova) | B2E | 8 | 36,00 € | No | Tancada | I |
 | X09 | dj 20/02/2025 | 19:00 | Documental i debat: el mar que no veiem | Xerrada | — | — | Casa del Mar | Carrer Albareda 1-13, Barcelona | — | 80 | Gratuïta | Oberta | Tancada | I |
-| S65 | dg 23/02/2025 | 09:00 | Immersió a la Cova del Dofí | Immersió | — | — | Cova del Dofí | Varadero Dive, Pl. de Pau Casals 10, Sant Feliu de Guíxols | B1E | 10 | 38,00 € | No | Tancada | I |
-| S39 | dg 02/03/2025 | 10:00 | Neteja de la platja de Blanes | Medi ambient | Neteja | Litoral net | Blanes | Centre Blanes Sub | — | 30 | Gratuïta | Oberta | Tancada | I |
-| S40 | dg 16/03/2025 | 08:30 | Cens ANERIS a Platja d'Aro | Medi ambient | Cens de biodiversitat | ANERIS | Platja d'Aro | Centre Divers, Platja d'Aro | B1E | 10 | Gratuïta | No | Tancada | I |
+| S65 | dg 23/02/2025 | 09:00 | Immersió a la Cova del Dofí | Immersió | — | — | Cova del Dofí | Centre de busseig de la Costa Brava (prova), Sant Feliu de Guíxols | B1E | 10 | 38,00 € | No | Tancada | I |
+| S39 | dg 02/03/2025 | 10:00 | Neteja de la platja de Blanes | Medi ambient | Neteja | Litoral net | Blanes | Centre de busseig de Blanes (prova) | — | 30 | Gratuïta | Oberta | Tancada | I |
+| S40 | dg 16/03/2025 | 08:30 | Cens ANERIS a Platja d'Aro | Medi ambient | Cens de biodiversitat | ANERIS | Platja d'Aro | Centre de busseig de la Costa Brava (prova), al port de Platja d'Aro | B1E | 10 | Gratuïta | No | Tancada | I |
 | X10 | dj 27/03/2025 | 19:00 | Xerrada: planificar una immersió amb corrent | Xerrada | — | — | Seu del club | Seu del club, Moll de la Vela 1 | — | 40 | Gratuïta | Oberta | Tancada | I |
-| S41 | dg 30/03/2025 | 08:15 | Cens als Ullastres | Medi ambient | Cens de biodiversitat | MINKA | Ullastres | Anemone Diving Center (Palamós) | B1E | 10 | 36,00 € | No | Tancada | I |
-| S66 | ds 05/04/2025 | 09:00 | Sortida de sèniors a la Llosa de Palamós | Sèniors | — | — | Llosa de Palamós | Anemone Diving Center (Palamós) | B1E | 8 | 36,00 € | No | Tancada | I |
-| S42 | dg 06/04/2025 | 09:00 | Seguiment de la posidònia plantada | Medi ambient | Restauració | Acció Posidònia | Palamós | Anemone Diving Center (Palamós) | B1E | 8 | Gratuïta | No | Tancada | I |
-| S43 | dg 13/04/2025 | 08:15 | Cens a la Llosa de Palamós | Medi ambient | Cens de biodiversitat | MINKA | Llosa de Palamós | Anemone Diving Center (Palamós) | B1E | 10 | 36,00 € | No | Tancada | I |
-| S67 | ds 19/04/2025 | 09:30 | Setmana Santa a Cadaqués | Immersió | — | — | Cadaqués | Diving Center Cadaqués | B1E | 12 | 42,00 € | No | Tancada | I |
-| S44 | dg 27/04/2025 | 09:30 | Cens a Blanes | Medi ambient | Cens de biodiversitat | MINKA | Blanes | Centre Blanes Sub | B1E | 10 | 34,00 € | No | Tancada | I |
-| S45 | ds 10/05/2025 | 09:30 | Cens ANERIS a Cadaqués | Medi ambient | Cens de biodiversitat | ANERIS | Cadaqués | Diving Center Cadaqués | B1E | 12 | Gratuïta | No | Tancada | I |
+| S41 | dg 30/03/2025 | 08:15 | Cens als Ullastres | Medi ambient | Cens de biodiversitat | MINKA | Ullastres | Centre de busseig de Palamós (prova) | B1E | 10 | 36,00 € | No | Tancada | I |
+| S66 | ds 05/04/2025 | 09:00 | Sortida de sèniors a la Llosa de Palamós | Sèniors | — | — | Llosa de Palamós | Centre de busseig de Palamós (prova) | B1E | 8 | 36,00 € | No | Tancada | I |
+| S42 | dg 06/04/2025 | 09:00 | Seguiment de la posidònia plantada | Medi ambient | Restauració | Acció Posidònia | Palamós | Centre de busseig de Palamós (prova) | B1E | 8 | Gratuïta | No | Tancada | I |
+| S43 | dg 13/04/2025 | 08:15 | Cens a la Llosa de Palamós | Medi ambient | Cens de biodiversitat | MINKA | Llosa de Palamós | Centre de busseig de Palamós (prova) | B1E | 10 | 36,00 € | No | Tancada | I |
+| S67 | ds 19/04/2025 | 09:30 | Setmana Santa a Cadaqués | Immersió | — | — | Cadaqués | Centre de busseig de Cadaqués (prova) | B1E | 12 | 42,00 € | No | Tancada | I |
+| S44 | dg 27/04/2025 | 09:30 | Cens a Blanes | Medi ambient | Cens de biodiversitat | MINKA | Blanes | Centre de busseig de Blanes (prova) | B1E | 10 | 34,00 € | No | Tancada | I |
+| S45 | ds 10/05/2025 | 09:30 | Cens ANERIS a Cadaqués | Medi ambient | Cens de biodiversitat | ANERIS | Cadaqués | Centre de busseig de Cadaqués (prova) | B1E | 12 | Gratuïta | No | Tancada | I |
 | S46 | ds 17/05/2025 | 09:00 | Neteja de fons a la platja del Fòrum | Medi ambient | Neteja | Litoral net | Platja del Fòrum | Seu del club, Moll de la Vela 1 | B1E | 16 | Gratuïta | No | Tancada | I |
-| S68 | dg 18/05/2025 | 08:15 | Immersió a les Illes Formigues | Immersió | — | — | Illes Formigues | Anemone Diving Center (Palamós) | B1E | 12 | 36,00 € | No | Tancada | I |
+| S68 | dg 18/05/2025 | 08:15 | Immersió a les Illes Formigues | Immersió | — | — | Illes Formigues | Centre de busseig de Palamós (prova) | B1E | 12 | 36,00 € | No | Tancada | I |
 | X11 | dj 22/05/2025 | 19:00 | Xerrada: el que les xarxes deixen al fons | Xerrada | — | — | Seu del club | Seu del club, Moll de la Vela 1 | — | 40 | Gratuïta | Oberta | Tancada | I |
-| S47 | dg 25/05/2025 | 08:15 | Cens al Boreas | Medi ambient | Cens de biodiversitat | MINKA | Boreas | Anemone Diving Center (Palamós) | B2E | 8 | 36,00 € | No | Tancada | I |
-| S48 | dg 01/06/2025 | 08:15 | Cens als Ullastres | Medi ambient | Cens de biodiversitat | MINKA | Ullastres | Anemone Diving Center (Palamós) | B1E | 10 | 36,00 € | No | Tancada | I |
+| S47 | dg 25/05/2025 | 08:15 | Cens al Boreas | Medi ambient | Cens de biodiversitat | MINKA | Boreas | Centre de busseig de Palamós (prova) | B2E | 8 | 36,00 € | No | Tancada | I |
+| S48 | dg 01/06/2025 | 08:15 | Cens als Ullastres | Medi ambient | Cens de biodiversitat | MINKA | Ullastres | Centre de busseig de Palamós (prova) | B1E | 10 | 36,00 € | No | Tancada | I |
 | S49 | ds 14/06/2025 | 09:00 | Neteja de la platja de Sant Adrià | Medi ambient | Neteja | Litoral net | Platja de Sant Adrià | Seu del club, Moll de la Vela 1 | — | 30 | Gratuïta | Oberta | Tancada | I |
-| S69 | dg 15/06/2025 | 08:15 | Immersió al Boreas | Immersió | — | — | Boreas | Anemone Diving Center (Palamós) | B2E | 8 | 36,00 € | No | Tancada | I |
+| S69 | dg 15/06/2025 | 08:15 | Immersió al Boreas | Immersió | — | — | Boreas | Centre de busseig de Palamós (prova) | B2E | 8 | 36,00 € | No | Tancada | I |
 | R03 | dt 17/06/2025 | 19:00 | Reunió d'instructors | Reunió | — | — | Seu del club | Seu del club, Moll de la Vela 1 | — | 20 | Gratuïta | No | Tancada | I |
-| S50 | ds 28/06/2025 | 08:15 | Cens a les Illes Formigues | Medi ambient | Cens de biodiversitat | MINKA | Illes Formigues | Anemone Diving Center (Palamós) | B1E | 10 | 36,00 € | No | Tancada | I |
+| S50 | ds 28/06/2025 | 08:15 | Cens a les Illes Formigues | Medi ambient | Cens de biodiversitat | MINKA | Illes Formigues | Centre de busseig de Palamós (prova) | B1E | 10 | 36,00 € | No | Tancada | I |
 | T04 | ds 05/07/2025 | 21:00 | Sopar d'estiu 2025 | Trobada | — | — | Barcelona | Restaurant (lloc de prova) | — | 60 | 28,00 € | No | Tancada | I |
-| S70 | dg 06/07/2025 | 08:15 | Immersió als Ullastres | Immersió | — | — | Ullastres | Anemone Diving Center (Palamós) | B1E | 12 | 36,00 € | No | Tancada | I |
-| S51 | dg 13/07/2025 | 09:00 | Cens ANERIS a Platja d'Aro | Medi ambient | Cens de biodiversitat | ANERIS | Platja d'Aro | Centre Divers, Platja d'Aro | B1E | 10 | Gratuïta | No | Tancada | I |
-| S52 | ds 26/07/2025 | 08:15 | Cens a la Llosa de Palamós | Medi ambient | Cens de biodiversitat | MINKA | Llosa de Palamós | Anemone Diving Center (Palamós) | B1E | 10 | 36,00 € | No | Tancada | I |
-| S71 | ds 09/08/2025 | 09:00 | Immersió a la Cova del Dofí | Immersió | — | — | Cova del Dofí | Varadero Dive, Pl. de Pau Casals 10, Sant Feliu de Guíxols | B1E | 10 | 38,00 € | No | Tancada | I |
-| S53 | dg 24/08/2025 | 08:15 | Cens als Ullastres | Medi ambient | Cens de biodiversitat | MINKA | Ullastres | Anemone Diving Center (Palamós) | B1E | 10 | 36,00 € | No | Tancada | I |
-| S72 | ds 30/08/2025 | 09:30 | Immersió a Blanes | Immersió | — | — | Blanes | Centre Blanes Sub | B1E | 10 | 34,00 € | No | Tancada | I |
-| S54 | dg 07/09/2025 | 08:15 | Seguiment SEBIOSUB als Ullastres | Medi ambient | Seguiment científic | SEBIOSUB | Ullastres | Anemone Diving Center (Palamós) | B1E | 7 | 38,00 € | No | Tancada | I |
+| S70 | dg 06/07/2025 | 08:15 | Immersió als Ullastres | Immersió | — | — | Ullastres | Centre de busseig de Palamós (prova) | B1E | 12 | 36,00 € | No | Tancada | I |
+| S51 | dg 13/07/2025 | 09:00 | Cens ANERIS a Platja d'Aro | Medi ambient | Cens de biodiversitat | ANERIS | Platja d'Aro | Centre de busseig de la Costa Brava (prova), al port de Platja d'Aro | B1E | 10 | Gratuïta | No | Tancada | I |
+| S52 | ds 26/07/2025 | 08:15 | Cens a la Llosa de Palamós | Medi ambient | Cens de biodiversitat | MINKA | Llosa de Palamós | Centre de busseig de Palamós (prova) | B1E | 10 | 36,00 € | No | Tancada | I |
+| S71 | ds 09/08/2025 | 09:00 | Immersió a la Cova del Dofí | Immersió | — | — | Cova del Dofí | Centre de busseig de la Costa Brava (prova), Sant Feliu de Guíxols | B1E | 10 | 38,00 € | No | Tancada | I |
+| S53 | dg 24/08/2025 | 08:15 | Cens als Ullastres | Medi ambient | Cens de biodiversitat | MINKA | Ullastres | Centre de busseig de Palamós (prova) | B1E | 10 | 36,00 € | No | Tancada | I |
+| S72 | ds 30/08/2025 | 09:30 | Immersió a Blanes | Immersió | — | — | Blanes | Centre de busseig de Blanes (prova) | B1E | 10 | 34,00 € | No | Tancada | I |
+| S54 | dg 07/09/2025 | 08:15 | Seguiment SEBIOSUB als Ullastres | Medi ambient | Seguiment científic | SEBIOSUB | Ullastres | Centre de busseig de Palamós (prova) | B1E | 7 | 38,00 € | No | Tancada | I |
 | R04 | dt 09/09/2025 | 19:00 | Reunió de planificació de la temporada 2025-2026 | Reunió | — | — | Seu del club | Seu del club, Moll de la Vela 1 | — | 20 | Gratuïta | No | Tancada | I |
-| S01 | dg 21/09/2025 | 08:15 | Immersió als Ullastres | Immersió | — | — | Ullastres | Anemone Diving Center (Palamós) | B1E | 12 | 38,00 € | No | Tancada | I |
-| S73 | dg 28/09/2025 | 08:15 | Immersió a les Illes Formigues | Immersió | — | — | Illes Formigues | Anemone Diving Center (Palamós) | B1E | 12 | 38,00 € | No | Tancada | I |
-| S55 | dg 05/10/2025 | 08:15 | Seguiment SEBIOSUB a les Illes Formigues | Medi ambient | Seguiment científic | SEBIOSUB | Illes Formigues | Anemone Diving Center (Palamós) | B1E | 7 | 38,00 € | No | Tancada | I |
-| S74 | dg 12/10/2025 | 09:30 | Sortida de sèniors a Cadaqués | Sèniors | — | — | Cadaqués | Diving Center Cadaqués | B1E | 8 | 40,00 € | No | Tancada | I |
-| S02 | dg 19/10/2025 | 08:15 | Cens als Ullastres | Medi ambient | Cens de biodiversitat | MINKA | Ullastres | Anemone Diving Center (Palamós) | B1E | 10 | 38,00 € | No | Tancada | I |
+| S01 | dg 21/09/2025 | 08:15 | Immersió als Ullastres | Immersió | — | — | Ullastres | Centre de busseig de Palamós (prova) | B1E | 12 | 38,00 € | No | Tancada | I |
+| S73 | dg 28/09/2025 | 08:15 | Immersió a les Illes Formigues | Immersió | — | — | Illes Formigues | Centre de busseig de Palamós (prova) | B1E | 12 | 38,00 € | No | Tancada | I |
+| S55 | dg 05/10/2025 | 08:15 | Seguiment SEBIOSUB a les Illes Formigues | Medi ambient | Seguiment científic | SEBIOSUB | Illes Formigues | Centre de busseig de Palamós (prova) | B1E | 7 | 38,00 € | No | Tancada | I |
+| S74 | dg 12/10/2025 | 09:30 | Sortida de sèniors a Cadaqués | Sèniors | — | — | Cadaqués | Centre de busseig de Cadaqués (prova) | B1E | 8 | 40,00 € | No | Tancada | I |
+| S02 | dg 19/10/2025 | 08:15 | Cens als Ullastres | Medi ambient | Cens de biodiversitat | MINKA | Ullastres | Centre de busseig de Palamós (prova) | B1E | 10 | 38,00 € | No | Tancada | I |
 | X12 | dj 23/10/2025 | 19:00 | Xerrada: la història dels vestits de bus | Xerrada | — | — | Casa del Mar | Carrer Albareda 1-13, Barcelona | — | 80 | Gratuïta | Oberta | Tancada | I |
-| S03 | dg 09/11/2025 | 09:00 | Sortida de sèniors a la Llosa de Palamós | Sèniors | — | — | Llosa de Palamós | Anemone Diving Center (Palamós) | B1E | 8 | 38,00 € | No | Tancada | I |
+| S03 | dg 09/11/2025 | 09:00 | Sortida de sèniors a la Llosa de Palamós | Sèniors | — | — | Llosa de Palamós | Centre de busseig de Palamós (prova) | B1E | 8 | 38,00 € | No | Tancada | I |
 | S04 | dg 16/11/2025 | 09:00 | Neteja de fons a la platja del Fòrum | Medi ambient | Neteja | Litoral net | Platja del Fòrum | Seu del club, Moll de la Vela 1 | B1E | 16 | Gratuïta | No | Tancada | I |
 | X01 | dj 27/11/2025 | 19:00 | Xerrada: els derelictes de la Costa Brava | Xerrada | — | — | Seu del club | Seu del club, Moll de la Vela 1 | — | 40 | Gratuïta | Oberta | Tancada | I |
-| S56 | dg 07/12/2025 | 09:00 | Seguiment de la posidònia plantada | Medi ambient | Restauració | Acció Posidònia | Palamós | Anemone Diving Center (Palamós) | B1E | 8 | Gratuïta | No | Tancada | I |
+| S56 | dg 07/12/2025 | 09:00 | Seguiment de la posidònia plantada | Medi ambient | Restauració | Acció Posidònia | Palamós | Centre de busseig de Palamós (prova) | B1E | 8 | Gratuïta | No | Tancada | I |
 | T01 | dg 14/12/2025 | 14:00 | Dinar de Nadal 2025 | Trobada | — | — | Barcelona | Restaurant (lloc de prova) | — | 60 | 35,00 € | No | Tancada | I |
-| S75 | dg 18/01/2026 | 09:00 | Immersió a la Cova del Dofí | Immersió | — | — | Cova del Dofí | Varadero Dive, Pl. de Pau Casals 10, Sant Feliu de Guíxols | B1E | 10 | 40,00 € | No | Tancada | I |
+| S75 | dg 18/01/2026 | 09:00 | Immersió a la Cova del Dofí | Immersió | — | — | Cova del Dofí | Centre de busseig de la Costa Brava (prova), Sant Feliu de Guíxols | B1E | 10 | 40,00 € | No | Tancada | I |
 | X02 | dl 26/01/2026 | 18:30 | La volta al món de Magallanes – J. S. Elcano | Xerrada | — | — | Casa del Mar | Carrer Albareda 1-13, Barcelona | — | 80 | Gratuïta | Oberta | Tancada | R |
 | R05 | dc 28/01/2026 | 19:00 | Assemblea general ordinària 2026 | Assemblea | — | — | Seu del club | Seu del club, Moll de la Vela 1 | — | 80 | Gratuïta | No | Tancada | I |
 | X03 | dg 01/02/2026 | 09:30 | Parlem del Mar Roig! | Xerrada | — | — | Seu del club | Moll de la Vela 1, Sant Adrià de Besòs | — | 40 | Gratuïta | Oberta | Tancada | R |
-| S05 | dg 08/02/2026 | 08:00 | Cens a la Llosa de Palamós | Medi ambient | Cens de biodiversitat | MINKA | Llosa de Palamós | Anemone Diving Center (Palamós) | B1E | 10 | 38,00 € | No | Tancada | R |
+| S05 | dg 08/02/2026 | 08:00 | Cens a la Llosa de Palamós | Medi ambient | Cens de biodiversitat | MINKA | Llosa de Palamós | Centre de busseig de Palamós (prova) | B1E | 10 | 38,00 € | No | Tancada | R |
 | J01 | dv 13/03/2026 | 10:00 | Estand a la Mediterranean Diving Show | Jornada oberta | — | — | Fira de Cornellà | Estand 32, Fira de Cornellà | — | 30 | Gratuïta | Oberta | Tancada | R |
 | X04 | dl 16/03/2026 | 18:30 | Documental «Perseguint el Granuja» i debat | Xerrada | — | — | Casa del Mar | Carrer Albareda 1-13, Barcelona | — | 80 | Gratuïta | Oberta | Tancada | R |
 | S57 | dg 22/03/2026 | 09:00 | Neteja de fons a la platja del Fòrum | Medi ambient | Neteja | Litoral net | Platja del Fòrum | Seu del club, Moll de la Vela 1 | B1E | 16 | Gratuïta | No | Tancada | I |
-| S06 | dg 29/03/2026 | 08:00 | Immersió al Boreas | Medi ambient | Cens de biodiversitat | MINKA | Boreas | Anemone Diving Center (Palamós) | B2E | 8 | 38,00 € | No | Cancel·lada | R |
-| S07 | dl 30/03/2026 | 08:00 | Cens a la Llosa de Palamós | Medi ambient | Cens de biodiversitat | MINKA | Llosa de Palamós | Anemone Diving Center (Palamós) | B1E | 10 | 38,00 € | No | Tancada | R |
-| S08 | ds 04/04/2026 | 10:30 | Immersió al Boreas | Medi ambient | Cens de biodiversitat | MINKA | Boreas | Anemone Diving Center (Palamós) | B2E | 8 | 38,00 € | No | Tancada | R |
-| S09 | ds 11/04/2026 | 08:00 | Cens ANERIS a Platja d'Aro | Medi ambient | Cens de biodiversitat | ANERIS | Platja d'Aro | Divers Centre d'Immersions, Av. de s'Agaró 136 | B1E | 8 | Gratuïta | No | Tancada | R |
-| S10 | dg 19/04/2026 | 11:30 | Cens a la Llosa de Palamós | Medi ambient | Cens de biodiversitat | MINKA | Llosa de Palamós | Anemone Diving Center (Palamós) | B1E | 10 | 38,00 € | No | Tancada | R |
-| S11 | dv 01/05/2026 | 08:15 | Immersió als Ullastres | Immersió | — | — | Ullastres | Anemone Diving Center (Palamós) | B1E | 12 | 38,00 € | No | Tancada | R |
-| S12 | ds 02/05/2026 | 08:15 | Immersió a les Gorgònies i Formigues | Immersió | — | — | Illes Formigues | Anemone Diving Center (Palamós) | B1E | 12 | 38,00 € | No | Tancada | R |
-| S13 | dg 03/05/2026 | 09:30 | Cens a Blanes | Medi ambient | Cens de biodiversitat | MINKA | Blanes | Centre Blanes Sub | B1E | 10 | 35,00 € | No | Tancada | R |
-| S14 | ds 23/05/2026 | 08:15 | Cens al Boreas | Medi ambient | Cens de biodiversitat | MINKA | Boreas | Anemone Diving Center (Palamós) | B2E | 8 | 38,00 € | No | Tancada | R |
-| S15 | dg 24/05/2026 | 08:15 | Cens a la Llosa de Palamós | Medi ambient | Cens de biodiversitat | MINKA | Llosa de Palamós | Anemone Diving Center (Palamós) | B1E | 10 | 38,00 € | No | Tancada | R |
-| S16 | dg 31/05/2026 | 08:45 | Immersió a la Cova del Dofí | Immersió | — | — | Cova del Dofí | Varadero Dive, Pl. de Pau Casals 10, Sant Feliu de Guíxols | B1E | 10 | 40,00 € | No | Tancada | R |
-| S17 | ds 13/06/2026 | 09:30 | Cens ANERIS a Cadaqués | Medi ambient | Cens de biodiversitat | ANERIS | Cadaqués | Diving Center Cadaqués | B1E | 12 | Gratuïta | No | Tancada | R |
+| S06 | dg 29/03/2026 | 08:00 | Immersió al Boreas | Medi ambient | Cens de biodiversitat | MINKA | Boreas | Centre de busseig de Palamós (prova) | B2E | 8 | 38,00 € | No | Cancel·lada | R |
+| S07 | dl 30/03/2026 | 08:00 | Cens a la Llosa de Palamós | Medi ambient | Cens de biodiversitat | MINKA | Llosa de Palamós | Centre de busseig de Palamós (prova) | B1E | 10 | 38,00 € | No | Tancada | R |
+| S08 | ds 04/04/2026 | 10:30 | Immersió al Boreas | Medi ambient | Cens de biodiversitat | MINKA | Boreas | Centre de busseig de Palamós (prova) | B2E | 8 | 38,00 € | No | Tancada | R |
+| S09 | ds 11/04/2026 | 08:00 | Cens ANERIS a Platja d'Aro | Medi ambient | Cens de biodiversitat | ANERIS | Platja d'Aro | Centre de busseig de la Costa Brava (prova), al port de Platja d'Aro | B1E | 8 | Gratuïta | No | Tancada | R |
+| S10 | dg 19/04/2026 | 11:30 | Cens a la Llosa de Palamós | Medi ambient | Cens de biodiversitat | MINKA | Llosa de Palamós | Centre de busseig de Palamós (prova) | B1E | 10 | 38,00 € | No | Tancada | R |
+| S11 | dv 01/05/2026 | 08:15 | Immersió als Ullastres | Immersió | — | — | Ullastres | Centre de busseig de Palamós (prova) | B1E | 12 | 38,00 € | No | Tancada | R |
+| S12 | ds 02/05/2026 | 08:15 | Immersió a les Gorgònies i Formigues | Immersió | — | — | Illes Formigues | Centre de busseig de Palamós (prova) | B1E | 12 | 38,00 € | No | Tancada | R |
+| S13 | dg 03/05/2026 | 09:30 | Cens a Blanes | Medi ambient | Cens de biodiversitat | MINKA | Blanes | Centre de busseig de Blanes (prova) | B1E | 10 | 35,00 € | No | Tancada | R |
+| S14 | ds 23/05/2026 | 08:15 | Cens al Boreas | Medi ambient | Cens de biodiversitat | MINKA | Boreas | Centre de busseig de Palamós (prova) | B2E | 8 | 38,00 € | No | Tancada | R |
+| S15 | dg 24/05/2026 | 08:15 | Cens a la Llosa de Palamós | Medi ambient | Cens de biodiversitat | MINKA | Llosa de Palamós | Centre de busseig de Palamós (prova) | B1E | 10 | 38,00 € | No | Tancada | R |
+| S16 | dg 31/05/2026 | 08:45 | Immersió a la Cova del Dofí | Immersió | — | — | Cova del Dofí | Centre de busseig de la Costa Brava (prova), Sant Feliu de Guíxols | B1E | 10 | 40,00 € | No | Tancada | R |
+| S17 | ds 13/06/2026 | 09:30 | Cens ANERIS a Cadaqués | Medi ambient | Cens de biodiversitat | ANERIS | Cadaqués | Centre de busseig de Cadaqués (prova) | B1E | 12 | Gratuïta | No | Tancada | R |
 | S18 | ds 27/06/2026 | 09:00 | Neteja de la platja de Sant Adrià | Medi ambient | Neteja | Litoral net | Platja de Sant Adrià | Seu del club, Moll de la Vela 1 | — | 30 | Gratuïta | Oberta | Tancada | I |
 | T05 | ds 04/07/2026 | 21:00 | Sopar d'estiu 2026 | Trobada | — | — | Barcelona | Restaurant (lloc de prova) | — | 60 | 30,00 € | No | Tancada | I |
-| S19 | dg 12/07/2026 | 09:00 | Cens ANERIS a Platja d'Aro | Medi ambient | Cens de biodiversitat | ANERIS | Platja d'Aro | Centre Divers, Platja d'Aro | B1E | 10 | Gratuïta | No | Tancada | R |
+| S19 | dg 12/07/2026 | 09:00 | Cens ANERIS a Platja d'Aro | Medi ambient | Cens de biodiversitat | ANERIS | Platja d'Aro | Centre de busseig de la Costa Brava (prova), al port de Platja d'Aro | B1E | 10 | Gratuïta | No | Tancada | R |
 | X05 | dl 13/07/2026 | 18:30 | Presentació del llibre «La criminalística en el medi aquàtic i subaquàtic» | Xerrada | — | — | Casa del Mar | Carrer Albareda, Barcelona | — | 80 | Gratuïta | Oberta | Tancada | R |
-| S58 | ds 18/07/2026 | 08:15 | Cens a les Illes Formigues | Medi ambient | Cens de biodiversitat | MINKA | Illes Formigues | Anemone Diving Center (Palamós) | B1E | 10 | 38,00 € | No | Tancada | I |
-| S20 | dj 06/08/2026 | 08:15 | Immersió als Ullastres | Immersió | — | — | Ullastres | Anemone Diving Center (Palamós) | B1E | 10 | 38,00 € | No | Tancada | R |
-| S21 | ds 22/08/2026 | 08:15 | Cens MINKA als Ullastres | Medi ambient | Cens de biodiversitat | MINKA | Ullastres | Anemone Diving Center (Palamós) | B1E | 14 | 38,00 € | No | Tancada | R |
-| S22 | ds 22/08/2026 | 11:15 | Cens MINKA al Boreas | Medi ambient | Cens de biodiversitat | MINKA | Boreas | Anemone Diving Center (Palamós) | B2E | 10 | 38,00 € | No | Tancada | R |
+| S58 | ds 18/07/2026 | 08:15 | Cens a les Illes Formigues | Medi ambient | Cens de biodiversitat | MINKA | Illes Formigues | Centre de busseig de Palamós (prova) | B1E | 10 | 38,00 € | No | Tancada | I |
+| S20 | dj 06/08/2026 | 08:15 | Immersió als Ullastres | Immersió | — | — | Ullastres | Centre de busseig de Palamós (prova) | B1E | 10 | 38,00 € | No | Tancada | R |
+| S21 | ds 22/08/2026 | 08:15 | Cens MINKA als Ullastres | Medi ambient | Cens de biodiversitat | MINKA | Ullastres | Centre de busseig de Palamós (prova) | B1E | 14 | 38,00 € | No | Tancada | R |
+| S22 | ds 22/08/2026 | 11:15 | Cens MINKA al Boreas | Medi ambient | Cens de biodiversitat | MINKA | Boreas | Centre de busseig de Palamós (prova) | B2E | 10 | 38,00 € | No | Tancada | R |
 | R06 | dj 10/09/2026 | 19:00 | Reunió de planificació de la temporada 2026-2027 | Reunió | — | — | Seu del club | Seu del club, Moll de la Vela 1 | — | 20 | Gratuïta | No | Tancada | I |
 | S23 | dj 24/09/2026 | 09:00 | Immersió a la Cova del Dofí | Immersió | — | — | Cova del Dofí | Sant Feliu de Guíxols | B1E | 10 | 40,00 € | No | Tancada | R |
-| S24 | dg 27/09/2026 | 08:15 | Seguiment SEBIOSUB als Ullastres | Medi ambient | Seguiment científic | SEBIOSUB | Ullastres | Anemone Diving Center (Palamós) | B1E | 7 | 38,00 € | No | Tancada | I |
+| S24 | dg 27/09/2026 | 08:15 | Seguiment SEBIOSUB als Ullastres | Medi ambient | Seguiment científic | SEBIOSUB | Ullastres | Centre de busseig de Palamós (prova) | B1E | 7 | 38,00 € | No | Tancada | I |
 | J02 | dl 28/09/2026 | 10:00 | Jornada de busseig inclusiu | Jornada amb entitats | — | — | Piscina de Sant Adrià | Piscina de Sant Adrià | — | 20 | Gratuïta | No | Tancada | R |
-| S25 | dg 11/10/2026 | 08:15 | Seguiment SEBIOSUB a les Illes Formigues | Medi ambient | Seguiment científic | SEBIOSUB | Illes Formigues | Anemone Diving Center (Palamós) | B1E | 7 | 38,00 € | No | Tancada | I |
+| S25 | dg 11/10/2026 | 08:15 | Seguiment SEBIOSUB a les Illes Formigues | Medi ambient | Seguiment científic | SEBIOSUB | Illes Formigues | Centre de busseig de Palamós (prova) | B1E | 7 | 38,00 € | No | Tancada | I |
 | S59 | dg 18/10/2026 | 09:30 | Neteja de fons a la platja del Fòrum | Medi ambient | Neteja | Litoral net | Platja del Fòrum | Seu del club, Moll de la Vela 1 | B1E | 16 | Gratuïta | No | Tancada | I |
-| S26 | dg 25/10/2026 | 09:00 | Plantada i seguiment de posidònia | Medi ambient | Restauració | Acció Posidònia | Palamós | Anemone Diving Center (Palamós) | B1E | 8 | Gratuïta | No | Tancada | I |
-| S27 | ds 07/11/2026 | 11:00 | Cens ANERIS amb Blaumar | Medi ambient | Cens de biodiversitat | ANERIS | L'Escala (lloc de prova) | Centre Blaumar | B1E | 12 | Gratuïta | No | Tancada | R |
-| S28 | dg 15/11/2026 | 08:00 | Projecte Ullastres | Medi ambient | Cens de biodiversitat | MINKA | Ullastres | Anemone Diving Center (Palamós) | B1E | 10 | 38,00 € | No | Tancada | R |
-| S29 | dg 15/11/2026 | 11:30 | Projecte La Llosa de Palamós | Medi ambient | Cens de biodiversitat | MINKA | Llosa de Palamós | Anemone Diving Center (Palamós) | B1E | 10 | 38,00 € | No | Feta | R |
+| S26 | dg 25/10/2026 | 09:00 | Plantada i seguiment de posidònia | Medi ambient | Restauració | Acció Posidònia | Palamós | Centre de busseig de Palamós (prova) | B1E | 8 | Gratuïta | No | Tancada | I |
+| S27 | ds 07/11/2026 | 11:00 | Cens ANERIS a l'Escala | Medi ambient | Cens de biodiversitat | ANERIS | L'Escala (lloc de prova) | Centre de busseig de l'Escala (prova) | B1E | 12 | Gratuïta | No | Tancada | R |
+| S28 | dg 15/11/2026 | 08:00 | Projecte Ullastres | Medi ambient | Cens de biodiversitat | MINKA | Ullastres | Centre de busseig de Palamós (prova) | B1E | 10 | 38,00 € | No | Tancada | R |
+| S29 | dg 15/11/2026 | 11:30 | Projecte La Llosa de Palamós | Medi ambient | Cens de biodiversitat | MINKA | Llosa de Palamós | Centre de busseig de Palamós (prova) | B1E | 10 | 38,00 € | No | Feta | R |
 | X13 | dj 26/11/2026 | 19:00 | Xerrada: dos anys de censos, què hem après | Xerrada | — | — | Seu del club | Seu del club, Moll de la Vela 1 | — | 40 | Gratuïta | Oberta | Feta | I |
-| S60 | dg 06/12/2026 | 08:15 | Cens a la Llosa de Palamós | Medi ambient | Cens de biodiversitat | MINKA | Llosa de Palamós | Anemone Diving Center (Palamós) | B1E | 10 | 38,00 € | No | Feta | I |
+| S60 | dg 06/12/2026 | 08:15 | Cens a la Llosa de Palamós | Medi ambient | Cens de biodiversitat | MINKA | Llosa de Palamós | Centre de busseig de Palamós (prova) | B1E | 10 | 38,00 € | No | Feta | I |
 | T02 | dg 13/12/2026 | 14:00 | Dinar de Nadal 2026 | Trobada | — | — | Barcelona | Restaurant (lloc de prova) | — | 60 | 35,00 € | No | Feta | R |
 
 ### 10.2 Participants
