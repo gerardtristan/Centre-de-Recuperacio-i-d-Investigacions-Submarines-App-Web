@@ -132,6 +132,10 @@ Els que cap servei no crea i no són a la taula 14.4. Els de més de 30 dies que
 |---|---|---|---|
 | 14/10/2026 | admin-demo | Revisa qui té cada rol abans de l'assemblea | `/gestio/comptes/` |
 | D−2 | admin-demo | Hi ha 2 sol·licituds RGPD per resoldre | `/gestio/rgpd/` |
+| 05/10/2026 | secretaria-demo | Repassa les sol·licituds abans de la reunió de la junta | `/gestio/socis/altes/` |
+| 05/10/2026 | material-demo | Prepara el material del curs de tardor | `/gestio/material/assignacions/` |
+| 06/10/2026 | instructor-demo | Digues quins dies pots fer classe aquest trimestre | `/gestio/activitats/disponibilitat/` |
+| 12/10/2026 | historia-demo | Revisa la pàgina «Setanta anys d'història» | `/gestio/web/pagines/` |
 | 02/11/2026 | president-demo | Ja hi ha les xifres de l'octubre al dashboard | `/gestio/dashboard/` |
 | D−1 | president-demo | Hi ha 5 altes per aprovar | `/gestio/socis/altes/` |
 | 02/11/2026 | junta-demo | Ja hi ha les xifres de l'octubre al dashboard | `/gestio/dashboard/` |
@@ -160,7 +164,7 @@ La feina pendent de cada perfil, que surt dels altres apartats, i quantes n'hi h
 | `tresorer-demo` | Devolucions d'activitats per decidir | activities.RefundProposal status=proposed | 1 | `/gestio/pagaments/devolucions/` |
 | `tresorer-demo` | Factures per pagar | expenses.Expense status=to_pay | 2 | `/gestio/despeses/` |
 | `admin-demo` | Sol·licituds RGPD | cua gdpr | 2 | `/gestio/rgpd/` |
-| `admin-demo` | Missatges de la web | cua contact | 1 | `/gestio/web/contacte/` |
+| `admin-demo` | Pagaments a revisar | cua review | 1 | `/gestio/pagaments/` |
 | `president-demo` | Altes per aprovar | cua joins | 5 | `/gestio/socis/altes/` |
 | `president-demo` | Un canvi de tipus i una baixa | cua changes | 2 | `/gestio/socis/sollicituds/` |
 | `junta-demo` | Porta l'ajut J2, en preparació | grants.GrantApplication status=preparing responsible__accounts__login=junta-demo | 1 | `/gestio/ajuts/` |
@@ -230,4 +234,4 @@ Els de partida són a l'apartat 3.1. El que es desactiva no s'esborra: surt a la
 | D | Caixa desactivada | Caixa de la fira (repetida) | — | `tresorer-demo` |
 
 ### 19.12 El dashboard
-Cada panell té xifres en dos períodes que es poden comparar: l'any 2025 sencer i els darrers 12 mesos. I els cinc tràmits de «Quant triga cada tràmit» tenen prou casos tots dos períodes per dir-ne els dies. No hi surten «Assistents a conferències», que encara no existeix, ni «Material en ús» en un any passat, perquè és una xifra d'avui. «Llicències per renovar» pot ser zero si es carrega al gener: les llicències són d'any natural i les del 2026 ja han caducat.
+Cada panell té xifres en dos períodes que es poden comparar: l'any 2025 sencer i els darrers 12 mesos. I els cinc tràmits de «Quant triga cada tràmit» tenen prou casos tots dos períodes per dir-ne els dies. No hi surten «Assistents a conferències», que encara no existeix, ni «Material en ús» en un any passat, perquè és una xifra d'avui. «Llicències per renovar» pot ser zero si es carrega al gener: les llicències són d'any natural i les del 2026 ja han caducat. «Despeses sense factura» és zero el 2025, perquè és un any tancat.

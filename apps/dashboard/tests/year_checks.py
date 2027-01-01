@@ -12,6 +12,7 @@ from apps.treasury.tests.test_views import client_for
 
 NEVER = {"conference_attendees"}  # el mòdul d'Història (11) no existeix
 SEASONAL = {"licences_to_renew"}  # d'any natural: al gener encara no en caduca cap
+CLOSED_YEAR = {"expenses_without_invoice", "expenses_without_invoice_amount"}  # ja hi són totes
 TODAY_ONLY = {"equipment_in_use"}  # la xifra és la d'avui: en un període passat no surt
 
 
@@ -38,11 +39,12 @@ def check_cada_panell_te_xifres_en_dos_periodes(year):
             blocks = panels.panel(name, starts_on, ends_on, now=now)
             expected = {code for code, i in CATALOG.items() if name in i.panels} - NEVER
             expected -= set() if current else TODAY_ONLY
+            may_be_empty = SEASONAL | (set() if current else CLOSED_YEAR)
             missing += [f"{label}, {name}: «{code}» no surt" for code in expected - blocks.keys()]
             for code, block in blocks.items():
                 if block.error:
                     missing.append(f"{label}, {name}: «{code}» falla")
-                elif _empty(block) and code not in SEASONAL:
+                elif _empty(block) and code not in may_be_empty:
                     missing.append(f"{label}, {name}: «{code}» buit")
     assert not missing, "\n".join(missing)
 
