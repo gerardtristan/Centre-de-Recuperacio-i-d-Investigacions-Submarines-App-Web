@@ -10,7 +10,7 @@ imatge. Els textos (alternatiu, peu, etiquetes) són a docs/guies/dades-demo-any
 import sys
 from pathlib import Path
 
-from demo_dibuix import escenes, especies, llocs
+from demo_dibuix import cartells, escenes, especies, exterior, fauna, fons, llocs, objectes, peixos
 from demo_dibuix.base import finish
 
 OUT = Path(__file__).resolve().parents[1] / "docs" / "guies" / "demo-imatges"
@@ -23,7 +23,17 @@ SCENES = {
     "aula": escenes.CLASSROOM,
     "material": escenes.GEAR,
     "projectes": escenes.PROJECTS,
+    "cartells": cartells.POSTERS,
+    "carnets": cartells.CARDS,
 }
+
+
+def forget() -> None:
+    """Buida les peces guardades: entre totes les imatges ocuparien més de 3 GB de memòria."""
+    for module in (cartells, exterior, fauna, fons, objectes, peixos):
+        for piece in vars(module).values():
+            if hasattr(piece, "cache_clear"):
+                piece.cache_clear()
 
 
 def main(names) -> None:
@@ -34,6 +44,7 @@ def main(names) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         finish(scene()).save(path, quality=78, method=6)
         print(f"{folder}/{path.name}: {path.stat().st_size // 1024} KB", flush=True)
+        forget()
 
 
 if __name__ == "__main__":

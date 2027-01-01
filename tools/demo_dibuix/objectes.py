@@ -256,7 +256,7 @@ def computer(size, color="#F0A52C") -> Layer:
     with layer.clip(ellipse(90, 150, 46)) as inner:
         inner.fill(rect(40, 100, 100, 100), linear("#CFE0CE", "#9DB8A4"))
         ink = "#16241E"
-        inner.text(90, 134, "18,4", 27, ink, "mono", "ms")
+        inner.text(90, 133, "18,4", 22, ink, "mono", "ms")
         inner.text(90, 144, "fondària (m)", 7.5, ink, "strong", "ms")
         inner.line([(46, 149), (134, 149)], 1, ink, 0.6)
         inner.text(68, 170, "32", 19, ink, "mono", "ms")
