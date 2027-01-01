@@ -294,7 +294,10 @@ def cancel_own(year, row):
 
 
 def request_leave(year, row):
-    member_cancellation.request_leave(_of(year, row), by=_account(year, row), reason=row["Detall"])
+    enrolment = _of(year, row)
+    if enrolment.activity.ends_on < year.today:
+        return  # la càrrega es fa quan el curs en marxa ja ha acabat
+    member_cancellation.request_leave(enrolment, by=_account(year, row), reason=row["Detall"])
 
 
 def answer_leave(year, row, *, accept):
