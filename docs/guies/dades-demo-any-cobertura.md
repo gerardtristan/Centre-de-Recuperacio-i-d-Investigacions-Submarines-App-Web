@@ -455,6 +455,18 @@ Part de la [guia del conjunt «any»](dades-demo-any.md). Una fila per a cada fu
 | F-44 | accounts.PinnedTab account__login=tresorer-demo | tresorer-demo | Barra de pestanyes, en una pantalla d'1.280 px o més (`/gestio/pagaments/`) | «Pagaments» i la fitxa del 131, de costat | Tresorer |
 
 ### 20.7 Models sense dades
+Taules de la base que queden buides, i per què. Si una funció nova n'afegeix una i la demostració no l'omple, la prova falla fins que s'omple o s'explica aquí.
 
 | Model | Per què |
 |---|---|
+| accounts.FailedLogin | Contrasenyes errades: se n'hi creen quan algú s'equivoca en entrar |
+| accounts.GoogleIdentity | Entrar amb Google demana unes claus que no són al repositori |
+| accounts.Passkey | Una clau d'accés es crea amb l'aparell de cadascú |
+| accounts.RecoveryCode | Els codis surten una sola vegada, quan una persona els demana |
+| core.EmailDailyUsage | Compta els correus enviats de debò cada dia, i la demostració no n'envia cap |
+| dashboard.DashboardLayout | Encara no hi ha cap pantalla per ordenar o amagar panells |
+| invoicing.Invoice | La facturació és apagada |
+| invoicing.InvoiceLine | La facturació és apagada |
+| payments.SavedCardAttempt | El cobrament automàtic amb la targeta guardada és apagat |
+| payments.SavedCardNotice | El cobrament automàtic amb la targeta guardada és apagat |
+| payments.SavedCardPreNotice | El cobrament automàtic amb la targeta guardada és apagat |

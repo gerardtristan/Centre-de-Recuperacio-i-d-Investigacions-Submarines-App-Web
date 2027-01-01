@@ -1,12 +1,14 @@
-"""Tresoreria del conjunt «any» (docs/guies/dades-demo-any.md, apartats 3.1 i 13.6)."""
+"""Tresoreria del conjunt «any» (docs/guies/dades-demo-any.md, apartats 3.1, 13.6, 16.2 i 16.3)."""
 
 import datetime
+from collections import Counter
 
 from apps.core import demo_year
 from apps.core.imports import statement_lines
 from apps.core.models import Department, Payment
 from apps.treasury import demo_year_bank as bank_year
-from apps.treasury.balances import balance
+from apps.expenses.models import Expense
+from apps.treasury.balances import balance, balances
 from apps.treasury.models import (
     CashCount,
     Movement,
@@ -80,3 +82,69 @@ def check_les_liquidacions_i_la_comissio(year):
     for fee in Movement.objects.filter(kind=Movement.Kind.FEE).select_related("payment__charge"):
         assert fee.payment.method in (Payment.Method.CARD, Payment.Method.BIZUM)
         assert fee.amount_cents == bank_year._fee(fee.payment) > 0
+
+
+COLLECTED = ("income", "refund", "return")
+COLUMNS = ("Quotes", "Cursos", "Sortides i trobades", "Llicències", "La resta")
+
+
+def _signed(movement) -> int:
+    return movement.amount_cents if movement.direction == "in" else -movement.amount_cents
+
+
+def by_month() -> Counter:
+    """El que han cobrat el banc, la caixa i el proveïdor, menys devolucions i retornats."""
+    months = Counter()
+    for movement in Movement.objects.filter(kind__in=COLLECTED):
+        months[f"{movement.value_date:%m/%Y}"] += _signed(movement)
+    return months
+
+
+def summary(year) -> dict[str, int]:
+    """Les files de 16.3, en cèntims."""
+    kinds = Counter()
+    for movement in Movement.objects.all():
+        kinds[movement.kind] += _signed(movement)
+    federation = -sum(
+        Expense.objects.filter(
+            status=Expense.Status.PAID, invoice_number__startswith="PROVA-FED"
+        ).values_list("amount_cents", flat=True)
+    )
+    found = {
+        "Cobraments de socis, alumnes i no socis": kinds["income"],
+        "Devolucions": kinds["refund"],
+        "Rebuts i targetes retornats": kinds["return"],
+        "Altres ingressos (13.3), amb els saldos inicials": kinds["other_income"],
+        "Despeses pagades (13.2)": kinds["expense"] - federation,
+        "Llicències pagades a la federació": federation,
+        "Comissions del proveïdor i del banc": kinds["fee"],
+        "Diferències de caixa i contramoviments": kinds["cash_adjustment"] + kinds["reversal"],
+        "**Saldo final de tots els comptes**": sum(kinds.values()),
+    }
+    assert kinds["transfer"] == 0
+    for row in balances(year.today):
+        if row.balance_cents:
+            found[f"D'aquest saldo: {row.name}"] = row.balance_cents
+    return found
+
+
+def check_els_ingressos_de_cada_mes(year):
+    """16.2: la suma de cada fila és el total, i el total, el que hi ha a la tresoreria."""
+    if not _loaded():
+        return
+    rows = {row.pop("Mes"): {k: bank_year._signed(v) for k, v in row.items()}
+            for row in demo_year.table("16.2")}  # fmt: skip
+    total = rows.pop("**Total**")
+    assert {month: row["Total"] for month, row in rows.items()} == by_month()
+    for name, row in (*rows.items(), ("total", total)):
+        assert sum(row[column] for column in COLUMNS) == row["Total"], name
+    assert total == {column: sum(row[column] for row in rows.values()) for column in total}
+
+
+def check_el_resum_de_diners(year):
+    """16.3: cada fila i els saldos finals, com surten de la tresoreria."""
+    if not _loaded():
+        return
+    written = {row["Concepte"]: bank_year._signed(row["Import"].strip("*"))
+               for row in demo_year.table("16.3")}  # fmt: skip
+    assert written == summary(year)

@@ -70,8 +70,8 @@ def check_recomptes_de_socis(year):
     others = [year.get("person", row["Ref."]) for row in demo_year.table("7")]
     assert str(len(others)) == written["No socis de la llista G"]
     assert not Member.objects.filter(person__in=others).exists()
-    admins = Account.objects.filter(kind=Account.Kind.ADMIN)
-    assert admins.filter(login__endswith="-demo").count() == int(written["Comptes d'administració"])
+    demo = Account.objects.filter(kind=Account.Kind.ADMIN, login__endswith="-demo")
+    assert str(demo.count()) == written["Dels d'administració, els de la taula 2.1"]
 
 
 def check_els_comptes_personals(year):
