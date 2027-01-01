@@ -350,8 +350,8 @@ Cada despesa es registra amb la factura, i l'endemà de pagar-la s'hi adjunta el
 | 095 | 12/06/2025 | Repartida per participants | S49; S50 |
 | 017 | 24/04/2026 | Comprovant amb còpia tapada | Hi surt el compte personal del patró |
 | 027 | 18/06/2026 | Repartida a parts iguals | S17; S19 |
-| 027 | 22/06/2026 | Factura il·legible | L'escaneig ha sortit tallat |
-| 027 | 24/06/2026 | Arriba la factura | — |
+| 027 | 19/06/2026 | Factura il·legible | L'escaneig ha sortit tallat |
+| 027 | 22/06/2026 | Arriba la factura | — |
 | 125 | — | Sense factura | — |
 | 042 | — | Sense comprovant | — |
 | 043 | 25/11/2026 | Factura il·legible | No s'hi llegeix el número |

@@ -23,7 +23,7 @@ from apps.margins.models import (
     PlannedCost,
 )
 from apps.margins.services import activity_margin
-from apps.members.models import Member
+from apps.members.models import Member, MemberRequest
 
 
 def check_els_recomptes_del_document(year):
@@ -36,6 +36,7 @@ def check_els_recomptes_del_document(year):
         )
         for section in ("10.1", "9", "11")
     )
+    held = done.exclude(status=Activity.Status.CANCELLED)
     attended = Enrolment.objects.filter(status=Enrolment.Status.CONFIRMED)
     results = EnvironmentalResult.objects.all()
     guests = [year.get("person", row["Ref."]).pk for row in demo_year.table("7")]
@@ -49,10 +50,12 @@ def check_els_recomptes_del_document(year):
         "Comptes d'administració": Account.objects.filter(kind=Account.Kind.ADMIN).count(),
         "Cursos i especialitats de l'apartat 9": courses.count(),
         "Alumnes d'aquests cursos": attended.filter(activity__in=courses).count(),
-        "Activitats fetes de l'apartat 10": done.count(),
-        "De les fetes, de medi ambient": done.filter(outing_type__is_environmental=True).count(),
+        "Altes pendents": MemberRequest.objects.filter(kind="join", status="pending").count(),
+        "Activitats fetes de l'apartat 10": held.count(),
+        "Activitats cancel·lades": done.count() - held.count(),
+        "De les fetes, de medi ambient": held.filter(outing_type__is_environmental=True).count(),
         "Participacions a l'apartat 10, sense les cancel·lades": (
-            attended.filter(activity__in=done).exclude(activity__status="cancelled").count()
+            attended.filter(activity__in=held).count()
         ),
         "Residus recollits": f"{kilos:.2f} kg".replace(".", ","),
         "Espècies diferents": len({n for row in results for n in row.species.splitlines()}),
@@ -122,7 +125,9 @@ def check_els_exercicis_de_2024_i_2025_son_tancats(year):
     closed = Period.objects.filter(status="closed").order_by("starts_on")
     assert closed.first().starts_on == demo_year.START
     assert f"{closed.last().ends_on:%d/%m/%Y}" == "31/12/2025"
-    assert Period.objects.filter(status="open").count() == 12
+    opened = Period.objects.filter(status="open")
+    assert opened.last().starts_on == year.today.replace(day=1)
+    assert opened.count() == (year.today.year - 2026) * 12 + year.today.month
     events = PeriodEvent.objects.filter(action=PeriodEvent.Action.CLOSE)
     assert {f"{timezone.localdate(event.at):%d/%m/%Y}" for event in events} == {
         row["Data"] for row in demo_year.table("13.8") if row["Fet"] == "Tancar"

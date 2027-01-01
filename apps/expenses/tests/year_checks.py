@@ -4,7 +4,7 @@
 
 import datetime
 
-from django.db.models import Sum
+from django.db.models import Case, F, Sum, When
 from django.utils import timezone
 
 from apps.core import demo_year
@@ -19,6 +19,7 @@ from apps.expenses.models import (
     Supplier,
     VolunteerHours,
 )
+from apps.treasury.models import Movement
 
 STATES = {"Pagada": "paid", "Per pagar": "to_pay", "Anul·lada": "annulled"}
 
@@ -109,3 +110,23 @@ def check_els_altres_ingressos_i_les_hores_de_voluntariat(year):
 def check_les_llistes_tenen_elements_desactivats(year):
     assert Supplier.objects.filter(active=False).count() == 1
     assert ExpenseCategory.objects.filter(active=False, name="Formació").exists()
+
+
+def check_cap_compte_no_queda_mai_en_negatiu(year):
+    """Ni el banc ni la caixa, al final de cap dia. El trànsit del proveïdor sí que hi pot quedar
+    uns dies, quan es torna una targeta ja abonada: es compensa amb l'abonament següent."""
+    signed = Case(
+        When(direction=Movement.Direction.IN, then=F("amount_cents")), default=-F("amount_cents")
+    )
+    days = (
+        Movement.objects.exclude(account__kind="transit")
+        .values("account__name", "value_date")
+        .annotate(total=Sum(signed)).order_by("account__name", "value_date")
+    )  # fmt: skip
+    balance, wrong = {}, []
+    for row in days:
+        name = row["account__name"]
+        balance[name] = balance.get(name, 0) + row["total"]
+        if balance[name] < 0:
+            wrong.append((name, row["value_date"], balance[name]))
+    assert not wrong, wrong[:10]
