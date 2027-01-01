@@ -11,6 +11,7 @@ from django.http import Http404
 from apps.core import events
 from apps.core.models import Event, ImportBatch, Role
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
+from apps.licences import events as licence_events
 from apps.licences import imports
 from apps.licences.models import Licence, LicenceType
 from apps.members.models import LicenceRecord
@@ -99,6 +100,17 @@ def test_a_referenced_licence_cannot_be_undone(admin, records, make_licence):
                  expires_on=D(2028, 12, 31))  # fmt: skip
     with pytest.raises(imports.CannotUndo):
         imports.undo(batch, admin, reason="Prova inventada")
+
+
+def test_a_licence_of_the_06_is_not_imported_again(admin, records, make_licence):
+    """La còpia que el 01 té d'una llicència del 06 no és cap registre antic: no hi torna a
+    passar."""
+    licence = make_licence(person=records["new"].member.person, status=Licence.Status.ACTIVE)
+    licence_events.activated(licence)
+    for event in Event.objects.filter(name=events.LICENCE_ISSUED):
+        events.deliver(event.pk)
+    assert LicenceRecord.objects.filter(source="licences", licence_ref=licence.pk).exists()
+    assert imports.summary(imports.preview(admin))["new"] == 2  # les dues que no hi han passat
 
 
 def test_only_a_confirmed_licences_batch_can_be_undone(admin, records):
