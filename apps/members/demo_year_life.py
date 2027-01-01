@@ -13,12 +13,11 @@ from apps.payments.demo_year import pay
 
 from . import (
     admissions,
-    cards,
+    demo_year_cases,
     fees,
     instalments,
     join,
     member_requests,
-    physical_cards,
     services,
     tasks,
 )
@@ -60,6 +59,7 @@ def plan(year):
     plan_changes(year)
     plan_pending(year)
     plan_homologations(year)
+    demo_year_cases.plan(year)
 
 
 # --- Altes (6.1) ----------------------------------------------------------------------------
@@ -132,6 +132,8 @@ def approve(year, code, *, account=True):
         guardian_checked=admissions.needs_guardian_check(request),
     )
     year.put("member", code, member)
+    for kind, row in (("member", member), ("person", member.person)):  # el 174 entra com a «305»
+        year.put(kind, str(member.member_number), row)
     if account:
         # Les acceptacions d'un adult venen de la sol·licitud; un menor les fa en entrar.
         minor = admissions.needs_guardian_check(request)
@@ -227,20 +229,20 @@ def exempt(year, code, due_on, reason):
 
 def plan_leaves(year):
     left = [
-        (code_of(row["Soci"]), row["Data"], re.search("«(.+)»", row["Què passa"])[1])
+        (code_of(row["Soci"]), row["Data"], re.search("«(.+)»", row["Què passa"])[1], False)
         for row in demo_year.table("6.2")
         if "Baixa" in row["Què passa"]
     ]
     for row in demo_year.table("6.4"):
         code = code_of(row["Soci"])
-        left.append((code, row["Data"], row["Motiu"]))
+        left.append((code, row["Data"], row["Motiu"], row["Demanada"] == "A la fitxa"))
         if row["Readmissió"]:
             day = year.day(row["Readmissió"])
             year.at(day, "09:30", request_readmission, year, code)
             year.at(day, "10:00", approve, year, code, account=False)  # ja en té
-    for code, written, reason in left:
+    for code, written, reason, at_club in left:
         day = year.day(written)
-        year.at(day - 15 * DAY, "11:00", request_leave, year, code, reason)
+        year.at(day - 15 * DAY, "11:00", request_leave, year, code, reason, at_club)
         year.at(day - 14 * DAY, "10:00", approve_leave, year, code, day)
         year.at(day, "05:45", tasks.daily_leaves, 0)
 
@@ -266,13 +268,13 @@ def plan_changes(year):
     year.at(rows["120"]["Data"], "19:00", export_own_data, year, "120")
     year.at(rows["135"]["Data"], "19:00", order_card, year, "135")
     delivered = re.search(r"lliurat el (\S+)", rows["135"]["Què passa"])[1]
-    year.at(delivered, "19:00", deliver_card, year)
+    year.at(delivered, "19:00", demo_year_cases.deliver_physical_card, year, "135", "")
 
 
-def request_leave(year, code, reason):
-    leave = member_requests.request_leave(
-        year.get("member", code), by=year.get("account", code), reason=reason
-    )
+def request_leave(year, code, reason, at_club=False):
+    """Des del compte o, si ho diu al club, la secretaria la crea a la seva fitxa."""
+    by = year.get("admin", "secretaria-demo") if at_club else year.get("account", code)
+    leave = member_requests.request_leave(year.get("member", code), by=by, reason=reason)
     year.put("leave", code, leave)
 
 
@@ -312,15 +314,8 @@ def offer_physical_card(year):
 
 
 def order_card(year, code):
-    member, account = year.get("member", code), year.get("account", code)
-    cards.request_new_card(member, by=account)
-    order = physical_cards.order(member, by=account)
-    pay(year, order.charge, "targeta")
-
-
-def deliver_card(year):
-    order = physical_cards.to_deliver().get()
-    physical_cards.mark_delivered(order, by=year.get("admin", "secretaria-demo"))
+    demo_year_cases.new_card(year, code, "")
+    demo_year_cases.pay_physical_card(year, code, "targeta")
 
 
 # --- Pendents de resoldre avui (6.3) --------------------------------------------------------
