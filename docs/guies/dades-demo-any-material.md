@@ -17,6 +17,16 @@ Part de la guia [Dades de demostració](dades-demo-any.md), que n'és l'índex i
 | Centre de busseig de la Costa Brava (prova) | Regulador | 7,50 € | 8,50 € | 10,50 € | 01/09/2024 | 01/09/2024 | — |
 | Centre de busseig de Llançà (prova) | Immersió amb vaixell i ampolla | 34,00 € | 43,00 € | 50,00 € | 01/09/2024 | 01/09/2024 | — |
 | Centre de busseig de Llançà (prova) | Equip complet | 24,00 € | 27,00 € | 32,00 € | 01/09/2024 | 01/09/2024 | — |
+| Centre de busseig de Blanes (prova) | Immersió amb vaixell i ampolla | 30,00 € | 37,00 € | 44,00 € | 01/09/2024 | 01/09/2024 | — |
+| Centre de busseig de Blanes (prova) | Equip complet | 21,00 € | 24,00 € | 29,00 € | 01/09/2024 | 01/09/2024 | — |
+| Centre de busseig de Blanes (prova) | Regulador | 7,00 € | 8,00 € | 10,00 € | 01/09/2024 | 01/09/2024 | — |
+| Centre de busseig de Cadaqués (prova) | Immersió amb vaixell i ampolla | 30,00 € | 39,00 € | 47,00 € | 01/09/2024 | 01/09/2024 | — |
+| Centre de busseig de Cadaqués (prova) | Equip complet | 23,00 € | 26,00 € | 31,00 € | 01/09/2024 | 01/09/2024 | — |
+| Centre de busseig de Cadaqués (prova) | Regulador | 8,00 € | 9,00 € | 11,00 € | 01/09/2024 | 01/09/2024 | — |
+| Centre de busseig de Cadaqués (prova) | Neoprè | 7,00 € | 8,00 € | 10,00 € | 01/09/2024 | 01/09/2024 | — |
+| Centre de busseig de l'Escala (prova) | Immersió amb vaixell i ampolla | 33,00 € | 42,00 € | 49,00 € | 01/09/2024 | 01/09/2024 | — |
+| Centre de busseig de l'Escala (prova) | Equip complet | 23,00 € | 26,00 € | 31,00 € | 01/09/2024 | 01/09/2024 | — |
+| Centre de busseig de l'Escala (prova) | Jaquet | 7,00 € | 8,00 € | 10,00 € | 01/09/2024 | 01/09/2024 | — |
 | Centre de busseig de Tossa (prova) | Immersió amb vaixell i ampolla | 31,00 € | 39,00 € | 46,00 € | 01/09/2024 | 01/09/2024 | — |
 | Centre de busseig de Palamós (prova) | Immersió amb vaixell i ampolla | 28,00 € | 36,00 € | 42,00 € | 01/01/2025 | 10/12/2024 | — |
 | Centre de busseig de Palamós (prova) | Equip complet | 21,00 € | 24,00 € | 29,00 € | 01/01/2025 | 10/12/2024 | — |
@@ -26,6 +36,12 @@ Part de la guia [Dades de demostració](dades-demo-any.md), que n'és l'índex i
 | Centre de busseig de Palamós (prova) | Neoprè | 7,00 € | 8,00 € | 10,00 € | 01/09/2025 | 01/08/2025 | — |
 | Centre de busseig de la Costa Brava (prova) | Immersió amb vaixell i ampolla | 32,00 € | 40,00 € | 47,00 € | 01/09/2025 | 01/08/2025 | — |
 | Centre de busseig de la Costa Brava (prova) | Equip complet | 24,00 € | 27,00 € | 32,00 € | 01/09/2025 | 01/08/2025 | — |
+| Centre de busseig de Blanes (prova) | Immersió amb vaixell i ampolla | 32,00 € | 39,00 € | 46,00 € | 01/09/2025 | 01/08/2025 | — |
+| Centre de busseig de Blanes (prova) | Equip complet | 23,00 € | 26,00 € | 31,00 € | 01/09/2025 | 01/08/2025 | — |
+| Centre de busseig de Cadaqués (prova) | Immersió amb vaixell i ampolla | 32,00 € | 41,00 € | 49,00 € | 01/09/2025 | 01/08/2025 | — |
+| Centre de busseig de Cadaqués (prova) | Equip complet | 25,00 € | 28,00 € | 33,00 € | 01/09/2025 | 01/08/2025 | — |
+| Centre de busseig de Llançà (prova) | Immersió amb vaixell i ampolla | 36,00 € | 45,00 € | 52,00 € | 01/01/2026 | 09/12/2025 | — |
+| Centre de busseig de l'Escala (prova) | Immersió amb vaixell i ampolla | 35,00 € | 44,00 € | 51,00 € | 01/03/2026 | 10/02/2026 | — |
 
 Dades de cada centre. El de Tossa es desactiva quan s'acaba l'acord.
 
@@ -34,6 +50,9 @@ Dades de cada centre. El de Tossa es desactiva quan s'acaba l'acord.
 | Centre de busseig de Palamós (prova) | Passeig del Moll, 12, Palamós | palamos@example.org | +34 600 000 501 | — |
 | Centre de busseig de la Costa Brava (prova) | Carrer del Mar, 40, Sant Feliu de Guíxols | costabrava@example.org | +34 600 000 502 | — |
 | Centre de busseig de Llançà (prova) | Carrer de la Platja, 6, Llançà | llanca@example.org | +34 600 000 503 | — |
+| Centre de busseig de Blanes (prova) | Passeig de la Mestrança, 8, Blanes | blanes@example.org | +34 600 000 505 | — |
+| Centre de busseig de Cadaqués (prova) | Riba del Port, 3, Cadaqués | cadaques@example.org | +34 600 000 506 | — |
+| Centre de busseig de l'Escala (prova) | Carrer del Port, 21, l'Escala | escala@example.org | +34 600 000 507 | — |
 | Centre de busseig de Tossa (prova) | Avinguda de la Platja, 15, Tossa de Mar | tossa@example.org | +34 600 000 504 | 15/01/2025 |
 
 Preu base per sortida, el mateix per a soci i no soci: és el que l'app proposa quan el lloc no té cap preu estàndard (3.3).
@@ -43,6 +62,8 @@ Preu base per sortida, el mateix per a soci i no soci: és el que l'app proposa 
 | Centre de busseig de Palamós (prova) | 36,00 € | 01/09/2024 | 01/09/2024 |
 | Centre de busseig de Llançà (prova) | 45,00 € | 01/09/2024 | 01/09/2024 |
 | Centre de busseig de Palamós (prova) | 38,00 € | 01/09/2025 | 01/08/2025 |
+| Centre de busseig de Blanes (prova) | 35,00 € | 01/09/2025 | 01/08/2025 |
+| Centre de busseig de l'Escala (prova) | 44,00 € | 01/03/2026 | 10/02/2026 |
 
 Centre habitual de cada lloc: és el que es proposa en llogar material.
 
@@ -55,8 +76,9 @@ Centre habitual de cada lloc: és el que es proposa en llogar material.
 | Palamós | Centre de busseig de Palamós (prova) |
 | Cova del Dofí | Centre de busseig de la Costa Brava (prova) |
 | Platja d'Aro | Centre de busseig de la Costa Brava (prova) |
-| Blanes | Centre de busseig de la Costa Brava (prova) |
-| Cadaqués | Centre de busseig de la Costa Brava (prova) |
+| Blanes | Centre de busseig de Blanes (prova) |
+| Cadaqués | Centre de busseig de Cadaqués (prova) |
+| L'Escala (lloc de prova) | Centre de busseig de l'Escala (prova) |
 | Llançà | Centre de busseig de Llançà (prova) |
 
 ### 3.8 Cost i preu d'ús del material del club (inventats: la junta no n'ha aprovat cap)
@@ -467,23 +489,23 @@ El que compta al marge: el cost d'ús de cada peça que s'ha fet servir, per dia
 | S62 | 2,80 € | 13,00 € |
 | S63 | 5,90 € | — |
 | S35 | 5,30 € | — |
-| S36 | — | 22,00 € |
+| S36 | — | 21,00 € |
 | S37 | 8,50 € | — |
 | S65 | 8,50 € | — |
 | S41 | 15,00 € | — |
 | S43 | 10,00 € | — |
-| S67 | 6,50 € | 50,50 € |
+| S67 | 6,50 € | 52,50 € |
 | S68 | 8,50 € | — |
 | S48 | 8,50 € | — |
 | S50 | 8,50 € | — |
 | S70 | 6,50 € | — |
 | S71 | — | 22,00 € |
 | S53 | 6,50 € | — |
-| S72 | — | 22,00 € |
+| S72 | — | 21,00 € |
 | S54 | 8,50 € | — |
 | S01 | 8,50 € | — |
 | S73 | 17,00 € | — |
-| S74 | — | 24,00 € |
+| S74 | — | 25,00 € |
 | S02 | 15,00 € | — |
 | S03 | 8,50 € | — |
 | S04 | 2,00 € | — |
@@ -492,7 +514,7 @@ El que compta al marge: el cost d'ús de cada peça que s'ha fet servir, per dia
 | S10 | 8,50 € | — |
 | S11 | 17,00 € | — |
 | S12 | — | 44,00 € |
-| S13 | — | 24,00 € |
+| S13 | — | 23,00 € |
 | S15 | 10,00 € | — |
 | S16 | — | 24,00 € |
 | S17 | 8,00 € | — |
