@@ -27,7 +27,7 @@ def create_structure(year):
 
 
 def months(year) -> list[tuple[datetime.date, datetime.date]]:
-    """(primer dia, últim dia) de cada mes, des de l'1/09/2025; l'últim s'acaba el dia D."""
+    """(primer dia, últim dia) de cada mes, des de l'1/09/2024; l'últim s'acaba el dia D."""
     found, first = [], demo_year.START
     while first <= year.today:
         following = (first + datetime.timedelta(days=31)).replace(day=1)

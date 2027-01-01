@@ -1,8 +1,11 @@
-"""Catàlegs i cursos del conjunt «any» (docs/guies/dades-demo-any.md, 3.2, 3.3, 3.6 i 9)."""
+"""Catàlegs i cursos del conjunt «any» (docs/guies/dades-demo-any-activitats.md, 3.2, 3.3, 3.6, 9 i
+10.8)."""
 
 import datetime
 import re
 from functools import cache, partial
+
+from django.utils import timezone
 
 from apps.accounts.models import Account
 from apps.core import business_settings, demo_year
@@ -13,6 +16,7 @@ from . import (
     attendance,
     catalogue,
     certificates,
+    custom_fields,
     filings,
     guardians,
     reinforcement,
@@ -39,36 +43,25 @@ KINDS = {
 OPEN_ENTRIES = {"B1E", "BATEIG"}
 FILED_AFTER, FILING_DONE_AFTER = map(datetime.timedelta, (7, 15))  # 9.1
 
-# El que l'apartat 9.1 diu en prosa. La resta de sessions: present i «Assolit».
-ACHIEVED, NOT_ACHIEVED, NEEDS = "achieved", "not_achieved", "needs_reinforcement"
-ABSENT = {
-    "C01/143": {"28/10/2025", "06/11/2025", "15/11/2025"},
-    "C03/124": {"29/01/2026"},
-    "C04/151": {"25/04/2026", "07/05/2026", "16/05/2026"},
-    "C09/142": {"20/10/2026"},
-    "C12/125": {"03/12/2026"},
-}
-BUOYANCY = "Control de la flotabilitat"
-ASSESSED = {
-    "C01/143": {"29/11/2025": (NOT_ACHIEVED, ""), "30/11/2025": (NOT_ACHIEVED, "")},
-    "C04/151": {"21/06/2026": (NOT_ACHIEVED, "")},
-    "C04/152": {"09/05/2026": (NEEDS, "Buidat de màscara")},
-    "C09/142": {"21/11/2026": (NEEDS, BUOYANCY), "22/11/2026": (NEEDS, BUOYANCY)},
-}
-FAILED = {
-    "C01/143": "No assoleix les dues últimes pràctiques de mar.",
-    "C04/151": "No assoleix l'última pràctica de mar.",
-    "C09/142": "Pendent de reforç: control de la flotabilitat.",
-}
-REINFORCED = "C09/142"
-INCIDENTS = {
-    ("C04", "06/06/2026"): (Incident.Kind.BOAT, "Sortida amb 40 minuts de retard"),
-    ("C09", "14/11/2026"): (Incident.Kind.WEATHER, "Canvi de cala pel vent"),
-}
+ABSENT = "Falta"  # 9.1
+ASSESSED = {"No assolit": "not_achieved", "Necessita reforç": "needs_reinforcement"}
+OLD_PRICES_UNTIL = datetime.date(2025, 7, 31)  # 3.6
+NEW_PRICES_ON = "15/07/2025"
 
 
 def plan(year):
     year.at(demo_year.START, "09:05", create_catalogue, year)
+    for row in demo_year.tables("3.2")[2]:
+        created = year.day(row["Creat"])
+        if created > demo_year.START:
+            year.at(created, "10:00", create_project, year, row)
+        if row["Acabat"]:
+            year.at(row["Acabat"], "10:00", finish_project, year, row["Projecte"])
+    for row in demo_year.table("3.6"):
+        if row["Codi d'aquest document"] in _old_prices():
+            year.at(NEW_PRICES_ON, "17:00", change_prices, year, row)
+        if retired := re.search(r"fitxa inactiva des de l'(\S+)", row["Altres preus"]):
+            year.at(retired[1].zfill(10), "10:00", retire_entry, year, row)
     for row in demo_year.table("9"):
         plan_course(year, row)
 
@@ -83,83 +76,152 @@ def closed(_year):
 # --- Catàlegs (3.2, 3.3 i 3.6) ----------------------------------------------------------------
 
 
-# El document diu aquests dos tipus amb el nom curt que tenien abans de l'ENC-142 (b).
-SHORT_NAMES = {"Sortida de busseig": "Immersió", "Sortida de medi ambient": "Medi ambient"}
+TRAITS = {
+    "busseig": "is_diving", "inscripció": "has_enrolment", "preu": "has_price",
+    "medi ambient": "is_environmental", "web": "on_web",
+}  # fmt: skip
 
 
 def create_catalogue(year):
     by = year.get("admin", "cursos-demo")
     # Els cursos de gener es publiquen abans que l'instructor tingui la llicència de l'any vinent.
     business_settings.change(sessions.INSTRUCTOR_MODE_KEY, "warn", by)
-    lists, projects = demo_year.tables("3.2")
-    values = {row["Llista"]: row["Valors"].split("; ") for row in lists}
-    for written in values["Tipus nous"]:
-        name, department = re.fullmatch(r"(.+) \((.+)\)", written).groups()
-        catalogue.create_outing_type(
-            by=by, name=name, default_department=year.get("department", department)
-        )
-    for name in values["Subtipus de medi ambient"]:
-        if "(ja hi és)" not in name:
-            catalogue.create_subtype(by=by, name=name)
-    for kind in OutingType.objects.all():
-        year.put("outing_type", SHORT_NAMES.get(kind.name, kind.name), kind)
-    for subtype in EnvironmentalSubtype.objects.all():
-        year.put("subtype", subtype.name, subtype)
-    environment = year.get("department", ENVIRONMENT)
+    kinds, subtypes, projects = demo_year.tables("3.2")
+    for row in kinds:
+        written = row["Com és"].lower().split("; ")
+        traits = {field: word in written for word, field in TRAITS.items()}
+        if row["Origen"].startswith("Ja hi és"):
+            # El document en diu el nom curt que tenien abans de l'ENC-142 (b).
+            name = re.search("«(.+)»", row["Origen"])
+            kind = OutingType.objects.get(name=name[1] if name else row["Tipus"])
+            catalogue.set_outing_type_traits(kind, by=by, **traits)
+        else:
+            kind = catalogue.create_outing_type(
+                by=by, name=row["Tipus"],
+                default_department=year.get("department", row["Departament"]), **traits,
+            )  # fmt: skip
+        year.put("outing_type", row["Tipus"], kind)
+    for row in subtypes:
+        if row["Origen"] != "Ja hi és":
+            catalogue.create_subtype(by=by, name=row["Subtipus"])
+        year.put("subtype", row["Subtipus"],
+                 EnvironmentalSubtype.objects.get(name=row["Subtipus"]))  # fmt: skip
     for row in projects:
-        project = catalogue.create_project(
-            by=by, name=row["Projecte"], objective=row["Objectiu"], department=environment
-        )
-        year.put("project", project.name, project)
+        if year.day(row["Creat"]) == demo_year.START:
+            create_project(year, row)
     for row in demo_year.table("3.3"):
         # Un lloc no té zona, nivell ni text públic: van a les notes internes.
         level = f"Nivell habitual: {row['Nivell habitual']}. " if row["Nivell habitual"] else ""
         notes = f"Zona: {row['Zona']}. {level}{row['Nota pública']}."
-        place = catalogue.create_place(by=by, name=row["Lloc"], notes=notes)
+        place = catalogue.create_place(
+            by=by, name=row["Lloc"], notes=notes,
+            latitude=row["Latitud"], longitude=row["Longitud"],
+        )  # fmt: skip
         year.put("place", place.name, place)
     for row in demo_year.table("3.6"):
         create_entry(year, by, row)
+    create_custom_fields(year, by)
+
+
+def create_project(year, row):
+    project = catalogue.create_project(
+        by=year.get("admin", "cursos-demo"), name=row["Projecte"], objective=row["Objectiu"],
+        department=year.get("department", ENVIRONMENT),
+    )  # fmt: skip
+    year.put("project", project.name, project)
+
+
+def finish_project(year, name):
+    by = year.get("admin", "cursos-demo")
+    catalogue.set_project_finished(year.get("project", name), True, by=by)
+
+
+def create_custom_fields(year, by):
+    """Les dades pròpies de l'apartat 10.8, en el mateix ordre."""
+    kinds = {
+        "Nombre": "number", "Import": "euros", "Text curt": "text", "Text llarg": "long_text",
+        "Sí o no": "yes_no", "Data": "date", "Una opció": "choice", "Diverses opcions": "choices",
+    }  # fmt: skip
+    for order, row in enumerate(demo_year.table("10.8"), start=1):
+        types = [year.get("outing_type", n) for n in row["Tipus d'activitat"].split("; ") if n]
+        field = custom_fields.create(
+            by=by, name=row["Camp"], kind=kinds[row["Tipus de dada"]], unit=row["Unitat"],
+            options=row["Opcions"].replace("; ", "\n"), help_text=row["Ajuda"], order=order,
+            shown_in="results" if row["On surt"] == "Resultats" else "activity",
+            required=row["Obligatori"] == "Sí", outing_types=types,
+        )  # fmt: skip
+        year.put("custom_field", field.name, field)
+
+
+@cache
+def _old_prices() -> dict[str, dict]:
+    return {row["Codi"]: row for row in demo_year.tables("3.6")[1]}
+
+
+def _prices(row, outside) -> dict:
+    """Soci i no soci, en cèntims. Sense preu de no soci, el mateix."""
+    price = demo_year.cents(row["Preu"])
+    return {
+        "price_member_cents": price,
+        "price_non_member_cents": demo_year.cents(outside) if outside else price,
+        "reinforcement_price_cents": 0 if row.get("Classe") == "Curs" else None,
+    }
+
+
+def _outside(row) -> str:
+    found = re.search(r"(\d+ €) no soci", row["Altres preus"])
+    return found[1] if found else ""
 
 
 def create_entry(year, by, row):
-    code, others = row["Codi d'aquest document"], row["Altres preus"]
+    """La fitxa, amb el preu que tenia a l'inici."""
+    code = row["Codi d'aquest document"]
     course = row["Classe"] == "Curs"
     places = {r["Catàleg"]: int(r["Places"]) for r in demo_year.table("9")}
-    price = demo_year.cents(row["Preu"]) if row["Preu"] else 0
-    outside = re.search(r"(\d+ €) no soci", others)
+    old = _old_prices().get(code)
+    prices = _prices(row | old, old["No soci"]) if old else _prices(row, _outside(row))
     own_level = year.get("level", code) if course else None
     entry = catalogue.create_entry(
         by=by,
         kind="course" if course else "speciality",
         name=row["Nom"],
         default_places=places.get(code, 6),
-        price_member_cents=price,
-        price_non_member_cents=demo_year.cents(outside[1]) if outside else price,
-        reinforcement_price_cents=0 if course else None,
         department=year.get("department", "Escola"),
         level=own_level,
         official_level=own_level,
         description=row["Descripció"],
-        open_to_non_members=bool(outside) or code in OPEN_ENTRIES,
+        open_to_non_members=bool(_outside(row)) or code in OPEN_ENTRIES,
         min_age=int(re.match(r"\d+", row["Edat mín."])[0]),
         min_level=year.get("level", row["Nivell previ"]) if row["Nivell previ"] else None,
+        **prices,
     )  # fmt: skip
     year.put("entry", code, entry)
     if "Llicència del 1r any inclosa" in row["Descripció"]:
         catalogue.change_prices(
-            entry, by=by, price_member_cents=price, price_non_member_cents=price,
-            reinforcement_price_cents=0, valid_from=demo_year.START,
-            note="El preu inclou la llicència del primer any.", includes_first_licence=True,
+            entry, by=by, valid_from=demo_year.START, includes_first_licence=True,
+            note="El preu inclou la llicència del primer any.", **prices,
         )  # fmt: skip
-    if others.startswith("Sense preu"):
-        catalogue.set_active(entry, False, by=by)
+
+
+def change_prices(year, row):
+    catalogue.change_prices(
+        year.get("entry", row["Codi d'aquest document"]), by=year.get("admin", "cursos-demo"),
+        valid_from=OLD_PRICES_UNTIL + datetime.timedelta(days=1),
+        note="Preus de la temporada 2025-2026, aprovats per la junta.",
+        **_prices(row, _outside(row)),
+    )  # fmt: skip
+
+
+def retire_entry(year, row):
+    entry = year.get("entry", row["Codi d'aquest document"])
+    catalogue.set_active(entry, False, by=year.get("admin", "cursos-demo"))
 
 
 # --- Cursos (9) -------------------------------------------------------------------------------
 
 
 @cache
-def _instructors() -> dict[str, str]:
+def instructors() -> dict[str, str]:
     """Nom → usuari d'administració (2.1)."""
     rows = demo_year.table("2.1")
     return {row["Persona (núm. de soci)"].split(" (")[0]: row["Usuari"] for row in rows}
@@ -175,19 +237,35 @@ def course_sessions(code: str) -> list[tuple]:
     )
 
 
+@cache
+def needed() -> dict:
+    """{(curs, classe): quants instructors en calen} (9.3)."""
+    return {(r["Curs"], KINDS[r["Mena"]]): int(r["En calen"]) for r in demo_year.table("9.3")}
+
+
+@cache
+def substitutes() -> dict:
+    """{(curs, dia): qui dona la classe en lloc del de sempre} (9.3)."""
+    return {(r["Curs"], r["Dia"]): r["La dona"] for r in demo_year.tables("9.3")[2]}
+
+
 def plan_course(year, row):
     code, programme = row["Codi"], course_sessions(row["Codi"])
     first, last = programme[0][0], programme[-1][0]
-    login = _instructors()[row["Instructor"]]
+    login = instructors()[row["Instructor"]]
     at = partial(_until_today, year)
     at(first - datetime.timedelta(days=30), "10:00", open_course, row, programme, login)
     for student in demo_year.table(code):
         day, method = student["Inscripció i pagament"].split(", ")
         at(year.day(day), "19:00", enrol, code, student["Alumne"].split()[0], method)
+    if waiting := re.search(r"espera[^:]*: ([\d, ]+)", demo_year.text(code)):
+        for number in waiting[1].split(", "):
+            at(first - datetime.timedelta(days=4), "19:00", enrol, code, number)
     at(first - datetime.timedelta(days=2), "20:00", _clock)
     at(first, programme[0][1], _clock)  # «en curs»
     for day, start, end, *_rest in programme:
-        at(day, end, hold_session, code, day, start, login)
+        held_by = instructors().get(substitutes().get((code, f"{day:%d/%m/%Y}")), login)
+        at(day, end, hold_session, code, day, start, held_by)
     if row["Estat a D"] == "En curs":
         return
     at(last, "22:00", finish_course, code, login)
@@ -208,16 +286,19 @@ def _clock(_year):
 
 def open_course(year, row, programme, login, *, publish=True, **extra):
     by, entry = year.get("admin", "cursos-demo"), year.get("entry", row["Catàleg"])
-    listed = next(r for r in demo_year.table("3.6") if r["Nom"] == entry.name)
+    code = re.match(r"\w+", row["Catàleg"])[0]
+    listed = next(r for r in demo_year.table("3.6") if r["Codi d'aquest document"] == code)
     first, last = programme[0][0], programme[-1][0]
     centre = "Cursos" if listed["Classe"] == "Curs" else "Especialitats"
     if row["Catàleg"] == "BATEIG":
         centre = "Batejos"
     places = {place for *_rest, place in programme}
-    if demo_year.cents(row["Preu"]) != entry.price_member_cents:
-        price = demo_year.cents(row["Preu"])
+    today = timezone.localdate()
+    price = demo_year.cents(row["Preu"])
+    if price != catalogue.price_on(entry, today).price_member_cents:
+        prices = _old_prices()[code] if today <= OLD_PRICES_UNTIL else listed
         extra |= {"price_member_cents": price, "price_non_member_cents": price,
-                  "price_override_note": listed["Altres preus"]}  # fmt: skip
+                  "price_override_note": prices["Altres preus"]}  # fmt: skip
     if {kind for *_rest, kind, _place in programme} == {Session.Kind.POOL}:
         extra["min_age"] = int(re.search(r"(\d+) a la piscina", listed["Edat mín."])[1])
     course = services.create_course(
@@ -235,6 +316,7 @@ def open_course(year, row, programme, login, *, publish=True, **extra):
             course, by=by, kind=kind, place=year.get("place", place), instructors=[teacher],
             starts_at=year._moment(day, start), ends_at=year._moment(day, end),
             is_practice=kind != Session.Kind.THEORY,
+            instructors_needed=needed().get((row["Codi"], kind), 1),
         )  # fmt: skip
     if publish:
         states.publish(course, by=by)
@@ -253,15 +335,30 @@ def enrol(year, code, number, method=""):
     if guardians.unauthorised(row):  # RN-M02-69: un menor, amb l'autorització ja apuntada
         guardians.authorise(row, by=year.get("admin", "cursos-demo"))
     year.put("enrolment", f"{code}/{number}", row)
-    if method:
+    if method and row.charge_id:  # a la llista d'espera encara no es paga
         pay(year, row.charge, method)
 
 
+@cache
+def noted(code) -> dict:
+    """Apartat 9.1: {(alumne, dia): (què passa, nota)} d'un curs."""
+    return {
+        (row["Alumne"], day): (row["Què passa"], row["Nota"])
+        for row in demo_year.table("9.1")
+        if row["Curs"] == code
+        for day in row["Dies"].split(", ")
+    }
+
+
+def missed(code, number, day: str) -> bool:
+    return noted(code).get((number, day), ("",))[0] == ABSENT
+
+
 def _students(year, code):
-    """(«C01/141», inscripció) dels alumnes confirmats d'un curs."""
+    """(«141», inscripció) dels alumnes confirmats d'un curs."""
     for row in demo_year.table(code):
-        ref = f"{code}/{row['Alumne'].split()[0]}"
-        yield ref, year.get("enrolment", ref)
+        number = row["Alumne"].split()[0]
+        yield number, year.get("enrolment", f"{code}/{number}")
 
 
 def hold_session(year, code, day, start, login):
@@ -269,30 +366,38 @@ def hold_session(year, code, day, start, login):
     session = Session.objects.get(
         activity=year.get("activity", code), starts_at=year._moment(day, start)
     )
-    for ref, row in _students(year, code):
-        present = date not in ABSENT.get(ref, ())
-        attendance.mark(row, session, present=present, by=by)
-        if present and session.is_practice:
-            result, notes = ASSESSED.get(ref, {}).get(date, (ACHIEVED, ""))
-            assessment.assess(session, row, result=result, notes=notes, by=by)
-    if (code, date) in INCIDENTS:
-        kind, description = INCIDENTS[code, date]
-        attendance.add_incident(
-            session.activity, by=by, kind=kind, description=description, session=session
-        )
+    for number, row in _students(year, code):
+        what, note = noted(code).get((number, date), ("", ""))
+        attendance.mark(row, session, present=what != ABSENT, by=by)
+        if what != ABSENT and session.is_practice:
+            result = ASSESSED.get(what, "achieved")
+            assessment.assess(session, row, result=result, notes=note, by=by)
+    for row in demo_year.tables("9.1")[2]:
+        if (row["Curs"], row["Dia"]) == (code, date):
+            attendance.add_incident(
+                session.activity, by=by, kind=incident_kind(row["Mena"]),
+                description=row["Descripció"], session=session,
+            )  # fmt: skip
+
+
+def incident_kind(written: str) -> str:
+    return next(kind for kind in Incident.Kind if str(kind.label).lower() == written.lower())
 
 
 def finish_course(year, code, login):
-    """Resultats de l'instructor, certificats i curs fet."""
+    """Resultats de l'instructor, certificats i curs fet. Qui només necessita reforç té la
+    proposta oberta."""
     teacher, manager = year.get("admin", login), year.get("admin", "cursos-demo")
-    for ref, row in _students(year, code):
-        reason = FAILED.get(ref, "")
+    failed = {r["Alumne"]: r["Motiu"] for r in demo_year.tables("9.1")[1] if r["Curs"] == code}
+    for number, row in _students(year, code):
+        reason = failed.get(number, "")
         result = CourseOutcome.Result.FAIL if reason else CourseOutcome.Result.PASS
         certificates.record_outcome(row, result=result, reason=reason, by=teacher)
         if not reason:
             certificates.issue(row, by=manager)
-        if ref == REINFORCED:
-            reinforcement.propose(row, by=teacher, classes=1, reason=BUOYANCY)
+        if reason.startswith("Pendent de reforç"):
+            what = reason.split(": ")[1].rstrip(".")
+            reinforcement.propose(row, by=teacher, classes=1, reason=what[0].upper() + what[1:])
     states.mark_done(year.get("activity", code), by=manager)
 
 
@@ -303,13 +408,18 @@ def _filings(year, code):
 
 
 def file_titles(year, code):
+    todo = {row["Codi"]: row["Què hi falta"] for row in demo_year.table("10.7")}.get(code, "")
+    left = re.search(r"la titulació del (\d+)", todo)
     for filing in _filings(year, code):
+        if left and filing.person_id == year.get("person", left[1]).pk:
+            continue
         filings.mark_filed(filing, by=year.get("admin", "secretaria-demo"))
 
 
 def finish_titles(year, code, last):
-    for filing in _filings(year, code).select_related("person__member", "target_level"):
+    numbers = {row.person_id: number for number, row in _students(year, code)}
+    for filing in _filings(year, code).select_related("target_level"):
         filings.mark_done(
             filing, by=year.get("admin", "secretaria-demo"), target_level=filing.target_level,
-            number=f"PROVA-T-{filing.person.member.member_number}", issued_on=last,
+            number=f"PROVA-T-{numbers[filing.person_id]}", issued_on=last,
         )  # fmt: skip
