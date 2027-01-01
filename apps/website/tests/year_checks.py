@@ -251,6 +251,9 @@ def check_cada_butlleti_arriba_a_qui_toca(year):
             basis="client", confirmed_at__lt=letter.sent_at
         )
         deliveries = NewsletterDelivery.objects.filter(newsletter=letter)
+        late = deliveries.filter(subscription__confirmed_at__gt=letter.sent_at)
+        gone = deliveries.filter(subscription__unsubscribed_at__lt=letter.sent_at)
+        assert not late.exists() and not gone.exists(), letter.subject
         found = Counter(deliveries.values_list("subscription__basis", flat=True))
         expected = Counter(consent=count, client=clients_then.count())
         assert found == +expected, (letter.subject, found, expected)

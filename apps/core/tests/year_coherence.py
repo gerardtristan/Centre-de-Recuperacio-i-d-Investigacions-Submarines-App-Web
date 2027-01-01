@@ -321,7 +321,7 @@ def _licence_days() -> dict[int, list[tuple]]:
 
 def check_cadascu_te_el_nivell_la_llicencia_i_l_edat(year):
     """El dia que comença l'activitat, tret del requisit que algú ha acceptat. A una de futura
-    val també la que ja s'ha demanat per a aquell dia i encara es tramita (8.2): l'app ho avisa."""
+    val també la que ja s'ha pagat per a aquell dia i encara es tramita (8.2): l'app ho avisa."""
     levels, licences, wrong = _level_days(), _licence_days(), []
     rows = _enrolments().filter(status=E.CONFIRMED, requirements_accepted_at=None)
     for row in rows.exclude(activity__status="cancelled"):
@@ -332,10 +332,10 @@ def check_cadascu_te_el_nivell_la_llicencia_i_l_edat(year):
             if max(held, default=0) < activity.min_level.rank:
                 wrong.append(f"{_name(row)}: nivell {held}, cal {activity.min_level}")
         if activity.licence_required:
-            asked = day > year.today and Licence.objects.filter(
-                person=who, status__in=("requested", "paid", "filed"), expires_on__gte=day
+            in_process = day > year.today and Licence.objects.filter(
+                person=who, status__in=("paid", "filed"), starts_on__lte=day, expires_on__gte=day
             )
-            if not asked and not any(since <= day <= until for since, until in licences[who]):
+            if not in_process and not any(since <= day <= until for since, until in licences[who]):
                 wrong.append(f"{_name(row)}: sense llicència; en té {licences[who]}")
         if activity.min_age and row.person.birth_date:
             if (age := age_on(row.person.birth_date, day)) < activity.min_age:

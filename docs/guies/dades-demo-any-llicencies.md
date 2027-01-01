@@ -183,8 +183,8 @@ Les del 2024 dels socis d'abans de l'1/09/2024 amb nivell es registren com a **d
 | 84 | Guillem Perarnau Vila | Aficionat (any natural) | 14/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
 | 115 | Oriol Planas Rovira | Aficionat (any natural) | 14/12/2026 | 31/12/2027 | 65,00 € | Pagada, per tramitar |
 | 98 | Maria Teresa Canut Roig | Tècnic (any natural) | 15/12/2026 | 31/12/2027 | 90,00 € | Tramitada, esperant el número |
-| 116 | Marta Casals Gil | Aficionat (any natural) | 15/12/2026 | 31/12/2027 | — | Demanada, pendent de pagar |
-| 125 | Gerard Esteve Comas | Aficionat (any natural) | 16/12/2026 | 31/12/2027 | — | Demanada, pendent de pagar |
+| 116 | Marta Casals Gil | Aficionat (any natural) | 15/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 125 | Gerard Esteve Comas | Aficionat (any natural) | 16/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
 | 165 | Marçal Tubau Riera | Aficionat (any natural) | 16/12/2026 | 31/12/2027 | — | Demanada, pendent de pagar |
 | 120 | Sílvia Marquès Pla | Aficionat (any natural) | 17/12/2026 | 31/12/2027 | — | Demanada i anul·lada: «M'he equivocat d'any» |
 | 63 | Josep Oriol Batet Riba | Aficionat (any natural) | 09/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |

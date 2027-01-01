@@ -122,7 +122,7 @@ Consultes d'un missatge bloquejat (administració):
 | `comunicacio-demo` | 3 missatges nous i dos butlletins en esborrany |
 | `historia-demo` | 1 missatge nou sobre l'arxiu del club |
 | Socis 115, 130, 132 i 150 | Recordatori de F01 |
-| Socis 116 i 125 | Llicència del 2027 per pagar |
+| Socis 165 i 170 | Llicència del 2027 per pagar |
 
 ### 14.5 Biblioteca de fotos i fitxers
 Les fotos del club (`static/img/web/cris1954/`) hi són des de l'1/09/2024 i s'ordenen en carpetes el 02/09/2024. Una foto que no hi surt es queda sense carpeta.

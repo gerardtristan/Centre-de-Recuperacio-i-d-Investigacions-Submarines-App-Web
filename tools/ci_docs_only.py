@@ -4,8 +4,8 @@
     python tools/ci_docs_only.py --proves   # les proves que llegeixen docs/, separades per espais
 
 Una PR és «només documentació» si hi ha almenys un fitxer canviat i tots són `.md` dins de
-`docs/`, tret de les dades de la demostració (`docs/guies/dades-demo-any*.md`), que es carreguen com si
-fossin codi. Qualsevol altre fitxer (`.yml`, `.py`, plantilles, CSS, `.github/`, `CLAUDE.md`,
+`docs/`, tret de les dades de la demostració (`docs/guies/dades-demo-any*.md`), que es carreguen
+com si fossin codi. Qualsevol altre fitxer (`.yml`, `.py`, plantilles, CSS, `.github/`, `CLAUDE.md`,
 `docs/decisions/tauler-preguntes.yml`...) vol dir el CI sencer. Un push no passa mai per aquí:
 el CI respon `false` sense preguntar-ho.
 """

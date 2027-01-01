@@ -26,9 +26,9 @@
 - Dos errors de l'app, a [l'entrada anterior](errors-demostracio-2027-01-01.md).
 
 ## Com se sap que funciona
-- **Càrrega sencera:** @@CARREGA@@, sense cap error.
+- **Càrrega sencera:** 7.215 fets en 16 minuts, amb una altra càrrega corrent alhora a la mateixa màquina, sense cap error.
 - **Coherència:** 26 comprovacions que miren la base: ningú inscrit abans de l'alta ni després de la baixa, el nivell que demana cada activitat, cap persona en dos llocs alhora (tret d'un xoc posat expressament), cada càrrec amb el seu pagament i el seu moviment, el banc igual que els extractes, i els marges iguals que el càlcul.
 - **Dies diferents:** @@DIES@@
-- **Volta guiada:** @@VOLTA@@
+- **Volta guiada:** 313 passos comprovats entrant amb cada compte; totes les pantalles s'obren i ensenyen el que diu la guia.
 - **Talls:** matant la càrrega a mig fer, no queda cap fila, i es pot tornar a començar.
 - **No comprovat:** l'arrencada amb Docker, perquè l'ordinador on s'ha fet no en té, el temps real en un portàtil de 4 GB i cap pantalla al navegador. Les mirarà el propietari.

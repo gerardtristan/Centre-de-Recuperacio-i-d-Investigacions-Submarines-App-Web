@@ -197,7 +197,7 @@ Entra a `/gestio/entrar/` amb **`tresorer-demo`**. Uns 25 minuts. És el perfil 
 | 10 | Pagaments → Reenvia un enllaç de pagament (`/gestio/pagaments/reenviar/`) | A qui es pot tornar a enviar l'enllaç, com l'**Òscar Vilanova** | B-57 |
 | 11 | Cobraments → Pendents per antiguitat (`/gestio/tresoreria/pendents/`) | Qui deu diners i des de quan, del que **Encara no ha vençut** al que fa més de 60 dies | B-62 |
 | 12 | Cobraments → Devolucions (`/gestio/pagaments/devolucions/`) | Les de la «Immersió a les Illes Formigues», que es va cancel·lar, i la de la llicència d'en **David Rius**. Cada una es fa, es descarta o s'anul·la el càrrec | B-33, B-60, C-32, C-73 |
-| 13 | Cobraments → Remeses i retornats (`/gestio/pagaments/remeses/`) | Una remesa en esborrany, una d'avisada, una d'enviada al banc, les cobrades i una d'anul·lada | B-27, B-28, B-29, B-59 |
+| 13 | Cobraments → Remeses i retornats (`/gestio/pagaments/remeses/`) | Una remesa en esborrany, una d'avisada, una d'enviada al banc, les cobrades i una d'anul·lada. Si has fet la càrrega després del 8 de gener, pot faltar-hi l'avisada o la d'esborrany | B-27, B-28, B-29, B-59 |
 | 14 | Remeses i retornats → Retornats (`/gestio/pagaments/retornats/`) | El rebut de l'**Anna Maria Claramunt**, amb el motiu del banc, **MS03**: falta decidir si es torna a cobrar. «Importa el fitxer de retornats del banc» és a la mateixa pantalla | B-30, B-31, B-32 |
 | 15 | Cobraments → Mandats i campanya (`/gestio/pagaments/mandats/`) | Com paga cada soci. El mandat de la **Núria Coll** va caducar; el de l'**Albà Tarrés** el va revocar el tresorer perquè ho va demanar per carta | B-21, B-22, B-25 |
 | 16 | Mandats i campanya → Campanya de mandats (`/gestio/pagaments/campanya/`) | **Mandats nous 2026**, oberta el **13/10/2026**, amb els convidats, els recordatoris i les respostes | B-23, B-24 |
@@ -320,7 +320,7 @@ Entra a `/gestio/entrar/` amb **`instructor-demo`**. Uns 3 minuts.
 |---|---|---|---|
 | 1 | Inici (`/gestio/`) | Un menú curt: només el que pot obrir, amb **Passar llista** i **Disponibilitat** | F-30 |
 | 2 | Cursos → Passar llista (`/gestio/activitats/llista/`) | Només les seves sessions: **Curs de bussejador 3 estrelles + oxigen · 2026-2027**. En una sessió de pràctiques, «Full d'avaluació» | C-35, C-36 |
-| 3 | Activitats → Disponibilitat (`/gestio/activitats/disponibilitat/`) | Pot **Cada dissabte** i hi ha un cap de setmana que **No pot** | C-111 |
+| 3 | Activitats → Disponibilitat (`/gestio/activitats/disponibilitat/`) | Pot **Cada dissabte** i hi ha una setmana que **No pot** | C-111 |
 
 ### 21.14 Departament d'Història
 Entra a `/gestio/entrar/` amb **`historia-demo`**. Uns 2 minuts.

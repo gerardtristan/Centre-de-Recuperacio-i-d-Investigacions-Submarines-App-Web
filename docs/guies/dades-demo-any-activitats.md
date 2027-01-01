@@ -1167,7 +1167,7 @@ A més dels inscrits de les taules 10.2 i 11: el que els passa després. «T» i
 | S37 | 120 | 10/01/2025 | 19:00 | S'accepta el que li falta | Ens ha ensenyat el comprovant de la llicència d'enguany |
 | S37 | 91 | 10/01/2025 | 19:05 | S'accepta el que li falta | Renova amb un altre club i ja l'ha pagada |
 | S59 | 165 | 16/10/2026 | 19:00 | S'accepta el que li falta | La llicència és a la federació: ens ha ensenyat el número provisional |
-| F01 | 115 | D−1 | 19:30 | S'accepta el que li falta | Renova la llicència aquesta setmana, abans de sortir |
+| F01 | 115 | D−1 | 19:30 | S'accepta el que li falta | Ja ha pagat la llicència nova: la tindrà abans de sortir |
 | S58 | 110 | 28/06/2026 | 10:00 | S'inscriu | — |
 | S58 | — | 10/07/2026 | 09:00 | Passen els terminis | La del 110 caduca sense pagar |
 | S28 | 130 | 27/10/2026 | 10:00 | S'inscriu | T |

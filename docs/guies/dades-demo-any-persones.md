@@ -631,7 +631,7 @@ Un cas de cada estat que pot tenir un pagament. «Carnet físic»: el soci el de
 | D−1 | 85 Natàlia Estruch Camí | Targeta sense confirmar | Quota | — |
 
 ### 5.6 Remeses que encara no s'han cobrat
-«Cobrament»: aquell dia o, si el termini de l'avís previ no hi arriba, el primer que es pot.
+«Cobrament»: aquell dia o, si el termini de l'avís previ no hi arriba, el primer que es pot. Si la càrrega es fa després del 8 de gener, en surten menys: les quotes s'ajunten en una de sola.
 
 | Preparada | Cobrament | Queda | Motiu |
 |---|---|---|---|
