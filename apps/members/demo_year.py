@@ -14,15 +14,14 @@ from apps.core.persons import create_or_get
 
 from .demo_data import _Builder
 
-LAST_IMPORTED = 140
+LAST_IMPORTED = 138
 FOUNDER = "110"  # el primer administrador: la seva persona hi és abans que la importació
 POLICIES = ("privacy", "membership_terms")
+FULL, SUPPORTER = "Ple dret", "Simpatitzant"
 NO_IMAGES = {"104", "118", "126", "139", "149"}  # apartat 4
 GUEST_ACCOUNTS = {"G01", "G08", "G09"}  # apartat 7
 # El que portava la importació; el 128 ho corregeix des del compte (apartat 6.2).
 OLD_CONTACT = {"128": {"address": "Carrer Vell, 12, 08003 Barcelona", "phone": "+34 600 000 928"}}
-# Qui inscriu la G12, menor d'edat, no té fila a cap taula (apartat 7).
-MOTHER = ("260", "Sònia Vives Lara", "sonia.vives@example.org")
 
 
 def plan(year):
@@ -50,7 +49,8 @@ def split_name(name: str) -> dict:
 
 
 def contact(code: str) -> dict:
-    """Telèfon i passaport inventats: surten del número (apartats 4 i 7)."""
+    """Telèfon i passaport inventats: surten del número, amb tres xifres (apartats 4 i 7)."""
+    code = code.zfill(3)
     return {
         "phone": f"+34 600 000 {code}",
         "id_document_type": Person.DocumentType.PASSPORT,
@@ -70,6 +70,20 @@ def person_fields(row: dict) -> dict:
     }
 
 
+def first_type(row: dict) -> str:
+    """El tipus abans de cap canvi (6.5): la taula de socis diu el del dia D."""
+    code = row["Núm."]
+    changed = [change for change in demo_year.table("6.5") if code_of(change["Soci"]) == code]
+    if not changed:
+        return row["Tipus"]
+    return SUPPORTER if changed[0]["Passa a"] == FULL else FULL
+
+
+def code_of(written: str) -> str:
+    """El número de «146 Laura Benet Rosell»."""
+    return written.split(" ", 1)[0]
+
+
 def birth(row: dict) -> datetime.date:
     return datetime.datetime.strptime(row["Naixement"], "%d/%m/%Y").date()
 
@@ -84,7 +98,10 @@ def create_others(year):
         (row["Ref."], f"2{row['Ref.'][1:]}", row["Nom i cognoms"], row["Correu"], birth(row))
         for row in demo_year.table("7")
     ]
-    rows.append((MOTHER[0], *MOTHER, None))
+    rows += [
+        (row["Ref."], row["Ref."], row["Representant"], row["Correu"], None)
+        for row in demo_year.table("7.1")
+    ]
     for ref, code, name, email, born in rows:
         web = ref in GUEST_ACCOUNTS
         person = create_person(
@@ -103,16 +120,16 @@ def in_person_consents(year, person, kinds):
         consents.grant(person, kind, channel=Consent.Channel.IN_PERSON, by=by)
 
 
-# --- Socis d'abans de l'1/09/2025 -------------------------------------------------------------
+# --- Socis d'abans de l'1/09/2024 -------------------------------------------------------------
 
 
 def import_members(year, rows):
-    """L'última renovació és el pagament «anterior a l'any de demostració» de l'apartat 5: d'allà
+    """L'última renovació és el pagament «anterior al període de demostració» de l'apartat 5: d'allà
     compten el carnet i la quota següent. L'app no hi crea cap quota ni cap càrrec (RN-M01-33)."""
     builder = _Builder(
         secretary=None, treasurer=None, admin=year.get("admin", "admin-demo"), password=""
     )
-    types = {"Ple dret": builder.full, "Simpatitzant": builder.supporter}
+    types = {FULL: builder.full, SUPPORTER: builder.supporter}
     renewed = {
         row["Núm."]: year.day(row["Data"])
         for row in demo_year.table("5")
@@ -127,7 +144,7 @@ def import_members(year, rows):
             fields.pop("contact_email"),
             new_count=len(rows),
             person=fields,
-            type=types[row["Tipus"]],
+            type=types[first_type(row)],
             joined_on=year.day(row["Alta"]),
             joined_on_is_approximate="aprox" in row["Alta"],
             cluber_renewed_on=renewed[code],
