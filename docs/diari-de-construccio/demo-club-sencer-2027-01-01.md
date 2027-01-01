@@ -4,7 +4,7 @@
 |---|---|---|---|
 | @@HORA@@ | @@COMMIT@@ | la càrrega sencera i totes les seves comprovacions, més les unitàries dels fitxers tocats, en local | [A comprovar] |
 
-**En tres línies:** les dades inventades del portàtil passen d'un any a dos temporades i mitja i ara ensenyen gairebé tot el que fa el programa. Hi ha 101 socis, 130 activitats fetes i 26 de futures, sis centres de busseig, material, llicències, diners, ajuts i la web. Una guia diu, pas a pas i amb quin compte, on es veu cada cosa.
+**En tres línies:** les dades inventades del portàtil passen d'un any a dues temporades i mitja i ara ensenyen gairebé tot el que fa el programa. Hi ha 101 socis, 130 activitats fetes i 26 de futures, sis centres de busseig, material, llicències, diners, ajuts i la web. Una guia diu, pas a pas i amb quin compte, on es veu cada cosa.
 
 ## Què s'ha fet
 - **Dades:** del setembre de 2024 fins avui, creades amb els mateixos serveis que fa servir l'app i amb la data de cada fet. Hi ha almenys un exemple de cada estat: altes, baixes, impagats, remeses amb rebuts retornats, mandats, homologacions, material que no torna, ajuts justificats, mesos tancats.
@@ -26,7 +26,7 @@
 - Dos errors de l'app, a [l'entrada anterior](errors-demostracio-2027-01-01.md).
 
 ## Com se sap que funciona
-- **Càrrega sencera:** 7.215 fets en 16 minuts, amb una altra càrrega corrent alhora a la mateixa màquina, sense cap error.
+- **Càrrega sencera:** 7.221 fets en 17 minuts, amb una altra càrrega corrent alhora a la mateixa màquina, sense cap error.
 - **Coherència:** 26 comprovacions que miren la base: ningú inscrit abans de l'alta ni després de la baixa, el nivell que demana cada activitat, cap persona en dos llocs alhora (tret d'un xoc posat expressament), cada càrrec amb el seu pagament i el seu moviment, el banc igual que els extractes, i els marges iguals que el càlcul.
 - **Dies diferents:** @@DIES@@
 - **Volta guiada:** 313 passos comprovats entrant amb cada compte; totes les pantalles s'obren i ensenyen el que diu la guia.

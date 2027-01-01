@@ -437,7 +437,7 @@ Les millores que vas demanar el desembre de 2026, una per una, amb el compte i l
 | ENC-169 | Una finestra abans de fer res important | `cursos-demo` | «Cens a Cadaqués» → «Cancel·la» | Demana el motiu. No la confirmis |
 | ENC-170 | Dates amb el calendari del club | `cursos-demo` | «Curs de bussejador 1 estrella · hivern 2027» → «Afegeix sessions que es repeteixen» | Proposa les dates i se salta els festius |
 | ENC-171 | Disponibilitat i quadrant d'instructors | `cursos-demo` | Activitats → Quadrant (`/gestio/activitats/quadrant/`) | Cada instructor i els seus dies, com en **Sergi Mas Oliver** |
-| ENC-172 | «Com va», a l'àrea del soci | `gerard.esteve@example.org` | Inici (`/`) | Els passos de la llicència que ha demanat: **Tramitada**, **Activa** |
+| ENC-172 | «Com va», a l'àrea del soci | `marcal.tubau@example.org` | Inici (`/`) | Els passos de la llicència que ha demanat: **Tramitada**, **Activa** |
 | ENC-173 | Quant triga cada tràmit | `president-demo` | Dashboard (`/gestio/dashboard/`) | **Quant triga cada tràmit** |
 | ENC-174 | La barra del mòbil recorda on eres | `instructor-demo` | L'administració, amb el mòbil (`/gestio/`) | Obre una llista, ves a l'Inici i torna-hi amb la barra de baix |
 | ENC-175 | Dues pantalles de costat | `tresorer-demo` | La barra de pestanyes, en una pantalla ampla (`/gestio/pagaments/`) | «Pagaments» i la fitxa d'en Toni Garriga |

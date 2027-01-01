@@ -160,25 +160,25 @@ Les xifres són les de la càrrega sencera amb data 04/01/2027. Una prova autom�
 | 09/2026 | 1.780,00 € | 1.900,00 € | 734,00 € | 135,00 € | 10,00 € | 4.559,00 € |
 | 10/2026 | 825,00 € | 1.200,00 € | 532,00 € | 65,00 € | 38,00 € | 2.660,00 € |
 | 11/2026 | 514,00 € | 2.620,00 € | 619,00 € | 0,00 € | -38,00 € | 3.715,00 € |
-| 12/2026 | 227,00 € | 0,00 € | 385,00 € | 4.090,00 € | 2.720,00 € | 7.422,00 € |
+| 12/2026 | 227,00 € | 0,00 € | 385,00 € | 4.220,00 € | 2.720,00 € | 7.552,00 € |
 | 01/2027 | 0,00 € | 0,00 € | 0,00 € | 20,00 € | 5,00 € | 25,00 € |
-| **Total** | 16.117,00 € | 29.015,00 € | 17.182,00 € | 12.846,00 € | 2.730,00 € | 77.890,00 € |
+| **Total** | 16.117,00 € | 29.015,00 € | 17.182,00 € | 12.976,00 € | 2.730,00 € | 78.020,00 € |
 
 ### 16.3 Resum de diners
 | Concepte | Import |
 |---|---|
-| Cobraments de socis, alumnes i no socis | 79.469,00 € |
+| Cobraments de socis, alumnes i no socis | 79.599,00 € |
 | Devolucions | -1.004,00 € |
 | Rebuts i targetes retornats | -575,00 € |
 | Altres ingressos (13.3), amb els saldos inicials | 8.998,00 € |
 | Despeses pagades (13.2) | -28.806,00 € |
-| Llicències pagades a la federació | -12.239,00 € |
+| Llicències pagades a la federació | -12.369,00 € |
 | Comissions del proveïdor i del banc | -97,65 € |
 | Diferències de caixa i contramoviments | -15,00 € |
 | **Saldo final de tots els comptes** | **45.730,35 €** |
-| D'aquest saldo: Banc principal | 38.090,35 € |
+| D'aquest saldo: Banc principal | 37.960,35 € |
 | D'aquest saldo: Caixa | 463,00 € |
-| D'aquest saldo: Trànsit: Proveïdor de proves | 7.177,00 € |
+| D'aquest saldo: Trànsit: Proveïdor de proves | 7.307,00 € |
 
 El trànsit del proveïdor són pagaments amb targeta o Bizum, gairebé tots del desembre, que el tresorer encara ha de casar amb l'extracte del banc.
 
