@@ -104,9 +104,11 @@ def _asked() -> dict:
         kinds = ("Jaquet", "Regulador", "Neoprè") if full else (row["Material"],)
         asked[row["Activitat"], _code(row["Persona"])] |= dict.fromkeys(kinds, "")
     for row in demo_year.table("12.6"):
-        if not row["Quan"].startswith("D"):
-            size = row["Ara"].partition(", ")[2]
-            asked[row["Activitat"], _code(row["Persona"])][row["Material"]] = size
+        mine = asked[row["Activitat"], _code(row["Persona"])]
+        if row["Quan"].startswith("D"):  # ho canvia després: en inscriure's va dir que el portava
+            mine.pop(row["Material"], None)
+        else:
+            mine[row["Material"]] = row["Ara"].partition(", ")[2]
     return asked
 
 

@@ -214,6 +214,11 @@ def check_que_porta_cadascu(year):
         assert mine.exists(), row
         if size := row["Ara"].partition(", ")[2]:
             assert mine.get().size == size, row
+        changed = AuditEntry.objects.filter(
+            action="equipment.need_changed", target_id=str(enrolment.pk), field=row["Material"],
+            old_value="el porta",
+        )  # fmt: skip
+        assert changed.exists() == row["Quan"].startswith("D"), row
     assert needed.filter(enough=True).exists()
     assert EquipmentNeed.objects.filter(brings_own=True).count() > needed.count()
 
