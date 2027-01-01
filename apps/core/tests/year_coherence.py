@@ -32,6 +32,7 @@ from apps.margins.models import MarginSnapshot, PeriodEvent
 from apps.margins.services import activity_margin
 from apps.members import cards
 from apps.members.models import AnnualFee, Member, MemberRequest
+from apps.treasury import demo_year_bank
 from apps.treasury.models import CashCount, Movement, StatementLineState
 from apps.website import media
 from apps.website.models import ActivityPhoto, MediaAsset, NewsItem, Page
@@ -242,10 +243,10 @@ def _hours(activity) -> list[tuple]:
 
 def _agenda() -> dict[int, list[tuple]]:
     """{persona: [(comença, acaba, què, paper)]} de tot el que fa: hi va, hi dona classe."""
-    found, hours = defaultdict(list), {}
-    held = Activity.objects.exclude(status__in=("cancelled", "draft")).select_related("outing_type")
+    found, hours, held_by = defaultdict(list), {}, {}
+    held = Activity.objects.exclude(status="cancelled").select_related("outing_type")
     for activity in held.prefetch_related("sessions__instructors", "programme_blocks"):
-        hours[activity.pk] = _hours(activity)
+        hours[activity.pk], held_by[activity.pk] = _hours(activity), activity
         for session in activity.sessions.all():
             if session.cancelled:
                 continue
@@ -263,7 +264,7 @@ def _agenda() -> dict[int, list[tuple]]:
             continue
         for starts, ends in hours[row.activity_id]:
             if (row.pk, starts) not in gone:
-                found[row.person_id].append((starts, ends, held.get(pk=row.activity_id), "hi va"))
+                found[row.person_id].append((starts, ends, held_by[row.activity_id], "hi va"))
     for session in Session.objects.exclude(reinforcement_for=None).select_related(
         "reinforcement_for", "activity"
     ):
@@ -483,11 +484,14 @@ def check_cada_devolucio_te_el_seu_origen(year):
 
 
 def check_el_banc_i_la_caixa_quadren(year):
-    """El que l'extracte ha dit fins a l'última línia casada és el que sumen els moviments del
-    banc; i cada arqueig compta el que diuen els de la caixa fins aquell dia."""
-    wrong, signed = [], {"in": 1, "out": -1}
-    lines = StatementLineState.objects.filter(status__in=("reconciled", "excluded"))
-    until = lines.aggregate(last=models.Max("statement_line__value_date"))["last"]
+    """Fins al dia conciliat (13.6), les línies dels extractes sumen el saldo del banc; i cada
+    arqueig compta el que diuen els moviments de la caixa fins aquell dia, sense el seu ajust."""
+    wrong, signed, until = [], {"in": 1, "out": -1}, demo_year_bank.RECONCILED_UNTIL
+    lines = StatementLineState.objects.filter(statement_line__value_date__lte=until).exclude(
+        statement_line__batch__status="undone"
+    )
+    for state in lines.exclude(status__in=("reconciled", "excluded")):
+        wrong.append(f"{state.statement_line}: sense casar")
     said = lines.aggregate(total=Sum("statement_line__amount_cents"))["total"]
     rows = Movement.objects.filter(account__kind="bank", value_date__lte=until)
     total = sum(signed[row.direction] * row.amount_cents for row in rows)
@@ -497,7 +501,7 @@ def check_el_banc_i_la_caixa_quadren(year):
         rows = Movement.objects.filter(
             account=count.account, value_date__lte=count.counted_on,
             recorded_at__lt=count.recorded_at,
-        )  # fmt: skip
+        ).exclude(kind=M.CASH_ADJUSTMENT, value_date=count.counted_on)  # fmt: skip
         total = sum(signed[row.direction] * row.amount_cents for row in rows)
         if total != count.computed_cents:
             wrong.append(f"arqueig del {count.counted_on}: {total} ≠ {count.computed_cents}")
@@ -699,7 +703,8 @@ def check_cap_data_fora_del_periode(year):
     """Ni posterior a la càrrega ni anterior a l'inici, a cap taula. El que creen les migracions
     porta l'hora de la instal·lació, que és la de debò, i no compta."""
     applied = MigrationRecorder.Migration.objects
-    installed = applied.aggregate(a=models.Min("applied"), b=models.Max("applied"))
+    first = applied.earliest("applied").applied
+    last = applied.latest("applied").applied + datetime.timedelta(minutes=10)  # i el `post_migrate`
     start = timezone.make_aware(datetime.datetime.combine(demo_year.START, datetime.time.min))
     end = timezone.make_aware(
         datetime.datetime.combine(year.today + datetime.timedelta(days=1), datetime.time.min)
@@ -711,7 +716,7 @@ def check_cap_data_fora_del_periode(year):
             if not isinstance(field, models.DateTimeField) or label in PLANNED:
                 continue
             found = model._base_manager.exclude(
-                **{f"{field.name}__range": (installed["a"], installed["b"])}
+                **{f"{field.name}__range": (first, last)}
             ).aggregate(first=models.Min(field.name), last=models.Max(field.name))
             if found["first"] and not start <= found["first"] <= found["last"] < end:
                 wrong.append(f"{label}: del {found['first']} al {found['last']}")

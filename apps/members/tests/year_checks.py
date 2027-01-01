@@ -156,7 +156,10 @@ def check_els_consentiments_dels_importats(year):
 def check_les_titulacions_i_les_homologacions(year):
     held = DiverCertification.objects.select_related("level", "verified_by")
     for row in demo_year.table("8.1"):
-        levels = {c.level.name for c in held.filter(person=year.get("person", row["Núm."]))}
+        levels = {
+            c.level.name
+            for c in held.filter(person=year.get("person", row["Núm."]), level__isnull=False)
+        }
         if "en tràmit" in row["Nota"]:
             assert row["Nivell"] not in levels, row
             filing = CertificationFiling.objects.get(person=year.get("person", row["Núm."]))

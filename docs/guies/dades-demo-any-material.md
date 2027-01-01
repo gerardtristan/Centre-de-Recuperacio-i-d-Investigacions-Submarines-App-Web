@@ -7,7 +7,7 @@ Part de la guia [Dades de demostració](dades-demo-any.md), que n'és l'índex i
 
 | Centre | Concepte | Cost | Preu soci | Preu no soci | Vigent des de | Introduïda | Retirada |
 |---|---|---|---|---|---|---|---|
-| Centre de busseig de Palamós (prova) | Immersió amb vaixell i ampolla | 27,00 € | 35,00 € | 41,00 € | 01/09/2024 | 01/09/2024 | — |
+| Centre de busseig de Palamós (prova) | Immersió amb vaixell i ampolla | 28,00 € | 35,00 € | 41,00 € | 01/09/2024 | 01/09/2024 | — |
 | Centre de busseig de Palamós (prova) | Equip complet | 20,00 € | 23,00 € | 28,00 € | 01/09/2024 | 01/09/2024 | — |
 | Centre de busseig de Palamós (prova) | Regulador | 7,00 € | 8,00 € | 10,00 € | 01/09/2024 | 01/09/2024 | — |
 | Centre de busseig de Palamós (prova) | Neoprè | 6,00 € | 7,00 € | 9,00 € | 01/09/2024 | 01/09/2024 | — |
