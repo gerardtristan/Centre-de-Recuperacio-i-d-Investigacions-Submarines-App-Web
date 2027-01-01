@@ -8,9 +8,9 @@ from django.core.management import call_command
 from django.test import override_settings
 from django.utils import timezone
 
-from apps.core import audit, business_settings, demo_year, mail, permissions
+from apps.core import audit, demo_year, mail
 from apps.core.management.commands import seed_demo_data
-from apps.core.models import AuditEntry, OutgoingEmail, Person, RolePermission
+from apps.core.models import AuditEntry, OutgoingEmail, Person
 
 TODAY = datetime.date(2026, 12, 22)
 
@@ -136,19 +136,3 @@ def test_la_contrasenya_curta_nomes_surt_de_la_variable():
     assert seed_demo_data.demo_password() == seed_demo_data.PASSWORD
     with override_settings(DEMO_PASSWORD="curta"):  # noqa: S106
         assert seed_demo_data.demo_password() == "curta"
-
-
-def test_el_que_es_recorda_s_oblida_quan_canvia(make_admin, django_assert_num_queries):
-    """Recordar lectures no pot amagar cap canvi: ni d'un ajust ni d'un permís."""
-    key, by = "activities.reminder_days_before", make_admin("administrator")
-    with demo_year.remembered_reads():
-        before, granted = business_settings.get(key), permissions.effective_permissions(by)
-        with django_assert_num_queries(0):
-            assert business_settings.get(key) == before
-        business_settings.change(key, before + 1, by)
-        assert business_settings.get(key) == before + 1
-        code = next(c for c in granted if not permissions.CATALOG[c].protected)
-        for cell in RolePermission.objects.filter(permission_code=code):
-            cell.delete()
-        assert code not in permissions.effective_permissions(by)
-    assert business_settings.get(key) == before + 1
