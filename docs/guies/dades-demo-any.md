@@ -1,39 +1,38 @@
-# Dades de demostració: un any de vida del C.R.I.S.
+# Dades de demostració: dues temporades del C.R.I.S.
 
-**Per a qui és:** el PILOT, que ho ha de carregar a la plataforma. **Data:** 22/12/2026. **Període:** de l'1/09/2025 al dia de la càrrega (D), i activitats futures fins a D+60.
-Tot el que cal és aquí: no s'ha de buscar res més al repositori ni a la web.
+**Per a qui és:** per a qui vol veure la plataforma plena, com la d'un club de debò, i per a la càrrega, que en llegeix les taules. **Període:** de l'1/09/2024 al dia de la càrrega (D), i activitats futures fins a uns tres mesos després.
 
-**Origen de cada dada.** «R» = real i pública (cartells i pàgines de cris1954.cat que ja són al repositori, `docs/web/contingut-cris1954/`). «I» = inventada. **Són sempre inventats**, encara que l'activitat sigui real: tots els noms de persones, els participants, els preus de les sortides i de les llicències, els resultats ambientals, les factures, els proveïdors, l'ajut i els saldos. Cap nom de ponent, autor, instructor ni soci real.
+**Si només ho vols mirar, comença per la [«Volta guiada»](dades-demo-any-volta.md#21-volta-guiada):** diu amb quin compte has d'entrar, on has d'anar i què hi has de veure. Dura unes dues hores i es pot fer a trossos.
+
+**Origen de cada dada.** «R» = real i pública (cartells i pàgines de cris1954.cat que ja són al repositori, `docs/web/contingut-cris1954/`). «I» = inventada. **Són sempre inventats**, encara que l'activitat sigui real: tots els noms de persones, els participants, els preus de les sortides i de les llicències, els resultats ambientals, les factures, els proveïdors, els ajuts i els saldos. Cap nom de ponent, autor, instructor ni soci real.
 
 ## Índex
-1. Com s'ha de carregar
-2. Contrasenya i accessos
-3. Catàlegs i llistes
-4. Socis
-5. Quotes i remeses
-6. Canvis, altes i baixes de l'any
-7. No socis
-8. Titulacions i llicències
-9. Cursos i especialitats
-10. Sortides, medi ambient, xerrades i trobades fetes
-11. Activitats futures
-12. Material
-13. Despeses, ingressos, ajut i voluntariat
-14. Web, notícies, butlletí, missatges i avisos
-15. Casos pendents que ha de trobar qui prova
-16. Comprovacions finals
+La guia és partida en fitxers. Un apartat és a un sol fitxer.
+
+- **Aquest fitxer:** 1 (com es carrega), 2 (contrasenya i accessos), 15 (què té per fer cada rol) i 16 (comprovacions finals).
+- **[Volta guiada](dades-demo-any-volta.md):** 21 (la volta, perfil per perfil, i les millores de la decisió 134) i 22 (què no es pot veure i per què).
+- **[Persones i quotes](dades-demo-any-persones.md):** 4 (socis), 5 (quotes i remeses), 6 (canvis, altes i baixes) i 7 (no socis).
+- **[Activitats](dades-demo-any-activitats.md):** 3.2, 3.3, 3.5, 3.6 i 3.9 (catàlegs, llocs i festius), 8.1 i 8.3 (titulacions), 9 (cursos i especialitats), 10 (sortides, medi ambient, xerrades i trobades fetes) i 11 (activitats futures).
+- **[Llicències](dades-demo-any-llicencies.md):** 3.7 (tipus i preus), 8.2 i 8.4 a 8.7 (llicències).
+- **[Material](dades-demo-any-material.md):** 3.4 i 3.8 (centres, tarifes i costos) i 12 (inventari, revisions, llistes i lloguers).
+- **[Diners](dades-demo-any-diners.md):** 3.1 (departaments) i 13 (despeses, ingressos, ajuts, voluntariat i períodes).
+- **[Banc](dades-demo-any-banc.md):** 13.6 (caixa, banc i conciliació).
+- **[Web](dades-demo-any-web.md):** 14 (notícies, butlletí, missatges, avisos, fotos i pàgines).
+- **[Imatges](dades-demo-any-imatges.md):** 17 (il·lustracions) i 18 (documents de prova).
+- **[Administració](dades-demo-any-administracio.md):** 19 (dreceres, pestanyes, ajustos i el que troba cada compte en entrar).
+- **[Cobertura](dades-demo-any-cobertura.md):** 20 (cada funció del catàleg, amb les dades que la fan visible).
 
 ## 1. Com s'ha de carregar
 1. **Ordre:** `python manage.py seed_demo_data --conjunt any` crea **només** aquest conjunt. Sense l'opció, l'ordre continua fent el conjunt d'ara (el que fan servir les proves). El portàtil (`deploy/proves/entrypoint.sh`) i l'entorn de proves passen a carregar `any`.
 2. **Límits que no canvien:** només dins de `DEBUG` o de l'entorn de proves, només amb la base buida, mai a producció.
-3. **Historial de debò:** les dades es creen **amb els serveis de l'app** (alta, aprovació, càrrec, pagament, inscripció, avaluació, tancament…) i **per ordre cronològic**, amb el rellotge simulat al dia i l'hora de cada fet (totes les apps llegeixen l'hora amb el mòdul `django.utils.timezone`). Així el registre d'activitat, els moviments, els carnets, les renovacions i els avisos queden amb la data que toca. Si un servei no permet un fet del passat, crea el registre directament amb la data correcta i anota-ho al resum.
+3. **Historial de debò:** les dades es creen **amb els serveis de l'app** (alta, aprovació, càrrec, pagament, inscripció, avaluació, tancament…) i **per ordre cronològic**, amb el rellotge simulat al dia i l'hora de cada fet (totes les apps llegeixen l'hora amb el mòdul `django.utils.timezone`). Així el registre d'activitat, els moviments, els carnets, les renovacions i els avisos queden amb la data que toca. Si un servei no permet un fet del passat, es crea el registre directament amb la data correcta.
 4. **Orquestració:** ajunta tots els fets d'aquest document en una sola llista, ordena-la per data i hora i executa-la. Els processos diaris (generar quotes, tancar inscripcions, aplicar baixes) es passen un cop per setmana simulada, no cada dia.
 5. **Qui fa cada fet:** altes, titulacions i baixes, `secretaria-demo`; diners, `tresorer-demo` (la devolució d'un càrrec seu, `admin-demo`: [P-1274](../decisions/pendents.md)); activitats i inscripcions presencials, `cursos-demo`; material, `material-demo`; assistència i avaluacions, l'instructor de la sessió; web, `comunicacio-demo`; ajustos i permisos, `admin-demo`.
-6. **Correus de l'historial:** no s'envien. Queden com a enviats amb la seva data. Els avisos de la campana de més de 30 dies queden llegits.
+6. **Correus de l'historial:** no s'envien. Queden com a enviats amb la seva data. Per això a la bústia de proves només hi arriben els d'ara endavant. Els avisos de la campana de més de 30 dies queden llegits.
 7. **Hora per defecte** quan no n'hi ha: 18:00.
-8. **Rendiment:** el portàtil té 4 GB. La càrrega ha de trigar menys de 5 minuts; imatges ja reduïdes del repositori i, com a molt, 8 PDF d'una pàgina generats («Document de prova»).
+8. **Quant triga:** només es carrega una vegada. En un portàtil de 4 GB s'accepten fins a 45 minuts; mentre carrega, diu per quin mes va i quants fets porta. Les imatges (156 il·lustracions i les fotos de la web del club) ja són al repositori, reduïdes; els documents (40, d'una pàgina, tots amb «Document de prova») els fa la mateixa càrrega.
 9. **Resultat repetible:** sense atzar. Els títols **no** porten «(prova)».
-10. Si un camp, rol o tipus d'aquest document no existeix a l'app, tria l'equivalent més proper, continua i apunta-ho en una línia al resum. No s'afegeix cap funció nova per encabir una dada.
+10. Si un camp, rol o tipus d'aquest document no existeix a l'app, tria l'equivalent més proper, i continua. No s'afegeix cap funció nova per encabir una dada.
 
 ## 2. Contrasenya i accessos
 - **Una sola contrasenya per a tothom** (socis, administració, junta i instructors), curta. Es llegeix de la variable `DEMO_PASSWORD`; si no hi és, es fa servir `contrasenya-de-proves-1954`, com ara.
@@ -60,33 +59,49 @@ Tot el que cal és aquí: no s'ha de buscar res més al repositori ni a la web.
 
 Cada una d'aquestes persones té, a més, el compte personal de soci amb el seu correu (taula de socis). El correu de notificacions del compte d'administració és el mateix.
 
-### 2.2 Socis (entrada `/entrar/`)
-Hi entren **tots els socis actius** amb el correu de la taula 4, tret dels marcats «sense compte». Per començar a provar:
+### 2.2 Socis i no socis (entrada `/entrar/`)
+Hi entren **tots els socis actius** amb el correu de la taula 4, tret dels marcats «sense compte». Cinc històries per començar, que són les de la «Volta guiada»:
+
+| Correu | Qui és | Què hi veu |
+|---|---|---|
+| oriol.planas@example.org | Oriol Planas (115), **soci molt actiu** | Dos anys de sortides i cursos, la targeta guardada, les quotes del 2025 i del 2026 pagades i un carnet físic amb un pagament que el tresorer va haver de comprovar |
+| abril.codina@example.org | Abril Codina (162), **sòcia nova** | Alta al web el 30/09/2026. S'ha apuntat a la neteja d'hivern i té pagat el curs de suport vital bàsic |
+| toni.garriga@example.org | Toni Garriga (131), **soci impagat** | El rebut del 2026 va tornar el 24/03 i, en el reintent, el 13/04. És impagat des del 08/05/2026 |
+| guiu.rossello@example.org | Guiu Rosselló (163), **menor de 16 anys** amb compte | El representa el pare, en Jaume Rosselló Pi. Alta del 02/10/2026, pagada per transferència, i l'autorització per a la jornada oberta |
+| clara.noguera@example.org | Clara Noguera, **no sòcia** | Un curs de bussejador i un bateig pagats, i les neteges i la xerrada on ja ha anat |
+
+I alguns més, cadascun amb una cosa per veure:
 
 | Correu | Què hi veu |
 |---|---|
-| oriol.planas@example.org | Soci molt actiu: quasi totes les sortides, tres especialitats i el curs B3E en marxa |
-| helena.ribas@example.org | Va passar de B1E a B2E aquest any, amb molta història |
-| berta.llorens@example.org | Curs B2E no superat, pendent de reforç |
-| mar.vendrell@example.org | Sòcia nova del 2026: curs, titulació i primeres sortides |
-| toni.garriga@example.org | Soci impagat: quota retornada |
-| marta.casals@example.org | Inscrita a una activitat futura i llicència del 2027 per pagar |
+| helena.ribas@example.org | Va passar de la primera a la segona estrella, i té quatre activitats guardades |
+| berta.llorens@example.org | Curs de dues estrelles no superat, pendent de reforç |
+| gerard.esteve@example.org | El curs de tres estrelles en marxa, la baixa que n'ha demanat i el carnet físic per pagar |
+| natalia.estruch@example.org | Una targeta que el banc no ha confirmat: «no tornis a pagar» |
+| biel.argemi@example.org | La quota en tres terminis, amb dos de pagats |
+| raquel.moreno@example.org | Una plaça que li han ofert i que ha de respondre |
+| marta.casals@example.org | Inscrita a dues activitats futures, una per pagar |
 | merce.aymerich@example.org | Simpatitzant, sense immersions: xerrades i dinars |
-| lourdes.mestre@example.org | Simpatitzant nova: va fer el bateig de mar |
+| lourdes.mestre@example.org | Simpatitzant: va fer el bateig de mar i es prepara per al curs |
 | judit.canals@example.org | Ha demanat el canvi a simpatitzant |
-| ariadna.sole@example.org | Alta demanada i encara no aprovada |
+| daniel.ortega@example.org | Ha demanat la baixa |
 
 ## 15. Casos pendents que ha de trobar qui prova
-| Rol | Què té per fer |
-|---|---|
-| Secretaria | Aprovar o rebutjar tres altes (una de menor), una baixa, un canvi de tipus i una homologació de PADI (156) |
-| Tresorer | Decidir la devolució de F08, pagar dues factures, casar els moviments de desembre, gestionar el 131 i completar la justificació de J1 |
-| Cursos i sortides | Oferir la plaça si algú falla a F02, publicar F07 i F10, posar els resultats de S29 i programar el reforç de la 142 |
-| Material | Enviar a revisió el REG-05, fer tornar NEO-06 i ORD-02 i rebre l'AMP-04 i el REG-06 |
-| Instructor | Passar llista i avaluar les properes sessions de C12 |
-| Junta i President | Mirar un any sencer al quadre: quotes, marge per activitat, residus i espècies |
-| Comunicació | Acabar el butlletí i la notícia en esborrany i respondre dos missatges |
-| Soci | Pagar F01 i la llicència (116), acceptar una plaça de l'espera (124) i baixar el certificat d'un curs (130) |
+Feina que es deixa a mitges expressament, perquè cada persona en trobi en entrar. Es pot resoldre de debò: tornar a carregar la demostració la deixa com era.
+
+| Qui | Compte | Què té per fer |
+|---|---|---|
+| Secretaria | `secretaria-demo` | Aprovar o rebutjar cinc altes, el canvi de tipus de la Judit Canals i la baixa d'en Daniel Ortega. Respondre la baixa que en Gerard Esteve ha demanat del curs de tres estrelles. Seguir les homologacions i confirmar les llicències sense data segura |
+| Tresorer | `tresorer-demo` | Revisar els pagaments que no quadren i els cinc socis impagats. Lligar les línies del banc, buscar la factura que falta, enviar la remesa, decidir les devolucions i pagar les factures pendents |
+| Administrador | `admin-demo` | Atendre les dues sol·licituds de protecció de dades |
+| Junta | `junta-demo` | Acabar de preparar l'ajut «Neteges de platja» |
+| President | `president-demo` | Mirar el dashboard: socis, quotes, marge de cada activitat, residus i espècies |
+| Cursos i activitats | `cursos-demo` | Publicar els cinc esborranys, mirar la gent en espera i tancar les activitats fetes, amb els resultats de cada alumne i els ambientals |
+| Material | `material-demo` | Portar a revisar les peces vençudes, rebre la que és al taller i reclamar les dues que no han tornat |
+| Instructor | `instructor-demo` | Passar llista i avaluar les sessions del curs de tres estrelles |
+| Departament d'Història | `historia-demo` | Respondre el missatge sobre l'arxiu i repassar la pàgina que porta |
+| Comunicació | `comunicacio-demo` | Respondre els missatges de la web i acabar el butlletí i la notícia en esborrany |
+| Socis | Els de l'apartat 2.2 | En Gerard Esteve, pagar el carnet físic; la Raquel Moreno, respondre la plaça que li han ofert; la Marta Casals, pagar una activitat |
 
 ## 16. Comprovacions finals
 Tots els números surten de les taules d'aquest document fins al 22/12/2026, sense el suplement del 146, les quotes noves de D, els carnets físics (5,00 € cada un, 5.5 i 6.6) ni les inscripcions de l'apartat 11. Una prova automàtica ha de comprovar els recomptes i els imports; si l'app dona un import diferent per una regla seva, mana l'app i s'anota la diferència.
