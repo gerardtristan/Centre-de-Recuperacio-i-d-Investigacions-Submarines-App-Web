@@ -2,7 +2,7 @@
 
 | Data i hora (Europa/Madrid) | Commit | Proves | CI |
 |---|---|---|---|
-| @@HORA@@ | @@COMMIT@@ | la càrrega sencera i totes les seves comprovacions, més les unitàries dels fitxers tocats, en local | [A comprovar] |
+| 01/01/2027 22:46 | 2a68e7768 | la càrrega sencera i totes les seves comprovacions, més les unitàries dels fitxers tocats, en local | [A comprovar] |
 
 **En tres línies:** les dades inventades del portàtil passen d'un any a dues temporades i mitja i ara ensenyen gairebé tot el que fa el programa. Hi ha 101 socis, 130 activitats fetes i 26 de futures, sis centres de busseig, material, llicències, diners, ajuts i la web. Una guia diu, pas a pas i amb quin compte, on es veu cada cosa.
 
@@ -28,7 +28,7 @@
 ## Com se sap que funciona
 - **Càrrega sencera:** 7.221 fets en 17 minuts, amb una altra càrrega corrent alhora a la mateixa màquina, sense cap error.
 - **Coherència:** 26 comprovacions que miren la base: ningú inscrit abans de l'alta ni després de la baixa, el nivell que demana cada activitat, cap persona en dos llocs alhora (tret d'un xoc posat expressament), cada càrrec amb el seu pagament i el seu moviment, el banc igual que els extractes, i els marges iguals que el càlcul.
-- **Dies diferents:** @@DIES@@
+- **Dies diferents:** la mateixa càrrega amb data de l'1, el 2, el 3, el 4 i el 8 de gener acaba sense cap error, i només en canvien els totals que depenen del dia.
 - **Volta guiada:** 313 passos comprovats entrant amb cada compte; totes les pantalles s'obren i ensenyen el que diu la guia.
 - **Talls:** matant la càrrega a mig fer, no queda cap fila, i es pot tornar a començar.
 - **No comprovat:** l'arrencada amb Docker, perquè l'ordinador on s'ha fet no en té, el temps real en un portàtil de 4 GB i cap pantalla al navegador. Les mirarà el propietari.
