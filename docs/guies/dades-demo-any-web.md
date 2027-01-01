@@ -15,7 +15,7 @@ Permisos: Comunicació respon els missatges de contacte. El Departament d'Histò
 | 05/09/2024 | Comencem la temporada 2024-2025 | Torna l'activitat al club: cursos, sortides, neteges i xerrades fins a l'estiu.<br>Mira el calendari i apunta-t'hi des de la teva àrea de soci. | `port-alba` | Publicada |
 | 18/09/2024 | Portes obertes el 5 d'octubre | Vine a provar l'equip a la piscina de Sant Adrià, de 10.30 a 13 h. No cal experiència. | `cartell-portes-obertes` | Retirada el 06/10/2024, «La jornada ja s'ha fet» |
 | 03/10/2024 | Més de 6 quilos de residus a la platja de Sant Adrià | El 29 de setembre vam netejar la sorra i la primera línia d'aigua. Hi vam trobar un pneumàtic i trossos de corda.<br>Gràcies a tothom que hi va venir, sòcies i no sòcies. | — | Publicada |
-| 23/10/2024 | Hem plantat posidònia a Palamós | Sis bussejadors vam plantar feixos de posidònia i en vam marcar la zona per tornar-hi a la primavera. | `palamos-plantada-posidonia` | Publicada |
+| 23/10/2024 | Hem plantat posidònia a Palamós | Cinc bussejadors vam plantar feixos de posidònia i en vam marcar la zona per tornar-hi a la primavera. | `palamos-plantada-posidonia` | Publicada |
 | 04/11/2024 | El CRIS fa setanta anys | El club va néixer el 1954. El Departament d'Història prepara una pàgina amb fotografies i records de tots aquests anys. | `qui-som-tres-bussejadors-historics.jpg` | Publicada |
 | 17/12/2024 | Bones festes | La secretaria tanca del 23 de desembre al 7 de gener. Les inscripcions continuen obertes des de la teva àrea. | — | Retirada el 08/01/2025, «Ja han passat les festes» |
 | 15/01/2025 | Les quotes del 2025 | Des de l'1 de gener, la quota de ple dret és de 90 € i la de simpatitzant, de 35 €. Qui té la quota vigent paga el preu nou quan la renova. | — | Publicada |
@@ -200,7 +200,7 @@ A més de les de cris1954.cat. Els codis només són d'aquest document. «Aspect
 | inici | 2 | — | Bloc compartit | Vine a provar-ho | — | — | — |
 | W01 | 1-2 | — | Text | Per què ho fem | Bussejar és mirar. Des del 2024 apuntem el que veiem a cada sortida: espècies, residus i l'estat del fons. | — | width=normal |
 | W01 | 3 | — | Text | Per què ho fem | Bussejar és mirar. En cada sortida de medi ambient apuntem **quines espècies** hi ha, **quants residus** en traiem i com canvia el fons d'una estació a l'altra. Tornem sempre als mateixos llocs: així es pot comparar. | — | width=normal |
-| W01 | 4 | — | Xifres destacades | — | 50: sortides de medi ambient; 30: espècies; 179 kg: de residus; 900 h: de voluntariat | — | background=marine |
+| W01 | 4 | — | Xifres destacades | — | 50: sortides de medi ambient; 30: espècies; 179 kg: de residus; 870 h: de voluntariat | — | background=marine |
 | W01 | 1 | — | Títol | Els nostres projectes | — | — | level=2; anchor=projectes |
 | W01 | 1 | — | Targetes de projectes | — | — | — | columns=3 |
 | W01 | 1 | — | Targeta | MINKA | Fotografiar espècies i pujar-les al portal de ciència ciutadana. | `projecte-minka` | target=W02 |

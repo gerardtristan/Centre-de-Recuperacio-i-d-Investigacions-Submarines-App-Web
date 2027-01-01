@@ -360,7 +360,7 @@ En un curs, cada sessió de piscina i de mar: es lliura en començar i es torna 
 | F01 | 130 Helena Ribas Mora | NEO-03, JAQ-03, REG-03 | Lliurada el D−1 |
 | F02 | 125 Gerard Esteve Comas | NEO-07 | Preparada el D−2 |
 | F02 | 111 Laia Prats Sala | JAQ-07 | Preparada el D−2 |
-| F03 | 124 Raquel Moreno Cano | NEO-04, JAQ-04, REG-04 | Preparada el D−3 |
+| F03 | 124 Raquel Moreno Cano | NEO-04, JAQ-03, REG-04 | Preparada el D−3 |
 | F11 | 130 Helena Ribas Mora | LLA-01 | Preparada el D−2 |
 | F15 | 84 Guillem Perarnau Vila | ORD-03 | Preparada el D−2 |
 

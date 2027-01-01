@@ -280,16 +280,16 @@ Què els va passant:
 ### 13.5 Voluntariat (sense noms, com demana l'app)
 | Data | Hores | Funció | Departament | Descripció |
 |---|---|---|---|---|
-| 15/09/2024 | 16 | Cens de biodiversitat | Biologia i Medi Ambient | Cens als Ullastres (S30) |
-| 29/09/2024 | 39 | Neteja | Biologia i Medi Ambient | Neteja de la platja de Sant Adrià (S31) |
-| 06/10/2024 | 14 | Cens de biodiversitat | Biologia i Medi Ambient | Seguiment SEBIOSUB a les Illes Formigues (S34) |
-| 13/10/2024 | 14 | Cens de biodiversitat | Biologia i Medi Ambient | Cens a la Llosa de Palamós (S32) |
-| 20/10/2024 | 12 | Restauració | Biologia i Medi Ambient | Plantada de posidònia (S33) |
-| 16/11/2024 | 27 | Neteja | Biologia i Medi Ambient | Neteja de fons a la platja del Fòrum (S35) |
+| 15/09/2024 | 14 | Cens de biodiversitat | Biologia i Medi Ambient | Cens als Ullastres (S30) |
+| 29/09/2024 | 36 | Neteja | Biologia i Medi Ambient | Neteja de la platja de Sant Adrià (S31) |
+| 06/10/2024 | 12 | Cens de biodiversitat | Biologia i Medi Ambient | Seguiment SEBIOSUB a les Illes Formigues (S34) |
+| 13/10/2024 | 12 | Cens de biodiversitat | Biologia i Medi Ambient | Cens a la Llosa de Palamós (S32) |
+| 20/10/2024 | 10 | Restauració | Biologia i Medi Ambient | Plantada de posidònia (S33) |
+| 16/11/2024 | 24 | Neteja | Biologia i Medi Ambient | Neteja de fons a la platja del Fòrum (S35) |
 | 01/12/2024 | 12 | Cens de biodiversitat | Biologia i Medi Ambient | Cens a Blanes (S36) |
 | 12/01/2025 | 10 | Cens de biodiversitat | Biologia i Medi Ambient | Cens a la Llosa de Palamós (S37) |
 | 09/02/2025 | 12 | Cens de biodiversitat | Biologia i Medi Ambient | Cens al Boreas (S38) |
-| 02/03/2025 | 36 | Neteja | Biologia i Medi Ambient | Neteja de la platja de Blanes (S39) |
+| 02/03/2025 | 33 | Neteja | Biologia i Medi Ambient | Neteja de la platja de Blanes (S39) |
 | 16/03/2025 | 16 | Cens de biodiversitat | Biologia i Medi Ambient | Cens ANERIS a Platja d'Aro (S40) |
 | 30/03/2025 | 20 | Cens de biodiversitat | Biologia i Medi Ambient | Cens als Ullastres (S41) |
 | 06/04/2025 | 12 | Restauració | Biologia i Medi Ambient | Seguiment de la posidònia plantada (S42) |
@@ -297,24 +297,24 @@ Què els va passant:
 | 27/04/2025 | 14 | Cens de biodiversitat | Biologia i Medi Ambient | Cens a Blanes (S44) |
 | 10/05/2025 | 18 | Cens de biodiversitat | Biologia i Medi Ambient | Cens ANERIS a Cadaqués (S45) |
 | 17/05/2025 | 33 | Neteja | Biologia i Medi Ambient | Neteja de fons a la platja del Fòrum (S46) |
-| 25/05/2025 | 16 | Cens de biodiversitat | Biologia i Medi Ambient | Cens al Boreas (S47) |
+| 25/05/2025 | 14 | Cens de biodiversitat | Biologia i Medi Ambient | Cens al Boreas (S47) |
 | 01/06/2025 | 16 | Cens de biodiversitat | Biologia i Medi Ambient | Cens als Ullastres (S48) |
 | 14/06/2025 | 45 | Neteja | Biologia i Medi Ambient | Neteja de la platja de Sant Adrià (S49) |
 | 28/06/2025 | 14 | Cens de biodiversitat | Biologia i Medi Ambient | Cens a les Illes Formigues (S50) |
-| 13/07/2025 | 14 | Cens de biodiversitat | Biologia i Medi Ambient | Cens ANERIS a Platja d'Aro (S51) |
-| 26/07/2025 | 12 | Cens de biodiversitat | Biologia i Medi Ambient | Cens a la Llosa de Palamós (S52) |
-| 24/08/2025 | 14 | Cens de biodiversitat | Biologia i Medi Ambient | Cens als Ullastres (S53) |
+| 13/07/2025 | 12 | Cens de biodiversitat | Biologia i Medi Ambient | Cens ANERIS a Platja d'Aro (S51) |
+| 26/07/2025 | 10 | Cens de biodiversitat | Biologia i Medi Ambient | Cens a la Llosa de Palamós (S52) |
+| 24/08/2025 | 12 | Cens de biodiversitat | Biologia i Medi Ambient | Cens als Ullastres (S53) |
 | 07/09/2025 | 14 | Cens de biodiversitat | Biologia i Medi Ambient | Seguiment SEBIOSUB als Ullastres (S54) |
 | 05/10/2025 | 12 | Cens de biodiversitat | Biologia i Medi Ambient | Seguiment SEBIOSUB a les Illes Formigues (S55) |
 | 19/10/2025 | 16 | Cens de biodiversitat | Biologia i Medi Ambient | Cens als Ullastres (S02) |
 | 16/11/2025 | 18 | Neteja de fons | Biologia i Medi Ambient | 10 persones a la platja del Fòrum |
-| 07/12/2025 | 12 | Restauració | Biologia i Medi Ambient | Seguiment de la posidònia plantada (S56) |
+| 07/12/2025 | 10 | Restauració | Biologia i Medi Ambient | Seguiment de la posidònia plantada (S56) |
 | 26/01/2026 | 6 | Organització d'acte | Història | Conferència a la Casa del Mar |
 | 08/02/2026 | 10 | Pujada de dades a MINKA | Biologia i Medi Ambient | Cens de la Llosa |
 | 13/03/2026 | 12 | Atenció a l'estand | Comunicació | Fira de Cornellà |
 | 14/03/2026 | 14 | Atenció a l'estand | Comunicació | Fira de Cornellà |
 | 15/03/2026 | 8 | Atenció a l'estand | Comunicació | Fira de Cornellà |
-| 22/03/2026 | 27 | Neteja | Biologia i Medi Ambient | Neteja de fons a la platja del Fòrum (S57) |
+| 22/03/2026 | 24 | Neteja | Biologia i Medi Ambient | Neteja de fons a la platja del Fòrum (S57) |
 | 30/03/2026 | 12 | Cens de biodiversitat | Biologia i Medi Ambient | Cens a la Llosa de Palamós (S07) |
 | 04/04/2026 | 14 | Cens de biodiversitat | Biologia i Medi Ambient | Immersió al Boreas (S08) |
 | 11/04/2026 | 12 | Cens de biodiversitat | Biologia i Medi Ambient | ANERIS a Platja d'Aro |
@@ -325,15 +325,15 @@ Què els va passant:
 | 13/06/2026 | 15 | Cens de biodiversitat | Biologia i Medi Ambient | ANERIS a Cadaqués |
 | 27/06/2026 | 28 | Neteja de platja | Biologia i Medi Ambient | Platja de Sant Adrià |
 | 12/07/2026 | 16 | Cens de biodiversitat | Biologia i Medi Ambient | Cens ANERIS a Platja d'Aro (S19) |
-| 18/07/2026 | 16 | Cens de biodiversitat | Biologia i Medi Ambient | Cens a les Illes Formigues (S58) |
+| 18/07/2026 | 14 | Cens de biodiversitat | Biologia i Medi Ambient | Cens a les Illes Formigues (S58) |
 | 22/08/2026 | 18 | Cens de biodiversitat | Biologia i Medi Ambient | Cens MINKA als Ullastres (S21) |
 | 22/08/2026 | 10 | Cens de biodiversitat | Biologia i Medi Ambient | Cens MINKA al Boreas (S22) |
-| 27/09/2026 | 14 | Cens de biodiversitat | Biologia i Medi Ambient | Seguiment SEBIOSUB als Ullastres (S24) |
+| 27/09/2026 | 12 | Cens de biodiversitat | Biologia i Medi Ambient | Seguiment SEBIOSUB als Ullastres (S24) |
 | 28/09/2026 | 16 | Suport a l'aigua | Escola | Jornada de busseig inclusiu, 4 voluntaris |
 | 11/10/2026 | 12 | Cens de biodiversitat | Biologia i Medi Ambient | Seguiment SEBIOSUB a les Illes Formigues (S25) |
-| 18/10/2026 | 30 | Neteja | Biologia i Medi Ambient | Neteja de fons a la platja del Fòrum (S59) |
+| 18/10/2026 | 27 | Neteja | Biologia i Medi Ambient | Neteja de fons a la platja del Fòrum (S59) |
 | 25/10/2026 | 9 | Restauració | Biologia i Medi Ambient | Posidònia |
-| 07/11/2026 | 18 | Cens de biodiversitat | Biologia i Medi Ambient | Cens ANERIS amb Blaumar (S27) |
+| 07/11/2026 | 16 | Cens de biodiversitat | Biologia i Medi Ambient | Cens ANERIS amb Blaumar (S27) |
 | 15/11/2026 | 14 | Cens de biodiversitat | Biologia i Medi Ambient | Projecte Ullastres (S28) |
 | 20/11/2026 | 5 | Revisió de l'inventari | Material | Recompte anual |
 | 13/12/2026 | 7 | Organització d'acte | General | Dinar de Nadal |
