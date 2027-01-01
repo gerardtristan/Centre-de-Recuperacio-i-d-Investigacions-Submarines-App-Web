@@ -85,19 +85,23 @@ I alguns més, cadascun amb una cosa per veure:
 | lourdes.mestre@example.org | Simpatitzant: va fer el bateig de mar i es prepara per al curs |
 | judit.canals@example.org | Ha demanat el canvi a simpatitzant |
 | daniel.ortega@example.org | Ha demanat la baixa |
-| ariadna.sole@example.org | Alta demanada i encara no aprovada |
 
 ## 15. Casos pendents que ha de trobar qui prova
-| Rol | Què té per fer |
-|---|---|
-| Secretaria | Aprovar o rebutjar tres altes (una de menor), una baixa, un canvi de tipus i una homologació de PADI (156) |
-| Tresorer | Decidir la devolució de F08, pagar dues factures, casar els moviments de desembre, gestionar el 131 i completar la justificació de J1 |
-| Cursos i sortides | Oferir la plaça si algú falla a F02, publicar F07 i F10, posar els resultats de S29 i programar el reforç de la 142 |
-| Material | Enviar a revisió el REG-05, fer tornar NEO-06 i ORD-02 i rebre l'AMP-04 i el REG-06 |
-| Instructor | Passar llista i avaluar les properes sessions de C12 |
-| Junta i President | Mirar un any sencer al quadre: quotes, marge per activitat, residus i espècies |
-| Comunicació | Acabar el butlletí i la notícia en esborrany i respondre dos missatges |
-| Soci | Pagar F01 i la llicència (116), acceptar una plaça de l'espera (124) i baixar el certificat d'un curs (130) |
+Feina que es deixa a mitges expressament, perquè cada persona en trobi en entrar. Es pot resoldre de debò: tornar a carregar la demostració la deixa com era.
+
+| Qui | Compte | Què té per fer |
+|---|---|---|
+| Secretaria | `secretaria-demo` | Aprovar o rebutjar cinc altes, el canvi de tipus de la Judit Canals i la baixa d'en Daniel Ortega. Respondre la baixa que en Gerard Esteve ha demanat del curs de tres estrelles. Seguir les homologacions i confirmar les llicències sense data segura |
+| Tresorer | `tresorer-demo` | Revisar els pagaments que no quadren i els cinc socis impagats. Lligar les línies del banc, buscar la factura que falta, enviar la remesa, decidir les devolucions i pagar les factures pendents |
+| Administrador | `admin-demo` | Atendre les dues sol·licituds de protecció de dades |
+| Junta | `junta-demo` | Acabar de preparar l'ajut «Neteges de platja» |
+| President | `president-demo` | Mirar el dashboard: socis, quotes, marge de cada activitat, residus i espècies |
+| Cursos i activitats | `cursos-demo` | Publicar els cinc esborranys, mirar la gent en espera i tancar les activitats fetes, amb els resultats de cada alumne i els ambientals |
+| Material | `material-demo` | Portar a revisar les peces vençudes, rebre la que és al taller i reclamar les dues que no han tornat |
+| Instructor | `instructor-demo` | Passar llista i avaluar les sessions del curs de tres estrelles |
+| Departament d'Història | `historia-demo` | Respondre el missatge sobre l'arxiu i repassar la pàgina que porta |
+| Comunicació | `comunicacio-demo` | Respondre els missatges de la web i acabar el butlletí i la notícia en esborrany |
+| Socis | Els de l'apartat 2.2 | En Gerard Esteve, pagar el carnet físic; la Raquel Moreno, respondre la plaça que li han ofert; la Marta Casals, pagar una activitat |
 
 ## 16. Comprovacions finals
 Tots els números surten de les taules d'aquest document fins al 22/12/2026, sense el suplement del 146, les quotes noves de D, els carnets físics (5,00 € cada un, 5.5 i 6.6) ni les inscripcions de l'apartat 11. Una prova automàtica ha de comprovar els recomptes i els imports; si l'app dona un import diferent per una regla seva, mana l'app i s'anota la diferència.
