@@ -97,7 +97,6 @@ Les del 2024 dels socis d'abans de l'1/09/2024 amb nivell es registren com a **d
 | 140 | Aina Comas Reig | Aficionat (any natural) | 17/03/2025 | 31/12/2025 | 62,00 € | Activa |
 | 141 | Roger Tomàs Vall | Aficionat (any natural) | 10/10/2025 | 31/12/2025 | — | Inclosa al curs C01 |
 | 142 | Berta Llorens Pi | Aficionat (any natural) | 10/10/2025 | 31/12/2025 | — | Inclosa al curs C01 |
-| 143 | Ivan Romero Salas | Aficionat (any natural) | 10/10/2025 | 31/12/2025 | — | Inclosa al curs C01 |
 | 144 | Gemma Casas Brull | Aficionat (any natural) | 10/10/2025 | 31/12/2025 | — | Inclosa al curs C01 |
 | 145 | Martí Dalmau Oller | Aficionat (any natural) | 10/10/2025 | 31/12/2025 | — | Inclosa al curs C01 |
 | 63 | Josep Oriol Batet Riba | Aficionat (any natural) | 09/12/2025 | 31/12/2026 | 65,00 € | Activa des de l'1/01/2026 |
@@ -168,7 +167,6 @@ Les del 2024 dels socis d'abans de l'1/09/2024 amb nivell es registren com a **d
 | 148 | Sara Jiménez Costa | Aficionat (365 dies) | 11/03/2026 | 11/03/2027 | 70,00 € | Activa |
 | 149 | Nil Rovira Tort | Aficionat (any natural) | 08/04/2026 | 31/12/2026 | — | Inclosa al curs C04 |
 | 150 | Mar Vendrell Sust | Aficionat (any natural) | 08/04/2026 | 31/12/2026 | — | Inclosa al curs C04 |
-| 151 | Adrià Nadal Ros | Aficionat (any natural) | 08/04/2026 | 31/12/2026 | — | Inclosa al curs C04 |
 | 152 | Paula Izquierdo Mas | Aficionat (any natural) | 08/04/2026 | 31/12/2026 | — | Inclosa al curs C04 |
 | 153 | Judit Canals Fàbregas | Aficionat (any natural) | 08/04/2026 | 31/12/2026 | — | Inclosa al curs C04 |
 | 156 | Bernat Farran Quer | Aficionat (365 dies) | 09/09/2026 | 09/09/2027 | 70,00 € | Activa |
