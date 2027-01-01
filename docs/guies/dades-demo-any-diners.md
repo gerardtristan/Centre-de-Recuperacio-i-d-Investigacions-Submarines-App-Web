@@ -1,4 +1,4 @@
-# Dades de demostració: departaments, preus, despeses, ajuts i banc
+# Dades de demostració: departaments, despeses, ajuts i banc
 
 Part de la guia [Dades de demostració](dades-demo-any.md), que n'és l'índex i en diu les regles. Les taules les llegeix la càrrega (`apps/core/demo_year.py`): un número d'apartat és a un sol fitxer.
 
@@ -15,14 +15,6 @@ Part de la guia [Dades de demostració](dades-demo-any.md), que n'és l'índex i
 | Comunicació | Web i xarxes; Fires |
 
 Els cursos van a «Escola», les immersions, sèniors i trobades a «Sortides», el medi ambient a «Biologia i Medi Ambient», les xerrades a «Història» i la fira a «Comunicació».
-
-### 3.7 Tipus de llicència i preus (inventats: el cost real de la federació encara no se sap)
-| Tipus | Cost federació | Preu soci | Recàrrec no soci |
-|---|---|---|---|
-| Aficionat (any natural) | 65,00 € | 65,00 € | 20,00 € |
-| Aficionat (365 dies) | 70,00 € | 70,00 € | 20,00 € |
-| Tècnic (any natural) | 90,00 € | 90,00 € | 20,00 € |
-| Aficionat (un dia) | 12,00 € | 12,00 € | 20,00 € (tipus inactiu, com ara) |
 
 ## 13. Despeses, ingressos, ajut i voluntariat
 

@@ -6,7 +6,7 @@ from collections import defaultdict
 
 from django.utils import timezone
 
-from apps.activities.demo_year import ABSENT, course_sessions
+from apps.activities.demo_year import course_sessions, missed
 from apps.activities.models import Enrolment, Session
 from apps.core import demo_year
 
@@ -212,7 +212,7 @@ def lend(year, code, pieces, session_at=None):
     today = timezone.localdate().strftime("%d/%m/%Y")
     for number, items in pieces.items():
         ref = f"{code}/{number}"
-        move = handover.mark_not_used if today in ABSENT.get(ref, ()) else handover.deliver
+        move = handover.mark_not_used if missed(code, number, today) else handover.deliver
         for item in items:
             row = assignments.assign_club(
                 year.get("enrolment", ref), year.get("item", item), session=session, by=by
