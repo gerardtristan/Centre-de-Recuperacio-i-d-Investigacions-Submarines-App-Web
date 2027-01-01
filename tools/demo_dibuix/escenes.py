@@ -469,7 +469,7 @@ def residus_full():
     board.fill(rect(90, 642, 580, 2), PISSARRA)
     board.text(90, 690, "Total", 34, ABISME, "title")
     board.text(670, 692, "4,21 kg", 36, POSIDONIA, "mono", "rs")
-    board.text(90, 740, "16 places · pesat a la seu", 21, CASC, "text")
+    board.text(90, 740, "Pesat a la seu en acabar la neteja", 21, CASC, "text")
     layer.shadow(board, 520, 420, 0.5, 14, angle=4)
     layer.put(board, 505, 402, angle=4)
     for d in (0, 1):
@@ -949,8 +949,14 @@ def aula_carta():
             inner.line([(i * 100, 10), (i * 100, 690)], 1, "#5B7F92", 0.35)
             inner.line([(10, i * 100), (1070, i * 100)], 1, "#5B7F92", 0.35)
         rng = rng_of("sondes")
-        for _ in range(80):
+        placed = [(250, 300), (340, 360), (420, 420), (490, 440), (565, 455), (640, 470)]
+        for _ in range(900):
             x, y = rng.uniform(40, 1040), rng.uniform(300, 680)
+            on_ruler = abs((x - 420) * 0.6 - (y - 510) * 0.8) < 62 and math.dist((x, y), (420, 510)) < 285
+            on_label = 490 < x < 710 and 480 < y < 540
+            if on_ruler or on_label or math.dist((x, y), (860, 510)) < 150 or any(math.dist((x, y), other) < 46 for other in placed):
+                continue
+            placed.append((x, y))
             inner.text(x, y, str(int(8 + (y - 220) / 12 + rng.uniform(-2, 3))), 14, "#3B5F74", "text", a=0.8)
         for i in range(32):
             a, r = math.radians(i * 11.25), 108 if i % 4 == 0 else 98
@@ -1020,10 +1026,10 @@ def aula_quadern():
 
 def aula_vestit_sec():
     layer = pegboard("#CBD3CF", "sec")
-    layer.line([(100, 96), (1100, 96)], 11, metal(STEEL, 90))
-    for x, suit, a in ((380, wetsuit(560, "#1F3F58", "#F0A52C"), 0), (820, wetsuit(530, "#5B6C75", "#33454F"), 0)):
-        layer.shadow(suit, x + 14, 396, 0.35, 12)
-        layer.put(suit, x, 380, angle=a)
+    layer.line([(100, 118), (1100, 118)], 11, metal(STEEL, 90))
+    for x, y, suit in ((380, 380, wetsuit(560, "#1F3F58", "#F0A52C")), (820, 366, wetsuit(530, "#5B6C75", "#33454F"))):
+        layer.shadow(suit, x + 14, y + 16, 0.35, 12)
+        layer.put(suit, x, y)
     for x, y in ((380, 300), (470, 340)):  # vàlvules
         layer.fill(ellipse(x, y, 17), linear("#8D9A9D", "#26323A"))
         layer.fill(ellipse(x, y - 1, 10), RUBBER)
