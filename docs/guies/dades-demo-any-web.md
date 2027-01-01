@@ -144,10 +144,10 @@ Les il·lustracions de la taula 17, amb la carpeta, les etiquetes, el text alter
 
 | Data | Il·lustracions |
 |---|---|
-| 03/09/2024 | `projecte-*`, `residus-*`, `palamos-*`, `forum-*`, `sant-adria-platja`, `blanes-roca`, `port-alba`, `vaixell-sortida`, `vaixell-llanxa`, `piscina-bateig`, `aula-manuals`, `material-equip-complet`, `mero`, `nacra`, `pop`, `posidonia`, `vaqueta-suissa`, `corall-vermell` |
+| 03/09/2024 | `projecte-*`, `residus-*`, `palamos-*`, `forum-*`, `sant-adria-platja`, `blanes-roca`, `port-alba`, `vaixell-sortida`, `vaixell-llanxa`, `piscina-bateig`, `aula-manuals`, `material-equip-complet`, `mero`, `nacra`, `pop`, `posidonia`, `vaqueta-suissa`, `corall-vermell`, `llosa-palamos-vida`, `ullastres-paret-gorgonies` |
 | 06/09/2024 | `cartell-portes-obertes` |
 | 17/10/2025 | `cartell-vestits-bus` |
-| 24/11/2026 | `cartell-neteja-sant-adria`, `cartell-plantada-posidonia`, `cartell-gorgonia-vermella`, `cartell-neteja-forum`, `cartell-primers-bussos`, `cartell-dinar-nadal`, `cartell-aneris-platja-aro`, `cartell-cadaques`, `cartell-xarxes` |
+| 24/11/2026 | `cartell-neteja-sant-adria`, `cartell-plantada-posidonia`, `cartell-gorgonia-vermella`, `cartell-neteja-forum`, `cartell-primers-bussos`, `cartell-dinar-nadal`, `cartell-aneris-platja-aro`, `cartell-cadaques`, `cartell-xarxes`, `cartell-jornada-oberta` |
 
 Els PDF, de la taula 18, que es baixen des d'una pàgina:
 
@@ -417,9 +417,9 @@ La foto és de la biblioteca i surt a la fitxa pública de l'activitat.
 |---|---|---|---|
 | S39 | 12/02/2025 | 02/03/2025 | — |
 | S18 | 10/06/2026 | 27/06/2026 | — |
-| F12 | D−9 | Sense límit | `jornada-busseig-inclusiu.jpg` |
-| F05 | D−9 | D+35 | — |
+| F12 | D−9 | Sense límit | `cartell-jornada-oberta` |
+| F05 | D−9 | D+35 | `forum-fons` |
 | F18 | D−8 | Sense límit | — |
 | F09 | D−8 | Sense límit | `cursos-02-bussejador-1-estrella.jpg` |
-| F01 | D−8 | — | `activitat-2026-11-15-llosa-palamos.png` |
-| F02 | D−8 | — | `activitat-2026-11-15-ullastres.png` |
+| F01 | D−8 | — | `llosa-palamos-vida` |
+| F02 | D−8 | — | `ullastres-paret-gorgonies` |
