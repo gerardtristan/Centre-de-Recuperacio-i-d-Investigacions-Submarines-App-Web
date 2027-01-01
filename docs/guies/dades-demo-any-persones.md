@@ -3,7 +3,7 @@
 Part de la guia [Dades de demostració](dades-demo-any.md), que n'és l'índex i en diu les regles. Les taules les llegeix la càrrega (`apps/core/demo_year.py`): un número d'apartat és a un sol fitxer.
 
 ## 4. Socis
-56 fitxes: 52 actius, 1 impagat i 3 de baixa. Telèfon: `+34 600 000` i el número de soci. Document: passaport `PROVA0` i el número de soci (per exemple, 101 = `PROVA0101`). Origen: importat de l'antic programa fins al 140; web del 141 endavant. Tots tenen el consentiment d'imatge a «Sí», tret del 104, 118, 126, 139 i 149.
+113 fitxes, del 61 al 173: 96 actius, 5 impagats i 12 de baixa. Telèfon: `+34 600 000` i el número de soci amb tres xifres; document: passaport `PROVA0` i el mateix número (per exemple, 61 = `PROVA0061` i 101 = `PROVA0101`). Origen: importat de l'antic programa fins al 138; del 139 endavant, l'alta es fa a la plataforma: al web, tret dels menors i del 139, que la fan al club. L'antic programa reaprofitava els números de les baixes: per això del 61 al 100 no segueixen la data d'alta. Tots tenen el consentiment d'imatge a «Sí», tret del 104, 118, 126, 139 i 149.
 
 | Núm. | Nom i cognoms | Correu | Naixement | Adreça | CP i població | Tipus | Alta | Estat a D | Nivell a D | Nota |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -17,7 +17,7 @@ Part de la guia [Dades de demostració](dades-demo-any.md), que n'és l'índex i
 | 68 | Lluïsa Marimon Coll | lluisa.marimon@example.org | 11/04/1972 | Avinguda de Catalunya, 33 | 08027 Barcelona | Ple dret | 12/03/2014 | Actiu | B1E | — |
 | 69 | Salvador Creus Font | salvador.creus@example.org | 23/02/1957 | Carrer de la Pau, 40 | 08014 Barcelona | Simpatitzant | 09/01/2015 | Actiu | — | — |
 | 70 | Jaume Rosselló Pi | jaume.rossello@example.org | 06/06/1975 | Carrer de Mar, 47 | 08911 Badalona | Ple dret | 20/04/2015 | Actiu | B2E | Família Rosselló Trias |
-| 71 | Elisenda Trias Mora | elisenda.trias@example.org | 18/10/1977 | Carrer de Ponent, 54 | 08013 Barcelona | Ple dret | 20/04/2015 | Actiu | B1E | Família Rosselló Trias |
+| 71 | Elisenda Trias Mora | elisenda.trias@example.org | 18/10/1977 | Carrer de Mar, 47 | 08911 Badalona | Ple dret | 20/04/2015 | Actiu | B1E | Família Rosselló Trias |
 | 72 | Carles Viladomat Serra | carles.viladomat@example.org | 29/03/1963 | Carrer del Pi, 61 | 08020 Barcelona | Ple dret | 14/09/2015 | Actiu | B3E | — |
 | 73 | Mireia Fontanals Rius | mireia.fontanals@example.org | 05/08/1983 | Carrer Major, 68 | 08390 Montgat | Ple dret | 27/01/2016 | Actiu | B3E | — |
 | 74 | Esteve Comellas Grau | esteve.comellas@example.org | 17/11/1960 | Passeig del Port, 75 | 08901 L'Hospitalet de Llobregat | Ple dret | 30/05/2016 | Baixa 30/06/2025 | B2E | — |
@@ -100,17 +100,17 @@ Part de la guia [Dades de demostració](dades-demo-any.md), que n'és l'índex i
 | 151 | Adrià Nadal Ros | adria.nadal@example.org | 21/01/1998 | Carrer Nou, 74 | 08911 Badalona | Ple dret | 30/03/2026 | Actiu | — | — |
 | 152 | Paula Izquierdo Mas | paula.izquierdo@example.org | 17/07/1984 | Carrer de la Pau, 36 | 08014 Barcelona | Ple dret | 31/03/2026 | Actiu | B1E | — |
 | 153 | Judit Canals Fàbregas | judit.canals@example.org | 06/11/1991 | Passeig del Port, 7 | 08290 Cerdanyola del Vallès | Ple dret | 01/04/2026 | Actiu | B1E | — |
-| 154 | Lluc Rovira Tort | (del tutor) | 15/10/2014 | Carrer de Ponent, 68 | 08930 Sant Adrià de Besòs | Simpatitzant | 26/03/2026 | Actiu | — | Menor: sense compte |
+| 154 | Lluc Rovira Tort | (del tutor) | 15/10/2014 | Carrer de Ponent, 68 | 08930 Sant Adrià de Besòs | Simpatitzant | 01/04/2026 | Actiu | — | Menor: sense compte |
 | 155 | Lourdes Mestre Gual | lourdes.mestre@example.org | 18/02/1969 | Avinguda de Catalunya, 50 | 08027 Barcelona | Simpatitzant | 14/07/2026 | Actiu | — | — |
 | 156 | Bernat Farran Quer | bernat.farran@example.org | 24/12/1982 | Passeig del Port, 72 | 08005 Barcelona | Ple dret | 08/09/2026 | Actiu | B1E | — |
 | 157 | Lídia Sanmartí Vives | lidia.sanmarti@example.org | 14/02/1993 | Carrer de la Pau, 33 | 08390 Montgat | Ple dret | 14/09/2026 | Actiu | — | — |
 | 158 | Pol Esquerra Vila | pol.esquerra@example.org | 30/06/1981 | Carrer de Mar, 40 | 08901 L'Hospitalet de Llobregat | Ple dret | 17/09/2026 | Actiu | B1E | Família Esquerra Puigdomènech |
-| 159 | Gisela Puigdomènech Roca | gisela.puigdomenech@example.org | 25/03/1983 | Carrer de Ponent, 47 | 08921 Santa Coloma de Gramenet | Ple dret | 17/09/2026 | Actiu | — | Família Esquerra Puigdomènech |
-| 160 | Jan Esquerra Puigdomènech | jan.esquerra@example.org | 12/05/2011 | Carrer del Pi, 54 | 08005 Barcelona | Ple dret | 17/09/2026 | Actiu | — | Menor: compte sí |
+| 159 | Gisela Puigdomènech Roca | gisela.puigdomenech@example.org | 25/03/1983 | Carrer de Mar, 40 | 08901 L'Hospitalet de Llobregat | Ple dret | 17/09/2026 | Actiu | — | Família Esquerra Puigdomènech |
+| 160 | Jan Esquerra Puigdomènech | jan.esquerra@example.org | 12/05/2011 | Carrer de Mar, 40 | 08901 L'Hospitalet de Llobregat | Ple dret | 17/09/2026 | Actiu | — | Menor: compte sí |
 | 161 | Sergi Bonastre Lleó | sergi.bonastre@example.org | 02/12/1997 | Carrer Major, 61 | 08930 Sant Adrià de Besòs | Ple dret | 24/09/2026 | Baixa 30/11/2026 | — | — |
 | 162 | Abril Codina Ferrer | abril.codina@example.org | 08/03/2004 | Passeig del Port, 68 | 08301 Mataró | Ple dret | 30/09/2026 | Actiu | — | — |
-| 163 | Guiu Rosselló Trias | guiu.rossello@example.org | 27/04/2010 | Carrer Nou, 75 | 08290 Cerdanyola del Vallès | Ple dret | 02/10/2026 | Actiu | — | Menor: compte sí |
-| 164 | Ona Rosselló Trias | ona.rossello@example.org | 19/09/2012 | Avinguda de Catalunya, 82 | 08027 Barcelona | Simpatitzant | 02/10/2026 | Actiu | — | Menor: compte sí |
+| 163 | Guiu Rosselló Trias | guiu.rossello@example.org | 27/04/2010 | Carrer de Mar, 47 | 08911 Badalona | Ple dret | 02/10/2026 | Actiu | — | Menor: compte sí |
+| 164 | Ona Rosselló Trias | ona.rossello@example.org | 19/09/2012 | Carrer de Mar, 47 | 08911 Badalona | Simpatitzant | 02/10/2026 | Actiu | — | Menor: compte sí |
 | 165 | Marçal Tubau Riera | marcal.tubau@example.org | 15/08/1987 | Carrer de la Pau, 89 | 08014 Barcelona | Ple dret | 08/10/2026 | Actiu | B2E | — |
 | 166 | Aurora Llopart Sans | aurora.llopart@example.org | 21/01/1966 | Carrer de Mar, 7 | 08911 Badalona | Simpatitzant | 14/10/2026 | Actiu | — | — |
 | 167 | Nil Castanyer Pou | nil.castanyer@example.org | 03/07/2000 | Carrer de Ponent, 14 | 08013 Barcelona | Ple dret | 21/10/2026 | Actiu | — | — |
@@ -121,7 +121,7 @@ Part de la guia [Dades de demostració](dades-demo-any.md), que n'és l'índex i
 | 172 | Gina Vilardell Coma | gina.vilardell@example.org | 16/06/2008 | Avinguda de Catalunya, 49 | 08005 Barcelona | Ple dret | 26/11/2026 | Actiu | — | — |
 | 173 | Martí Fàbrega Vidal | marti.fabrega@example.org | 22/02/1985 | Carrer de la Pau, 56 | 08930 Sant Adrià de Besòs | Ple dret | 10/12/2026 | Actiu | B1E | — |
 
-Tutor dels menors 149 (Nil) i 154 (Lluc), que són germans: Carles Rovira Sants, pare, `carles.rovira@example.org`, +34 600 000 249, passaport `PROVA0249`; les altes són presencials, amb l'autorització comprovada.
+Les altes dels menors són presencials, amb l'autorització del representant comprovada. El 154 té menys de 14 anys: és exempt de quota per edat fins al 31/12/2028 i l'aprova la secretaria després del 153. La 164 ho és fins al 31/12/2026: la seva primera quota venç l'1/01/2027.
 
 ### 4.1 Representants dels menors
 | Menor | Representant | Relació | Correu | Codi |
@@ -130,15 +130,16 @@ Tutor dels menors 149 (Nil) i 154 (Lluc), que són germans: Carles Rovira Sants,
 | 160 | Pol Esquerra Vila | pare | pol.esquerra@example.org | 158 |
 | 163, 164 | Jaume Rosselló Pi | pare | jaume.rossello@example.org | 070 |
 
-Telèfon `+34 600 000` i el codi; passaport `PROVA0` i el codi.
+Telèfon `+34 600 000` i el codi; passaport `PROVA0` i el codi. El Pol i el Jaume també són socis.
 
 ## 5. Quotes i remeses
-Quota de ple dret, 90 €; de simpatitzant, 35 €. La renovació és 12 mesos després del pagament confirmat. Les domiciliacions que cauen en cap de setmana es cobren el dilluns. Les quotes que vencen dins dels 30 dies següents a D les genera l'app sola i queden pendents.
+Els preus són a la taula 5.3. La renovació és 12 mesos després del pagament confirmat, amb el preu del dia que l'app genera la quota, 30 dies abans del venciment: per això les del gener del 2025 encara són amb el preu del 2024. Les domiciliacions que cauen en cap de setmana es cobren el dilluns. Les quotes que vencen dins dels 30 dies següents a D les genera l'app sola i queden pendents.
 
-Mandat: tots els socis amb domiciliació tenen un mandat signat el 05/09/2025 (o el dia de l'alta) amb un IBAN inventat de la funció que ja hi ha a `apps/treasury/demo_data.py`. El 134 té, a més, un mandat revocat anterior. El dels socis de baixa queda revocat el dia de la baixa.
+Mandat: tots els socis amb domiciliació tenen un mandat signat el 05/09/2024 (o quinze dies abans del primer cobrament, si cau abans; el 82, el dia que torna) amb un IBAN inventat de la funció que ja hi ha a `apps/treasury/demo_data.py`. El 134 té, a més, un mandat revocat anterior. El dels socis de baixa queda revocat el dia de la baixa.
 
 | Núm. | Soci | Data | Concepte | Import | Mètode | Estat | Nota |
 |---|---|---|---|---|---|---|---|
+| 61 | Agustí Ferrer Camprodon | 04/10/2023 | Renovació | — | — | Eximida | Anterior al període de demostració |
 | 81 | Queralt Vilaseca Torra | 07/09/2023 | Renovació | 85,00 € | Targeta | Pagada | Anterior al període de demostració |
 | 94 | Raimon Cirera Bonet | 11/09/2023 | Renovació | 85,00 € | Targeta | Pagada | Anterior al període de demostració |
 | 124 | Raquel Moreno Cano | 12/09/2023 | Renovació | 85,00 € | Bizum | Pagada | Anterior al període de demostració |
@@ -182,7 +183,7 @@ Mandat: tots els socis amb domiciliació tenen un mandat signat el 05/09/2025 (o
 | 134 | Neus Barberà Coma | 17/02/2024 | Renovació | 85,00 € | Domiciliació | Pagada | Anterior al període de demostració |
 | 115 | Oriol Planas Rovira | 18/02/2024 | Renovació | 85,00 € | Targeta | Pagada | Anterior al període de demostració |
 | 99 | Hug Serradell Mir | 22/02/2024 | Renovació | 85,00 € | Bizum | Pagada | Anterior al període de demostració |
-| 87 | Meritxell Boada Pich | 02/03/2024 | Renovació | 32,00 € | Targeta | Pagada | Anterior al període de demostració |
+| 87 | Meritxell Boada Pich | 02/03/2024 | Renovació | 85,00 € | Targeta | Pagada | Anterior al període de demostració |
 | 104 | Joan Serra Camps | 07/03/2024 | Renovació | 85,00 € | Domiciliació | Pagada | Anterior al període de demostració |
 | 111 | Laia Prats Sala | 08/03/2024 | Renovació | 85,00 € | Targeta | Pagada | Anterior al període de demostració |
 | 68 | Lluïsa Marimon Coll | 12/03/2024 | Renovació | 85,00 € | Domiciliació | Pagada | Anterior al període de demostració |
@@ -242,14 +243,14 @@ Mandat: tots els socis amb domiciliació tenen un mandat signat el 05/09/2025 (o
 | 113 | Josep Maria Vidal Torrent | 08/12/2024 | Renovació | 32,00 € | Transferència | Pagada | — |
 | 114 | Carme Soler Batlle | 10/12/2024 | Renovació | 32,00 € | Transferència | Pagada | — |
 | 79 | Anna Maria Claramunt Pujades | 12/12/2024 | Renovació | 32,00 € | Domiciliació | Pagada | — |
-| 69 | Salvador Creus Font | 09/01/2025 | Renovació | 35,00 € | Transferència | Pagada | — |
-| 105 | Sergi Mas Oliver | 15/01/2025 | Renovació | 90,00 € | Domiciliació | Pagada | — |
-| 118 | Elena Navarro Ruiz | 16/01/2025 | Renovació | 90,00 € | Domiciliació | Pagada | — |
-| 92 | Lluís Anton Molas Rovira | 18/01/2025 | Renovació | 35,00 € | Transferència | Pagada | — |
-| 85 | Natàlia Estruch Camí | 20/01/2025 | Renovació | 90,00 € | Bizum | Pagada | — |
-| 95 | Ester Fabregat Mora | 23/01/2025 | Renovació | 90,00 € | Targeta | Pagada | — |
-| 89 | Carlota Ribalta Serrat | 24/01/2025 | Renovació | 90,00 € | Targeta | Pagada | — |
-| 73 | Mireia Fontanals Rius | 27/01/2025 | Renovació | 90,00 € | Targeta | Pagada | — |
+| 69 | Salvador Creus Font | 09/01/2025 | Renovació | 32,00 € | Transferència | Pagada | — |
+| 105 | Sergi Mas Oliver | 15/01/2025 | Renovació | 85,00 € | Domiciliació | Pagada | — |
+| 118 | Elena Navarro Ruiz | 16/01/2025 | Renovació | 85,00 € | Domiciliació | Pagada | — |
+| 92 | Lluís Anton Molas Rovira | 18/01/2025 | Renovació | 32,00 € | Transferència | Pagada | — |
+| 85 | Natàlia Estruch Camí | 20/01/2025 | Renovació | 85,00 € | Bizum | Pagada | — |
+| 95 | Ester Fabregat Mora | 23/01/2025 | Renovació | 85,00 € | Targeta | Pagada | — |
+| 89 | Carlota Ribalta Serrat | 24/01/2025 | Renovació | 85,00 € | Targeta | Pagada | — |
+| 73 | Mireia Fontanals Rius | 27/01/2025 | Renovació | 85,00 € | Targeta | Pagada | — |
 | 102 | Ramon Pujol Serra | 03/02/2025 | Renovació | 90,00 € | Domiciliació | Pagada | — |
 | 125 | Gerard Esteve Comas | 05/02/2025 | Renovació | 90,00 € | Targeta | Pagada | — |
 | 137 | Daniel Ortega Pons | 05/02/2025 | Renovació | 90,00 € | Targeta | Pagada | — |
@@ -259,7 +260,7 @@ Mandat: tots els socis amb domiciliació tenen un mandat signat el 05/09/2025 (o
 | 134 | Neus Barberà Coma | 17/02/2025 | Renovació | 90,00 € | Domiciliació | Pagada | — |
 | 115 | Oriol Planas Rovira | 18/02/2025 | Renovació | 90,00 € | Targeta | Pagada | — |
 | 99 | Hug Serradell Mir | 20/02/2025 | Renovació | 90,00 € | Bizum | Pagada | — |
-| 87 | Meritxell Boada Pich | 28/02/2025 | Renovació | 35,00 € | Targeta | Pagada | — |
+| 87 | Meritxell Boada Pich | 28/02/2025 | Renovació | 35,00 € | Targeta | Pagada | Renova com a simpatitzant (6.5) |
 | 104 | Joan Serra Camps | 07/03/2025 | Renovació | 90,00 € | Domiciliació | Pagada | — |
 | 111 | Laia Prats Sala | 08/03/2025 | Renovació | 90,00 € | Targeta | Pagada | — |
 | 68 | Lluïsa Marimon Coll | 12/03/2025 | Renovació | 90,00 € | Domiciliació | Retornada | Codi MS03 (motiu no especificat); es paga després amb targeta |
@@ -311,7 +312,7 @@ Mandat: tots els socis amb domiciliació tenen un mandat signat el 05/09/2025 (o
 | 91 | Txell Camps Oriola | 30/09/2025 | Renovació | 90,00 € | Targeta | Pagada | — |
 | 82 | Joan Ramon Sentís Bosch | 01/10/2025 | Readmissió | 90,00 € | Targeta | Pagada | — |
 | 145 | Martí Dalmau Oller | 01/10/2025 | Alta | 90,00 € | Targeta | Pagada | — |
-| 78 | Tomàs Riudor Sala | 06/10/2025 | Renovació | 90,00 € | Domiciliació | Retornada | Codi AM04; el tresorer el marca impagat el 10/11/2025 |
+| 78 | Tomàs Riudor Sala | 07/10/2025 | Renovació | 90,00 € | Domiciliació | Retornada | Codi AC04 (compte tancat); el tresorer el marca impagat el 10/11/2025 |
 | 121 | Pere Grau Farré | 07/10/2025 | Renovació | 35,00 € | Transferència | Pagada | — |
 | 75 | Glòria Sarrià Puig | 13/10/2025 | Renovació | 35,00 € | Domiciliació | Pagada | — |
 | 84 | Guillem Perarnau Vila | 13/10/2025 | Renovació | 90,00 € | Targeta | Pagada | — |
@@ -332,7 +333,7 @@ Mandat: tots els socis amb domiciliació tenen un mandat signat el 05/09/2025 (o
 | 92 | Lluís Anton Molas Rovira | 16/01/2026 | Renovació | 35,00 € | Manual (efectiu) | Pagada | En efectiu a la seu; compte «Caixa» |
 | 118 | Elena Navarro Ruiz | 16/01/2026 | Renovació | 90,00 € | Domiciliació | Pagada | — |
 | 85 | Natàlia Estruch Camí | 19/01/2026 | Renovació | 90,00 € | Bizum | Pagada | — |
-| 95 | Ester Fabregat Mora | 20/01/2026 | Renovació | 90,00 € | Targeta | Pagada | — |
+| 95 | Ester Fabregat Mora | 20/01/2026 | Renovació, termini 1 de 3 | 32,00 € | Targeta | Pagada | — |
 | 89 | Carlota Ribalta Serrat | 23/01/2026 | Renovació | 90,00 € | Targeta | Pagada | — |
 | 73 | Mireia Fontanals Rius | 26/01/2026 | Renovació | 90,00 € | Targeta | Pagada | — |
 | 137 | Daniel Ortega Pons | 27/01/2026 | Renovació | 90,00 € | Targeta | Pagada | — |
@@ -345,6 +346,7 @@ Mandat: tots els socis amb domiciliació tenen un mandat signat el 05/09/2025 (o
 | 99 | Hug Serradell Mir | 17/02/2026 | Renovació | 90,00 € | Bizum | Pagada | — |
 | 134 | Neus Barberà Coma | 17/02/2026 | Renovació | 90,00 € | Domiciliació | Pagada | — |
 | 87 | Meritxell Boada Pich | 25/02/2026 | Renovació | 35,00 € | Targeta | Pagada | — |
+| 95 | Ester Fabregat Mora | 23/02/2026 | Renovació, termini 2 de 3 | 32,00 € | Targeta | Pagada | — |
 | 122 | Cristina Domènech Haro | 28/02/2026 | Renovació | 90,00 € | Targeta | Pagada | Mateixa quota, pagada amb l'enllaç de l'avís |
 | 111 | Laia Prats Sala | 05/03/2026 | Renovació | 90,00 € | Targeta | Pagada | — |
 | 140 | Aina Comas Reig | 06/03/2026 | Renovació | 90,00 € | Bizum | Pagada | — |
@@ -353,10 +355,10 @@ Mandat: tots els socis amb domiciliació tenen un mandat signat el 05/09/2025 (o
 | 80 | Eloi Masdeu Ribas | 16/03/2026 | Renovació | 90,00 € | Bizum | Pagada | — |
 | 128 | Rosa Carreras Font | 18/03/2026 | Renovació | 35,00 € | Domiciliació | Pagada | — |
 | 64 | Imma Castellví Roure | 23/03/2026 | Renovació | 90,00 € | Domiciliació | Pagada | — |
+| 95 | Ester Fabregat Mora | 23/03/2026 | Renovació, termini 3 de 3 | 32,00 € | Targeta | Pagada | — |
 | 68 | Lluïsa Marimon Coll | 24/03/2026 | Renovació | 90,00 € | Domiciliació | Pagada | — |
 | 131 | Toni Garriga Lluch | 24/03/2026 | Renovació | 90,00 € | Domiciliació | Retornada | Codi AM04; reintent també retornat el 13/04/2026; el tresorer el marca impagat el 08/05/2026 |
 | 149 | Nil Rovira Tort | 26/03/2026 | Alta | 90,00 € | Transferència | Pagada | — |
-| 154 | Lluc Rovira Tort | 26/03/2026 | Alta | 35,00 € | Transferència | Pagada | — |
 | 150 | Mar Vendrell Sust | 27/03/2026 | Alta | 90,00 € | Targeta | Pagada | — |
 | 151 | Adrià Nadal Ros | 30/03/2026 | Alta | 90,00 € | Bizum | Pagada | — |
 | 152 | Paula Izquierdo Mas | 31/03/2026 | Alta | 90,00 € | Targeta | Pagada | — |
@@ -380,7 +382,7 @@ Mandat: tots els socis amb domiciliació tenen un mandat signat el 05/09/2025 (o
 | 138 | Clàudia Vives Marí | 12/06/2026 | Renovació | 90,00 € | Targeta | Pagada | — |
 | 77 | Olga Ventura Nicolau | 22/06/2026 | Renovació | 90,00 € | Targeta | Pendent | No paga; el tresorer el marca impagat el 28/07/2026 |
 | 120 | Sílvia Marquès Pla | 07/07/2026 | Renovació | 90,00 € | Domiciliació | Pagada | — |
-| 86 | Isidre Palau Ginesta | 08/07/2026 | Renovació | 90,00 € | Domiciliació | Retornada | Codi AM04; el tresorer el marca impagat el 01/09/2026 |
+| 86 | Isidre Palau Ginesta | 08/07/2026 | Renovació | 90,00 € | Domiciliació | Retornada | Codi MD01 (sense mandat); el tresorer el marca impagat el 01/09/2026 |
 | 97 | Ignasi Bertran Camps | 10/07/2026 | Renovació | 90,00 € | Domiciliació | Pagada | — |
 | 126 | Irene López Aguilar | 13/07/2026 | Renovació | 90,00 € | Targeta | Pagada | — |
 | 155 | Lourdes Mestre Gual | 14/07/2026 | Alta | 35,00 € | Targeta | Pagada | — |
@@ -418,22 +420,26 @@ Mandat: tots els socis amb domiciliació tenen un mandat signat el 05/09/2025 (o
 | 117 | Xavier Torres Marín | 23/10/2026 | Renovació | 90,00 € | Domiciliació | Pagada | — |
 | 168 | Emília Roqueta Bru | 29/10/2026 | Alta | 35,00 € | Targeta | Pagada | — |
 | 127 | Àlex Molins Tey | 03/11/2026 | Renovació | 90,00 € | Bizum | Pagada | — |
-| 169 | Biel Argemí Soler | 05/11/2026 | Alta | 90,00 € | Targeta | Pagada | En tres terminis |
+| 169 | Biel Argemí Soler | 05/11/2026 | Alta, termini 1 de 3 | 32,00 € | Targeta | Pagada | — |
 | 62 | Maria Rosa Planella Vidal | 10/11/2026 | Renovació | 35,00 € | Transferència | Pagada | — |
 | 146 | Laura Benet Rosell | 10/11/2026 | Renovació | 90,00 € | Targeta | Pagada | — |
 | 170 | Sònia Carbonell Pla | 12/11/2026 | Alta | 90,00 € | Targeta | Pagada | — |
 | 108 | Albert Font Casals | 19/11/2026 | Renovació | 90,00 € | Domiciliació | Pagada | — |
-| 171 | Damià Oliveras Nin | 19/11/2026 | Alta | 90,00 € | Bizum | Pagada | En tres terminis |
+| 171 | Damià Oliveras Nin | 19/11/2026 | Alta, termini 1 de 3 | 32,00 € | Bizum | Pagada | — |
 | 172 | Gina Vilardell Coma | 26/11/2026 | Alta | 90,00 € | Targeta | Pagada | — |
 | 113 | Josep Maria Vidal Torrent | 03/12/2026 | Renovació | 35,00 € | Manual (efectiu) | Pagada | En efectiu a la seu; compte «Caixa» |
+| 169 | Biel Argemí Soler | 04/12/2026 | Alta, termini 2 de 3 | 32,00 € | Targeta | Pagada | — |
 | 114 | Carme Soler Batlle | 07/12/2026 | Renovació | 35,00 € | Transferència | Pagada | — |
 | 173 | Martí Fàbrega Vidal | 10/12/2026 | Alta | 90,00 € | Targeta | Pagada | — |
 | 79 | Anna Maria Claramunt Pujades | 14/12/2026 | Renovació | 35,00 € | Domiciliació | Pagada | — |
+| 171 | Damià Oliveras Nin | 19/12/2026 | Alta, termini 2 de 3 | 32,00 € | Bizum | Pendent | Vençut i sense pagar |
+| 169 | Biel Argemí Soler | 05/01/2027 | Alta, termini 3 de 3 | 32,00 € | Targeta | Pendent | — |
+| 171 | Damià Oliveras Nin | 19/01/2027 | Alta, termini 3 de 3 | 32,00 € | Bizum | Pendent | — |
 
 ### 5.1 Properes renovacions (12 mesos després de l'últim pagament)
 | Venciment | Socis |
 |---|---|
-| 08/01/2027 | 69 |
+| 01/01/2027 | 164 |
 | 15/01/2027 | 105, 147 |
 | 16/01/2027 | 92, 118 |
 | 19/01/2027 | 85 |
@@ -457,7 +463,7 @@ Mandat: tots els socis amb domiciliació tenen un mandat signat el 05/09/2025 (o
 | 18/03/2027 | 128 |
 | 23/03/2027 | 64 |
 | 24/03/2027 | 68 |
-| 26/03/2027 | 149, 154 |
+| 26/03/2027 | 149 |
 | 27/03/2027 | 150 |
 | 30/03/2027 | 151 |
 | 31/03/2027 | 152 |
@@ -498,6 +504,7 @@ Mandat: tots els socis amb domiciliació tenen un mandat signat el 05/09/2025 (o
 | 30/09/2027 | 162 |
 | 01/10/2027 | 82 |
 | 02/10/2027 | 163 |
+| 04/10/2027 | 61 |
 | 08/10/2027 | 165 |
 | 11/10/2027 | 67, 84 |
 | 13/10/2027 | 75 |
@@ -507,18 +514,20 @@ Mandat: tots els socis amb domiciliació tenen un mandat signat el 05/09/2025 (o
 | 23/10/2027 | 117 |
 | 29/10/2027 | 168 |
 | 03/11/2027 | 127 |
-| 05/11/2027 | 169 |
 | 10/11/2027 | 146 |
 | 12/11/2027 | 170 |
-| 19/11/2027 | 108, 171 |
+| 19/11/2027 | 108 |
 | 26/11/2027 | 172 |
 | 03/12/2027 | 113 |
 | 07/12/2027 | 114 |
 | 10/12/2027 | 173 |
 | 14/12/2027 | 79 |
+| 08/01/2028 | 69 |
+
+El 169 i el 171 no hi són: mentre els queden terminis per pagar, l'app no calcula la renovació.
 
 ### 5.2 Remeses de domiciliació
-Una remesa per mes amb les domiciliacions d'aquell mes, generada 5 dies abans de la primera data de cobrament. Totes conciliades.
+El total de cada mes. Una remesa cobra tots els rebuts el mateix dia: n'hi ha una per cada dia de cobrament de la taula 5, preparada 14 dies abans (el mínim de l'avís previ). Totes conciliades.
 
 | Mes | Socis | Rebuts | Total | Retornats |
 |---|---|---|---|---|
@@ -526,7 +535,7 @@ Una remesa per mes amb les domiciliacions d'aquell mes, generada 5 dies abans de
 | 10/2024 | 78, 75, 133, 106, 117 | 5 | 372,00 € | — |
 | 11/2024 | 108 | 1 | 85,00 € | — |
 | 12/2024 | 79 | 1 | 32,00 € | — |
-| 01/2025 | 105, 118 | 2 | 180,00 € | — |
+| 01/2025 | 105, 118 | 2 | 170,00 € | — |
 | 02/2025 | 102, 63, 122, 134 | 4 | 360,00 € | — |
 | 03/2025 | 104, 68, 128, 64, 131 | 5 | 395,00 € | 68 |
 | 04/2025 | 109, 70, 71 | 3 | 270,00 € | — |
@@ -549,15 +558,32 @@ Una remesa per mes amb les domiciliacions d'aquell mes, generada 5 dies abans de
 | 11/2026 | 108 | 1 | 90,00 € | — |
 | 12/2026 | 79 | 1 | 35,00 € | — |
 
+### 5.3 Preus de la quota
+El tresorer desa els nous el 15/11/2024, aprovats per l'assemblea.
+
+| Tipus | Import | En vigor |
+|---|---|---|
+| Ple dret | 85,00 € | 01/09/2024 |
+| Simpatitzant | 32,00 € | 01/09/2024 |
+| Ple dret | 90,00 € | 01/01/2025 |
+| Simpatitzant | 35,00 € | 01/01/2025 |
+
+### 5.4 Quotes eximides
+| Eximida | Soci | Venciment | Motiu |
+|---|---|---|---|
+| 16/09/2024 | 61 Agustí Ferrer Camprodon | 04/10/2024 | Soci d'honor |
+| 15/09/2025 | 61 Agustí Ferrer Camprodon | 04/10/2025 | Soci d'honor |
+| 14/09/2026 | 61 Agustí Ferrer Camprodon | 04/10/2026 | Soci d'honor |
+| 16/12/2026 | 69 Salvador Creus Font | 08/01/2027 | Porta la biblioteca del club tot l'any, per acord de la junta |
+
 ## 6. Canvis, altes i baixes de l'any
 
-### 6.1 Altes aprovades durant l'any
-Sol·licitud per la web 5 dies abans de la data d'alta (o el 01/09/2025 com a mínim), aprovada per la secretaria l'endemà i activa quan es confirma la primera quota: 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156. Presencials: 149 i 154.
+### 6.1 Altes aprovades durant el període
+Del 139 al 173. Demanades 5 dies abans de la data d'alta, aprovades per la secretaria aquell dia (és la data que hi posa l'app, i els números van per ordre d'aprovació) i actives quan es confirma la primera quota.
 
 ### 6.2 Canvis i baixes ja resolts
 | Data | Soci | Què passa |
 |---|---|---|
-| 18/05/2026 | 146 Laura Benet Rosell | Demana el pas de simpatitzant a ple dret (10/05), aprovat i suplement pagat |
 | 31/03/2026 | 121 Pere Grau Farré | Baixa demanada 15 dies abans. Motiu: «Ja no viatjo per bussejar» |
 | 31/08/2026 | 143 Ivan Romero Salas | Baixa demanada 15 dies abans. Motiu: «No continuo amb el busseig» |
 | 30/09/2026 | 133 Ricard Fuentes Vera | Baixa demanada 15 dies abans. Motiu: «Canvi de residència» |
@@ -570,8 +596,10 @@ Sol·licitud per la web 5 dies abans de la data d'alta (o el 01/09/2025 com a m�
 |---|---|---|---|
 | D−2 | Ariadna Solé Miró | Alta de ple dret, web | `ariadna.sole@example.org`, 07/02/1997, Barcelona 08025, +34 600 000 301, `PROVA0301` |
 | D−4 | Gerard Bosch Teixidor | Alta de simpatitzant, web | `gerard.bosch@example.org`, 19/09/1981, Badalona 08912, +34 600 000 302, `PROVA0302` |
+| D−9 | Tània Riera Mompó | Alta de ple dret, web | `tania.riera@example.org`, 11/04/1992, Montgat 08390, +34 600 000 307, `PROVA0307` |
+| D−13 | Bru Castellet Orriols | Alta de ple dret, web | `bru.castellet@example.org`, 28/08/2000, Barcelona 08012, +34 600 000 308, `PROVA0308` |
 | D−1 | Jana Miralles Cot, 13 anys | Alta de simpatitzant, presencial, amb tutora: Olga Cot Rius, mare, `olga.cot@example.org`, +34 600 000 304 | 05/06/2013, Sant Adrià de Besòs 08930, `PROVA0303` |
-| D−6 | Òscar Vilanova Reñé | Alta aprovada, quota sense pagar (soci pendent, número 157) | `oscar.vilanova@example.org`, 23/03/1990, Mataró 08301, +34 600 000 305, `PROVA0305` |
+| D−6 | Òscar Vilanova Reñé | Alta aprovada, quota sense pagar (soci pendent, número 174: l'últim aprovat) | `oscar.vilanova@example.org`, 23/03/1990, Mataró 08301, +34 600 000 305, `PROVA0305` |
 | D−3 | 153 Judit Canals Fàbregas | Canvi de ple dret a simpatitzant a la renovació | — |
 | D−5 | 137 Daniel Ortega Pons | Baixa al final del període pagat. Motiu: «Marxo a viure fora» | — |
 | D−20 | Marc Oller Pi | Alta **rebutjada**. Motiu: «Sol·licitud duplicada» | `marc.oller@example.org`, 01/01/1988, `PROVA0306` |
@@ -593,8 +621,18 @@ Totes demanades 15 dies abans i aprovades l'endemà. Qui torna conserva el núme
 | 31/12/2024 | 82 Joan Ramon Sentís Bosch | Passo una temporada fora | 01/10/2025 |
 | 31/12/2024 | 100 Consol Barnils Tura | Poc temps lliure | 15/04/2025 |
 
+La readmissió és una alta presencial amb el mateix document, i l'aprova la secretaria el mateix dia.
+
+### 6.5 Canvis de tipus resolts
+Un pas a ple dret es fa quan es paga el suplement; un pas a simpatitzant, el dia de la renovació.
+
+| Demanat | Aprovat | Soci | Passa a |
+|---|---|---|---|
+| 20/01/2025 | 22/01/2025 | 87 Meritxell Boada Pich | Simpatitzant |
+| 10/05/2026 | 12/05/2026 | 146 Laura Benet Rosell | Ple dret |
+
 ## 7. No socis
-Persones sense fitxa de soci ni compte, tret de les G01, G08 i G09, que tenen compte de no soci. Telèfon `+34 600 000 2xx` i passaport `PROVA02xx`, amb xx = número de la referència. Correu `nom.cognom@example.org`.
+Persones sense fitxa de soci. Les G01, G08 i G09 tenen compte des del primer dia. Telèfon `+34 600 000 2xx` i passaport `PROVA02xx`, amb xx = número de la referència. Correu `nom.cognom@example.org`.
 
 | Ref. | Nom i cognoms | Correu | Naixement |
 |---|---|---|---|
@@ -624,4 +662,10 @@ Persones sense fitxa de soci ni compte, tret de les G01, G08 i G09, que tenen co
 | G24 | Blanca Serrahima Pou | blanca.serrahima@example.org | 09/08/1993 |
 | G25 | Oleguer Vinyals Gros | oleguer.vinyals@example.org | 16/10/1972 |
 
-G12 és menor: la inscriu la seva mare, Sònia Vives Lara (`sonia.vives@example.org`, +34 600 000 260), presencialment.
+### 7.1 Representants dels no socis menors
+Els inscriuen presencialment.
+
+| Menor | Ref. | Representant | Relació | Correu |
+|---|---|---|---|---|
+| G12 | 260 | Sònia Vives Lara | mare | sonia.vives@example.org |
+| G17 | 261 | Marta Coll Ribera | mare | marta.coll@example.org |
