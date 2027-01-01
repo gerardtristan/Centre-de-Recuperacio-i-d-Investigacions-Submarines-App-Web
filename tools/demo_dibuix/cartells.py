@@ -95,8 +95,9 @@ CLUB = "C.R.I.S. · club de busseig"
 
 
 def words(layer, kicker, title, when, where, y=None, color=PAPER, accent=LLAUTO, size=96, x=66, width=770, bottom=1130, center=False):
-    """El bloc de text: tipus, títol, dia i lloc. Sense `y`, acaba a `bottom`."""
-    lines = wrap(title, "title", size, width)
+    """El bloc de text: tipus, títol («|» parteix la línia), dia i lloc. Sense `y`, acaba a `bottom`."""
+    kicker, title, when, where = (one.replace("'", "’") for one in (kicker, title, when, where))
+    lines = [line for part in title.split("|") for line in wrap(part, "title", size, width)]
     tall = 44 + len(lines) * size * 0.96 + 34 + 52 + 40
     y = bottom - tall if y is None else y
     anchor, at = ("ms", x + width / 2) if center else ("ls", x)
@@ -141,7 +142,7 @@ def helmet(size) -> Layer:
         inner.fill(dome, radial(*copper, cx=0.34, cy=0.24, r=0.85))
         inner.texture("casc", 46, 0.16, 4)
         inner.volume(10, up=0.3, down=0.5)
-    layer.fill(rect(88, 216, 144, 26, 8), metal("#C9953A", 0) if False else linear("#F5E3A0", "#C9953A", "#7A5A1E"))
+    layer.fill(rect(88, 216, 144, 26, 8), linear("#F5E3A0", "#C9953A", "#7A5A1E"))
     for x in range(96, 232, 17):
         layer.line([(x, 220), (x, 238)], 2, "#6B4A16", 0.6)
     layer.fill(rect(140, 4, 40, 22, 5), linear("#F5E3A0", "#9A6E26"))
@@ -213,15 +214,15 @@ def bulbs(layer, x0, y0, x1, y1, sag, n=11, seed=1):
 
 
 def s31():
-    layer = sky("mati", 520, (660, 330), 0.9, "s31", W, H)
-    hills(layer, 524, [(-60, 440), (200, 420), (420, 524)], "#7C8F74", "s31", haze=("#E8B79A", 0.4))
-    sea(layer, 520, "mati", 660, "s31", bottom=800)
+    layer = sky("mati", 590, (700, 480), 0.9, "s31", W, H)
+    hills(layer, 594, [(-60, 510), (200, 490), (420, 594)], "#7C8F74", "s31", haze=("#E8B79A", 0.4))
+    sea(layer, 590, "mati", 700, "s31", bottom=800)
     beach(layer, 760, "s31", "#E6CFA4", 30)
     for x, y, size, tone, n in ((250, 760, 250, "#3E7F92", 1), (690, 770, 270, "#2D8276", 2), (460, 800, 320, "#253745", 3)):
         shade(layer, x, y + size * 0.47, size * 0.42, 16, 0.4, "#5A4A2C")
         layer.put(sack(size, tone, seed=n), x, y)
     veil(layer, 1010, "#024032", 0.96, 50)
-    words(layer, "Neteja · Litoral net", "Neteja de la platja de Sant Adrià", "Diumenge 29 de setembre de 2024 · 9.30 h", "Trobada a la seu, Moll de la Vela 1. Oberta a tothom", y=92, color=ABISME, accent=POSIDONIA, size=98)
+    words(layer, "Neteja · Litoral net", "Neteja de la platja|de Sant Adrià", "Diumenge 29 de setembre de 2024 · 9.30 h", "Trobada a la seu, Moll de la Vela 1. Oberta a tothom", y=54, color=ABISME, accent=ABISME, size=98)
     layer.text(66, 1130, "Guants i sacs, els posem nosaltres", 34, PAPER, "strong")
     return layer
 
@@ -230,7 +231,7 @@ def s33():
     layer = water("clara", (0.5, -0.04), 0.9, "s33", W, H)
     surface(layer, 130, "clara", "s33")
     layer.put(diver(430, "#0E3F4E", 1), 560, 640, angle=-5)
-    bubbles(layer, 372, 620, 12, 200, 10, 2)
+    bubbles(layer, 372, 620, 7, 66, 8, 2)
     sand(layer, 800, "#DAD9B4", "#8BB09C", "s33", 0.55)
     posidonia(layer, -20, 920, 815, 70, "s33", 0.4, 0.25, depth=("#72CCC6", 0.5))
     for row, (y, size, step) in enumerate(((860, 90, 150), (950, 135, 200), (1080, 200, 270))):
@@ -240,7 +241,7 @@ def s33():
                 layer.fill(ellipse(x + 6, y + 4, size * 0.34, size * 0.07), "#3E5B47", 0.45, blur=4)
                 shoot(layer, x, y, size, f"s33{row}{i}", 8)
     veil(layer, 1150, "#0E3F4E", 0.5, 60)
-    words(layer, "Restauració · Acció Posidònia", "Plantada de posidònia", "Diumenge 20 d'octubre de 2024 · 9.00 h", "Palamós. Cal el nivell B1E", y=150, color=ABISME, accent=POSIDONIA, size=128)
+    words(layer, "Restauració · Acció Posidònia", "Plantada|de posidònia", "Diumenge 20 d'octubre de 2024 · 9.00 h", "Palamós. Cal el nivell B1E", y=110, color=ABISME, accent=POSIDONIA, size=128)
     return layer
 
 
@@ -251,7 +252,7 @@ def x06():
     layer.put(gorgonian(820, "#A3182A", 41, "#F07A70"), 430, 440)
     reef_life(layer, line, "x06", 14, (50, 110), kinds=("massa", "esponja", "groga"))
     shoal(layer, "anthias", 12, 700, 260, 150, 110, (40, 64), ("#1B5D7F", 0.1), seed="x06")
-    veil(layer, 850)
+    veil(layer, 810)
     words(layer, "Xerrada", "La gorgònia vermella, un bosc sota l'aigua", "Dijous 24 d'octubre de 2024 · 19.00 h", "Seu del club, Moll de la Vela 1. Entrada lliure", size=88)
     signature(layer)
     return layer
@@ -265,13 +266,13 @@ def s35():
         shade(layer, x, y + 52, 150, 16, 0.4, "#35493A")
         layer.put(piece, x, y, angle=a)
     layer.put(diver(440, "#123A30", 1, rim="#BFE9C4"), 520, 470, angle=-10)
-    bubbles(layer, 330, 470, 14, 260, 12, 3)
+    bubbles(layer, 330, 470, 12, 190, 12, 3)
     layer.put(fish("serra", 190), 190, 600, angle=-5, flip=True)
     layer.fill(rect(-5, 940, W + 10, 270), PAPER)
     layer.fill(rect(-5, 940, W + 10, 10), POSIDONIA)
-    words(layer, "Neteja · Litoral net", "Neteja de fons a la platja del Fòrum", "Dissabte 16 de novembre de 2024 · 9.00 h", "", y=955, color=ABISME, accent=POSIDONIA, size=60, width=800)
-    layer.text(66, 78, "Baixem nets,", 76, PAPER, "title")
-    layer.text(66, 148, "pugem carregats.", 76, PAPER, "title")
+    words(layer, "Neteja · Litoral net", "Neteja de fons a la platja del Fòrum", "Dissabte 16 de novembre de 2024 · 9.00 h", "Trobada a la seu, Moll de la Vela 1. Cal el nivell B1E", y=962, color=ABISME, accent=POSIDONIA, size=60, width=800)
+    layer.text(66, 130, "Baixem nets,", 84, "#0E3A2C", "title")
+    layer.text(66, 210, "pugem carregats.", 84, "#0E3A2C", "title")
     return layer
 
 
@@ -282,13 +283,13 @@ def x07():
     for i in range(36):  # un sol de raigs, com un cartell antic
         a, b = math.radians(i * 10), math.radians(i * 10 + 5)
         layer.fill([(450, 430), (450 + 1300 * math.cos(a), 430 + 1300 * math.sin(a)), (450 + 1300 * math.cos(b), 430 + 1300 * math.sin(b))], "#FFF3CF", 0.25)
-    layer.fill(ellipse(450, 745, 330, 40), "#3A230C", 0.45, blur=22)
+    layer.fill(ellipse(450, 722, 330, 40), "#3A230C", 0.45, blur=22)
     layer.line([(640, 260), (820, 200), (880, 400), (790, 560), (930, 690)], 34, RUBBER, curve=True)
     layer.line([(640, 252), (818, 192), (874, 396)], 7, "#7F9196", 0.7, curve=True)
-    layer.put(helmet(700), 450, 420)
-    layer.fill(rect(-5, 800, W + 10, 410), ABISME)
-    layer.fill(rect(-5, 800, W + 10, 9), LLAUTO)
-    words(layer, "Xerrada", "Els primers bussos de Barcelona", "Dijous 21 de novembre de 2024 · 19.00 h", "Casa del Mar, carrer Albareda 1-13. Entrada lliure", bottom=1140, size=92)
+    layer.put(helmet(690), 450, 396)
+    layer.fill(rect(-5, 762, W + 10, 450), ABISME)
+    layer.fill(rect(-5, 762, W + 10, 9), LLAUTO)
+    words(layer, "Xerrada", "Els primers bussos|de Barcelona", "Dijous 21 de novembre de 2024 · 19.00 h", "Casa del Mar, carrer Albareda 1-13. Entrada lliure", bottom=1140, size=92)
     return layer
 
 
@@ -311,7 +312,7 @@ def t03():
         layer.put(urchin(52) if i % 2 else anemone(60), x, y)
     for _ in range(70):
         layer.dot(rng.uniform(0, W), rng.uniform(0, 860), rng.uniform(1.5, 4), "#FFFFFF", rng.uniform(0.3, 0.8))
-    words(layer, "Trobada", "Dinar de Nadal 2024", "Diumenge 15 de desembre · 14.00 h", "Barcelona. Places limitades: apunta-t'hi", y=850, size=118, center=True, x=65)
+    words(layer, "Trobada", "Dinar de Nadal 2024", "Diumenge 15 de desembre · 14.00 h", "Barcelona. Places limitades: apunta-t'hi", y=880, size=100, center=True, x=40, width=820)
     return layer
 
 
@@ -330,11 +331,11 @@ def s40():
     scene.put(starfish(110, seed=5), 270, 570)
     scene.put(urchin(100), 490, 650)
     scene.put(nudibranch(130), 250, 655)
-    layer.fill(ellipse(460, 790, 372), "#9DB8B8", 0.5, blur=24)
-    with layer.clip(ellipse(450, 770, 372)) as inner:
-        inner.put(scene, 450, 770)
-    layer.line([*ellipse(450, 770, 372), (822, 770)], 14, POSIDONIA, caps=False)
-    words(layer, "Cens de biodiversitat", "Cens ANERIS a Platja d'Aro", "Diumenge 16 de març de 2025 · 8.30 h", "Centre Divers, Platja d'Aro. Cal el nivell B1E", y=60, color=ABISME, accent=POSIDONIA, size=100)
+    layer.fill(ellipse(460, 826, 344), "#9DB8B8", 0.5, blur=24)
+    with layer.clip(ellipse(450, 806, 344, n=200)) as inner:
+        inner.put(scene, 450, 806, size=0.93)
+    layer.line([*ellipse(450, 806, 344, n=200), (794, 806)], 14, POSIDONIA, caps=False)
+    words(layer, "Cens de biodiversitat", "Cens ANERIS|a Platja d'Aro", "Diumenge 16 de març de 2025 · 8.30 h", "Trobada a Platja d'Aro. Cal el nivell B1E", y=44, color=ABISME, accent=POSIDONIA, size=98)
     return layer
 
 
@@ -344,11 +345,11 @@ def s67():
     sea(layer, 640, "tarda", 250, "s67")
     village(layer, 250, 860, 640, "s67", 84)
     layer.fill(rect(230, 636, 680, 12), "#8D7F7A")
-    for x, y, size, flip in ((330, 820, 330, 0), (700, 740, 190, 1)):
+    for x, y, size, flip in ((420, 786, 270, 0), (720, 716, 180, 1)):
         boat = llagut(size, sail=x < 500)
         layer.put(boat, x, y - (size * 0.3 if x < 500 else 0), flip=bool(flip))
-    veil(layer, 960)
-    words(layer, "Immersió", "Setmana Santa a Cadaqués", "Dissabte 19 d'abril de 2025 · 9.30 h", "Diving Center Cadaqués. Cal el nivell B1E", size=104)
+    veil(layer, 870)
+    words(layer, "Immersió", "Setmana Santa|a Cadaqués", "Dissabte 19 d'abril de 2025 · 9.30 h", "Trobada a Cadaqués. Cal el nivell B1E", size=96)
     signature(layer)
     return layer
 
@@ -366,7 +367,7 @@ def x11():
         layer.fill(ellipse(x, y, 30, 20, -6), linear("#E8875A", "#A8402E"))
     reef_life(layer, line, "x11", 12, (50, 100), kinds=("massa", "esponja", "alga"))
     particles(layer, "x11", 130)
-    veil(layer, 850)
+    veil(layer, 750, blur=60)
     words(layer, "Xerrada", "El que les xarxes deixen al fons", "Dijous 22 de maig de 2025 · 19.00 h", "Seu del club, Moll de la Vela 1. Entrada lliure", size=100)
     return layer
 
@@ -384,41 +385,41 @@ def s50():
         rock(layer, ridge(f"s50{x}", pts, 26), "#B79C7C", "#2A4A50", f"s50{x}", crust=CORAL, r=30)
     for color, t in (("#FFFFFF", 9), ("#BFEAF0", 3)):
         layer.line(edge, t, color, 0.95, caps=False)
-    shoal(layer, "salpa", 12, 320, 640, 150, 80, (74, 110), ("#3FB0B2", 0.15), seed="s50")
-    for x, y, size, n in ((470, 720, 200, 1), (520, 900, 230, 2)):
+    shoal(layer, "salpa", 10, 330, 590, 130, 50, (70, 100), ("#3FB0B2", 0.15), seed="s50")
+    for x, y, size, n in ((500, 640, 180, 1), (470, 810, 200, 2)):
         layer.put(gorgonian(size, "#A3182A", 20 + n, "#E4605A"), x, y, angle=40)
-    layer.put(diver(290, "#0E3F4E", 1), 330, 830)
-    bubbles(layer, 204, 810, 12, 250, 9, 3)
+    layer.put(diver(250, "#0E3F4E", 1), 350, 715)
+    bubbles(layer, 240, 700, 9, 130, 8, 3)
     layer.put(dive_boat(210), 250, 378)
-    veil(layer, 960, "#0A2C36", 0.92, 70)
-    words(layer, "Cens de biodiversitat · MINKA", "Cens a les Illes Formigues", "Dissabte 28 de juny de 2025 · 8.15 h", "Trobada a Palamós. Cal el nivell B1E", size=100)
+    veil(layer, 760, "#0A2C36", 0.93, 60)
+    words(layer, "Cens de biodiversitat", "Cens a les|Illes Formigues", "Dissabte 28 de juny de 2025 · 8.15 h", "Trobada a Palamós. Cal el nivell B1E", size=100)
     return layer
 
 
 def t04():
     """Sopar a la fresca, sota les bombetes."""
-    layer = sky("nit", 560, (640, 190), 0.5, "t04", W, H)
-    hills(layer, 564, [(-60, 500), (180, 470), (380, 564)], "#22323C", "t04")
-    sea(layer, 560, "nit", 640, "t04", bottom=820)
+    layer = sky("nit", 520, (640, 190), 0.5, "t04", W, H)
+    hills(layer, 524, [(-60, 460), (180, 430), (380, 524)], "#22323C", "t04")
+    sea(layer, 520, "nit", 640, "t04", bottom=760)
     boat = llagut(230)
-    reflection(layer, boat, 250, 690, a=0.2)
-    layer.put(boat, 250, 590)
+    reflection(layer, boat, 250, 640, a=0.2)
+    layer.put(boat, 250, 540)
     bulbs(layer, -20, 90, 920, 150, 190, 12)
     bulbs(layer, -20, 300, 920, 250, 130, 11)
-    planks(layer, 760, x1=W, tone="#8F6E4C", seed="t04", bottom=H)
-    for x, y, r in ((230, 850, 100), (670, 850, 100)):
+    planks(layer, 690, x1=W, tone="#8F6E4C", seed="t04", bottom=H)
+    for x, y, r in ((220, 790, 110), (680, 790, 110)):
         layer.fill(ellipse(x + 6, y + 10, r, r * 0.42), "#06121A", 0.4, blur=9)
         layer.fill(ellipse(x, y, r, r * 0.4), linear("#DDE3E0", "#FFFFFF"))
         layer.fill(ellipse(x, y + 2, r * 0.66, r * 0.25), linear("#C5CDCA", "#F4F5F2"))
     for x, tone in ((400, "#D9482E"), (500, "#F5D262")):
-        layer.line([(x, 826), (x, 872)], 6, "#DCEBEA", 0.9)
-        layer.fill(ellipse(x, 876, 34, 9), "#DCEBEA", 0.8)
-        bowl = smooth([(x - 40, 690), (x + 40, 690), (x + 36, 780), (x, 830), (x - 36, 780)], n=6)
+        layer.line([(x, 750), (x, 796)], 6, "#DCEBEA", 0.9)
+        layer.fill(ellipse(x, 800, 34, 9), "#DCEBEA", 0.8)
+        bowl = smooth([(x - 40, 614), (x + 40, 614), (x + 36, 704), (x, 754), (x - 36, 704)], n=6)
         layer.fill(bowl, "#DCEBEA", 0.35)
-        layer.fill(smooth([(x - 37, 746), (x + 37, 746), (x + 34, 784), (x, 824), (x - 34, 784)], n=6), tone, 0.85)
-        layer.line([(x - 26, 706), (x - 24, 772)], 6, "#FFFFFF", 0.7, blur=1)
-    veil(layer, 990, "#0B0F16", 0.9, 60)
-    words(layer, "Trobada", "Sopar d'estiu 2025", "Dissabte 5 de juliol · 21.00 h", "Barcelona. Places limitades: apunta-t'hi", size=122, center=True, x=65)
+        layer.fill(smooth([(x - 37, 670), (x + 37, 670), (x + 34, 708), (x, 748), (x - 34, 708)], n=6), tone, 0.85)
+        layer.line([(x - 26, 630), (x - 24, 696)], 6, "#FFFFFF", 0.7, blur=1)
+    veil(layer, 890, "#0B0F16", 0.94, 40)
+    words(layer, "Trobada", "Sopar d'estiu 2025", "Dissabte 5 de juliol · 21.00 h", "Barcelona. Places limitades: apunta-t'hi", size=100, center=True, x=40, width=820)
     return layer
 
 
@@ -428,7 +429,7 @@ def s55():
     rock(layer, wall, "#7C6A5E", "#14222C", "s55", crust=CORAL, r=34)
     for x, y, size, n, a in ((210, 190, 260, 1, 34), (310, 400, 290, 2, 46), (330, 620, 280, 3, 50), (110, 480, 220, 4, 20), (120, 730, 230, 5, 24)):
         layer.put(gorgonian(size, ("#A3182A", "#CFCDBF")[n % 3 == 0], 130 + n, ("#F07A70", "#FFFFFF")[n % 3 == 0]), x, y, angle=a)
-    tape = [(470 + 14 * math.sin(y / 120), y) for y in range(-10, 1000, 24)]
+    tape = [(470 + 14 * math.sin(y / 120), y) for y in range(-10, 800, 24)]
     layer.line(tape, 17, LLAUTO, caps=False)
     for i, (x, y) in enumerate(tape[1:]):
         layer.line([(x - 8, y), (x + (8 if i % 5 == 0 else 0), y)], 3, "#2B2410")
@@ -436,10 +437,10 @@ def s55():
             layer.text(x + 18, y + 9, f"{i // 5 * 5} m", 23, PAPER, "strong", a=0.85)
     layer.put(diver(330, "#0A2434", 1), 710, 430, angle=-14)
     bubbles(layer, 568, 410, 14, 260, 10, 2)
-    layer.put(diver(220, "#123F55", 0), 730, 700, haze=("#1B5D7F", 0.35))
+    layer.put(diver(220, "#0C2C40", 0), 720, 690)
     particles(layer, "s55", 120)
-    veil(layer, 890)
-    words(layer, "Seguiment científic", "Seguiment SEBIOSUB a les Illes Formigues", "Diumenge 5 d'octubre de 2025 · 8.15 h", "Trobada a Palamós. 7 places", size=86)
+    veil(layer, 800, blur=60)
+    words(layer, "Seguiment científic", "Seguiment SEBIOSUB|a les Illes Formigues", "Diumenge 5 d'octubre de 2025 · 8.15 h", "Trobada a Palamós. 7 places", size=86)
     return layer
 
 
@@ -456,36 +457,40 @@ def x12():
         layer.put(piece, x, y)
         layer.fill(rect(x - 52, 774, 104, 40, 5), PAPER)
         layer.text(x, 805, label, 31, ABISME, "title", "ms")
-    words(layer, "Xerrada", "La història dels vestits de bus", "Dijous 23 d'octubre de 2025 · 19.00 h", "Casa del Mar, carrer Albareda 1-13. Entrada lliure", size=96, bottom=1150)
+    words(layer, "Xerrada", "La història|dels vestits de bus", "Dijous 23 d'octubre de 2025 · 19.00 h", "Casa del Mar, carrer Albareda 1-13. Entrada lliure", size=84, bottom=1156)
     layer.text(834, 60, CLUB, 23, CASC, "strong", "rs")
     return layer
 
 
 def x01():
-    """La proa d'un derelicte, vista de cara."""
-    layer = water("fonda", (0.5, -0.1), 0.5, "x01", W, H)
-    sand(layer, 850, "#4A7480", "#16323E", "x01", 0.05)
-    left = smooth([(450, 190), (330, 250), (240, 380), (220, 560), (270, 740), (370, 850), (450, 880)], False, 10)
-    right = [(900 - x, y) for x, y in left][::-1]
-    _steel(layer, [*left, *right], "x01")
-    layer.fill([*[(x, y) for x, y in left], (450, 880), (450, 190)], "#06121A", 0.34, blur=3)
-    layer.line([(450, 186), (450, 880)], 15, "#8A6A52")
-    layer.line([(446, 186), (446, 880)], 4, "#D9A98A", 0.6)
-    for side in (-1, 1):
-        layer.fill(ellipse(450 + side * 88, 420, 24, 30), "#0A1A24")
-        layer.line([*ellipse(450 + side * 88, 420, 26, 32), (450 + side * 88 + 26, 420)], 6, "#8A6A52", caps=False)
-        layer.line([(450, 190), (450 + side * 130, 234), (450 + side * 216, 350)], 7, "#5E6D6C", curve=True)
-    for i in range(7):  # una cadena
-        layer.line([*ellipse(362, 470 + i * 44, 10, 20), (372, 470 + i * 44)], 7, "#8A5A42", caps=False)
-    for x, y, size, n, a in ((300, 300, 180, 1, -50), (600, 280, 210, 2, 42), (250, 620, 190, 3, -60), (640, 660, 200, 4, 60)):
+    """La proa d'un derelicte s'alça des del fons."""
+    layer = water("fonda", (0.25, -0.08), 0.6, "x01", W, H)
+    sand(layer, 800, "#4A7480", "#16323E", "x01", 0.05)
+    stem = smooth([(150, 150), (190, 330), (270, 540), (400, 760), (520, 880)], False, 10)
+    deck = smooth([(960, 400), (640, 318), (380, 226), (150, 150)], False, 10)
+    _steel(layer, [*stem, (960, 900), *deck], "x01")
+    layer.fill([(560, 360), (960, 420), (960, 900), (700, 900)], linear("#1B5D7F", "#0E3853"), 0.35, blur=70)
+    for i in range(5):
+        x, y = 330 + i * 124, 356 + i * 36
+        layer.dot(x, y, 21, "#8A6A52")
+        layer.dot(x, y, 15, "#0A1A24")
+    layer.line([(x, y - 62) for x, y in deck], 6, "#5E6D6C", caps=False)
+    for x, y in deck[::4]:
+        layer.line([(x, y), (x, y - 62)], 6, "#5E6D6C")
+    for i in range(9):  # la cadena de l'àncora
+        x, y = 262 - i * 3, 330 + i * 46
+        layer.line([*ellipse(x, y, 11, 21), (x + 11, y)], 8, "#8A5A42", caps=False)
+    line = [(x, y) for x, y in deck if x < 900][::-1]
+    reef_life(layer, line, "x01", 15, (70, 150), kinds=("blanca", "gorgonia", "esponja", "groga"))
+    for x, y, size, n, a in ((400, 640, 230, 1, 58), (560, 720, 190, 2, 30)):
         layer.put(gorgonian(size, ("#A3182A", "#CFCDBF")[n % 2], 150 + n, ("#F07A70", "#FFFFFF")[n % 2]), x, y, angle=a)
-    layer.put(diver(250, "#0A2434", 1, True), 740, 440, angle=-8)
-    torch_beam(layer, 634, 460, 170, 240, 14, strength=0.6)
-    bubbles(layer, 630, 424, 13, 230, 9, 2)
-    shoal(layer, "castanyola", 34, 190, 170, 160, 90, (22, 38), ("#1B5D7F", 0.4), seed="x01")
+    layer.put(diver(300, "#0A2434", 1, True), 150, 640, flip=True, angle=12)
+    torch_beam(layer, 272, 650, 10, 300, 14, strength=0.6)
+    bubbles(layer, 262, 600, 12, 250, 10, 2)
+    shoal(layer, "castanyola", 30, 640, 130, 210, 80, (24, 42), ("#1B5D7F", 0.35), seed="x01")
     particles(layer, "x01", 120)
-    veil(layer, 880)
-    words(layer, "Xerrada", "Els derelictes de la Costa Brava", "Dijous 27 de novembre de 2025 · 19.00 h", "Seu del club, Moll de la Vela 1. Entrada lliure", size=98)
+    veil(layer, 850)
+    words(layer, "Xerrada", "Els derelictes|de la Costa Brava", "Dijous 27 de novembre de 2025 · 19.00 h", "Seu del club, Moll de la Vela 1. Entrada lliure", size=98)
     return layer
 
 
@@ -496,18 +501,18 @@ def j03():
     caustics(layer, 120, 0.5, "j03", "#FFFFFF")
     light_rays(layer, 450, -220, "#FFFFFF", 0.5, "j03", 46)
     surface(layer, 120, "turquesa", "j03")
-    for i in range(6):  # una espiral d'anelles que porta a dalt
-        x, y = 450 + 150 * math.sin(i * 1.05), 890 - i * 92
+    for i in range(5):  # una espiral d'anelles que porta a dalt
+        x, y = 450 + 150 * math.sin(i * 1.05), 690 - i * 84
         tone, r = ("#F5C43A", "#D9482E", "#2D8276")[i % 3], 104 - i * 12
         layer.line(ellipse(x, y, r, r * 0.36, start=180, end=360), 15 - i * 1.4, dark(tone, 0.3), caps=False)
         layer.line(ellipse(x, y, r, r * 0.36, start=0, end=180), 15 - i * 1.4, tone, caps=False)
-    layer.put(diver(340, "#123A4C", 1, rim="#CFF3F5"), 250, 600, angle=14, flip=True)
+    layer.put(diver(340, "#123A4C", 1, rim="#CFF3F5"), 230, 540, angle=14, flip=True)
     layer.put(diver(290, "#123A4C", 2, rim="#CFF3F5"), 700, 480, angle=-12)
-    bubbles(layer, 404, 570, 13, 220, 11, 1)
+    bubbles(layer, 384, 510, 13, 200, 11, 1)
     bubbles(layer, 570, 450, 11, 180, 9, 2)
-    layer.fill(rect(-5, 850, W + 10, 360), ABISME)
-    layer.fill(rect(-5, 850, W + 10, 10), "#F5C43A")
-    words(layer, "Entrada lliure", "Jornada de portes obertes", "Dissabte 5 d'octubre de 2024 · 10.30 h", "Piscina de Sant Adrià. Porta el banyador", size=92, bottom=1150)
+    layer.fill(rect(-5, 768, W + 10, 440), ABISME)
+    layer.fill(rect(-5, 768, W + 10, 10), "#F5C43A")
+    words(layer, "Entrada lliure", "Jornada de|portes obertes", "Dissabte 5 d'octubre de 2024 · 10.30 h", "Piscina de Sant Adrià. Porta el banyador", size=92, bottom=1150)
     return layer
 
 
@@ -553,22 +558,22 @@ def f25():
     layer.put(starfish(120, seed=8), 742, 612)
     layer.fill(rect(-5, 800, W + 10, 410), PAPER)
     layer.fill(rect(-5, 800, W + 10, 9), GRANA)
-    words(layer, "Trobada", "Sopar de primavera", "Divendres, 21.00 h", "Barcelona. Hi ha 60 places", color=ABISME, accent=GRANA, size=128, y=840, center=True, x=65)
+    words(layer, "Trobada", "Sopar de primavera", "Divendres, 21.00 h", "Barcelona. Hi ha 60 places", color=ABISME, accent=GRANA, size=104, y=856, center=True, x=40, width=820)
     return layer
 
 
 def f11():
     layer = water("nit", None, 0, "f11", W, H)
     far_rock(layer, "nit", "f110", [(-60, 560), (240, 620), (600, 560), (960, 460)], 0.5)
-    line = near_rock(layer, "f111", [(-60, 720), (300, 790), (620, 800), (960, 700)], "#6B5468", "#0A0F16", CORAL)
-    layer.put(octopus(420, "#C2512F", 11), 430, 650)
+    line = near_rock(layer, "f111", [(-60, 640), (300, 710), (620, 720), (960, 620)], "#6B5468", "#0A0F16", CORAL)
+    layer.put(octopus(420, "#C2512F", 11), 430, 560)
     reef_life(layer, line, "f11", 16, (60, 130), kinds=("massa", "esponja", "groga", "gorgonia"))
     layer.put(diver(400, "#0A1C28", 1, True, rim="#8FD0DE"), 620, 260, angle=-12)
-    torch_beam(layer, 456, 306, 103, 520, 17, strength=0.85)
+    torch_beam(layer, 456, 306, 103, 430, 17, strength=0.85)
     bubbles(layer, 462, 232, 14, 220, 11, 3)
     particles(layer, "f11", 220)
-    veil(layer, 860, "#04080C", 0.95)
-    words(layer, "Especialitat", "Busseig nocturn", "Divendres, 20.00 h", "Teoria i immersió. Cal el nivell B1E", size=136)
+    veil(layer, 800, "#04080C", 0.95)
+    words(layer, "Especialitat", "Busseig nocturn", "Divendres, 20.00 h", "Teoria i immersió. Cal el nivell B1E", size=124)
     signature(layer)
     return layer
 
@@ -587,10 +592,10 @@ POSTERS = {
 
 CARD_W, CARD_H = 1012, 638
 HOLDERS = {
-    "farran": ("Bernat Farran Quer", "Bussejador d'aigües obertes", "2024", "MOSTRA-0156", ("#1F5C7A", "#0E3853")),
-    "carbonell": ("Sònia Carbonell Pla", "Bussejadora d'aigües obertes", "2023", "MOSTRA-0170", ("#2D8276", "#024032")),
-    "pons": ("Eduard Pons Abella", "Bussejador avançat", "2024", "MOSTRA-0147", ("#8E3B30", "#4F1A15")),
-    "jimenez": ("Sara Jiménez Costa", "Bussejadora d'aigües obertes", "2024", "MOSTRA-0148", ("#7C5A2C", "#3A2A12")),
+    "farran": ("Bernat Farran Quer", "Busseig en aigües obertes", "2024", "MOSTRA-0156", ("#1F5C7A", "#0E3853")),
+    "carbonell": ("Sònia Carbonell Pla", "Busseig en aigües obertes", "2023", "MOSTRA-0170", ("#2D8276", "#024032")),
+    "pons": ("Eduard Pons Abella", "Busseig avançat", "2024", "MOSTRA-0147", ("#8E3B30", "#4F1A15")),
+    "jimenez": ("Sara Jiménez Costa", "Busseig en aigües obertes", "2024", "MOSTRA-0148", ("#7C5A2C", "#3A2A12")),
 }
 
 
@@ -646,9 +651,9 @@ def card_back(key):
     card.fill(rect(60, 196, 560, 78, 5), PAPER)
     for i in range(7):
         card.line([(64, 204 + i * 11), (616, 204 + i * 11)], 2, "#C5CDCA")
-    card.text(78, 250, name, 34, "#1F4F8A", "text")
     _stamp(card)
-    for i, line in enumerate(("Centre: centre de prova", "Instrucció: instructor de prova", "Targeta feta per a la demostració de la plataforma.", "Cap agència no l'ha emesa i no serveix per bussejar.")):
+    card.text(78, 250, name, 34, "#1F4F8A", "text")
+    for i, line in enumerate(("Centre: centre de prova", "Instrucció: instructor de prova", "Targeta feta per a la demostració de la plataforma.", "Cap agència no l’ha emesa i no serveix per bussejar.")):
         card.text(60, 340 + i * 42, line, 27, PAPER, "strong" if i > 1 else "text")
     card.text(60, 582, number, 30, LLAUTO, "mono")
     for i in range(44):  # un codi de barres que no diu res
@@ -662,4 +667,3 @@ CARDS = {
     for key in HOLDERS
     for side, draw in (("davant", card_front), ("darrere", card_back))
 }
-
