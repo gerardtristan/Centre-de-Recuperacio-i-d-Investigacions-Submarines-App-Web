@@ -48,6 +48,7 @@ from apps.activities import demo_year as activities_year
 from apps.activities import demo_year_outings as outings_year
 from apps.activities import guests
 from apps.core import audit, charges, consents, demo_year
+from apps.core import demo_year_admin as admin_year
 from apps.core.crypto import encrypt
 from apps.core.models import Charge, Consent, LegalText, Payment, Person, Role
 from apps.core.roles import assign_role, grant_initial_administrator
@@ -94,7 +95,7 @@ YEAR_PLANS: list = [
     equipment_year.plan, activities_year.plan, outings_year.plan,
     margins_year.plan, expenses_year.plan, grants_year.plan,
     bank_year.plan,
-    website_year.plan,
+    website_year.plan, admin_year.plan,
 ]  # fmt: skip
 CLUBER_FILE = Path(tempfile.gettempdir()) / "cris-cluber-inventat.csv"
 ALLOWED_SETTINGS = {"config.settings.dev", "config.settings.test"}
