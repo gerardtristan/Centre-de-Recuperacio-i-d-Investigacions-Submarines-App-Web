@@ -146,6 +146,25 @@ def test_move_several_photos_and_undo_it(page, live_server, admin, shot):
     assert folder.photos.count() == 0
 
 
+def test_shift_and_space_when_the_click_does_not_carry_the_key(page, live_server, admin):
+    """MAN-90: a Firefox, el clic que fa l'espai no diu que Maj és premuda. Es refà aquí el que
+    envia Firefox, perquè també es provi amb Chromium."""
+    three_photos(admin)
+    opened(page, live_server)
+    status = page.locator("[data-triades]")
+    press = """(box, shift) => {
+      box.dispatchEvent(new KeyboardEvent("keydown", {key: " ", shiftKey: shift, bubbles: true}));
+      box.click();
+    }"""
+    box_of(page, "Una gorgònia").evaluate(press, False)
+    box_of(page, "Una barca").evaluate(press, True)
+    expect(status).to_have_text("3 fotos triades")
+    page.get_by_role("button", name="Desmarca").click()
+    box_of(page, "Una gorgònia").evaluate(press, False)  # la tecla no es recorda per al següent
+    box_of(page, "Una barca").click()
+    expect(status).to_have_text("2 fotos triades")
+
+
 def test_the_photo_of_an_activity_on_its_public_page(page, live_server, admin, shot):
     Setting.objects.filter(key=render.IMAGES).update(initial_value=True)
     outing = an_outing(make_admin("cursos.fotos", "courses_manager"), title="Sortida inventada")
