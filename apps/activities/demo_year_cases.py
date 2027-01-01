@@ -8,6 +8,8 @@ import unicodedata
 from collections import defaultdict
 from functools import partial
 
+from django.utils import timezone
+
 from apps.accounts.models import Account
 from apps.core import club_calendar, demo_year
 from apps.core.models import ClubDay
@@ -295,7 +297,7 @@ def cancel_own(year, row):
 
 def request_leave(year, row):
     enrolment = _of(year, row)
-    if enrolment.activity.ends_on < year.today:
+    if enrolment.activity.ends_on < timezone.localdate():
         return  # la càrrega es fa quan el curs en marxa ja ha acabat
     member_cancellation.request_leave(enrolment, by=_account(year, row), reason=row["Detall"])
 
