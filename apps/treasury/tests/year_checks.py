@@ -6,8 +6,8 @@ from collections import Counter
 from apps.core import demo_year
 from apps.core.imports import statement_lines
 from apps.core.models import Department, Payment
-from apps.treasury import demo_year_bank as bank_year
 from apps.expenses.models import Expense
+from apps.treasury import demo_year_bank as bank_year
 from apps.treasury.balances import balance, balances
 from apps.treasury.models import (
     CashCount,

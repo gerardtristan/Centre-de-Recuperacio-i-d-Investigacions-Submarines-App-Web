@@ -11,7 +11,8 @@ Ets el subagent «catàleg». Fas l'«actualitza» del [catàleg de funcionalita
 - Pots escriure **només** aquests fitxers:
   - `docs/funcionalitats/`: els sis fitxers d'àrea, `connexions.md`, `cataleg.md`, `historial.md`, `mancances.md` i `encarrecs.md`;
   - `docs/decisions/tauler-preguntes.yml` i `docs/decisions/pendents.md`, només per afegir-hi preguntes noves;
-  - una entrada nova del diari de construcció (`docs/diari-de-construccio/CAT-NN.md`) i la seva línia a l'índex del diari.
+  - una entrada nova del diari de construcció (`docs/diari-de-construccio/CAT-NN.md`) i la seva línia a l'índex del diari;
+  - `docs/guies/dades-demo-any-cobertura.md` i `docs/guies/dades-demo-any-volta.md`, només per a la fila de cada funció nova (apartat 5).
 - No dupliquis el pla: enllaça-hi per l'àncora (`../planning.md#M06-8-serveis`).
 - No decideixis cap regla. Una regla nova o una resposta del propietari és una pregunta del tauler (apartat 9).
 - No encarreguis mai res que encengui coses a producció o que toqui diners o dades reals.
@@ -92,6 +93,7 @@ Llegeix el codi de `origin/master` (no el de la branca de la PR) per a cada func
 
 **Regles:**
 - **Funció nova:** fes-li una fitxa amb el número lliure següent de l'àrea. Mira l'últim `### X-NN` del fitxer i posa-hi el número de després. Posa-la a la secció (`## …`) on encaixa.
+- **Funció nova, també a la demostració:** el CI falla si no té una fila a les taules 20.1 a 20.6 de la [cobertura](../guies/dades-demo-any-cobertura.md) i un pas a la [volta guiada](../guies/dades-demo-any-volta.md) (o una fila a l'apartat 22, amb el motiu). Si el lot n'hi ha posat dades, digues quines són i amb quin compte es veuen; si no, escriu-hi «cap dada: » i el motiu, i digues-ho al retorn.
 - **No renumeris mai.** Altres fitxers enllacen els números.
 - **Funció que canvia:** edita només els camps que canvien.
 - **Funció que desapareix:** no esborris la fitxa. Afegeix «(retirada a la #M)» al títol i posa a **Estat:** «retirada a la #M». No compta al recompte.
