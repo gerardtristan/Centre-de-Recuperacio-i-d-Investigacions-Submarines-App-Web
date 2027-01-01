@@ -636,8 +636,8 @@ Un cas de cada estat que pot tenir un pagament. «Carnet físic»: el soci el de
 | Preparada | Cobrament | Queda | Motiu |
 |---|---|---|---|
 | 16/09/2026 | 02/10/2026 | Anul·lada | Data de cobrament equivocada |
-| D−1 | 15/01/2027 | Enviada al banc | — |
-| D−1 | 18/01/2027 | Avisada | — |
+| D−8 | 15/01/2027 | Enviada al banc | — |
+| D−3 | 18/01/2027 | Avisada | — |
 | D | 20/01/2027 | Esborrany | La 95 s'ha quedat sense correu i no se l'ha pogut avisar |
 
 ## 6. Canvis, altes i baixes
@@ -752,7 +752,7 @@ El que la secretaria, el tresorer o la mateixa persona han fet aquests mesos, un
 | D−2 | 125 Gerard Esteve Comas | Carnet físic demanat | — |
 | D−1 | 139 Enric Solà Matas | Invitació enviada | — |
 | D−1 | G15 Mariona Colomines Vall | Invitació enviada | — |
-| D−1 | 95 Ester Fabregat Mora | Correu esborrat | Els correus li tornen |
+| D | 95 Ester Fabregat Mora | Correu esborrat | Els correus li tornen |
 | D−1 | 262 Blai Montserrat Oriach | Crea el compte al web | `blai.montserrat@example.org`; encara no ha confirmat el correu |
 
 ## 7. No socis

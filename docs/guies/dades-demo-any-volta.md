@@ -152,7 +152,7 @@ Entra a `/gestio/entrar/` amb **`secretaria-demo`**. Uns 15 minuts.
 | 7 | Persones → Llistat de socis (`/gestio/socis/`) | **114 socis**. Filtra per «Impagat» i en surten cinc. «Exporta» baixa la llista en un full de càlcul | A-47, A-48 |
 | 8 | La fitxa de l'Oriol Planas (115) | Tot el que el club en sap, per apartats que s'obren: quotes, carnet, llicència, activitats i historial | A-49 |
 | 9 | La fitxa de l'Òscar Vilanova (174) | «Com va»: l'alta demanada, aprovada i pendent de la quota. Quan la pagui passarà sol a actiu i tindrà carnet | A-96, A-77 |
-| 10 | La fitxa de l'Ester Fabregat (95) → «Edita» | No té correu des de fa un dia: els que li enviava el club tornaven | A-50 |
+| 10 | La fitxa de l'Ester Fabregat (95) → «Edita» | No té correu des d'avui: els que li enviava el club tornaven | A-50 |
 | 11 | La fitxa d'en Martí Dalmau (145) → Historial | La data d'alta, corregida del 28/09/2025 al **20/09/2025**, amb el motiu | A-51 |
 | 12 | Les fitxes de l'Enric Solà (139) i d'en Josep Maria Vidal (113) | Encara no han creat el compte. A l'Enric la invitació li val; la d'en Josep Maria ha caducat i es pot tornar a enviar | A-52 |
 | 13 | La fitxa d'en Víctor Sánchez (129) | El doble factor, restablert el 13/04/2026 perquè va canviar de mòbil | A-53 |
