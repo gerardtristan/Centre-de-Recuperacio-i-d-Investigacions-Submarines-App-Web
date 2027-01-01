@@ -5,7 +5,7 @@
   "use strict";
   var reduit = matchMedia("(prefers-reduced-motion: reduce)");
   var estret = matchMedia("(max-width: 599px), (pointer: coarse)");
-  var mode = false, ultima = "", gest = null, engolit = false;
+  var mode = false, ultima = "", gest = null, engolit = false, majEspai = false;
 
   function app() { return document.querySelector("[data-biblioteca]"); }
   function caselles() {
@@ -46,6 +46,8 @@
   }
 
   document.addEventListener("click", function (e) {
+    var maj = e.shiftKey || (majEspai && !e.detail); // MAN-90: només per a un clic fet amb el teclat
+    majEspai = false;
     var a = app();
     if (!a || !a.contains(e.target)) return;
     if (engolit) { e.preventDefault(); return; }
@@ -55,10 +57,10 @@
     var box = casella(foto);
     if (!box) return;
     if (e.target === box) {
-      if (e.shiftKey && ultima) rang(box, box.checked);
+      if (maj && ultima) rang(box, box.checked);
     } else if (e.target.closest(".fototeca-imatge")) {
       // La imatge: amb res triat, obre la fitxa; amb alguna de triada, la tria o la treu.
-      if (e.shiftKey && ultima) rang(box, true);
+      if (maj && ultima) rang(box, true);
       else if (mode || triades().length || e.ctrlKey || e.metaKey) box.checked = !box.checked;
       else {
         var fitxa = foto.querySelector("a");
@@ -189,6 +191,8 @@
   document.addEventListener("pointercancel", acaba);
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && gest) acaba(e);
+    // MAN-90: a Firefox, el clic que fa l'espai en una casella no diu que Maj és premuda.
+    if (e.key === " ") majEspai = e.shiftKey && e.target.name === "photos";
   });
 
   estret.addEventListener("change", pinta);

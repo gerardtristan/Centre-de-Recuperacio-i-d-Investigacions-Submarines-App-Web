@@ -14,6 +14,7 @@ from django.apps import apps
 from apps.accounts.totp import DEMO_TOTP_SECRET
 from apps.core import demo_coverage, demo_year
 from apps.core.management.commands.seed_demo_data import PASSWORD, YEAR_PLANS
+from apps.members.tests.test_mode_consulta_enc132 import screens_that_lie
 
 TODAY = datetime.date(2026, 12, 22)  # l'últim dia amb fets datats a la guia
 APPS = Path(__file__).parents[2]
@@ -53,7 +54,7 @@ def checks():
 
 
 @pytest.mark.django_db
-def test_el_club_sencer_es_el_del_document():
+def test_el_club_sencer_es_el_del_document(make_admin):
     year = demo_year.Year(password=PASSWORD, totp_secret=DEMO_TOTP_SECRET, today=TODAY)
     for plan in YEAR_PLANS:
         plan(year)
@@ -64,4 +65,8 @@ def test_el_club_sencer_es_el_del_document():
             check(year)
         except AssertionError as error:
             failed.append(f"{name}: {error}")
+    # ENC-132 (c): «Mode consulta» no surt mai al costat d'un botó que canvia res, amb cap rol ni
+    # si a la taula de permisos li'n falta un.
+    if lie := screens_that_lie(make_admin):
+        failed.append(f"mode consulta: {lie}")
     assert not failed, "\n\n".join(failed)

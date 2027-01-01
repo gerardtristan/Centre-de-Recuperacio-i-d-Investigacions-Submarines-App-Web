@@ -39,7 +39,7 @@ def test_ca_m09_35_quarterly_from_the_settings_screen(login_as, make_admin):  # 
     assert client.post(reverse("administration:margin_period_create")).status_code == 302
 
     start = month_end(current) + datetime.timedelta(days=1)
-    third = (start.replace(day=28) + datetime.timedelta(days=62)).replace(day=1)
+    third = (start + datetime.timedelta(days=70)).replace(day=1)  # sempre el tercer mes
     rows = list(Period.objects.order_by("starts_on").values_list("starts_on", "ends_on"))
     assert rows == [*existing, (start, month_end(third))]
     for before, after in zip(rows, rows[1:], strict=False):

@@ -109,7 +109,7 @@ Tots els números surten de les taules d'aquest document fins al 22/12/2026, sen
 | Espècies diferents | 30 |
 | Despeses | 126 |
 | Hores de voluntariat | 919 |
-| Activitats futures | 25 |
+| Activitats futures | 26 |
 
 ### 16.2 Ingressos cobrats per mes
 | Mes | Quotes | Cursos | Sortides i trobades | Llicències | Total |

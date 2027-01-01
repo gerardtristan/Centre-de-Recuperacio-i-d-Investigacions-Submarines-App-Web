@@ -174,7 +174,7 @@ def test_the_screen_asks_for_each_missing_one_and_says_how_many_are_left(staff, 
 # --- P-1384: la titulació d'instructor que demana el curs -----------------------------------------
 
 
-def _ask_level(manager, session, *, holders=(), verified=True, rank=20):
+def _ask_level(manager, session, *, holders=(), verified=True, rank=20, source="declared"):
     """La fitxa del curs demana el nivell 20; `holders` en tenen un de `rank`."""
     asked, _new = CertificationLevel.objects.get_or_create(name="Nivell inventat 20", rank=20)
     held, _new = CertificationLevel.objects.get_or_create(
@@ -182,7 +182,7 @@ def _ask_level(manager, session, *, holders=(), verified=True, rank=20):
     )
     for person in _people(*holders):
         DiverCertification.objects.create(
-            person=person, level=held, source="declared",
+            person=person, level=held, source=source,
             verified_by=manager if verified else None,
             verified_at=timezone.now() if verified else None,
         )  # fmt: skip
@@ -211,6 +211,13 @@ def test_only_who_has_the_level_or_a_higher_one_verified(manager, one, rank, ver
     assert done == ({one: "Laia"} if proposed else {})
     if not proposed:
         assert rules(week, week.short[0]) == {roster.LEVEL: ["Laia Prova"]}
+
+
+def test_one_from_a_club_course_counts_without_verifying_it(manager, one):
+    """P-1422 A (decisió 143): verificada o d'un curs del club."""
+    ready("Laia")
+    _ask_level(manager, one, holders=["Laia"], verified=False, source="club_course")
+    assert proposal()[1] == {one: "Laia"}
 
 
 def test_the_screen_names_the_rule_and_what_would_fix_it(staff, manager, one):

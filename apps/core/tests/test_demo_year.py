@@ -11,7 +11,6 @@ from django.utils import timezone
 from apps.core import audit, business_settings, demo_year, mail, permissions
 from apps.core.management.commands import seed_demo_data
 from apps.core.models import AuditEntry, OutgoingEmail, Person, RolePermission
-from apps.members.tests.test_mode_consulta_enc132 import screens_that_lie
 
 TODAY = datetime.date(2026, 12, 22)
 
@@ -23,9 +22,9 @@ def year():
 
 def test_les_taules_surten_del_document():
     members = demo_year.table("4")
-    assert len(members) == 56
-    assert members[0]["Nom i cognoms"] == "Teresa Roca Vidal"
-    assert members[0]["Nota"] == ""  # «—» i les cel·les buides
+    assert len(members) == 113
+    teresa = next(row for row in members if row["Nom i cognoms"] == "Teresa Roca Vidal")
+    assert teresa["Nota"] == ""  # «—» i les cel·les buides
     assert len(demo_year.tables("3.2")) == 3
     assert demo_year.table("C02")[0]["Alumne"] == "115 Oriol Planas Rovira"
     assert "Aula FECDAS" in demo_year.text("C01")
@@ -101,9 +100,9 @@ def test_les_tasques_diaries_passen_un_cop_per_setmana_i_al_final(year):
     days = []
     year.every_week(lambda _timestamp: days.append(timezone.localdate()))
     year.run()
-    assert days[:2] == [datetime.date(2025, 9, 1), datetime.date(2025, 9, 8)]
+    assert days[:2] == [demo_year.START, demo_year.START + datetime.timedelta(days=7)]
     assert days[-1] == TODAY
-    assert len(days) == 70
+    assert len(days) == (TODAY - demo_year.START).days // 7 + 2
 
 
 def test_cap_fet_no_passa_despres_de_la_carrega(year):
@@ -120,13 +119,17 @@ def test_una_referencia_es_llegeix_sempre_de_nou(year):
 
 @pytest.mark.django_db
 @override_settings(SETTINGS_MODULE="config.settings.dev", DEBUG=True)
-def test_l_opcio_carrega_nomes_el_conjunt_nou(capsys, make_admin):
+def test_l_opcio_carrega_nomes_el_conjunt_nou(capsys, monkeypatch):
+    # Un sol fet: el conjunt sencer es carrega un sol cop, a `test_demo_year_full.py`.
+    def plan(year):
+        year.at(
+            demo_year.START, "18:00", Person.objects.create, first_name="Anna", last_name="Mero"
+        )
+
+    monkeypatch.setattr(seed_demo_data, "YEAR_PLANS", [plan])
     call_command("seed_demo_data", conjunt="any")
-    assert "Conjunt «any»" in capsys.readouterr().out
-    assert not Person.objects.filter(first_name="Administració").exists()  # el conjunt de proves
-    # ENC-132 (c): aprofita la càrrega, que tarda uns minuts. «Mode consulta» no surt mai al costat
-    # d'un botó que canvia res, amb cap rol ni si a la taula de permisos li'n falta un.
-    assert screens_that_lie(make_admin) == {}
+    assert "Conjunt «any»: 1 fets" in capsys.readouterr().out
+    assert Person.objects.get().first_name == "Anna"  # res del conjunt de proves
 
 
 def test_la_contrasenya_curta_nomes_surt_de_la_variable():
