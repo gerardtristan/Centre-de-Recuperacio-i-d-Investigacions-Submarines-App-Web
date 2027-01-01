@@ -16,6 +16,7 @@ import itertools
 import re
 from collections import deque
 from contextlib import contextmanager
+from copy import copy
 from functools import cache, partial
 from types import SimpleNamespace
 from unittest import mock
@@ -24,10 +25,12 @@ from django.conf import settings
 from django.contrib.auth.hashers import make_password
 from django.db import transaction
 from django.db.models import F
+from django.db.models.signals import post_delete, post_save
 from django.utils import timezone
 from procrastinate.tasks import Task
 
-from .models import Notice, OutgoingEmail
+from . import business_settings, permissions
+from .models import Notice, OutgoingEmail, RolePermission, Setting, SettingVersion
 from .tasks import send_email
 
 # La guia i les seves parts («dades-demo-any-persones.md»…): un apartat és a un sol fitxer.
@@ -116,6 +119,43 @@ def simulated_clock(start: datetime.datetime):
         yield Clock
 
 
+@contextmanager
+def remembered_reads():
+    """Els ajustos i els permisos d'un rol es llegeixen desenes de milers de vegades i quasi mai
+    no canvien: es recorden fins que se'n desa algun. Les comprovacions dels serveis es fan totes;
+    només s'estalvia repetir la consulta."""
+    found: dict = {}
+    read_setting, read_permissions = business_settings.get, permissions.effective_permissions
+
+    def setting(key, at=None):
+        place = key, at or timezone.localdate()
+        if place not in found:
+            found[place] = read_setting(*place)
+        return copy(found[place])
+
+    def granted(account):
+        roles = frozenset(permissions.active_role_codes(account))  # els rols, sempre de nou
+        if roles not in found:
+            found[roles] = read_permissions(account)
+        return dict(found[roles])
+
+    def forget(sender, **_kwargs):
+        if sender in (Setting, SettingVersion, RolePermission):
+            found.clear()
+
+    post_save.connect(forget)
+    post_delete.connect(forget)
+    try:
+        with (
+            mock.patch.object(business_settings, "get", setting),
+            mock.patch.object(permissions, "effective_permissions", granted),
+        ):
+            yield
+    finally:
+        post_save.disconnect(forget)
+        post_delete.disconnect(forget)
+
+
 # --- L'any ------------------------------------------------------------------------------------
 
 
@@ -191,6 +231,7 @@ class Year:
         first = self._moment(START, "00:00")
         with (
             simulated_clock(first) as clock,
+            remembered_reads(),
             mock.patch.object(
                 Task, "defer", lambda task, **kwargs: self._jobs.append((task, kwargs))
             ),
