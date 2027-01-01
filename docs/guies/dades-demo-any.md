@@ -89,7 +89,7 @@ Hi entren **tots els socis actius** amb el correu de la taula 4, tret dels marca
 | Soci | Pagar F01 i la llicència (116), acceptar una plaça de l'espera (124) i baixar el certificat d'un curs (130) |
 
 ## 16. Comprovacions finals
-Tots els números surten de les taules d'aquest document fins al 22/12/2026, sense el suplement del 146, les quotes noves de D ni les inscripcions de l'apartat 11. Una prova automàtica ha de comprovar els recomptes i els imports; si l'app dona un import diferent per una regla seva, mana l'app i s'anota la diferència.
+Tots els números surten de les taules d'aquest document fins al 22/12/2026, sense el suplement del 146, les quotes noves de D, els carnets físics (5,00 € cada un, 5.5 i 6.6) ni les inscripcions de l'apartat 11. Una prova automàtica ha de comprovar els recomptes i els imports; si l'app dona un import diferent per una regla seva, mana l'app i s'anota la diferència.
 
 ### 16.1 Recomptes
 | Què | Valor |
@@ -131,8 +131,8 @@ Tots els números surten de les taules d'aquest document fins al 22/12/2026, sen
 | 11/2025 | 250,00 € | 75,00 € | 280,00 € | 0,00 € | 605,00 € |
 | 12/2025 | 105,00 € | 925,00 € | 510,00 € | 4.245,00 € | 5.785,00 € |
 | 01/2026 | 732,00 € | 1.900,00 € | 346,00 € | 0,00 € | 2.978,00 € |
-| 02/2026 | 787,00 € | 500,00 € | 0,00 € | 0,00 € | 1.287,00 € |
-| 03/2026 | 1.057,00 € | 0,00 € | 608,00 € | 70,00 € | 1.735,00 € |
+| 02/2026 | 697,00 € | 500,00 € | 0,00 € | 0,00 € | 1.197,00 € |
+| 03/2026 | 1.147,00 € | 0,00 € | 608,00 € | 70,00 € | 1.825,00 € |
 | 04/2026 | 810,00 € | 2.000,00 € | 970,00 € | 0,00 € | 3.780,00 € |
 | 05/2026 | 360,00 € | 650,00 € | 774,00 € | 0,00 € | 1.784,00 € |
 | 06/2026 | 360,00 € | 760,00 € | 692,00 € | 0,00 € | 1.812,00 € |
@@ -140,9 +140,9 @@ Tots els números surten de les taules d'aquest document fins al 22/12/2026, sen
 | 08/2026 | 0,00 € | 540,00 € | 532,00 € | 0,00 € | 1.072,00 € |
 | 09/2026 | 1.780,00 € | 1.900,00 € | 734,00 € | 135,00 € | 4.549,00 € |
 | 10/2026 | 825,00 € | 1.200,00 € | 532,00 € | 65,00 € | 2.622,00 € |
-| 11/2026 | 549,00 € | 2.620,00 € | 619,00 € | 0,00 € | 3.788,00 € |
+| 11/2026 | 514,00 € | 2.620,00 € | 619,00 € | 0,00 € | 3.753,00 € |
 | 12/2026 | 227,00 € | 0,00 € | 385,00 € | 750,00 € | 1.362,00 € |
-| **Total** | 16.152,00 € | 29.015,00 € | 17.182,00 € | 9.081,00 € | 71.430,00 € |
+| **Total** | 16.117,00 € | 29.015,00 € | 17.182,00 € | 9.081,00 € | 71.395,00 € |
 
 ### 16.3 Resum de diners
 | Concepte | Import |
