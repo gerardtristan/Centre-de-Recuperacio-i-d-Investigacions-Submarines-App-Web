@@ -30,6 +30,7 @@ from .year_coherence import (  # noqa: F401 (les troben el CI i la càrrega)
     check_cada_imatge_correspon_al_que_il_lustra,
     check_cada_peca_es_a_un_sol_lloc_i_disponible,
     check_cada_resultat_ambiental_quadra_amb_les_mesures,
+    check_cada_vaixell_es_del_centre_del_lloc_i_a_la_seva_tarifa,
     check_cadascu_paga_el_preu_de_l_activitat,
     check_cadascu_te_el_nivell_la_llicencia_i_l_edat,
     check_cap_activitat_passa_de_l_aforament,

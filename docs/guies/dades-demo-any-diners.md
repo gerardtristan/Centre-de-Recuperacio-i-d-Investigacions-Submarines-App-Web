@@ -30,6 +30,9 @@ Els cursos van a «Escola», les immersions, sèniors i trobades a «Sortides»,
 | PV7 | Material Subaquàtic Besòs (prova) | PROVA-NIF-07 |
 | PV8 | Restaurant de Nadal (prova) | PROVA-NIF-08 |
 | PV9 | Serveis web (prova) | PROVA-NIF-09 |
+| PV10 | Centre de busseig de Blanes (prova) | PROVA-NIF-10 |
+| PV11 | Centre de busseig de Cadaqués (prova) | PROVA-NIF-11 |
+| PV12 | Centre de busseig de Llançà (prova) | PROVA-NIF-12 |
 
 Canvis de les llistes, que fa el tresorer:
 
@@ -60,7 +63,7 @@ Número de factura: `PROVA-` i l'ordre d'aquesta taula. L'IVA és inclòs a l'im
 | 063 | 19/11/2024 | PV6 | Altres | Revisió anual de 6 reguladors | 255,00 € | 44,26 € | Material | — | Pagada | — |
 | 064 | 28/11/2024 | PV3 | Instal·lacions | Lloguer de la piscina, 5 sessions (C13) | 225,00 € | 39,05 € | Escola | C13 | Pagada | — |
 | 065 | 29/11/2024 | PV1 | Embarcació | Sortides de mar, 4 dies i 6 persones (C13) | 600,00 € | 104,13 € | Escola | C13 | Pagada | — |
-| 066 | 07/12/2024 | PV2 | Embarcació | Vaixell i ampolles, 6 persones (S36) | 180,00 € | 31,24 € | Biologia i Medi Ambient | S36 | Pagada | — |
+| 066 | 07/12/2024 | PV10 | Embarcació | Vaixell i ampolles, 6 persones (S36) | 180,00 € | 31,24 € | Biologia i Medi Ambient | S36 | Pagada | — |
 | 067 | 16/12/2024 | PV8 | Altres | Dinar de Nadal 2024, 22 coberts | 748,00 € | 68,00 € | General | T03 | Pagada | — |
 | 068 | 14/01/2025 | PV9 | Altres | Allotjament web 2025 | 110,00 € | 19,09 € | Comunicació | — | Pagada | — |
 | 069 | 18/01/2025 | PV1 | Embarcació | Vaixell i ampolles, 5 persones (S37) | 140,00 € | 24,30 € | Biologia i Medi Ambient | S37 | Pagada | — |
@@ -76,18 +79,18 @@ Número de factura: `PROVA-` i l'ordre d'aquesta taula. L'IVA és inclòs a l'im
 | 079 | 05/04/2025 | PV1 | Embarcació | Vaixell i ampolles, 10 persones (S41) | 280,00 € | 48,60 € | Biologia i Medi Ambient | S41 | Pagada | — |
 | 080 | 11/04/2025 | PV1 | Embarcació | Vaixell i ampolles, 6 persones (S66) | 168,00 € | 29,16 € | Sortides | S66 | Pagada | — |
 | 081 | 12/04/2025 | PV1 | Embarcació | Vaixell i ampolles, 6 persones (S42) | 168,00 € | 29,16 € | Biologia i Medi Ambient | S42 | Pagada | J5 |
-| 082 | 17/04/2025 | PV1 | Embarcació | Sortides de mar, 1 dies i 5 persones (C21) | 125,00 € | 21,69 € | Escola | C21 | Pagada | — |
+| 082 | 17/04/2025 | PV1 | Embarcació | Sortides de mar, 1 dia i 5 persones (C21) | 125,00 € | 21,69 € | Escola | C21 | Pagada | — |
 | 083 | 19/04/2025 | PV1 | Embarcació | Vaixell i ampolles, 8 persones (S43) | 224,00 € | 38,88 € | Biologia i Medi Ambient | S43 | Pagada | — |
-| 084 | 25/04/2025 | PV2 | Embarcació | Vaixell i ampolles, 12 persones (S67) | 360,00 € | 62,48 € | Sortides | S67 | Pagada | — |
-| 085 | 03/05/2025 | PV2 | Embarcació | Vaixell i ampolles, 7 persones (S44) | 210,00 € | 36,45 € | Biologia i Medi Ambient | S44 | Pagada | — |
+| 084 | 25/04/2025 | PV11 | Embarcació | Vaixell i ampolles, 12 persones (S67) | 360,00 € | 62,48 € | Sortides | S67 | Pagada | — |
+| 085 | 03/05/2025 | PV10 | Embarcació | Vaixell i ampolles, 7 persones (S44) | 210,00 € | 36,45 € | Biologia i Medi Ambient | S44 | Pagada | — |
 | 086 | 09/05/2025 | PV1 | Embarcació | Sortides de mar, 4 dies i 5 persones (C19) | 500,00 € | 86,78 € | Escola | C19 | Pagada | — |
 | 087 | 14/05/2025 | PV7 | Altres | Guants, bosses i sacs (S46) | 46,00 € | 7,98 € | Biologia i Medi Ambient | S46 | Pagada | — |
 | 088 | 15/05/2025 | PV3 | Instal·lacions | Lloguer de la piscina, 1 sessions (C23) | 45,00 € | 7,81 € | Escola | C23 | Pagada | — |
-| 089 | 16/05/2025 | PV2 | Embarcació | Vaixell i ampolles, 9 persones (S45) | 270,00 € | 46,86 € | Biologia i Medi Ambient | S45 | Pagada | — |
+| 089 | 16/05/2025 | PV11 | Embarcació | Vaixell i ampolles, 9 persones (S45) | 270,00 € | 46,86 € | Biologia i Medi Ambient | S45 | Pagada | — |
 | 090 | 24/05/2025 | PV1 | Embarcació | Vaixell i ampolles, 8 persones (S68) | 224,00 € | 38,88 € | Sortides | S68 | Pagada | — |
 | 091 | 29/05/2025 | PV3 | Instal·lacions | Lloguer de la piscina, 2 sessions (C22) | 90,00 € | 15,62 € | Escola | C22 | Pagada | — |
 | 092 | 30/05/2025 | PV1 | Embarcació | Sortides de mar, 2 dies i 3 persones (C22) | 150,00 € | 26,03 € | Escola | C22 | Pagada | — |
-| 093 | 30/05/2025 | PV1 | Embarcació | Sortides de mar, 2 dies i 4 persones (C24) | 200,00 € | 34,71 € | Escola | C24 | Pagada | — |
+| 093 | 30/05/2025 | PV12 | Embarcació | Sortides de mar, 2 dies i 4 persones (C24) | 200,00 € | 34,71 € | Escola | C24 | Pagada | — |
 | 094 | 31/05/2025 | PV1 | Embarcació | Vaixell i ampolles, 8 persones (S47) | 224,00 € | 38,88 € | Biologia i Medi Ambient | S47 | Pagada | — |
 | 095 | 05/06/2025 | PV5 | Altres | Fulletons de les activitats | 76,00 € | 13,19 € | Comunicació | — | Pagada | — |
 | 096 | 07/06/2025 | PV1 | Embarcació | Vaixell i ampolles, 8 persones (S48) | 224,00 € | 38,88 € | Biologia i Medi Ambient | S48 | Pagada | — |
@@ -95,22 +98,22 @@ Número de factura: `PROVA-` i l'ordre d'aquesta taula. L'IVA és inclòs a l'im
 | 098 | 12/06/2025 | PV3 | Instal·lacions | Lloguer de la piscina, 5 sessions (C20) | 225,00 € | 39,05 € | Escola | C20 | Pagada | — |
 | 099 | 13/06/2025 | PV1 | Embarcació | Sortides de mar, 4 dies i 5 persones (C20) | 500,00 € | 86,78 € | Escola | C20 | Pagada | — |
 | 100 | 21/06/2025 | PV1 | Embarcació | Vaixell i ampolles, 8 persones (S69) | 224,00 € | 38,88 € | Sortides | S69 | Pagada | — |
-| 101 | 25/06/2025 | PV1 | Embarcació | Sortides de mar, 1 dies i 7 persones (C25) | 175,00 € | 30,37 € | Escola | C25 | Pagada | — |
+| 101 | 25/06/2025 | PV1 | Embarcació | Sortides de mar, 1 dia i 7 persones (C25) | 175,00 € | 30,37 € | Escola | C25 | Pagada | — |
 | 102 | 04/07/2025 | PV1 | Embarcació | Vaixell i ampolles, 7 persones (S50) | 196,00 € | 34,02 € | Biologia i Medi Ambient | S50 | Pagada | — |
 | 103 | 06/07/2025 | PV8 | Altres | Sopar d'estiu 2025, 20 coberts | 560,00 € | 50,91 € | General | T04 | Pagada | — |
 | 104 | 12/07/2025 | PV1 | Embarcació | Vaixell i ampolles, 9 persones (S70) | 252,00 € | 43,74 € | Sortides | S70 | Pagada | — |
 | 105 | 19/07/2025 | PV2 | Embarcació | Vaixell i ampolles, 7 persones (S51) | 210,00 € | 36,45 € | Biologia i Medi Ambient | S51 | Pagada | — |
-| 106 | 25/07/2025 | PV1 | Embarcació | Sortides de mar, 1 dies i 5 persones (C26) | 125,00 € | 21,69 € | Escola | C26 | Pagada | — |
+| 106 | 25/07/2025 | PV1 | Embarcació | Sortides de mar, 1 dia i 5 persones (C26) | 125,00 € | 21,69 € | Escola | C26 | Pagada | — |
 | 107 | 01/08/2025 | PV1 | Embarcació | Vaixell i ampolles, 6 persones (S52) | 168,00 € | 29,16 € | Biologia i Medi Ambient | S52 | Pagada | — |
 | 108 | 15/08/2025 | PV2 | Embarcació | Vaixell i ampolles, 6 persones (S71) | 180,00 € | 31,24 € | Sortides | S71 | Pagada | — |
 | 109 | 30/08/2025 | PV1 | Embarcació | Vaixell i ampolles, 7 persones (S53) | 196,00 € | 34,02 € | Biologia i Medi Ambient | S53 | Pagada | — |
-| 110 | 05/09/2025 | PV2 | Embarcació | Vaixell i ampolles, 6 persones (S72) | 180,00 € | 31,24 € | Sortides | S72 | Pagada | — |
+| 110 | 05/09/2025 | PV10 | Embarcació | Vaixell i ampolles, 6 persones (S72) | 180,00 € | 31,24 € | Sortides | S72 | Pagada | — |
 | 111 | 13/09/2025 | PV1 | Embarcació | Vaixell i ampolles, 7 persones (S54) | 210,00 € | 36,45 € | Biologia i Medi Ambient | S54 | Pagada | — |
 | 001 | 15/09/2025 | PV4 | Altres | Assegurança de responsabilitat civil 2025-2026 | 640,00 € | exempt | General | — | Pagada | — |
 | 002 | 27/09/2025 | PV1 | Embarcació | Vaixell i ampolles, 7 persones (S01) | 210,00 € | 36,45 € | Sortides | S01 | Pagada | — |
 | 112 | 04/10/2025 | PV1 | Embarcació | Vaixell i ampolles, 8 persones (S73) | 240,00 € | 41,65 € | Sortides | S73 | Pagada | — |
 | 113 | 11/10/2025 | PV1 | Embarcació | Vaixell i ampolles, 6 persones (S55) | 180,00 € | 31,24 € | Biologia i Medi Ambient | S55 | Pagada | — |
-| 114 | 18/10/2025 | PV2 | Embarcació | Vaixell i ampolles, 6 persones (S74) | 192,00 € | 33,32 € | Sortides | S74 | Pagada | — |
+| 114 | 18/10/2025 | PV11 | Embarcació | Vaixell i ampolles, 6 persones (S74) | 192,00 € | 33,32 € | Sortides | S74 | Pagada | — |
 | 115 | 18/10/2025 | PV5 | Altres | Cartells (X12) | 42,00 € | 7,29 € | Història | X12 | Pagada | — |
 | 003 | 25/10/2025 | PV1 | Embarcació | Vaixell i ampolles, 8 persones (S02) | 240,00 € | 41,65 € | Biologia i Medi Ambient | S02 | Pagada | — |
 | 004 | 15/11/2025 | PV1 | Embarcació | Vaixell i ampolles, 5 persones (S03) | 150,00 € | 26,03 € | Sortides | S03 | Pagada | — |
@@ -136,32 +139,32 @@ Número de factura: `PROVA-` i l'ordre d'aquesta taula. L'IVA és inclòs a l'im
 | 019 | 05/05/2026 | PV7 | Altres | Boia (factura duplicada) | 42,00 € | 7,29 € | Material | — | Anul·lada | — |
 | 020 | 07/05/2026 | PV1 | Embarcació | Vaixell i ampolles, 8 persones (S11) | 240,00 € | 41,65 € | Sortides | S11 | Pagada | — |
 | 021 | 08/05/2026 | PV1 | Embarcació | Vaixell i ampolles, 8 persones (S12) | 240,00 € | 41,65 € | Sortides | S12 | Pagada | — |
-| 022 | 09/05/2026 | PV2 | Embarcació | Vaixell i ampolles, 6 persones (S13) | 192,00 € | 33,32 € | Biologia i Medi Ambient | S13 | Pagada | — |
+| 022 | 09/05/2026 | PV10 | Embarcació | Vaixell i ampolles, 6 persones (S13) | 192,00 € | 33,32 € | Biologia i Medi Ambient | S13 | Pagada | — |
 | 023 | 29/05/2026 | PV1 | Embarcació | Vaixell i ampolles, 6 persones (S14) | 180,00 € | 31,24 € | Biologia i Medi Ambient | S14 | Pagada | — |
 | 024 | 30/05/2026 | PV1 | Embarcació | Vaixell i ampolles, 7 persones (S15) | 210,00 € | 36,45 € | Biologia i Medi Ambient | S15 | Pagada | — |
 | 025 | 02/06/2026 | PV7 | Altres | Bosses i guants per a les neteges | 96,00 € | 16,66 € | Biologia i Medi Ambient | S18 | Pagada | J1 |
 | 026 | 06/06/2026 | PV2 | Embarcació | Vaixell i ampolles, 7 persones (S16) | 224,00 € | 38,88 € | Sortides | S16 | Pagada | — |
 | 027 | 18/06/2026 | PV5 | Altres | Fitxes d'espècies plastificades | 74,00 € | 12,84 € | Biologia i Medi Ambient | — | Pagada | J1 |
-| 028 | 19/06/2026 | PV2 | Embarcació | Vaixell i ampolles, 10 persones (S17) | 320,00 € | 55,54 € | Biologia i Medi Ambient | S17 | Pagada | J1 |
+| 028 | 19/06/2026 | PV11 | Embarcació | Vaixell i ampolles, 10 persones (S17) | 320,00 € | 55,54 € | Biologia i Medi Ambient | S17 | Pagada | J1 |
 | 029 | 25/06/2026 | PV3 | Instal·lacions | Lloguer de la piscina, 5 sessions (C04) | 225,00 € | 39,05 € | Escola | C04 | Pagada | — |
 | 030 | 26/06/2026 | PV1 | Embarcació | Sortides de mar, 4 dies i 6 persones (C04) | 600,00 € | 104,13 € | Escola | C04 | Pagada | — |
 | 031 | 02/07/2026 | PV3 | Instal·lacions | Lloguer de la piscina, 1 sessions (C06) | 45,00 € | 7,81 € | Escola | C06 | Pagada | — |
 | 121 | 05/07/2026 | PV8 | Altres | Sopar d'estiu 2026, 21 coberts | 630,00 € | 57,27 € | General | T05 | Pagada | — |
-| 122 | 15/07/2026 | PV1 | Embarcació | Sortides de mar, 1 dies i 7 persones (C29) | 175,00 € | 30,37 € | Escola | C29 | Pagada | — |
+| 122 | 15/07/2026 | PV1 | Embarcació | Sortides de mar, 1 dia i 7 persones (C29) | 175,00 € | 30,37 € | Escola | C29 | Pagada | — |
 | 032 | 18/07/2026 | PV2 | Embarcació | Vaixell i ampolles, 8 persones (S19) | 256,00 € | 44,43 € | Biologia i Medi Ambient | S19 | Pagada | J1 |
 | 123 | 24/07/2026 | PV1 | Embarcació | Vaixell i ampolles, 8 persones (S58) | 240,00 € | 41,65 € | Biologia i Medi Ambient | S58 | Pagada | — |
 | 033 | 12/08/2026 | PV1 | Embarcació | Vaixell i ampolles, 6 persones (S20) | 180,00 € | 31,24 € | Sortides | S20 | Pagada | — |
 | 034 | 28/08/2026 | PV1 | Embarcació | Vaixell i ampolles, 9 persones (S21) | 270,00 € | 46,86 € | Biologia i Medi Ambient | S21 | Pagada | — |
 | 035 | 28/08/2026 | PV1 | Embarcació | Vaixell i ampolles, 5 persones (S22) | 150,00 € | 26,03 € | Biologia i Medi Ambient | S22 | Pagada | — |
-| 036 | 28/08/2026 | PV1 | Embarcació | Sortides de mar, 1 dies i 4 persones (C07) | 100,00 € | 17,36 € | Escola | C07 | Pagada | — |
-| 037 | 28/08/2026 | PV1 | Embarcació | Sortides de mar, 1 dies i 4 persones (C08) | 100,00 € | 17,36 € | Escola | C08 | Pagada | — |
+| 036 | 28/08/2026 | PV1 | Embarcació | Sortides de mar, 1 dia i 4 persones (C07) | 100,00 € | 17,36 € | Escola | C07 | Pagada | — |
+| 037 | 28/08/2026 | PV1 | Embarcació | Sortides de mar, 1 dia i 4 persones (C08) | 100,00 € | 17,36 € | Escola | C08 | Pagada | — |
 | 038 | 14/09/2026 | PV4 | Altres | Assegurança de responsabilitat civil 2026-2027 | 665,00 € | exempt | General | — | Pagada | — |
 | 039 | 30/09/2026 | PV2 | Embarcació | Vaixell i ampolles, 6 persones (S23) | 192,00 € | 33,32 € | Sortides | S23 | Pagada | — |
 | 040 | 03/10/2026 | PV1 | Embarcació | Vaixell i ampolles, 7 persones (S24) | 210,00 € | 36,45 € | Biologia i Medi Ambient | S24 | Pagada | — |
 | 124 | 15/10/2026 | PV7 | Altres | Guants, bosses i sacs (S59) | 44,00 € | 7,64 € | Biologia i Medi Ambient | S59 | Pagada | — |
 | 125 | 15/10/2026 | PV7 | Altres | Boies i cordes de marcatge | 138,00 € | 23,95 € | Material | — | Pagada | — |
 | 041 | 17/10/2026 | PV1 | Embarcació | Vaixell i ampolles, 6 persones (S25) | 180,00 € | 31,24 € | Biologia i Medi Ambient | S25 | Pagada | — |
-| 126 | 23/10/2026 | PV1 | Embarcació | Sortides de mar, 2 dies i 5 persones (C30) | 250,00 € | 43,39 € | Escola | C30 | Pagada | — |
+| 126 | 23/10/2026 | PV12 | Embarcació | Sortides de mar, 2 dies i 5 persones (C30) | 250,00 € | 43,39 € | Escola | C30 | Pagada | — |
 | 042 | 31/10/2026 | PV1 | Embarcació | Vaixell i ampolles, 6 persones (S26) | 180,00 € | 31,24 € | Biologia i Medi Ambient | S26 | Pagada | J1 |
 | 043 | 18/11/2026 | PV6 | Altres | Revisió anual de 6 reguladors | 285,00 € | 49,46 € | Material | — | Pagada | — |
 | 044 | 21/11/2026 | PV1 | Embarcació | Vaixell i ampolles, 7 persones (S28) | 210,00 € | 36,45 € | Biologia i Medi Ambient | S28 | Pagada | — |
@@ -333,7 +336,7 @@ Què els va passant:
 | 11/10/2026 | 12 | Cens de biodiversitat | Biologia i Medi Ambient | Seguiment SEBIOSUB a les Illes Formigues (S25) |
 | 18/10/2026 | 27 | Neteja | Biologia i Medi Ambient | Neteja de fons a la platja del Fòrum (S59) |
 | 25/10/2026 | 9 | Restauració | Biologia i Medi Ambient | Posidònia |
-| 07/11/2026 | 16 | Cens de biodiversitat | Biologia i Medi Ambient | Cens ANERIS amb Blaumar (S27) |
+| 07/11/2026 | 16 | Cens de biodiversitat | Biologia i Medi Ambient | Cens ANERIS a l'Escala (S27) |
 | 15/11/2026 | 14 | Cens de biodiversitat | Biologia i Medi Ambient | Projecte Ullastres (S28) |
 | 20/11/2026 | 5 | Revisió de l'inventari | Material | Recompte anual |
 | 13/12/2026 | 7 | Organització d'acte | General | Dinar de Nadal |

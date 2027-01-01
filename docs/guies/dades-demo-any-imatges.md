@@ -169,7 +169,7 @@ Fitxers petits que fa `apps/core/demo_documents.py`, sempre iguals i amb «Docum
 
 | Document | Format | Títol | Contingut | Serveix per a |
 |---|---|---|---|---|
-| factura-vaixell | PDF | Factura de vaixell i ampolles | Proveïdor: Centre de busseig de Palamós (prova) / Concepte: sortida amb vaixell i càrrega d'ampolles / Preu per persona: 28,00 €, IVA inclòs / Pagament: transferència a 5 dies | Factura; PV1; PV2; Embarcació |
+| factura-vaixell | PDF | Factura de vaixell i ampolles | Proveïdor: el centre de busseig de la sortida (prova) / Concepte: sortida amb vaixell i càrrega d'ampolles / Preu per persona: el de la tarifa del centre, IVA inclòs / Pagament: transferència a 5 dies | Factura; PV1; PV2; PV10; PV11; PV12; Embarcació |
 | factura-piscina | PDF | Factura del lloguer de la piscina | Proveïdor: Piscina municipal (prova) / Concepte: lloguer de dos carrils per a pràctiques / Preu per sessió: 45,00 €, IVA inclòs / Pagament: transferència a 5 dies | Factura; PV3; Instal·lacions |
 | factura-asseguranca | PDF | Rebut de l'assegurança de responsabilitat civil | Proveïdor: Assegurances del Litoral (prova) / Cobertura: activitats del club i dels seus voluntaris / Període: una temporada, de setembre a agost / Import exempt d'IVA | Factura; PV4 |
 | factura-impremta | PDF | Factura de la impremta | Proveïdor: Impremta del Port (prova) / Concepte: cartells i fulletons de les activitats / Format: cartells A3 i fulletons A5, paper reciclat / Lliurament: a la seu del club | Factura; PV5 |

@@ -24,7 +24,7 @@ from apps.activities.models import (
 from apps.core import demo_images, demo_year
 from apps.core.models import AuditEntry, Charge, Payment
 from apps.core.persons import ANONYMOUS_EMAIL_DOMAIN, age_on
-from apps.equipment.models import EquipmentAssignment, EquipmentItem
+from apps.equipment.models import EquipmentAssignment, EquipmentItem, PlaceUsualCentre
 from apps.expenses.models import Expense, ExpenseAllocation, OtherIncome, VolunteerHours
 from apps.licences.models import Licence
 from apps.margins import calc
@@ -284,9 +284,19 @@ def _clashes():
 
 
 def check_ningu_a_dos_llocs_alhora(year):
+    """Tret del xoc d'instructor posat expressament, que és a l'última taula de 9.3."""
+    meant = {
+        (row["Instructor"], year.day(row["Dia"]),
+         frozenset(year.get("activity", row[code]).pk for code in ("Un curs", "L'altre")))
+        for row in demo_year.tables("9.3")[3]
+    }  # fmt: skip
+    clashes = list(_clashes())
+    found = {(str(p), _day(a[0]), frozenset((a[2].pk, b[2].pk))) for p, a, b in clashes}
+    assert meant and meant <= found, f"no hi ha el xoc de la guia: {meant - found}"
     _none(
         f"{person}: {_hour(one[0])} {one[2]} ({one[3]}) i {_hour(other[0])} {other[2]} ({other[3]})"
-        for person, one, other in _clashes()
+        for person, one, other in clashes
+        if (str(person), _day(one[0]), frozenset((one[2].pk, other[2].pk))) not in meant
     )
 
 
@@ -560,6 +570,32 @@ def check_les_hores_de_voluntariat_son_de_qui_hi_va_anar(year):
         done = VolunteerHours.objects.get(date=activity.starts_on, description=found[1])
         if not count or done.hours not in (2 * count, 3 * count):
             wrong.append(f"{activity} ({found[2]}): {done.hours} h, i hi van anar {count}")
+    _none(wrong)
+
+
+def check_cada_vaixell_es_del_centre_del_lloc_i_a_la_seva_tarifa(year):
+    """El proveïdor és el centre habitual del lloc, i l'import, els inscrits pel cost del dia."""
+    wrong, seen = [], 0
+    centres = {
+        row.place_id: row.centre for row in PlaceUsualCentre.objects.select_related("centre")
+    }
+    for part in ExpenseAllocation.objects.filter(
+        expense__description__startswith="Vaixell i ampolles"
+    ).select_related("expense__supplier", "activity"):
+        expense, activity, seen = part.expense, part.activity, seen + 1
+        centre = centres.get(activity.place_id)
+        if centre is None or expense.supplier.name != centre.name:
+            wrong.append(f"{activity} ({activity.starts_on}): {expense.supplier}, i és de {centre}")
+            continue
+        rate = centre.rates.filter(
+            label__startswith="Immersió amb vaixell", valid_from__lte=activity.starts_on
+        ).order_by("-valid_from", "-pk").first()  # fmt: skip
+        people = Enrolment.objects.filter(activity=activity, status=E.CONFIRMED).count()
+        if not rate or expense.amount_cents != people * rate.cost_cents:
+            wrong.append(
+                f"{activity} ({activity.starts_on}): {expense.amount_cents}, {people} hi són"
+            )
+    assert seen, "cap factura de vaixell"
     _none(wrong)
 
 
