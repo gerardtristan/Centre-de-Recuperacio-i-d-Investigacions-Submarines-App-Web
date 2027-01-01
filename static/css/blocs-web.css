@@ -36,6 +36,8 @@
 .bloc-fons-marine { background: var(--c-mari); color: var(--c-mari-sobre); }
 .bloc-fons-accent { background: var(--bloc-accent, var(--c-accent)); color: var(--bloc-accent-text, var(--c-accent-text)); }
 .bloc-fons-marine a:not(.boto), .bloc-fons-accent a:not(.boto) { color: inherit; }
+/* Els textos secundaris (peus, dades, el «+») són grisos: sobre un fons de color no es llegirien. */
+:is(.bloc-fons-marine, .bloc-fons-accent) :is(figcaption, .bloc-activitat-dades), :is(.bloc-fons-marine, .bloc-fons-accent) .bloc-disclosure summary::after { color: inherit; }
 .pagina-accent-accent { --bloc-accent: var(--c-accent); --bloc-accent-text: var(--c-accent-text); }
 .pagina-accent-mari { --bloc-accent: var(--c-mari); --bloc-accent-text: var(--c-mari-sobre); }
 .pagina-accent-info { --bloc-accent: var(--c-info-fons); --bloc-accent-text: var(--c-info-text); }
