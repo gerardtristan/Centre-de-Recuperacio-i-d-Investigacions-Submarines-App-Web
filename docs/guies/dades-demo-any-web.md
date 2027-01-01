@@ -245,7 +245,7 @@ A més de les de cris1954.cat. Els codis només són d'aquest document. «Aspect
 | W07 | 2 | — | Separador | — | — | — | — |
 | W07 | 2 | — | Títol | L'arxiu del club | — | — | level=2; anchor=arxiu |
 | W07 | 2 | — | Text | — | Guardem fotografies, butlletins i equips antics. Si en tens a casa, [escriu-nos](/contacte/): els copiem i te'ls tornem. | — | — |
-| W07 | 2 | — | Cita | Departament d'Història | Cada foto amb nom i data val el doble. | — | background=soft |
+| W07 | 2 | — | Cita | Departament d'Història | Cada foto amb nom i data val el doble. | — | background=marine |
 | W08 | 1 | — | Mapa | La platja del Fòrum, a quatre passes de la seu | — | `forum-platja` | url=https://www.openstreetmap.org/?mlat=41.4155&mlon=2.2295#map=16/41.4155/2.2295 |
 | W08 | 1 | — | Secció | — | — | — | background=none; width=wide |
 | W08 | 1 | 1 | Títol | En transport públic | — | — | level=3 |

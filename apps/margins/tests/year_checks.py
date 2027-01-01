@@ -14,7 +14,14 @@ from apps.core.models import Person
 from apps.equipment.models import EquipmentItem
 from apps.expenses.models import Expense, ExpenseAllocation, VolunteerHours
 from apps.margins import calc
-from apps.margins.models import LowMarginAlert, MarginSnapshot, Period, PeriodEvent, PlannedCost
+from apps.margins.models import (
+    LowMarginAlert,
+    MarginSnapshot,
+    NoEnrolmentsAlert,
+    Period,
+    PeriodEvent,
+    PlannedCost,
+)
 from apps.margins.services import activity_margin
 from apps.members.models import Member
 
@@ -135,3 +142,5 @@ def check_els_costos_previstos_i_l_avis_de_marge_baix(year):
         assert cost.amount_cents == demo_year.cents(row["Import"])
     low = set(LowMarginAlert.objects.values_list("activity", flat=True))
     assert {year.get("activity", code).pk for code in ("F20", "F24")} <= low
+    alert = NoEnrolmentsAlert.objects.get()  # ENC-182
+    assert alert.activity == year.get("activity", "F26")

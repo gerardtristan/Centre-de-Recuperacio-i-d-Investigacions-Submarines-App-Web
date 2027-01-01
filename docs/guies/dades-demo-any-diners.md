@@ -367,7 +367,7 @@ Cada despesa es registra amb la factura, i l'endemà de pagar-la s'hi adjunta el
 | 081 | D−9 | Comprovant il·legible | No s'hi llegeix la data |
 
 ### 13.8 Períodes i marges
-Un període per mes. Les activitats es tanquen deu dies després d'acabar, tret de les que queden a mitges (10.7).
+Un període per mes. Les activitats es tanquen deu dies després d'acabar, tret de les que queden a mitges (10.7); les cancel·lades amb diners tornats, també: si no, el seu període no es podria tancar.
 
 | Data | Períodes | Fet | Detall | Motiu |
 |---|---|---|---|---|
@@ -392,3 +392,4 @@ Costos previstos, que entra el tresorer:
 | D−8 | F16 | Embarcació | 360,00 € | 12 places |
 | D−8 | F20 | Embarcació | 360,00 € | Vaixell sencer, encara que hi vagin pocs |
 | D−8 | F24 | Embarcació | 240,00 € | La paga el club: és la prova del projecte |
+| D−8 | F26 | Embarcació | 180,00 € | 6 places: ningú no s'hi apunta, i l'app n'avisa |
