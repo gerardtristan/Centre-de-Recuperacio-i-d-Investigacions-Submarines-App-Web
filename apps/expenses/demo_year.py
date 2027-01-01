@@ -4,6 +4,7 @@ voluntariat. El cost de les llicències que el club paga a la federació (16.3) 
 factura per mes."""
 
 import datetime
+import re
 
 from django.utils import timezone
 
@@ -80,6 +81,11 @@ def _case(order, what) -> bool:
     )
 
 
+def _without_code(text) -> str:
+    """«Cens als Ullastres (S30)» sense el codi, que només és del document."""
+    return re.sub(r" \([A-Z]\d\d\)", "", text)
+
+
 def _fields(year, row) -> dict:
     return {
         "amount_cents": demo_year.cents(row["Import"]),
@@ -99,7 +105,7 @@ def record(year, row):
         supplier=year.get("supplier", row["Proveïdor"]),
         invoice_number=f"PROVA-{code}",
         category=ExpenseCategory.objects.get(name=row["Categoria"]),
-        description=row["Descripció"],
+        description=_without_code(row["Descripció"]),
         tax_cents=0 if row["IVA"] == "exempt" else demo_year.cents(row["IVA"]),
         **_fields(year, row | dict([wrong] if wrong else [])),
     )
@@ -235,7 +241,7 @@ def volunteer(year, row):
         date=timezone.localdate(),
         hours=row["Hores"],
         role_label=row["Funció"],
-        description=row["Descripció"],
+        description=_without_code(row["Descripció"]),
         department=year.get("department", row["Departament"]),
         by=year.get("admin", TREASURER),
     )

@@ -41,7 +41,7 @@ Canvis de les llistes, que fa el tresorer:
 | 30/06/2025 | Categories | Formació | Desactivat |
 
 ### 13.2 Despeses (126)
-Número de factura: `PROVA-` i l'ordre d'aquesta taula. L'IVA és inclòs a l'import. Es paguen 5 dies després de la factura des de «Banc principal», tret de les que ho diuen. «Imputada a» vol dir repartida del tot a aquella activitat; les repartides entre unes quantes són a 13.7, amb els documents i les correccions.
+Número de factura: `PROVA-` i l'ordre d'aquesta taula. L'IVA és inclòs a l'import. Es paguen 5 dies després de la factura des de «Banc principal», tret de les que ho diuen. Els codis entre parèntesis de la descripció no surten a l'app. «Imputada a» vol dir repartida del tot a aquella activitat; les repartides entre unes quantes són a 13.7, amb els documents i les correccions.
 
 | Ordre | Data | Proveïdor | Categoria | Descripció | Import | IVA | Departament | Imputada a | Estat | Ajut |
 |---|---|---|---|---|---|---|---|---|---|---|
