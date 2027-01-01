@@ -20,7 +20,7 @@ PENDING_AT_D = 7  # com a màxim: quatre del desembre, dues sense parella i la d
 
 
 def check_els_departaments_i_els_centres_de_cost(year):
-    assert Department.objects.count() == 7
+    assert Department.objects.filter(active=True).count() == 7  # i un de desactivat (19)
     assert year.get("cost_centre", "Escola/Cursos").department == year.get("department", "Escola")
     assert year.get("cost_centre", "General/Llicències")
 
