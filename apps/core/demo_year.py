@@ -14,6 +14,7 @@ import datetime
 import heapq
 import itertools
 import re
+import time
 from collections import deque
 from contextlib import contextmanager
 from functools import cache, partial
@@ -25,6 +26,7 @@ from django.contrib.auth.hashers import make_password
 from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
+from django.utils.dateformat import format as date_format
 from procrastinate.tasks import Task
 
 from .models import Notice, OutgoingEmail
@@ -34,6 +36,7 @@ from .tasks import send_email
 DOCUMENTS = sorted((settings.BASE_DIR / "docs" / "guies").glob("dades-demo-any*.md"))
 START = datetime.date(2024, 9, 1)
 DEFAULT_TIME = "18:00"
+SILENCE = 60  # segons de debò, com a molt, sense escriure cap línia d'avanç entre dos fets
 NOTICES_READ_AFTER = datetime.timedelta(days=30)
 WEEKDAYS = ["dl", "dt", "dc", "dj", "dv", "ds", "dg"]
 # El context que la cua dona a una tasca amb `pass_context`: aquí, sempre el primer intent.
@@ -185,9 +188,13 @@ class Year:
             day += datetime.timedelta(days=7)
         self.at(self.today, "23:00", task, 0)
 
-    def run(self) -> int:
-        """Executa tots els fets per ordre, dins d'una sola transacció. Torna quants n'hi ha."""
+    def run(self, progress=None) -> int:
+        """Executa tots els fets per ordre, dins d'una sola transacció: si es talla, no en queda
+        cap fila. Torna quants n'hi ha. `progress` rep una línia d'avanç en començar cada mes
+        simulat i, si un mes és llarg, una cada minut (`SILENCE`)."""
         done = 0
+        started = said = time.monotonic()
+        month = None
         first = self._moment(START, "00:00")
         with (
             simulated_clock(first) as clock,
@@ -198,6 +205,10 @@ class Year:
             with transaction.atomic():
                 while self._facts:
                     moment, _order, fact = heapq.heappop(self._facts)
+                    now, this_month = time.monotonic(), f"{timezone.localtime(moment):%Y-%m}"
+                    if progress and (this_month != month or now - said >= SILENCE):
+                        month, said = this_month, now
+                        progress(self._progress(moment, done, now - started))
                     clock.moment = max(moment, clock.moment)
                     try:
                         fact()
@@ -211,6 +222,14 @@ class Year:
                 ).update(read_at=F("created_at"))
             self._work()  # el que els serveis posen a la cua en confirmar la transacció
         return done
+
+    def _progress(self, moment: datetime.datetime, done: int, seconds: float) -> str:
+        """«Febrer 2025 · 1.870 de 6.300 fets (30 %) · 4 min». El total creix pel camí: un fet en
+        pot afegir d'altres."""
+        total = done + 1 + len(self._facts)  # el fet que comença ja no és a la llista
+        counts = f"{done:,} de {total:,}".replace(",", ".")
+        name = date_format(timezone.localtime(moment), "F Y").capitalize()
+        return f"{name} · {counts} fets ({100 * done // total} %) · {seconds / 60:.0f} min"
 
     def _work(self) -> None:
         while self._jobs:

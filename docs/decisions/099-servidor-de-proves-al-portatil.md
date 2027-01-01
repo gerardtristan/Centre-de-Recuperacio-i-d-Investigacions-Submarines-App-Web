@@ -14,6 +14,7 @@ La fase 1 està a punt d'acabar-se sense pagaments reals. Per provar la interfí
 2. **Només dades inventades** (`seed_demo_data`), pagaments i banc ficticis (092) i cap correu cap a fora. La configuració és `config/settings/staging.py`, la mateixa que es preveia per al servidor de Hetzner.
 3. **Accés des de fora: Cloudflare Tunnel ràpid per defecte** (adreça `https://….trycloudflare.com`, sense compte, nova a cada arrencada). Cloudflare és dels EUA: s'accepta com a excepció només de proves i amb dades inventades (propietari, 17/11/2026). Alternatives: un túnel fix amb compte de Cloudflare, o Tailscale (privat).
 4. **Els secrets es generen al portàtil** la primera vegada (`deploy/proves/local/`, fora del repositori i de la imatge). El secret del doble factor dels comptes inventats és propi del portàtil; el de prova continua refusat sense `DEBUG` (RN-M01-84).
+   **Nota (01/01/2027):** la càrrega de les dades inventades passa a un contenidor a part (`carrega`), que ensenya l'avanç. L'aplicació i la cua no arrenquen fins que acaba bé. El propietari accepta que trigui fins a 45 minuts al portàtil. La decisió no canvia.
 5. **Actualitzar** és `actualitza.cmd`: baixa `master`, reconstrueix la imatge i aplica les migracions en arrencar, conservant les dades.
 
 ## Conseqüències
