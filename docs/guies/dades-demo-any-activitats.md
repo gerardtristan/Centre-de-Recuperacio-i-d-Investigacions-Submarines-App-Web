@@ -694,7 +694,7 @@ L'únic instructor a dos llocs alhora, posat expressament perquè el calendari e
 
 | Instructor | Dia | Un curs | L'altre |
 |---|---|---|---|
-| Núria Coll Bru | ds +6 | F06 | F09 |
+| Núria Coll Bru | ds +10 | F09 | F23 |
 
 ## 10. Sortides, medi ambient, xerrades i trobades fetes
 Regles per a totes:
@@ -1332,8 +1332,8 @@ Carnets de prova, amb «MOSTRA» a sobre, pujats pel titular a partir del 15/12/
 | F02 | dg +3, 08:15 | Immersió als Ullastres | Immersió | B1E | 6 | 38,00 € | Plena | 107 T, 111 T, 115 T, 120 T, 125 T, 138 T; espera: 124, 135, 152 | S01 |
 | F03 | ds +3, 10:30 | Immersió al Boreas | Medi ambient, cens, MINKA | B2E | 8 | 38,00 € | Inscripcions tancades | 105 T, 108 T, 116 B, 119 T, 124 B | S08 |
 | F04 | dj +4, 19:00 | Xerrada: història del busseig a Barcelona | Xerrada, a la seu, oberta a no socis | — | 40 | Gratuïta | Oberta | 103, 113, 114, 136, G06, G11 | X13 |
-| F05 | ds +5, 10:00 | Neteja de fons a la platja del Fòrum | Medi ambient, neteja, Litoral net | B1E | 16 | Gratuïta | Oberta | 107, 124, 132, 142 | S04 |
-| F06 | ds +6, 10:00 | Batejos a la piscina | Especialitat BATEIG, oberta a no socis | — | 6 | 100,00 € | Oberta | G09 T; 136 pendent de pagar | C28 |
+| F05 | ds +5, 10:00 | Neteja de fons a la platja del Fòrum | Medi ambient, neteja, Litoral net | B1E | 16 | Gratuïta | Oberta | 111, 124, 132, 142 | S04 |
+| F06 | dg +6, 10:00 | Batejos a la piscina | Especialitat BATEIG, oberta a no socis | — | 6 | 100,00 € | Oberta | G09 T; 136 pendent de pagar | C28 |
 | F07 | dg +7, 09:00 | Sortida de sèniors | Sèniors, Cova del Dofí | B1E | 8 | 40,00 € | Esborrany | — | S16 |
 | F08 | dg +4, 08:15 | Immersió a les Illes Formigues | Immersió | B1E | 10 | 38,00 € | Cancel·lada a D−1: «El centre no té vaixell aquell dia» | 126 T, 127 B, 137 T; devolució **pendent que la decideixi el tresorer** | S12 |
 | F09 | dt +4 fins a 7 setmanes després | Curs de bussejador 1 estrella · hivern 2027 | Curs B1E: 10 teòriques (dt i dj, 19:00-21:00), 5 de piscina (ds, 10:00-12:00), 4 de mar | — | 8 | 400,00 € | Oberta | 155 T, G09 T, Òscar Vilanova (174) pendent de pagar | C01 amb Núria Coll Bru |
@@ -1350,7 +1350,7 @@ Carnets de prova, amb «MOSTRA» a sobre, pujats pel titular a partir del 15/12/
 | F20 | dg +10, 08:15 | Immersió als Ullastres, primavera | Immersió | B1E | 12 | 38,00 € | Oberta, amb pocs inscrits | 76 B | S01 |
 | F21 | ds +11, 10:00 | Suport vital bàsic · primavera 2027 | Especialitat SVB | — | 12 | 75,00 € | Oberta | 162 T, 167 B; 172 pendent de pagar | C02 amb Sergi Mas Oliver |
 | F22 | dg +11, 08:15 | Cens a les Illes Formigues | Medi ambient, cens, MINKA | B1E | 10 | 38,00 € | Oberta | 80 B, 84 T | S50 |
-| F23 | ds +10, 10:00 | Administració d'oxigen · primavera 2027 | Especialitat O2 | — | 12 | 75,00 € | Esborrany | — | C10 amb Sergi Mas Oliver |
+| F23 | ds +10, 10:00 | Administració d'oxigen · primavera 2027 | Especialitat O2 | — | 12 | 75,00 € | Esborrany | — | C10 |
 | F24 | dg +12, 08:15 | Fons sense xarxes: prova pilot al Boreas | Medi ambient, neteja, Fons sense xarxes | B2E | 8 | Gratuïta | Esborrany | — | S14 |
 | F25 | dv +9, 21:00 | Sopar de primavera | Trobada | — | 60 | 30,00 € | Oberta | 71 T, 87 T, 103 B, 166 F | T05 |
 | F26 | dc +3, 10:00 | Immersió entre setmana als Ullastres | Immersió | B1E | 6 | 38,00 € | Inscripcions tancades: a D−1 a les 20.00, sense ningú apuntat | — | S01 |
