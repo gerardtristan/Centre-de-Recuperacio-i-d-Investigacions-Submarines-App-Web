@@ -32,11 +32,19 @@ from . import (
     reinforcement,
     requirement_acceptance,
     saved,
+    services,
     waitlist,
 )
 from . import enrolment as enrolments
 from .demo_year import course_sessions, instructors
-from .models import CertificationAgency, Enrolment, LeaveRequest, RefundProposal, Session
+from .models import (
+    CertificationAgency,
+    Enrolment,
+    LeaveRequest,
+    RefundProposal,
+    RequirementsMode,
+    Session,
+)
 
 DAY = datetime.timedelta(days=1)
 MANAGER = "cursos-demo"
@@ -299,6 +307,14 @@ def accept_requirements(year, row):
     requirement_acceptance.accept(_of(year, row), by=manager(year), reason=row["Detall"])
 
 
+def block_on_requirements(year, row):
+    """Sense llicència vigent no s'hi pot inscriure ningú: la resta només ho avisen."""
+    services.update_activity(
+        year.get("activity", row["Codi"]), by=manager(year),
+        requirements_mode=RequirementsMode.BLOCK,
+    )  # fmt: skip
+
+
 def save_activity(year, row):
     saved.save(year.get("person", row["Qui"]), year.get("activity", row["Codi"]).pk)
 
@@ -309,6 +325,7 @@ ENROLMENT_FACTS = {
     "Arriba l'autorització": authorise,
     "Es desfà l'autorització": undo_authorisation,
     "S'accepta el que li falta": accept_requirements,
+    "Els requisits bloquegen": block_on_requirements,
     "S'esborra": cancel_own,
     "Demana la baixa": request_leave,
     "Se li accepta la baixa": partial(answer_leave, accept=True),

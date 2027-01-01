@@ -1185,6 +1185,7 @@ A més dels inscrits de les taules 10.2 i 11: el que els passa després. «T» i
 | F12 | 164 | D−6 | 18:10 | S'inscriu sense autorització | — |
 | F12 | 164 | D−4 | 18:10 | Arriba l'autorització | — |
 | F12 | 164 | D−3 | 18:00 | Es desfà l'autorització | El pare ha avisat que aquell dia no l'hi podran portar; potser hi va amb l'avi |
+| F26 | — | D−12 | 10:30 | Els requisits bloquegen | — |
 | F20 | 124 | D−8 | 21:00 | Guarda l'activitat | — |
 | F16 | 130 | D−7 | 21:00 | Guarda l'activitat | — |
 | F25 | 130 | D−7 | 21:02 | Guarda l'activitat | — |

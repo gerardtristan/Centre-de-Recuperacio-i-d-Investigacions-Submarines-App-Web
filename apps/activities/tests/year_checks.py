@@ -260,7 +260,8 @@ def check_el_registre_porta_la_data_dels_fets(year):
 def check_cap_activitat_sense_cas(year):
     """Tots els estats de cada cosa hi surten, i tots els tipus de dada pròpia."""
     for model, field in (
-        (Activity, "status"), (Enrolment, "status"), (EnvironmentalPhoto, "publishable"),
+        (Activity, "status"), (Enrolment, "status"), (Activity, "requirements_mode"),
+        (EnvironmentalPhoto, "publishable"),
         (LeaveRequest, "status"), (RefundProposal, "status"), (ReinforcementRequest, "status"),
         (CertificationFiling, "kind"), (EnvironmentalPhoto, "status"), (CustomField, "kind"),
         (InstructorAvailability, "can"), (PracticeAssessment, "result"),
