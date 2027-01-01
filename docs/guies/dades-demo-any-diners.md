@@ -39,8 +39,17 @@ Els cursos van a «Escola», les immersions, sèniors i trobades a «Sortides»,
 | PV8 | Restaurant de Nadal (prova) | PROVA-NIF-08 |
 | PV9 | Serveis web (prova) | PROVA-NIF-09 |
 
+Canvis de les llistes, que fa el tresorer:
+
+| Data | Llista | Element | Què li passa |
+|---|---|---|---|
+| 02/09/2024 | Proveïdors | Copisteria del Barri (prova) | Nou |
+| 02/09/2024 | Categories | Formació | Nou |
+| 30/06/2025 | Proveïdors | Copisteria del Barri (prova) | Desactivat |
+| 30/06/2025 | Categories | Formació | Desactivat |
+
 ### 13.2 Despeses (126)
-Número de factura: `PROVA-` i l'ordre d'aquesta taula. L'IVA és inclòs a l'import. Es paguen 5 dies després de la factura des de «Banc principal», tret de les que ho diuen. «Imputada a» vol dir repartida del tot a aquella activitat.
+Número de factura: `PROVA-` i l'ordre d'aquesta taula. L'IVA és inclòs a l'import. Es paguen 5 dies després de la factura des de «Banc principal», tret de les que ho diuen. «Imputada a» vol dir repartida del tot a aquella activitat; les repartides entre unes quantes són a 13.7, amb els documents i les correccions.
 
 | Ordre | Data | Proveïdor | Categoria | Descripció | Import | IVA | Departament | Imputada a | Estat | Ajut |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -172,20 +181,109 @@ Número de factura: `PROVA-` i l'ordre d'aquesta taula. L'IVA és inclòs a l'im
 | 050 | 16/12/2026 | PV9 | Altres | Allotjament web 2027 | 118,00 € | 20,48 € | Comunicació | — | Per pagar | — |
 
 ### 13.3 Altres ingressos
-| Data | Tipus | Concepte | Import | Compte | Departament |
-|---|---|---|---|---|---|
-| 01/09/2025 | Altres | Saldo inicial de prova del banc | 6.200,00 € | Banc principal | General |
-| 01/09/2025 | Altres | Saldo inicial de prova de la caixa | 180,00 € | Caixa | General |
-| 12/03/2026 | Patrocini | Botiga de busseig (prova): patrocini de l'estand | 400,00 € | Banc principal | Comunicació |
-| 20/07/2026 | Donació | Donació d'un particular (anònima) | 150,00 € | Banc principal | Biologia i Medi Ambient |
-| 10/06/2026 | Ajut | Ajut J1, primer pagament (50 %) | 1.250,00 € | Banc principal | Biologia i Medi Ambient |
-| 15/11/2026 | Altres | Venda de samarretes a la trobada | 96,00 € | Caixa | General |
+«Activitat»: l'ingrés compta al marge d'aquella activitat. Els ajuts porten el codi de 13.4.
+
+| Data | Tipus | Concepte | Import | Compte | Departament | Activitat |
+|---|---|---|---|---|---|---|
+| 01/09/2024 | Altres | Saldo inicial de prova del banc | 6.200,00 € | Banc principal | General | — |
+| 01/09/2024 | Altres | Saldo inicial de prova de la caixa | 180,00 € | Caixa | General | — |
+| 10/12/2024 | Ajut | J7, pagament únic | 90,00 € | Banc principal | Biologia i Medi Ambient | — |
+| 15/12/2024 | Altres | Venda de samarretes al dinar de Nadal | 72,00 € | Caixa | General | — |
+| 06/03/2025 | Donació | Donació d'un particular (anònima) | 60,00 € | Banc principal | Història | — |
+| 10/06/2025 | Ajut | J5, primer pagament (50 %) | 250,00 € | Banc principal | Biologia i Medi Ambient | — |
+| 12/03/2026 | Patrocini | Botiga de busseig (prova): patrocini de l'estand | 400,00 € | Banc principal | Comunicació | J01 |
+| 15/05/2026 | Ajut | J5, segon pagament | 250,00 € | Banc principal | Biologia i Medi Ambient | — |
+| 10/06/2026 | Ajut | J1, primer pagament (50 %) | 1.250,00 € | Banc principal | Biologia i Medi Ambient | — |
+| 20/07/2026 | Donació | Donació d'un particular (anònima) | 150,00 € | Banc principal | Biologia i Medi Ambient | — |
+| 15/11/2026 | Altres | Venda de samarretes a la trobada | 96,00 € | Caixa | General | — |
 
 ### 13.4 Ajuts
-- **J1, concedit i per justificar.** Convocatòria «Ciència ciutadana al litoral 2026» de «Fundació Mar Obert (prova)». Sol·licitud presentada el 20/02/2026, demanats 3.000,00 €, concedits 2.500,00 € el 25/05/2026. Primer pagament de 1.250,00 € el 10/06/2026. Despeses elegibles de l'01/03/2026 al 31/12/2026; justificació fins al 28/02/2027. Departament Biologia i Medi Ambient; responsable, `tresorer-demo`. S'hi enllacen les despeses marcades «J1» a la taula 13.2, amb l'import sencer: total 1.182,00 €. Encara falten 1.318,00 € per justificar, i és el que ha de veure el tresorer. Documents: memòria (feta), pressupost (fet), certificat bancari (pendent).
-- **J2, en preparació.** «Neteges de platja 2027» d'«Ajuntament de prova»; tanca a D+25; demanats 1.200,00 €; dos documents de quatre a punt.
-- **J3, denegat.** «Patrimoni marítim 2025» de «Fundació Mar Obert (prova)»; presentat el 30/09/2025, denegat el 15/12/2025; departament Història.
-- **J4, detectat.** «Material esportiu 2027» d'«Ens de l'esport (prova)»; obre a D+30.
+Un de cada estat. Els responsables són `tresorer-demo` si la taula dels fets no diu res més. Una convocatòria amb «Còpia de» surt de copiar l'anterior, i la sol·licitud també.
+
+- **J1, concedit i per justificar.** S'hi enllacen les despeses marcades «J1» a la taula 13.2, amb l'import sencer: total 1.182,00 €. Encara falten 1.318,00 € per justificar, i és el que ha de veure el tresorer. El paquet que hi ha generat no porta la despesa 042: encara no en té el comprovant.
+- **J2, en preparació.** Dos documents de quatre a punt, i el responsable ha canviat.
+- **J3, denegat.** La nota diu què cal millorar, i es torna a veure a la còpia de l'any següent (J6), que és presentada i espera resposta.
+- **J4, detectat.** Encara no s'ha mirat si el club hi té dret.
+- **J5, justificat.** Amb pròrroga i dues versions enviades: la segona respon un requeriment. Al desembre de 2026 el comprovant de la despesa 081 es marca il·legible, i l'app avisa que era en un paquet ja enviat.
+- **J7, justificat i tancat.** Una de les despeses s'hi imputa només en part.
+- **J8, tancat sense presentar**, i **J9, no elegible.**
+
+Convocatòries:
+
+| Codi | Organisme | Convocatòria | Edició | Obre | Tanca | Màxim | Resposta en | Despeses des de | Despeses fins a | Justificació | Còpies tapades | Requisits |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| J1 | Fundació Mar Obert (prova) | Ciència ciutadana al litoral | 2026 | 15/01/2026 | 28/02/2026 | 5.000,00 € | 100 dies | 01/03/2026 | 31/12/2026 | 28/02/2027 | Sí | Entitat sense ànim de lucre amb activitat al litoral català |
+| J2 | Ajuntament de prova | Neteges de platja | 2027 | 01/12/2026 | D+25 | 1.500,00 € | 90 dies | 01/03/2027 | 31/10/2027 | 30/11/2027 | No se sap | Entitat inscrita al registre municipal |
+| J3 | Fundació Mar Obert (prova) | Patrimoni marítim | 2025 | 01/09/2025 | 30/09/2025 | 2.000,00 € | 80 dies | — | — | — | Sí | Projecte de conservació amb pressupost |
+| J4 | Ens de l'esport (prova) | Material esportiu | 2027 | D+30 | — | — | — | — | — | — | No se sap | — |
+| J5 | Fundació Mar Obert (prova) | Acció Posidònia | 2025 | 15/01/2025 | 28/02/2025 | 1.000,00 € | 90 dies | 01/10/2024 | 31/12/2025 | 31/01/2026 | Sí | Seguiment de l'herbassar durant un any sencer |
+| J6 | Fundació Mar Obert (prova) | Patrimoni marítim | 2026 | 01/10/2026 | 31/10/2026 | 2.000,00 € | 80 dies | 01/01/2027 | 31/12/2027 | 28/02/2028 | Sí | Projecte de conservació amb pressupost |
+| J7 | Ajuntament de prova | Microajuts per a neteges | 2024 | 02/09/2024 | 20/09/2024 | 100,00 € | 30 dies | 01/09/2024 | 31/12/2024 | 31/01/2025 | No | Entitat inscrita al registre municipal |
+| J8 | Ens de l'esport (prova) | Esport per a joves | 2026 | 02/03/2026 | 30/04/2026 | 3.000,00 € | 120 dies | — | — | — | No se sap | Un programa estable per a menors de 18 anys |
+| J9 | Ajuntament de prova | Entitats del districte | 2026 | 07/01/2026 | 06/02/2026 | 800,00 € | 60 dies | — | — | — | No se sap | Seu social al districte |
+
+Sol·licituds:
+
+| Codi | Departament | Demanat | Documents | Còpia de |
+|---|---|---|---|---|
+| J1 | Biologia i Medi Ambient | 3.000,00 € | Memòria; Pressupost | — |
+| J2 | Biologia i Medi Ambient | 1.200,00 € | Memòria; Pressupost; Estatuts del club; Certificat bancari | — |
+| J3 | Història | 1.500,00 € | Memòria; Pressupost | — |
+| J4 | Material | — | — | — |
+| J5 | Biologia i Medi Ambient | 600,00 € | Memòria; Pressupost; Calendari de seguiment | — |
+| J6 | Història | 1.500,00 € | Memòria; Pressupost | J3 |
+| J7 | Biologia i Medi Ambient | 90,00 € | Full de sol·licitud | — |
+| J8 | Escola | 1.800,00 € | Projecte; Pressupost | — |
+| J9 | General | 500,00 € | Memòria | — |
+
+Què els va passant:
+
+| Data | Codi | Fet | Detall | Text |
+|---|---|---|---|---|
+| 03/09/2024 | J7 | Detectat | — | — |
+| 05/09/2024 | J7 | Elegible | — | El club ja és al registre municipal. |
+| 18/09/2024 | J7 | Presentat | — | — |
+| 15/10/2024 | J7 | Concedit | 90,00 € | — |
+| 10/01/2025 | J7 | Enllaç | 055: 50,00 € | — |
+| 10/01/2025 | J7 | Enllaç | 060: 40,00 € | — |
+| 20/01/2025 | J7 | Paquet enviat | — | — |
+| 20/01/2025 | J5 | Detectat | — | — |
+| 24/01/2025 | J5 | Elegible | — | La plantada és de l'octubre i el seguiment dura tot l'any. |
+| 14/02/2025 | J5 | Presentat | — | — |
+| 28/02/2025 | J7 | Tancat | — | L'Ajuntament ha donat la justificació per bona. |
+| 20/05/2025 | J5 | Concedit | 500,00 € | — |
+| 08/09/2025 | J3 | Detectat | — | — |
+| 10/09/2025 | J3 | Elegible | — | El club és una entitat sense ànim de lucre i compleix les bases. |
+| 22/09/2025 | J5 | Enllaç | 111 | — |
+| 23/09/2025 | J5 | Enllaç tret | 111 | — |
+| 30/09/2025 | J3 | Presentat | — | — |
+| 15/12/2025 | J3 | Denegat | El pressupost de la convocatòria s'ha exhaurit. | Concretar quines peces es restauren i amb quin calendari. |
+| 12/01/2026 | J9 | Detectat | — | — |
+| 19/01/2026 | J9 | No elegible | — | La seu social ha de ser al districte i la del club no ho és. |
+| 20/01/2026 | J5 | Pròrroga | 28/02/2026 | L'última sortida va ser al desembre i el centre factura a mes vençut. |
+| 26/01/2026 | J1 | Detectat | — | — |
+| 02/02/2026 | J1 | Elegible | — | El club és una entitat sense ànim de lucre i compleix les bases. |
+| 12/02/2026 | J5 | Paquet enviat | — | — |
+| 20/02/2026 | J1 | Presentat | — | — |
+| 03/03/2026 | J5 | Requeriment | 17/03/2026 | Hi falta la factura de la plantada de l'octubre de 2024. |
+| 10/03/2026 | J8 | Detectat | — | — |
+| 11/03/2026 | J5 | Enllaç | 058 | — |
+| 12/03/2026 | J5 | Paquet enviat | — | — |
+| 16/03/2026 | J8 | Elegible | — | El curs de bateig per a joves hi encaixa. |
+| 02/04/2026 | J8 | Tancat | — | El termini s'acaba i el projecte no és a punt. |
+| 08/04/2026 | J8 | Canvi desfet | — | L'Ens ha allargat el termini fins al 30 d'abril. |
+| 27/04/2026 | J8 | Tancat | — | No hi ha prou instructors per fer un programa de tot l'any. |
+| 25/05/2026 | J1 | Concedit | 2.500,00 € | — |
+| 10/06/2026 | J1 | Requeriment del club | 28/02/2027 | Certificat bancari: el demana la justificació. |
+| 05/10/2026 | J6 | Detectat | — | — |
+| 09/10/2026 | J6 | Elegible | — | Les bases són les mateixes de l'any passat. |
+| 29/10/2026 | J6 | Presentat | — | — |
+| D−21 | J2 | Detectat | — | — |
+| D−14 | J2 | Elegible | — | Les bases demanen el mateix que els microajuts del 2024. |
+| D−10 | J2 | Responsable | junta-demo | La junta ja parla amb l'Ajuntament de les neteges. |
+| D−7 | J2 | Documents a punt | 2 | — |
+| D−6 | J4 | Detectat | — | — |
+| D−4 | J1 | Paquet | — | — |
 
 ### 13.5 Voluntariat (sense noms, com demana l'app)
 | Data | Hores | Funció | Departament | Descripció |
@@ -253,3 +351,52 @@ Número de factura: `PROVA-` i l'ordre d'aquesta taula. L'IVA és inclòs a l'im
 - Traspàs de caixa a banc: 100,00 €, 01/12/2026.
 - L'exercici de 2025 queda **tancat** el 31/01/2026. El 2026, obert.
 - Conciliació bancària: feta fins al 30/11/2026. Al desembre, 6 moviments del banc sense casar, dos dels quals no tenen cap parella: comissió bancària de 4,50 € i transferència de 38,00 € amb el concepte «sortida ullastres».
+
+### 13.7 Documents, correccions i repartiments
+Cada despesa es registra amb la factura, i l'endemà de pagar-la s'hi adjunta el comprovant del banc. Com que les factures són d'empreses, el tresorer marca que no cal tapar-hi cap compte. Aquí hi ha les que se'n surten. A les corregides, el detall és el que s'hi havia posat per error.
+
+| Ordre | Data | Què li passa | Detall |
+|---|---|---|---|
+| 051 | 18/09/2024 | Repartida a mà | S30: 30,00 €; S34: 16,00 € |
+| 063 | 20/02/2025 | Arriba la factura | — |
+| 068 | 15/01/2025 | Corregida | Departament: General |
+| 095 | 06/06/2025 | Corregida | Import: 67,00 € |
+| 095 | 12/06/2025 | Repartida per participants | S49; S50 |
+| 017 | 24/04/2026 | Comprovant amb còpia tapada | Hi surt el compte personal del patró |
+| 027 | 18/06/2026 | Repartida a parts iguals | S17; S19 |
+| 027 | 22/06/2026 | Factura il·legible | L'escaneig ha sortit tallat |
+| 027 | 24/06/2026 | Arriba la factura | — |
+| 125 | — | Sense factura | — |
+| 042 | — | Sense comprovant | — |
+| 043 | 25/11/2026 | Factura il·legible | No s'hi llegeix el número |
+| 045 | — | Comprovant per mirar | — |
+| 046 | — | Sense comprovant | — |
+| 126 | — | Sense comprovant | — |
+| 081 | D−9 | Comprovant il·legible | No s'hi llegeix la data |
+
+### 13.8 Períodes i marges
+Un període per mes. Les activitats es tanquen deu dies després d'acabar, tret de les que queden a mitges (10.7).
+
+| Data | Períodes | Fet | Detall | Motiu |
+|---|---|---|---|---|
+| 31/01/2025 | 09/2024 a 12/2024 | Tancar | 063 | El taller n'enviarà un duplicat |
+| 31/01/2026 | 01/2025 a 12/2025 | Tancar | — | — |
+| 09/02/2026 | 12/2025 | Reobrir | — | Cal repassar el marge del curs de tardor abans de l'assemblea |
+| 09/02/2026 | 12/2025 | Recalcular | C01 | — |
+| 10/02/2026 | 12/2025 | Tancar | — | — |
+
+Costos previstos, que entra el tresorer:
+
+| Data | Activitat | Categoria | Import | Nota |
+|---|---|---|---|---|
+| 20/01/2026 | C03 | Instal·lacions | 180,00 € | 4 sessions de piscina |
+| 20/01/2026 | C03 | Embarcació | 600,00 € | 4 dies per a 6 persones |
+| 22/04/2026 | S12 | Embarcació | 210,00 € | 7 places |
+| D−9 | F01 | Embarcació | 300,00 € | 10 places |
+| D−9 | F02 | Embarcació | 180,00 € | 6 places |
+| D−9 | F06 | Instal·lacions | 45,00 € | 1 sessió de piscina |
+| D−9 | F09 | Instal·lacions | 225,00 € | 5 sessions de piscina |
+| D−9 | F09 | Embarcació | 800,00 € | 4 dies per a 8 persones |
+| D−8 | F16 | Embarcació | 360,00 € | 12 places |
+| D−8 | F20 | Embarcació | 360,00 € | Vaixell sencer, encara que hi vagin pocs |
+| D−8 | F24 | Embarcació | 240,00 € | La paga el club: és la prova del projecte |

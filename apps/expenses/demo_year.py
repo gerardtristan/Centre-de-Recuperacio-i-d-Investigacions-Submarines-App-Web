@@ -1,14 +1,13 @@
-"""Diners del 09 del conjunt «any» (docs/guies/dades-demo-any.md, 13.1 a 13.3 i 13.5): proveïdors,
-despeses amb factura, pagament i repartiment, altres ingressos i hores de voluntariat. El cost de
-les llicències que el club paga a la federació (16.3) hi entra amb una factura per mes."""
+"""Diners del 09 del conjunt «any» (docs/guies/dades-demo-any-diners.md, 13.1 a 13.3, 13.5 i 13.7):
+proveïdors, despeses amb els documents, el pagament i el repartiment, altres ingressos i hores de
+voluntariat. El cost de les llicències que el club paga a la federació (16.3) hi entra amb una
+factura per mes."""
 
 import datetime
-from functools import cache
 
-from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
 
-from apps.core import business_settings, demo_year
+from apps.core import business_settings, demo_documents, demo_year
 from apps.licences.models import Licence
 from apps.licences.prices import applicable
 from apps.margins.included_licence import CATEGORY_KEY
@@ -19,7 +18,9 @@ from . import allocation, catalogues, documents, income, services, volunteering
 from .models import ExpenseAllocation, ExpenseCategory, OtherIncome, Supplier
 
 TREASURER = "tresorer-demo"
-PAID_AFTER = datetime.timedelta(days=5)
+PAID_AFTER, A_DAY = datetime.timedelta(days=5), datetime.timedelta(days=1)
+Document = documents.Document
+PROOF = "comprovant-transferencia"
 FEDERATION = "Llicències de la federació"
 INCOME_KINDS = {
     "Altres": OtherIncome.Kind.OTHER,
@@ -30,6 +31,8 @@ INCOME_KINDS = {
 
 def plan(year):
     year.at(demo_year.START, "09:00", open_books, year)
+    for row in demo_year.tables("13.1")[1]:
+        year.at(row["Data"], "09:30", change_list, year, row)
     for row in demo_year.table("13.2"):
         year.at(row["Data"], "12:00", record, year, row)
     for row in demo_year.table("13.3"):
@@ -37,6 +40,9 @@ def plan(year):
             year.at(row["Data"], "11:00", receive, year, row)
     for row in demo_year.table("13.5"):
         year.at(row["Data"], demo_year.DEFAULT_TIME, volunteer, year, row)
+    for row in demo_year.table("13.7"):
+        if row["Què li passa"] in ACTIONS and row["Data"]:
+            year.at(row["Data"], "17:00", ACTIONS[row["Què li passa"]], year, row)
     for first, last in months(year):
         year.at(last, "22:30", pay_federation, year, first, last)
 
@@ -58,17 +64,44 @@ def open_books(year):
     business_settings.change(CATEGORY_KEY, FEDERATION, by)
 
 
+def change_list(year, row):
+    model = Supplier if row["Llista"] == "Proveïdors" else ExpenseCategory
+    by, name = year.get("admin", TREASURER), row["Element"]
+    if row["Què li passa"] == "Nou":
+        catalogues.create(model, by=by, name=name)
+    else:
+        catalogues.set_active(model.objects.get(name=name), False, by=by)
+
+
+def _case(order, what) -> bool:
+    """Si l'apartat 13.7 diu això d'aquesta despesa."""
+    return any(
+        row["Ordre"] == order and row["Què li passa"] == what for row in demo_year.table("13.7")
+    )
+
+
+def _fields(year, row) -> dict:
+    return {
+        "amount_cents": demo_year.cents(row["Import"]),
+        "department": year.get("department", row["Departament"]),
+    }
+
+
 def record(year, row):
     by, code = year.get("admin", TREASURER), row["Ordre"]
+    wrong = next(
+        (r["Detall"].split(": ") for r in demo_year.table("13.7")
+         if r["Ordre"] == code and r["Què li passa"] == "Corregida"), None,
+    )  # fmt: skip
     expense = _expense(
         by,
+        invoice="" if _case(code, "Sense factura") or _comes_later(row) else _invoice_of(row),
         supplier=year.get("supplier", row["Proveïdor"]),
         invoice_number=f"PROVA-{code}",
         category=ExpenseCategory.objects.get(name=row["Categoria"]),
         description=row["Descripció"],
-        amount_cents=demo_year.cents(row["Import"]),
         tax_cents=0 if row["IVA"] == "exempt" else demo_year.cents(row["IVA"]),
-        department=year.get("department", row["Departament"]),
+        **_fields(year, row | dict([wrong] if wrong else [])),
     )
     year.put("expense", code, expense)
     if row["Imputada a"]:
@@ -77,21 +110,111 @@ def record(year, row):
     later = timezone.localdate() + PAID_AFTER
     if row["Estat"] == "Pagada":
         year.at(later, "12:00", pay, year, expense)
+        if not _case(code, "Sense comprovant"):
+            year.at(later + A_DAY, "12:30", prove, year, expense, _case(code, TO_REVIEW))
     elif row["Estat"] == "Anul·lada":
         year.at(later, "12:00", services.annul, expense, reason="Factura duplicada", by=by)
 
 
-def _expense(by, **fields):
-    """Una despesa d'avui amb la factura adjunta: és d'una empresa, no cal emmascarar-la."""
+def _invoice_of(row) -> str:
+    return demo_documents.matching(row["Proveïdor"])[0]
+
+
+def _comes_later(row) -> bool:
+    """La factura arriba un altre dia, i no perquè la primera fos il·legible."""
+    return _case(row["Ordre"], "Arriba la factura") and not _case(
+        row["Ordre"], "Factura il·legible"
+    )
+
+
+def _expense(by, *, invoice, **fields):
     expense = services.record_expense(by=by, invoice_date=timezone.localdate(), **fields)
-    documents.attach(expense, "invoice", sample_document(), by=by)
-    return documents.set_masking_not_needed(expense, "invoice", by=by)
+    if invoice:
+        _attach(by, expense, Document.INVOICE, invoice)
+    return expense
+
+
+def _attach(by, expense, document, name, *, reviewed=True):
+    """Un document de la taula 18, d'una empresa: no cal tapar-hi cap compte."""
+    documents.attach(expense, document, demo_documents.upload(name), by=by)
+    if reviewed:
+        documents.set_masking_not_needed(expense, document, by=by)
 
 
 def pay(year, expense):
     bank = TreasuryAccount.objects.get(kind=TreasuryAccount.Kind.BANK)
     by = year.get("admin", TREASURER)
     services.pay(expense, account=bank, value_date=timezone.localdate(), by=by)
+
+
+def prove(year, expense, to_review=False):
+    _attach(
+        year.get("admin", TREASURER), expense, Document.PAYMENT_PROOF, PROOF,
+        reviewed=not to_review,
+    )  # fmt: skip
+
+
+# --- Documents, correccions i repartiments (13.7) ------------------------------------------------
+
+
+def correct(year, row):
+    services.update_expense(
+        year.get("expense", row["Ordre"]), by=year.get("admin", TREASURER),
+        **_fields(year, _final(row)),
+    )  # fmt: skip
+
+
+def _final(row):
+    return next(r for r in demo_year.table("13.2") if r["Ordre"] == row["Ordre"])
+
+
+def bring_invoice(year, row):
+    expense, by = year.get("expense", row["Ordre"]), year.get("admin", TREASURER)
+    _attach(by, expense, Document.INVOICE, _invoice_of(_final(row)))
+
+
+def mask_proof(year, row):
+    """La còpia amb el compte tapat; l'original ja hi és des de l'endemà del pagament."""
+    expense, by = year.get("expense", row["Ordre"]), year.get("admin", TREASURER)
+    documents.set_masking_not_needed(expense, Document.PAYMENT_PROOF, value=False, by=by)
+    documents.attach_masked_copy(
+        expense, Document.PAYMENT_PROOF, demo_documents.upload(PROOF), by=by
+    )
+
+
+def mark_illegible(year, row):
+    document = Document.INVOICE if "Factura" in row["Què li passa"] else Document.PAYMENT_PROOF
+    documents.mark_illegible(
+        year.get("expense", row["Ordre"]), document, reason=row["Detall"],
+        by=year.get("admin", TREASURER),
+    )  # fmt: skip
+
+
+def share(year, row):
+    """«S17; S19», o «S30: 30,00 €; S34: 16,00 €» quan es reparteix a mà."""
+    parts = [part.partition(": ") for part in row["Detall"].split("; ")]
+    amounts = {year.get("activity", code): cents and demo_year.cents(cents)
+               for code, _colon, cents in parts}  # fmt: skip
+    allocation.allocate(
+        year.get("expense", row["Ordre"]), list(amounts), METHODS[row["Què li passa"]],
+        by=year.get("admin", TREASURER), amounts=amounts,
+    )  # fmt: skip
+
+
+TO_REVIEW = "Comprovant per mirar"  # ningú no ha dit encara si cal tapar-hi cap compte
+METHODS = {
+    "Repartida a mà": ExpenseAllocation.Method.MANUAL,
+    "Repartida a parts iguals": ExpenseAllocation.Method.EQUAL,
+    "Repartida per participants": ExpenseAllocation.Method.PARTICIPANTS,
+}
+ACTIONS = {
+    "Corregida": correct, "Arriba la factura": bring_invoice, "Factura il·legible": mark_illegible,
+    "Comprovant il·legible": mark_illegible, "Comprovant amb còpia tapada": mask_proof,
+    **dict.fromkeys(METHODS, share),
+}  # fmt: skip
+
+
+# --- Ingressos, hores i federació ----------------------------------------------------------------
 
 
 def receive(year, row):
@@ -102,6 +225,7 @@ def receive(year, row):
         account=TreasuryAccount.objects.get(name=row["Compte"]),
         value_date=timezone.localdate(),
         department=year.get("department", row["Departament"]),
+        activity=row["Activitat"] and year.get("activity", row["Activitat"]) or None,
         by=year.get("admin", TREASURER),
     )
 
@@ -129,6 +253,7 @@ def pay_federation(year, first, last):
     by = year.get("admin", TREASURER)
     expense = _expense(
         by,
+        invoice="comprovant-llicencia",
         supplier=year.get("supplier", "FED"),
         invoice_number=f"PROVA-FED-{first:%Y-%m}",
         category=ExpenseCategory.objects.get(name=FEDERATION),
@@ -139,33 +264,4 @@ def pay_federation(year, first, last):
         cost_centre=year.get("cost_centre", "General/Llicències"),
     )
     pay(year, expense)
-
-
-# --- L'únic document -----------------------------------------------------------------------------
-
-
-@cache
-def _pdf() -> bytes:
-    """Un PDF d'una pàgina, fet a mà: el mateix per a totes les factures i resolucions."""
-    text = b"BT /F1 24 Tf 72 720 Td (Document de prova) Tj ET"
-    objects = [
-        b"<< /Type /Catalog /Pages 2 0 R >>",
-        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-        b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R "
-        b"/Resources << /Font << /F1 5 0 R >> >> >>",
-        b"<< /Length %d >>\nstream\n%s\nendstream" % (len(text), text),
-        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
-    ]
-    content, offsets = b"%PDF-1.4\n", []
-    for number, body in enumerate(objects, start=1):
-        offsets.append(len(content))
-        content += b"%d 0 obj\n%s\nendobj\n" % (number, body)
-    table = b"".join(b"%010d 00000 n \n" % offset for offset in offsets)
-    return content + (
-        b"xref\n0 6\n0000000000 65535 f \n%strailer\n<< /Size 6 /Root 1 0 R >>\n"
-        b"startxref\n%d\n%%%%EOF\n" % (table, len(content))
-    )
-
-
-def sample_document() -> SimpleUploadedFile:
-    return SimpleUploadedFile("document-de-prova.pdf", _pdf(), content_type="application/pdf")
+    prove(year, expense)

@@ -1,147 +1,216 @@
-"""Ajuts del conjunt «any» (docs/guies/dades-demo-any.md, 13.4): un de concedit i per justificar
-(J1), un en preparació (J2), un de denegat (J3) i un de detectat (J4)."""
-
-import datetime
+"""Ajuts del conjunt «any» (docs/guies/dades-demo-any-diners.md, 13.4): una sol·licitud a cada
+estat, amb requeriments, pròrroga, ingressos i paquets de justificació."""
 
 from django.utils import timezone
 
-from apps.core import demo_year
-from apps.expenses.demo_year import PAID_AFTER, TREASURER, sample_document
+from apps.core import demo_documents, demo_year
+from apps.expenses.demo_year import A_DAY, PAID_AFTER, TREASURER
 from apps.treasury.models import TreasuryAccount
 
-from . import income, justification, requirements, services, tasks
+from . import income, justification, package, requirements, services, tasks
 from .models import GrantApplication, GrantCall
 
 S = GrantApplication.Status
-FOUNDATION, ENVIRONMENT = "Fundació Mar Obert (prova)", "Biologia i Medi Ambient"
-GRANTED_ON = "25/05/2026"
-# El que l'apartat 13.4 diu en prosa: convocatòria, departament, import demanat i documents.
-GRANTS = {
-    "J1": {
-        "body": FOUNDATION, "name": "Ciència ciutadana al litoral 2026",
-        "opens_on": "15/01/2026", "closes_on": "28/02/2026",
-        "eligible_expenses_from": "01/03/2026", "eligible_expenses_to": "31/12/2026",
-        "justification_due_on": "28/02/2027",
-        "department": ENVIRONMENT, "amount": 300_000, "documents": ["Memòria", "Pressupost"],
-    },
-    "J2": {
-        "body": "Ajuntament de prova", "name": "Neteges de platja 2027",
-        "closes_on": "D+25", "department": ENVIRONMENT, "amount": 120_000,
-        "documents": ["Memòria", "Pressupost", "Estatuts del club", "Certificat bancari"],
-    },
-    "J3": {
-        "body": FOUNDATION, "name": "Patrimoni marítim 2025",
-        "closes_on": "30/09/2025", "department": "Història", "amount": 150_000,
-        "documents": ["Memòria", "Pressupost"],
-    },
-    "J4": {
-        "body": "Ens de l'esport (prova)", "name": "Material esportiu 2027",
-        "opens_on": "D+30", "department": "Material", "amount": None, "documents": [],
-    },
-}  # fmt: skip
+MASKED = {str(label): value for value, label in GrantCall.MaskedProofs.choices}
 
 
 def plan(year):
-    for code, detected, prepared in (
-        ("J3", "08/09/2025", "10/09/2025"), ("J1", "26/01/2026", "02/02/2026"),
-        ("J2", "D−21", "D−14"), ("J4", "D−6", None),
-    ):  # fmt: skip
-        year.at(detected, demo_year.DEFAULT_TIME, detect, year, code)
-        if prepared:
-            year.at(prepared, demo_year.DEFAULT_TIME, prepare, year, code)
-    year.at("D−7", demo_year.DEFAULT_TIME, get_ready, year, "J2", 2)
-    year.at("30/09/2025", demo_year.DEFAULT_TIME, submit, year, "J3")
-    year.at("20/02/2026", demo_year.DEFAULT_TIME, submit, year, "J1")
-    year.at(
-        "15/12/2025", demo_year.DEFAULT_TIME, resolve, year, "J3", S.DENIED,
-        reason="El pressupost de la convocatòria s'ha exhaurit.",
-        improvements="Concretar quines peces es restauren i amb quin calendari.",
-    )  # fmt: skip
-    year.at(
-        GRANTED_ON, demo_year.DEFAULT_TIME, resolve, year, "J1", S.GRANTED,
-        amount_granted_cents=250_000,
-    )  # fmt: skip
+    _calls, _applications, facts = demo_year.tables("13.4")
+    for row in facts:
+        year.at(row["Data"], "18:00", FACTS[row["Fet"]], year, row)
     for row in demo_year.table("13.3"):
         if row["Tipus"] == "Ajut":
             year.at(row["Data"], "11:00", receive, year, row)
-    granted = year.day(GRANTED_ON) + datetime.timedelta(days=1)
+    granted = {row["Codi"]: year.day(row["Data"]) for row in facts if row["Fet"] == "Concedit"}
     for row in demo_year.table("13.2"):
-        if row["Ajut"]:
-            day = max(granted, year.day(row["Data"]) + PAID_AFTER)
-            year.at(day, "13:00", link, year, row["Ajut"], row["Ordre"])
-    year.at("10/06/2026", "12:00", ask_for_certificate, year)
+        if code := row["Ajut"]:
+            day = max(granted[code], year.day(row["Data"]) + PAID_AFTER) + A_DAY
+            year.at(day, "13:00", link, year, {"Codi": code, "Detall": row["Ordre"]})
     year.every_week(tasks.send_reminders)
 
 
-def detect(year, code):
-    data, by = dict(GRANTS[code]), year.get("admin", TREASURER)
-    department, amount = year.get("department", data.pop("department")), data.pop("amount")
-    names = data.pop("documents")
-    call = services.save_call(
-        GrantCall(**{k: year.day(v) if k.endswith(("_on", "_from", "_to")) else v
-                     for k, v in data.items()}),
-        documents=names, by=by,
-    )  # fmt: skip
-    application = services.create_application(
-        call, responsible=by.person, department=department, by=by, amount_requested_cents=amount
+def _by(year):
+    return year.get("admin", TREASURER)
+
+
+def _sheet(index, code) -> dict:
+    return next(row for row in demo_year.tables("13.4")[index] if row["Codi"] == code)
+
+
+def _cents(text):
+    return demo_year.cents(text) if text else None
+
+
+# --- Fins a la resolució -------------------------------------------------------------------------
+
+
+def detect(year, row):
+    by, code = _by(year), row["Codi"]
+    sheet, request = _sheet(0, code), _sheet(1, code)
+    source = request["Còpia de"] and year.get("grant", request["Còpia de"])
+    call = services.copy_call(source.call, by=by) if source else GrantCall()
+    call.body, call.name = sheet["Organisme"], sheet["Convocatòria"]
+    call.edition_label, call.max_amount_cents = sheet["Edició"], _cents(sheet["Màxim"])
+    call.eligibility_requirements = sheet["Requisits"]
+    call.accepts_masked_proofs = MASKED[sheet["Còpies tapades"]]
+    call.max_resolution_days = (
+        int(sheet["Resposta en"].split()[0]) if sheet["Resposta en"] else None
     )
+    for field, column in DATES.items():
+        setattr(call, field, year.day(sheet[column]) if sheet[column] else None)
+    names = request["Documents"].split("; ")
+    call = services.save_call(call, documents=names, by=by)
+    if source:
+        application = services.copy_application(source, call, by=by)
+    else:
+        application = services.create_application(
+            call, responsible=by.person, department=year.get("department", request["Departament"]),
+            by=by, amount_requested_cents=_cents(request["Demanat"]),
+        )  # fmt: skip
     year.put("grant", code, application)
 
 
-def prepare(year, code):
-    application, by = year.get("grant", code), year.get("admin", TREASURER)
+DATES = {
+    "opens_on": "Obre", "closes_on": "Tanca", "justification_due_on": "Justificació",
+    "eligible_expenses_from": "Despeses des de", "eligible_expenses_to": "Despeses fins a",
+}  # fmt: skip
+
+
+def accept(year, row):
+    application = year.get("grant", row["Codi"])
     services.review_eligibility(
-        application.call, status="eligible", by=by,
-        notes="El club és una entitat sense ànim de lucre i compleix les bases.",
-    )  # fmt: skip
-    services.transition(application, S.PREPARING, by=by)
+        application.call, status="eligible", notes=row["Text"], by=_by(year)
+    )
+    services.transition(application, S.PREPARING, by=_by(year))
 
 
-def get_ready(year, code, count=None):
-    documents = year.get("grant", code).documents.order_by("pk")[:count]
-    for document in documents:
-        services.set_document_ready(document, ready=True, by=year.get("admin", TREASURER))
+def refuse(year, row):
+    """No elegible: l'app tanca la sol·licitud amb el mateix motiu."""
+    call = year.get("grant", row["Codi"]).call
+    services.review_eligibility(call, status="not_eligible", notes=row["Text"], by=_by(year))
 
 
-def submit(year, code):
-    get_ready(year, code)
+def get_ready(year, row):
+    count = int(row["Detall"]) if row["Detall"] else None
+    for document in year.get("grant", row["Codi"]).documents.order_by("pk")[:count]:
+        services.set_document_ready(document, ready=True, by=_by(year))
+
+
+def submit(year, row):
+    get_ready(year, row)
     services.transition(
-        year.get("grant", code), S.SUBMITTED, by=year.get("admin", TREASURER),
-        submitted_on=timezone.localdate(), submission_ref=f"PROVA-{code}",
-        amount_requested_cents=GRANTS[code]["amount"],
+        year.get("grant", row["Codi"]), S.SUBMITTED, by=_by(year),
+        submitted_on=timezone.localdate(), submission_ref=f"PROVA-{row['Codi']}",
+        amount_requested_cents=_cents(_sheet(1, row["Codi"])["Demanat"]),
     )  # fmt: skip
 
 
-def resolve(year, code, status, **data):
+def _resolve(year, row, status, document, **data):
     services.resolve(
-        year.get("grant", code), status, uploaded=sample_document(),
-        by=year.get("admin", TREASURER), resolved_on=timezone.localdate(), **data,
+        year.get("grant", row["Codi"]), status, uploaded=demo_documents.upload(document),
+        by=_by(year),
+        resolved_on=timezone.localdate(), **data,
     )  # fmt: skip
+
+
+def grant(year, row):
+    _resolve(year, row, S.GRANTED, "ajut-resolucio", amount_granted_cents=_cents(row["Detall"]))
+
+
+def deny(year, row):
+    _resolve(
+        year, row, S.DENIED, "ajut-resolucio-denegada", reason=row["Detall"],
+        improvements=row["Text"],
+    )  # fmt: skip
+
+
+def close(year, row):
+    services.transition(year.get("grant", row["Codi"]), S.CLOSED, reason=row["Text"], by=_by(year))
+
+
+def undo(year, row):
+    services.undo_last_transition(
+        year.get("grant", row["Codi"]), reason=row["Text"], by=year.get("admin", "admin-demo")
+    )
+
+
+def hand_over(year, row):
+    services.change_responsible(
+        year.get("grant", row["Codi"]), year.get("admin", row["Detall"]).person, by=_by(year),
+        note=row["Text"],
+    )  # fmt: skip
+
+
+# --- Un cop concedit ----------------------------------------------------------------------------
 
 
 def receive(year, row):
     income.record_grant_income(
-        year.get("grant", "J1"),
+        year.get("grant", row["Concepte"].split(",")[0]),
         amount_cents=demo_year.cents(row["Import"]),
         account=TreasuryAccount.objects.get(name=row["Compte"]),
         value_date=timezone.localdate(),
-        by=year.get("admin", TREASURER),
+        by=_by(year),
     )
 
 
-def link(year, code, order):
-    expense = year.get("expense", order)
+def _open(application):
+    """El requeriment de l'organisme que espera resposta, si n'hi ha."""
+    return application.requirements.filter(origin="body", answered_on__isnull=True).first()
+
+
+def link(year, row):
+    """«055: 50,00 €», o només l'ordre per imputar-hi la despesa sencera."""
+    order, _colon, cents = row["Detall"].partition(": ")
+    application, expense = year.get("grant", row["Codi"]), year.get("expense", order)
     justification.link_expense(
-        year.get("grant", code), expense, expense.amount_cents, by=year.get("admin", TREASURER)
-    )
-
-
-def ask_for_certificate(year):
-    """El document pendent de J1. L'app no deixa presentar una sol·licitud amb un document sense
-    fer: aquí és un requeriment que obre el club per a la justificació."""
-    by = year.get("admin", TREASURER)
-    requirements.record_requirement(
-        year.get("grant", "J1"), origin="club", origin_reason="El demana la justificació.",
-        received_on=timezone.localdate(), description="Certificat bancari",
-        due_on=year.day(GRANTS["J1"]["justification_due_on"]), responsible=by.person, by=by,
+        application, expense, _cents(cents) or expense.amount_cents, by=_by(year),
+        requirement=_open(application),
     )  # fmt: skip
+
+
+def unlink(year, row):
+    links = year.get("grant", row["Codi"]).expense_links
+    found = links.get(expense=year.get("expense", row["Detall"]), removed_at__isnull=True)
+    justification.unlink_expense(found, by=_by(year))
+
+
+def extend(year, row):
+    requirements.set_justification_extension(
+        year.get("grant", row["Codi"]), extended_to=year.day(row["Detall"]), reason=row["Text"],
+        by=_by(year),
+    )  # fmt: skip
+
+
+def require(year, row):
+    """El del club és el document que li falta: l'app no deixa presentar una sol·licitud amb un
+    document sense fer, però sí obrir-se un requeriment per a la justificació."""
+    description, _colon, reason = row["Text"].partition(": ")
+    own = row["Fet"] == "Requeriment del club"
+    requirements.record_requirement(
+        year.get("grant", row["Codi"]), origin="club" if own else "body",
+        origin_reason=reason[:1].upper() + reason[1:] if own else "",
+        description=description if own else row["Text"], received_on=timezone.localdate(),
+        due_on=year.day(row["Detall"]), responsible=_by(year).person, by=_by(year),
+    )  # fmt: skip
+
+
+def pack(year, row):
+    application = year.get("grant", row["Codi"])
+    return package.build_package(application, _by(year), _open(application))
+
+
+def send(year, row):
+    made, application = pack(year, row), year.get("grant", row["Codi"])
+    package.submit_package_version(
+        application, made, sent_on=timezone.localdate(), by=_by(year),
+        requirement=_open(application),
+    )  # fmt: skip
+
+
+FACTS = {
+    "Detectat": detect, "Elegible": accept, "No elegible": refuse, "Documents a punt": get_ready,
+    "Presentat": submit, "Concedit": grant, "Denegat": deny, "Tancat": close, "Canvi desfet": undo,
+    "Responsable": hand_over, "Enllaç": link, "Enllaç tret": unlink, "Pròrroga": extend,
+    "Requeriment": require, "Requeriment del club": require, "Paquet": pack, "Paquet enviat": send,
+}  # fmt: skip
