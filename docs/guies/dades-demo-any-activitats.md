@@ -258,7 +258,7 @@ Inscripció: el primer alumne de la llista s'inscriu 13 dies abans de la primera
 | C10 | O2 | Administració d'oxigen · octubre 2026 | 03/10/2026 - 03/10/2026 | 12 | 4 | 75,00 € | Núria Coll Bru | Tancada | I | — |
 | C09 | B2E | Curs de bussejador 2 estrelles · tardor 2026 | 06/10/2026 - 22/11/2026 | 8 | 4 | 400,00 € | David Rius Pons | Feta | I | `curs-b2e-cartell.png` |
 | C30 | INTROTEC | Introtec · octubre 2026 | 14/10/2026 - 18/10/2026 | 6 | 4 | 300,00 € | Núria Coll Bru | Tancada | I | — |
-| C12 | B3E | Curs de bussejador 3 estrelles + oxigen · 2026-2027 | 17/11/2026 - 31/01/2027 | 6 | 4 | 475,00 € | Sergi Mas Oliver | En curs | I | `curs-b3e-administracio-oxigen-cartell.png` |
+| C12 | B3E | Curs de bussejador 3 estrelles + oxigen · 2026-2027 | 17/11/2026 - 05/02/2027 | 6 | 4 | 475,00 € | Sergi Mas Oliver | En curs | I | `curs-b3e-administracio-oxigen-cartell.png` |
 | C11 | SEC | Vestit sec · novembre 2026 | 28/11/2026 - 29/11/2026 | 6 | 4 | 180,00 € | Sergi Mas Oliver | Tancada | I | `curs-vestit-sec.jpeg` |
 
 ### C01 · Curs de bussejador 1 estrella · tardor 2025
@@ -389,7 +389,7 @@ Inscripció: el primer alumne de la llista s'inscriu 13 dies abans de la primera
 
 ### C12 · Curs de bussejador 3 estrelles + oxigen · 2026-2027
 - **Teoria**, Aula FECDAS, 19:00-21:00: dt 17/11/2026, dj 19/11/2026, dt 24/11/2026, dj 26/11/2026, dt 01/12/2026, dj 03/12/2026, dj 10/12/2026, dt 15/12/2026, dj 17/12/2026, dt 12/01/2027.
-- **Mar**, Palamós, 09:00-13:00: ds 16/01/2027, dg 17/01/2027, ds 30/01/2027, dg 31/01/2027.
+- **Mar**, Palamós, 09:00-13:00: dv 15/01/2027, dv 22/01/2027, dv 29/01/2027, dv 05/02/2027.
 
 | Alumne | Inscripció i pagament | Import | Resultat |
 |---|---|---|---|
@@ -677,7 +677,7 @@ Quan pot cadascú, dit des de «La meva disponibilitat». «Cada setmana» repet
 | Instructor | Pot | Del | Fins al | Cada setmana | Hores |
 |---|---|---|---|---|---|
 | Sergi Mas Oliver | Sí | ds +1 | — | Sí | 08:00-14:00 |
-| Sergi Mas Oliver | No | ds +6 | dg +6 | No | — |
+| Sergi Mas Oliver | No | D+40 | D+46 | No | — |
 | Núria Coll Bru | Sí | dt +1 | — | Sí | 18:00-22:00 |
 | Núria Coll Bru | Sí | dj +1 | — | Sí | 18:00-22:00 |
 | Núria Coll Bru | Sí | ds +1 | — | Sí | 08:00-15:00 |
@@ -1216,7 +1216,7 @@ A més dels inscrits de les taules 10.2 i 11: el que els passa després. «T» i
 | F01 | 127 | D−2 | 10:00 | Devolució no feta | El centre ja ha cobrat la plaça del vaixell i no s'ha pogut omplir |
 | F03 | 119 | D−2 | 20:00 | Demana la baixa | M'ha sortit un altre pla |
 | F03 | 119 | D−1 | 13:00 | No se li accepta la baixa | El centre ja té la llista tancada. Si trobes qui hi vagi en lloc teu, ho canviem |
-| C12 | 125 | D−1 | 20:30 | Demana la baixa | A partir del gener treballo els dissabtes i no podré fer les sessions de mar |
+| C12 | 125 | D−1 | 20:30 | Demana la baixa | Ara treballo els divendres i no podré fer les sessions de mar |
 | F21 | 151 | D−6 | 19:30 | S'inscriu | — |
 | F21 | 151 | D−5 | 09:30 | S'esborra | Ja el faré a la tardor |
 | F12 | 160 | D−7 | 18:00 | S'inscriu sense autorització | — |

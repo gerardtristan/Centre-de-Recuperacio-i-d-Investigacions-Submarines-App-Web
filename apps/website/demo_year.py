@@ -391,6 +391,8 @@ def leave_notices(year):
             for kind, code in accounts:
                 account = year.get(kind, code)
                 sent = f"Recordatori: {activity[1]}" if activity else title
-                if notices.unread(account).filter(title=sent).exists():
+                # Un avís antic amb el mateix títol no compta: és d'una altra activitat.
+                recent = timezone.now() - demo_year.NOTICES_READ_AFTER
+                if notices.unread(account).filter(title=sent, created_at__gte=recent).exists():
                     continue
                 notices.create(account, title, url=reverse(url))

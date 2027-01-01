@@ -143,6 +143,13 @@ def test_cap_fet_no_passa_despres_de_la_carrega(year):
         year.at("D+1", "18:00", print)
 
 
+def test_un_dia_que_encara_ha_de_venir_conserva_l_hora_dels_fets():
+    coming = timezone.localdate() + datetime.timedelta(days=9)
+    year = demo_year.Year(password="x", totp_secret="", today=coming)  # noqa: S106
+    assert timezone.localtime(year.end).date() == coming
+    assert demo_year.Year(password="x", totp_secret="").end <= timezone.now()  # noqa: S106
+
+
 @pytest.mark.django_db
 def test_una_referencia_es_llegeix_sempre_de_nou(year):
     person = year.put("person", "115", Person.objects.create(first_name="Anna", last_name="Mero"))

@@ -135,7 +135,7 @@ Entra a `/entrar/` amb el correu de cada fila. Uns 15 minuts, o només els que t
 | 19 | `irene.lopez@example.org` | Més → Seguretat i aparença (`/compte/seguretat/`) | Té el doble factor **Actiu**: en entrar demana un codi, el mateix que els comptes `-demo` | A-12 |
 | 20 | `silvia.marques@example.org` | Més → El meu perfil → «Les meves dades» (`/socis/perfil/`) | Baixa un fitxer amb tot el que el club en sap: quotes, activitats i titulacions | A-23, A-35, C-60 |
 | 21 | `alex.molins@example.org` | Més → El meu perfil (`/socis/perfil/`) → «Esborra el compte» (`/socis/perfil/esborrar/`) | Va retirar el consentiment d'imatges el **12/05/2025**. També ha demanat que l'esborrin: **Ja tens una sol·licitud d'esborrat pendent** | A-24, A-31 |
-| 22 | `carme.soler@example.org` | El meu perfil → La meva llicència (`/socis/llicencia/`) | Ha dit que la seva caduca el **31/12/2026** i espera que la secretaria ho confirmi | C-63 |
+| 22 | `carme.soler@example.org` | El meu perfil → La meva llicència (`/socis/llicencia/`) | Ha dit que la seva caduca el **31/12/2027** i espera que la secretaria ho confirmi | C-63 |
 | 23 | `agusti.ferrer@example.org` | Inici (`/`) | L'oferta **Subscriu-te al butlletí**, perquè no el rep. És soci d'honor: la quota diu **Eximida** | E-37 |
 
 ### 21.8 Secretaria

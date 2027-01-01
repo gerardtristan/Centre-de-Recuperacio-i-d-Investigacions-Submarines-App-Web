@@ -130,7 +130,10 @@ class Year:
         now = timezone.now()
         self.today = today or timezone.localdate(now)
         # Cap fet no passa després de la càrrega: el que cau avui més tard és ara mateix.
-        self.end = min(now, self._moment(self.today, "23:00"))
+        # Si es prova un dia que encara ha de venir, els fets conserven la seva hora.
+        self.end = self._moment(self.today, "23:00")
+        if self.today == timezone.localdate(now):
+            self.end = min(now, self.end)
         # Un sol càlcul per a tots els comptes: és el que més triga d'un compte.
         self.password_hash = make_password(password)
         self.totp_secret = totp_secret

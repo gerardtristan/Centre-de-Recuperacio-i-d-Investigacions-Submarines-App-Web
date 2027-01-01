@@ -104,7 +104,7 @@ Feina que es deixa a mitges expressament, perquè cada persona en trobi en entra
 | Socis | Els de l'apartat 2.2 | En Gerard Esteve, pagar el carnet físic; la Raquel Moreno, respondre la plaça que li han ofert; la Marta Casals, pagar una activitat |
 
 ## 16. Comprovacions finals
-Les xifres són les de la càrrega sencera amb data 22/12/2026. Una prova automàtica torna a carregar el conjunt amb aquella data i falla si alguna no quadra. Si el carregues un altre dia, els recomptes poden canviar una mica: surten quotes noves, acaben activitats i vencen terminis.
+Les xifres són les de la càrrega sencera amb data 04/01/2027. Una prova automàtica torna a carregar el conjunt amb aquella data i falla si alguna no quadra. Si el carregues un altre dia, els recomptes poden canviar una mica: surten quotes noves, acaben activitats i vencen terminis.
 
 ### 16.1 Recomptes
 | Què | Valor |

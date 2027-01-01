@@ -18,7 +18,7 @@ from apps.core import demo_coverage, demo_year
 from apps.core.management.commands.seed_demo_data import PASSWORD, YEAR_PLANS
 from apps.members.tests.test_mode_consulta_enc132 import screens_that_lie
 
-TODAY = datetime.date(2026, 12, 22)  # l'últim dia amb fets datats a la guia
+TODAY = datetime.date(2027, 1, 4)  # el dia de les xifres de l'apartat 16 de la guia
 APPS = Path(__file__).parents[2]
 
 

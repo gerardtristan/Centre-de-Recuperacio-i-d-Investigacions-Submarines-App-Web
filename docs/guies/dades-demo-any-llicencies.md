@@ -173,20 +173,70 @@ Les del 2024 dels socis d'abans de l'1/09/2024 amb nivell es registren com a **d
 | 158 | Pol Esquerra Vila | Aficionat (any natural) | 18/09/2026 | 31/12/2026 | 65,00 € | Activa |
 | 165 | Marçal Tubau Riera | Aficionat (any natural) | 09/10/2026 | 31/12/2026 | 65,00 € | Activa |
 | 170 | Sònia Carbonell Pla | Aficionat (any natural) | 18/12/2026 | 31/12/2027 | — | Demanada, pendent de pagar |
-| 67 | Ferran Obiols Prat | Tècnic (any natural) | 10/12/2026 | 31/12/2027 | 90,00 € | Pagada, per tramitar |
+| 67 | Ferran Obiols Prat | Tècnic (any natural) | 10/12/2026 | 31/12/2027 | 90,00 € | Activa des de l'1/01/2027 (tramitada) |
 | 105 | Sergi Mas Oliver | Tècnic (any natural) | 10/12/2026 | 31/12/2027 | 90,00 € | Activa des de l'1/01/2027 (tramitada) |
 | 73 | Mireia Fontanals Rius | Aficionat (any natural) | 11/12/2026 | 31/12/2027 | 65,00 € | Tramitada, esperant el número |
-| 107 | Núria Coll Bru | Tècnic (any natural) | 11/12/2026 | 31/12/2027 | 90,00 € | Pagada, per tramitar |
+| 107 | Núria Coll Bru | Tècnic (any natural) | 11/12/2026 | 31/12/2027 | 90,00 € | Activa des de l'1/01/2027 (tramitada) |
 | 80 | Eloi Masdeu Ribas | Aficionat (any natural) | 12/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
 | 108 | Albert Font Casals | Aficionat (any natural) | 12/12/2026 | 31/12/2027 | 65,00 € | Pagada, per tramitar |
 | 111 | Laia Prats Sala | Aficionat (any natural) | 13/12/2026 | 31/12/2027 | 65,00 € | Tramitada, esperant el número |
-| 84 | Guillem Perarnau Vila | Aficionat (any natural) | 14/12/2026 | 31/12/2027 | 65,00 € | Pagada, per tramitar |
+| 84 | Guillem Perarnau Vila | Aficionat (any natural) | 14/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
 | 115 | Oriol Planas Rovira | Aficionat (any natural) | 14/12/2026 | 31/12/2027 | 65,00 € | Pagada, per tramitar |
 | 98 | Maria Teresa Canut Roig | Tècnic (any natural) | 15/12/2026 | 31/12/2027 | 90,00 € | Tramitada, esperant el número |
 | 116 | Marta Casals Gil | Aficionat (any natural) | 15/12/2026 | 31/12/2027 | — | Demanada, pendent de pagar |
 | 125 | Gerard Esteve Comas | Aficionat (any natural) | 16/12/2026 | 31/12/2027 | — | Demanada, pendent de pagar |
 | 165 | Marçal Tubau Riera | Aficionat (any natural) | 16/12/2026 | 31/12/2027 | — | Demanada, pendent de pagar |
 | 120 | Sílvia Marquès Pla | Aficionat (any natural) | 17/12/2026 | 31/12/2027 | — | Demanada i anul·lada: «M'he equivocat d'any» |
+| 63 | Josep Oriol Batet Riba | Aficionat (any natural) | 09/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 141 | Roger Tomàs Vall | Aficionat (any natural) | 09/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 129 | Víctor Sánchez Prat | Aficionat (any natural) | 09/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 101 | Teresa Roca Vidal | Aficionat (any natural) | 10/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 68 | Lluïsa Marimon Coll | Aficionat (any natural) | 10/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 72 | Carles Viladomat Serra | Aficionat (any natural) | 10/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 112 | David Rius Pons | Tècnic (any natural) | 10/12/2026 | 31/12/2027 | 90,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 117 | Xavier Torres Marín | Aficionat (any natural) | 11/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 89 | Carlota Ribalta Serrat | Aficionat (any natural) | 11/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 142 | Berta Llorens Pi | Aficionat (any natural) | 11/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 130 | Helena Ribas Mora | Aficionat (any natural) | 11/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 64 | Imma Castellví Roure | Aficionat (any natural) | 12/12/2026 | 31/12/2027 | 65,00 € | Tramitada, esperant el número |
+| 122 | Cristina Domènech Haro | Aficionat (any natural) | 12/12/2026 | 31/12/2027 | 65,00 € | Tramitada, esperant el número |
+| 95 | Ester Fabregat Mora | Aficionat (any natural) | 12/12/2026 | 31/12/2027 | 65,00 € | Pagada, per tramitar |
+| 81 | Queralt Vilaseca Torra | Aficionat (any natural) | 12/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 85 | Natàlia Estruch Camí | Aficionat (any natural) | 13/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 138 | Clàudia Vives Marí | Aficionat (any natural) | 13/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 109 | Anna Costa Mir | Tècnic (any natural) | 13/12/2026 | 31/12/2027 | 90,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 82 | Joan Ramon Sentís Bosch | Aficionat (any natural) | 13/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 102 | Ramon Pujol Serra | Aficionat (any natural) | 14/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 70 | Jaume Rosselló Pi | Aficionat (any natural) | 14/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 126 | Irene López Aguilar | Aficionat (any natural) | 14/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 132 | Júlia Pascual Roig | Aficionat (any natural) | 14/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 118 | Elena Navarro Ruiz | Aficionat (any natural) | 15/12/2026 | 31/12/2027 | — | DECLARADA: tramitada per un altre club |
+| 91 | Txell Camps Oriola | Aficionat (any natural) | 15/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 144 | Gemma Casas Brull | Aficionat (any natural) | 15/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 147 | Eduard Pons Abella | Aficionat (any natural) | 15/12/2026 | 31/12/2027 | — | DECLARADA: tramitada per un altre club |
+| 134 | Neus Barberà Coma | Aficionat (any natural) | 16/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 106 | Montserrat Vila Puig | Aficionat (any natural) | 16/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 76 | Bernat Armadans Coll | Aficionat (any natural) | 16/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 149 | Nil Rovira Tort | Aficionat (any natural) | 16/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 66 | Eulàlia Gispert Mas | Aficionat (any natural) | 17/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 123 | Miquel Sabaté Llop | Aficionat (any natural) | 17/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 96 | Albà Tarrés Soler | Aficionat (any natural) | 17/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 150 | Mar Vendrell Sust | Aficionat (any natural) | 17/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 103 | Francesc Bosch Planas | Aficionat (any natural) | 18/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 140 | Aina Comas Reig | Aficionat (any natural) | 18/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 110 | Marc Riera Soler | Aficionat (any natural) | 18/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 152 | Paula Izquierdo Mas | Aficionat (any natural) | 18/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 119 | Jordi Bonet Clos | Aficionat (any natural) | 19/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 71 | Elisenda Trias Mora | Aficionat (any natural) | 19/12/2026 | 31/12/2027 | 65,00 € | Pagada, per tramitar |
+| 127 | Àlex Molins Tey | Aficionat (any natural) | 19/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 153 | Judit Canals Fàbregas | Aficionat (any natural) | 19/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 135 | Pau Guasch Ribera | Aficionat (any natural) | 20/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 93 | Bruna Salvat Pinyol | Aficionat (any natural) | 20/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 145 | Martí Dalmau Oller | Aficionat (any natural) | 20/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 158 | Pol Esquerra Vila | Aficionat (any natural) | 20/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 104 | Joan Serra Camps | Aficionat (any natural) | 21/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 124 | Raquel Moreno Cano | Aficionat (any natural) | 21/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
+| 97 | Ignasi Bertran Camps | Aficionat (any natural) | 21/12/2026 | 31/12/2027 | 65,00 € | Activa des de l'1/01/2027 (tramitada) |
 
 ### 8.4 Llicències de no socis i d'un dia
 Els G la demanen des del seu compte. Els W són persones noves que omplen el formulari de la web: correu `nom.cognom@example.org` i telèfon `+34 600 000 4xx`. El preu porta el recàrrec de no soci.
@@ -224,7 +274,7 @@ Els registres que el programa antic tenia a la fitxa, sense data de caducitat, i
 | 69 | Salvador Creus Font | Aficionat (any natural) | 20/01/2024 | 31/12/2024 | Programa antic | D'una en una | 08/10/2024 |
 | 75 | Glòria Sarrià Puig | Aficionat (any natural) | 20/01/2024 | 31/12/2024 | Programa antic | En bloc | 10/10/2024 |
 | 92 | Lluís Anton Molas Rovira | Aficionat (any natural) | 20/01/2024 | 31/12/2024 | Programa antic | En bloc | 10/10/2024 |
-| 114 | Carme Soler Batlle | Aficionat (any natural) | 20/01/2024 | 31/12/2026 | Programa antic | La diu el soci | D−2 |
+| 114 | Carme Soler Batlle | Aficionat (any natural) | 20/01/2024 | 31/12/2027 | Programa antic | La diu el soci | D−2 |
 | 128 | Rosa Carreras Font | Aficionat (any natural) | 20/01/2024 | — | Programa antic | — | — |
 | 113 | Josep Maria Vidal Torrent | Llicència de l'antiga federació | 20/01/2024 | — | Programa antic | — | — |
 | 136 | Mercè Aymerich Sala | Aficionat (any natural) | 12/01/2026 | 31/12/2026 | Fitxa | — | — |
