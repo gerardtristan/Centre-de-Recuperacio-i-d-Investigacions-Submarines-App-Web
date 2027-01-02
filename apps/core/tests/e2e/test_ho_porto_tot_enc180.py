@@ -12,7 +12,7 @@ from conftest import PASSWORD
 
 from .conftest import make_admin
 
-pytestmark = pytest.mark.e2e
+pytestmark = [pytest.mark.e2e, pytest.mark.usefixtures("january_2027")]
 
 
 def test_all_at_once_then_one_by_one(page, live_server, transactional_db, review, browser):

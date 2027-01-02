@@ -15,7 +15,7 @@ from apps.website.models import PageDraft
 from apps.website.tests.test_blocks_106 import VALID, block
 from apps.website.tests.test_uploads_106 import PDF, picture, upload
 
-pytestmark = pytest.mark.django_db
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("january_2027")]
 SWITCHES = {  # tipus → interruptor que el fa sortir
     "newsletter": "website.newsletter_enabled",
     "contact_form": "website.contact_enabled",

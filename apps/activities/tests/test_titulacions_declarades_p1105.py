@@ -11,7 +11,6 @@ import pytest
 from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.urls import reverse
-from django.utils import timezone
 
 from apps.accounts.security import AREA_PERSONAL
 from apps.activities import certification_records as records
@@ -32,7 +31,7 @@ pytestmark = pytest.mark.django_db
 R = Role.Code
 S = DiverCertification.Source
 URL = reverse("activities:my_certifications")
-YEAR = timezone.localdate().year - 3
+YEAR = 2024
 
 
 def admin_url(person):

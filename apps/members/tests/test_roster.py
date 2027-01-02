@@ -10,7 +10,7 @@ import csv
 import io
 import time
 import zipfile
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from unittest import mock
 from xml.etree import ElementTree as ET  # noqa: N817 (nom habitual)
 
@@ -402,7 +402,7 @@ def test_without_c2_no_document_address_or_consents(make_admin, full_member):  #
 
 
 def test_without_p10_no_fee_state(make_admin, full_member):  # noqa: F811
-    pay(add_fee(full_member), datetime(2026, 11, 10, 10, tzinfo=UTC))
+    pay(add_fee(full_member), timezone.now())
     client = admin_client(make_admin("secretary"))
     assert "Pagada fins al" in client.get(reverse(LIST)).content.decode()
     remove_permission("secretary", "members.fees.view")
@@ -763,8 +763,9 @@ def test_fee_state_on_screen(make_admin, full_member):  # noqa: F811
     pending = make_member(11, "Jordi", "Rap")
     add_fee(pending)
     paid = make_member(12, "Núria", "Serrà")
-    pay(add_fee(paid), datetime(2026, 11, 10, 9, tzinfo=UTC))
+    paid_at = (timezone.now() - timedelta(days=60)).replace(day=10, hour=9)
+    pay(add_fee(paid), paid_at)
     text = admin_client(make_admin("treasurer")).get(reverse(LIST)).content.decode()
-    assert "Pagada fins al 10/11/2027" in text
+    assert f"Pagada fins al 10/{paid_at:%m}/{paid_at.year + 1}" in text
     assert "Pendent" in text
     assert "Sense quota" in text

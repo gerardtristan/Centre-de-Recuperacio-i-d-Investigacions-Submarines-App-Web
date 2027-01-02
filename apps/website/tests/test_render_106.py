@@ -16,7 +16,7 @@ from apps.website.models import FaqEntry, FaqTopic, PageDraft, PageVersion
 from apps.website.tests.test_blocks_106 import VALID, block
 from apps.website.tests.test_media_07 import COMPLETE, _photo
 
-pytestmark = pytest.mark.django_db
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("january_2027")]
 R = Role.Code
 
 

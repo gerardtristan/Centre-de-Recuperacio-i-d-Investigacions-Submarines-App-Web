@@ -3,12 +3,11 @@ l'interruptor encès, l'administrador obre l'exportació des de «Més» de la f
 les notes, en deixa una fora amb motiu i la prepara amb la contrasenya i el codi. Pantalles a 1280,
 390 i 320 px (clar i fosc). Només dades inventades."""
 
-from datetime import datetime
-
 import pyotp
 import pytest
 from django.conf import settings
 from django.db import transaction
+from django.utils import timezone
 from playwright.sync_api import expect
 
 from apps.core import charges, privacy
@@ -63,7 +62,7 @@ def test_the_administrator_reviews_the_notes_and_prepares_the_export(
     page.get_by_label("Motiu per deixar fora les notes marcades").fill("Parla d'un tercer.")
     page.get_by_label("Contrasenya").fill(PASSWORD)
     page.get_by_label("Codi de l'aplicació d'autenticació").fill(
-        pyotp.TOTP(TOTP_KEY).at(datetime.now(), counter_offset=1)
+        pyotp.TOTP(TOTP_KEY).at(timezone.now(), counter_offset=1)
     )
     page.get_by_role("button", name="Prepara l'exportació").click()
     expect(page.get_by_text("Exportació preparada amb les notes revisades.")).to_be_visible()

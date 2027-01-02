@@ -2,10 +2,9 @@
 té el focus en obrir, Tab no passa al fons, Esc tanca només la capa de dalt, el focus torna a qui
 l'ha obert i a 390 px surt de baix."""
 
-from datetime import datetime
-
 import pyotp
 import pytest
+from django.utils import timezone
 from playwright.sync_api import expect
 
 from .conftest import TOTP_KEY, login_admin, make_admin, menu_entry
@@ -117,7 +116,7 @@ def test_role_removal_in_the_dialog_asks_before_losing_text(page, live_server, t
     expect(dialog.get_by_label("Nota")).to_have_value("")
     dialog.get_by_label("Nota").fill("Plega del club")
     dialog.get_by_label("El teu codi TOTP").fill(
-        pyotp.TOTP(TOTP_KEY).at(datetime.now(), counter_offset=1)
+        pyotp.TOTP(TOTP_KEY).at(timezone.now(), counter_offset=1)
     )
     dialog.get_by_label("He revisat el resum i el compte afectat").check()
     review("rol-retirar-finestra")

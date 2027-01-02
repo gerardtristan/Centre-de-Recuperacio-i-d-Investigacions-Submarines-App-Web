@@ -39,7 +39,7 @@ from apps.payments.tests.test_guest_payment import (  # noqa: F401
 )
 from apps.payments.tests.test_under_review_enc102 import DONT_PAY, review
 
-pytestmark = pytest.mark.django_db
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("january_2027")]
 IN_FIVE_DAYS = datetime.timedelta(days=5)
 
 

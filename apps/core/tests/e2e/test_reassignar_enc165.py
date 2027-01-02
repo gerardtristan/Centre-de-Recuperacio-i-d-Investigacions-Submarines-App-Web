@@ -16,7 +16,7 @@ from apps.activities.tests.test_reassignar_enc165 import teacher
 from .conftest import login_admin, make_admin
 from .test_calendari_administracio_enc165 import lesson
 
-pytestmark = pytest.mark.e2e
+pytestmark = [pytest.mark.e2e, pytest.mark.usefixtures("january_2027")]
 MONDAY = datetime.date(2027, 6, 14)
 
 

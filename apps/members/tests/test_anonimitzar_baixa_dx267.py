@@ -9,7 +9,6 @@ from datetime import date, timedelta
 
 import pytest
 from django.core.exceptions import ValidationError
-from django.utils import timezone
 
 from apps.accounts.models import Account
 from apps.core import audit, business_settings, charges
@@ -164,7 +163,7 @@ def test_it_is_idempotent_an_anonymised_one_is_not_touched_again():
 
 def test_the_term_is_read_from_the_setting(make_admin):  # noqa: F811
     switch()
-    member = left("Joana", timezone.localdate() - timedelta(days=3 * 365 + 180))
+    member = left("Joana", TODAY - timedelta(days=3 * 365 + 180))
     business_settings.change(values.LEFT_PROFILE_LOCK_YEARS, 4, make_admin("administrator"))
     assert run()["anonymised"] == 0
     business_settings.change(values.LEFT_PROFILE_LOCK_YEARS, 3, make_admin("administrator"))

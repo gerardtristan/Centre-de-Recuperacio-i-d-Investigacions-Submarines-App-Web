@@ -12,7 +12,7 @@ from apps.activities.tests.helpers import an_open_outing
 
 from .conftest import make_admin
 
-pytestmark = pytest.mark.e2e
+pytestmark = [pytest.mark.e2e, pytest.mark.usefixtures("january_2027")]
 
 
 def test_a_date_range_stays_together_in_the_stacked_table(

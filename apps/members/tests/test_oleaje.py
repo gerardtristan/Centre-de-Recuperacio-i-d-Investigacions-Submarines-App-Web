@@ -98,11 +98,12 @@ def test_without_card_and_with_a_pending_fee_the_card_block_says_when_it_arrives
 
 
 def test_recent_payments_history_and_licence(login_as):
-    member = paid_member()
-    setting(values.CLASSIC_MEMBER_YEARS, 5)  # VC-04; alta el 2019
+    joined = local_today().year - 7
+    member = paid_member(joined_on=date(joined, 1, 1))
+    setting(values.CLASSIC_MEMBER_YEARS, 5)  # VC-04
     html = home(login_as, member)
     assert "Pagaments recents" in html and "Quota 2026" in html
-    assert "Soci des de 2019 (7 anys)" in html and "Soci clàssic" in html
+    assert f"Soci des de {joined} (7 anys)" in html and "Soci clàssic" in html
     assert "No hi ha cap llicència registrada." in html
 
 

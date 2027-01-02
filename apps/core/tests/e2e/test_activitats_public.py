@@ -23,7 +23,7 @@ from apps.website import newsletter
 
 from .conftest import login_admin, make_admin
 
-pytestmark = pytest.mark.e2e
+pytestmark = [pytest.mark.e2e, pytest.mark.usefixtures("january_2027")]
 
 
 def test_anyone_lists_and_opens_an_activity(page, live_server, transactional_db, review):

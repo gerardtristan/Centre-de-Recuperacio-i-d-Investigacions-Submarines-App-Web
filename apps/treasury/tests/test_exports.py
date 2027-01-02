@@ -4,6 +4,7 @@ P-M04-G; CA-T15.1; RNF-T4, RN-T03). Només dades inventades."""
 import codecs
 import csv
 import io
+import re
 from datetime import date
 
 import pytest
@@ -67,7 +68,9 @@ def test_ca_t15_1_columns_euros_and_no_personal_data(treasurer, two_fees, cash):
     assert cash_row[3:] == ["General", "Ajustos de caixa", "", "1234,56", ""]
     text = response.content.decode("utf-8-sig")
     assert "Núria" not in text and "Coll" not in text  # RNF-T4
-    assert "1954" not in text  # cap dígit del compte bancari (RN-T03)
+    # Cap dígit del compte bancari (RN-T03). El número de càrrec, que també podria ser el 1954, no
+    # hi compta.
+    assert "1954" not in re.sub(r"càrrec \d+", "", text)
 
 
 def test_the_same_filters_as_the_list(treasurer, two_fees, cash):  # noqa: F811

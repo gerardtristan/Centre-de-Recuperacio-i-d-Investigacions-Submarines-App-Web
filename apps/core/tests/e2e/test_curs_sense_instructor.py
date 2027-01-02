@@ -12,7 +12,7 @@ from apps.activities.tests.helpers import a_course, a_place, moment
 
 from .conftest import login_admin, make_admin
 
-pytestmark = pytest.mark.e2e
+pytestmark = [pytest.mark.e2e, pytest.mark.usefixtures("january_2027")]
 
 
 def test_a_course_without_sessions_is_not_published(page, live_server, transactional_db, review):

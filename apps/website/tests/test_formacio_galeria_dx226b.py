@@ -18,6 +18,8 @@ from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
 from apps.website import initial_pages, pages
 from apps.website.models import Page
 
+pytestmark = pytest.mark.usefixtures("january_2027")
+
 
 def blocks(slug):
     data = json.loads(initial_pages.DATA.read_text(encoding="utf-8"))

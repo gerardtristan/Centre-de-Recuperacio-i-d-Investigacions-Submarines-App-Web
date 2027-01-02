@@ -13,7 +13,7 @@ from apps.equipment.models import CentreRate
 
 from .conftest import login_admin, make_admin
 
-pytestmark = pytest.mark.e2e
+pytestmark = [pytest.mark.e2e, pytest.mark.usefixtures("january_2027")]
 
 
 def test_a_centre_tariff_makes_the_rental_work(page, live_server, transactional_db, review):

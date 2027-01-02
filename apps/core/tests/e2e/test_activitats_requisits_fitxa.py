@@ -13,7 +13,7 @@ from conftest import PASSWORD
 
 from .conftest import make_admin
 
-pytestmark = pytest.mark.e2e
+pytestmark = [pytest.mark.e2e, pytest.mark.usefixtures("january_2027")]
 
 
 def test_the_member_sees_what_is_missing_before_the_button(

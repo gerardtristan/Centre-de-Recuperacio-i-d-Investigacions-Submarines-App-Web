@@ -26,7 +26,7 @@ from conftest import PASSWORD
 from .conftest import login_admin, login_visitor, make_admin
 from .test_carnet_079 import login_personal
 
-pytestmark = pytest.mark.e2e
+pytestmark = [pytest.mark.e2e, pytest.mark.usefixtures("january_2027")]
 ADMIN = settings.ADMIN_URL_PATH
 
 

@@ -2,7 +2,7 @@
 quarta instrucció, punt 2). Apagat per defecte: res no canvia; encès, el soci tria els tres
 terminis a l'alta o a la renovació. Només dades inventades."""
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 import pytest
 from django.core.exceptions import ValidationError
@@ -23,6 +23,9 @@ pytestmark = pytest.mark.django_db
 S = Member.Status
 K = AnnualFee.Kind
 SYSTEM = audit.system("proves")
+# El gener que ve, sempre per davant d'avui: un venciment passat comptaria des d'avui (P-396, c).
+YEAR = timezone.localdate().year + 1
+FEB_END = date(YEAR, 3, 1) - timedelta(days=1)
 
 
 def set_value(key, value):
@@ -40,7 +43,7 @@ def at_noon(day):
     return timezone.make_aware(datetime(day.year, day.month, day.day, 12))
 
 
-def annual(member, due_on=date(2027, 1, 31)):
+def annual(member, due_on=date(YEAR, 1, 31)):
     return fees.issue_annual_fee(member, period=due_on.year, due_on=due_on, by=SYSTEM)
 
 
@@ -52,7 +55,7 @@ def plan_of(member):
     )
 
 
-def choose(member, due_on=date(2027, 1, 31)):
+def choose(member, due_on=date(YEAR, 1, 31)):
     fee = annual(member, due_on)
     return fee, instalments.choose(fee, by=account_for(member))
 
@@ -110,17 +113,17 @@ def test_on_choosing_cancels_the_annual_fee_and_creates_three_monthly_instalment
     assert [f.instalment for f in created] == [1, 2, 3]
     assert [f.charge.amount_cents for f in created] == [3200, 3200, 3200]  # 9000 + 600
     # J-9: mensuals; el 31 de gener passa a l'últim dia de febrer i de març.
-    assert [f.due_on for f in created] == [date(2027, 1, 31), date(2027, 2, 28), date(2027, 3, 31)]
-    assert all(f.period == 2027 and f.charge.kind == Charge.Kind.FEE for f in created)
-    assert created[1].charge.concept == "Quota de soci 2027, termini 2 de 3"
+    assert [f.due_on for f in created] == [date(YEAR, 1, 31), FEB_END, date(YEAR, 3, 31)]
+    assert all(f.period == YEAR and f.charge.kind == Charge.Kind.FEE for f in created)
+    assert created[1].charge.concept == f"Quota de soci {YEAR}, termini 2 de 3"
     assert AuditEntry.objects.filter(action=instalments.CHOSEN, target_id=str(fee.pk)).exists()
 
 
 def test_chosen_late_the_first_instalment_is_due_on_the_day_of_the_choice(on):
     """P-396 (c): una quota ja vençuda no dona terminis vençuts el mateix dia que es trien."""
-    fee = annual(make_member(status=S.PENDING), date(2027, 1, 31))
-    dues = [due for _cents, due in instalments.schedule(fee, today=date(2027, 2, 10))]
-    assert dues == [date(2027, 2, 10), date(2027, 3, 10), date(2027, 4, 10)]
+    fee = annual(make_member(status=S.PENDING), date(YEAR, 1, 31))
+    dues = [due for _cents, due in instalments.schedule(fee, today=date(YEAR, 2, 10))]
+    assert dues == [date(YEAR, 2, 10), date(YEAR, 3, 10), date(YEAR, 4, 10)]
 
 
 @pytest.mark.parametrize(
@@ -145,7 +148,7 @@ def test_on_only_a_pending_annual_fee_without_payments_of_a_full_member(on, case
     if case == "supplement":
         fee = fees._issue_fee(
             member, kind=K.TYPE_CHANGE_SUPPLEMENT, amount_cents=9000, concept="Suplement",
-            period=2027, due_on=date(2027, 1, 31), by=SYSTEM,
+            period=YEAR, due_on=date(YEAR, 1, 31), by=SYSTEM,
         )  # fmt: skip
     if case == "chosen":
         instalments.choose(fee, by=by)
@@ -214,19 +217,19 @@ def test_on_a_payment_in_progress_blocks_the_choice_with_a_message_for_the_membe
 def test_the_member_becomes_active_with_the_first_paid_instalment(on):
     member = make_member(status=S.PENDING)
     _fee, (first, second, third) = choose(member)
-    pay(second, at_noon(date(2027, 1, 20)))
+    pay(second, at_noon(date(YEAR, 1, 20)))
     assert services.on_fee_paid(second.pk).status == S.ACTIVE
     assert cards.active_card(loaded(member)) is not None
     # El primer, pendent: val fins al seu venciment.
-    assert cards.valid_until(loaded(member)) == date(2027, 1, 31)
-    pay(first, at_noon(date(2027, 1, 25)))
+    assert cards.valid_until(loaded(member)) == date(YEAR, 1, 31)
+    pay(first, at_noon(date(YEAR, 1, 25)))
     services.on_fee_paid(first.pk)
-    assert cards.valid_until(loaded(member)) == date(2027, 3, 31)  # el tercer, pendent
-    pay(third, at_noon(date(2027, 3, 2)))
+    assert cards.valid_until(loaded(member)) == date(YEAR, 3, 31)  # el tercer, pendent
+    pay(third, at_noon(date(YEAR, 3, 2)))
     services.on_fee_paid(third.pk)
     # Tots pagats: la renovació, 12 mesos després del primer pagament (070).
-    assert cards.valid_until(loaded(member)) == date(2028, 1, 20)
-    assert fees.next_fee_due(loaded(member)) == date(2028, 1, 20)
+    assert cards.valid_until(loaded(member)) == date(YEAR + 1, 1, 20)
+    assert fees.next_fee_due(loaded(member)) == date(YEAR + 1, 1, 20)
 
 
 def test_a_cancelled_first_instalment_does_not_block_the_validity(on):
@@ -235,40 +238,40 @@ def test_a_cancelled_first_instalment_does_not_block_the_validity(on):
     member = make_member(status=S.PENDING)
     _fee, (first, second, _third) = choose(member)
     charges.cancel(first.charge, "Anul·lat (motiu inventat)", by=SYSTEM)
-    pay(second, at_noon(date(2027, 2, 20)))
+    pay(second, at_noon(date(YEAR, 2, 20)))
     assert services.on_fee_paid(second.pk).status == S.ACTIVE
-    assert cards.valid_until(loaded(member)) == date(2027, 3, 31)
+    assert cards.valid_until(loaded(member)) == date(YEAR, 3, 31)
 
 
 def test_an_active_member_paying_a_renewal_instalment_keeps_a_valid_card(on):
     member = make_member()
-    previous = annual(member, date(2026, 1, 31))
-    pay(previous, at_noon(date(2026, 1, 31)))
+    previous = annual(member, date(YEAR - 1, 1, 31))
+    pay(previous, at_noon(date(YEAR - 1, 1, 31)))
     assert cards.active_card(loaded(member)) is None
-    _renewal, (first, _second, _third) = choose(member, date(2027, 1, 31))
-    pay(first, at_noon(date(2027, 1, 28)))
+    _renewal, (first, _second, _third) = choose(member, date(YEAR, 1, 31))
+    pay(first, at_noon(date(YEAR, 1, 28)))
     assert services.on_fee_paid(first.pk).status == S.ACTIVE
     assert cards.active_card(loaded(member)) is not None  # A-06: en rep un
-    assert cards.valid_until(loaded(member)) == date(2027, 2, 28)
+    assert cards.valid_until(loaded(member)) == FEB_END
 
 
 def test_an_overdue_instalment_makes_the_fee_pending_and_the_card_not_valid(on):
     member = make_member(status=S.PENDING)
     _fee, (first, _second, _third) = choose(member)
-    pay(first, at_noon(date(2027, 1, 25)))
+    pay(first, at_noon(date(YEAR, 1, 25)))
     services.on_fee_paid(first.pk)
     card = cards.active_card(loaded(member))
-    assert cards.validity(loaded(member), card, date(2027, 2, 28)).valid
-    assert roster.fee_state(loaded(member), date(2027, 2, 28)).kind == roster.PAID_UNTIL
-    assert not cards.validity(loaded(member), card, date(2027, 3, 1)).valid
-    assert roster.fee_state(loaded(member), date(2027, 3, 1)) == roster.FeeState(roster.PENDING)
+    assert cards.validity(loaded(member), card, FEB_END).valid
+    assert roster.fee_state(loaded(member), FEB_END).kind == roster.PAID_UNTIL
+    assert not cards.validity(loaded(member), card, date(YEAR, 3, 1)).valid
+    assert roster.fee_state(loaded(member), date(YEAR, 3, 1)) == roster.FeeState(roster.PENDING)
     assert fees.next_fee_due(loaded(member)) is None  # cap renovació amb terminis sense pagar
 
 
 def test_a_returned_first_instalment_gives_no_validity(on):
     member = make_member(status=S.PENDING)
     _fee, (first, _second, _third) = choose(member)
-    pay(first, at_noon(date(2027, 1, 25)))
+    pay(first, at_noon(date(YEAR, 1, 25)))
     Charge.objects.filter(pk=first.charge_id).update(status=Charge.Status.RETURNED)
     assert cards.valid_until(loaded(member)) is None
 
@@ -285,7 +288,7 @@ def test_a_validity_from_instalments_is_not_shown_as_waived(monkeypatch):
 def test_reminders_also_go_out_for_each_instalment(on):
     member = make_member()
     _fee, (first, second, _third) = choose(member)
-    fees.send_due_reminders(date(2027, 2, 28))
+    fees.send_due_reminders(FEB_END)
     assert FeeReminder.objects.filter(fee=second, offset_days=0).exists()
     assert FeeReminder.objects.filter(fee=first).exists()
 
@@ -296,12 +299,12 @@ def test_reminders_also_go_out_for_each_instalment(on):
 def test_an_unpaid_instalment_is_proposed_after_the_days_and_never_marked_alone(on):
     member = make_member(status=S.PENDING)
     _fee, (first, _second, _third) = choose(member)
-    pay(first, at_noon(date(2027, 1, 25)))
+    pay(first, at_noon(date(YEAR, 1, 25)))
     services.on_fee_paid(first.pk)
-    assert member.pk not in fees.unpaid_candidates(date(2027, 3, 29))  # 29 dies
-    assert member.pk in fees.unpaid_candidates(date(2027, 3, 30))  # 30 dies
+    assert member.pk not in fees.unpaid_candidates(date(YEAR, 3, 29))  # 29 dies
+    assert member.pk in fees.unpaid_candidates(date(YEAR, 3, 30))  # 30 dies
     set_value(values.INSTALMENTS_UNPAID_DAYS, 10)
-    assert member.pk in fees.unpaid_candidates(date(2027, 3, 10))
+    assert member.pk in fees.unpaid_candidates(date(YEAR, 3, 10))
     member.refresh_from_db()
     assert member.status == S.ACTIVE  # 040: la marca és del tresorer
 
@@ -312,8 +315,8 @@ def test_an_instalment_that_may_still_be_collected_is_not_proposed(on):
 
     member = make_member(status=S.PENDING)
     _fee, (first, second, _third) = choose(member)
-    pay(first, at_noon(date(2027, 1, 25)))
+    pay(first, at_noon(date(YEAR, 1, 25)))
     services.on_fee_paid(first.pk)
     attempt = attempts.create_attempt(second.charge, PaymentAttempt.Method.CARD)
     attempts.transition(attempt, PaymentAttempt.Status.IN_PROGRESS, by=SYSTEM)
-    assert member.pk not in fees.unpaid_candidates(date(2027, 4, 15))  # el 2n, en curs
+    assert member.pk not in fees.unpaid_candidates(date(YEAR, 4, 15))  # el 2n, en curs

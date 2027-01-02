@@ -210,11 +210,12 @@ def test_another_person_is_never_mixed_in(make_admin, member):
 
 def test_more_rows_cost_the_same_queries(make_admin, place):
     client = client_for(make_admin(R.ADMINISTRATOR))
+    yesterday = timezone.localdate() - datetime.timedelta(1)  # una de feta i la resta per venir
 
     def queries(count):
         member = a_member(f"Files{count}")
         for n in range(count):
-            enrol(member, place, f"Sortida {n}", D(2027, 1, 1) + datetime.timedelta(n))
+            enrol(member, place, f"Sortida {n}", yesterday + datetime.timedelta(n))
             in_progress(fee(member.person, f"Càrrec {n}"))
         found = []
         for url in (

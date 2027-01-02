@@ -14,7 +14,7 @@ from apps.website.models import Page
 from apps.website.public_pages import HOME_ENABLED
 from apps.website.tests.test_featured_29 import NAME, an_activity
 
-pytestmark = pytest.mark.django_db
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("january_2027")]
 TEXT = [{"kind": "text", "title": "Benvinguts", "body": "Text <script>alert(1)</script> inventat."}]
 LOGIN = "accounts:login"
 UPCOMING = {"kind": "upcoming_activities", "title": "Properes activitats", "count": 3}

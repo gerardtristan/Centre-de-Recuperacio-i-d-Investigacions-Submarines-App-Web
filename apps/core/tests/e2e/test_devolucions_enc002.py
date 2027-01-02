@@ -5,11 +5,11 @@ diners» d'un pagament des del llistat de pagaments, en part. Totes dues demanen
 Només dades inventades."""
 
 import re
-from datetime import datetime
 
 import pyotp
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 from playwright.sync_api import expect
 
 from apps.activities import cancellation
@@ -24,13 +24,13 @@ from apps.payments.providers import fake
 
 from .conftest import TOTP_KEY, login_admin, make_admin, menu_entry
 
-pytestmark = pytest.mark.e2e
+pytestmark = [pytest.mark.e2e, pytest.mark.usefixtures("january_2027")]
 REASON = "Activitat anul·lada pel club (motiu inventat)"
 
 
 def new_code():
     # Un codi d'un interval posterior al de l'entrada: el mateix no es pot fer servir dues vegades.
-    return pyotp.TOTP(TOTP_KEY).at(datetime.now(), counter_offset=1)
+    return pyotp.TOTP(TOTP_KEY).at(timezone.now(), counter_offset=1)
 
 
 @pytest.fixture

@@ -125,7 +125,9 @@ class TestCriterion:
 
 @pytest.mark.django_db
 class TestList:
-    def test_lists_only_pending_records_of_active_persons(self, secretary):
+    def test_lists_only_pending_records_of_active_persons(self, secretary, monkeypatch):
+        this_year = timezone.localdate().year
+        monkeypatch.setattr(licences, "_current_year", lambda: this_year)
         (open_record,) = pending(1, first="Oberta")
         (known,) = pending(1, first="Coneguda")
         LicenceRecord.objects.filter(pk=known.pk).update(expires_on=END_2026)
@@ -137,7 +139,7 @@ class TestList:
         assert f'value="{open_record.pk}"' in page
         assert f'value="{known.pk}"' not in page
         assert f'value="{gone.pk}"' not in page
-        assert f'value="{timezone.localdate().year}"' in page  # any proposat: l'actual
+        assert f'value="{this_year}"' in page  # any proposat: l'actual
 
     def test_empty_list(self, secretary):
         remove_permission("secretary", "licences.file")  # sense LC5, la pàgina del 01

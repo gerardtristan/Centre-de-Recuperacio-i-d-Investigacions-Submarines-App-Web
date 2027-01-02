@@ -4,11 +4,11 @@ compte «per pàgina» només veu la seva a la llista, sense «Pàgina nova», i
 trobat». Pantalles a 1280, 390 i 320 px. Només dades inventades."""
 
 import re
-from datetime import datetime
 
 import pyotp
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 from playwright.sync_api import expect
 
 from apps.core.models import RolePermission, Setting
@@ -48,7 +48,7 @@ def test_the_administrator_assigns_a_page(page, live_server, transactional_db, r
 
     page.get_by_label("Nota").fill("Porta la secció (inventat)")
     page.get_by_label("El teu codi TOTP").fill(
-        pyotp.TOTP(TOTP_KEY).at(datetime.now(), counter_offset=1)
+        pyotp.TOTP(TOTP_KEY).at(timezone.now(), counter_offset=1)
     )
     page.get_by_label("He revisat el resum i el compte afectat").check()
     page.get_by_role("button", name="Assigna la pàgina").click()

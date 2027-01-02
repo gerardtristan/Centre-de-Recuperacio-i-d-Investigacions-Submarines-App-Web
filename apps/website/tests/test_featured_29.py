@@ -19,7 +19,7 @@ from apps.website import featured, pages, render
 from apps.website.models import FeaturedActivity
 from apps.website.tests.test_blocks_106 import block
 
-pytestmark = pytest.mark.django_db
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("january_2027")]
 R = Role.Code
 S = Activity.Status
 NAME = "Nomdepersona"

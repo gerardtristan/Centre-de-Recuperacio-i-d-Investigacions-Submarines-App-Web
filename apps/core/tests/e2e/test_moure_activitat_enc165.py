@@ -15,7 +15,7 @@ from apps.activities.tests.test_attendance import enrolled
 from .conftest import login_admin, make_admin, settle
 from .test_calendari_administracio_enc165 import lesson
 
-pytestmark = pytest.mark.e2e
+pytestmark = [pytest.mark.e2e, pytest.mark.usefixtures("january_2027")]
 MONDAY, DAY = datetime.date(2027, 6, 14), datetime.timedelta(days=1)
 
 

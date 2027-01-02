@@ -75,7 +75,7 @@ from apps.treasury.tests.test_reconciliation import lines, ref
 from apps.treasury.tests.test_views import client_for
 from conftest import CommittedDataTestCase, run_together
 
-pytestmark = pytest.mark.django_db
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("january_2027")]
 S, C = Attempt.Status, Charge.Status
 TEXT = (
     "Hem rebut un import diferent del que tocava. El tresorer ho està revisant. No tornis a "

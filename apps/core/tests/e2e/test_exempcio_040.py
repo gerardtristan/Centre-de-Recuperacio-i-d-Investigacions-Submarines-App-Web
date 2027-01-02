@@ -4,11 +4,10 @@ i codi, i el soci pendent passa a actiu; i n'anul·la una altra. Tot amb el tecl
 1280, 390 i 320 px, en clar i en fosc. Només dades inventades.
 """
 
-from datetime import datetime
-
 import pyotp
 import pytest
 from django.conf import settings
+from django.utils import timezone
 from playwright.sync_api import expect
 
 from apps.core.models import Charge
@@ -46,7 +45,7 @@ def pending_member(builder):
 
 def new_code():
     # Un codi d'un interval posterior al de l'entrada: el mateix no es pot fer servir dues vegades.
-    return pyotp.TOTP(TOTP_KEY).at(datetime.now(), counter_offset=1)
+    return pyotp.TOTP(TOTP_KEY).at(timezone.now(), counter_offset=1)
 
 
 def confirm(page, button):

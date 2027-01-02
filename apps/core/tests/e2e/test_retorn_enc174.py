@@ -13,7 +13,7 @@ from conftest import PASSWORD
 
 from .conftest import make_admin
 
-pytestmark = pytest.mark.e2e
+pytestmark = [pytest.mark.e2e, pytest.mark.usefixtures("january_2027")]
 
 PHONE = {"width": 390, "height": 500}  # baix, perquè la pantalla es pugui desplaçar
 STORE = "sessionStorage.getItem('cris-retorn')"

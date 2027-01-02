@@ -4,11 +4,10 @@ del compte personal. Tot amb el teclat. Pantalles a 1280, 390 i 320 px, en clar 
 dades inventades.
 """
 
-from datetime import datetime
-
 import pyotp
 import pytest
 from django.conf import settings
+from django.utils import timezone
 from playwright.sync_api import expect
 
 from apps.accounts.models import TotpDevice
@@ -56,7 +55,7 @@ def test_birth_date_check_and_in_person_second_factor_reset(
     page.get_by_label("He comprovat en persona la identitat del titular").check()
     page.get_by_label("Motiu").fill("Ha perdut el mòbil (motiu inventat).")
     page.get_by_label("El teu codi TOTP").fill(
-        pyotp.TOTP(TOTP_KEY).at(datetime.now(), counter_offset=1)
+        pyotp.TOTP(TOTP_KEY).at(timezone.now(), counter_offset=1)
     )
     page.get_by_role("button", name="Restableix el doble factor").focus()
     page.keyboard.press("Enter")

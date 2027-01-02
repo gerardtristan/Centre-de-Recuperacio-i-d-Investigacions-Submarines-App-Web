@@ -19,6 +19,7 @@ from apps.members import cards, fees, roster, services, validity
 from apps.members.models import AnnualFee, Member, MemberCard, MembershipType
 from apps.members.tests.test_cards import add_fee, make_member, pay
 from apps.members.tests.test_roster import admin_client
+from apps.payments.expiry import months_after
 
 pytestmark = pytest.mark.django_db
 
@@ -40,6 +41,11 @@ def loaded(member):
 
 def state(member, today=TODAY):
     return roster.fee_state(loaded(member), today)
+
+
+def next_due(months=3):
+    """Un venciment que encara ha de venir: el dia 10, d'aquí a `months` mesos."""
+    return months_after(timezone.localdate().replace(day=10), months)
 
 
 def paid_until(day, **kwargs):
@@ -286,9 +292,9 @@ class TestCaM0110GenerateOnce:
         assert len(departments) == 1  # «General» (la 00 ho imposa per a les quotes)
 
     def test_ca_m01_11_a_new_price_only_affects_fees_generated_afterwards(self, make_admin):  # noqa: F811
-        first = paid_until(date(2027, 3, 10))
-        second = paid_until(date(2027, 6, 10), first="Berta", number=1288, document="87654321X")
-        (old,) = fees.generate_due_fees(date(2027, 2, 23))
+        first = paid_until(next_due(3))
+        second = paid_until(next_due(6), first="Berta", number=1288, document="87654321X")
+        (old,) = fees.generate_due_fees(next_due(3) - timedelta(days=15))
         business_settings.change(  # VC-01 (T-M01-32): una versió nova del preu
             "members.annual_fee_cents.full",
             9500,
@@ -296,7 +302,7 @@ class TestCaM0110GenerateOnce:
             "Prova",
             effective_from=timezone.localdate(),
         )
-        (new,) = fees.generate_due_fees(date(2027, 5, 26))
+        (new,) = fees.generate_due_fees(next_due(6) - timedelta(days=15))
         assert (old.member, old.charge.amount_cents) == (first, 9000)
         assert (new.member, new.charge.amount_cents) == (second, 9500)
         old.charge.refresh_from_db()

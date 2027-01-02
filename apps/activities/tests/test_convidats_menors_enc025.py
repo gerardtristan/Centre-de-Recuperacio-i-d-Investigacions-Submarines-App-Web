@@ -8,6 +8,7 @@ import html
 import pytest
 from django.core.exceptions import ValidationError
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.security import AREA_ADMIN, AREA_PERSONAL
 from apps.activities import enrolment, guardians, guests, notifications
@@ -114,7 +115,7 @@ def test_a_child_with_an_account_cannot_enrol_and_the_typed_date_is_not_kept(log
 
 
 def test_from_14_years_on_and_for_young_members_nothing_changes(login_as, manager, outing):
-    today = datetime.date.today()
+    today = timezone.localdate()
     fourteen = data(birth_date=today.replace(year=today.year - 14, day=1))
     row = guests.enrol_guest(outing, fourteen)
     assert row.person.contact_email == OWN and addresses(template="enllac-convidat") == {OWN}
