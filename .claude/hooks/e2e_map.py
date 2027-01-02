@@ -1486,6 +1486,14 @@ MAP = {
         "templates/core/home.html",
     ),
     "test_bloc_prosa_dx243.py": ("static/css/blocs-web.css",),
+    "test_textos_sobre_fons_enc185.py": (  # ENC-185: el contrast a cada fons de la web
+        "static/css/blocs-web.css",
+        "static/css/convite.css",
+        "templates/website/blocs/_activitat.html",
+        "templates/website/blocs/featured_trip.html",
+        "templates/website/blocs/list.html",
+        "templates/website/blocs/map.html",
+    ),
     "test_entrada_admin_dx319.py": (
         "templates/accounts/login.html",
         "templates/accounts/login_totp.html",

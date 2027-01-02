@@ -13,7 +13,7 @@
 /* El full de calendari: la franja de dalt amb el mes i el dia gran (entra una sola vegada) */
 .convite-full {
   display: grid; justify-items: center; inline-size: calc(var(--e-8) + var(--e-3)); overflow: hidden;
-  border-radius: var(--r-m); background: var(--c-fons); box-shadow: var(--ombra-flotant);
+  border-radius: var(--r-m); background: var(--c-fons); color: var(--c-text); box-shadow: var(--ombra-flotant);
   font-variant-numeric: tabular-nums; animation: convite-full var(--m-panell) var(--m-corba-molla) both;
 }
 .convite-mes {
