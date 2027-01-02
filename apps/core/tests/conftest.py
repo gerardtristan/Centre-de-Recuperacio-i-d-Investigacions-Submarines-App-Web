@@ -1,12 +1,33 @@
 import re
+from contextlib import contextmanager
+from io import StringIO
+from types import SimpleNamespace
 
 import pytest
+from django.core.management import call_command
+from django.db import transaction
+from django.test import override_settings
 from django.utils import timezone
 
 from apps.accounts.models import Account, TotpDevice
 from apps.core import mail
 from apps.core.crypto import encrypt
 from apps.core.models import AccountRole, OutgoingEmail, Person, Role, RolePermission
+
+
+@contextmanager
+def loaded_demo(django_db_blocker, folder, settings=None):
+    """`seed_demo_data` carregat un sol cop per a totes les proves d'un fitxer o d'una classe
+    (decisió 127): la càrrega tarda mig minut. Cada prova desfà el que hi canvia, i en acabar no en
+    queda res. La fixture que el fa servir ha de demanar `django_db_setup`."""
+    settings = settings or override_settings(SETTINGS_MODULE="config.settings.dev", DEBUG=True)
+    out, path = StringIO(), folder / "cluber.csv"
+    with django_db_blocker.unblock(), transaction.atomic():
+        today = timezone.localdate()  # abans de la càrrega: el dia que hi fan servir els socis
+        with settings:
+            call_command("seed_demo_data", "--cluber-file", str(path), stdout=out)
+        yield SimpleNamespace(output=out.getvalue(), cluber_path=path, today=today)
+        transaction.set_rollback(True)
 
 
 @pytest.fixture
