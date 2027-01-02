@@ -20,6 +20,7 @@ from dataclasses import dataclass
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Exists, OuterRef
 from django.http import Http404
 from django.utils import timezone
 from django.utils.translation import gettext as _
@@ -27,7 +28,7 @@ from django.utils.translation import gettext as _
 from apps.core import audit
 
 from . import permissions
-from .models import Activity, Enrolment, PracticeAssessment, Session
+from .models import Activity, Attendance, Enrolment, PracticeAssessment, Session
 
 S = Enrolment.Status
 ASSESSED = "activities.assessment.recorded"
@@ -139,6 +140,21 @@ def practice_sessions(viewer):
         .exclude(activity__status__in=(Activity.Status.DRAFT, Activity.Status.CANCELLED))
         .select_related("activity")
         .order_by("starts_at", "id")
+    )
+
+
+def sessions_to_assess(account, now=None):
+    """Les pràctiques ja acabades que el compte pot avaluar on algú que hi era encara no té
+    avaluació (MAN-91). Qui no hi era no s'avalua i, sense llista passada, la sessió surt a
+    «sense llista». Ningú no s'avalua a si mateix."""
+    done = PracticeAssessment.objects.filter(
+        session=OuterRef("session"), enrolment=OuterRef("enrolment")
+    )
+    waiting = Attendance.objects.filter(
+        ~Exists(done), session=OuterRef("pk"), present=True, enrolment__status=S.CONFIRMED
+    ).exclude(enrolment__person=account.person_id)
+    return practice_sessions(account).filter(
+        Exists(waiting), ends_at__lt=now or timezone.now(), activity__status__in=ASSESSABLE
     )
 
 

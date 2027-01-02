@@ -483,6 +483,13 @@ class ResultsForm(ListingForm):
         label=gettext_lazy("Subtipus"), required=False, empty_label=gettext_lazy("Tots"),
         queryset=EnvironmentalSubtype.objects.all(),
     )  # fmt: skip
+    estat = forms.ChoiceField(  # MAN-91: on porta «Per fer ara»
+        label=gettext_lazy("Resultats"), required=False,
+        choices=[
+            ("", gettext_lazy("Tots")),
+            (environment.PENDING, gettext_lazy("Fetes i sense resultats")),
+        ],
+    )  # fmt: skip
     mostra = forms.ChoiceField(
         label=gettext_lazy("Mostra"), required=False,
         choices=[
@@ -509,6 +516,8 @@ def overview_view(request):
     for name, field in GROUPS.items():
         if data.get(name):
             rows = rows.filter(**{field: data[name]})
+    if data.get("estat"):
+        rows = environment.without_results(rows)
     if text := data.get("q"):
         rows = rows.filter(
             matches(text, "title", "place__name", "place_text", "environmental_result__species")

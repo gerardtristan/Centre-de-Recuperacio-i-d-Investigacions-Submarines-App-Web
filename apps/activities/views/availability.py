@@ -15,10 +15,10 @@ from apps.core.models import Person
 from .. import availability, sessions
 from ..calendar import person_name, session_title
 from ..forms import AvailabilityForm
-from ..models import Activity
 from . import see_other
 
 PERSON = "administration:instructor_availability_person"
+UNSAID = "sense-dir"  # MAN-91: `?estat=sense-dir`, on porta «Per fer ara»
 SAID = {
     availability.CAN: gettext_lazy("Pot"),
     availability.CANNOT: gettext_lazy("No pot"),
@@ -29,11 +29,16 @@ SAID = {
 @never_cache
 @require_GET
 def index_view(request):
-    """Amb AC7, la llista d'instructors; un instructor, directament la seva."""
-    if not availability.manages(request.user):
+    """Amb AC7, la llista d'instructors; un instructor, directament la seva. `?estat=sense-dir` és
+    sempre la seva."""
+    unsaid = request.GET.get("estat") == UNSAID
+    if unsaid or not availability.manages(request.user):
         if not availability.can_use(request.user, request.user.person):
             raise Http404
-        return see_other(PERSON, request.user.person_id)
+        response = see_other(PERSON, request.user.person_id)
+        if unsaid:
+            response["Location"] += f"?estat={UNSAID}#sessions"
+        return response
     people = sessions.instructor_people().order_by("first_name", "last_name", "pk")
     rows = [{"pk": p.pk, "name": person_name(p)} for p in people]
     return render(request, "activities/availability_list.html", {"rows": rows})
@@ -56,6 +61,7 @@ def person_view(request, pk):
             messages.success(request, _("Desat."))
             return see_other(PERSON, person.pk)
     manages = availability.manages(request.user)
+    unsaid = request.GET.get("estat") == UNSAID
     lessons = [
         {
             "title": session_title(session),
@@ -64,8 +70,8 @@ def person_view(request, pk):
             "said": said,
             "label": SAID[said],
         }
-        for session, said in availability.said(person).items()
-        if manages or session.activity.status != Activity.Status.DRAFT  # com al calendari
+        for session, said in availability.lessons(person, request.user).items()
+        if not unsaid or said == availability.UNSAID
     ]
     context = {
         "form": form,
@@ -74,6 +80,7 @@ def person_view(request, pk):
         "name": person_name(person),
         "rows": availability.rows_of(person),
         "lessons": lessons,
+        "unsaid": unsaid,
     }
     return render(request, "activities/availability.html", context)
 

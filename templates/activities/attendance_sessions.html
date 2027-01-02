@@ -6,9 +6,11 @@
   <header class="capcalera-pagina">
     <p class="etiqueta-seccio">{% translate "Activitats" %}</p>
     <h1>{% translate "Passar llista" %}</h1>
-    {% if unrecorded %}<p class="text-2">{% translate "Les sessions que ja han acabat i encara no tenen cap assistència apuntada." %}</p>{% endif %}
+    {% if shown == "sense-llista" %}<p class="text-2">{% translate "Les sessions que ja han acabat i encara no tenen cap assistència apuntada." %}</p>
+    {% elif shown == "properes" %}<p class="text-2">{% translate "Les sessions que dones tu els propers dies." %}</p>
+    {% elif shown == "per-avaluar" %}<p class="text-2">{% translate "Les pràctiques que ja han acabat on algú que hi era encara no té avaluació." %}</p>{% endif %}
   </header>
-  <div class="accions">{% if unrecorded %}<a class="boto boto-text" href="{% url 'administration:attendance_sessions' %}">{% translate "Les d'avui i les properes" %}</a>{% else %}<a class="boto boto-text" href="{% url 'administration:attendance_sessions' %}?estat=sense-llista">{% translate "Sessions passades sense llista" %}</a>{% endif %}</div>
+  <div class="accions">{% if shown %}<a class="boto boto-text" href="{% url 'administration:attendance_sessions' %}">{% translate "Les d'avui i les properes" %}</a>{% else %}<a class="boto boto-text" href="{% url 'administration:attendance_sessions' %}?estat=sense-llista">{% translate "Sessions passades sense llista" %}</a>{% endif %}</div>
   {% if items %}
     <table class="taula">
       <caption class="visualment-amagat">{% translate "Sessions i sortides on pots passar llista, per data" %}</caption>
@@ -19,7 +21,8 @@
             <th scope="row" class="cel-nom">{{ item.activity.title }}{% if item.session %}<br><span class="text-2">{{ item.session.get_kind_display }} · {{ item.session.place.name }}</span>{% endif %}</th>
             <td data-etiqueta="{% translate 'Dia' %}"><time datetime="{{ item.day|date:'Y-m-d' }}">{{ item.day|date:"d/m/Y" }}</time>{% if item.session %} {{ item.session.starts_at|time:"H:i" }}{% endif %}</td>
             <td class="cel-accions">
-              {% if item.session %}<a class="boto boto-petit" href="{% url 'administration:attendance_roll_session' item.activity.pk item.session.pk %}">{% translate "Obre la llista" %}</a>
+              {% if shown == "per-avaluar" %}<a class="boto boto-petit" href="{% url 'administration:assessment_sheet' item.activity.pk item.session.pk %}">{% translate "Full d'avaluació" %}</a>
+              {% elif item.session %}<a class="boto boto-petit" href="{% url 'administration:attendance_roll_session' item.activity.pk item.session.pk %}">{% translate "Obre la llista" %}</a>
               {% else %}<a class="boto boto-petit" href="{% url 'administration:attendance_roll' item.activity.pk %}">{% translate "Obre la llista" %}</a>{% endif %}
             </td>
           </tr>
@@ -27,6 +30,6 @@
       </tbody>
     </table>
   {% else %}
-    <p>{% if unrecorded %}{% translate "No et queda cap sessió passada sense llista." %}{% else %}{% translate "No tens cap sessió ni sortida per passar llista." %}{% endif %}</p>
+    <p>{% if shown == "sense-llista" %}{% translate "No et queda cap sessió passada sense llista." %}{% elif shown == "properes" %}{% translate "No dones cap sessió els propers dies." %}{% elif shown == "per-avaluar" %}{% translate "No et queda cap avaluació per posar." %}{% else %}{% translate "No tens cap sessió ni sortida per passar llista." %}{% endif %}</p>
   {% endif %}
 {% endblock %}

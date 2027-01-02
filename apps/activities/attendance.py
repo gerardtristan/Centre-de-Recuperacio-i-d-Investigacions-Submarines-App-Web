@@ -30,6 +30,7 @@ CA-M02-17; AC9; C3).
 `/gestio/activitats/{id}/llista`), les classes de reforç (T-M02-18) i l'avaluació (T-M02-17).
 """
 
+import datetime
 from dataclasses import dataclass, field
 
 from django.core.exceptions import ValidationError
@@ -40,7 +41,7 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
 
-from apps.core import audit
+from apps.core import audit, business_settings
 from apps.core.permission_catalog import SCOPE_OWN_SESSIONS
 from apps.core.permissions import scope_for
 from apps.licences import services as licences
@@ -141,6 +142,24 @@ def unrecorded_sessions(account, now=None):
 def unrecorded_count(account) -> int:
     """Cua de feina de l'Inici de l'instructor (ENC-029). Sense AC9, 0."""
     return unrecorded_sessions(account).count()
+
+
+def coming_sessions(account, now=None):
+    """Les sessions que dona la persona del compte, d'ara fins als dies de VC-99 (MAN-91). Només les
+    seves, encara que tingui AC9 de totes."""
+    now = now or timezone.now()
+    days = datetime.timedelta(days=business_settings.get(business_settings.WORK_QUEUE_DAYS))
+    return (
+        permissions.sessions_for(account, permissions.ATTENDANCE, write=False)
+        .filter(
+            instructors=account.person_id,
+            cancelled=False,
+            starts_at__gte=now,
+            starts_at__date__lte=timezone.localdate(now) + days,
+            activity__status__in=ROLL_STATUSES,
+        )
+        .order_by("starts_at", "pk")
+    )
 
 
 def roll(activity, session=None, *, viewer, today=None, request=None) -> Roll:
