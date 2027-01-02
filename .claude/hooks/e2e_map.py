@@ -1442,6 +1442,26 @@ MAP = {
         "templates/members/_birth_date_notice.html",
         "templates/members/personal_profile.html",
     ),
+    # MAN-91 (ENC-184): «Per fer ara» per perfil i les llistes on porta cada línia.
+    "test_inici_per_perfil_man91.py": (
+        "apps/accounts/work_queue.py",
+        "apps/activities/assessment.py",
+        "apps/activities/attendance.py",
+        "apps/activities/attention.py",
+        "apps/activities/availability.py",
+        "apps/activities/views/attendance.py",
+        "apps/equipment/handover.py",
+        "apps/equipment/views_assignments.py",
+        "apps/website/news_admin_views.py",
+        "apps/website/pages.py",
+        "templates/accounts/_cua_de_feina.html",
+        "templates/accounts/admin_home.html",
+        "templates/activities/attendance_sessions.html",
+        "templates/activities/availability.html",
+        "templates/equipment/assignments.html",
+        "templates/website/admin/news*.html",
+        "templates/website/admin/pages.html",
+    ),
     "test_inici_cua_de_feina.py": (
         "apps/accounts/work_queue.py",
         "apps/members/fees.py",
@@ -2082,6 +2102,7 @@ MAP = {
 
 SECONDS = {
     SMOKE: 35,
+    "test_inici_per_perfil_man91.py": 40,
     "test_peces_llistat.py": 20,
     "test_llistats_enc120.py": 40,
     "test_llistats_enc121.py": 40,
