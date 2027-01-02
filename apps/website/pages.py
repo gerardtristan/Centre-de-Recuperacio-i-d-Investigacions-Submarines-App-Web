@@ -123,15 +123,20 @@ def to_review_count(account) -> int:
 
 def unpublished(listed) -> set[int]:
     """De `listed`, les pàgines «amb canvis sense publicar»: l'esborrany (que es queda en publicar)
-    no és l'última versió, o el seu aspecte no és el que veu el públic."""
+    no és l'última versió, o el seu aspecte no és el que veu el públic. Es compara tal com es
+    publicaria: amb la versió vigent de cada bloc compartit."""
+    from .library import pin
+
     drafts = {d.page_id: d for d in PageDraft.objects.all()}
+    pinned = iter(pin([block for d in drafts.values() for block in d.blocks], repin=True))
+    ready = {pk: [next(pinned) for _block in d.blocks] for pk, d in drafts.items()}
     latest = PageVersion.objects.order_by("page_id", "-number").distinct("page_id")
     published = {v.page_id: catalog.upgrade_all(v.blocks) for v in latest}
 
     def pending(page) -> bool:
         draft, look = drafts.get(page.pk), page_look(page)
         return draft is not None and (
-            draft.blocks != published.get(page.pk) or {**look, **draft.look} != look
+            ready[page.pk] != published.get(page.pk) or {**look, **draft.look} != look
         )
 
     return {page.pk for page in listed if pending(page)}
