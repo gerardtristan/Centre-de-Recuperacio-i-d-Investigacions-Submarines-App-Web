@@ -29,7 +29,7 @@ from PIL import Image
 from apps.core import audit, business_settings, files, jpeg
 from apps.core.models import PrivateFile
 
-from . import catalogue
+from . import batches, catalogue
 from .filings import PHOTOS_KEY, _own_or_ac25
 from .models import CertificationCardPhoto, CertificationFiling
 
@@ -184,20 +184,23 @@ def delete_after(photo: CertificationCardPhoto, months: int):
 
 def purge_expired(today=None) -> int:
     """La tasca diària (T-M02-47, CA-M02-56): esborra les fotos vençudes, la fila i el fitxer, amb
-    l'actor «sistema». La titulació conserva la verificació. Torna quantes n'ha esborrat."""
+    l'actor «sistema». La titulació conserva la verificació. Torna quantes n'ha esborrat. Una que
+    falla no atura les altres (MAN-92)."""
     today = today or timezone.localdate()
     months = business_settings.get(RETENTION_KEY)
     actor = audit.system("activities.purge_card_photos")
-    count = 0
-    for photo in CertificationCardPhoto.objects.select_related("certification", "file"):
-        due = delete_after(photo, months)
-        if due is None or due > today:
-            continue
-        with transaction.atomic():
-            details = {"certification": photo.certification_id, "side": photo.side}
-            audit.record(EXPIRED, actor=actor, target=photo, details=details)
-            file = photo.file
-            photo.delete()
-            files.delete_now(file, actor=actor)
-        count += 1
-    return count
+    expired = {
+        photo.pk: photo
+        for photo in CertificationCardPhoto.objects.select_related("certification", "file")
+        if (due := delete_after(photo, months)) is not None and due <= today
+    }
+
+    def delete_expired(pk) -> None:
+        photo = expired[pk]
+        details = {"certification": photo.certification_id, "side": photo.side}
+        audit.record(EXPIRED, actor=actor, target=photo, details=details)
+        file = photo.file
+        photo.delete()
+        files.delete_now(file, actor=actor)
+
+    return len(batches.one_by_one(expired, delete_expired, "Foto vençuda de carnet"))

@@ -46,8 +46,8 @@ from apps.core import audit, business_settings, charges, guest_links
 from apps.core.models import Charge
 from apps.payments import checkout
 
+from . import batches, extensions, guardians, notifications, permissions
 from . import enrolment as enrolments
-from . import extensions, guardians, notifications, permissions
 from .charges import lock_charge, lock_charges
 from .models import Activity, Enrolment
 
@@ -214,7 +214,8 @@ def _run_activity(activity_id, now) -> dict:
 
 def run_deadlines(now=None) -> dict:
     """Fa caducar les inscripcions sense pagar i les ofertes sense acceptar, i ofereix les places
-    lliures (CA-M02-09). Torna quantes n'ha fet de cada."""
+    lliures (CA-M02-09). Torna quantes n'ha fet de cada. Una activitat que falla no atura les
+    altres (MAN-92)."""
     now = now or timezone.now()
     due = Enrolment.objects.filter(
         status=S.PENDING_PAYMENT, payment_due_at__lte=now
@@ -227,7 +228,9 @@ def run_deadlines(now=None) -> dict:
     ids = set(due.values_list("activity_id", flat=True))
     ids |= set(waiting.values_list("activity_id", flat=True))
     total = {"expired_unpaid": 0, "expired_offers": 0, "offered": 0}
-    for activity_id in sorted(ids):
-        for key, value in _run_activity(activity_id, now).items():
+    for done in batches.one_by_one(
+        sorted(ids), lambda pk: _run_activity(pk, now), "Terminis de l'activitat"
+    ):
+        for key, value in done.items():
             total[key] += value
     return total

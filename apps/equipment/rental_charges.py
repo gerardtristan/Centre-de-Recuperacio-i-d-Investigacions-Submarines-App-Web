@@ -35,6 +35,7 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from apps.accounts.invitations import has_active_personal_account
+from apps.activities import batches
 from apps.activities.cancellation import propose_refund
 from apps.activities.deadlines import paying
 from apps.activities.models import Activity, Enrolment
@@ -190,12 +191,19 @@ def on_charge_paid(event) -> None:
 def retry_voids() -> int:
     """Com `cancellation.retry_pending_voids`: anul·la el càrrec d'un lloguer cancel·lat mentre es
     pagava, quan l'intent ja ha acabat sense pagar. Si ja s'havia pagat i se n'ha desfet el
-    pagament, mai: ho decideix el tresorer (P-1258 A). Torna quants n'anul·la."""
+    pagament, mai: ho decideix el tresorer (P-1258 A). Cada un per separat: l'error d'un no atura
+    els altres (MAN-92). Torna quants n'anul·la."""
     rows = EquipmentAssignment.objects.filter(
         RELEASED, charge__status=Charge.Status.PENDING, charge__payments=None
-    )
+    ).in_bulk()
     reason = _("El material ja no s'havia de cobrar i el pagament en curs no ha entrat.")
-    return sum(void_for(row, reason, by=NOTICE_ACTOR) for row in rows)
+    return sum(
+        batches.one_by_one(
+            rows,
+            lambda pk: void_for(rows[pk], reason, by=NOTICE_ACTOR),
+            "Càrrec pendent d'anul·lar del lloguer",
+        )
+    )
 
 
 def left_by_ended(charge_ids=None):
