@@ -352,7 +352,7 @@ def sources() -> dict[str, Source]:
             "administration:attendance_sessions",
             ngettext_lazy("llista per passar", "llistes per passar", "n"),
             attendance.unrecorded_count,
-            "?estat=sense-llista",
+            "?estat=meves-sense-llista",
         ),
         "to_assess": Source(
             "administration:attendance_sessions",

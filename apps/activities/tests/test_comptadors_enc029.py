@@ -112,7 +112,9 @@ def test_the_instructor_counts_only_their_past_sessions_without_a_roll(login_as,
     client = login_as(past.own, AREA_ADMIN)
     assert sessions_listed(client) == [past.first]
     assert attendance.unrecorded_count(past.own) == 1
-    assert attendance.unrecorded_count(manager) == 2  # AC9 de totes, com la seva llista
+    # Amb AC9 de totes, la llista les porta totes i la línia de l'Inici, només les seves (MAN-91).
+    assert len(attendance.unrecorded_sessions(manager)) == 2
+    assert attendance.unrecorded_count(manager) == 0
     page = main_of(client.get(SESSIONS).content.decode())
     assert "?estat=sense-llista" in page  # la sessió passada, només al filtre
     attendance.mark(past.student, past.first, present=False, by=past.own)

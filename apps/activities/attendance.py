@@ -35,8 +35,9 @@ from dataclasses import dataclass, field
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Exists, OuterRef
+from django.db.models import Exists, OuterRef, Q, Subquery
 from django.http import Http404
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.utils.translation import gettext_lazy
@@ -121,32 +122,43 @@ def can_record_now(activity, session, today=None) -> bool:
     return activity.status in ROLL_STATUSES and day_of(activity, session) <= today
 
 
-def unrecorded_sessions(account, now=None):
+def roll_url(activity, session=None) -> str:
+    """On es passa la llista d'una sessió. La d'una sortida és una de sola, la de l'activitat."""
+    if session is not None and activity.kind == Activity.Kind.COURSE:
+        return reverse("administration:attendance_roll_session", args=[activity.pk, session.pk])
+    return reverse("administration:attendance_roll", args=[activity.pk])
+
+
+def unrecorded_sessions(account, now=None, *, own=False):
     """Les sessions ja acabades sense cap marca (ENC-029), de la més antiga a la més nova, amb el
     mateix abast que «Passar llista»: l'instructor, només les seves. Sense cap inscripció confirmada
-    no hi ha ningú per marcar, i en una activitat tancada ja no es passa llista."""
+    no hi ha ningú per marcar, i en una activitat tancada ja no es passa llista. D'una sortida, que
+    té una sola llista, només la primera sessió. Amb `own`, les que dona la persona del compte,
+    encara que tingui AC9 de totes (MAN-91)."""
     enrolled = Enrolment.objects.filter(activity=OuterRef("activity"), status=S.CONFIRMED)
-    return (
-        permissions.sessions_for(account, permissions.ATTENDANCE, write=False)
-        .filter(
-            Exists(enrolled),
-            ~Exists(Attendance.objects.filter(session=OuterRef("pk"))),
-            cancelled=False,
-            ends_at__lt=now or timezone.now(),
-            activity__status__in=ROLL_STATUSES,
-        )
-        .order_by("starts_at", "pk")
-    )
+    marks = Attendance.objects.filter(enrolment__activity=OuterRef("activity"))
+    rows = permissions.sessions_for(account, permissions.ATTENDANCE, write=False)
+    if own:
+        rows = rows.filter(instructors=account.person_id)
+    rows = rows.filter(
+        Exists(enrolled),
+        ~Exists(marks.filter(Q(session=OuterRef("pk")) | Q(session=None))),
+        cancelled=False,
+        ends_at__lt=now or timezone.now(),
+        activity__status__in=ROLL_STATUSES,
+    ).order_by("starts_at", "pk")
+    first = rows.filter(activity=OuterRef("activity")).values("pk")[:1]
+    return rows.filter(Q(activity__kind=Activity.Kind.COURSE) | Q(pk=Subquery(first)))
 
 
 def unrecorded_count(account) -> int:
-    """Cua de feina de l'Inici de l'instructor (ENC-029). Sense AC9, 0."""
-    return unrecorded_sessions(account).count()
+    """Cua de feina de l'Inici de l'instructor (ENC-029): només les seves. Sense AC9, 0."""
+    return unrecorded_sessions(account, own=True).count()
 
 
 def coming_sessions(account, now=None):
-    """Les sessions que dona la persona del compte, d'ara fins als dies de VC-99 (MAN-91). Només les
-    seves, encara que tingui AC9 de totes."""
+    """Les sessions que dona la persona del compte, d'ara fins als dies de VC-99 (MAN-91), també la
+    que ja ha començat i no ha acabat. Només les seves, encara que tingui AC9 de totes."""
     now = now or timezone.now()
     days = datetime.timedelta(days=business_settings.get(business_settings.WORK_QUEUE_DAYS))
     return (
@@ -154,7 +166,7 @@ def coming_sessions(account, now=None):
         .filter(
             instructors=account.person_id,
             cancelled=False,
-            starts_at__gte=now,
+            ends_at__gte=now,
             starts_at__date__lte=timezone.localdate(now) + days,
             activity__status__in=ROLL_STATUSES,
         )

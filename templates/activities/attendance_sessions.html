@@ -7,6 +7,7 @@
     <p class="etiqueta-seccio">{% translate "Activitats" %}</p>
     <h1>{% translate "Passar llista" %}</h1>
     {% if shown == "sense-llista" %}<p class="text-2">{% translate "Les sessions que ja han acabat i encara no tenen cap assistència apuntada." %}</p>
+    {% elif shown == "meves-sense-llista" %}<p class="text-2">{% translate "Les sessions que has donat tu i encara no tenen cap assistència apuntada." %}</p>
     {% elif shown == "properes" %}<p class="text-2">{% translate "Les sessions que dones tu els propers dies." %}</p>
     {% elif shown == "per-avaluar" %}<p class="text-2">{% translate "Les pràctiques que ja han acabat on algú que hi era encara no té avaluació." %}</p>{% endif %}
   </header>
@@ -22,14 +23,13 @@
             <td data-etiqueta="{% translate 'Dia' %}"><time datetime="{{ item.day|date:'Y-m-d' }}">{{ item.day|date:"d/m/Y" }}</time>{% if item.session %} {{ item.session.starts_at|time:"H:i" }}{% endif %}</td>
             <td class="cel-accions">
               {% if shown == "per-avaluar" %}<a class="boto boto-petit" href="{% url 'administration:assessment_sheet' item.activity.pk item.session.pk %}">{% translate "Full d'avaluació" %}</a>
-              {% elif item.session %}<a class="boto boto-petit" href="{% url 'administration:attendance_roll_session' item.activity.pk item.session.pk %}">{% translate "Obre la llista" %}</a>
-              {% else %}<a class="boto boto-petit" href="{% url 'administration:attendance_roll' item.activity.pk %}">{% translate "Obre la llista" %}</a>{% endif %}
+              {% else %}<a class="boto boto-petit" href="{{ item.url }}">{% translate "Obre la llista" %}</a>{% endif %}
             </td>
           </tr>
         {% endfor %}
       </tbody>
     </table>
   {% else %}
-    <p>{% if shown == "sense-llista" %}{% translate "No et queda cap sessió passada sense llista." %}{% elif shown == "properes" %}{% translate "No dones cap sessió els propers dies." %}{% elif shown == "per-avaluar" %}{% translate "No et queda cap avaluació per posar." %}{% else %}{% translate "No tens cap sessió ni sortida per passar llista." %}{% endif %}</p>
+    <p>{% if shown == "sense-llista" or shown == "meves-sense-llista" %}{% translate "No et queda cap sessió passada sense llista." %}{% elif shown == "properes" %}{% translate "No dones cap sessió els propers dies." %}{% elif shown == "per-avaluar" %}{% translate "No et queda cap avaluació per posar." %}{% else %}{% translate "No tens cap sessió ni sortida per passar llista." %}{% endif %}</p>
   {% endif %}
 {% endblock %}

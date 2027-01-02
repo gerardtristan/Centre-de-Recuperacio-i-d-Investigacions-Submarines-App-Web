@@ -4,6 +4,7 @@ nombre de files de la pantalla on porta, ja filtrada, i només del que el compte
 També, l'ajust dels dies propers (VC-99) i la seva migració. Només dades inventades."""
 
 import datetime
+import re
 from importlib import import_module
 
 import pytest
@@ -175,12 +176,25 @@ CASES = {
 }
 
 
+ROWS = {  # on són les files de les pantalles que no són un llistat (`listing`) o en tenen dues
+    "leave_requests": "pending",
+    "attendance_sessions": "items",
+    "instructor_availability_person": "lessons",
+    "equipment_reviews": "due",
+    "equipment_assignments": "activities",
+    "website_pages": "rows",
+    "website_news": "items",
+    "website_newsletters": "newsletters",
+}
+
+
 def rows_at(client, url):
-    """Quantes files ensenya la pantalla on porta la línia."""
-    context = client.get(url, follow=True).context
-    if "listing" in context:
-        return context["listing"].page.paginator.count
-    return len(context["items"] if "items" in context else context["lessons"])
+    """Quantes files ensenya la pantalla on porta la línia. També ho fa servir la demostració."""
+    response = client.get(url, follow=True, headers={"host": "localhost"})
+    assert response.status_code == 200, f"{url} respon {response.status_code}"
+    if name := ROWS.get(response.resolver_match.url_name):
+        return len(response.context[name])
+    return response.context["listing"].page.paginator.count
 
 
 @pytest.mark.parametrize("key", CASES)
@@ -195,6 +209,90 @@ def test_the_number_is_the_rows_of_the_list_it_opens(key, login_as, manager, mak
     assert source.count(account) == rows_at(client, url) == expected
     shown = {address: number for number, address in queue(account).values()}
     assert shown[url] == expected
+
+
+# --- La llista d'una sortida és una de sola, la de l'activitat ------------------------------------
+
+
+def sessions_shown(client, query=""):
+    """Les files de «Passar llista», i que cada «Obre la llista» s'obri."""
+    url = reverse("administration:attendance_sessions") + query
+    page = client.get(url)
+    links = re.findall(r'href="([^"]+)">Obre la llista', page.content.decode())
+    assert len(links) == len(page.context["items"])
+    assert {client.get(link).status_code for link in links} <= {200}, links
+    return page.context["items"]
+
+
+def test_the_roll_of_an_outing_with_sessions(login_as, manager, make_admin):
+    teacher = make_admin(R.INSTRUCTOR)
+    client = login_as(teacher, AREA_ADMIN)
+    outing = at(opened(an_outing(manager)), -2)  # de fa dos dies a ahir
+    student = enrolled(outing)
+    for days in (-2, -1):
+        a_session(manager, outing, day(days), teacher.person)
+    count = work_queue.sources()["no_roll"].count
+    url = {address for _number, address in queue(teacher).values()}
+    assert url == {reverse("administration:attendance_sessions") + "?estat=meves-sense-llista"}
+    for query in ("?estat=meves-sense-llista", "?estat=sense-llista"):
+        assert len(sessions_shown(client, query)) == count(teacher) == 1  # una llista, no dues
+    attendance.mark(student, None, present=True, by=teacher)
+    for query in ("?estat=meves-sense-llista", "?estat=sense-llista"):
+        assert len(sessions_shown(client, query)) == count(teacher) == 0
+
+
+def test_the_coming_sessions_of_an_outing(login_as, manager, make_admin):
+    teacher = make_admin(R.INSTRUCTOR)
+    client = login_as(teacher, AREA_ADMIN)
+    outing = at(opened(an_outing(manager), A.OPEN), 1)
+    a_session(manager, outing, day(1), teacher.person)
+    assert len(sessions_shown(client, "?estat=properes")) == 1
+    assert [item["session"] for item in sessions_shown(client)] == [None]  # una fila, la sortida
+
+
+def test_an_outing_of_some_days_is_listed_until_it_ends(login_as, manager, make_admin):
+    teacher = make_admin(R.INSTRUCTOR)
+    outing = at(opened(an_outing(manager)), -3)
+    Activity.objects.filter(pk=outing.pk).update(ends_on=day(0))
+    a_session(manager, outing, day(0), teacher.person)
+    assert len(sessions_shown(login_as(teacher, AREA_ADMIN))) == 1
+
+
+def test_the_calendar_of_an_instructor_opens_the_roll_of_an_outing(login_as, manager, make_admin):
+    teacher = make_admin(R.INSTRUCTOR)
+    outing = at(opened(an_outing(manager), A.OPEN), 0)
+    a_session(manager, outing, day(0), teacher.person)
+    client = login_as(teacher, AREA_ADMIN)
+    page = client.get(reverse("administration:activity_calendar")).content.decode()
+    links = set(re.findall(rf'href="(/gestio/activitats/{outing.pk}/llista[^"]*)"', page))
+    assert links and {client.get(link).status_code for link in links} == {200}, links
+
+
+def test_with_two_roles_the_rolls_are_only_the_ones_of_their_sessions(
+    login_as, manager, make_admin
+):
+    """El responsable de cursos que també fa classes: AC9 de totes, però la línia, les seves."""
+    both = make_admin(R.INSTRUCTOR, R.COURSES_MANAGER)
+    client = login_as(both, AREA_ADMIN)
+    no_roll(manager, both)  # una de seva i una d'un altre
+    assert queue(both)["llista per passar"][0] == 1
+    (mine,) = sessions_shown(client, "?estat=meves-sense-llista")
+    assert list(mine["session"].instructors.all()) == [both.person]
+    assert len(sessions_shown(client, "?estat=sense-llista")) == 2  # la de tothom, al seu botó
+
+
+def test_a_session_under_way_is_still_a_coming_one(manager, make_admin):
+    teacher, now = make_admin(R.INSTRUCTOR), timezone.now()
+    course = opened(a_course(manager))
+    enrolled(course)
+    a_session(manager, course, day(0), teacher.person)
+    hour = datetime.timedelta(hours=1)
+    Session.objects.update(starts_at=now - hour, ends_at=now + hour)
+    assert attendance.coming_sessions(teacher).count() == 1
+    assert attendance.unrecorded_count(teacher) == 0
+    Session.objects.update(starts_at=now - 2 * hour, ends_at=now - hour)
+    assert attendance.coming_sessions(teacher).count() == 0
+    assert attendance.unrecorded_count(teacher) == 1
 
 
 def test_every_new_line_has_its_case():

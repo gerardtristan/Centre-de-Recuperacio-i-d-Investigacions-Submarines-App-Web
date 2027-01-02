@@ -145,6 +145,17 @@ def test_2_the_overdue_filter_stays_with_the_search(staff, scheduled):
     assert "ampolla" not in str(response.headers).lower()
 
 
+@pytest.mark.parametrize(("estat", "what"), [("vencudes", [2]), ("aviat", [3])])
+def test_2_the_filter_only_shows_the_pieces_that_are_due(staff, scheduled, estat, what):
+    """MAN-91: «Peces que vencen» és un filtre de peces, i les revisions obertes no ho són."""
+    page = staff.get(REVIEWS, {"estat": estat})
+    html = main_of(page.content.decode())
+    assert due(page) == what and "1 peça que venç" in html
+    assert "<h2>Revisions obertes</h2>" not in html and "3 revisions obertes" not in html
+    everything = main_of(staff.get(REVIEWS).content.decode())
+    assert "<h2>Revisions obertes</h2>" in everything and "3 revisions obertes" in everything
+
+
 @pytest.mark.parametrize("url", [INVENTORY, REVIEWS])
 def test_the_other_form_of_the_page_still_shows_its_errors(staff, items, url):
     html = main_of(staff.post(url, {"tipus": "", "notes": "x"}).content.decode())

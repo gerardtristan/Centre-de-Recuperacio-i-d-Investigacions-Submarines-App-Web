@@ -26,7 +26,7 @@ from apps.activities.models import Activity, Enrolment
 from apps.activities.states import EDITABLE_STATUSES
 from apps.core import audit, business_settings
 from apps.core.models import AuditEntry
-from apps.core.permissions import has_perm
+from apps.core.permissions import effective_permissions, has_perm
 
 from . import inventory, need_changes, rental_charges
 from .access import require
@@ -185,13 +185,20 @@ def unreturned(today):
     )
 
 
+def _visible(account, activities) -> list:
+    """Les que el compte pot veure (MT7 per objecte), amb els permisos llegits un sol cop.
+
+    shortcut: amb l'abast «les seves sessions» encara és una consulta per activitat; si un
+    instructor en té moltes, filtrar-les amb `taught_by` del 02."""
+    perms = effective_permissions(account)
+    return [row for row in activities if has_perm(account, PARTICIPANTS, row, permissions=perms)]
+
+
 def unreturned_activities(account) -> list:
     """Les activitats amb material d'`unreturned` que el compte pot veure (MT7 per objecte), per a
     «Material dels participants» amb el filtre «Material no retornat a temps» (ENC-029)."""
-    if not has_perm(account, PARTICIPANTS):
-        return []
     found = {row.activity_id: row.activity for row in unreturned(timezone.localdate())}
-    return [activity for activity in found.values() if has_perm(account, PARTICIPANTS, activity)]
+    return _visible(account, found.values())
 
 
 def unreturned_count(account) -> int:
@@ -206,8 +213,6 @@ def to_prepare(account) -> list:
 
     shortcut: no mira si en calen dues unitats; la graella de l'activitat (`grid`) ja ho diu. Si cal
     saber-ho des d'aquí, comptar les quantitats de `typical.activity_lines`."""
-    if not has_perm(account, PARTICIPANTS):
-        return []
     today = timezone.localdate()
     until = today + datetime.timedelta(
         days=business_settings.get(business_settings.WORK_QUEUE_DAYS)
@@ -223,7 +228,7 @@ def to_prepare(account) -> list:
     found = Activity.objects.filter(
         Exists(missing), status__in=EDITABLE_STATUSES, starts_on__lte=until, ends_on__gte=today
     ).order_by("starts_on", "pk")
-    return [activity for activity in found if has_perm(account, PARTICIPANTS, activity)]
+    return _visible(account, found)
 
 
 def to_prepare_count(account) -> int:

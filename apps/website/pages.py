@@ -144,8 +144,9 @@ def unpublished(listed) -> set[int]:
 
 def drafts(actor):
     """Les pàgines que el compte pot editar i que tenen feina sense publicar (MAN-91): en esborrany
-    o publicades amb canvis. Una de retirada, no: hi és perquè algú la va treure."""
-    alive = editable(actor).exclude(status=Page.Status.RETIRED)
+    o publicades amb canvis. Una de retirada, no: hi és perquè algú la va treure. Una amb la
+    publicació programada, tampoc: ja surt a `scheduled`."""
+    alive = editable(actor).exclude(status=Page.Status.RETIRED).exclude(pk__in=scheduled(actor))
     return alive.filter(Q(status=Page.Status.DRAFT) | Q(pk__in=unpublished(alive)))
 
 

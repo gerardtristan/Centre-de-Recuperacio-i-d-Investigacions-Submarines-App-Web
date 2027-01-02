@@ -2,7 +2,8 @@
 o han vençut, les revisions obertes, programar-ne una, marcar-la enviada i tancar-la. Tot amb MT11:
 sense, «no trobat». Els serveis de `reviews` ho tornen a comprovar i deixen el registre. Els dies
 d'avís són l'ajust `equipment.review_notice_days` (VC-29). Les dues taules responen a la mateixa
-barra (ENC-121); l'ordre i les pàgines són de les revisions obertes."""
+barra (ENC-121); l'ordre i les pàgines són de les revisions obertes. Amb el filtre «Peces que
+vencen» només surten les peces (MAN-91)."""
 
 from django import forms
 from django.contrib import messages
@@ -141,7 +142,8 @@ def reviews_view(request):
     listing = Listing(
         request, bar, pending.select_related("item__type"), orders=ORDERS, default="prevista"
     )
-    context = {"today": today, "due": due, "listing": listing, "form": form}
+    context = {"today": today, "due": due, "listing": listing, "form": form,
+               "only_due": bool(data.get("estat"))}  # fmt: skip
     if scheduling:  # el formulari, amb els errors
         return render(request, "equipment/reviews.html", context)
     return listing.render("equipment/reviews.html", context)

@@ -70,7 +70,7 @@ def test_the_instructor(page, live_server, transactional_db, review):
     ])  # fmt: skip
     review("inici-instructor")
     opens(page, "2 sessions teves els propers dies", "?estat=properes", rows=2)
-    opens(page, "1 llista per passar", "?estat=sense-llista")
+    opens(page, "1 llista per passar", "?estat=meves-sense-llista")
     tray(page).get_by_role("link", name="avaluacions per posar").click()
     review("per-avaluar")
     page.get_by_role("link", name="Full d'avaluació").click()

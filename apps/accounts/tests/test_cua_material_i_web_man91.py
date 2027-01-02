@@ -6,12 +6,14 @@ compte pot veure. Només dades inventades."""
 import datetime
 
 import pytest
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
 from apps.accounts import work_queue
 from apps.accounts.security import AREA_ADMIN
-from apps.accounts.tests.test_cua_per_perfil_man91 import at
+from apps.accounts.tests.test_cua_per_perfil_man91 import at, rows_at
 from apps.accounts.tests.test_work_queue import home, queue
 from apps.activities.models import Activity, Enrolment
 from apps.activities.tests.helpers import a_member
@@ -144,20 +146,6 @@ CASES = {
     "news_drafts": (news_drafts, 1),
     "newsletter_drafts": (newsletter_drafts, 1),
 }
-ROWS = {  # què hi ha, a cada pantalla, a la taula on porta la línia
-    "administration:equipment_reviews": "due",
-    "administration:equipment_assignments": "activities",
-    "administration:website_pages": "rows",
-    "administration:website_news": "items",
-    "administration:website_newsletters": "newsletters",
-}
-
-
-def rows_at(client, source):
-    context = client.get(reverse(source.route) + source.anchor).context
-    if name := ROWS.get(source.route):
-        return len(context[name])
-    return context["listing"].page.paginator.count
 
 
 @pytest.mark.parametrize("key", CASES)
@@ -165,12 +153,36 @@ def test_the_number_is_the_rows_of_the_list_it_opens(key, login_as, manager, kee
     build, expected = CASES[key]
     account = keeper if key in work_queue.PROFILES[R.EQUIPMENT_MANAGER] else editor
     source, client = work_queue.sources()[key], login_as(account, AREA_ADMIN)
-    before = source.count(account)
-    assert before == rows_at(client, source)
+    url, before = reverse(source.route) + source.anchor, source.count(account)
+    assert before == rows_at(client, url)
     build(manager, keeper, editor)
-    assert source.count(account) == rows_at(client, source) == before + expected
+    assert source.count(account) == rows_at(client, url) == before + expected
     shown = {address: number for number, address in queue(account).values()}
-    assert shown[reverse(source.route) + source.anchor] == before + expected
+    assert shown[url] == before + expected
+
+
+@pytest.mark.parametrize("key", ["unreturned", "to_prepare"])
+def test_the_queries_do_not_grow_with_the_activities(key, manager, keeper):
+    build, count = CASES[key][0], work_queue.sources()[key].count
+    build(manager, keeper, None)
+    found = []
+    for _again in range(2):
+        with CaptureQueriesContext(connection) as queries:
+            number = count(keeper)
+        found.append((number, len(queries)))
+        build(manager, keeper, None)
+    (few, before), (more, after) = found
+    assert (more, after) == (2 * few, before)
+
+
+def test_a_scheduled_page_is_only_one_line(login_as, editor):
+    """Una pàgina amb la publicació programada ja no és «per publicar»: surt a «programades»."""
+    sources, client = work_queue.sources(), login_as(editor, AREA_ADMIN)
+    before = {key: sources[key].count(editor) for key in ("page_drafts", "scheduled")}
+    scheduled(None, None, editor)  # una de programada i una amb la programació anul·lada
+    for key in before:
+        url = reverse(sources[key].route) + sources[key].anchor
+        assert sources[key].count(editor) == rows_at(client, url) == before[key] + 1, key
 
 
 def test_every_new_line_has_its_case():
@@ -217,9 +229,9 @@ def test_history_only_counts_its_pages(login_as, editor, make_admin):
     assert not queue(history)
     PageEditor.objects.create(page=mine, account=history)
     source = work_queue.sources()["page_drafts"]
-    client = login_as(history, AREA_ADMIN)
+    client, url = login_as(history, AREA_ADMIN), reverse(source.route) + source.anchor
     assert queue(history)["pàgina per publicar"][0] == 1
-    assert rows_at(client, source) == 1
+    assert rows_at(client, url) == 1
 
 
 def test_contact_only_with_its_permission(editor, login_as):
@@ -236,4 +248,5 @@ def test_contact_only_with_its_permission(editor, login_as):
         scope="all",
     )
     assert queue(editor)["missatge de contacte nou"][0] == 1
-    assert rows_at(login_as(editor, AREA_ADMIN), work_queue.sources()["contact"]) == 1
+    source = work_queue.sources()["contact"]
+    assert rows_at(login_as(editor, AREA_ADMIN), reverse(source.route) + source.anchor) == 1
