@@ -38,6 +38,7 @@ OTHER_PASSWORD = "contrasenya-de-proves-1954-altra"  # noqa: S105 gitleaks:allow
 
 # Segons de cada fitxer lent, mesurats al CI, i els de la resta junts (decisió 127).
 WEIGHTS = json.loads((Path(__file__).parent / "tools" / "pesos_proves.json").read_text("utf-8"))
+assert WEIGHTS["resta"] > 0  # amb 0, les proves de la resta podrien no ser a cap part
 
 
 @cache

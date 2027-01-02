@@ -235,6 +235,7 @@ jobs:
       - run: pip install -e ".[dev]"
       # Firefox i WebKit (el motor de Safari), només per a test_logotip.py (T-DX-54); la resta, Chromium.
       - name: Navegadors de Playwright
+        timeout-minutes: 10  # el 02/01/2027, la baixada es va encallar 20 minuts
         run: python -m playwright install --with-deps chromium-headless-shell firefox webkit
       - name: Base de proves migrada
         if: needs.abast.outputs.docs_only != 'true'
