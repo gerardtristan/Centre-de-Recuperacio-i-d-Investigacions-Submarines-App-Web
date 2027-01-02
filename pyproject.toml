@@ -32,8 +32,9 @@ dependencies = [
     "markdown-it-py>=4.3,<4.4",
     # Pujades de la web pública (RN-M07-19, decisió 106): comprova que el fitxer és de debò JPEG, PNG
     # o WebP i el torna a codificar, cosa que en treu l'EXIF i el GPS; també les mides en WebP.
-    # Fixat a la 13.0 (16/10/2026, 42 dies quan es va afegir); sense dependències.
-    "Pillow>=13.0,<13.1",
+    # Fixat a la 13.1; sense dependències. La 13.1.0 (02/01/2027) s'ha posat el mateix dia que va
+    # sortir: corregeix la CVE-2026-137940 (P-1043) i errors greus en obrir imatges pujades.
+    "Pillow>=13.1,<13.2",
     # PDF de la web pública sense metadades, adjunts ni JavaScript (P-691 A, decisió 131; RN-M07-19).
     # Python pur, llicència BSD-3-Clause, sense dependències. Fixat a la 7.3 (7.3.1 del 08/12/2026,
     # 15 dies quan es va afegir): la 7.4 en tenia menys de deu. Cap vulnerabilitat des de la 7.2.0.
