@@ -31,7 +31,7 @@ from apps.members.tests.test_roster import DETAIL, admin_client, make_member
 from apps.website.models import MediaAsset
 from conftest import PASSWORD
 
-pytestmark = pytest.mark.django_db
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("january_2027")]
 R = Role.Code
 OWN_EMAIL = "pol@example.org"
 BIRTH_TEXTS = ("01/04/2016", "2016-04-01", "1 d'abril")

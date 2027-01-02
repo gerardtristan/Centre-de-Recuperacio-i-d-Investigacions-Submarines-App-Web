@@ -13,7 +13,7 @@ from apps.website.models import FeaturedActivity
 
 from .conftest import login_admin, make_admin
 
-pytestmark = pytest.mark.e2e
+pytestmark = [pytest.mark.e2e, pytest.mark.usefixtures("january_2027")]
 
 
 def test_the_president_picks_and_orders_featured_activities(

@@ -31,7 +31,7 @@ from apps.members.tests.test_join import (  # noqa: F401 (fixture texts)
 )
 from apps.members.tests.test_member_requests import travel_to
 
-pytestmark = pytest.mark.usefixtures("texts")
+pytestmark = pytest.mark.usefixtures("january_2027", "texts")
 
 UNDER14 = "2016-04-01"  # 10 anys
 TEEN = "2010-06-15"  # 16 anys

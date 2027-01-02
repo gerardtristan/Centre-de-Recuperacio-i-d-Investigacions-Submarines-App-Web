@@ -21,7 +21,7 @@ from apps.members import member_requests as mr
 from apps.members import settings as values
 from apps.members.models import AnnualFee, FeeReminder, MembershipType
 from apps.members.tests.test_cards import add_fee, make_member, pay, personal  # noqa: F401
-from apps.members.tests.test_fees_079 import paid_until
+from apps.members.tests.test_fees_079 import next_due, paid_until
 from apps.members.tests.test_member_requests import change_request
 from apps.members.tests.test_member_requests import make_member as make_supporter
 from apps.members.tests.test_roster import admin_client
@@ -147,17 +147,18 @@ def test_ca_m01_35_a_new_price_applies_from_its_date_and_leaves_issued_fees(make
     treasurer = make_admin("treasurer")
     treasurer.notification_email = "tresorer@example.org"
     treasurer.save()
-    first = paid_until(date(2027, 3, 10))
-    second = paid_until(date(2027, 6, 10), first="Berta", number=1288, document="87654321X")
-    (old,) = fees.generate_due_fees(date(2027, 2, 23))
+    first = paid_until(next_due(3))
+    second = paid_until(next_due(6), first="Berta", number=1288, document="87654321X")
+    (old,) = fees.generate_due_fees(next_due(3) - timedelta(days=15))
+    starts = next_due(4)
 
     business_settings.change(
-        FULL_PRICE, 9500, treasurer, "Assemblea de prova", effective_from=date(2027, 4, 1)
+        FULL_PRICE, 9500, treasurer, "Assemblea de prova", effective_from=starts
     )
 
-    assert values.annual_fee_cents(full(), date(2027, 3, 31)) == 9000
-    assert values.annual_fee_cents(full(), date(2027, 4, 1)) == 9500
-    (new,) = fees.generate_due_fees(date(2027, 5, 26))
+    assert values.annual_fee_cents(full(), starts - timedelta(days=1)) == 9000
+    assert values.annual_fee_cents(full(), starts) == 9500
+    (new,) = fees.generate_due_fees(next_due(6) - timedelta(days=15))
     old.charge.refresh_from_db()
     assert (old.member, old.charge.amount_cents) == (first, 9000)
     assert (new.member, new.charge.amount_cents) == (second, 9500)
@@ -279,12 +280,14 @@ def test_p_360_reminders_cannot_start_before_the_renewal_notice(
 def test_the_renewal_fee_takes_the_price_in_force_when_it_is_generated(make_admin):  # noqa: F811
     # RN-M01-13 i CA-M01-35: el preu vigent el dia de generar la quota, encara que el preu nou
     # entri en vigor abans del venciment.
-    paid_until(date(2027, 3, 10))
+    due = next_due()
+    paid_until(due)
+    starts = due - timedelta(days=9)
     business_settings.change(
-        FULL_PRICE, 9500, make_admin("treasurer"), "Prova", effective_from=date(2027, 3, 1)
+        FULL_PRICE, 9500, make_admin("treasurer"), "Prova", effective_from=starts
     )
-    (fee,) = fees.generate_due_fees(date(2027, 2, 23))  # el preu nou comença l'1 de març
-    assert (fee.due_on, fee.charge.amount_cents) == (date(2027, 3, 10), 9000)
+    (fee,) = fees.generate_due_fees(due - timedelta(days=15))  # el preu nou encara no val
+    assert (fee.due_on, fee.charge.amount_cents) == (due, 9000)
 
 
 def test_every_01_setting_has_an_edit_permission_in_the_catalog():

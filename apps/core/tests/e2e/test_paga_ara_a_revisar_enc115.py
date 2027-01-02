@@ -20,7 +20,7 @@ from .conftest import make_admin
 from .test_enllacos_convidat import EMAIL, last_token
 from .test_pas_a_simpatitzant_073 import login_personal
 
-pytestmark = pytest.mark.e2e
+pytestmark = [pytest.mark.e2e, pytest.mark.usefixtures("january_2027")]
 SYSTEM = audit.system("proves-e2e")
 NOTE = "No consta al proveïdor (inventat)."
 

@@ -4,10 +4,9 @@ afectat i l'avís de diners, i el desa amb la nota, el codi TOTP i la casella. P
 390 i 320 px (clar i fosc). Només dades inventades.
 """
 
-from datetime import datetime
-
 import pyotp
 import pytest
+from django.utils import timezone
 from playwright.sync_api import expect
 
 from .conftest import TOTP_KEY, login_admin, make_admin, menu_entry
@@ -33,7 +32,7 @@ def test_administrator_changes_a_permission(page, live_server, texts, review):
 
     page.get_by_label("Nota").fill("Acord de junta")
     page.get_by_label("El teu codi TOTP").fill(
-        pyotp.TOTP(TOTP_KEY).at(datetime.now(), counter_offset=1)
+        pyotp.TOTP(TOTP_KEY).at(timezone.now(), counter_offset=1)
     )
     page.get_by_label("He revisat el resum i els comptes afectats").check()
     page.get_by_role("button", name="Desa els canvis").click()

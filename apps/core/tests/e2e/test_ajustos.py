@@ -8,7 +8,7 @@ l'administrador en crea un amb el seu preu i el desactiva. Mètodes del proveïd
 l'administrador atura el Bizum amb nota i un codi TOTP nou. Pantalles a 1280, 390 i
 320 px."""
 
-from datetime import datetime, timedelta
+from datetime import timedelta
 
 import pyotp
 import pytest
@@ -399,7 +399,7 @@ def test_administrator_stops_bizum_with_a_totp_code(page, live_server, review):
     page.get_by_label("Valor nou").select_option("0")
     page.get_by_label("Nota").fill("Prova inventada")
     page.get_by_label("El teu codi TOTP").fill(
-        pyotp.TOTP(TOTP_KEY).at(datetime.now(), counter_offset=1)
+        pyotp.TOTP(TOTP_KEY).at(timezone.now(), counter_offset=1)
     )
     page.get_by_role("button", name="Desa el valor").click()
     expect(page.get_by_text("Valor desat.")).to_be_visible()

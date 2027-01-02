@@ -3,7 +3,7 @@ es buida amb el concepte, a la línia i al registre d'activitat, amb el mateix t
 interruptor. I el de desfer l'exclusió, que només és al registre (ENC-179; MAN-83, decisió 137).
 El registre continua sent immutable per a tota la resta. Només dades inventades."""
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from importlib import import_module
 
 import pytest
@@ -119,11 +119,12 @@ def test_an_undone_statement_counts_from_the_day_it_was_undone(
     batch, states = excluded
     StatementLineState.objects.filter(pk=states[1].pk).update(status=S.PENDING)
     bs.undo(batch, by=treasurer, reason="Fitxer equivocat")
-    undone = timezone.make_aware(datetime(2027, 2, 1, 12))
+    undone = timezone.now() + timedelta(days=400)  # un altre any que la importació
+    limit = date(timezone.localdate(undone).year + 7, 1, 1)
     ImportBatch.objects.filter(pk=batch.pk).update(undone_at=undone)
-    retention.destroy_expired_concepts(today=date(2033, 12, 31))
+    retention.destroy_expired_concepts(today=limit - timedelta(days=1))
     assert reasons(states[1]) == [WHY]
-    retention.destroy_expired_concepts(today=date(2034, 1, 1))
+    retention.destroy_expired_concepts(today=limit)
     assert [reasons(state) for state in states] == [[GONE, GONE], [GONE], [GONE]]
     assert [reasons(state, reconciliation.EXCLUSION_UNDONE) for state in states] == [[GONE]] * 3
 

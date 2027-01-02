@@ -17,7 +17,7 @@ from conftest import PASSWORD
 
 from .conftest import login_admin, make_admin
 
-pytestmark = pytest.mark.e2e
+pytestmark = [pytest.mark.e2e, pytest.mark.usefixtures("january_2027")]
 
 
 def add(page, kind, required="Obligatori"):

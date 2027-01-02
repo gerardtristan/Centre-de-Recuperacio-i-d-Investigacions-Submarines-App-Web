@@ -17,7 +17,7 @@ from apps.members.tests.test_join import (  # noqa: F401 (fixture texts)
     visitor,
 )
 
-pytestmark = pytest.mark.django_db
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("january_2027")]
 URL = reverse(PUBLIC)
 
 

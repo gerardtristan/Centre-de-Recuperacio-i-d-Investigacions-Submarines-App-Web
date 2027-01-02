@@ -15,7 +15,10 @@ from apps.core.models import Department, Role
 from apps.grants import services as grants
 from apps.grants.models import GrantApplication, GrantCall
 
-pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("instructors_in_warn_mode")]
+pytestmark = [
+    pytest.mark.django_db,
+    pytest.mark.usefixtures("instructors_in_warn_mode", "january_2027"),
+]
 R = Role.Code
 
 

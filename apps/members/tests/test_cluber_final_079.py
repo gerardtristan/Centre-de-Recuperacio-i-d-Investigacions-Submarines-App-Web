@@ -3,10 +3,9 @@ CA-M01-107 i CA-M01-108): tipus de document triat per la secretaria, empremta ca
 la prova amb la confirmació, i desfer el lot. Només dades inventades.
 """
 
-import datetime
-
 import pytest
 from django.core.exceptions import PermissionDenied
+from django.utils import timezone
 
 from apps.core.models import AuditEntry, ImportBatch, Person
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
@@ -128,7 +127,7 @@ class TestCaM01108FingerprintAndUndo:
         assert (batch.undone_by, batch.undone_at is not None) == (admin, True)
         for member in Member.objects.filter(pk__in=[m.pk for m in members]):
             assert member.status == Member.Status.LEFT
-            assert member.left_on == datetime.date.today() or member.left_on is not None
+            assert member.left_on == timezone.localdate() or member.left_on is not None
             change = MemberStatusChange.objects.filter(member=member).order_by("-pk").first()
             assert (change.to_status, change.reason) == (Member.Status.LEFT, REASON)
         assert [

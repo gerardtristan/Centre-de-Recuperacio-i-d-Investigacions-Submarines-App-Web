@@ -48,7 +48,7 @@ from conftest import CommittedDataTestCase, run_together
 S = Member.Status
 R = MemberRequest.Status
 ADULT = datetime.date(1990, 2, 14)
-MINOR = datetime.date(2015, 5, 5)
+MINOR = datetime.date(timezone.localdate().year - 12, 5, 5)
 LEFT_ON = datetime.date(2024, 6, 30)
 REASON = "Motiu inventat de proves"
 LIST = "administration:join_requests"

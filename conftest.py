@@ -1,5 +1,6 @@
 """Fixtures comunes de les proves. Només dades inventades."""
 
+import datetime
 import os
 import threading
 import time
@@ -15,10 +16,12 @@ from django.db import connection, transaction
 from django.db.migrations.executor import MigrationExecutor
 from django.middleware import csrf
 from django.test import TransactionTestCase
+from django.utils import timezone
 
 from apps.accounts.models import Account
 from apps.accounts.sessions import AREA_SESSION_KEY, AUTH_AT_SESSION_KEY
 from apps.core.models import Person
+from tools.rellotge import moved
 
 # El testimoni CSRF és a l'atzar i surt a cada pàgina: amb tot l'alfabet, a vegades hi havia un
 # nom curt («Ana», «Mar») i fallava la prova que comprova que aquell nom no hi surt.
@@ -46,6 +49,15 @@ def pytest_collection_modifyitems(items):
         items[:] = [item for item in items if in_part(item.nodeid, part)]
     # L'any de dades, primer: xdist reparteix el final de la cua, i cada procés el carregaria.
     items.sort(key=lambda item: "test_demo_year" not in item.nodeid)
+
+
+@pytest.fixture
+def january_2027():
+    """Per a les proves d'un calendari escrit (el dilluns 14/06/2027, una sortida que tanca el
+    10/06…): avui hi és sempre el 2 de gener del 2027. Les altres, amb dates relatives a avui."""
+    day = timezone.make_aware(datetime.datetime(2027, 1, 2, 12))
+    with moved(day - datetime.datetime.now(datetime.UTC)):
+        yield
 
 
 @pytest.fixture

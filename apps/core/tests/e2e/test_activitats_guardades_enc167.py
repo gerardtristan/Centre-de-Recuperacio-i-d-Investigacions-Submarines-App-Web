@@ -13,7 +13,7 @@ from apps.activities.tests.helpers import a_member, an_open_outing
 from .conftest import make_admin
 from .test_activitats_meves import log_in
 
-pytestmark = pytest.mark.e2e
+pytestmark = [pytest.mark.e2e, pytest.mark.usefixtures("january_2027")]
 
 
 def test_a_member_saves_an_activity(page, live_server, transactional_db, review):

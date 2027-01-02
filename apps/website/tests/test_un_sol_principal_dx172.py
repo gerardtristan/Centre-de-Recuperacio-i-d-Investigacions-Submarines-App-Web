@@ -15,7 +15,7 @@ from apps.website import featured, newsletter, pages
 from apps.website.tests.test_blocks_106 import block
 from apps.website.tests.test_featured_29 import an_activity
 
-pytestmark = pytest.mark.django_db
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("january_2027")]
 NOTICE = re.compile(r'<aside class="avis" aria-labelledby="avis-butlleti-titol">.*?</aside>', re.S)
 DIALOG = re.compile(r"<dialog\b.*?</dialog>", re.S)
 

@@ -43,7 +43,7 @@ from apps.members.models import (
     MemberStatusChange,
 )
 from apps.members.tests.test_cluber_format import FALSE_IBAN, real_headers, sample_file
-from apps.members.tests.test_cluber_preview import build, record
+from apps.members.tests.test_cluber_preview import RENEWED, build, record
 
 SHA = "a" * 64  # empremta inventada: quina es desa és la P-65, punt 1
 allowed = pytest.mark.usefixtures("allow")
@@ -299,7 +299,7 @@ class TestWrites:
         assert {m.status for m in members} == {Member.Status.ACTIVE}
         assert {m.joined_on for m in members} == {datetime.date(2010, 3, 15)}
         # Q-076 (097, punt 1): «Data alta/renovació», d'on compten el venciment i el carnet.
-        assert {m.cluber_renewed_on for m in members} == {datetime.date(2026, 10, 1)}
+        assert {m.cluber_renewed_on for m in members} == {RENEWED}
         seeds = {m.avatar_seed for m in members}
         assert len(seeds) == 2 and all(len(s) == 64 for s in seeds)
 
@@ -346,13 +346,14 @@ class TestWrites:
 
     def test_each_imported_member_gets_a_valid_card_t_m01_19b(self, batch, admin):
         # RN-M01-34 (097, punt 1): carnet amb el servei de carnets, vàlid fins a un any després
-        # de «Data alta/renovació» (01/10/2026).
+        # de «Data alta/renovació».
+        until = RENEWED.replace(year=RENEWED.year + 1)
         for member in Member.objects.filter(import_batch=batch):
             loaded = cards.load_member(member.pk)
             card = cards.active_card(member)
             assert card.version == 1
-            assert cards.validity(loaded, card, datetime.date(2027, 10, 1)).valid
-            assert not cards.validity(loaded, card, datetime.date(2027, 10, 2)).valid
+            assert cards.validity(loaded, card, until).valid
+            assert not cards.validity(loaded, card, until + datetime.timedelta(days=1)).valid
         issued = AuditEntry.objects.filter(action=cards.CARD_ISSUED)
         assert issued.count() == 2
         assert {e.actor_account for e in issued} == {admin}

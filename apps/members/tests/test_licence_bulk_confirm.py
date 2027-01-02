@@ -12,7 +12,6 @@ import pytest
 from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.urls import reverse
-from django.utils import timezone
 
 from apps.accounts.models import Account
 from apps.core.models import AuditEntry, Person
@@ -125,7 +124,9 @@ class TestCriterion:
 
 @pytest.mark.django_db
 class TestList:
-    def test_lists_only_pending_records_of_active_persons(self, secretary):
+    @pytest.mark.usefixtures("january_2027")
+    def test_lists_only_pending_records_of_active_persons(self, secretary, monkeypatch):
+        monkeypatch.undo()  # l'any proposat surt de la funció de veritat, no de `_year_2026`
         (open_record,) = pending(1, first="Oberta")
         (known,) = pending(1, first="Coneguda")
         LicenceRecord.objects.filter(pk=known.pk).update(expires_on=END_2026)
@@ -137,7 +138,7 @@ class TestList:
         assert f'value="{open_record.pk}"' in page
         assert f'value="{known.pk}"' not in page
         assert f'value="{gone.pk}"' not in page
-        assert f'value="{timezone.localdate().year}"' in page  # any proposat: l'actual
+        assert 'value="2027"' in page  # any proposat: l'actual
 
     def test_empty_list(self, secretary):
         remove_permission("secretary", "licences.file")  # sense LC5, la pàgina del 01

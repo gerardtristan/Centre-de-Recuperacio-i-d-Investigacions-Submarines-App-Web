@@ -24,7 +24,7 @@ from apps.margins.tests.test_direct_income_enc088 import sponsor
 from apps.treasury import services as treasury
 from apps.treasury.models import TreasuryAccount
 
-pytestmark = pytest.mark.django_db
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("january_2027")]
 JUNE = (datetime.date(2027, 6, 1), datetime.date(2027, 6, 30))
 JULY = (datetime.date(2027, 7, 1), datetime.date(2027, 7, 31))
 AUGUST = (datetime.date(2027, 8, 1), datetime.date(2027, 8, 31))

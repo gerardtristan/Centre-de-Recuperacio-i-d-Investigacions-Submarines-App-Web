@@ -209,7 +209,7 @@ class TestIdentityAndRejection:
 
 
 class TestMinorsWithoutDocument:
-    BIRTH = datetime.date(2015, 5, 5)
+    BIRTH = datetime.date(timezone.localdate().year - 12, 5, 5)
 
     def request_for_minor(self):
         return minor_request(a_person("Nil", "Petit", document=False, email=""), self.BIRTH)

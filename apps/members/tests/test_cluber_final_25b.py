@@ -23,7 +23,8 @@ from apps.members.tests.test_cluber_preview import build, record
 
 pytestmark = pytest.mark.usefixtures("allow")
 
-SET_ON = datetime.date(2026, 4, 20)  # la data que posa la secretaria (inventada)
+# La data que posa la secretaria (inventada): de fa menys d'un any, perquè la quota sigui vigent.
+SET_ON = (timezone.localdate() - datetime.timedelta(days=250)).replace(day=20)
 SUPPORTER_PRICE = "members.annual_fee_cents.supporter"
 
 
@@ -56,7 +57,7 @@ def test_the_secretary_sets_the_date_and_the_member_renews_from_it(admin):  # no
     member = Member.objects.get()
     assert member.cluber_renewed_on == SET_ON
     loaded = cards.load_member(member.pk)
-    assert cards.valid_until(loaded) == datetime.date(2027, 4, 20)
+    assert cards.valid_until(loaded) == SET_ON.replace(year=SET_ON.year + 1)
     assert cards.active_card(member) is not None  # T-M01-19b
     assert audit_details()["renewal_date_chosen"] == 1
 

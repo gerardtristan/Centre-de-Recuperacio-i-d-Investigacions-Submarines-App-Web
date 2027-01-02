@@ -4,11 +4,12 @@ Perfil (telèfon, adreça i llengua, amb registre del valor anterior), les meves
 d'una quota pròpia; tot surt de la persona de la sessió. Només dades inventades.
 """
 
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from django.test import Client, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.models import Account
 from apps.accounts.security import AREA_ADMIN, AREA_PERSONAL
@@ -344,9 +345,10 @@ def test_fees_page_lists_only_own_fees_with_state(client_for, anna, other):
 
 def test_fees_page_shows_the_fee_state_of_t_m01_15(client_for, anna):
     member = make_member(anna.person, 427)
-    pay(add_fee(member, "Quota"), datetime(2026, 2, 3, 10, tzinfo=UTC))
+    paid = (timezone.now() - timedelta(days=60)).replace(day=3, hour=10)
+    pay(add_fee(member, "Quota"), paid)
     html = client_for(anna).get(reverse(FEES)).content.decode()
-    assert "Pagada fins al 03/02/2027" in html
+    assert f"Pagada fins al 03/{paid:%m}/{paid.year + 1}" in html
 
 
 def test_partial_payment_has_no_invented_state(client_for, anna):

@@ -11,6 +11,7 @@ import pytest
 from django.core import signing
 from django.test import Client
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts import limits, tokens
 from apps.accounts.models import Account, EmailLinkRequest
@@ -227,7 +228,7 @@ class TestOptionalConsents:
 
     def test_a_minor_from_14_to_17_changes_them_herself(self, login_as, texts):
         """RN-M01-78 [A validar: assessor, Q-016]: el dona la mateixa persona."""
-        today = date.today()
+        today = timezone.localdate()
         teen = make_account(
             "menor@example.org", first="Menor", birth_date=date(today.year - 15, 1, 1)
         )

@@ -84,7 +84,7 @@ def member():
 @pytest.fixture
 def saved(member):
     account = active_account(member.person, "anna.prova@example.org")
-    saved = card(member, expiry_month=8, expiry_year=2029)
+    saved = card(member, expiry_month=8, expiry_year=timezone.localdate().year + 2)
     prefer(member, account, "saved_card", saved_card=saved)
     return saved
 

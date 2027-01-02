@@ -6,6 +6,7 @@ import re
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 from playwright.sync_api import expect
 
 from apps.website.models import Page, PageDraft
@@ -109,7 +110,7 @@ def test_versions_compare_schedule_retire_and_recover(page, live_server, transac
     page.get_by_role("link", name="Versions i programació").click()
     expect(page.get_by_role("heading", name="Versions", exact=True)).to_be_visible()
     expect(page.get_by_text("Canviat")).to_be_visible()
-    page.get_by_label("Dia i hora").fill("2030-12-01T09:00")
+    page.get_by_label("Dia i hora").fill(f"{timezone.localdate().year + 3}-12-01T09:00")
     page.get_by_role("button", name="Programa", exact=True).click()
     expect(page.get_by_text("Acció programada.")).to_be_visible()
     review("editor-versions")

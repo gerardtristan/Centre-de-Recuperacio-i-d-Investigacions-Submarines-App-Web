@@ -14,10 +14,9 @@ from apps.members import cards, fees
 from apps.members.imports import final
 from apps.members.models import AnnualFee, Member
 from apps.members.tests.test_cluber_final import admin, allow  # noqa: F401 (fixtures)
-from apps.members.tests.test_cluber_preview import build, record
+from apps.members.tests.test_cluber_preview import RENEWED, build, record
 
-RENEWED = datetime.date(2026, 10, 1)  # «Data alta/renovació» de `record`
-DUE = datetime.date(2027, 10, 1)
+DUE = RENEWED.replace(year=RENEWED.year + 1)
 
 
 @pytest.mark.usefixtures("allow")
@@ -31,7 +30,7 @@ def test_imported_member_renews_twelve_months_after_cluber(admin):  # noqa: F811
     lead = datetime.timedelta(days=fees._lead_days())
     assert fees.generate_due_fees(DUE - lead - datetime.timedelta(days=1)) == []
     (fee,) = fees.generate_due_fees(DUE - lead)
-    assert (fee.member, fee.period, fee.due_on) == (member, 2027, DUE)
+    assert (fee.member, fee.period, fee.due_on) == (member, DUE.year, DUE)
     assert fee.charge.amount_cents == member.type.annual_fee_cents
     assert fee.charge.status == Charge.Status.PENDING
     assert AnnualFee.objects.count() == 1  # cap quota en importar (RN-M01-33)

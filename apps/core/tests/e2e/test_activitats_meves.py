@@ -18,7 +18,7 @@ from conftest import PASSWORD
 
 from .conftest import make_admin
 
-pytestmark = pytest.mark.e2e
+pytestmark = [pytest.mark.e2e, pytest.mark.usefixtures("january_2027")]
 
 
 def log_in(page, live_server, account):

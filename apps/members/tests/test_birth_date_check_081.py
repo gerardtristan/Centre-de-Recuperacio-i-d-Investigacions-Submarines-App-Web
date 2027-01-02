@@ -31,7 +31,7 @@ from apps.members.tests.test_roster import DETAIL, LIST, add_fee, admin_client, 
 CHECK = "administration:member_birth_date_check"
 DECLARED = "(declarada, sense comprovar)"
 FILTER = "Només els exempts per edat amb la data sense comprovar"
-TODAY = date.today()
+TODAY = timezone.localdate()
 MINOR_BIRTH = date(TODAY.year - 10, 3, 1)  # exempt per edat (068)
 
 

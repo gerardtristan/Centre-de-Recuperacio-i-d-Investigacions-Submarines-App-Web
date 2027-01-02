@@ -512,11 +512,12 @@ def test_card_back_shows_the_wireframe_content(personal):
 
 @pytest.mark.django_db
 def test_exempt_member_card_page(personal):
-    # Q-002: vàlid fins al 31/12 de l'últim any exempt.
-    member = exempt_member(birth=date(2015, 5, 1))
+    # Q-002: vàlid fins al 31/12 de l'últim any exempt, el que fa 14 anys.
+    year = local_today().year
+    member = exempt_member(birth=date(year - 12, 5, 1))
     cards.issue_card(member, by=SYSTEM)
     html = personal(member).get(reverse(CARD)).content.decode()
-    assert "Exempt per edat fins al 31/12/2029" in html
+    assert f"Exempt per edat fins al 31/12/{year + 2}" in html
     assert "Vàlid fins al" in html
 
 

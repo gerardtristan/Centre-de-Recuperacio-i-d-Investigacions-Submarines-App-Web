@@ -3,7 +3,7 @@ de l'extracte es buida i en queda una empremta amb clau, que serveix per no torn
 Apagat, no es toca res. Només dades inventades."""
 
 import hashlib
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 import pytest
 from django.conf import settings as django_settings
@@ -94,10 +94,11 @@ def test_the_term_counts_from_the_last_change_of_the_line(closed, switched_on): 
 def test_an_undone_statement_counts_from_the_day_it_was_undone(treasurer, switched_on):  # noqa: F811
     batch = confirmed(treasurer)
     bs.undo(batch, by=treasurer, reason="Fitxer equivocat")
-    undone = timezone.make_aware(datetime(2027, 2, 1, 12))
+    undone = timezone.now() + timedelta(days=400)  # un altre any que la importació
+    limit = date(timezone.localdate(undone).year + 7, 1, 1)
     ImportBatch.objects.filter(pk=batch.pk).update(undone_at=undone)
-    assert retention.destroy_expired_concepts(today=date(2033, 12, 31)) == 0
-    assert retention.destroy_expired_concepts(today=date(2034, 1, 1)) == 3
+    assert retention.destroy_expired_concepts(today=limit - timedelta(days=1)) == 0
+    assert retention.destroy_expired_concepts(today=limit) == 3
     assert concepts(batch) == [""] * 3
 
 

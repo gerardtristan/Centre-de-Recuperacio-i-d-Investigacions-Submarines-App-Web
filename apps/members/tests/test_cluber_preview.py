@@ -25,6 +25,7 @@ from apps.core.models import IMPORT_LINE_CODES, ImportBatch, ImportLine, Person
 from apps.members.imports import cluber
 from apps.members.imports.cluber_sample import dni
 from apps.members.models import Member, MembershipType
+from apps.payments.expiry import months_after
 
 DOCUMENT = "Document d'Identitat"
 
@@ -53,6 +54,10 @@ SAMPLE_HEADER_LINE = (
 )
 
 
+# «Data alta/renovació», de fa tres mesos: la quota encara és vigent el dia que es passin.
+RENEWED = months_after(timezone.localdate().replace(day=1), -3)
+
+
 def record(n=1, values=None):
     row = {
         "Nº Soci": str(900 + n),
@@ -69,7 +74,7 @@ def record(n=1, values=None):
         "Ciutat": "-",
         "Renovació": "Renovació inventada A",
         "Data d'inscripció": "15/03/2010",
-        "Data alta/renovació": "01/10/2026",
+        "Data alta/renovació": f"{RENEWED:%d/%m/%Y}",
         "Data de Naixament": "02/05/1980",
         **SENTINELS,
     }

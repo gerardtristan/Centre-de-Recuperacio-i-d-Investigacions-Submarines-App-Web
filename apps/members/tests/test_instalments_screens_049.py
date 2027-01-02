@@ -13,6 +13,7 @@ from apps.members.fee_rules import local_today
 from apps.members.models import Member
 from apps.members.tests.test_cards import make_member, pay, personal  # noqa: F401, F811
 from apps.members.tests.test_instalments_049 import (  # noqa: F401 (fixture «on»)
+    FEB_END,
     annual,
     at_noon,
     choose,
@@ -52,7 +53,7 @@ def test_on_the_member_sees_the_plan_and_chooses_it(on, personal):  # noqa: F811
     fee = annual(member)
     client = personal(member)
     page = client.get(reverse("members:fee_detail", args=[fee.pk])).text
-    assert "Paga en tres terminis" in page and "32,00" in page and "28/02/2027" in page
+    assert "Paga en tres terminis" in page and "32,00" in page and f"{FEB_END:%d/%m/%Y}" in page
     response = client.post(reverse("members:fee_instalments", args=[fee.pk]))
     first = plan_of(member)[0]
     assert response.status_code == 302

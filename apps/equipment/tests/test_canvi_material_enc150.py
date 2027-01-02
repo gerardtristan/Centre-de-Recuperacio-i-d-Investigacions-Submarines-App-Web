@@ -11,6 +11,7 @@ from django.apps import apps as django_apps
 from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.security import AREA_ADMIN, AREA_PERSONAL
 from apps.activities.models import Activity, Enrolment
@@ -154,7 +155,7 @@ def test_the_deadline_is_a_setting_and_then_the_screen_says_who_to_ask(
             business_settings.change(need_changes.UNTIL, wrong, keeper)
     # A la pantalla: l'activitat és demà i en calen dos.
     business_settings.change(need_changes.UNTIL, 30, keeper)
-    soon = datetime.date.today() + datetime.timedelta(days=1)
+    soon = timezone.localdate() + datetime.timedelta(days=1)
     Activity.objects.filter(pk=row.activity_id).update(starts_on=soon, ends_on=soon)
     client = login_as(account, AREA_PERSONAL)
     mine = text(client.get(reverse("activities:mine")))
@@ -318,7 +319,7 @@ def test_with_no_change_it_says_so(login_as, row, account, keeper):  # noqa: F81
 
 
 def test_the_keeper_changes_it_from_the_grid_at_any_time(login_as, row, keeper):  # noqa: F811
-    soon = datetime.date.today()
+    soon = timezone.localdate()
     Activity.objects.filter(pk=row.activity_id).update(starts_on=soon, ends_on=soon)
     client = login_as(keeper, AREA_ADMIN)
     cell = page(row.activity, key(row))

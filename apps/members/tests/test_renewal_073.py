@@ -2,7 +2,7 @@
 CA-M01-69 i CA-M01-70). Dates passades: el canvi de tipus no admet una data efectiva futura.
 Només dades inventades."""
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 import pytest
 from django.core.exceptions import ValidationError
@@ -19,6 +19,7 @@ from apps.members.services import TYPE_CHANGED
 
 from .test_cards import pay
 from .test_downgrade_073 import downgrade_request, pay_annual_fee
+from .test_fees_079 import at_noon, next_due
 from .test_member_requests import leave_request, make_member
 
 RS = MemberRequest.Status
@@ -289,11 +290,12 @@ class TestRenewal:
         assert member.type.code == "full"
 
     def future(self):
-        """Soci de ple dret que renova el 10/03/2027 (dates futures: la quota encara no ha
-        vençut quan s'accepta el pas), amb la quota de renovació ja generada."""
+        """Soci de ple dret que renova d'aquí a tres mesos (la quota encara no ha vençut quan
+        s'accepta el pas), amb la quota de renovació ja generada."""
         member = make_member("Pere", type_code="full")
-        pay_annual_fee(member, timezone.make_aware(datetime(2026, 3, 10, 12)))
-        (fee,) = fees.generate_due_fees(date(2027, 2, 23))
+        due = next_due()
+        pay_annual_fee(member, at_noon(due.replace(year=due.year - 1)))
+        (fee,) = fees.generate_due_fees(due - timedelta(days=15))
         return member, fee
 
     def test_accepted_after_the_fee_is_generated_regenerates_it_085_t5(self, make_admin):  # noqa: F811
@@ -316,9 +318,9 @@ class TestRenewal:
     def test_reissued_fee_keeps_the_reminders_already_sent(self, make_admin):  # noqa: F811
         member, old = self.future()
         Person.objects.filter(pk=member.person_id).update(contact_email="pere@example.org")
-        assert fees.send_due_reminders(date(2027, 2, 23)) == 1  # 15 dies abans
+        assert fees.send_due_reminders(old.due_on - timedelta(days=15)) == 1
         mr.approve_type_change(downgrade_request(member), by=make_admin("secretary"))
-        assert fees.send_due_reminders(date(2027, 2, 24)) == 0
+        assert fees.send_due_reminders(old.due_on - timedelta(days=14)) == 0
         assert OutgoingEmail.objects.filter(template=fees.REMINDER_TEMPLATE).count() == 1
 
     @pytest.mark.parametrize("in_process", ["attempt", "saved_card_reached"])
@@ -509,8 +511,10 @@ class TestRenewal:
     ):
         from .test_cards import exempt_member
 
-        member = exempt_member(birth=date(2015, 5, 1), number=4321)
-        (old,) = fees.generate_due_fees(date(2029, 12, 17))  # primera quota: 01/01/2030
+        year = timezone.localdate().year
+        member = exempt_member(birth=date(year - 12, 5, 1), number=4321)
+        # La primera quota, l'1 de gener de l'any que en fa 15.
+        (old,) = fees.generate_due_fees(date(year + 2, 12, 17))
         change = downgrade_request(member)
         mr.approve_type_change(change, by=make_admin("secretary"))
         old.charge.refresh_from_db()

@@ -326,7 +326,7 @@ def test_member_requests_a_licence_and_registers_one(page, live_server, builder,
     form = page.locator("form", has=page.get_by_role("button", name="Registra-la"))
     form.get_by_label("Tipus").select_option(label="Tècnic 365 dies (inventat)")
     form.get_by_label("Número de la llicència").fill("F-TEC-9")
-    form.get_by_label("Caduca el").fill("2027-03-14")
+    form.get_by_label("Caduca el").fill(f"{timezone.localdate() + datetime.timedelta(days=70)}")
     form.get_by_role("button", name="Registra-la").click()
     expect(page.get_by_text("Llicència registrada. No cal tramitar-ne cap.")).to_be_visible()
     expect(page.get_by_text("F-TEC-9")).to_be_visible()

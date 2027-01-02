@@ -21,7 +21,7 @@ from apps.equipment.models import (
 
 from .conftest import PASSWORD, login_admin, make_admin
 
-pytestmark = pytest.mark.e2e
+pytestmark = [pytest.mark.e2e, pytest.mark.usefixtures("january_2027")]
 
 
 def test_enc_151_b_costs_and_prices_together_and_one_by_one(

@@ -17,7 +17,7 @@ from apps.members import instalments, services
 from apps.members.models import Member
 from apps.members.tests.test_cards import add_fee, make_member, pay
 from apps.members.tests.test_exemption_040 import form_data
-from apps.members.tests.test_instalments_049 import SYSTEM, choose, on, plan_of  # noqa: F401
+from apps.members.tests.test_instalments_049 import SYSTEM, YEAR, choose, on, plan_of  # noqa: F401
 from apps.members.tests.test_roster import admin_client
 from conftest import PASSWORD
 
@@ -62,20 +62,20 @@ class TestService:
         assert [f.charge.amount_cents for f in (first, second, third)] == [3200, 3200, 3200]
         changes = {
             first.pk: (2000, first.due_on),
-            second.pk: (3800, date(2027, 3, 15)),
+            second.pk: (3800, date(YEAR, 3, 15)),
             third.pk: (3800, third.due_on),
         }
         instalments.edit(first, changes, by=clerk, reason=REASON)
         assert state(member) == [
             (2000, first.due_on),
-            (3800, date(2027, 3, 15)),
+            (3800, date(YEAR, 3, 15)),
             (3800, third.due_on),
         ]
         entries = AuditEntry.objects.filter(action=instalments.EDITED, reason=REASON)
         assert {(e.field, e.old_value, e.new_value) for e in entries} == {
             ("amount_cents", 3200, 2000),
             ("amount_cents", 3200, 3800),
-            ("due_on", str(second.due_on), "2027-03-15"),
+            ("due_on", str(second.due_on), f"{YEAR}-03-15"),
         }
         assert all(e.actor_account_id == clerk.pk for e in entries)
 
@@ -143,7 +143,7 @@ class TestService:
         member, (first, *_rest) = plan
         with pytest.raises(Http404):
             instalments.edit(
-                first, {first.pk: (3200, date(2027, 2, 1))}, by=make_admin(role), reason=REASON
+                first, {first.pk: (3200, date(YEAR, 2, 1))}, by=make_admin(role), reason=REASON
             )
         assert plan_of(member)[0].due_on == first.due_on
 
@@ -151,13 +151,13 @@ class TestService:
     def test_the_reason_is_required(self, plan, clerk, reason):
         member, (first, *_rest) = plan
         with pytest.raises(ValidationError, match="motiu"):
-            instalments.edit(first, {first.pk: (3200, date(2027, 2, 1))}, by=clerk, reason=reason)
+            instalments.edit(first, {first.pk: (3200, date(YEAR, 2, 1))}, by=clerk, reason=reason)
 
     def test_nobody_edits_their_own_instalments(self, plan, make_admin):  # noqa: F811
         member, (first, *_rest) = plan
         own = make_admin("secretary", person=member.person)
         with pytest.raises(services.OwnMemberChange):
-            instalments.edit(first, {first.pk: (3200, date(2027, 2, 1))}, by=own, reason=REASON)
+            instalments.edit(first, {first.pk: (3200, date(YEAR, 2, 1))}, by=own, reason=REASON)
         assert plan_of(member)[0].due_on == first.due_on
 
     def test_an_instalment_of_another_member_is_rejected(self, plan, clerk):
@@ -165,7 +165,7 @@ class TestService:
         other = make_member("Berta", number=1300, document="00000000T")
         with pytest.raises(ValidationError):
             instalments.edit(
-                add_fee(other), {first.pk: (3200, date(2027, 2, 1))}, by=clerk, reason=REASON
+                add_fee(other), {first.pk: (3200, date(YEAR, 2, 1))}, by=clerk, reason=REASON
             )
         assert plan_of(member)[0].due_on == first.due_on
 
@@ -205,16 +205,16 @@ class TestScreen:
 
         data = form_data(clerk)
         for f, euros, day in (
-            (first, "30,00", "2027-01-31"),
-            (second, "33,00", "2027-02-28"),
-            (third, "33,00", "2027-04-30"),
+            (first, "30,00", f"{YEAR}-01-31"),
+            (second, "33,00", f"{YEAR}-02-28"),
+            (third, "33,00", f"{YEAR}-04-30"),
         ):
             data.update({f"amount_{f.pk}": euros, f"due_{f.pk}": day})
         response = client.post(url, data)
 
         assert response.status_code == 303
         assert [c for c, _d in state(member)] == [3000, 3300, 3300]
-        assert plan_of(member)[2].due_on == date(2027, 4, 30)
+        assert plan_of(member)[2].due_on == date(YEAR, 4, 30)
         assert "Terminis desats" in client.get(response["Location"]).content.decode()
 
     def test_a_wrong_sum_shows_the_error_and_saves_nothing(self, plan, clerk):

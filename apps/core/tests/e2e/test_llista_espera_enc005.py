@@ -14,7 +14,7 @@ from apps.activities.tests.helpers import a_member, an_open_outing
 from .conftest import login_admin, make_admin
 from .test_activitats_meves import log_in
 
-pytestmark = pytest.mark.e2e
+pytestmark = [pytest.mark.e2e, pytest.mark.usefixtures("january_2027")]
 REASON = "Motiu inventat de proves."
 
 

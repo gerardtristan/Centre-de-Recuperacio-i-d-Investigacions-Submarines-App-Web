@@ -6,6 +6,7 @@ import datetime
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.accounts.security import AREA_ADMIN
 from apps.activities import cancellation, extensions
@@ -98,7 +99,7 @@ def test_ca_m09_39_the_centre_bills_a_cancelled_outing(manager, treasurer, keepe
     assert AuditEntry.objects.filter(action=closing.ACTIVITY_CLOSED).count() == 1
 
     # La pèrdua surt a l'informe del departament; abans la despesa hi desapareixia.
-    today = datetime.date.today()
+    today = timezone.localdate()
     report = reports.department_report(general(), min(today, START), max(today, START))
     assert report.margins_total_cents == margin.margin_cents
     assert report.expenses_without_activity_cents == 0

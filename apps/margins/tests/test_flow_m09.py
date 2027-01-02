@@ -23,7 +23,7 @@ from apps.treasury import services as treasury
 from apps.treasury.models import TreasuryAccount
 from apps.treasury.services import PeriodClosed
 
-pytestmark = pytest.mark.django_db
+pytestmark = [pytest.mark.django_db, pytest.mark.usefixtures("january_2027")]
 SYSTEM = audit.system("proves-t-m09-23")
 JUNE = (datetime.date(2027, 6, 1), datetime.date(2027, 6, 30))
 PRICE, FEE = 4500, 30

@@ -5,10 +5,9 @@ es desactiva a si mateix amb un altre administrador operatiu. Pantalles a 1280, 
 i fosc). Només dades inventades.
 """
 
-from datetime import datetime
-
 import pyotp
 import pytest
+from django.utils import timezone
 from playwright.sync_api import expect
 
 from .conftest import TOTP_KEY, login_admin, make_admin, menu_entry
@@ -38,7 +37,7 @@ def test_administrator_assigns_a_role(page, live_server, texts, review):
     page.get_by_label("Nota").fill("Relleu acordat a la junta")
     # Un codi d'un interval posterior al de l'entrada: el mateix no es pot fer servir dues vegades.
     page.get_by_label("El teu codi TOTP").fill(
-        pyotp.TOTP(TOTP_KEY).at(datetime.now(), counter_offset=1)
+        pyotp.TOTP(TOTP_KEY).at(timezone.now(), counter_offset=1)
     )
     page.get_by_label("He revisat el resum i el compte afectat").check()
     page.get_by_role("button", name="Assigna el rol").click()
@@ -60,7 +59,7 @@ def test_administrator_deactivates_their_own_account(page, live_server, texts, r
 
     page.get_by_label("Nota").fill("Deixo el càrrec")
     page.get_by_label("El teu codi TOTP").fill(
-        pyotp.TOTP(TOTP_KEY).at(datetime.now(), counter_offset=1)
+        pyotp.TOTP(TOTP_KEY).at(timezone.now(), counter_offset=1)
     )
     page.get_by_label("He revisat el resum i el compte afectat").check()
     page.get_by_role("button", name="Desactiva el compte").click()

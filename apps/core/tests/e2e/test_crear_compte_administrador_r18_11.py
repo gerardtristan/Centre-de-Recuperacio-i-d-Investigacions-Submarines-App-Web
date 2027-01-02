@@ -5,11 +5,10 @@ temporal una sola vegada; la persona entra amb aquesta contrasenya, dona d'alta 
 en tria una de pròpia. Pantalles a 1280, 390 i 320 px (clar i fosc). Només dades inventades.
 """
 
-from datetime import datetime
-
 import pyotp
 import pytest
 from django.conf import settings
+from django.utils import timezone
 from playwright.sync_api import expect
 
 from apps.accounts import totp
@@ -59,7 +58,7 @@ def test_administrator_creates_an_administrator_account(page, live_server, texts
     assert not Account.objects.filter(login=USERNAME).exists()
     # Un codi d'un interval posterior al de l'entrada: el mateix no es pot fer servir dues vegades.
     page.get_by_label("El teu codi TOTP").fill(
-        pyotp.TOTP(TOTP_KEY).at(datetime.now(), counter_offset=1)
+        pyotp.TOTP(TOTP_KEY).at(timezone.now(), counter_offset=1)
     )
     page.get_by_label("He revisat el resum i el compte afectat").check()
     page.get_by_role("button", name="Crea el compte").click()

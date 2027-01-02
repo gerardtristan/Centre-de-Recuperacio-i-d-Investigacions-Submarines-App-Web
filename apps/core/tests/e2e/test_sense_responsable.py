@@ -18,7 +18,10 @@ from apps.grants.models import GrantCall
 
 from .conftest import login_admin, make_admin
 
-pytestmark = [pytest.mark.e2e, pytest.mark.usefixtures("instructors_in_warn_mode")]
+pytestmark = [
+    pytest.mark.e2e,
+    pytest.mark.usefixtures("instructors_in_warn_mode", "january_2027"),
+]
 
 
 def test_the_administrator_finds_orphans_and_opens_the_activity(page, live_server, texts, review):

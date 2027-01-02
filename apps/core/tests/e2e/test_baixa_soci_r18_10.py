@@ -19,7 +19,7 @@ from apps.core.models import AuditEntry
 from .conftest import login_admin, make_admin
 from .test_activitats_meves import log_in
 
-pytestmark = pytest.mark.e2e
+pytestmark = [pytest.mark.e2e, pytest.mark.usefixtures("january_2027")]
 CANCEL, REQUEST = "Cancel·la la inscripció", "Demana la baixa"
 REASON = "No puc venir aquell dia (motiu inventat)."
 
