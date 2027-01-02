@@ -38,7 +38,7 @@
 .bloc-fons-marine a:not(.boto), .bloc-fons-accent a:not(.boto) { color: inherit; }
 /* Els textos secundaris (peus, dades, el «+», la ✓) tenen un color fix: sobre un fons de color no es llegirien.
    «Places exhaurides», només en llista: a les targetes, el fons és el seu. */
-:is(.bloc-fons-marine, .bloc-fons-accent) :is(figcaption, .bloc-activitat-dades, .text-2, .etiqueta-seccio, .bloc-mapa-text, .bloc-llista-activitats .estat-avis), :is(.bloc-fons-marine, .bloc-fons-accent) .bloc-disclosure summary::after, :is(.bloc-fons-marine, .bloc-fons-accent) .es-comprovacio ::marker { color: inherit; }
+:is(.bloc-fons-marine, .bloc-fons-accent) :is(figcaption, .bloc-activitat-dades, .text-2, .etiqueta-seccio, .bloc-mapa-text), :is(.bloc-fons-marine, .bloc-fons-accent) .bloc-llista-activitats .estat-avis, :is(.bloc-fons-marine, .bloc-fons-accent) .bloc-disclosure summary::after, :is(.bloc-fons-marine, .bloc-fons-accent) .es-comprovacio ::marker { color: inherit; }
 /* Una targeta té fons clar propi: a dins, el text torna al seu color. */
 :is(.bloc-fons-marine, .bloc-fons-accent) .targeta { color: var(--c-text); }
 .pagina-accent-accent { --bloc-accent: var(--c-accent); --bloc-accent-text: var(--c-accent-text); }

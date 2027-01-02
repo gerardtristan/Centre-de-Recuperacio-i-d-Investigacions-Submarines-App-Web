@@ -4,6 +4,7 @@ el dia del full de calendari de «Sortida destacada», «Places exhaurides», «
 d'una llista de comprovació. Només dades inventades."""
 
 import datetime
+import re
 
 import pytest
 from django.utils import timezone
@@ -41,7 +42,8 @@ CONTRAST_JS = """() => {
     for (const el of block.querySelectorAll('*')) {
       const own = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
       if (own && !el.closest('.visualment-amagat'))
-        found.push([fons, el.className || el.textContent.trim(), ratio(el)]);
+        found.push([fons, (el.closest('.bloc-llista-activitats') ? 'llista ' : '')
+          + (el.className || el.textContent.trim()), ratio(el)]);
       if (el.matches('.es-comprovacio > li')) found.push([fons, '✓', ratio(el, '::marker')]);
     }
   }
@@ -90,8 +92,8 @@ def test_el_text_es_llegeix_a_cada_fons_i_als_dos_temes(
         settle(page)
         found = page.evaluate(CONTRAST_JS)
         for background in BACKGROUND:
-            seen = " ".join(what for fons, what, _ratio in found if fons == background)
-            for what in ("convite-dia", "estat-avis", "bloc-mapa-text", "✓"):
-                assert what in seen, (theme, background, what)
+            seen = [what for fons, what, _ratio in found if fons == background]
+            for name in ("convite-dia", "llista .*estat-avis", "bloc-mapa-text", "✓"):
+                assert any(re.match(name, what) for what in seen), (theme, background, name)
         unreadable += [(theme, *row) for row in found if row[2] < 4.5]
     assert not unreadable, "\n".join(map(str, unreadable))
