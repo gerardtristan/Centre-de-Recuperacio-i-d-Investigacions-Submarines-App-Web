@@ -4,6 +4,16 @@ Què ha canviat a la plataforma, explicat per a la gent del club. El més nou, a
 
 Res d'això no és encara a producció: tot es pot provar a la demostració amb dades inventades. Què es pot fer avui, al [catàleg](cataleg.md).
 
+## 01/01/2027
+
+**Millores de la interfície**
+- A la web, l'autor d'una cita, els peus de foto i les dades d'una activitat també es llegeixen sobre els fons de color (#1369, [errors de la demostració](../diari-de-construccio/errors-demostracio-2027-01-01.md)).
+- A «Fotos», amb Firefox, Maj + Espai també tria un tram sencer de fotos (#1367, [lot 0](../diari-de-construccio/lot-0-2027-01-01.md)).
+
+**Canvis de com funciona**
+- Les inscripcions d'una activitat es tanquen encara que l'avís de marge baix, o el de «tancada sense inscrits», no es pugui enviar en aquell moment. L'avís es torna a provar durant unes 24 hores (#1367, [lot 0](../diari-de-construccio/lot-0-2027-01-01.md)).
+- En passar les llicències de la fitxa dels socis al mòdul de llicències, les que ja hi són no es tornen a passar (#1369, [errors de la demostració](../diari-de-construccio/errors-demostracio-2027-01-01.md)).
+
 ## 31/12/2026
 
 **Funcions noves**
@@ -601,6 +611,6 @@ Res d'això no és encara a producció: tot es pot provar a la demostració amb 
 
 ---
 
-No s'hi apunten les PR que només són de documentació, de proves, de dades de demostració, del servidor de proves, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964, #981, #994, #998, #999, #1004 a #1014, #1019, #1021 a #1024, #1033, #1042, #1047, #1049, #1051, #1053, #1054, #1076, #1079, #1100, #1103, #1104, #1105, #1122, #1123, #1124, #1132, #1133, #1134, #1163, #1166, #1202, #1217, #1219, #1220, #1221, #1222, #1224, #1225, #1226, #1264 a #1270, #1288 a #1292, #1311, #1312, #1359, #1360) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980, #996, #997, #1016, #1017, #1029, #1034, #1038, #1043, #1048, #1052, #1060, #1072, #1078, #1085, #1094, #1099, #1111, #1120, #1131, #1144, #1152, #1153, #1157, #1296, #1324, #1338, #1344, #1348, #1350, #1353, #1355, #1358, #1364).
+No s'hi apunten les PR que només són de documentació, de proves, de dades de demostració, del servidor de proves, del CI o de l'estat de les tasques (per exemple, #669, #697, #698, #701, #702, #705, #714, #815, #834, #839, #841, #846, #869, #873, #877, #883, #888, #891, #893, #896, #899, #902, #903, #906, #907, #909, #917, #919, #926, #931, #933, #941, #942, #945, #946, #949, #964, #981, #994, #998, #999, #1004 a #1014, #1019, #1021 a #1024, #1033, #1042, #1047, #1049, #1051, #1053, #1054, #1076, #1079, #1100, #1103, #1104, #1105, #1122, #1123, #1124, #1132, #1133, #1134, #1163, #1166, #1202, #1217, #1219, #1220, #1221, #1222, #1224, #1225, #1226, #1264 a #1270, #1288 a #1292, #1311, #1312, #1359, #1360, #1365, #1366, #1368, #1370) ni les que només n'agrupen d'altres (#939, #940, #961, #962, #979, #980, #996, #997, #1016, #1017, #1029, #1034, #1038, #1043, #1048, #1052, #1060, #1072, #1078, #1085, #1094, #1099, #1111, #1120, #1131, #1144, #1152, #1153, #1157, #1296, #1324, #1338, #1344, #1348, #1350, #1353, #1355, #1358, #1364).
 
-**Revisat fins a la PR #1364, commit `ac1fb68c`** (31/12/2026).
+**Revisat fins a la PR #1370, commit `61874b39`** (02/01/2027).

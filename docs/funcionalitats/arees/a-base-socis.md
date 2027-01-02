@@ -1,6 +1,6 @@
 # A. Base, comptes, socis i carnet
 
-Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` ac1fb68c (31/12/2026). Mòduls: 00 Base comuna i 01 Socis i carnet. Apps: `core`, `accounts`, `members`.
+Part del [catàleg de funcionalitats](../cataleg.md). Llegit del codi de `master` 61874b39 (02/01/2027). Mòduls: 00 Base comuna i 01 Socis i carnet. Apps: `core`, `accounts`, `members`.
 
 Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…) i l'abast de la configuració inicial; l'administrador la pot canviar a «Rols i permisos» (F). Les rutes d'administració comencen per `/gestio/` (es pot canviar a la instal·lació). Els menús són els de la configuració inicial. Sense permís, cada pantalla respon «no trobat»: amagar un enllaç no és el control.
 
@@ -897,7 +897,7 @@ Com es llegeix: «Qui» porta la referència de la matriu de permisos (P4, M6…
 
 - **Qui:** El sistema (reacció als esdeveniments de llicència i tasca diària, 03:45).
 - **On:** —
-- **Entra i surt:** quan el 06 emet, renova o cancel·la una llicència d'un soci, en copia el tipus i les dates al registre de la fitxa (només si la versió és més nova); cada dia, ho compara amb el 06 i ho corregeix. Des de la #1137, la que s'afegeix des de la fitxa del soci s'hi copia al moment. Res s'esborra. Des de la #947, mentre el 06 no té cap data confirmada, el registre conserva la caducitat que ha declarat el soci, com a declarada.
+- **Entra i surt:** quan el 06 emet, renova o cancel·la una llicència d'un soci, en copia el tipus i les dates al registre de la fitxa (només si la versió és més nova); cada dia, ho compara amb el 06 i ho corregeix. Des de la #1137, la que s'afegeix des de la fitxa del soci s'hi copia al moment. Res s'esborra. Des de la #947, mentre el 06 no té cap data confirmada, el registre conserva la caducitat que ha declarat el soci, com a declarada. Des de la #1369, aquestes còpies no entren al pas de la fitxa a llicències (C-76).
 - **Estats:** registre de llicència → còpia del 06 (o cancel·lada).
 - **Ajustos i interruptors:** —
 - **Avisos i correus:** —
