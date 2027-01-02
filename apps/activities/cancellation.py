@@ -49,7 +49,7 @@ from apps.core.models import Charge
 from apps.payments import refunds
 from apps.payments.models import PaymentAttempt
 
-from . import deadlines, notifications, permissions, states
+from . import batches, deadlines, notifications, permissions, states
 from . import enrolment as enrolments
 from .charges import lock_charges, owed_reinforcement
 from .models import Enrolment, RefundProposal
@@ -145,18 +145,19 @@ SYSTEM = audit.system("activities.pending_voids")
 
 def retry_pending_voids() -> int:
     """RN-M02-37: anul·la el càrrec de les inscripcions cancel·lades amb un pagament en curs quan
-    l'intent ja ha acabat sense pagar. Si s'ha pagat, en deixa la proposta. Torna quantes resol."""
-    done = 0
-    for pk in Enrolment.objects.filter(void_pending_since__isnull=False).values_list(
-        "pk", flat=True
-    ):
-        with transaction.atomic():
-            row = Enrolment.objects.select_for_update(of=("self",)).get(pk=pk)
-            if row.void_pending_since is None:
-                continue
-            settle_charges(row, by=SYSTEM, since=row.void_pending_since)
-            done += row.void_pending_since is None
-    return done
+    l'intent ja ha acabat sense pagar. Si s'ha pagat, en deixa la proposta. Torna quantes resol.
+    Una que falla no atura les altres (MAN-92)."""
+    pending = Enrolment.objects.filter(void_pending_since__isnull=False)
+
+    def settle(pk) -> bool:
+        row = Enrolment.objects.select_for_update(of=("self",)).get(pk=pk)
+        if row.void_pending_since is None:
+            return False
+        settle_charges(row, by=SYSTEM, since=row.void_pending_since)
+        return row.void_pending_since is None
+
+    keys = list(pending.values_list("pk", flat=True))
+    return sum(batches.one_by_one(keys, settle, "Càrrec pendent d'anul·lar de la inscripció"))
 
 
 def _check_canceller(enrolment, by) -> None:

@@ -29,7 +29,7 @@ from apps.core import audit, business_settings, charges, mail, notices
 from apps.core.permissions import accounts_with_perm
 from apps.members import recipients
 
-from . import permissions
+from . import batches, permissions
 from .models import Activity, Enrolment, ReminderSent, Session
 
 REMINDER_DAYS = "activities.reminder_days_before"  # VC-23
@@ -85,11 +85,12 @@ def _remind(enrolment, session, context) -> bool:
 
 def send_reminders(today=None) -> int:
     """Els recordatoris d'avui. Torna quants correus s'han posat a la cua. Idempotent: tornar-la
-    a executar no envia cap recordatori que ja s'hagi enviat."""
+    a executar no envia cap recordatori que ja s'hagi enviat. Cada un va per separat: l'error d'un
+    no atura els altres (MAN-92), que l'endemà ja no es mirarien."""
     today = today or timezone.localdate()
     day = today + datetime.timedelta(days=business_settings.get(REMINDER_DAYS, today))
     start = timezone.make_aware(datetime.datetime.combine(day, datetime.time.min))
-    sent = 0
+    due = {}  # (inscripció, sessió): el que necessita `_remind`
     sessions = Session.objects.filter(
         cancelled=False, activity__status__in=LIVE, starts_at__gte=start,
         starts_at__lt=start + datetime.timedelta(days=1),
@@ -104,17 +105,17 @@ def send_reminders(today=None) -> int:
             rows = [session.reinforcement_for]
         else:
             rows = _confirmed(session.activity).select_related("person")
-        sent += sum(_remind(row, session, context) for row in rows)
+        due |= {(row.pk, session.pk): (row, session, context) for row in rows}
     outings = Activity.objects.filter(
         kind=Activity.Kind.ACTIVITY, status__in=LIVE, starts_on=day
     ).select_related("place")
     for outing in outings:
         context = {"title": outing.title, "day": day, "time": "",
                    "place": outing.place_name}  # fmt: skip
-        sent += sum(
-            _remind(row, None, context) for row in _confirmed(outing).select_related("person")
-        )
-    return sent
+        rows = _confirmed(outing).select_related("person")
+        due |= {(row.pk, None): (row, None, context) for row in rows}
+    what = "Recordatori (inscripció, sessió)"
+    return sum(batches.one_by_one(due, lambda key: _remind(*due[key]), what))
 
 
 def notify_outcome(outcome) -> bool:
