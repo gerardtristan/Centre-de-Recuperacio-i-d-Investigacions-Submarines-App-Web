@@ -43,7 +43,7 @@ def a_member(status=S.ACTIVE, *, person=None, first="Laia"):
     )
 
 
-def with_pending_fee(member, due_on=datetime.date(2027, 1, 31)):
+def with_pending_fee(member, due_on):
     charge = charges.create_charge(
         member.person,
         kind=Charge.Kind.FEE,
@@ -261,7 +261,8 @@ class TestList:
         # emesa que encara no ha vençut no hi surt.
         a_member(first="Sense")
         with_pending_fee(a_member(first="Deu"), due_on=datetime.date(2026, 1, 31))
-        with_pending_fee(a_member(first="Encara"))
+        not_due = timezone.localdate() + datetime.timedelta(days=30)
+        with_pending_fee(a_member(first="Encara"), due_on=not_due)
         client = admin_client(treasurer)
         assert self.names(client, quota="pending") == ["Deu Ferrer"]
         assert "Pendent" in client.get(reverse(PAGE), {"quota": "pending"}).content.decode()

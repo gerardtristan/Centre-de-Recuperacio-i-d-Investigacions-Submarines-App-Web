@@ -63,7 +63,8 @@ def test_paid_until_counts_only_the_valid_payment(treasurer, django_assert_num_q
 
 def test_a_reverted_fee_can_be_exempted(treasurer):
     member = make_member()
-    fee = add_fee(member)
+    # L'any d'avui: una quota d'un període acabat no es pot eximir.
+    fee = add_fee(member, period=timezone.localdate().year)
     pay_by_transfer(fee, treasurer)
     revert(fee, treasurer)
     fees.exempt_fee(fee, by=treasurer, reason="Acord de la junta (motiu inventat).")
