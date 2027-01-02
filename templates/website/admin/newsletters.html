@@ -9,9 +9,9 @@
     <p class="text-2">{% translate "Només el reben les subscripcions confirmades, i cada correu porta l'enllaç de baixa." %}</p>
   </header>
   {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
-  {% if can_write or can_see_subscribers %}<div class="accions">{% if can_write %}<a class="boto boto-principal" href="{% url 'administration:website_newsletter_add' %}">{% translate "Butlletí nou" %}</a>{% endif %}{% if can_see_subscribers %}<a class="boto" href="{% url 'administration:website_subscribers' %}">{% translate "Subscriptors" %}</a>{% endif %}</div>{% endif %}
+  <div class="accions">{% if can_write %}<a class="boto boto-principal" href="{% url 'administration:website_newsletter_add' %}">{% translate "Butlletí nou" %}</a>{% endif %}{% if can_see_subscribers %}<a class="boto" href="{% url 'administration:website_subscribers' %}">{% translate "Subscriptors" %}</a>{% endif %}{% if shown %}<a class="boto boto-text" href="{% url 'administration:website_newsletters' %}">{% translate "Tots els butlletins" %}</a>{% else %}<a class="boto boto-text" href="{% url 'administration:website_newsletters' %}?estat=esborrany">{% translate "Només els esborranys" %}</a>{% endif %}</div>
   <table class="taula">
-    <caption>{% translate "Del més recent al més antic." %}</caption>
+    <caption>{% if shown %}{% translate "Esborranys." %} {% endif %}{% translate "Del més recent al més antic." %}</caption>
     <thead><tr><th scope="col">{% translate "Assumpte" %}</th><th scope="col">{% translate "Número" %}</th><th scope="col">{% translate "Estat" %}</th></tr></thead>
     <tbody>
       {% for item in newsletters %}
@@ -21,7 +21,7 @@
           <td data-etiqueta="{% translate 'Estat' %}">{% if item.status == "sent" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {% blocktranslate with day=item.sent_at|date:"d/m/Y" %}Enviat el {{ day }}{% endblocktranslate %}</span>{% else %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {{ item.get_status_display }}</span>{% endif %}</td>
         </tr>
       {% empty %}
-        <tr><td colspan="3">{% translate "Encara no hi ha cap butlletí." %}</td></tr>
+        <tr><td colspan="3">{% if shown %}{% translate "Cap butlletí en esborrany." %}{% else %}{% translate "Encara no hi ha cap butlletí." %}{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

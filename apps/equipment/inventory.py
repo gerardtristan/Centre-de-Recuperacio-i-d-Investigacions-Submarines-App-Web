@@ -13,7 +13,7 @@ from apps.core import audit
 from apps.core.listing import matches
 from apps.core.models import AuditEntry
 
-from .access import INVENTORY, require
+from .access import INVENTORY, allowed, require
 from .measures import clean_measure
 from .models import EquipmentAssignment, EquipmentItem, EquipmentReview
 
@@ -41,6 +41,12 @@ def listed(text=""):
     """Les peces de l'inventari, pel codi o el tipus: el llistat i la cerca global (ENC-153)."""
     items = with_use(EquipmentItem.objects.select_related("type"))
     return items.filter(matches(text, "code", "type__name")) if text else items
+
+
+def in_review_count(account) -> int:
+    """Cua de feina de l'Inici (MAN-91): les files de l'inventari amb l'estat «en revisió». Sense
+    permís d'edició de l'inventari, 0."""
+    return listed().filter(status=S.IN_REVIEW).count() if allowed(account, INVENTORY) else 0
 
 
 def lock_codes() -> None:

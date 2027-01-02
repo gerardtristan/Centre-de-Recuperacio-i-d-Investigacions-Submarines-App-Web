@@ -34,6 +34,7 @@ from apps.core.quick_add import DEPARTMENT, offer
 from apps.members import services as people
 
 from .. import (
+    attention,
     cancellation,
     closing,
     custom_fields,
@@ -115,6 +116,15 @@ class ActivityFilterForm(ListingForm):
             (LOW, _("Amb poca ocupació")),
         ],
     )  # fmt: skip
+    mostra = forms.ChoiceField(  # MAN-91: on porta «Per fer ara»
+        label=_("Per atendre"), required=False,
+        choices=[
+            ("", _("Totes")),
+            (attention.REVIEW, _("Amb inscripcions per revisar")),
+            (attention.WAITING, _("Amb places lliures i gent en espera")),
+            (attention.SHORT, _("Amb sessions sense prou instructors")),
+        ],
+    )  # fmt: skip
 
     def __init__(self, request, kind):
         super().__init__(request, search_label=_("Títol o lloc"), date_label=_("Inici"))
@@ -177,6 +187,8 @@ def _list(request, kind):
     elif data.get("places") == LOW:
         low = stats.low_occupancy(business_settings.get(stats.LOW_OCCUPANCY))
         activities = activities.filter(pk__in=low.values("pk"))
+    if data.get("mostra"):
+        activities = activities.filter(pk__in=attention.rows(data["mostra"]).values("pk"))
     orders = ORDERS | {"tipus": [f"{TYPE_FIELDS[kind]}__name"]}
     found = Listing(request, form, activities, orders=orders, default="inici")
     context = {

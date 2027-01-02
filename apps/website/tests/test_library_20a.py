@@ -163,6 +163,18 @@ def test_review_a_published_page_keeps_its_shared_version_until_it_is_published_
     assert "Primera" in render.render_blocks(third.blocks, page)
 
 
+def test_a_published_page_with_a_shared_block_has_nothing_to_publish(page, admin):
+    """MAN-91: la versió publicada fixa la del compartit i l'esborrany no, i la pàgina sortia per
+    sempre «Amb canvis sense publicar». Si el compartit canvia, sí que n'hi ha."""
+    version = library.save_shared("Cita", block("quote", text="Primera"), admin)
+    pages.save_draft(page, [H1, {"kind": "shared", "shared": version.shared_id}], admin)
+    assert pages.unpublished([page]) == {page.pk}
+    pages.publish_draft(page, admin)
+    assert pages.unpublished([page]) == set()
+    library.save_shared(SharedBlock.objects.get(), block("quote", text="Segona"), admin)
+    assert pages.unpublished([page]) == {page.pk}
+
+
 def test_review_a_shared_block_cannot_hold_a_reference_inside_a_section(admin):
     inner = block("section", columns=[[{"kind": "shared", "shared": 1}]])
     with pytest.raises(ValidationError):

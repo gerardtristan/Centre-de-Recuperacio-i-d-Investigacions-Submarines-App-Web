@@ -27,7 +27,7 @@ from .models import EquipmentItem, EquipmentReview
 
 DATE = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
 Kind, Result = EquipmentReview.Kind, EquipmentReview.Result
-OVERDUE = "vencudes"  # ENC-029: `?estat=vencudes`
+OVERDUE, SOON = "vencudes", "aviat"  # ENC-029 i MAN-91: `?estat=`
 
 
 ORDERS = {
@@ -41,7 +41,8 @@ ORDERS = {
 class ReviewFilterForm(ListingForm):
     estat = forms.ChoiceField(
         label=gettext_lazy("Peces que vencen"), required=False,
-        choices=[("", gettext_lazy("Totes")), (OVERDUE, gettext_lazy("Només les vençudes"))],
+        choices=[("", gettext_lazy("Totes")), (OVERDUE, gettext_lazy("Només les vençudes")),
+                 (SOON, gettext_lazy("Només les que vencen aviat"))],
     )  # fmt: skip
 
 
@@ -129,7 +130,9 @@ def reviews_view(request):
         request, search_label=gettext_lazy("Peça o tipus"), date_label=gettext_lazy("Revisió")
     )
     data = bar.filters
-    due = reviews.overdue_items(today) if data.get("estat") else reviews.due_items(today)
+    due = {OVERDUE: reviews.overdue_items, SOON: reviews.soon_items}.get(
+        data.get("estat"), reviews.due_items
+    )(today)
     due = due.filter(between(data, "next_review_on")).select_related("type")
     pending = EquipmentReview.objects.filter(between(data, "due_on"), done_on__isnull=True)
     if text := data.get("q"):

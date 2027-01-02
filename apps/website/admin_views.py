@@ -304,6 +304,9 @@ class SendForm(forms.Form):
             del self.fields["preferences"]
 
 
+DRAFTS = "esborrany"  # MAN-91: `?estat=esborrany`, on porta «Per fer ara»
+
+
 def _newsletter_access(request, *, write=False):
     if not business_settings.get(newsletter.ENABLED):
         raise Http404
@@ -314,8 +317,10 @@ def _newsletter_access(request, *, write=False):
 @require_GET
 def newsletters_view(request):
     _newsletter_access(request)
+    shown = DRAFTS if request.GET.get("estat") == DRAFTS else ""
     context = {
-        "newsletters": Newsletter.objects.all(),
+        "newsletters": newsletter.drafts() if shown else Newsletter.objects.all(),
+        "shown": shown,
         "can_write": has_perm(request.user, newsletter.PERMISSION, write=True),
         "can_see_subscribers": has_perm(request.user, newsletter.SUBSCRIBERS),
     }

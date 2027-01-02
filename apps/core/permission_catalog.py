@@ -249,6 +249,13 @@ PERMISSIONS: tuple[Permission, ...] = (
         requires=("settings.section.core",),
         initial={R.ADMINISTRATOR: _ALL},
     ),
+    _perm(  # MAN-91 (VC-99), `core/0153`
+        "settings.edit.core.work_queue_days",
+        "AJ00-7",
+        _("«Per fer ara»: dies que compten com a propers per a les sessions i les activitats"),
+        requires=("settings.section.core",),
+        initial={R.ADMINISTRATOR: _ALL},
+    ),
     # ENC-170 (decisió 134; VC-81), `core/0136`: els festius els hi posa la secretaria.
     _perm(
         "settings.section.calendar",
