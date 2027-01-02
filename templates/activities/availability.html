@@ -33,8 +33,10 @@
     {% for field in form %}{% include "accounts/_camp.html" %}{% endfor %}
     <div class="accions"><button class="boto boto-principal" type="submit">{% translate "Desa la disponibilitat" %}</button></div>
   </form>
-  {% if lessons %}
-    <h2>{% if own %}{% translate "Sessions que tens assignades" %}{% else %}{% translate "Sessions que té assignades" %}{% endif %}</h2>
+  {% if lessons or unsaid %}
+    <h2 id="sessions">{% if own %}{% translate "Sessions que tens assignades" %}{% else %}{% translate "Sessions que té assignades" %}{% endif %}</h2>
+    {% if unsaid %}<p class="text-2">{% translate "Només les que encara no tenen dit si es pot. Si hi afegeixes el dia, a dalt, en surten." %}</p>
+    <div class="accions"><a class="boto boto-text" href="{{ request.path }}#sessions">{% translate "Totes les sessions" %}</a></div>{% endif %}
     <table class="taula">
       <caption class="visualment-amagat">{% translate "Sessions que encara ha de donar, per ordre" %}</caption>
       <thead><tr><th scope="col">{% translate "Sessió" %}</th><th scope="col">{% translate "Horari" %}</th><th scope="col">{% translate "Disponibilitat" %}</th></tr></thead>
@@ -45,6 +47,8 @@
             <td data-etiqueta="{% translate 'Horari' %}"><time datetime="{{ lesson.starts_at|date:'c' }}">{{ lesson.starts_at|date:"d/m/Y H:i" }}</time>–<time datetime="{{ lesson.ends_at|date:'c' }}">{{ lesson.ends_at|date:"H:i" }}</time></td>
             <td data-etiqueta="{% translate 'Disponibilitat' %}"><span class="estat {% if lesson.said == 'can' %}estat-ok{% elif lesson.said == 'cannot' %}estat-error{% else %}estat-neutre{% endif %}"><span aria-hidden="true">{% if lesson.said == 'can' %}✓{% elif lesson.said == 'cannot' %}✕{% else %}●{% endif %}</span> {{ lesson.label }}</span></td>
           </tr>
+        {% empty %}
+          <tr><td colspan="3">{% translate "Ja s'ha dit de totes si es pot." %}</td></tr>
         {% endfor %}
       </tbody>
     </table>

@@ -41,6 +41,7 @@ RESULTS_UPDATED = "activities.environment.results_updated"
 MAX_GRAMS = 100_000_000  # 100 tones: més que això és un error d'escriptura
 MAX_TEXT = 2000
 RECORDABLE = (Activity.Status.DONE, Activity.Status.CLOSED)
+PENDING = "pendents"  # MAN-91: el filtre de `without_results`
 FIELDS = ("waste_grams", "species", "observations")
 
 
@@ -210,6 +211,19 @@ def overview_rows():
     return Activity.objects.filter(traits.having("is_environmental")).exclude(
         status__in=(Activity.Status.DRAFT, Activity.Status.CANCELLED)
     )
+
+
+def without_results(rows):
+    """De `rows`, les que ja s'han fet i encara no tenen cap resultat registrat."""
+    return rows.filter(status__in=RECORDABLE, environmental_result__isnull=True)
+
+
+def without_results_count(account) -> int:
+    """Cua de feina de l'Inici (MAN-91): les files de «Resultats ambientals» amb el filtre «Fetes i
+    sense resultats». Sense AC14 amb edició, 0: qui només mira no els pot registrar."""
+    if not permissions.can(account, permissions.ENVIRONMENT):
+        return 0
+    return without_results(overview_rows()).count()
 
 
 def totals(rows) -> dict:

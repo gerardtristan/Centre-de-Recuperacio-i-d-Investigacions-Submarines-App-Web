@@ -33,6 +33,8 @@ from .permissions import has_perm
 ACTION_CHANGED = "settings.changed"
 ACTION_DENIED = "settings.change_denied"
 EMAIL_TEMPLATE = "avis-canvi-diners"
+# VC-99 (MAN-91): fins a quants dies una sessió o una activitat és «propera» a l'Inici.
+WORK_QUEUE_DAYS = "core.work_queue_days"
 
 T = Setting.ValueType
 
