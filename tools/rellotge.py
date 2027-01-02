@@ -12,6 +12,7 @@ rellotge de PostgreSQL ni `date.today()`: una prova que compara amb avui fa serv
 import datetime
 import os
 import time
+import wsgiref.handlers
 from contextlib import contextmanager
 from types import SimpleNamespace
 from unittest import mock
@@ -20,6 +21,7 @@ import pyotp.totp
 from django.utils import timezone
 
 real_time, real_mtime = time.time, os.path.getmtime
+real_clock = SimpleNamespace(time=real_time, gmtime=time.gmtime)
 
 
 class _AnyDatetime(type):
@@ -41,6 +43,9 @@ def moved(delta: datetime.timedelta):
         mock.patch.object(time, "time", lambda: real_time() + seconds),
         mock.patch.object(os.path, "getmtime", lambda path: real_mtime(path) + seconds),
         mock.patch.object(pyotp.totp, "datetime", SimpleNamespace(datetime=Clock)),
+        # La capçalera `Date` queda amb l'hora real, com el navegador: si va per darrere de la data
+        # dels fitxers, el navegador no desa cap script i els torna a demanar a cada pantalla.
+        mock.patch.object(wsgiref.handlers, "time", real_clock),
     ):
         yield
 

@@ -317,6 +317,7 @@ def test_enc_144_a_full_activity_offers_the_waitlist(page, live_server, transact
         first_name="Nil", last_name="Convidat Inventat", contact_email="nil@example.org",
         origin="guest",
     )  # fmt: skip
+    page.wait_for_load_state()  # la cerca és d'un script: abans no respon
     page.get_by_label("Nom o número de soci").fill("convidat")
     page.get_by_role("button", name=re.compile("Nil Convidat")).click()
     page.get_by_role("button", name="Continua").click()

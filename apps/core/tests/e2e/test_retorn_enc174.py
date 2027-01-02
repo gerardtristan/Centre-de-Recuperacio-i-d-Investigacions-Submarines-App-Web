@@ -46,6 +46,8 @@ def to_the_outing(page, live_server, activity):
     """Activitats, el catàleg i la sortida, clicant: tres pantalles del mateix apartat."""
     tab(page, "Activitats")
     page.get_by_role("link", name="Mira els cursos i les sortides").click()
+    # El camí l'apunta un script: cal que la pantalla hagi acabat de carregar abans de sortir-ne.
+    page.wait_for_url(f"{live_server.url}{reverse('activities:public_list')}")
     page.get_by_role("link", name="Més informació").click()
     detail = f"{live_server.url}{reverse('activities:public_detail', args=[activity.pk])}"
     expect(page).to_have_url(detail)
