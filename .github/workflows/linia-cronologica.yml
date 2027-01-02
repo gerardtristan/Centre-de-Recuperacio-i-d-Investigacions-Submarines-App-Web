@@ -57,7 +57,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install "cryptography>=43,<51" "pillow>=10,<13"
+      - run: pip install "cryptography>=43,<51" "pillow>=13.1,<13.2"
       - name: Tria la branca que es llegeix
         id: branca
         env:
