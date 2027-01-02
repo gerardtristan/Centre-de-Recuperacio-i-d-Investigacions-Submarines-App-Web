@@ -16,7 +16,7 @@ from django.utils.translation import ngettext_lazy
 
 from apps.accounts.navigation import Entry, admin_nav_for
 from apps.core.models import Role
-from apps.core.permissions import active_role_codes
+from apps.core.permissions import active_role_codes, has_perm
 
 
 @dataclass(frozen=True)
@@ -88,6 +88,18 @@ PROFILES = {
         "homologations",
     ),
     R.INSTRUCTOR: ("coming_sessions", "no_roll", "to_assess", "unsaid"),
+    R.EQUIPMENT_MANAGER: ("overdue", "unreturned", "to_prepare", "due_soon", "in_review"),
+    R.COMMUNICATIONS_MANAGER: (
+        "contact",
+        "pages_to_review",
+        "page_drafts",
+        "news_drafts",
+        "newsletter_drafts",
+        "scheduled",
+    ),
+    # Les pàgines que té assignades. Les activitats no: cap permís del rol no en deixa veure la
+    # gestió (RN-44, CA-RP-12).
+    R.HISTORY_DEPARTMENT: ("page_drafts",),
 }
 # Les pantalles que cada perfil comença més sovint, a un clic de l'Inici (revisió de la #881): el
 # que l'Inici d'abans ja portava en un clic, que la cua (el que espera) no cobreix.
@@ -118,6 +130,9 @@ def sources() -> dict[str, Source]:
     )
     from apps.activities.models import Activity
     from apps.core.models import ErasureRequest
+    from apps.equipment import handover, inventory
+    from apps.equipment import reviews as gear_reviews
+    from apps.equipment.models import EquipmentItem
     from apps.expenses import services as expenses
     from apps.licences import imports as licence_imports
     from apps.members import fees, roster
@@ -127,7 +142,7 @@ def sources() -> dict[str, Source]:
     from apps.payments import remittances, return_views, reviews
     from apps.payments.models import PaymentAttempt
     from apps.treasury import reconciliation
-    from apps.website import contact
+    from apps.website import contact, news, newsletter, pages
     from apps.website.models import ContactMessage
 
     pending = MemberRequest.Status.PENDING
@@ -179,6 +194,7 @@ def sources() -> dict[str, Source]:
             lambda account: (
                 contact.visible_to(account).filter(status=ContactMessage.Status.NEW).count()
             ),
+            f"?estat={ContactMessage.Status.NEW}",
         ),
         "gdpr": Source(
             "administration:gdpr_requests",
@@ -351,6 +367,78 @@ def sources() -> dict[str, Source]:
             ngettext_lazy("sessió sense dir si pots", "sessions sense dir si pots", "n"),
             availability.unsaid_count,
             "?estat=sense-dir",
+        ),
+        # MAN-91: responsable de material
+        "overdue": Source(
+            "administration:equipment_reviews",
+            ngettext_lazy("peça amb la revisió vençuda", "peces amb la revisió vençuda", "n"),
+            gear_reviews.overdue_count,
+            "?estat=vencudes",
+        ),
+        "due_soon": Source(
+            "administration:equipment_reviews",
+            ngettext_lazy(
+                "peça amb la revisió a punt de vèncer", "peces amb la revisió a punt de vèncer", "n"
+            ),
+            gear_reviews.soon_count,
+            "?estat=aviat",
+        ),
+        "unreturned": Source(
+            "administration:equipment_assignments",
+            ngettext_lazy(
+                "activitat amb material sense tornar", "activitats amb material sense tornar", "n"
+            ),
+            handover.unreturned_count,
+            "?estat=no-retornat",
+        ),
+        "to_prepare": Source(
+            "administration:equipment_assignments",
+            ngettext_lazy(
+                "activitat amb material per preparar", "activitats amb material per preparar", "n"
+            ),
+            handover.to_prepare_count,
+            "?estat=per-preparar",
+        ),
+        "in_review": Source(
+            "administration:equipment_inventory",
+            ngettext_lazy("peça en revisió", "peces en revisió", "n"),
+            inventory.in_review_count,
+            f"?estat={EquipmentItem.Status.IN_REVIEW}",
+        ),
+        # MAN-91: responsable de comunicació i, només les seves pàgines, Departament d'Història
+        "news_drafts": Source(
+            "administration:website_news",
+            ngettext_lazy("notícia en esborrany", "notícies en esborrany", "n"),
+            lambda account: news.drafts().count() if has_perm(account, news.PERMISSION) else 0,
+            "?estat=esborrany",
+        ),
+        "page_drafts": Source(
+            "administration:website_pages",
+            ngettext_lazy("pàgina per publicar", "pàgines per publicar", "n"),
+            lambda account: pages.drafts(account).count(),
+            "?estat=esborrany",
+        ),
+        "pages_to_review": Source(
+            "administration:website_pages",
+            ngettext_lazy("pàgina per revisar", "pàgines per revisar", "n"),
+            pages.to_review_count,
+            "?estat=per-revisar",
+        ),
+        "newsletter_drafts": Source(
+            "administration:website_newsletters",
+            ngettext_lazy("butlletí per enviar", "butlletins per enviar", "n"),
+            lambda account: (
+                newsletter.drafts().count() if has_perm(account, newsletter.PERMISSION) else 0
+            ),
+            "?estat=esborrany",
+        ),
+        "scheduled": Source(
+            "administration:website_pages",
+            ngettext_lazy(
+                "pàgina amb la publicació programada", "pàgines amb la publicació programada", "n"
+            ),
+            lambda account: pages.scheduled(account).count(),
+            "?estat=programades",
         ),
     }
 

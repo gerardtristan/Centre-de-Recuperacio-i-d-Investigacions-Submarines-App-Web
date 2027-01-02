@@ -565,6 +565,11 @@ def save_draft(*, actor, subject: str, body: str, newsletter: Newsletter | None 
     return newsletter
 
 
+def drafts():
+    """Els butlletins per enviar, per a la llista filtrada i la cua de l'Inici (MAN-91)."""
+    return Newsletter.objects.filter(status=Newsletter.Status.DRAFT)
+
+
 def recipients_count(actor) -> int:
     """El que veu WP6 abans d'enviar: quants, mai qui."""
     _require(actor)
