@@ -1,11 +1,11 @@
 """L'administració del conjunt «any» (docs/guies/dades-demo-any-administracio.md, apartat 19)."""
 
-import re
 from collections import Counter, defaultdict
 
 from django.urls import reverse
 
 from apps.accounts import shortcuts, tabs, work_queue
+from apps.accounts.tests.test_cua_per_perfil_man91 import rows_at
 from apps.activities.models import Attendance
 from apps.core import (
     business_settings,
@@ -236,6 +236,8 @@ def check_cada_compte_troba_feina_en_entrar(year):
 WITHOUT_CASE = {
     Role.Code.COURSES_MANAGER: {
         "homologations": "no té AC26: les porta la secretaria",
+        "short_activity": "cap sortida no té sessions: el que s'hi fa és el programa del dia, que "
+        "no diu quants instructors calen",
     },
     Role.Code.COMMUNICATIONS_MANAGER: {
         "pages_to_review": "la revisió de pàgines és un interruptor apagat",
@@ -245,7 +247,7 @@ WITHOUT_CASE = {
 
 def check_cada_linia_de_per_fer_ara_te_un_cas(year):
     """MAN-91: el dia de la càrrega, cada línia dels cinc perfils té un cas amb algun compte de la
-    demostració, i la seva llista s'obre. Cursos i activitats són una sola línia en dues llistes."""
+    demostració, i la llista de cada cas té tantes files com diu la xifra."""
     roles = (
         Role.Code.COURSES_MANAGER,
         Role.Code.INSTRUCTOR,
@@ -253,24 +255,22 @@ def check_cada_linia_de_per_fer_ara_te_un_cas(year):
         Role.Code.COMMUNICATIONS_MANAGER,
         Role.Code.HISTORY_DEPARTMENT,
     )
-    found, wrong = defaultdict(list), []
-    with demo_year.simulated_clock(
-        year.end
-    ):  # «propers» i «ja acabades» es compten des d'aquell dia
-        for account in _accounts(year).values():
+    found, wrong = Counter(), []
+    # «Propers» i «ja acabades» es compten des d'aquell dia.
+    with demo_year.simulated_clock(year.end):
+        for login, account in _accounts(year).items():
+            client = client_for(account)
             for role in active_role_codes(account) & set(roles):
                 for key in work_queue.PROFILES[role]:
-                    line = role, re.sub("_(course|activity)$", "", key)
-                    found[line] += [(account, key)] * bool(work_queue.sources()[key].count(account))
-    for (role, line), cases in found.items():
-        if bool(cases) == (line in WITHOUT_CASE.get(role, {})):
-            wrong.append(f"{role}: «{line}»: {len(cases)} casos")
-        for account, key in cases[:1]:
-            source = work_queue.sources()[key]
-            address = reverse(source.route) + source.anchor
-            page = client_for(account).get(address, headers={"host": "localhost"}, follow=True)
-            if page.status_code != 200:
-                wrong.append(f"{role}: {address} respon {page.status_code}")
+                    source = work_queue.sources()[key]
+                    count = source.count(account)
+                    found[role, key] += bool(count)
+                    address = reverse(source.route) + source.anchor
+                    if count and (rows := rows_at(client, address)) != count:
+                        wrong.append(f"{login}: «{key}» diu {count} i {address} en té {rows}")
+    for (role, key), cases in found.items():
+        if bool(cases) == (key in WITHOUT_CASE.get(role, {})):
+            wrong.append(f"{role}: «{key}»: {cases} casos")
     assert {role for role, _line in found} == set(roles), "un perfil sense compte"
     assert not wrong, "\n".join(wrong)
 

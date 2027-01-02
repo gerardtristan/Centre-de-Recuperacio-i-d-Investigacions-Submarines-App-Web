@@ -621,7 +621,7 @@ Tothom assisteix a totes les sessions passades i té «Assolit» a totes les pr�
 | C04 | 151 | 21/06/2026 | No assolit | — |
 | C04 | 152 | 09/05/2026 | Necessita reforç | Buidat de màscara |
 | C09 | 142 | 20/10/2026 | Falta | — |
-| C09 | 140 | 14/11/2026 | Sense avaluar | — |
+| C09 | 142 | 14/11/2026 | Sense avaluar | — |
 | C09 | 142 | 21/11/2026, 22/11/2026 | Necessita reforç | Control de la flotabilitat |
 | C12 | 125 | 03/12/2026 | Falta | — |
 | C12 | — | 17/12/2026 | Sense llista | — |
@@ -1110,7 +1110,7 @@ Estan «Fetes» i encara no tancades. A cada una li falta una cosa diferent, per
 | S29 | Els resultats ambientals, i dues peces de material sense tornar | cursos-demo i material-demo |
 | S60 | Passar llista: 103, 70 i 158 són sense marcar | cursos-demo |
 | X13 | El resum, les fotos i les hores de voluntariat | cursos-demo |
-| C09 | Programar el reforç de la 142, enviar a la federació la titulació del 141 i acabar la tramitació de les altres | cursos-demo i secretaria-demo |
+| C09 | Programar el reforç de la 142 i posar-li l'avaluació del 14/11, enviar a la federació la titulació del 141 i acabar la tramitació de les altres | cursos-demo, instructor3-demo i secretaria-demo |
 | T02 | La factura del restaurant | tresorer-demo |
 
 ### 10.8 Dades pròpies
@@ -1223,6 +1223,10 @@ A més dels inscrits de les taules 10.2 i 11: el que els passa després. «T» i
 | C12 | 125 | D−1 | 20:30 | Demana la baixa | Ara treballo els divendres i no podré fer les sessions de mar |
 | F21 | 151 | D−6 | 19:30 | S'inscriu | — |
 | F21 | 151 | D−5 | 09:30 | S'esborra | Ja el faré a la tardor |
+| F11 | 153 | D−9 | 20:00 | S'inscriu | — |
+| F11 | 156 | D−9 | 20:10 | S'inscriu | — |
+| F11 | 153 | D−1 | 20:00 | El club l'esborra | No ha pagat abans de tancar les inscripcions |
+| F11 | 156 | D−1 | 20:05 | El club l'esborra | No ha pagat abans de tancar les inscripcions |
 | F12 | 160 | D−7 | 18:00 | S'inscriu sense autorització | — |
 | F12 | 163 | D−6 | 18:00 | S'inscriu sense autorització | — |
 | F12 | 163 | D−4 | 18:00 | Arriba l'autorització | — |
@@ -1342,7 +1346,7 @@ Carnets de prova, amb «MOSTRA» a sobre, pujats pel titular a partir del 15/12/
 | F08 | dg +4, 08:15 | Immersió a les Illes Formigues | Immersió | B1E | 10 | 38,00 € | Cancel·lada a D−1: «El centre no té vaixell aquell dia» | 126 T, 127 B, 137 T; devolució **pendent que la decideixi el tresorer** | S12 |
 | F09 | dt +4 fins a 7 setmanes després | Curs de bussejador 1 estrella · hivern 2027 | Curs B1E: 10 teòriques (dt i dj, 19:00-21:00), 5 de piscina (ds, 10:00-12:00), 4 de mar | — | 8 | 400,00 € | Oberta | 155 T, G09 T, Òscar Vilanova (174) pendent de pagar | C01 amb Núria Coll Bru |
 | F10 | dc +7 i +8, 19:00 | Busseig amb nitrox | Especialitat NITROX | B1E | 10 | 130,00 € | Esborrany | — | C05 |
-| F11 | dv +5, 20:30 | Busseig nocturn | Especialitat NOCT | B1E | 6 | 90,00 € | Oberta | 130 T, 132 T | C29 |
+| F11 | dv +5, 20:30 | Busseig nocturn | Especialitat NOCT | B1E | 4 | 90,00 € | Inscripcions tancades | 130 T, 132 T; espera: 157 | C29 |
 | F12 | ds +8, 09:00 | Jornada oberta: vine a conèixer el club | Jornada oberta, a la seu, oberta a no socis | — | 50 | Gratuïta | Oberta | 101, 109, 111, G01, G02, G03, G10 | J03 |
 | F13 | D+3, 09:30 | Neteja d'hivern a la platja de Sant Adrià | Medi ambient, neteja, Litoral net, oberta a no socis | — | 30 | Gratuïta | Oberta; les inscripcions es tanquen a D+1 | 66, 73, 97, 162, 167, G05, G09, G18 | S49 |
 | F14 | D+10, 19:00 | Reunió de la comissió de medi ambient | Reunió, a la seu | — | 20 | Gratuïta | Oberta | 101, 103, 109, 111, 67 | R06 |
@@ -1359,4 +1363,4 @@ Carnets de prova, amb «MOSTRA» a sobre, pujats pel titular a partir del 15/12/
 | F25 | dv +9, 21:00 | Sopar de primavera | Trobada | — | 60 | 30,00 € | Oberta | 71 T, 87 T, 103 B, 166 F | T05 |
 | F26 | dc +3, 10:00 | Immersió entre setmana als Ullastres | Immersió | B1E | 6 | 38,00 € | Inscripcions tancades: a D−1 a les 20.00, sense ningú apuntat | — | S01 |
 
-Lloc i punt de trobada: els mateixos que les activitats iguals de l'apartat 10. El curs C12 també té sessions futures. El 155 i la G09 no tenen nivell: per això poden fer F09. Si algun inscrit no té llicència vigent aquell dia, l'activitat es crea amb els requisits en mode «només avisa», i es veu l'avís.
+Lloc i punt de trobada: els mateixos que les activitats iguals de l'apartat 10. El curs C12 també té sessions futures. El 155 i la G09 no tenen nivell: per això poden fer F09. La 157 espera una plaça a F11 amb la titulació encara per verificar: la inscripció surt «per revisar». Si algun inscrit no té llicència vigent aquell dia, l'activitat es crea amb els requisits en mode «només avisa», i es veu l'avís.

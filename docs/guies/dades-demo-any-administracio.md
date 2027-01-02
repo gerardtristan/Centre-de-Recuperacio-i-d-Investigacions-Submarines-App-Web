@@ -174,13 +174,15 @@ La feina pendent de cada perfil, que surt dels altres apartats, i quantes n'hi h
 | `cursos-demo` | Activitats fetes amb coses a mitges | activities.Activity status=done | 4 | `/gestio/activitats/?estat=done` |
 | `cursos-demo` | Inscripcions per revisar | cua review_activity | 1 | `/gestio/activitats/?mostra=per-revisar` |
 | `cursos-demo` | Una plaça lliure i gent en espera | cua waiting_activity | 1 | `/gestio/activitats/?mostra=en-espera` |
+| `cursos-demo` | Una inscripció a un curs per revisar | cua review_course | 1 | `/gestio/activitats/cursos/?mostra=per-revisar` |
+| `cursos-demo` | Un curs amb places lliures i gent en espera | cua waiting_course | 1 | `/gestio/activitats/cursos/?mostra=en-espera` |
 | `material-demo` | Peces al taller | equipment.EquipmentItem status=in_review | 1 | `/gestio/material/revisions/` |
 | `material-demo` | Material lliurat i sense tornar | equipment.EquipmentAssignment status=delivered | 2 | `/gestio/material/assignacions/` |
 | `material-demo` | Una peça amb la revisió vençuda | cua overdue | 1 | `/gestio/material/revisions/?estat=vencudes` |
 | `instructor-demo` | Sessions del curs C12 | activities.Session activity__status=in_progress instructors__accounts__login=instructor-demo | 5 | `/gestio/activitats/llista/` |
-| `instructor-demo` | Una llista per passar | cua no_roll | 1 | `/gestio/activitats/llista/?estat=sense-llista` |
+| `instructor-demo` | Una llista per passar | cua no_roll | 1 | `/gestio/activitats/llista/?estat=meves-sense-llista` |
 | `instructor2-demo` | Sessions de cursos oberts | activities.Session activity__status=open instructors__accounts__login=instructor2-demo | 1 | `/gestio/activitats/llista/` |
-| `instructor3-demo` | Sessions de cursos oberts | activities.Session activity__status=open instructors__accounts__login=instructor3-demo | 1 | `/gestio/activitats/llista/` |
+| `instructor3-demo` | La sessió d'un curs amb les inscripcions tancades | activities.Session activity__status=registration_closed instructors__accounts__login=instructor3-demo | 1 | `/gestio/activitats/llista/` |
 | `instructor3-demo` | Una pràctica per avaluar | cua to_assess | 1 | `/gestio/activitats/llista/?estat=per-avaluar` |
 | `historia-demo` | Un missatge sobre l'arxiu del club | website.ContactMessage status=new reason__name='Història i arxiu' | 1 | `/gestio/web/contacte/` |
 | `historia-demo` | Les pàgines que porta | website.PageEditor account__login=historia-demo | 1 | `/gestio/web/pagines/` |
