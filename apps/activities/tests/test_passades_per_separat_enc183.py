@@ -6,10 +6,14 @@ import datetime
 
 import pytest
 
-from apps.activities import cancellation, card_photos, deadlines
-from apps.activities.models import CertificationCardPhoto, Enrolment
+from apps.activities import cancellation, card_photos, deadlines, notifications
+from apps.activities.models import Activity, CertificationCardPhoto, Enrolment, ReminderSent
+from apps.core.models import OutgoingEmail, Person
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
+from apps.payments.tests.test_processing import notify, run_queue
 
+from .helpers import an_outing
+from .test_attendance import DAY, enrolled, opened
 from .test_cancellation import bizum_waiting, provider  # noqa: F401 (fixture)
 from .test_card_photos import cert, holder, photos_on, upload  # noqa: F401 (fixtures)
 from .test_card_photos_47 import three_months  # noqa: F401 (fixture)
@@ -56,13 +60,36 @@ def test_el_carrec_d_una_inscripcio_cancellada_no_atura_els_altres(
     manager, breaks_the_first, caplog
 ):
     for _ in range(2):
-        row, _attempt = bizum_waiting(an_open_outing(manager))
+        row, attempt = bizum_waiting(an_open_outing(manager))
         cancellation.cancel_enrolment(row, by=manager, reason="No puc venir.", now=NOW)
-    seen = []
-    broken = breaks_the_first(cancellation, "settle_charges", lambda r: seen.append(r.pk) or r.pk)
+        notify(attempt, status="expired", event_id=f"ev-{attempt.pk}")
+    run_queue()
+    broken = breaks_the_first(cancellation, "settle_charges", lambda r: r.pk)
     with pytest.raises(RuntimeError, match="Error inventat"):
         cancellation.retry_pending_voids()
-    assert len(set(seen)) == 2 and f"inscripció {broken[0]}" in caplog.text
+    rows = {row.pk: row for row in Enrolment.objects.select_related("charge")}
+    left, (other,) = rows.pop(broken[0]), rows.values()
+    assert (left.charge.status, left.void_pending_since) == ("pending", NOW)  # es torna a provar
+    assert (other.charge.status, other.void_pending_since) == ("cancelled", None)
+    assert f"inscripció {broken[0]}" in caplog.text
+
+
+def test_el_recordatori_d_un_inscrit_no_atura_els_dels_altres(manager, breaks_the_first, caplog):
+    """Un recordatori només es mira un dia: els que s'aturaven no el rebien mai."""
+    outing = opened(an_outing(manager, starts_on=DAY, ends_on=DAY), Activity.Status.OPEN)
+    rows = {row.person_id: row.pk for row in (enrolled(outing, n) for n in ("Una", "Dues", "Tres"))}
+    for person in rows:
+        Person.objects.filter(pk=person).update(contact_email=f"p{person}@example.org")
+    broken = breaks_the_first(notifications.recipients, "email_for", lambda person: person.pk)
+    with pytest.raises(RuntimeError, match="Error inventat"):
+        notifications.send_reminders(DAY - datetime.timedelta(days=2))
+    failed = rows.pop(broken[0])
+    sent = ReminderSent.objects.values_list("enrolment_id", flat=True)
+    assert sorted(sent) == sorted(rows.values())
+    assert (
+        OutgoingEmail.objects.count() == 2
+        and f"(inscripció, sessió) ({failed}, None)" in caplog.text
+    )
 
 
 def test_la_foto_d_un_carnet_no_atura_l_esborrat_de_les_altres(

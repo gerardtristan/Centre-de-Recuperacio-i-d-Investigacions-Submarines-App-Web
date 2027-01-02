@@ -20,6 +20,9 @@ from apps.activities.tests.test_attendance import a_session, enrolled
 from apps.activities.tests.test_cancellation import enrol, provider  # noqa: F401 (autouse)
 from apps.activities.tests.test_cancellation import pay as pay_enrolment
 from apps.activities.tests.test_carrec_desfet_enc103 import WHY, match
+from apps.activities.tests.test_passades_per_separat_enc183 import (  # noqa: F401 (fixture)
+    breaks_the_first,
+)
 from apps.activities.tests.test_reforc_cancellat_enc097 import account_of, pay
 from apps.core import charges, events
 from apps.core.models import Charge, Event, Payment, Role
@@ -226,6 +229,21 @@ def test_a_rental_that_was_not_charged_is_not_paid_and_is_voided(not_charged):
     assert nobody_pays(not_charged.charge) and proposals() == []
     queue()
     assert state(not_charged) == (A.CANCELLED, C.CANCELLED) and proposals() == []
+
+
+def test_the_error_of_one_does_not_stop_the_others(
+    rent, keeper, centre, breaks_the_first, caplog  # noqa: F811
+):  # fmt: skip
+    """MAN-92 (ENC-183): cada càrrec d'un lloguer cancel·lat s'anul·la per separat."""
+    who = enrolled(rent.activity, "Segona")
+    assignments.assign_rented(who, kind("Jaquet"), centre, by=keeper, session=rent.session)
+    EquipmentAssignment.objects.update(status=A.CANCELLED)  # el pagament en curs ja ha acabat
+    broken = breaks_the_first(rental_charges, "void_for", lambda row: row.pk)
+    with pytest.raises(RuntimeError, match="Error inventat"):
+        rental_charges.retry_voids()
+    left = dict(EquipmentAssignment.objects.values_list("pk", "charge__status"))
+    assert left.pop(broken[0]) == C.PENDING and [*left.values()] == [C.CANCELLED]
+    assert f"lloguer {broken[0]}" in caplog.text
 
 
 def test_the_treasurer_does_not_have_to_wait_for_it(not_charged, treasurer):
