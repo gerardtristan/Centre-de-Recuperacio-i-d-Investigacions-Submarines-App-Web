@@ -2,7 +2,8 @@
 o han vençut, les revisions obertes, programar-ne una, marcar-la enviada i tancar-la. Tot amb MT11:
 sense, «no trobat». Els serveis de `reviews` ho tornen a comprovar i deixen el registre. Els dies
 d'avís són l'ajust `equipment.review_notice_days` (VC-29). Les dues taules responen a la mateixa
-barra (ENC-121); l'ordre i les pàgines són de les revisions obertes."""
+barra (ENC-121); l'ordre i les pàgines són de les revisions obertes. Amb el filtre «Peces que
+vencen» només surten les peces (MAN-91)."""
 
 from django import forms
 from django.contrib import messages
@@ -27,7 +28,7 @@ from .models import EquipmentItem, EquipmentReview
 
 DATE = forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d")
 Kind, Result = EquipmentReview.Kind, EquipmentReview.Result
-OVERDUE = "vencudes"  # ENC-029: `?estat=vencudes`
+OVERDUE, SOON = "vencudes", "aviat"  # ENC-029 i MAN-91: `?estat=`
 
 
 ORDERS = {
@@ -41,7 +42,8 @@ ORDERS = {
 class ReviewFilterForm(ListingForm):
     estat = forms.ChoiceField(
         label=gettext_lazy("Peces que vencen"), required=False,
-        choices=[("", gettext_lazy("Totes")), (OVERDUE, gettext_lazy("Només les vençudes"))],
+        choices=[("", gettext_lazy("Totes")), (OVERDUE, gettext_lazy("Només les vençudes")),
+                 (SOON, gettext_lazy("Només les que vencen aviat"))],
     )  # fmt: skip
 
 
@@ -129,7 +131,9 @@ def reviews_view(request):
         request, search_label=gettext_lazy("Peça o tipus"), date_label=gettext_lazy("Revisió")
     )
     data = bar.filters
-    due = reviews.overdue_items(today) if data.get("estat") else reviews.due_items(today)
+    due = {OVERDUE: reviews.overdue_items, SOON: reviews.soon_items}.get(
+        data.get("estat"), reviews.due_items
+    )(today)
     due = due.filter(between(data, "next_review_on")).select_related("type")
     pending = EquipmentReview.objects.filter(between(data, "due_on"), done_on__isnull=True)
     if text := data.get("q"):
@@ -138,7 +142,8 @@ def reviews_view(request):
     listing = Listing(
         request, bar, pending.select_related("item__type"), orders=ORDERS, default="prevista"
     )
-    context = {"today": today, "due": due, "listing": listing, "form": form}
+    context = {"today": today, "due": due, "listing": listing, "form": form,
+               "only_due": bool(data.get("estat"))}  # fmt: skip
     if scheduling:  # el formulari, amb els errors
         return render(request, "equipment/reviews.html", context)
     return listing.render("equipment/reviews.html", context)

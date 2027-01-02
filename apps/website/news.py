@@ -88,6 +88,11 @@ def retire(item: NewsItem, *, actor, reason: str) -> NewsItem:
     return item
 
 
+def drafts():
+    """Les notícies en esborrany, per a la llista filtrada i la cua de l'Inici (MAN-91)."""
+    return NewsItem.objects.filter(status=NewsItem.Status.DRAFT)
+
+
 def published():
     """Les publicades, de la més recent a la més antiga."""
     return NewsItem.objects.filter(status=S.PUBLISHED).select_related("image")

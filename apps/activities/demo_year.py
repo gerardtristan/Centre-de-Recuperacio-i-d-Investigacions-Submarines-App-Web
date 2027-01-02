@@ -44,6 +44,9 @@ OPEN_ENTRIES = {"B1E", "BATEIG"}
 FILED_AFTER, FILING_DONE_AFTER = map(datetime.timedelta, (7, 15))  # 9.1
 
 ABSENT = "Falta"  # 9.1
+# La feina que l'instructor encara té a mitges (MAN-91): una sessió de què ningú no ha passat llista
+# (sense alumne) i una pràctica sense avaluar.
+NO_ROLL, NOT_ASSESSED = "Sense llista", "Sense avaluar"
 ASSESSED = {"No assolit": "not_achieved", "Necessita reforç": "needs_reinforcement"}
 OLD_PRICES_UNTIL = datetime.date(2025, 7, 31)  # 3.6
 NEW_PRICES_ON = "15/07/2025"
@@ -363,13 +366,15 @@ def _students(year, code):
 
 def hold_session(year, code, day, start, login):
     by, date = year.get("admin", login), day.strftime("%d/%m/%Y")
+    if noted(code).get(("", date), ("",))[0] == NO_ROLL:
+        return
     session = Session.objects.get(
         activity=year.get("activity", code), starts_at=year._moment(day, start)
     )
     for number, row in _students(year, code):
         what, note = noted(code).get((number, date), ("", ""))
         attendance.mark(row, session, present=what != ABSENT, by=by)
-        if what != ABSENT and session.is_practice:
+        if what not in (ABSENT, NOT_ASSESSED) and session.is_practice:
             result = ASSESSED.get(what, "achieved")
             assessment.assess(session, row, result=result, notes=note, by=by)
     for row in demo_year.tables("9.1")[2]:

@@ -22,7 +22,7 @@ destacades, els blocs compartits) demana l'abast «Sí».
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import F, Max
+from django.db.models import F, Max, Q
 from django.http import Http404
 from django.utils.text import capfirst
 from django.utils.translation import gettext as _
@@ -33,7 +33,7 @@ from apps.core.permissions import has_perm, scope_for
 
 from . import blocks as catalog
 from . import media
-from .models import Page, PageDraft, PageEditor, PageVersion, Redirect
+from .models import Page, PageDraft, PageEditor, PageVersion, Redirect, ScheduledAction
 
 PERMISSION = "website.pages"  # WP1a
 PUBLISH_PERMISSION = "website.publish"  # WP1b (T-M07-26)
@@ -119,6 +119,43 @@ def to_review_count(account) -> int:
     """Cua de feina de l'Inici (ENC-029): les files de «Pàgines» amb el filtre «Per revisar».
     Sense WP1a, que és el de la llista, o sense WP1b, 0."""
     return to_review(account).count()
+
+
+def unpublished(listed) -> set[int]:
+    """De `listed`, les pàgines «amb canvis sense publicar»: l'esborrany (que es queda en publicar)
+    no és l'última versió, o el seu aspecte no és el que veu el públic. Es compara tal com es
+    publicaria: amb la versió vigent de cada bloc compartit."""
+    from .library import pin
+
+    drafts = {d.page_id: d for d in PageDraft.objects.all()}
+    pinned = iter(pin([block for d in drafts.values() for block in d.blocks], repin=True))
+    ready = {pk: [next(pinned) for _block in d.blocks] for pk, d in drafts.items()}
+    latest = PageVersion.objects.order_by("page_id", "-number").distinct("page_id")
+    published = {v.page_id: catalog.upgrade_all(v.blocks) for v in latest}
+
+    def pending(page) -> bool:
+        draft, look = drafts.get(page.pk), page_look(page)
+        return draft is not None and (
+            ready[page.pk] != published.get(page.pk) or {**look, **draft.look} != look
+        )
+
+    return {page.pk for page in listed if pending(page)}
+
+
+def drafts(actor):
+    """Les pàgines que el compte pot editar i que tenen feina sense publicar (MAN-91): en esborrany
+    o publicades amb canvis. Una de retirada, no: hi és perquè algú la va treure. Una amb la
+    publicació programada, tampoc: ja surt a `scheduled`."""
+    alive = editable(actor).exclude(status=Page.Status.RETIRED).exclude(pk__in=scheduled(actor))
+    return alive.filter(Q(status=Page.Status.DRAFT) | Q(pk__in=unpublished(alive)))
+
+
+def scheduled(actor):
+    """Les pàgines que el compte pot editar amb una publicació programada i encara no feta."""
+    waiting = ScheduledAction.objects.filter(
+        action=ScheduledAction.Action.PUBLISH, status=ScheduledAction.Status.PENDING
+    )
+    return editable(actor).filter(pk__in=waiting.values("page"))
 
 
 @transaction.atomic

@@ -3,12 +3,9 @@ en una base buida deixa intents en cada estat que pot quedar desat, notificacion
 una remesa liquidada amb dos rebuts retornats i la proposta pendent, una devolució, pagaments de
 convidats i mandats actius, revocats, caducats i bloquejats. Només dades inventades."""
 
-from io import StringIO
-
 import pytest
-from django.core.management import call_command
-from django.test import override_settings
 
+from apps.core.tests.conftest import loaded_demo
 from apps.payments.models import (
     DirectDebitItem,
     DirectDebitRemittance,
@@ -22,15 +19,12 @@ from apps.treasury.balances import balances
 from apps.treasury.models import Movement
 
 pytestmark = pytest.mark.django_db
-DEV = override_settings(SETTINGS_MODULE="config.settings.dev", DEBUG=True)
 
 
-@pytest.fixture
-def seeded(tmp_path):
-    out = StringIO()
-    with DEV:
-        call_command("seed_demo_data", "--cluber-file", str(tmp_path / "c.csv"), stdout=out)
-    return out.getvalue()
+@pytest.fixture(scope="module")
+def seeded(django_db_setup, django_db_blocker, tmp_path_factory):
+    with loaded_demo(django_db_blocker, tmp_path_factory.mktemp("demo")) as demo:
+        yield demo.output
 
 
 def test_t_m05b_17_the_command_loads_the_payments(seeded):

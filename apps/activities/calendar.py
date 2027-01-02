@@ -26,6 +26,7 @@ from apps.core.permission_catalog import SCOPE_OWN_SESSIONS
 from apps.core.permissions import has_perm
 
 from . import extensions, traits
+from .attendance import roll_url
 from .models import Activity, Enrolment, Session
 from .permissions import ATTENDANCE, MANAGE, PARTICIPANTS
 
@@ -130,7 +131,7 @@ class Calendar:
         if self.manages:
             return reverse("administration:activity_detail", args=[activity.pk])
         session = session or next(e.session for e in self.entries if e.activity.pk == activity.pk)
-        return reverse("administration:attendance_roll_session", args=[activity.pk, session.pk])
+        return roll_url(activity, session)
 
     def _clashes(self) -> list[dict]:
         teachers, places = {}, {}

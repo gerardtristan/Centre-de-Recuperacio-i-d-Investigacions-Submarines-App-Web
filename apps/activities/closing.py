@@ -37,12 +37,12 @@ class ClosingBlocked(ValidationError):
         self.reasons = list(reasons)
 
 
-def to_close_count(account) -> int:
-    """Cua de feina de l'Inici (ENC-029): les activitats fetes i encara no tancades, les mateixes
-    que «Cursos» i «Activitats» amb l'estat «feta». Sense AC7, 0."""
+def to_close_count(account, kind) -> int:
+    """Cua de feina de l'Inici (ENC-029): els cursos o les activitats fets i encara no tancats, els
+    mateixos que «Cursos» o «Activitats» amb l'estat «feta». Sense AC7, 0."""
     if not permissions.can(account, permissions.MANAGE, write=False):
         return 0
-    return Activity.objects.filter(status=Activity.Status.DONE).count()
+    return Activity.objects.filter(kind=kind, status=Activity.Status.DONE).count()
 
 
 def closing_blockers(activity) -> list[str]:

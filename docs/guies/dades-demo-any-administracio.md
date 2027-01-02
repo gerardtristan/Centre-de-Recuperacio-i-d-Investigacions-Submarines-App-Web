@@ -145,7 +145,7 @@ Els que cap servei no crea i no són a la taula 14.4. Els de més de 30 dies que
 | D−1 | instructor3-demo | Portes el busseig nocturn del febrer | `/gestio/activitats/calendari/` |
 
 ### 19.8 Què troba cada compte en entrar
-La feina pendent de cada perfil, que surt dels altres apartats, i quantes n'hi ha d'haver com a mínim. «cua» és una xifra de «Per fer ara», la targeta de l'Inici que tenen la secretaria, el tresorer, l'administrador i el president; la resta de perfils la troba a la pantalla que s'hi diu, a les dreceres i als avisos.
+La feina pendent de cada perfil, que surt dels altres apartats, i quantes n'hi ha d'haver com a mínim. «cua» és una xifra de «Per fer ara», la targeta de l'Inici que tenen tots els perfils menys la junta; la resta de feina es troba a la pantalla que s'hi diu, a les dreceres i als avisos.
 
 | Compte | Feina | Com es compta | Almenys | On |
 |---|---|---|---|---|
@@ -172,13 +172,21 @@ La feina pendent de cada perfil, que surt dels altres apartats, i quantes n'hi h
 | `cursos-demo` | Gent en llista d'espera | activities.Enrolment status=waitlisted | 2 | `/gestio/activitats/` |
 | `cursos-demo` | Baixes per respondre | activities.LeaveRequest status=pending | 1 | `/gestio/activitats/baixes/` |
 | `cursos-demo` | Activitats fetes amb coses a mitges | activities.Activity status=done | 4 | `/gestio/activitats/?estat=done` |
+| `cursos-demo` | Inscripcions per revisar | cua review_activity | 1 | `/gestio/activitats/?mostra=per-revisar` |
+| `cursos-demo` | Una plaça lliure i gent en espera | cua waiting_activity | 1 | `/gestio/activitats/?mostra=en-espera` |
+| `cursos-demo` | Una inscripció a un curs per revisar | cua review_course | 1 | `/gestio/activitats/cursos/?mostra=per-revisar` |
+| `cursos-demo` | Un curs amb places lliures i gent en espera | cua waiting_course | 1 | `/gestio/activitats/cursos/?mostra=en-espera` |
 | `material-demo` | Peces al taller | equipment.EquipmentItem status=in_review | 1 | `/gestio/material/revisions/` |
 | `material-demo` | Material lliurat i sense tornar | equipment.EquipmentAssignment status=delivered | 2 | `/gestio/material/assignacions/` |
+| `material-demo` | Una peça amb la revisió vençuda | cua overdue | 1 | `/gestio/material/revisions/?estat=vencudes` |
 | `instructor-demo` | Sessions del curs C12 | activities.Session activity__status=in_progress instructors__accounts__login=instructor-demo | 5 | `/gestio/activitats/llista/` |
+| `instructor-demo` | Una llista per passar | cua no_roll | 1 | `/gestio/activitats/llista/?estat=meves-sense-llista` |
 | `instructor2-demo` | Sessions de cursos oberts | activities.Session activity__status=open instructors__accounts__login=instructor2-demo | 1 | `/gestio/activitats/llista/` |
-| `instructor3-demo` | Sessions de cursos oberts | activities.Session activity__status=open instructors__accounts__login=instructor3-demo | 1 | `/gestio/activitats/llista/` |
+| `instructor3-demo` | La sessió d'un curs amb les inscripcions tancades | activities.Session activity__status=registration_closed instructors__accounts__login=instructor3-demo | 1 | `/gestio/activitats/llista/` |
+| `instructor3-demo` | Una pràctica per avaluar | cua to_assess | 1 | `/gestio/activitats/llista/?estat=per-avaluar` |
 | `historia-demo` | Un missatge sobre l'arxiu del club | website.ContactMessage status=new reason__name='Història i arxiu' | 1 | `/gestio/web/contacte/` |
 | `historia-demo` | Les pàgines que porta | website.PageEditor account__login=historia-demo | 1 | `/gestio/web/pagines/` |
+| `historia-demo` | Una pàgina seva per publicar | cua page_drafts | 1 | `/gestio/web/pagines/?estat=esborrany` |
 | `comunicacio-demo` | Missatges de la web | cua contact | 3 | `/gestio/web/contacte/` |
 | `comunicacio-demo` | Un butlletí en esborrany | website.Newsletter status=draft | 1 | `/gestio/web/butlleti/` |
 | `comunicacio-demo` | Una notícia en esborrany | website.NewsItem status=draft | 1 | `/gestio/web/noticies/` |

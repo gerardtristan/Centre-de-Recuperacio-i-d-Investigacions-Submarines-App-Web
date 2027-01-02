@@ -104,7 +104,9 @@ def _ends(row, people: str, waiting=()) -> tuple[dict, list]:
             paid = new["Paga"] or free
             status[new["Nom i cognoms"]] = S.CONFIRMED if paid else S.PENDING_PAYMENT
     taken = sum(one in (S.CONFIRMED, S.PENDING_PAYMENT) for one in status.values())
-    if waiting and taken < int(row["Places"]) and row["Estat"] not in ("Tancada", "Feta"):
+    # Amb les inscripcions tancades, la plaça que queda lliure no s'ofereix sola.
+    shut = row["Estat"] in ("Tancada", "Feta", "Inscripcions tancades")
+    if waiting and taken < int(row["Places"]) and not shut:
         status[waiting.pop(0)] = S.OFFERED  # la plaça que ha quedat lliure
     if row["Estat"].startswith("Cancel·lada"):
         status = dict.fromkeys(status, S.CANCELLED)
@@ -253,10 +255,13 @@ def check_l_assistencia_i_les_avaluacions(year):
         for day, _start, _end, kind, _place in activities_year.course_sessions(code):
             if day > year.today:
                 continue
+            if said.get((code, "", day)) == activities_year.NO_ROLL:
+                continue
             what = said.get((code, number, day), "")
             present = what != activities_year.ABSENT
             attendance[code, number, day, present] += 1
-            if present and kind != Session.Kind.THEORY:
+            assessed = present and what != activities_year.NOT_ASSESSED
+            if assessed and kind != Session.Kind.THEORY:
                 result = activities_year.ASSESSED.get(what, "achieved")
                 assessments[code, number, day, result] += 1
     for row in demo_year.table("9.2"):  # la classe de reforç també es passa llista

@@ -11,7 +11,7 @@
   </header>
   {% include "activities/_missatges.html" %}
   {% include "core/_llistat_barra.html" %}
-  <p class="llista-resum" id="llistat-resum" role="status">{% blocktranslate count total=due|length %}{{ total }} peça que venç{% plural %}{{ total }} peces que vencen{% endblocktranslate %} · {% blocktranslate count total=listing.page.paginator.count %}{{ total }} revisió oberta{% plural %}{{ total }} revisions obertes{% endblocktranslate %}</p>
+  <p class="llista-resum" id="llistat-resum" role="status">{% blocktranslate count total=due|length %}{{ total }} peça que venç{% plural %}{{ total }} peces que vencen{% endblocktranslate %}{% if not only_due %} · {% blocktranslate count total=listing.page.paginator.count %}{{ total }} revisió oberta{% plural %}{{ total }} revisions obertes{% endblocktranslate %}{% endif %}</p>
   <div id="llistat">
   <h2>{% translate "Peces que vencen" %}</h2>
   <table class="taula">
@@ -37,6 +37,7 @@
       {% endfor %}
     </tbody>
   </table>
+  {% if not only_due %}{# amb el filtre de peces, només les peces (MAN-91) #}
   <h2>{% translate "Revisions obertes" %}</h2>
   <table class="taula taula-ordenable">
     <caption>{% translate "Revisions programades o enviades que encara no s'han tancat" %}</caption>
@@ -65,6 +66,7 @@
     </tbody>
   </table>
   {% include "core/_llistat_pagines.html" %}
+  {% endif %}
   </div>
   <h2>{% translate "Programa una revisió" %}</h2>
   <form class="formulari" method="post" novalidate>

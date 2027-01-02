@@ -16,6 +16,7 @@ from apps.accounts.models import Account
 from apps.accounts.totp import DEMO_TOTP_SECRET
 from apps.core.management.commands.seed_demo_data import ROLE_ACCOUNTS
 from apps.core.models import Person
+from apps.core.tests.conftest import loaded_demo
 
 pytestmark = pytest.mark.django_db
 # Generat a cada execució: cap secret escrit a la prova.
@@ -39,21 +40,26 @@ def run(tmp_path):
     return out.getvalue()
 
 
-def test_runs_in_staging_with_the_server_secret(tmp_path):
-    with staging():
-        output = run(tmp_path)
-        for login, _name, _role in ROLE_ACCOUNTS:
-            device = Account.objects.get(login=login).totp_device
-            assert totp.verify_code(device, pyotp.TOTP(SERVER_SECRET).now())
-    # Cap secret als registres del servidor.
-    assert SERVER_SECRET not in output and DEMO_TOTP_SECRET not in output
+class TestLoadedInStaging:
+    @pytest.fixture(scope="class")
+    @classmethod
+    def demo(cls, django_db_setup, django_db_blocker, tmp_path_factory):
+        folder = tmp_path_factory.mktemp("demo")
+        with loaded_demo(django_db_blocker, folder, settings=staging()) as demo:
+            yield demo
 
+    def test_runs_in_staging_with_the_server_secret(self, demo):
+        with staging():
+            for login, _name, _role in ROLE_ACCOUNTS:
+                device = Account.objects.get(login=login).totp_device
+                assert totp.verify_code(device, pyotp.TOTP(SERVER_SECRET).now())
+        # Cap secret als registres del servidor.
+        assert SERVER_SECRET not in demo.output and DEMO_TOTP_SECRET not in demo.output
 
-def test_the_test_secret_is_still_refused_in_staging(tmp_path):
-    with staging():
-        run(tmp_path)
-        device = Account.objects.get(login=ROLE_ACCOUNTS[0][0]).totp_device
-        assert not totp.verify_code(device, pyotp.TOTP(DEMO_TOTP_SECRET).now())
+    def test_the_test_secret_is_still_refused_in_staging(self, demo):
+        with staging():
+            device = Account.objects.get(login=ROLE_ACCOUNTS[0][0]).totp_device
+            assert not totp.verify_code(device, pyotp.TOTP(DEMO_TOTP_SECRET).now())
 
 
 def test_accepts_the_server_database_host(monkeypatch, tmp_path):

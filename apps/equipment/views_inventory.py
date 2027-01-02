@@ -140,6 +140,13 @@ def _done(name, *args):
     return response
 
 
+class InventoryFilterForm(ListingForm):
+    estat = forms.ChoiceField(  # MAN-91: on porta «Per fer ara»
+        label=gettext_lazy("Estat"), required=False,
+        choices=[("", gettext_lazy("Tots")), *S.choices],
+    )  # fmt: skip
+
+
 @never_cache
 @require_http_methods(["GET", "POST"])
 def inventory_view(request):
@@ -162,11 +169,13 @@ def inventory_view(request):
             else:
                 messages.success(request, _("Peça %(code)s afegida.") % {"code": item.code})
                 return _done("administration:equipment_item", item.pk)
-    bar = ListingForm(
+    bar = InventoryFilterForm(
         request, search_label=gettext_lazy("Codi o tipus"), date_label=gettext_lazy("Alta")
     )
     items = inventory.listed(bar.filters.get("q"))
     items = items.filter(between(bar.filters, "created_at__date"))
+    if status := bar.filters.get("estat"):
+        items = items.filter(status=status)
     listing = Listing(request, bar, items, orders=ORDERS, default="-alta")
     context = {
         "listing": listing,

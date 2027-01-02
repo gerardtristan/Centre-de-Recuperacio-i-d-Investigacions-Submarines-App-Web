@@ -63,12 +63,15 @@ def test_the_inventory_and_the_reviews(page, live_server, keeper, review):
     page.get_by_role("button", name="Afegeix la peça").click()
     expect(page.get_by_role("heading", name="Hi ha 1 error")).to_be_visible()
 
-    page.goto(f"{live_server.url}{reverse('administration:equipment_reviews')}?estat=vencudes")
-    expect(page.get_by_label("Peces que vencen")).to_have_value("vencudes")
-    search(page, "Peça o tipus", "ampolla", "1 peça que venç · 2 revisions obertes")
-    assert page.url.endswith("?estat=vencudes")
+    page.goto(f"{live_server.url}{reverse('administration:equipment_reviews')}")
+    search(page, "Peça o tipus", "ampolla", "2 peces que vencen · 2 revisions obertes")
     sort(page, "Peça")
     review("revisions-cerca")
+    page.goto(f"{live_server.url}{reverse('administration:equipment_reviews')}?estat=vencudes")
+    expect(page.get_by_label("Peces que vencen")).to_have_value("vencudes")
+    search(page, "Peça o tipus", "ampolla", "1 peça que venç")
+    assert page.url.endswith("?estat=vencudes")
+    expect(page.get_by_role("heading", name="Revisions obertes")).to_have_count(0)
 
 
 def test_the_two_forms_of_the_inventory_without_javascript(page, live_server, keeper):
