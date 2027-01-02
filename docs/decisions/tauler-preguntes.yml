@@ -154,6 +154,16 @@ opcions:
       La còpia només es pot guardar si és necessària per al tràmit (RGPD, art. 5.1.c). Amb la llista per
       escrit, el club ho pot justificar si algú ho pregunta.
     data: 2026-12-26
+  P-1426:
+    opcions:
+      A: "No: Història hi veu els seus esborranys de la web i cap activitat, com ara. Qui porta les activitats les hi diu."
+      B: "Sí, només per mirar: la xifra i una llista amb el títol i la data de les activitats del seu departament, sense cap inscrit ni cap import."
+      C: "Sí, i també les pot obrir i tancar, com el responsable de cursos i sortides."
+    recomanada: A
+    perque: >-
+      El rol d'Història no entra a la gestió d'activitats (RN-44) i qui les tanca és el responsable de cursos i sortides.
+      La B és possible amb un permís nou de només lectura, si Història les troba a faltar.
+    data: 2027-01-02
 noves:
   P-444:
     opcions:

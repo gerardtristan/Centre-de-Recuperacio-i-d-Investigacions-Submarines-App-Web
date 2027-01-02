@@ -246,6 +246,7 @@ A més de les de cris1954.cat. Els codis només són d'aquest document. «Aspect
 | W07 | 2 | — | Títol | L'arxiu del club | — | — | level=2; anchor=arxiu |
 | W07 | 2 | — | Text | — | Guardem fotografies, butlletins i equips antics. Si en tens a casa, [escriu-nos](/contacte/): els copiem i te'ls tornem. | — | — |
 | W07 | 2 | — | Cita | Departament d'Història | Cada foto amb nom i data val el doble. | — | background=marine |
+| W07 | 3 | — | Text | — | Ara preparem el recull dels anys noranta. Si hi vas ser, explica'ns-ho. | — | — |
 | W08 | 1 | — | Mapa | La platja del Fòrum, a quatre passes de la seu | — | `forum-platja` | url=https://www.openstreetmap.org/?mlat=41.4155&mlon=2.2295#map=16/41.4155/2.2295 |
 | W08 | 1 | — | Secció | — | — | — | background=none; width=wide |
 | W08 | 1 | 1 | Títol | En transport públic | — | — | level=3 |
@@ -342,6 +343,7 @@ El que fa Comunicació si no es diu un altre compte. «Publica 2»: la versió 2
 | 14/12/2026 | 12:00 | W12 | Desa | 3 | — |
 | 14/12/2026 | 18:00 | W09 | Programa | Retirar el D+45 a les 20:00 | — |
 | D−1 | 12:00 | W17 | Crea | — | — |
+| D−1 | 19:00 | W07 | Desa | 3 | historia-demo |
 | D | 09:00 | W07 | Obre | — | historia-demo |
 
 ### 14.9 Menú, capçalera i peu

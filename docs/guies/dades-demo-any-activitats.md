@@ -621,8 +621,10 @@ Tothom assisteix a totes les sessions passades i té «Assolit» a totes les pr�
 | C04 | 151 | 21/06/2026 | No assolit | — |
 | C04 | 152 | 09/05/2026 | Necessita reforç | Buidat de màscara |
 | C09 | 142 | 20/10/2026 | Falta | — |
+| C09 | 140 | 14/11/2026 | Sense avaluar | — |
 | C09 | 142 | 21/11/2026, 22/11/2026 | Necessita reforç | Control de la flotabilitat |
 | C12 | 125 | 03/12/2026 | Falta | — |
+| C12 | — | 17/12/2026 | Sense llista | — |
 | C13 | 96 | 15/10/2024 | Falta | — |
 | C13 | G14 | 12/10/2024 | Necessita reforç | Equalització a dos metres |
 | C16 | 89 | 30/01/2025, 08/02/2025 | Falta | — |
@@ -1214,6 +1216,8 @@ A més dels inscrits de les taules 10.2 i 11: el que els passa després. «T» i
 | F01 | 127 | D−3 | 09:00 | Demana la baixa | Me'n vaig fora aquell cap de setmana |
 | F01 | 127 | D−3 | 12:00 | Se li accepta la baixa | D'acord, et traiem de la llista |
 | F01 | 127 | D−2 | 10:00 | Devolució no feta | El centre ja ha cobrat la plaça del vaixell i no s'ha pogut omplir |
+| F03 | 108 | D−8 | 20:00 | S'inscriu | T |
+| F03 | 108 | D−1 | 20:00 | El club l'esborra | Ha trucat a secretaria: aquell dissabte treballa |
 | F03 | 119 | D−2 | 20:00 | Demana la baixa | M'ha sortit un altre pla |
 | F03 | 119 | D−1 | 13:00 | No se li accepta la baixa | El centre ja té la llista tancada. Si trobes qui hi vagi en lloc teu, ho canviem |
 | C12 | 125 | D−1 | 20:30 | Demana la baixa | Ara treballo els divendres i no podré fer les sessions de mar |
@@ -1330,7 +1334,7 @@ Carnets de prova, amb «MOSTRA» a sobre, pujats pel titular a partir del 15/12/
 |---|---|---|---|---|---|---|---|---|---|
 | F01 | dg +2, 08:15 | Cens a la Llosa de Palamós | Medi ambient, cens, MINKA | B1E | 10 | 38,00 € | Oberta, amb lloc | 115 T, 130 T, 132 T, 150 T; 116 pendent de pagar | S29 |
 | F02 | dg +3, 08:15 | Immersió als Ullastres | Immersió | B1E | 6 | 38,00 € | Plena | 107 T, 111 T, 115 T, 120 T, 125 T, 138 T; espera: 124, 135, 152 | S01 |
-| F03 | ds +3, 10:30 | Immersió al Boreas | Medi ambient, cens, MINKA | B2E | 8 | 38,00 € | Inscripcions tancades | 105 T, 108 T, 116 B, 119 T, 124 B | S08 |
+| F03 | ds +3, 10:30 | Immersió al Boreas | Medi ambient, cens, MINKA | B2E | 5 | 38,00 € | Inscripcions tancades | 105 T, 116 B, 119 T, 124 B; espera: 120 | S08 |
 | F04 | dj +4, 19:00 | Xerrada: història del busseig a Barcelona | Xerrada, a la seu, oberta a no socis | — | 40 | Gratuïta | Oberta | 103, 113, 114, 136, G06, G11 | X13 |
 | F05 | ds +5, 10:00 | Neteja de fons a la platja del Fòrum | Medi ambient, neteja, Litoral net | B1E | 16 | Gratuïta | Oberta | 111, 124, 132, 142 | S04 |
 | F06 | dg +6, 10:00 | Batejos a la piscina | Especialitat BATEIG, oberta a no socis | — | 6 | 100,00 € | Oberta | G09 T; 136 pendent de pagar | C28 |

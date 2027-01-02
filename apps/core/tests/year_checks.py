@@ -233,14 +233,10 @@ def check_cada_compte_troba_feina_en_entrar(year):
 
 
 # Una línia que a la demostració no surt, i per què.
-NO_ROW = "encara no té cap fila a les guies"
 WITHOUT_CASE = {
     Role.Code.COURSES_MANAGER: {
         "homologations": "no té AC26: les porta la secretaria",
-        "waiting": NO_ROW,
     },
-    Role.Code.INSTRUCTOR: {"no_roll": NO_ROW, "to_assess": NO_ROW},
-    Role.Code.HISTORY_DEPARTMENT: {"page_drafts": NO_ROW},
     Role.Code.COMMUNICATIONS_MANAGER: {
         "pages_to_review": "la revisió de pàgines és un interruptor apagat",
     },
