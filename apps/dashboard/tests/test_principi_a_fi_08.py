@@ -5,12 +5,9 @@ persona de la llavor surt a l'HTML; i les xifres del panell són les que tornen 
 mòduls (01, 02, 03 i 09) per al mateix període."""
 
 import re
-from io import StringIO
 
 import pytest
 from django.core.cache import cache
-from django.core.management import call_command
-from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -18,7 +15,7 @@ from apps.accounts.models import Account
 from apps.activities import stats as activity_stats
 from apps.core.management.commands.seed_demo_data import ROLE_ACCOUNTS
 from apps.core.models import Department, Person, Role
-from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
+from apps.core.tests.conftest import loaded_demo, make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_guest_links import admin_client
 from apps.dashboard import panels, views
 from apps.dashboard.indicators import PANELS
@@ -28,15 +25,18 @@ from apps.members import services as members
 from apps.members.models import Member
 
 pytestmark = pytest.mark.django_db
-DEV = override_settings(SETTINGS_MODULE="config.settings.dev", DEBUG=True)
 ROLE_LOGINS = [login for login, _, _ in ROLE_ACCOUNTS]
 DB1_ACCOUNTS = ["admin-demo", "secretaria-demo", "tresorer-demo", "president-demo", "cursos-demo"]
 
 
+@pytest.fixture(scope="module")
+def demo(django_db_setup, django_db_blocker, tmp_path_factory):
+    with loaded_demo(django_db_blocker, tmp_path_factory.mktemp("demo")) as demo:
+        yield demo
+
+
 @pytest.fixture
-def seeded(tmp_path):
-    with DEV:
-        call_command("seed_demo_data", "--cluber-file", str(tmp_path / "c.csv"), stdout=StringIO())
+def seeded(demo):
     cache.clear()
     yield
     cache.clear()

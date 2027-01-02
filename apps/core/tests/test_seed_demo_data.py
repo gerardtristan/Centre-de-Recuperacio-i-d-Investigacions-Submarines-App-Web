@@ -27,6 +27,7 @@ from apps.core.management.commands.seed_demo_data import (
 )
 from apps.core.models import AuditEntry, Charge, Consent, ImportBatch, LegalText, Person
 from apps.core.roles import operational_admins
+from apps.core.tests.conftest import loaded_demo
 from apps.members import services
 from apps.members.imports import cluber
 from apps.members.join import OPTIONAL_TEXT_CONTENT
@@ -104,101 +105,6 @@ def test_creates_the_people_of_the_seed(cluber_path):
 
 
 @DEV
-def test_t_m01_27_second_run_is_refused_and_duplicates_nothing(cluber_path):
-    run(cluber_path=cluber_path)
-    counts = (Person.objects.count(), Account.objects.count(), Member.objects.count())
-    with pytest.raises(CommandError):
-        run(cluber_path=cluber_path)
-    assert (Person.objects.count(), Account.objects.count(), Member.objects.count()) == counts
-
-
-@DEV
-def test_t_m01_27_only_invented_data(cluber_path):
-    run(cluber_path=cluber_path)
-    for person in Person.objects.all():
-        assert person.contact_email == "" or person.contact_email.endswith("@example.org")
-        assert person.id_document_number == "" or person.id_document_number.startswith("PROVA")
-        assert person.phone == "" or person.phone.startswith("+34600000")
-        assert person.address == ""
-    for request in MemberRequest.objects.exclude(guardian_email=""):
-        assert request.guardian_email.endswith("@example.org")
-        assert request.guardian_id_document_number.startswith("PROVAT")
-    # Cap IBAN al fitxer de Cluber: la columna hi és, però buida.
-    assert "IBAN" not in cluber_path.read_bytes().decode("cp1252").split("\r\n", 1)[1]
-
-
-@DEV
-def test_t_m01_27_role_accounts_are_operational_with_the_test_totp(cluber_path):
-    """Cada compte d'administració de prova valida un codi del secret de prova (074, punt 21),
-    només amb DEBUG (`DEV`; sense, el rebutja: 075, CA-M01-86 a `test_retocs_075.py`)."""
-    output = run(cluber_path=cluber_path)
-    for login, _name, role in ROLE_ACCOUNTS:
-        account = Account.objects.get(login=login)
-        assert account.kind == Account.Kind.ADMIN and account.status == Account.Status.ACTIVE
-        assert account.check_password(PASSWORD)
-        assert account.role_assignments.filter(role__code=role, removed_at=None).exists()
-        assert totp.verify_code(account.totp_device, pyotp.TOTP(DEMO_TOTP_SECRET).now())
-        assert login in output
-    admin = Account.objects.get(login=ADMIN_LOGIN)
-    assert list(operational_admins()) == [admin]
-    entry = AuditEntry.objects.get(action=audit.Action.ROLE_ASSIGNED, target_id=str(admin.pk))
-    assert (entry.actor_kind, entry.actor_origin) == ("system", "seed_demo_data")
-    # Com entrar-hi: la contrasenya de proves i el secret, cap QR.
-    assert PASSWORD in output and DEMO_TOTP_SECRET in output and "<svg" not in output
-
-
-@DEV
-def test_t_m01_27_members_of_every_review_case(cluber_path):
-    today = timezone.localdate()  # abans de la llavor: el dia que hi fan servir els socis
-    run(cluber_path=cluber_path)
-    S, K, R = Member.Status, MemberRequest.Kind, MemberRequest.Status
-
-    def member(email):
-        return Member.objects.get(person__contact_email=email)
-
-    assert member("simpatitzant.pagat@example.org").type.code == "supporter"
-    for email in ("simpatitzant.pagat@example.org", "ple.dret.pagat@example.org"):
-        assert member(email).status == S.ACTIVE
-        assert member(email).fees.get().charge.status == Charge.Status.PAID
-    exempt = member("exempt.edat@example.org")
-    assert exempt.status == S.ACTIVE and not exempt.fees.exists()
-    imported = Member.objects.filter(person__origin=Person.Origin.CLUBER_IMPORT)
-    assert imported.count() == 2 and all(m.status == S.ACTIVE for m in imported)
-    cluber_batches = ImportBatch.objects.filter(kind=ImportBatch.Kind.CLUBER)
-    assert cluber_batches.filter(status=ImportBatch.Status.CONFIRMED).count() == 1
-    unpaid = member("impagat@example.org")
-    assert unpaid.status == S.UNPAID
-    assert unpaid.fees.get().charge.status == Charge.Status.RETURNED
-
-    change = member("canvi.pendent@example.org").requests.get(kind=K.CHANGE_TYPE)
-    assert change.status == R.PENDING and change.supplement_fee is None
-    pending = member("suplement.pendent@example.org").requests.get(kind=K.CHANGE_TYPE)
-    assert pending.status == R.APPROVED and pending.effective_on is None
-    assert pending.supplement_fee.charge.status == Charge.Status.PENDING
-    assert pending.supplement_fee.due_on > today
-    overdue = member("suplement.vencut@example.org").requests.get(kind=K.CHANGE_TYPE)
-    assert overdue.supplement_fee.due_on < today
-    assert overdue.supplement_fee.charge.status == Charge.Status.PENDING
-
-    assert member("baixa.pendent@example.org").requests.get(kind=K.LEAVE).status == R.PENDING
-    scheduled = member("baixa.programada@example.org")
-    leave = scheduled.requests.get(kind=K.LEAVE)
-    assert scheduled.status == S.ACTIVE and leave.status == R.APPROVED
-    assert leave.effective_on > today and leave.applied_at is None
-    left = member("de.baixa@example.org")
-    assert left.status == S.LEFT and left.left_on == today
-    assert left.fees.get(period=today.year + 1).charge.status == Charge.Status.CANCELLED
-
-    young = Member.objects.get(person__first_name="Mia")
-    young_join = MemberRequest.objects.get(person=young.person, kind=K.JOIN)
-    assert young.status == S.ACTIVE and young_join.guardian_email and young_join.guardian_phone
-    teen = Member.objects.get(person__first_name="Pol")
-    assert teen.person.contact_email == "" and teen.status == S.ACTIVE
-    pending_joins = MemberRequest.objects.filter(kind=K.JOIN, status=R.PENDING)
-    assert sorted(bool(j.guardian_email) for j in pending_joins) == [False, True]
-
-
-@DEV
 @pytest.mark.parametrize(
     "start",
     [
@@ -223,47 +129,6 @@ def test_seed_builds_the_remittances_when_midnight_passes(cluber_path, start):
 
 
 @DEV
-def test_t_m01_27_fees_cards_licences_texts_and_consents(cluber_path):
-    output = run(cluber_path=cluber_path)
-    assert {f.charge.status for f in AnnualFee.objects.select_related("charge")} == {
-        Charge.Status.PENDING,
-        Charge.Status.PAID,
-        Charge.Status.RETURNED,
-        Charge.Status.CANCELLED,
-    }
-    assert MemberCard.objects.filter(revoked_at=None).exists()
-    assert MemberCard.objects.exclude(revoked_at=None).exists()
-    tokens = re.findall(r"/carnet/verificar/([^/\s]+)/", output)
-    assert [services.verify_card(t)["valid"] for t in tokens] == [True, False]
-
-    records = LicenceRecord.objects.all()
-    assert records.filter(expires_on__isnull=False, expiry_declared=False).exists()
-    assert records.filter(expires_on=None).exists()
-    declared = records.get(expiry_declared=True)
-    assert services.licence_record(declared.member.person).expires_on is None
-
-    for kind, content in OPTIONAL_TEXT_CONTENT.items():
-        assert LegalText.objects.get(kind=kind, version=1).content == content
-    # T-M01-16b: la versió de la junta (decisió 115) és la vigent, sense marques pendents.
-    for kind, content in consents.board_texts().items():
-        current = consents.current_text(kind)
-        assert current.content == consents.normalise(content)
-        assert current.note == consents.BOARD_NOTE
-    assert "A validar" not in consents.current_text("images").content
-    assert "xarxes socials" in consents.current_text("images").content
-    # T-M02-34 (P-458): a local, la proposta de «Soc major d'edat» publicada perquè el formulari
-    # de convidats del 02 funcioni; a producció no hi ha cap versió fins que la junta la validi.
-    assert LegalText.objects.get(kind=guests.ADULT).content == guests.ADULT_PROPOSAL
-    given = Consent.objects.filter(legal_text__kind__in=["newsletter", "images"])
-    assert given.filter(person__member__isnull=False).exists()
-    assert given.filter(given_by=Consent.GivenBy.GUARDIAN).exists()  # imatges d'un menor de 14
-
-    personal = Account.objects.filter(kind=Account.Kind.PERSONAL)
-    assert personal.count() >= 5
-    assert all(a.status == Account.Status.ACTIVE and a.check_password(PASSWORD) for a in personal)
-
-
-@DEV
 def test_t_m01_27_cluber_file_is_read_by_the_preview(cluber_path):
     """Sense el lot confirmat, la previsualització llegeix el fitxer sense errors de format."""
     output = run("--without-cluber-batch", cluber_path=cluber_path)
@@ -277,83 +142,211 @@ def test_t_m01_27_cluber_file_is_read_by_the_preview(cluber_path):
     assert result.counts["new"] == 40  # cap número ni document d'un soci creat
 
 
-@DEV
-def test_t_m01_27_with_the_batch_the_preview_says_it_is_already_imported(cluber_path):
-    run(cluber_path=cluber_path)
-    assert cluber.preview(cluber_path.read_bytes()).rejected == "cluber_already_imported"
+class TestLoadedDemo:
+    """El que deixa l'ordre sense opcions, carregat un sol cop per a totes."""
 
+    @pytest.fixture(scope="class")
+    @classmethod
+    def demo(cls, django_db_setup, django_db_blocker, tmp_path_factory):
+        with loaded_demo(django_db_blocker, tmp_path_factory.mktemp("demo")) as demo:
+            yield demo
 
-@DEV
-def test_covers_the_charge_and_consent_states_shown_in_captures(cluber_path):
-    run(cluber_path=cluber_path)
-    assert set(Charge.objects.values_list("status", flat=True)) == {
-        Charge.Status.PENDING,
-        Charge.Status.PAID,
-        Charge.Status.RETURNED,
-        Charge.Status.CANCELLED,
-    }
-    assert set(Consent.objects.values_list("action", flat=True)) == {
-        Consent.Action.GRANTED,
-        Consent.Action.WITHDRAWN,
-    }
-    assert {Consent.Channel.WEB, Consent.Channel.IN_PERSON} <= set(
-        Consent.objects.values_list("channel", flat=True)
-    )
+    @pytest.fixture(autouse=True)
+    def dev(self, demo):
+        with DEV:
+            yield
 
+    def test_t_m01_27_second_run_is_refused_and_duplicates_nothing(self, demo):
+        counts = (Person.objects.count(), Account.objects.count(), Member.objects.count())
+        with pytest.raises(CommandError):
+            run(cluber_path=demo.cluber_path)
+        assert (Person.objects.count(), Account.objects.count(), Member.objects.count()) == counts
 
-@DEV
-def test_t_m02_25_the_seed_loads_the_activities_with_the_courses_manager(cluber_path):
-    """«Es carreguen amb una ordre»: la mateixa de la resta de dades inventades, amb un compte de
-    prova del responsable de cursos i sortides."""
-    from apps.activities.models import Activity, Enrolment
+    def test_t_m01_27_only_invented_data(self, demo):
+        for person in Person.objects.all():
+            assert person.contact_email == "" or person.contact_email.endswith("@example.org")
+            assert person.id_document_number == "" or person.id_document_number.startswith("PROVA")
+            assert person.phone == "" or person.phone.startswith("+34600000")
+            assert person.address == ""
+        for request in MemberRequest.objects.exclude(guardian_email=""):
+            assert request.guardian_email.endswith("@example.org")
+            assert request.guardian_id_document_number.startswith("PROVAT")
+        # Cap IBAN al fitxer de Cluber: la columna hi és, però buida.
+        assert "IBAN" not in demo.cluber_path.read_bytes().decode("cp1252").split("\r\n", 1)[1]
 
-    output = run(cluber_path=cluber_path)
-    manager = Account.objects.get(login="cursos-demo")
-    assert manager.role_assignments.filter(role__code="courses_manager").exists()
-    # Les set activitats del 02 (T-M02-25; la conferència i la reunió, de l'ENC-142); l'ampliació
-    # (MILLORES C4) no porta «de prova» al títol.
-    assert (
-        Activity.objects.filter(responsible=manager.person, title__contains="de prova").count() == 7
-    )
-    assert Enrolment.objects.filter(activity__title__contains="de prova").count() == 4
-    assert "Mòdul 02: 3 fitxes del catàleg, 7 activitats i 4 inscripcions." in output
+    def test_t_m01_27_role_accounts_are_operational_with_the_test_totp(self, demo):
+        """Cada compte d'administració de prova valida un codi del secret de prova (074, punt 21),
+        només amb DEBUG (`DEV`; sense, el rebutja: 075, CA-M01-86 a `test_retocs_075.py`)."""
+        output = demo.output
+        for login, _name, role in ROLE_ACCOUNTS:
+            account = Account.objects.get(login=login)
+            assert account.kind == Account.Kind.ADMIN and account.status == Account.Status.ACTIVE
+            assert account.check_password(PASSWORD)
+            assert account.role_assignments.filter(role__code=role, removed_at=None).exists()
+            assert totp.verify_code(account.totp_device, pyotp.TOTP(DEMO_TOTP_SECRET).now())
+            assert login in output
+        admin = Account.objects.get(login=ADMIN_LOGIN)
+        assert list(operational_admins()) == [admin]
+        entry = AuditEntry.objects.get(action=audit.Action.ROLE_ASSIGNED, target_id=str(admin.pk))
+        assert (entry.actor_kind, entry.actor_origin) == ("system", "seed_demo_data")
+        # Com entrar-hi: la contrasenya de proves i el secret, cap QR.
+        assert PASSWORD in output and DEMO_TOTP_SECRET in output and "<svg" not in output
 
+    def test_t_m01_27_members_of_every_review_case(self, demo):
+        today = demo.today
+        S, K, R = Member.Status, MemberRequest.Kind, MemberRequest.Status
 
-@DEV
-def test_t_m02_30_the_demo_instructor_is_a_member_with_a_technical_licence(cluber_path):
-    """RN-M02-26: l'instructor de prova pot fer classe en mode «bloqueig», i les sessions de prova
-    el tenen com a instructor."""
-    from apps.activities import sessions
-    from apps.activities.models import Session
+        def member(email):
+            return Member.objects.get(person__contact_email=email)
 
-    run(cluber_path=cluber_path)
-    teacher = Account.objects.get(login="instructor-demo").person
-    assert services.is_member(teacher)
-    assert sessions.instructor_problems(teacher, timezone.localdate()) == []
-    assert Session.objects.filter(instructors=teacher).exists()
+        assert member("simpatitzant.pagat@example.org").type.code == "supporter"
+        for email in ("simpatitzant.pagat@example.org", "ple.dret.pagat@example.org"):
+            assert member(email).status == S.ACTIVE
+            assert member(email).fees.get().charge.status == Charge.Status.PAID
+        exempt = member("exempt.edat@example.org")
+        assert exempt.status == S.ACTIVE and not exempt.fees.exists()
+        imported = Member.objects.filter(person__origin=Person.Origin.CLUBER_IMPORT)
+        assert imported.count() == 2 and all(m.status == S.ACTIVE for m in imported)
+        cluber_batches = ImportBatch.objects.filter(kind=ImportBatch.Kind.CLUBER)
+        assert cluber_batches.filter(status=ImportBatch.Status.CONFIRMED).count() == 1
+        unpaid = member("impagat@example.org")
+        assert unpaid.status == S.UNPAID
+        assert unpaid.fees.get().charge.status == Charge.Status.RETURNED
 
+        change = member("canvi.pendent@example.org").requests.get(kind=K.CHANGE_TYPE)
+        assert change.status == R.PENDING and change.supplement_fee is None
+        pending = member("suplement.pendent@example.org").requests.get(kind=K.CHANGE_TYPE)
+        assert pending.status == R.APPROVED and pending.effective_on is None
+        assert pending.supplement_fee.charge.status == Charge.Status.PENDING
+        assert pending.supplement_fee.due_on > today
+        overdue = member("suplement.vencut@example.org").requests.get(kind=K.CHANGE_TYPE)
+        assert overdue.supplement_fee.due_on < today
+        assert overdue.supplement_fee.charge.status == Charge.Status.PENDING
 
-@DEV
-def test_dx262_review_members_stay_in_the_state_of_their_label(cluber_path):
-    """F18 (auditoria de 12/2026): la quota de l'any vinent, els mandats, les remeses, els retorns,
-    el mandat revocat i el caducat de la tresoreria i dels pagaments van a socis inventats propis.
-    Cap soci de la revisió no en porta cap, i els escenaris hi continuen tots."""
-    today = timezone.localdate()
-    run(cluber_path=cluber_path)
-    review = Member.objects.filter(
-        person__contact_email__in=[
-            "ple.dret.pagat@example.org",
-            "canvi.pendent@example.org",
-            "suplement.pendent@example.org",
-            "baixa.pendent@example.org",
-        ]
-    )
-    assert review.count() == 4
-    assert not SepaMandate.objects.filter(member__in=review).exists()
-    assert not AnnualFee.objects.filter(member__in=review, period=today.year + 1).exists()
+        assert member("baixa.pendent@example.org").requests.get(kind=K.LEAVE).status == R.PENDING
+        scheduled = member("baixa.programada@example.org")
+        leave = scheduled.requests.get(kind=K.LEAVE)
+        assert scheduled.status == S.ACTIVE and leave.status == R.APPROVED
+        assert leave.effective_on > today and leave.applied_at is None
+        left = member("de.baixa@example.org")
+        assert left.status == S.LEFT and left.left_on == today
+        assert left.fees.get(period=today.year + 1).charge.status == Charge.Status.CANCELLED
 
-    assert set(SepaMandate.objects.values_list("status", flat=True)) == set(
-        SepaMandate.Status.values
-    )
-    assert SepaMandate.objects.count() == 5
-    assert DirectDebitItem.objects.count() == 3  # dos a la remesa liquidada, un a l'esborrany
+        young = Member.objects.get(person__first_name="Mia")
+        young_join = MemberRequest.objects.get(person=young.person, kind=K.JOIN)
+        assert young.status == S.ACTIVE and young_join.guardian_email and young_join.guardian_phone
+        teen = Member.objects.get(person__first_name="Pol")
+        assert teen.person.contact_email == "" and teen.status == S.ACTIVE
+        pending_joins = MemberRequest.objects.filter(kind=K.JOIN, status=R.PENDING)
+        assert sorted(bool(j.guardian_email) for j in pending_joins) == [False, True]
+
+    def test_t_m01_27_fees_cards_licences_texts_and_consents(self, demo):
+        output = demo.output
+        assert {f.charge.status for f in AnnualFee.objects.select_related("charge")} == {
+            Charge.Status.PENDING,
+            Charge.Status.PAID,
+            Charge.Status.RETURNED,
+            Charge.Status.CANCELLED,
+        }
+        assert MemberCard.objects.filter(revoked_at=None).exists()
+        assert MemberCard.objects.exclude(revoked_at=None).exists()
+        tokens = re.findall(r"/carnet/verificar/([^/\s]+)/", output)
+        assert [services.verify_card(t)["valid"] for t in tokens] == [True, False]
+
+        records = LicenceRecord.objects.all()
+        assert records.filter(expires_on__isnull=False, expiry_declared=False).exists()
+        assert records.filter(expires_on=None).exists()
+        declared = records.get(expiry_declared=True)
+        assert services.licence_record(declared.member.person).expires_on is None
+
+        for kind, content in OPTIONAL_TEXT_CONTENT.items():
+            assert LegalText.objects.get(kind=kind, version=1).content == content
+        # T-M01-16b: la versió de la junta (decisió 115) és la vigent, sense marques pendents.
+        for kind, content in consents.board_texts().items():
+            current = consents.current_text(kind)
+            assert current.content == consents.normalise(content)
+            assert current.note == consents.BOARD_NOTE
+        assert "A validar" not in consents.current_text("images").content
+        assert "xarxes socials" in consents.current_text("images").content
+        # T-M02-34 (P-458): a local, la proposta de «Soc major d'edat» publicada perquè el formulari
+        # de convidats del 02 funcioni; a producció no hi ha cap versió fins que la junta la validi.
+        assert LegalText.objects.get(kind=guests.ADULT).content == guests.ADULT_PROPOSAL
+        given = Consent.objects.filter(legal_text__kind__in=["newsletter", "images"])
+        assert given.filter(person__member__isnull=False).exists()
+        assert given.filter(given_by=Consent.GivenBy.GUARDIAN).exists()  # imatges d'un menor de 14
+
+        personal = Account.objects.filter(kind=Account.Kind.PERSONAL)
+        assert personal.count() >= 5
+        assert all(
+            a.status == Account.Status.ACTIVE and a.check_password(PASSWORD) for a in personal
+        )
+
+    def test_t_m01_27_with_the_batch_the_preview_says_it_is_already_imported(self, demo):
+        assert cluber.preview(demo.cluber_path.read_bytes()).rejected == "cluber_already_imported"
+
+    def test_covers_the_charge_and_consent_states_shown_in_captures(self, demo):
+        assert set(Charge.objects.values_list("status", flat=True)) == {
+            Charge.Status.PENDING,
+            Charge.Status.PAID,
+            Charge.Status.RETURNED,
+            Charge.Status.CANCELLED,
+        }
+        assert set(Consent.objects.values_list("action", flat=True)) == {
+            Consent.Action.GRANTED,
+            Consent.Action.WITHDRAWN,
+        }
+        assert {Consent.Channel.WEB, Consent.Channel.IN_PERSON} <= set(
+            Consent.objects.values_list("channel", flat=True)
+        )
+
+    def test_t_m02_25_the_seed_loads_the_activities_with_the_courses_manager(self, demo):
+        """«Es carreguen amb una ordre»: la mateixa de la resta de dades inventades, amb un compte
+        de prova del responsable de cursos i sortides."""
+        from apps.activities.models import Activity, Enrolment
+
+        output = demo.output
+        manager = Account.objects.get(login="cursos-demo")
+        assert manager.role_assignments.filter(role__code="courses_manager").exists()
+        # Les set activitats del 02 (T-M02-25; la conferència i la reunió, de l'ENC-142);
+        # l'ampliació (MILLORES C4) no porta «de prova» al títol.
+        assert (
+            Activity.objects.filter(responsible=manager.person, title__contains="de prova").count()
+            == 7
+        )
+        assert Enrolment.objects.filter(activity__title__contains="de prova").count() == 4
+        assert "Mòdul 02: 3 fitxes del catàleg, 7 activitats i 4 inscripcions." in output
+
+    def test_t_m02_30_the_demo_instructor_is_a_member_with_a_technical_licence(self, demo):
+        """RN-M02-26: l'instructor de prova pot fer classe en mode «bloqueig», i les sessions de
+        prova el tenen com a instructor."""
+        from apps.activities import sessions
+        from apps.activities.models import Session
+
+        teacher = Account.objects.get(login="instructor-demo").person
+        assert services.is_member(teacher)
+        assert sessions.instructor_problems(teacher, timezone.localdate()) == []
+        assert Session.objects.filter(instructors=teacher).exists()
+
+    def test_dx262_review_members_stay_in_the_state_of_their_label(self, demo):
+        """F18 (auditoria de 12/2026): la quota de l'any vinent, els mandats, les remeses, els
+        retorns, el mandat revocat i el caducat de la tresoreria i dels pagaments van a socis
+        inventats propis. Cap soci de la revisió no en porta cap, i els escenaris hi continuen
+        tots."""
+        today = demo.today
+        review = Member.objects.filter(
+            person__contact_email__in=[
+                "ple.dret.pagat@example.org",
+                "canvi.pendent@example.org",
+                "suplement.pendent@example.org",
+                "baixa.pendent@example.org",
+            ]
+        )
+        assert review.count() == 4
+        assert not SepaMandate.objects.filter(member__in=review).exists()
+        assert not AnnualFee.objects.filter(member__in=review, period=today.year + 1).exists()
+
+        assert set(SepaMandate.objects.values_list("status", flat=True)) == set(
+            SepaMandate.Status.values
+        )
+        assert SepaMandate.objects.count() == 5
+        assert DirectDebitItem.objects.count() == 3  # dos a la remesa liquidada, un a l'esborrany

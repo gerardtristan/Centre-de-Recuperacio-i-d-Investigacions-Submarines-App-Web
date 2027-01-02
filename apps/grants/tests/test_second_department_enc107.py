@@ -2,6 +2,7 @@
 decisió 132; RN-M09A-10; L-M09-05). Un departament hi entra mentre té un ingrés no anul·lat
 d'aquell ajut. Només dades inventades."""
 
+import re
 from datetime import date
 
 import pytest
@@ -109,7 +110,9 @@ def test_the_screen_offers_it_and_the_server_checks_it(granted, treasurer, divin
     client = login_as(treasurer, AREA_ADMIN)
     url = reverse("administration:grant_application", args=[granted.pk])
     html = main_of(client.get(url).content.decode())
-    assert f'value="{item.pk}"' in html and f'value="{third.pk}"' not in html
+    # Només el camp de la despesa: el número d'un departament pot ser el mateix.
+    offered = re.search(r'<select name="expense".*?</select>', html, re.DOTALL)[0]
+    assert f'value="{item.pk}"' in offered and f'value="{third.pk}"' not in offered
     for expense_id in (third.pk, item.pk):
         client.post(url, {"action": "link", "expense": expense_id, "amount_cents": "60"})
     assert [link.expense for link in granted.expense_links.all()] == [item]

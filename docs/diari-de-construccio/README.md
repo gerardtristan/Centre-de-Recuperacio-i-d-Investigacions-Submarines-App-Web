@@ -1309,3 +1309,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [ENC-183](ENC-183.md) | Cada activitat es tanca per separat: l'error d'una no atura les altres (MAN-92) | 02/01/2027 17:00 | 7c17f2b48 | 321 unitàries, en local | [A comprovar] |
 | [ENC-185](ENC-185.md) | Els textos sobre un fons marí o d'accent de la web es llegeixen als dos temes (MAN-93) | 02/01/2027 17:37 | 03a3c226b | 11 de navegador i les de plantilles, en local | [A comprovar] |
 | [P-1043 (b)](P-1043b.md) | Pillow 13.1.0, i fora l'excepció de l'auditoria de dependències | 02/01/2027 17:56 | 54bfd4ea4 | les d'imatges, en local | [A comprovar] |
+| [CI per temps](ci-parts-2027-01-02.md) | Les proves, repartides pel que tarden, i la demostració carregada menys vegades | 02/01/2027 20:11 | 65605e7a2 | 22.386 | verd ([53342422342](https://github.com/gerardtristan/Centre-de-Recuperacio-i-d-Investigacions-Submarines-App-Web/actions/runs/53342422342)) |

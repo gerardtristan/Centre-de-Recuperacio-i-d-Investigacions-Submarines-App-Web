@@ -3,12 +3,13 @@ procés a `tools/verifica.py`."""
 
 import importlib.util
 import os
+import re
 from pathlib import Path
 
 import pytest
 from django.conf import settings
 
-from conftest import in_part
+from conftest import WEIGHTS, in_part, may_be_in_part
 
 ROOT = Path(settings.BASE_DIR)
 _spec = importlib.util.spec_from_file_location("verifica_127", ROOT / "tools" / "verifica.py")
@@ -16,18 +17,53 @@ verifica = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(verifica)
 
 
-@pytest.mark.parametrize("total", [1, 2, 3, 5])
+@pytest.mark.parametrize("total", [1, 2, 3, 4, 5, 9])
 def test_each_test_is_in_exactly_one_part(total):
     names = [f"apps/core/tests/test_{i}.py::test_{i}[{i}-à]" for i in range(200)]
+    names += [f"apps/core/tests/e2e/test_{i}.py::test_{i}[chromium]" for i in range(200)]
+    names += [f"{file}::TestA::test_{i}" for file in WEIGHTS["fitxers"] for i in range(3)]
     for name in names:
-        assert [in_part(name, f"{n}/{total}") for n in range(1, total + 1)].count(True) == 1
+        parts = [f"{n}/{total}" for n in range(1, total + 1)]
+        (mine,) = [part for part in parts if in_part(name, part)]
+        assert may_be_in_part(name.partition("::")[0], mine)  # el fitxer es llegeix
 
 
 @pytest.mark.parametrize("total", [2, 4, 5])
-def test_a_file_that_loads_the_demo_year_goes_whole_to_one_part(total):
-    names = [f"apps/core/tests/test_demo_year_0.py::test_{i}[{i}-à]" for i in range(50)]
-    parts = [[in_part(name, f"{n}/{total}") for n in range(1, total + 1)] for name in names]
-    assert parts[0].count(True) == 1 and all(part == parts[0] for part in parts)
+def test_a_slow_file_goes_whole_to_one_part(total):
+    for file in WEIGHTS["fitxers"]:
+        names = [f"{file}::test_{i}[{i}-à]" for i in range(50)]
+        parts = [[in_part(name, f"{n}/{total}") for n in range(1, total + 1)] for name in names]
+        assert parts[0].count(True) == 1 and all(part == parts[0] for part in parts)
+
+
+def _seconds(names, part):
+    """Els segons d'una part, si cada prova que no és a la llista pesa igual."""
+    slow = sum(s for file, s in WEIGHTS["fitxers"].items() if in_part(f"{file}::test", part))
+    return slow + WEIGHTS["resta"] * sum(in_part(n, part) for n in names) / len(names)
+
+
+def test_the_parts_of_the_ci_are_even_and_the_demo_year_shares_its_part_with_nothing():
+    names = [f"apps/core/tests/test_{i}.py::test_{i}" for i in range(20_000)]
+    year = "apps/core/tests/test_demo_year_full.py"
+    workflow = (ROOT / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+    numbers = re.search(r"  proves-parts:.*?part: \[(.*?)\]", workflow, re.DOTALL)[1].split(", ")
+    parts = [f"{n}/{len(numbers)}" for n in numbers]
+    (alone,) = [part for part in parts if in_part(f"{year}::test", part)]
+    assert _seconds(names, alone) == WEIGHTS["fitxers"][year]
+    assert not may_be_in_part("apps/core/tests/test_0.py", alone)
+    others = [_seconds(names, part) for part in parts if part != alone]
+    assert max(others) < 1.1 * min(others)
+
+
+def test_the_browser_tests_reach_every_part():
+    """Van a part: el pes de l'any de dades, que no passen, no els buida cap part."""
+    names = [f"apps/core/tests/e2e/test_{i}.py::test_{i}[chromium]" for i in range(600)]
+    assert all(sum(in_part(name, f"{n}/3") for name in names) > 150 for n in (1, 2, 3))
+
+
+def test_every_slow_file_exists():
+    """Un fitxer canviat de nom es queda sense pes i la seva part s'allarga sense avisar."""
+    assert [file for file in WEIGHTS["fitxers"] if not (ROOT / file).is_file()] == []
 
 
 @pytest.fixture
