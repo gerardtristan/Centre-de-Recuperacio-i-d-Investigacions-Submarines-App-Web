@@ -1,5 +1,5 @@
-"""Motor del conjunt «any» de `seed_demo_data` (docs/guies/dades-demo-any.md): un any de vida
-inventat del club. Mai en producció (`seed_demo_data.check_can_run`).
+"""Motor del conjunt «any» de `seed_demo_data` (docs/guies/dades-demo-any.md i les seves parts):
+la vida inventada del club des de l'1/09/2024. Mai en producció (`seed_demo_data.check_can_run`).
 
 - **El document és la font.** Les taules es llegeixen de la guia (`table`), no es tornen a
   escriure al codi: una dada es canvia en un sol lloc.
@@ -14,6 +14,7 @@ import datetime
 import heapq
 import itertools
 import re
+import time
 from collections import deque
 from contextlib import contextmanager
 from functools import cache, partial
@@ -25,14 +26,17 @@ from django.contrib.auth.hashers import make_password
 from django.db import transaction
 from django.db.models import F
 from django.utils import timezone
+from django.utils.dateformat import format as date_format
 from procrastinate.tasks import Task
 
 from .models import Notice, OutgoingEmail
 from .tasks import send_email
 
-DOCUMENT = settings.BASE_DIR / "docs" / "guies" / "dades-demo-any.md"
-START = datetime.date(2025, 9, 1)
+# La guia i les seves parts («dades-demo-any-persones.md»…): un apartat és a un sol fitxer.
+DOCUMENTS = sorted((settings.BASE_DIR / "docs" / "guies").glob("dades-demo-any*.md"))
+START = datetime.date(2024, 9, 1)
 DEFAULT_TIME = "18:00"
+SILENCE = 60  # segons de debò, com a molt, sense escriure cap línia d'avanç entre dos fets
 NOTICES_READ_AFTER = datetime.timedelta(days=30)
 WEEKDAYS = ["dl", "dt", "dc", "dj", "dv", "ds", "dg"]
 # El context que la cua dona a una tasca amb `pass_context`: aquí, sempre el primer intent.
@@ -46,12 +50,15 @@ FIRST_TRY = SimpleNamespace(job=SimpleNamespace(attempts=0))
 def _sections() -> dict[str, list[str]]:
     """Les línies de cada apartat, pel seu codi: «4», «5.2», «C01»."""
     sections: dict[str, list[str]] = {}
-    lines: list[str] = []
-    for line in DOCUMENT.read_text(encoding="utf-8").splitlines():
-        if heading := re.match(r"#{2,3} (\d+(?:\.\d+)?|[A-Z]\d+)\b", line):
-            lines = sections.setdefault(heading[1], [])
-        else:
-            lines.append(line)
+    for document in DOCUMENTS:
+        lines: list[str] = []
+        for line in document.read_text(encoding="utf-8").splitlines():
+            if heading := re.match(r"#{2,3} (\d+(?:\.\d+)?|[A-Z]\d+)\b", line):
+                if heading[1] in sections:
+                    raise ValueError(f"L'apartat {heading[1]} hi és dues vegades: {document.name}.")
+                lines = sections[heading[1]] = []
+            else:
+                lines.append(line)
     return sections
 
 
@@ -123,7 +130,10 @@ class Year:
         now = timezone.now()
         self.today = today or timezone.localdate(now)
         # Cap fet no passa després de la càrrega: el que cau avui més tard és ara mateix.
-        self.end = min(now, self._moment(self.today, "23:00"))
+        # Si es prova un dia que encara ha de venir, els fets conserven la seva hora.
+        self.end = self._moment(self.today, "23:00")
+        if self.today == timezone.localdate(now):
+            self.end = min(now, self.end)
         # Un sol càlcul per a tots els comptes: és el que més triga d'un compte.
         self.password_hash = make_password(password)
         self.totp_secret = totp_secret
@@ -181,9 +191,13 @@ class Year:
             day += datetime.timedelta(days=7)
         self.at(self.today, "23:00", task, 0)
 
-    def run(self) -> int:
-        """Executa tots els fets per ordre, dins d'una sola transacció. Torna quants n'hi ha."""
+    def run(self, progress=None) -> int:
+        """Executa tots els fets per ordre, dins d'una sola transacció: si es talla, no en queda
+        cap fila. Torna quants n'hi ha. `progress` rep una línia d'avanç en començar cada mes
+        simulat i, si un mes és llarg, una cada minut (`SILENCE`)."""
         done = 0
+        started = said = time.monotonic()
+        month = None
         first = self._moment(START, "00:00")
         with (
             simulated_clock(first) as clock,
@@ -194,6 +208,10 @@ class Year:
             with transaction.atomic():
                 while self._facts:
                     moment, _order, fact = heapq.heappop(self._facts)
+                    now, this_month = time.monotonic(), f"{timezone.localtime(moment):%Y-%m}"
+                    if progress and (this_month != month or now - said >= SILENCE):
+                        month, said = this_month, now
+                        progress(self._progress(moment, done, now - started))
                     clock.moment = max(moment, clock.moment)
                     try:
                         fact()
@@ -207,6 +225,14 @@ class Year:
                 ).update(read_at=F("created_at"))
             self._work()  # el que els serveis posen a la cua en confirmar la transacció
         return done
+
+    def _progress(self, moment: datetime.datetime, done: int, seconds: float) -> str:
+        """«Febrer 2025 · 1.870 de 6.300 fets (30 %) · 4 min». El total creix pel camí: un fet en
+        pot afegir d'altres."""
+        total = done + 1 + len(self._facts)  # el fet que comença ja no és a la llista
+        counts = f"{done:,} de {total:,}".replace(",", ".")
+        name = date_format(timezone.localtime(moment), "F Y").capitalize()
+        return f"{name} · {counts} fets ({100 * done // total} %) · {seconds / 60:.0f} min"
 
     def _work(self) -> None:
         while self._jobs:

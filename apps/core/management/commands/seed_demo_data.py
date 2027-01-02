@@ -48,6 +48,7 @@ from apps.activities import demo_year as activities_year
 from apps.activities import demo_year_outings as outings_year
 from apps.activities import guests
 from apps.core import audit, charges, consents, demo_year
+from apps.core import demo_year_admin as admin_year
 from apps.core.crypto import encrypt
 from apps.core.models import Charge, Consent, LegalText, Payment, Person, Role
 from apps.core.roles import assign_role, grant_initial_administrator
@@ -94,7 +95,7 @@ YEAR_PLANS: list = [
     equipment_year.plan, activities_year.plan, outings_year.plan,
     margins_year.plan, expenses_year.plan, grants_year.plan,
     bank_year.plan,
-    website_year.plan,
+    website_year.plan, admin_year.plan,
 ]  # fmt: skip
 CLUBER_FILE = Path(tempfile.gettempdir()) / "cris-cluber-inventat.csv"
 ALLOWED_SETTINGS = {"config.settings.dev", "config.settings.test"}
@@ -102,6 +103,9 @@ STAGING_SETTINGS = "config.settings.staging"
 LOCAL_HOSTS = {"", "localhost", "127.0.0.1", "::1"}  # "" és el sòcol local de PostgreSQL
 DEFAULT_SEED = 1954
 PEOPLE = 12
+# Codi de sortida quan la base ja té dades: l'arrencada del portàtil (deploy/proves/entrypoint.sh)
+# el distingeix d'una càrrega que ha fallat (1, o 137 si el sistema la mata per falta de memòria).
+HAS_DATA = 3
 
 # Cognoms de fauna marina: no es poden confondre amb dades reals.
 FIRST_NAMES = ["Anna", "Pau", "Laia", "Jordi", "Marta", "Oriol", "Núria", "Arnau", "Clara", "Biel"]
@@ -178,7 +182,8 @@ def check_can_run() -> None:
         raise CommandError("Només s'executa amb una base de dades local.")
     if Person.objects.exists() or Account.objects.exists() or LegalText.objects.exists():
         raise CommandError(
-            "La base de dades no és buida. Fes servir una base de dades nova i migrada."
+            "La base de dades no és buida. Fes servir una base de dades nova i migrada.",
+            returncode=HAS_DATA,
         )
 
 
@@ -220,7 +225,9 @@ class Command(BaseCommand):
             year = demo_year.Year(password=demo_password(), totp_secret=totp_secret())
             for plan in YEAR_PLANS:
                 plan(year)
-            self.stdout.write(f"Conjunt «any»: {year.run()} fets, fins al {year.today:%d/%m/%Y}.")
+            self._say("Càrrega de la demostració: mes simulat i fets fets (el total és aproximat).")
+            done = year.run(progress=self._say)
+            self._say(f"Conjunt «any»: {done} fets, fins al {year.today:%d/%m/%Y}.")
             return
         with transaction.atomic():
             counts, review = self._create(seed, with_cluber_batch=not without_cluber_batch)
@@ -292,6 +299,11 @@ class Command(BaseCommand):
                 "  Aquesta base ja té una importació de Cluber confirmada: la previsualització "
                 "el rebutjarà. Per provar-la, carrega una base nova amb --without-cluber-batch."
             )
+
+    def _say(self, line: str) -> None:
+        """Surt al moment, també cap a un registre: arrenca.ps1 hi llegeix l'avanç."""
+        self.stdout.write(line)
+        self.stdout.flush()
 
     def _instructor(self, accounts, admin) -> Account:
         """T-M02-30 (RN-M02-26): l'instructor de prova és soci actiu amb una llicència tècnica

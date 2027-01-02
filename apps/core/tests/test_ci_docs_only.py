@@ -20,6 +20,8 @@ _spec.loader.exec_module(ci)
         (["docs/planning.md"], True),
         (["docs/decisions/124-x.md", "docs/diari-de-construccio/T-1.md"], True),
         (["docs/sub/dir/fitxer.md"], True),
+        (["docs/guies/servidor-de-proves-al-portatil.md"], True),
+        (["docs/x.md", "docs/guies/dades-demo-any-diners.md"], False),  # es carrega: és com codi
         (["docs/decisions/tauler-preguntes.yml"], False),
         (["docs/x.md", "docs/decisions/tauler-preguntes.yml"], False),
         (["docs/x.md", "apps/a.py"], False),

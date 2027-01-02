@@ -30,13 +30,33 @@ Cloudflare és una empresa dels EUA. S'accepta com a excepció només per a prov
    ```powershell
    git clone https://github.com/gerardtristan/Centre-de-Recuperacio-i-d-INvestigacions-Submarines-App-Web.git C:\cris
    ```
-6. **Arrenca'l.** Obre la carpeta `C:\cris\deploy\proves` i fes doble clic a **`arrenca.cmd`**. La primera vegada triga entre 5 i 20 minuts, segons el portàtil. Genera els secrets del portàtil (es desen a `deploy\proves\local\` i mai no van al repositori), et demana una **contrasenya curta** per als comptes de prova (la mateixa per a tothom; es desa a `deploy\proves\local\demo.env` i mai no va al repositori), carrega [un any de dades inventades](dades-demo-any.md) i, al final, mostra:
+6. **Arrenca'l.** Obre la carpeta `C:\cris\deploy\proves` i fes doble clic a **`arrenca.cmd`**. La primera vegada triga fins a una hora en un portàtil de 4 GB: uns minuts per construir l'aplicació i fins a 45 per carregar les dades ([què s'hi veu mentre carrega](#mentre-carrega-les-dades)). Genera els secrets del portàtil (es desen a `deploy\proves\local\` i mai no van al repositori), et demana una **contrasenya curta** per als comptes de prova (la mateixa per a tothom; es desa a `deploy\proves\local\demo.env` i mai no va al repositori), carrega [més de dos anys de dades inventades](dades-demo-any.md) i, al final, mostra:
    - l'**adreça per compartir** i la **contrasenya del davant**;
    - els **comptes de l'administració** (un per a cada rol, dotze en total), amb la contrasenya curta que has triat. Si vas prémer Retorn, és `contrasenya-de-proves-1954`;
    - el **secret del doble factor**, que és el mateix per a tots els comptes. Afegeix-lo a Google Authenticator, Aegis o una app semblant com a «clau de configuració».
 7. **Deixa'l encès.** A *Configuració → Sistema → Energia*, posa «Quan estigui connectat, posa en repòs després de» a **Mai**. Si el tens amb la tapa tancada: *Tauler de control → Opcions d'energia → Tria què fa el tancament de la tapa → No fer res* (amb el portàtil endollat).
 
 La finestra mostra també com entrar a la **bústia de proves** (`/bustia/`). Hi arriben tots els correus de la plataforma, i també un correu titulat «Entorn de proves: com s'hi entra» amb els mateixos accessos.
+
+## Mentre carrega les dades
+
+La càrrega refà, fet a fet, la vida del club des de l'1/09/2024. Només passa quan la base de dades és buida: la primera vegada i amb `-Reinicia`. Les altres arrencades són de pocs minuts.
+
+- **Quant triga:** fins a 45 minuts en un portàtil de 4 GB, una sola vegada.
+- **Què es veu:** una línia en començar cada mes simulat i, si un mes és llarg, una altra cada minut. El total és aproximat, perquè alguns fets en generen d'altres; els minuts són els que fa que carrega:
+  ```
+  Febrer 2025 · 1.870 de 6.300 fets (29 %) · 4 min
+  ```
+- **Què has de fer:** deixar el portàtil **endollat i sense que entri en repòs** (pas 7 de la primera vegada), no tancar la finestra i no obrir altres programes pesants.
+- **Mentre carrega, l'adreça encara no funciona.** L'aplicació només arrenca quan la càrrega ha acabat bé: mai no la veuràs buida ni a mitges.
+- **Si surt «Fa 10 minuts que no avança»,** no és cap error: la finestra continua esperant.
+
+**Si es talla** (s'apaga el portàtil, es queda sense memòria o dona un error), la base queda **buida, mai a mitges**, perquè tot es desa de cop al final. La càrrega no continua pel mig ni torna a començar sola:
+
+- torna a fer doble clic a `arrenca.cmd`, que comença la càrrega de nou; o
+- escriu `.\arrenca.cmd -Reinicia`, que abans ho esborra tot. També ho pots fer mentre encara carrega: l'atura i torna a començar.
+
+Si només has tancat la finestra, la càrrega continua dins de Docker: torna a fer doble clic a `arrenca.cmd` i la segueix des d'on és.
 
 ## Què passes a la junta
 
@@ -45,6 +65,16 @@ La finestra mostra també com entrar a la **bústia de proves** (`/bustia/`). Hi
 - Per entrar com a soci: l'àrea personal (`/entrar/`) amb la mateixa contrasenya de proves i un d'aquests socis inventats: `oriol.planas@example.org` (molt actiu), `mar.vendrell@example.org` (nova del 2026), `toni.garriga@example.org` (impagat) o `lourdes.mestre@example.org` (simpatitzant). Els altres són a [dades-demo-any.md](dades-demo-any.md), apartat 2.2.
 
 Amb el túnel ràpid, l'adreça canvia cada vegada que s'arrenca el servidor: torna-la a passar.
+
+## Passar al conjunt de dades nou
+
+`actualitza.cmd` baixa l'última versió però **conserva les dades que ja hi ha**. Per veure les dades de demostració noves cal esborrar les velles, i es perd tot el que hi hagis provat. Amb Docker Desktop en marxa:
+
+1. Obre PowerShell i entra a la carpeta: `cd C:\cris\deploy\proves`
+2. Baixa l'última versió: `.\actualitza.cmd` (acaba mostrant els accessos, encara amb les dades velles)
+3. Torna a carregar: `.\arrenca.cmd -Reinicia`, escriu `SI` i espera [fins a 45 minuts](#mentre-carrega-les-dades).
+
+La contrasenya dels comptes, la contrasenya del davant i el doble factor continuen sent els mateixos. L'adreça del túnel ràpid canvia.
 
 ## Actualitzar a l'última versió
 
@@ -68,7 +98,7 @@ Doble clic a **`atura.cmd`**. L'adreça pública deixa de funcionar. Les dades e
 | `.\arrenca.cmd` | Arrenca amb el túnel ràpid de Cloudflare (adreça nova a cada arrencada) |
 | `.\arrenca.cmd -Tunel cap` | Sense túnel: només aquest portàtil (`http://localhost:8080`) o Tailscale |
 | `.\arrenca.cmd -Tunel fix` | Amb l'adreça fixa del teu compte de Cloudflare |
-| `.\arrenca.cmd -Reinicia` | Esborra la base de dades de proves i torna a carregar les dades inventades |
+| `.\arrenca.cmd -Reinicia` | Esborra la base de dades de proves i torna a carregar les dades inventades ([fins a 45 minuts](#mentre-carrega-les-dades)) |
 | `.\actualitza.cmd` | Baixa l'última versió i torna a arrencar (accepta `-Tunel` igual) |
 | `.\atura.cmd` | Atura el servidor |
 
@@ -154,8 +184,10 @@ Amb Google encès i el client configurat, el botó «Continua amb Google» surt 
 | «Docker Desktop no està en marxa» | Obre Docker Desktop, espera «Engine running» i torna-ho a provar |
 | «No he rebut l'adreça del túnel» | Comprova la connexió i torna a arrencar. Mentrestant, funciona a `http://localhost:8080` |
 | «L'aplicació no respon» | A PowerShell, dins la carpeta: `docker compose logs web`. Envia'n les últimes línies |
+| «La preparació de la base de dades ha fallat» | El motiu surt a les línies de sobre: copia-les. No han quedat dades a mitges. Torna a fer doble clic a `arrenca.cmd`; si torna a fallar, escriu `.\arrenca.cmd -Reinicia` (esborra el que hi hagis provat). Si diu «codi 137», s'ha acabat la memòria: tanca altres programes i comprova el fitxer `.wslconfig` (pas 2 de la primera vegada) |
+| «No he pogut seguir la càrrega fins al final» | Comprova que Docker Desktop digui «Engine running» i torna a fer doble clic a `arrenca.cmd`: si encara carrega, la segueix; si s'ha tallat, torna a començar |
 | El navegador demana usuari i contrasenya | És la contrasenya del davant: usuari `proves` i la contrasenya que mostra `arrenca.cmd` (també és a `local\secrets.env`, línia `ACCES_CONTRASENYA`) |
-| `arrenca.cmd` diu que falta la clau «FILE_ENCRYPTION_KEYS», o surt en desar una factura, un comprovant o una foto de titulació | El portàtil va generar els secrets abans que existís aquesta clau. Genera'n una a PowerShell, dins la carpeta: `docker compose run --rm web python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`, afegeix a `local\secrets.env` la línia `FILE_ENCRYPTION_KEYS=` amb el valor i torna a arrencar. No la canviïs després: els fitxers ja desats només es llegeixen amb aquesta clau |
+| `arrenca.cmd` diu que falta la clau «FILE_ENCRYPTION_KEYS», o surt en desar una factura, un comprovant o una foto de titulació | El portàtil va generar els secrets abans que existís aquesta clau. Genera'n una a PowerShell, dins la carpeta: `docker run --rm --entrypoint python cris-proves:actual -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`, afegeix a `local\secrets.env` la línia `FILE_ENCRYPTION_KEYS=` amb el valor i torna a arrencar. No la canviïs després: els fitxers ja desats només es llegeixen amb aquesta clau |
 | «Hi ha fitxers del repositori modificats» en actualitzar | A PowerShell, a `C:\cris`: `git checkout -- .` i torna a actualitzar |
 | Google diu «Error 400: redirect_uri_mismatch» | L'adreça de retorn no està donada d'alta al client de Google: copia-la tal qual de la finestra d'`arrenca.cmd`, amb la barra final. Amb el túnel ràpid, canvia a cada arrencada |
 | Google diu «Accés bloquejat» o que l'app no està verificada | Afegeix aquell correu als usuaris de prova del client de Google (pas 1.2 de l'[entrada amb Google](#entrada-amb-google-al-servidor-de-proves)) |

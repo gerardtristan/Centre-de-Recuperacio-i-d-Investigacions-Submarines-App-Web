@@ -4,6 +4,10 @@ portàtil són vàlids i es poden llegir tal qual des de Docker Compose."""
 
 import base64
 import importlib
+import os
+import re
+import shutil
+import subprocess
 
 import pytest
 from cryptography.fernet import Fernet
@@ -12,6 +16,7 @@ from django.test import override_settings
 
 from apps.accounts.totp import DEMO_TOTP_SECRET
 from apps.core import demo_year
+from apps.core.management.commands.seed_demo_data import HAS_DATA
 from deploy.proves import credencials, genera_secrets
 
 
@@ -79,6 +84,48 @@ def test_the_database_writes_no_query_to_its_log():
     for option in ("log_statement=none", "log_min_duration_statement=-1",
                    "log_min_error_statement=panic"):  # fmt: skip
         assert f'"-c", "{option}"' in compose
+
+
+@pytest.mark.skipif(shutil.which("sh") is None, reason="cal un sh")
+@pytest.mark.parametrize(
+    ("seed_code", "exit_code", "last_order", "message"),
+    [
+        (0, 0, "manage.py shell", ""),
+        (HAS_DATA, 0, "manage.py posa_contrasenya_demo", "La base ja té dades"),
+        (1, 1, "manage.py seed_demo_data", "HA FALLAT (codi 1)"),
+        (137, 137, "manage.py seed_demo_data", "s'ha acabat la memòria"),
+    ],
+)
+def test_a_failed_load_is_never_taken_for_a_loaded_database(
+    tmp_path, seed_code, exit_code, last_order, message
+):
+    """Només el codi `HAS_DATA` vol dir que la base ja té dades; qualsevol altre atura l'arrencada
+    i l'aplicació no se serveix buida."""
+    fake = tmp_path / "python"
+    fake.write_bytes(
+        b'#!/bin/sh\necho "$1 $2" >> ordres.txt\n'
+        b'if [ "$2" = seed_demo_data ]; then exit %d; fi\n' % seed_code
+    )
+    fake.chmod(0o755)
+    result = subprocess.run(  # noqa: S603
+        [shutil.which("sh"), str(settings.BASE_DIR / "deploy/proves/entrypoint.sh"), "carrega"],
+        cwd=tmp_path, env={**os.environ, "PATH": f"{tmp_path}{os.pathsep}{os.environ['PATH']}"},
+        capture_output=True, encoding="utf-8", check=False,
+    )  # fmt: skip
+    assert result.returncode == exit_code
+    assert (tmp_path / "ordres.txt").read_text().splitlines()[-1] == last_order
+    assert message in result.stdout
+
+
+def test_nothing_is_served_until_the_load_ends_well():
+    """La càrrega és un contenidor a part que no torna a començar sol; l'aplicació i la cua
+    l'esperen sense cap límit de temps."""
+    path = settings.BASE_DIR / "deploy" / "proves" / "docker-compose.yml"
+    compose = path.read_text(encoding="utf-8")
+    services = dict(re.findall(r"^  (\w+):\n((?:    .*\n|\n)+)", compose, re.M))
+    assert 'restart: "no"' in services["carrega"]
+    waits = "      carrega:\n        condition: service_completed_successfully\n"
+    assert waits in services["web"] and waits in services["worker"]
 
 
 def test_the_laptop_script_shows_every_demo_account_and_saves_the_password_locally():

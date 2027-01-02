@@ -337,6 +337,8 @@ def changes_beside_the_badge(client, url) -> set[str]:
             continue
         if (tag == "form" and "post" not in attributes) or (tag == "button" and not to):
             continue
+        if tag == "a" and to and to[1].startswith("https://"):  # el mapa: surt de l'app
+            continue
         name = resolve((to and to[1]) or url).url_name
         if name not in (ONLY_TO_LOOK_AT if tag == "a" else HARMLESS_FORMS):
             found.add(f"{tag} {name}")

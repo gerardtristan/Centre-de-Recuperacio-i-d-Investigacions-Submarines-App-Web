@@ -1,268 +1,280 @@
-"""Centres, tarifes i material del conjunt «any» (docs/guies/dades-demo-any.md, 3.4, 3.8 i 12)."""
+"""Centres, tarifes, inventari, revisions i llistes del conjunt «any»
+(docs/guies/dades-demo-any-material.md, 3.4, 3.8, 12.1, 12.2 i 12.4). Els lots, els lloguers i el
+que porta cadascú, a `demo_year_use`."""
 
-import datetime
 import re
-from collections import defaultdict
 
-from django.utils import timezone
-
-from apps.activities.demo_year import ABSENT, course_sessions
-from apps.activities.models import Enrolment, Session
 from apps.core import demo_year
 
 from . import (
-    assignments,
+    centre_prices,
     centres,
-    handover,
+    demo_year_use,
+    imports,
     inventory,
+    kinds,
     lists,
-    needs,
-    rentals,
+    places,
     reviews,
     tasks,
-    typical,
     usage_rates,
 )
-from .models import EquipmentAssignment, EquipmentItem, EquipmentReview, EquipmentType
+from .models import EquipmentItem, EquipmentReview, EquipmentType
 
-DAY = datetime.timedelta(days=1)
+KEEPER = "material-demo"
 FULL_SET = "Equip complet"  # el tipus de la línia és el jaquet, com a `demo_data`
-
-# 12.2, en prosa. Les revisions «aptes», pel codi; el que és al taller, amb la nota.
-TANKS = ("AMP-01", "AMP-02", "AMP-03", "AMP-04", "AMQ-01", "AMQ-02")
-REGULATORS = ("REG-01", "REG-02", "REG-03", "REG-04", "REG-05", "REG-06")
-TANKS_ON, REGULATORS_ON, AGAIN_ON = "09/09/2025", "20/11/2025", "18/11/2026"
-KIND = EquipmentReview.Kind
-# 12.3: el material típic de piscina; el de mar hi afegeix els escarpins.
-POOL_SET = "Aletes Màscara Tub Neoprè Ploms Jaquet Regulador Ampolla".split()
-SEA_ENTRIES = ("B1E", "B2E", "B3E", "RECICL", "NOCT")
-SEA_OUTINGS = ("Immersió", "Sèniors", "Medi ambient")
-RENTED = ("S12", "S21")
-RENTAL_CENTRE = "Centre de busseig de Palamós (prova)"
+NOTE = "Tarifa de prova."
+FROM_FILE = "Fitxer del "
 
 
 def plan(year):
-    year.at(demo_year.START, "09:00", create_centres, year)
-    year.at(demo_year.START, "09:05", create_usage_rates, year)
-    year.at(demo_year.START, "09:10", create_inventory, year)
-    year.at(demo_year.START, "09:15", create_typical, year)
-    plan_reviews(year)
-    outings = {row["Codi"]: row for row in demo_year.table("10.1")}
-    plan_lots(year, outings)
-    plan_rentals(year, outings)
-    for code, row in outings.items():
-        if row["Nivell"] and row["Estat"] != "Cancel·lada":
-            year.at(year.day(row["Dia"]) - 2 * DAY, "20:30", bring_own, year, code)
+    plan_centres(year)
+    for row in demo_year.table("3.8"):
+        year.at(row["Introduït"], "09:20", set_usage_rate, year, row)
+    plan_inventory(year)
+    year.at(demo_year.START, "09:25", create_lists, year)
+    for row in demo_year.table("12.4"):
+        if row["Arxivada"]:
+            year.at(row["Arxivada"], "17:00", archive_list, year, row["Llista"])
+    for row in demo_year.table("12.2"):
+        plan_review(year, row)
+    demo_year_use.plan(year)
     # L'avís diari: un de sol, avui, perquè el responsable el trobi sense llegir (14.4).
     year.at("D", "07:00", tasks.review_notices, 0)
 
 
-def create_centres(year):
-    """Cada fila és una línia de tarifa; la d'un concepte que el centre ja té, la versió nova."""
-    by = year.get("admin", "material-demo")
-    types = {kind.name: kind for kind in EquipmentType.objects.all()}
-    found, current = {}, {}
-    for row in demo_year.table("3.4"):
-        name, label = row["Centre"], row["Concepte"]
-        if name not in found:
-            found[name] = year.put("centre", name, centres.create_centre(by=by, name=name))
-        starts = year.day(row["Vigent des de"])
-        current[name, label] = centres.add_rate(
-            found[name],
-            label=label,
-            equipment_type=types["Jaquet"] if label == FULL_SET else types.get(label),
-            cost_cents=demo_year.cents(row["Cost"]),
-            member_price_cents=demo_year.cents(row["Preu soci"]),
-            non_member_price_cents=demo_year.cents(row["Preu no soci"]),
-            valid_from=starts,
-            note="Tarifa de prova.",
-            by=by,
-            replaces=current.get((name, label)),
-            today=starts,  # la primera és d'abans de l'any de demostració
-        )
+def keeper(year):
+    return year.get("admin", KEEPER)
 
 
-def create_usage_rates(year):
-    """El cost d'ús i el preu per al participant de cada tipus (3.8), sense encendre els càrrecs."""
-    types = {kind.name: kind for kind in EquipmentType.objects.all()}
+def type_named(name) -> EquipmentType:
+    return EquipmentType.objects.get(name="Jaquet" if name == FULL_SET else name)
+
+
+def _cents(written):
+    return demo_year.cents(written) if written else None
+
+
+# --- Centres (3.4) -----------------------------------------------------------------------------
+
+
+def plan_centres(year):
+    rates, details, prices, usual = demo_year.tables("3.4")
+    for row in details:
+        year.at(demo_year.START, "09:00", create_centre, year, row)
+        if row["Desactivat"]:
+            year.at(row["Desactivat"], "17:00", close_centre, year, row["Centre"])
+    for row in rates:
+        year.at(row["Introduïda"], "09:05", add_rate, year, row)
+        if row["Retirada"]:
+            year.at(row["Retirada"], "17:00", retire_rate, year, row)
+    for row in prices:
+        year.at(row["Introduït"], "09:07", set_centre_price, year, row)
+    year.at(demo_year.START, "09:30", choose_usual_centres, year, usual)
+
+
+def create_centre(year, row):
+    centre = centres.create_centre(
+        by=keeper(year), name=row["Centre"], address=row["Adreça"], contact_email=row["Correu"],
+        contact_phone=row["Telèfon"].replace(" ", ""),
+    )  # fmt: skip
+    year.put("centre", row["Centre"], centre)
+
+
+def close_centre(year, name):
+    centres.update_centre(year.get("centre", name), by=keeper(year), active=False)
+
+
+def _current_rate(centre, label):
+    return centre.rates.filter(label=label, superseded_by=None).first()
+
+
+def add_rate(year, row):
+    """La d'un concepte que el centre ja té n'és la versió nova."""
+    centre, label = year.get("centre", row["Centre"]), row["Concepte"]
+    found = EquipmentType.objects.filter(name="Jaquet" if label == FULL_SET else label)
+    centres.add_rate(
+        centre, label=label, equipment_type=found.first(), cost_cents=_cents(row["Cost"]),
+        member_price_cents=_cents(row["Preu soci"]),
+        non_member_price_cents=_cents(row["Preu no soci"]),
+        valid_from=year.day(row["Vigent des de"]), note=NOTE, by=keeper(year),
+        replaces=_current_rate(centre, label),
+    )  # fmt: skip
+
+
+def retire_rate(year, row):
+    day, reason = re.fullmatch(r"(\S+): «(.+)»", row["Retirada"]).groups()
+    rate = _current_rate(year.get("centre", row["Centre"]), row["Concepte"])
+    centres.retire_rate(rate, retired_on=year.day(day), note=reason, by=keeper(year))
+
+
+def set_centre_price(year, row):
+    price = _cents(row["Preu"])
+    centre_prices.set_price(
+        year.get("centre", row["Centre"]), price_member_cents=price, price_non_member_cents=price,
+        valid_from=year.day(row["Vigent des de"]), note=NOTE, by=year.get("admin", "cursos-demo"),
+    )  # fmt: skip
+
+
+def choose_usual_centres(year, rows):
+    by = year.get("admin", "cursos-demo")
+    for row in rows:
+        place, centre = year.get("place", row["Lloc"]), year.get("centre", row["Centre"])
+        places.set_usual_centre(place, centre, by=by)
+
+
+# --- Cost i preu d'ús (3.8) --------------------------------------------------------------------
+
+
+def set_usage_rate(year, row):
+    """Sense encendre els càrrecs."""
+    kind = type_named(row["Tipus"])
     version = {
-        "valid_from": demo_year.START, "note": "Import de prova.",
+        "valid_from": year.day(row["Vigent des de"]), "note": "Import de prova.",
         "by": year.get("admin", "tresorer-demo"),
     }  # fmt: skip
-    for row in demo_year.table("3.8"):
-        kind = types[row["Tipus"]]
-        cost = demo_year.cents(row["Cost"])
-        usage_rates.set_rate(kind, cost_per_day_cents=cost, **version)
-        if row["Preu soci"]:
-            usage_rates.set_price(
-                kind, member_price_cents=demo_year.cents(row["Preu soci"]),
-                non_member_price_cents=demo_year.cents(row["Preu no soci"]), **version,
-            )  # fmt: skip
-
-
-# --- Inventari, material típic i revisions (12.1 i 12.2) ----------------------------------------
-
-
-def _day(written):
-    return datetime.datetime.strptime(written[:10], "%d/%m/%Y").date()
-
-
-def create_inventory(year):
-    """Cada peça amb la data de la primera revisió de l'any; `review` hi posa la de la taula."""
-    by = year.get("admin", "material-demo")
-    types = {kind.name: kind for kind in EquipmentType.objects.all()}
-    first_review = dict.fromkeys(TANKS, TANKS_ON) | dict.fromkeys(REGULATORS, REGULATORS_ON)
-    for row in demo_year.table("12.1"):
-        kind, code, size = types[row["Tipus"]], row["Codi"], row["Talla"]
-        sized = kind.sizing == EquipmentType.Sizing.SIZE
-        item = inventory.create_item(
-            equipment_type=kind, by=by, code=code, size=size if sized else "",
-            litres=int(row["Litres"]) if row["Litres"] else None,
-            purchased_on=_day(row["Compra"]), purchase_cost_cents=demo_year.cents(row["Cost"]),
-            next_review_on=_day(first_review[code]) if code in first_review else None,
-            notes="" if sized or size == "única" else f"{size.capitalize()}.",
+    usage_rates.set_rate(kind, cost_per_day_cents=_cents(row["Cost"]), **version)
+    if row["Preu soci"]:
+        usage_rates.set_price(
+            kind, member_price_cents=_cents(row["Preu soci"]),
+            non_member_price_cents=_cents(row["Preu no soci"]), **version,
         )  # fmt: skip
-        year.put("item", code, item)
-        if retired := re.search("Donada de baixa: «(.+)»", row["Estat"]):
-            inventory.change_status(item, EquipmentItem.Status.RETIRED, by=by, reason=retired[1])
 
 
-def create_typical(year):
-    """Dues llistes, i la de mar parteix de la de piscina. Per defecte, les tenen les fitxes i els
-    tipus."""
-    by = year.get("admin", "material-demo")
-    types = {kind.name: kind for kind in EquipmentType.objects.all()}
-    pool = lists.create_list("Piscina", by=by)
-    for name in POOL_SET:
-        lists.set_line(pool, types[name], 1, by=by)
-    at_sea = lists.create_list("Mar", by=by, based_on=pool)
-    lists.set_line(at_sea, types["Escarpins"], 1, by=by)
-    lists.set_default(pool, by=by, catalogue_entry=year.get("entry", "BATEIG"))
-    sea = [{"catalogue_entry": year.get("entry", code)} for code in SEA_ENTRIES]
-    sea += [{"outing_type": year.get("outing_type", name)} for name in SEA_OUTINGS]
-    for owner in sea:
-        lists.set_default(at_sea, by=by, **owner)
+# --- Inventari (12.1) --------------------------------------------------------------------------
 
 
-def plan_reviews(year):
-    workshop = next(r["Nom"] for r in demo_year.table("13.1") if "reguladors" in r["Nom"])
-    service, visual = (KIND.REGULATOR_SERVICE, workshop), (KIND.VISUAL_INSPECTION, "")
-    again, only_once = REGULATORS[:4], REGULATORS[4:]
-    year.at(TANKS_ON, "17:00", review, year, TANKS, *visual)
-    # Les que l'any següent hi tornen, a un any vista; la resta, amb la data de la taula 12.1.
-    a_year = _day(REGULATORS_ON).replace(year=2026)
-    year.at(REGULATORS_ON, "17:00", review, year, again, *service, cost=4500, following=a_year)
-    year.at(REGULATORS_ON, "17:00", review, year, only_once, *service, cost=4500)
-    year.at(AGAIN_ON, "17:00", review, year, again, *service)
-    leak = "Pèrdua a la segona etapa"
-    year.at(AGAIN_ON, "17:30", send_to_workshop, year, "REG-06", *service, notes=leak)
-    year.at("01/12/2026", "17:00", send_to_workshop, year, "AMP-04", KIND.OTHER, "")
+def plan_inventory(year):
+    pieces, new_types, wrong = demo_year.tables("12.1")
+    for row in new_types:
+        year.at(row["Dia"], "09:10", create_type, year, row)
+    files = {}
+    for row in pieces:
+        if row["Entra"].startswith(FROM_FILE):
+            files.setdefault(row["Entra"], []).append(row)
+        else:
+            year.at(row["Entra"], "09:15", create_item, year, row)
+        if retired := re.match(r"Donada de baixa el (\S+): «(.+)»", row["Estat"]):
+            year.at(retired[1], "18:00", retire, year, row["Codi"], retired[2])
+    for written, rows in files.items():
+        year.at(written, "17:00", load_file, year, [_file_line(row) for row in rows])
+    day, reason = wrong[0]["Dia"], re.search(r"d'una estona: «(.+?)»", demo_year.text("12.1"))[1]
+    year.at(day, "17:00", load_file, year, [list(row.values())[:5] for row in wrong])
+    year.at(day, "17:20", undo_file, year, reason)
 
 
-def review(year, codes, kind, provider, *, cost=None, following=None):
-    """Una revisió apta, prevista i feta el mateix dia."""
-    by, today = year.get("admin", "material-demo"), timezone.localdate()
-    dates = {row["Codi"]: row["Propera revisió"] for row in demo_year.table("12.1")}
-    for code in codes:
-        row = reviews.schedule_review(
-            year.get("item", code), kind=kind, due_on=today, provider=provider, by=by
+def create_type(year, row):
+    sizing = next(s for s in EquipmentType.Sizing if s.label == row["Mida"])
+    kinds.create_type(
+        by=keeper(year), name=row["Tipus"], sizing=sizing,
+        requires_review=row["Demana revisió"] == "Sí",
+    )  # fmt: skip
+
+
+def create_item(year, row):
+    kind, size = type_named(row["Tipus"]), row["Talla"]
+    sized = kind.sizing == EquipmentType.Sizing.SIZE
+    item = inventory.create_item(
+        equipment_type=kind, by=keeper(year), code=row["Codi"], size=size if sized else "",
+        litres=int(row["Litres"]) if row["Litres"] else None,
+        purchased_on=year.day(row["Compra"]), purchase_cost_cents=_cents(row["Cost"]),
+        next_review_on=year.day(row["Primera revisió"]) if row["Primera revisió"] else None,
+        notes="" if sized or size == "única" else f"{size.capitalize()}.",
+    )  # fmt: skip
+    year.put("item", row["Codi"], item)
+
+
+def retire(year, code, reason):
+    retired = EquipmentItem.Status.RETIRED
+    inventory.change_status(year.get("item", code), retired, by=keeper(year), reason=reason)
+
+
+def _file_line(row) -> list[str]:
+    measure = row["Litres"] or ("" if row["Talla"] == "única" else row["Talla"])
+    return [row["Codi"], row["Tipus"], measure, row["Compra"], row["Primera revisió"]]
+
+
+def load_file(year, lines):
+    head = ["Codi", "Tipus", "Talla o litres", "Data de compra", "Propera revisió"]
+    data = "\n".join(";".join(line) for line in [head, *lines]).encode()
+    by = keeper(year)
+    imports.confirm(imports.preview(data, by=by)["token"], by=by)
+    for item in EquipmentItem.objects.filter(code__in=[line[0] for line in lines]):
+        year.put("item", item.code, item)
+
+
+def undo_file(year, reason):
+    imports.undo(imports.batches().first(), by=keeper(year), reason=reason)
+
+
+# --- Revisions (12.2) --------------------------------------------------------------------------
+
+
+def plan_review(year, row):
+    """Enviada i, si ja ha tornat, tancada; sense «Enviada», només prevista."""
+    codes = row["Peces"].split(", ")
+    if booked := re.search(r"Hora demanada el (\S+) per al (\S+)", row["Nota"]):
+        year.at(booked[1], "17:00", schedule, year, codes, row, year.day(booked[2]))
+        return
+    sent = year.day(row["Enviada"])
+    year.at(sent, "17:00", send, year, codes, row, sent)
+    if row["Feta"]:
+        year.at(row["Feta"], "17:30", close, year, codes, row)
+
+
+def schedule(year, codes, row, due_on):
+    kind = next(k for k in EquipmentReview.Kind if k.label == row["Mena"])
+    regulators = kind == EquipmentReview.Kind.REGULATOR_SERVICE
+    workshops = (r["Nom"] for r in demo_year.table("13.1") if "reguladors" in r["Nom"])
+    provider = next(workshops) if regulators else ""
+    return [
+        reviews.schedule_review(
+            year.get("item", code), kind=kind, due_on=due_on, provider=provider, notes=row["Nota"],
+            by=keeper(year),
         )
+        for code in codes
+    ]  # fmt: skip
+
+
+def send(year, codes, row, sent_on):
+    for review in schedule(year, codes, row, sent_on):
+        reviews.send_review(review, sent_on=sent_on, by=keeper(year))
+
+
+def close(year, codes, row):
+    result = next(r for r in EquipmentReview.Result if r.label == row["Resultat"])
+    for code in codes:
         reviews.close_review(
-            row, done_on=today, result=EquipmentReview.Result.OK, cost_cents=cost, by=by,
-            next_review_on=following or _day(dates[code]),
+            year.get("item", code).reviews.get(done_on=None), done_on=year.day(row["Feta"]),
+            result=result, cost_cents=_cents(row["Cost"]), by=keeper(year),
+            next_review_on=year.day(row["Propera"]) if row["Propera"] else None,
         )  # fmt: skip
 
 
-def send_to_workshop(year, code, kind, provider, *, notes=""):
-    by, today = year.get("admin", "material-demo"), timezone.localdate()
-    row = reviews.schedule_review(
-        year.get("item", code), kind=kind, due_on=today, provider=provider, notes=notes, by=by
-    )
-    reviews.send_review(row, sent_on=today, by=by)
+# --- Llistes (12.4) ----------------------------------------------------------------------------
 
 
-# --- Lots, lloguers i equip propi (12.3) -------------------------------------------------------
+def create_lists(year):
+    """Cadascuna, amb el que hi afegeix a la llista d'on parteix i qui la fa servir per defecte."""
+    by, found = keeper(year), {}
+    for row in demo_year.table("12.4"):
+        made = found[row["Llista"]] = lists.create_list(
+            row["Llista"], by=by, based_on=found.get(row["Parteix de"])
+        )
+        for column, required in (("Obligatori", True), ("Opcional", False)):
+            for name in filter(None, row[column].split(", ")):
+                add_line(made, name, by=by, required=required)
+        for code in filter(None, row["Fitxes"].split(", ")):
+            lists.set_default(made, by=by, catalogue_entry=year.get("entry", code))
+        for name in filter(None, row["Tipus de sortida"].split(", ")):
+            lists.set_default(made, by=by, outing_type=year.get("outing_type", name))
+    for made in found.values():
+        year.put("equipment_list", made.name, made)
 
 
-def plan_lots(year, outings):
-    lots = defaultdict(dict)  # activitat → {persona: peces}
-    for row in demo_year.table("12.3"):
-        lots[row["Activitat"]][row["Persona"].split()[0]] = row["Peces"].split(", ")
-    for code, pieces in lots.items():
-        if code in outings:
-            day = year.day(outings[code]["Dia"])
-            year.at(day, outings[code]["Hora"], lend, year, code, pieces)
-            year.at(day, "18:00", take_back, year, code)
-            continue
-        for day, start, end, kind, _place in course_sessions(code):
-            if kind != Session.Kind.THEORY:
-                year.at(day, start, lend, year, code, pieces, year._moment(day, start))
-                year.at(day, end, take_back, year, code)
-    # La 132 té plaça a la S28 i a la S29. A la S29 no s'hi presenta i no es tanca: el material
-    # que no ha tornat hi queda bé, i a la S28 no deixaria tancar-la.
-    row = outings["S29"]
-    year.at(row["Dia"], row["Hora"], lend, year, "S29", {"132": ["NEO-06", "ORD-02"]})
+def add_line(made, name, *, by, required):
+    lists.set_line(made, type_named(name), 1, by=by, is_required=required)
 
 
-def lend(year, code, pieces, session_at=None):
-    """Assigna i lliura el lot de cadascú. Qui falta a la sessió no el fa servir."""
-    by, session = year.get("admin", "material-demo"), None
-    if session_at:
-        session = Session.objects.get(activity=year.get("activity", code), starts_at=session_at)
-    today = timezone.localdate().strftime("%d/%m/%Y")
-    for number, items in pieces.items():
-        ref = f"{code}/{number}"
-        move = handover.mark_not_used if today in ABSENT.get(ref, ()) else handover.deliver
-        for item in items:
-            row = assignments.assign_club(
-                year.get("enrolment", ref), year.get("item", item), session=session, by=by
-            )
-            move(row, by=by)
-
-
-def take_back(year, code):
-    by = year.get("admin", "material-demo")
-    for row in EquipmentAssignment.objects.filter(
-        activity=year.get("activity", code), status=EquipmentAssignment.Status.DELIVERED
-    ):
-        handover.give_back(row, by=by)
-
-
-def plan_rentals(year, outings):
-    people = {row["Codi"]: row["Inscrits"] for row in demo_year.table("10.2")}
-    for code in RENTED:
-        day, first_two = year.day(outings[code]["Dia"]), re.findall(r"\d{3}", people[code])[:2]
-        year.at(day - 3 * DAY, "10:00", rent, year, code, first_two)
-        year.at(day, outings[code]["Hora"], hand_over_rented, year, code)
-        year.at(day, "18:00", take_back, year, code)
-
-
-def rent(year, code, numbers):
-    """Equip complet al centre per a cadascú, i la llista ja enviada."""
-    by, centre = year.get("admin", "material-demo"), year.get("centre", RENTAL_CENTRE)
-    kind = EquipmentType.objects.get(name="Jaquet")
-    for number in numbers:
-        enrolment = year.get("enrolment", f"{code}/{number}")
-        assignments.assign_rented(enrolment, kind, centre, by=by, note=FULL_SET)
-    content = rentals.generate(year.get("activity", code), centre, by=by)
-    rentals.mark_sent(content.rental_list, by=by)
-
-
-def hand_over_rented(year, code):
-    by = year.get("admin", "material-demo")
-    for row in EquipmentAssignment.objects.filter(activity=year.get("activity", code)):
-        handover.deliver(row, by=by)
-
-
-def bring_own(year, code):
-    """La resta de participants d'una immersió porten el seu equip."""
-    borrowed = {r["Persona"].split()[0] for r in demo_year.table("12.3") if r["Activitat"] == code}
-    if code in RENTED:
-        people = {row["Codi"]: row["Inscrits"] for row in demo_year.table("10.2")}
-        borrowed |= set(re.findall(r"\d{3}", people[code])[:2])
-    borrowed = {year.get("person", number).pk for number in borrowed}
-    activity = year.get("activity", code)
-    own = {f"need_{kind.pk}": needs.OWN for kind, _quantity in typical.lines_for(activity)}
-    for row in activity.enrolments.filter(status=Enrolment.Status.CONFIRMED):
-        if row.person_id not in borrowed:
-            needs.section_save(row, own)
+def archive_list(year, name):
+    lists.set_active(year.get("equipment_list", name), False, by=keeper(year))

@@ -8,11 +8,21 @@ from apps.accounts.models import Account
 from apps.core import audit, charges, consents, demo_year, guest_links
 from apps.core.models import Charge, GuestLink, Payment
 from apps.members import services as members
+from apps.members.demo_year import code_of
 from apps.treasury import demo_data as treasury_demo
 from apps.treasury import services as treasury
 from apps.treasury.models import TreasuryAccount
 
-from . import mandates, preferences, remittances, returns, sepa_xml, tasks
+from . import (
+    bank_returns,
+    demo_year_cases,
+    mandates,
+    preferences,
+    remittances,
+    returns,
+    sepa_xml,
+    tasks,
+)
 from .demo_data import _club, _notify, _sign, _start
 from .models import DirectDebitItem, FeeMethod
 from .providers import base
@@ -64,10 +74,9 @@ def _payer(charge):
 # --- Mandats i remeses (5 i 5.2) ------------------------------------------------------------
 
 DAY = datetime.timedelta(days=1)
-SIGNED_ON = datetime.date(2025, 9, 5)
+SIGNED_ON = datetime.date(2024, 9, 5)
 NOTICE = 14 * DAY  # el mínim que admet l'app per a l'avís previ (VC-16)
 WITH_OLD_MANDATE = "134"
-NO_FUNDS = "AM04"
 
 
 def plan(year):
@@ -75,7 +84,10 @@ def plan(year):
     taula, i no una per mes, perquè les renovacions següents surtin el dia que diu (5.1)."""
     for task in (tasks.safety_net, tasks.expire_mandates, tasks.transfer_reminders_task):
         year.every_week(task)
-    returned, signers = {}, {}  # els rebuts retornats de cada dia; el primer cobrament de cadascú
+    demo_year_cases.plan(year)
+    # Els rebuts retornats de cada dia, amb el codi; el primer cobrament de cadascú.
+    returned, signers, in_file = {}, {}, set()
+    readmitted = {code_of(row["Soci"]): row["Readmissió"] for row in demo_year.table("6.4")}
     for row in demo_year.table("5"):
         code, note = row["Núm."], row["Nota"]
         if note.startswith("Anterior"):
@@ -87,22 +99,27 @@ def plan(year):
             continue
         day = year.day(row["Data"])
         signers[code] = min(day, signers.get(code, day))
-        codes = returned.setdefault(day, [])
+        codes = returned.setdefault(day, {})
         if row["Estat"] == "Retornada":
-            codes.append(code)
+            codes[code] = re.search(r"Codi (\w{4})", note)[1]
+            if "fitxer del banc" in note:
+                in_file.add(code)
         if again := re.search(r"reintent també retornat el (\S+);", note):
             retry = year.day(again[1])
-            returned[retry] = [code]
+            returned[retry] = {code: codes[code]}
             year.at(retry - NOTICE, "08:30", resolve_return, year, code, returns.RETRY)
     for code, first in signers.items():
-        year.at(min(SIGNED_ON, first - NOTICE - DAY), "11:00", sign, year, code)
+        # Una baixa revoca el mandat: qui torna en signa un de nou.
+        signed_on = readmitted.get(code) or min(SIGNED_ON, first - NOTICE - DAY)
+        year.at(signed_on, "11:00", sign, year, code)
     year.at(SIGNED_ON - 3 * DAY, "11:00", sign, year, WITH_OLD_MANDATE)
     year.at(SIGNED_ON - DAY, "11:00", revoke, year, WITH_OLD_MANDATE)
     for day, codes in returned.items():
         year.at(day - NOTICE, "09:00", send_remittance, year, day)
         year.at(day, "10:00", collect_remittance, year, day)
-        for code in codes:
-            year.at(day, "17:00", register_return, year, day, code)
+        for code, reason in codes.items():
+            register = import_return if code in in_file else register_return
+            year.at(day, "17:00", register, year, day, code, reason)
 
 
 def sign(year, code):
@@ -135,9 +152,25 @@ def collect_remittance(year, day):
     remittances.settle_remittance(remittance, treasury_demo._line(batch, text), by=treasurer)
 
 
-def register_return(year, day, code):
-    item = year.get("remittance", day.isoformat()).items.get(mandate__member__member_number=code)
-    returns.register_return(item, NO_FUNDS, by=year.get("admin", "tresorer-demo"))
+def _item(year, day, code):
+    remittance = year.get("remittance", day.isoformat())
+    return remittance.items.get(mandate__member__member_number=code)
+
+
+def register_return(year, day, code, reason):
+    returns.register_return(_item(year, day, code), reason, by=year.get("admin", "tresorer-demo"))
+
+
+def import_return(year, day, code, reason):
+    """El mateix, amb el fitxer de retornats del banc (pain.002)."""
+    treasurer = year.get("admin", "tresorer-demo")
+    data = (
+        "<Document><CstmrPmtStsRpt><OrgnlPmtInfAndSts><TxInfAndSts>"
+        f"<OrgnlEndToEndId>{_item(year, day, code).end_to_end_id}</OrgnlEndToEndId>"
+        f"<TxSts>RJCT</TxSts><StsRsnInf><Rsn><Cd>{reason}</Cd></Rsn></StsRsnInf>"
+        "</TxInfAndSts></OrgnlPmtInfAndSts></CstmrPmtStsRpt></Document>"
+    )
+    bank_returns.confirm(bank_returns.preview(data.encode(), by=treasurer)["token"], by=treasurer)
 
 
 def resolve_return(year, code, decision):

@@ -4,14 +4,13 @@ cua (docs/guies/dades-demo-any.md, apartat 1)."""
 import datetime
 
 import pytest
-from django.core.management import call_command
+from django.core.management import CommandError, call_command
 from django.test import override_settings
 from django.utils import timezone
 
 from apps.core import audit, demo_year, mail
 from apps.core.management.commands import seed_demo_data
 from apps.core.models import AuditEntry, OutgoingEmail, Person
-from apps.members.tests.test_mode_consulta_enc132 import screens_that_lie
 
 TODAY = datetime.date(2026, 12, 22)
 
@@ -23,10 +22,10 @@ def year():
 
 def test_les_taules_surten_del_document():
     members = demo_year.table("4")
-    assert len(members) == 56
-    assert members[0]["Nom i cognoms"] == "Teresa Roca Vidal"
-    assert members[0]["Nota"] == ""  # «—» i les cel·les buides
-    assert len(demo_year.tables("3.2")) == 2
+    assert len(members) == 113
+    teresa = next(row for row in members if row["Nom i cognoms"] == "Teresa Roca Vidal")
+    assert teresa["Nota"] == ""  # «—» i les cel·les buides
+    assert len(demo_year.tables("3.2")) == 3
     assert demo_year.table("C02")[0]["Alumne"] == "115 Oriol Planas Rovira"
     assert "Aula FECDAS" in demo_year.text("C01")
 
@@ -86,6 +85,39 @@ def test_els_fets_van_per_ordre_i_cada_un_amb_la_seva_data(year):
 
 
 @pytest.mark.django_db
+def test_si_un_fet_falla_no_queda_cap_fila(year):
+    def broken():
+        raise RuntimeError("tallada")
+
+    year.at("01/10/2024", "18:00", Person.objects.create, first_name="Anna", last_name="Mero")
+    year.at("02/10/2024", "18:00", mail.queue_email, "prova", to="a@example.org")
+    year.at("03/03/2025", "18:00", broken)
+    with pytest.raises(RuntimeError, match="tallada"):
+        year.run()
+    assert not Person.objects.exists()
+    assert not OutgoingEmail.objects.exists()
+
+
+@pytest.mark.django_db
+def test_l_avanc_diu_el_mes_i_els_fets_fets(year, monkeypatch):
+    for day in ("01/10/2024", "02/10/2024", "03/10/2024", "03/03/2025"):
+        year.at(day, "18:00", lambda: None)
+    lines = []
+    year.run(progress=lines.append)
+    assert lines == [
+        "Octubre 2024 · 0 de 4 fets (0 %) · 0 min",
+        "Març 2025 · 3 de 4 fets (75 %) · 0 min",
+    ]
+    # Un mes llarg no deixa la pantalla muda: també hi ha una línia cada `SILENCE` segons.
+    monkeypatch.setattr(demo_year, "SILENCE", 0)
+    for day in ("01/10/2024", "02/10/2024"):
+        year.at(day, "18:00", lambda: None)
+    lines.clear()
+    year.run(progress=lines.append)
+    assert len(lines) == 2
+
+
+@pytest.mark.django_db
 def test_els_correus_queden_enviats_amb_la_data_del_fet(year, mailoutbox):
     year.at("02/02/2026", "10:00", mail.queue_email, "prova", to="a@example.org")
     year.run()
@@ -101,14 +133,21 @@ def test_les_tasques_diaries_passen_un_cop_per_setmana_i_al_final(year):
     days = []
     year.every_week(lambda _timestamp: days.append(timezone.localdate()))
     year.run()
-    assert days[:2] == [datetime.date(2025, 9, 1), datetime.date(2025, 9, 8)]
+    assert days[:2] == [demo_year.START, demo_year.START + datetime.timedelta(days=7)]
     assert days[-1] == TODAY
-    assert len(days) == 70
+    assert len(days) == (TODAY - demo_year.START).days // 7 + 2
 
 
 def test_cap_fet_no_passa_despres_de_la_carrega(year):
     with pytest.raises(ValueError, match="després de la càrrega"):
         year.at("D+1", "18:00", print)
+
+
+def test_un_dia_que_encara_ha_de_venir_conserva_l_hora_dels_fets():
+    coming = timezone.localdate() + datetime.timedelta(days=9)
+    year = demo_year.Year(password="x", totp_secret="", today=coming)  # noqa: S106
+    assert timezone.localtime(year.end).date() == coming
+    assert demo_year.Year(password="x", totp_secret="").end <= timezone.now()  # noqa: S106
 
 
 @pytest.mark.django_db
@@ -120,13 +159,23 @@ def test_una_referencia_es_llegeix_sempre_de_nou(year):
 
 @pytest.mark.django_db
 @override_settings(SETTINGS_MODULE="config.settings.dev", DEBUG=True)
-def test_l_opcio_carrega_nomes_el_conjunt_nou(capsys, make_admin):
+def test_l_opcio_carrega_nomes_el_conjunt_nou(capsys, monkeypatch):
+    # Un sol fet: el conjunt sencer es carrega un sol cop, a `test_demo_year_full.py`.
+    def plan(year):
+        year.at(
+            demo_year.START, "18:00", Person.objects.create, first_name="Anna", last_name="Mero"
+        )
+
+    monkeypatch.setattr(seed_demo_data, "YEAR_PLANS", [plan])
     call_command("seed_demo_data", conjunt="any")
-    assert "Conjunt «any»" in capsys.readouterr().out
-    assert not Person.objects.filter(first_name="Administració").exists()  # el conjunt de proves
-    # ENC-132 (c): aprofita la càrrega, que tarda uns minuts. «Mode consulta» no surt mai al costat
-    # d'un botó que canvia res, amb cap rol ni si a la taula de permisos li'n falta un.
-    assert screens_that_lie(make_admin) == {}
+    out = capsys.readouterr().out
+    assert "Setembre 2024 · 0 de 1 fets (0 %) · 0 min" in out
+    assert "Conjunt «any»: 1 fets" in out
+    assert Person.objects.get().first_name == "Anna"  # res del conjunt de proves
+    # Amb dades es nega, amb un codi propi: l'arrencada no ho pot confondre amb una fallada.
+    with pytest.raises(CommandError, match="no és buida") as refused:
+        call_command("seed_demo_data", conjunt="any")
+    assert refused.value.returncode == seed_demo_data.HAS_DATA
 
 
 def test_la_contrasenya_curta_nomes_surt_de_la_variable():

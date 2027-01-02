@@ -53,6 +53,8 @@ No hi ha cap prova d'enllaços i àncores de `docs/`, ni cap prova del tauler (`
 - `tools/ci_docs_only.py` (detecció i llista) i `apps/core/tests/test_ci_docs_only.py`.
 - Una PR de documentació passa en uns minuts. La seguretat és el push a master, que ho passa tot.
 
+**Nota (01/01/2027):** les dades de la demostració (`docs/guies/dades-demo-any*.md`) es carreguen com si fossin codi, i una PR que en canviï alguna passa el CI sencer. És més estricte que abans; la resta de la decisió no canvia.
+
 ## Com es desfà
 
 Es treuen el pas «Abast de la PR (decisió 124)», els dos `if` i els dos passos nous de `ci.yml`. Després, `tools/ci_docs_only.py` i la seva prova. El CI torna a ser el d'abans. Com que toca el CI, es fa en una PR `risc:alt`.

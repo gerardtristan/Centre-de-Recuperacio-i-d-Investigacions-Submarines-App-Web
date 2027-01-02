@@ -1,31 +1,32 @@
 """Banc i caixa del conjunt «any» (docs/guies/dades-demo-any.md, 13.6): liquidacions setmanals del
-proveïdor, un extracte cada mes conciliat fins al 30/11/2026, el del desembre sense casar, arqueigs
-i traspàs. Cap import no és escrit aquí, tret dels de l'apartat: cada fet llegeix els moviments que
-troba a la base."""
+proveïdor, un extracte cada mes conciliat fins al 30/11/2026, el del desembre sense casar, arqueigs,
+traspassos i un cas de cada estat. Cada fet llegeix els moviments que troba a la base."""
 
 import datetime
+import re
+import unicodedata
 from types import SimpleNamespace
 
 from django.conf import settings
 from django.db.models import Sum
 from django.utils import timezone
 
-from apps.core import audit
-from apps.core.imports import statement_lines
-from apps.core.models import Payment
+from apps.core import audit, demo_year
+from apps.core.imports import bank_statement, statement_lines
+from apps.core.models import Charge, Payment
 
-from . import reconciliation, services, settlements
+from . import reconciliation, references, services, settlements
 from .balances import balance
-from .demo_data import _csv, _import
+from .demo_data import _csv, _import, _norma43
 from .demo_year import months
 from .models import Movement, ProviderSettlement, SettlementItem, TreasuryAccount
 from .settlements import SettlementData, SettlementLine
 
 TREASURER = "tresorer-demo"
 A_DAY, A_WEEK = datetime.timedelta(days=1), datetime.timedelta(days=7)
-FIRST_FRIDAY = datetime.date(2025, 9, 5)
+FIRST_FRIDAY = datetime.date(2024, 9, 6)
+FEE_PERCENT = 1  # només de les quotes
 RECONCILED_UNTIL = datetime.date(2026, 11, 30)
-COUNTS = ("31/12/2025", "31/03/2026", "30/06/2026", "30/09/2026")
 WITHOUT_MATCH = (
     (datetime.date(2026, 12, 1), "COMISSIO MANTENIMENT COMPTE", -450),
     (datetime.date(2026, 12, 2), "TRANSFERENCIA REBUDA: sortida ullastres", 3_800),
@@ -41,11 +42,18 @@ def plan(year):
     for first, last in months(year):
         if last <= RECONCILED_UNTIL:
             year.at(last + A_DAY, "10:00", reconcile, year, first, last)
-    for day in COUNTS:
-        year.at(day, "21:00", count_cash, year)
-    year.at("30/11/2026", "21:00", count_cash, year, -500, "Canvi mal tornat")
-    year.at("01/12/2026", "13:00", bring_cash_to_the_bank, year)
     year.at("08/12/2026", "10:00", import_december, year)
+    counts, transfers, cases = demo_year.tables("13.6")
+    for row in counts:
+        year.at(row["Dia"], "21:00", count_cash, year, _signed(row["Diferència"]), row["Motiu"])
+    for row in transfers:
+        year.at(row["Dia"], "13:00", transfer, year, row)
+    for row in cases:
+        year.at(row["Dia"], "19:00", CASES[row["Cas"]], year, row["Línia o soci"], row["Motiu"])
+
+
+def _signed(amount):
+    return demo_year.cents(amount.removeprefix("-")) * (-1 if amount.startswith("-") else 1)
 
 
 def _account(kind, **filters):
@@ -73,16 +81,23 @@ def _unsettled(until):
     return [row for row in payments.order_by("pk") if not services._given_back(row)]
 
 
+def _fee(payment):
+    quota = hasattr(payment.charge, "annual_fee")
+    return payment.amount_cents * FEE_PERCENT // 100 if quota else 0
+
+
 def settle(year):
-    """L'abonament del divendres. Sense comissió: el document no en compta cap."""
+    """L'abonament del divendres, amb la comissió de les quotes detallada."""
     today = timezone.localdate()
     lines = tuple(
-        SettlementLine(row.provider_reference, row.amount_cents) for row in _unsettled(today)
+        SettlementLine(row.provider_reference, row.amount_cents, _fee(row))
+        for row in _unsettled(today)
     )
     if not lines:
         return
     total = sum(line.amount_cents for line in lines)
-    data = SettlementData(f"LIQ-{today:%Y%m%d}", today, total, 0, total, lines)
+    fees = sum(line.fee_cents for line in lines)
+    data = SettlementData(f"LIQ-{today:%Y%m%d}", today, total, fees, total - fees, lines)
     settlements.record_settlement(
         settings.PAYMENTS_PROVIDER, data, by=audit.system("seed_demo_data")
     )
@@ -97,7 +112,7 @@ def _received(until):
 def _deduct_refunds(until, by):
     """El proveïdor es cobra del banc les devolucions de cobraments que ja havia abonat: és el que
     li falta al trànsit."""
-    waiting = _received(until).aggregate(total=Sum("net_cents"))["total"] or 0
+    waiting = _received(until).aggregate(total=Sum("gross_cents"))["total"] or 0
     waiting += sum(row.amount_cents for row in _unsettled(until))
     owed = waiting - balance(_transit(), until)
     if owed > 0:
@@ -173,8 +188,109 @@ def count_cash(year, difference=0, reason=""):
     )  # fmt: skip
 
 
-def bring_cash_to_the_bank(year):
+def transfer(year, row):
+    accounts = {"Banc": _bank(), "Caixa": _account(TreasuryAccount.Kind.CASH)}
     services.record_transfer(
-        _account(TreasuryAccount.Kind.CASH), _bank(), 10_000, value_date=timezone.localdate(),
-        concept="Ingrés de la caixa al banc", by=year.get("admin", TREASURER),
+        accounts[row["De"]], accounts[row["A"]], demo_year.cents(row["Import"]),
+        value_date=timezone.localdate(), concept=row["Concepte"], by=year.get("admin", TREASURER),
     )  # fmt: skip
+
+
+def reverse_adjustment(year, day, reason):
+    adjustment = Movement.objects.get(
+        kind=Movement.Kind.CASH_ADJUSTMENT, value_date=year.day(day)
+    )  # fmt: skip
+    services.reverse(adjustment, reason=reason, by=year.get("admin", TREASURER))
+
+
+# --- Un cas de cada estat -----------------------------------------------------------------------
+
+
+def _lines(year, *rows):
+    """Un extracte d'avui amb aquestes línies (concepte, cèntims)."""
+    today = timezone.localdate()
+    data = _csv(today, [(0, *row) for row in rows], opening=balance(_bank(), today))
+    return list(statement_lines(_import(data, year.get("admin", TREASURER))).order_by("pk"))
+
+
+def exclude_lines(year, _rows, reason):
+    lines = _lines(
+        year, ("ABONAMENT PER ERROR", 2_500), ("RETROCESSIO ABONAMENT PER ERROR", -2_500)
+    )
+    for line in lines:
+        reconciliation.exclude(line, reason=reason, by=year.get("admin", TREASURER))
+
+
+def undo_statement(year, _format, reason):
+    by = year.get("admin", TREASURER)
+    batch = _import(_norma43(timezone.localdate(), [(1, "ABONAMENT INTERESSOS", 1_240)]), by)
+    bank_statement.undo(batch, by=by, reason=reason)
+
+
+def settlement_to_review(year, external_id, _note=""):
+    """D'un cobrament que la plataforma no coneix: no s'hi pot casar res."""
+    data = SettlementData(
+        external_id, timezone.localdate(), 2_000, 0, 2_000,
+        (SettlementLine(f"ORDRE-{external_id}", 2_000, 0),),
+    )  # fmt: skip
+    return settlements.record_settlement(
+        settings.PAYMENTS_PROVIDER, data, by=audit.system("seed_demo_data")
+    )
+
+
+def settlement_closed(year, external_id, note):
+    settlement = settlement_to_review(year, external_id)
+    settlements.close_review(settlement, note=note, by=year.get("admin", TREASURER))
+
+
+def _card_by_transfer(year, written):
+    """El soci demana el carnet físic i el paga sense la referència: (càrrec, línia)."""
+    from apps.members.demo_year_cases import order_physical_card
+
+    code, name = written.split(" ", 1)
+    charge = order_physical_card(year, code).charge
+    plain = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode().upper()
+    return charge, *_lines(year, (f"TRANSFERENCIA DE {plain}", charge.amount_cents))
+
+
+def match_by_hand(year, written, reason):
+    charge, line = _card_by_transfer(year, written)
+    reconciliation.match(line, [charge.pk], reason=reason, by=year.get("admin", TREASURER))
+
+
+def exclude_and_recover(year, written, reason):
+    by = year.get("admin", TREASURER)
+    charge, line = _card_by_transfer(year, written)
+    reconciliation.exclude(line, reason="No es reconeix", by=by)
+    reconciliation.undo_exclusion(line, reason=reason, by=by)
+    reconciliation.match(line, [charge.pk], reason=reason, by=by)
+
+
+def undo_and_match_again(year, written, reason):
+    by, other = year.get("admin", TREASURER), re.search(r"\((\d+)\)", reason)[1]
+    charge, line = _card_by_transfer(year, written)
+    wrong = Charge.objects.get(
+        kind=charge.kind, person=year.get("person", other), status=Charge.Status.PENDING
+    )
+    mistaken = reconciliation.match(line, [wrong.pk], reason="Import del carnet físic", by=by)
+    reconciliation.undo(mistaken, reason=reason, by=by)
+    reconciliation.match(line, [charge.pk], reason=reason, by=by)
+
+
+def transfer_arrives(year, written, _detail):
+    person = year.get("person", written.split(" ", 1)[0])
+    charge = Charge.objects.filter(person=person, status=Charge.Status.PENDING).latest("pk")
+    _lines(year, (f"TRANSFERENCIA {references.transfer_reference(charge)}", charge.amount_cents))
+
+
+CASES = {
+    "Ajust d'arqueig anul·lat": reverse_adjustment,
+    "Línies excloses": exclude_lines,
+    "Extracte desfet": undo_statement,
+    "Liquidació a revisar": settlement_to_review,
+    "Liquidació a revisar, tancada": settlement_closed,
+    "Casada a mà": match_by_hand,
+    "Exclosa, recuperada i casada a mà": exclude_and_recover,
+    "Conciliació desfeta i tornada a casar": undo_and_match_again,
+    "Proposada per la referència": transfer_arrives,
+}

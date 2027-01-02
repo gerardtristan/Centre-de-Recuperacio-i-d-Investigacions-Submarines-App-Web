@@ -38,6 +38,54 @@ function Compose {
     if ($LASTEXITCODE -ne 0) { Atura "Ha fallat: docker compose $($args -join ' ')" }
 }
 
+# Segueix la càrrega fins que acaba: ensenya l'avanç que escriu (mes simulat i fets fets), avisa si
+# fa estona que no diu res i s'atura de seguida si falla. Torna el codi de sortida; $null si ja no
+# hi és o si passa del límit.
+function SegueixCarrega([int]$Cada = 5, [int]$AvisMinuts = 10, [int]$LimitMinuts = 240) {
+    $inici = Get-Date
+    $ultima = Get-Date
+    $mostrades = 0
+    $sensResposta = 0
+    while ($true) {
+        $id = & docker compose ps -aq carrega 2>$null
+        $estat = $null
+        if ($id) { $estat = & docker inspect -f '{{.State.Status}} {{.State.ExitCode}} {{.State.StartedAt}}' $id 2>$null }
+        if ($estat) {
+            $sensResposta = 0
+            $situacio, $codi, $des = $estat -split ' '
+            # Docker escriu en UTF-8; Windows PowerShell ho llegiria amb la pàgina de codis antiga.
+            $abans = [Console]::OutputEncoding
+            try {
+                [Console]::OutputEncoding = $Utf8
+                # Només aquesta arrencada: el contenidor pot tenir el registre d'una d'anterior.
+                # Els errors van per stderr i es guarden per al final: barrejats, l'ordre ballaria.
+                $linies = @(& docker logs --since $des $id 2>$null)
+                if ($situacio -ne 'running' -and $codi -ne '0') {
+                    $linies += @(& docker logs --since $des $id 2>&1 |
+                        Where-Object { $_ -is [System.Management.Automation.ErrorRecord] } |
+                        Select-Object -Last 30 | ForEach-Object { "$_" })
+                }
+            } finally { [Console]::OutputEncoding = $abans }
+            if ($linies.Count -gt $mostrades) {
+                $linies | Select-Object -Skip $mostrades | ForEach-Object { Write-Host "    $_" }
+                $mostrades = $linies.Count
+                $ultima = Get-Date
+            }
+            if ($situacio -eq 'exited' -or $situacio -eq 'dead') { return [int]$codi }
+        } else {
+            # El contenidor ja no hi és (una altra finestra l'ha esborrat) o Docker s'ha aturat.
+            $sensResposta++
+            if ($sensResposta -ge 6) { return $null }
+        }
+        if (((Get-Date) - $ultima).TotalMinutes -ge $AvisMinuts) {
+            Write-Host "    Fa $AvisMinuts minuts que no avança. Encara no és cap error: comprova que el portàtil estigui endollat i sense altres programes oberts. Continuo esperant." -ForegroundColor Yellow
+            $ultima = Get-Date
+        }
+        if (((Get-Date) - $inici).TotalMinutes -ge $LimitMinuts) { return $null }
+        Start-Sleep -Seconds $Cada
+    }
+}
+
 # Escriu un fitxer en UTF-8 sense BOM i amb finals de línia LF (Docker els llegeix així).
 function Desa([string]$Fitxer, [string[]]$Linies) {
     [System.IO.File]::WriteAllText((Join-Path $Local $Fitxer), (($Linies -join "`n") + "`n"), $Utf8)
@@ -155,11 +203,26 @@ if (Get-Command git -ErrorAction SilentlyContinue) {
 }
 Desa 'adreca.env' $Adreces
 
-# 6. Aplicació, base de dades, cua, bústia i Caddy
+# 6. Base de dades: migra i, si és buida, carrega les dades inventades
+Pas 'Preparant la base de dades (si és buida, hi carrega dos anys de vida del club: fins a 45 minuts, una sola vegada)'
+Write-Host '    Deixa el portàtil endollat, sense que entri en repòs, i no tanquis aquesta finestra.'
+# L'aplicació i la cua d'abans s'aturen mentre es migra i es carrega; així també hi ha més memòria.
+& docker compose rm -sf web worker *> $null
+# Si una altra finestra ja carrega, no es torna a començar: només es segueix.
+if (-not (& docker compose ps -q --status running carrega 2>$null)) { Compose up -d carrega }
+$codi = SegueixCarrega
+if ($null -eq $codi) {
+    Atura 'No he pogut seguir la càrrega fins al final. Comprova que Docker Desktop digui «Engine running» i torna a fer doble clic a arrenca.cmd: si encara carrega, la continua seguint; si s''ha tallat, torna a començar.'
+}
+if ($codi -ne 0) {
+    Atura "La preparació de la base de dades ha fallat (codi $codi): el motiu és a les línies de sobre. No han quedat dades a mitges. Torna a fer doble clic a arrenca.cmd; si torna a fallar: .\arrenca.cmd -Reinicia (esborra el que hi hagis provat)"
+}
+
+# 7. Aplicació, cua, bústia i Caddy
 Pas 'Arrencant el servidor de proves'
 Compose @Perfil up -d
 
-Pas 'Esperant que l''aplicació respongui (la primera vegada carrega un any de dades inventades: uns minuts, i fins a un quart en un portàtil lent)'
+Pas 'Esperant que l''aplicació respongui'
 $credencial = [Convert]::ToBase64String([System.Text.Encoding]::UTF8.GetBytes("proves:$($Secrets['ACCES_CONTRASENYA'])"))
 $llesta = $false
 for ($i = 0; $i -lt 300 -and -not $llesta; $i++) {
@@ -171,7 +234,7 @@ for ($i = 0; $i -lt 300 -and -not $llesta; $i++) {
 }
 if (-not $llesta) { Atura 'L''aplicació no respon. Mira què passa amb: docker compose logs web' }
 
-# 7. Com s'hi entra
+# 8. Com s'hi entra
 Write-Host ''
 Write-Host '============================================================' -ForegroundColor Green
 Write-Host ' Servidor de proves del C.R.I.S. en marxa (només dades inventades)' -ForegroundColor Green
