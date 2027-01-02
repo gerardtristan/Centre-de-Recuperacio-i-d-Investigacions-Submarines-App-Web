@@ -1307,3 +1307,4 @@ Peces que no són tasques del pla però que fan servir les entrades (per exemple
 | [Demostració: un club sencer](demo-club-sencer-2027-01-01.md) | Dos anys de vida inventada, amb una volta guiada, i la càrrega al portàtil | 01/01/2027 22:46 | 2a68e7768 | la càrrega sencera i totes les seves comprovacions, en local | [A comprovar] |
 | [MAN-91](MAN-91.md) | «Per fer ara» per a cursos, instructors, material, comunicació i Història | 02/01/2027 18:08 | 91fccb88b, 8a210dcae, c45da3425 | 8.543 unitàries i 12 de navegador, en local | [A comprovar] |
 | [ENC-183](ENC-183.md) | Cada activitat es tanca per separat: l'error d'una no atura les altres (MAN-92) | 02/01/2027 17:00 | 7c17f2b48 | 321 unitàries, en local | [A comprovar] |
+| [ENC-185](ENC-185.md) | Els textos sobre un fons marí o d'accent de la web es llegeixen als dos temes (MAN-93) | 02/01/2027 17:37 | 03a3c226b | 11 de navegador i les de plantilles, en local | [A comprovar] |
