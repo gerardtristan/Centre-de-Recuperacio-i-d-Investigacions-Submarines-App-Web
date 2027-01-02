@@ -50,7 +50,8 @@ de la 049 amb registre de lliuraments (RN-M02-36; T-M02-35).
 - Un senyal s'envia amb `send`: si un mòdul subscrit falla, el canvi es desfà sencer. Val més no
   marcar una activitat com a feta que deixar el material sense avisar. Una sola excepció (MAN-89):
   qui només avisa d'un canvi es protegeix ell mateix amb un punt de restauració i ho torna a provar
-  després (`margins.alerts`). Un error de dades no en queda fora: el canvi es desfà.
+  després (`margins.alerts`). Un error de dades no en queda fora: el canvi es desfà. A les
+  passades del rellotge, es desfà només el d'aquella activitat (MAN-92, `batches`).
 - Una comprovació de tancament que falla tampoc es calla: l'error puja i l'activitat no es tanca.
 - Qui registra una secció de detall respon de no mostrar-hi res que qui mira no pugui veure: rep
   qui mira (`viewer`) i el lloc (`place`), i pot tornar `None` per no mostrar res.

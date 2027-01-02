@@ -10,6 +10,7 @@ from django.utils import timezone
 from procrastinate.contrib.django.models import ProcrastinateJob
 
 from apps.activities import states
+from apps.activities import tasks as clock
 from apps.activities.models import Activity, Enrolment
 from apps.activities.tests.test_attendance import enrolled
 from apps.core import business_settings, notices
@@ -301,6 +302,42 @@ def test_un_error_de_dades_en_calcular_el_marge_no_es_tapa(opened, make_admin, m
         closed_by_hand(opened, make_admin("courses_manager"))
     opened.refresh_from_db()
     assert opened.status == "open" and not retries().exists()
+
+
+def test_man_92_el_marge_d_una_no_atura_el_tancament_de_les_altres(
+    opened, treasurer, monkeypatch, caplog  # noqa: F811
+):  # fmt: skip
+    """La primera de la passada no es pot calcular: es queda oberta i sencera, les altres es
+    tanquen i la feina queda fallida. Quan es pot calcular, la passada següent la tanca."""
+    for title in ("Una altra sortida", "La tercera"):
+        other = Activity.objects.get(pk=opened.pk)
+        other.pk, other.title = None, title
+        other.save()
+        planned.set_planned_cost(other, boat(), 5000, by=treasurer)
+    real, broken = alerts.services.cost_with_nobody, []
+
+    def cost(activity):
+        broken[:] = broken or [activity.pk]
+        if activity.pk in broken:
+            raise ValueError("Dades incoherents (prova)")
+        return real(activity)
+
+    monkeypatch.setattr(alerts.services, "cost_with_nobody", cost)
+    Activity.objects.update(registration_closes_at=timezone.now())
+    with pytest.raises(ValueError, match="Dades incoherents"):  # la cua la veu fallida
+        clock.advance_by_clock(timestamp=0)
+    still_open = Activity.objects.get(status="open")
+    assert [still_open.pk] == broken and f"activitat {still_open.pk}" in caplog.text
+    assert still_open.title not in caplog.text
+    assert Activity.objects.filter(status="registration_closed").count() == 2
+    assert empty_sent().count() == 4 and NoEnrolmentsAlert.objects.count() == 2
+    closed = AuditEntry.objects.filter(action=states.STATUS_CHANGED)
+    assert closed.count() == 2 and not closed.filter(target_id=still_open.pk).exists()
+
+    monkeypatch.setattr(alerts.services, "cost_with_nobody", real)
+    clock.advance_by_clock(timestamp=0)
+    assert not Activity.objects.filter(status="open").exists()
+    assert empty_sent().count() == 6 and closed.count() == 3  # cap avís repetit
 
 
 def test_l_enllac_del_de_sense_inscrits_nomes_si_pot_obrir_el_marge(opened, make_admin):  # noqa: F811

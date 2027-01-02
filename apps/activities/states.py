@@ -54,7 +54,7 @@ from django.utils.translation import gettext as _
 
 from apps.core import audit
 
-from . import extensions, permissions, traits
+from . import batches, extensions, permissions, traits
 from .models import Activity
 
 S = Activity.Status
@@ -346,15 +346,17 @@ def open_without_enrolment(locked, *, by, request=None) -> None:
 def advance_by_clock(now=None) -> list[tuple[int, str]]:
     """Fa els passos que depenen del rellotge: tancar inscripcions a la data límit i posar «en
     curs» els cursos que han començat. Es pot cridar tantes vegades com calgui: només actua sobre
-    el que toca. Torna (activitat, estat nou) de cada pas fet."""
+    el que toca. Torna (activitat, estat nou) de cada pas fet. Cada activitat va per separat: si
+    una falla, es queda com era i les altres avancen (MAN-92, `batches.one_by_one`)."""
     now = now or timezone.now()
-    done = []
     candidates = Activity.objects.filter(
         Q(traits.having("has_enrolment"), status=S.OPEN, registration_closes_at__lte=now)
         | Q(status=S.REGISTRATION_CLOSED, kind=K.COURSE)
     ).values_list("pk", flat=True)
-    for pk in list(candidates):
-        with transaction.atomic():
-            locked = Activity.objects.select_for_update().get(pk=pk)
-            done.extend((pk, target) for target in _catch_up(locked, now))
-    return done
+
+    def advance(pk) -> list[tuple[int, str]]:
+        locked = Activity.objects.select_for_update().get(pk=pk)
+        return [(pk, target) for target in _catch_up(locked, now)]
+
+    steps = batches.one_by_one(list(candidates), advance, "Pas del rellotge de l'activitat")
+    return [step for done in steps for step in done]
