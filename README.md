@@ -82,7 +82,7 @@ python tools/verifica.py        # tot el que passa el CI; CRIS_PROVES_PROCESSOS=
 ruff check . && ruff format --check .   # lint
 ```
 
-Cap prova no ha de fallar perquè passi el temps: les dates són relatives a avui o, si la prova és d'un calendari escrit, porta la fixture `january_2027`. Per comprovar-ho, `RELLOTGE_DIES=365 python -m pytest -p tools.rellotge` passa les proves com si fos d'aquí a 365 dies (amb una base de proves creada amb el mateix valor).
+Cap prova no ha de fallar perquè passi el temps: les dates són relatives a avui o, si la prova és d'un calendari escrit, porta la fixture `january_2027`. Per comprovar-ho, `RELLOTGE_DIES=365 python -m pytest` passa les proves com si fos d'aquí a 365 dies (amb una base de proves creada amb el mateix valor).
 
 Base de dades: `python manage.py migrate`. Primer compte d'administrador: `python manage.py createsuperuser` (entra amb nom d'usuari, mai amb correu). L'àrea de socis és a `/entrar/`; l'administració, a `/<ADMIN_URL_PATH>/entrar/` (per defecte `/gestio/entrar/`), on la primera entrada demana donar d'alta el TOTP i mostra els 10 codis de recuperació una sola vegada. Desplegament, còpies i restauració: pendent (requisit A5 de la checklist).
 

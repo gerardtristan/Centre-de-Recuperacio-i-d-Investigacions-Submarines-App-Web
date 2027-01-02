@@ -12,6 +12,7 @@ from html import unescape
 
 import pytest
 from django.urls import reverse
+from django.utils import timezone
 
 from apps.core.models import AuditEntry, Role, RolePermission
 from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
@@ -77,7 +78,7 @@ def test_treasurer_sees_only_the_age_band(make_admin, adult):  # noqa: F811
 
 @pytest.mark.parametrize(
     ("birth", "band"),
-    [(date(2012, 5, 1), "Menor d'edat"), (None, "Edat desconeguda")],
+    [(date(timezone.localdate().year - 15, 5, 1), "Menor d'edat"), (None, "Edat desconeguda")],
 )
 def test_treasurer_sees_minor_or_unknown(make_admin, birth, band):  # noqa: F811
     member = make_member(501, "Biel", "Rap", type_code="supporter", birth_date=birth)

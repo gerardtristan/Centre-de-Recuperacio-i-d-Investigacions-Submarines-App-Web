@@ -45,8 +45,9 @@ EMAIL = "sentinella.correu@example.org"
 PHONE = "+34600111222"
 DOCUMENT = "SENTINELLADOC1"
 ADDRESS = "Carrer Sentinella 9"
-BIRTH = date(2014, 7, 7)  # menor: exempt fins al 31/12/2028 (068)
-BIRTH_TEXTS = ("07/07/2014", "2014-07-07", "7 de juliol")
+# Menor: exempt fins al 31/12 de l'any vinent, que en fa 14 (068).
+BIRTH = date(timezone.localdate().year - 13, 7, 7)
+BIRTH_TEXTS = (f"{BIRTH:%d/%m/%Y}", BIRTH.isoformat(), "7 de juliol")
 
 SEES_ALL = ["secretary", "administrator"]
 NO_ACCESS = [
@@ -717,8 +718,8 @@ def test_exempt_minor_without_fee(full_member):
 
 
 def test_minor_who_already_pays_is_not_exempt(full_member):
-    # Any de naixement 2014: comença a pagar el 2029 (068).
-    assert state(full_member, today=date(2029, 1, 1)) is None
+    # Comença a pagar l'1 de gener de l'any que en fa 15 (068).
+    assert state(full_member, today=date(BIRTH.year + 15, 1, 1)) is None
 
 
 def test_no_fee_and_not_exempt_shows_nothing(db):

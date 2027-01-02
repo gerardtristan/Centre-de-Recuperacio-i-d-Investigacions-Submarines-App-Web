@@ -119,7 +119,7 @@ def test_an_undone_statement_counts_from_the_day_it_was_undone(
     batch, states = excluded
     StatementLineState.objects.filter(pk=states[1].pk).update(status=S.PENDING)
     bs.undo(batch, by=treasurer, reason="Fitxer equivocat")
-    undone = timezone.now()
+    undone = timezone.now() + timedelta(days=400)  # un altre any que la importació
     limit = date(timezone.localdate(undone).year + 7, 1, 1)
     ImportBatch.objects.filter(pk=batch.pk).update(undone_at=undone)
     retention.destroy_expired_concepts(today=limit - timedelta(days=1))

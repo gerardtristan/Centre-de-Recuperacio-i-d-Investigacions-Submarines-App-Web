@@ -511,8 +511,10 @@ class TestRenewal:
     ):
         from .test_cards import exempt_member
 
-        member = exempt_member(birth=date(2015, 5, 1), number=4321)
-        (old,) = fees.generate_due_fees(date(2029, 12, 17))  # primera quota: 01/01/2030
+        year = timezone.localdate().year
+        member = exempt_member(birth=date(year - 12, 5, 1), number=4321)
+        # La primera quota, l'1 de gener de l'any que en fa 15.
+        (old,) = fees.generate_due_fees(date(year + 2, 12, 17))
         change = downgrade_request(member)
         mr.approve_type_change(change, by=make_admin("secretary"))
         old.charge.refresh_from_db()

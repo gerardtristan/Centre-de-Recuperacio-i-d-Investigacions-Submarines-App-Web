@@ -1,7 +1,8 @@
 """El rellotge de les proves, mogut. Dos usos:
 
-- Com a connector de pytest, per trobar les proves que caducaran. No s'activa sol:
-  `RELLOTGE_DIES=365 python -m pytest -p tools.rellotge` les passa com si fos d'aquí a un any.
+- Amb la variable `RELLOTGE_DIES`, per trobar les proves que caducaran (conftest.py l'importa
+  sempre): `RELLOTGE_DIES=365 python -m pytest` les passa com si fos d'aquí a un any. Sense la
+  variable, o buida, el rellotge no es mou.
 - `moved`, per a les proves d'un calendari escrit (fixture `january_2027`, a conftest.py).
 
 Mou `django.utils.timezone`, `time.time`, la data dels fitxers i els codis de pyotp. No mou el
@@ -50,6 +51,6 @@ def moved(delta: datetime.timedelta):
         yield
 
 
-if days := int(os.environ.get("RELLOTGE_DIES", "0")):
+if days := int(os.environ.get("RELLOTGE_DIES") or 0):
     _whole_run = moved(datetime.timedelta(days=days))
     _whole_run.__enter__()
