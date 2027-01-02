@@ -27,7 +27,7 @@ from apps.core.models import Person
 from apps.core.permissions import accounts_with_perm
 
 from . import permissions, sessions
-from .models import InstructorAvailability
+from .models import Activity, InstructorAvailability
 
 CHANGED = "activities.instructor_availability.changed"
 KEEP_KEY = "activities.availability_keep_days"  # VC-97
@@ -113,6 +113,24 @@ def said(person) -> dict:
     future = sessions._future_sessions(timezone.now()).filter(instructors=person)
     future = future.select_related("activity", "place").order_by("starts_at", "pk")
     return {session: state(rows, session.starts_at, session.ends_at) for session in future}
+
+
+def lessons(person, viewer) -> dict:
+    """`said`, sense els esborranys per a qui no gestiona activitats (com al calendari)."""
+    sees_drafts = manages(viewer)
+    return {
+        session: told
+        for session, told in said(person).items()
+        if sees_drafts or session.activity.status != Activity.Status.DRAFT
+    }
+
+
+def unsaid_count(account) -> int:
+    """Cua de feina de l'Inici (MAN-91): les sessions que ha de donar i de què no ha dit si pot, les
+    files de «Disponibilitat» amb el filtre «Sense dir si pots». Qui no és instructor, 0."""
+    if not can_use(account, account.person):
+        return 0
+    return list(lessons(account.person, account).values()).count(UNSAID)
 
 
 # --- Canviar-la ----------------------------------------------------------------------------------

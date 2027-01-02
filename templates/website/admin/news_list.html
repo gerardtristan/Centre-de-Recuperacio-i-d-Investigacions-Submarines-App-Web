@@ -10,8 +10,9 @@
     {% if can_write %}<div class="accions"><a class="boto boto-principal" href="{% url 'administration:website_news_add' %}">{% translate "Notícia nova" %}</a></div>{% endif %}{# T-DX-149 i 150: l'acció del llistat, a la capçalera (§5.3) #}
   </header>
   {% for message in messages %}<div class="avis avis-ok" role="status">{{ message }}</div>{% endfor %}
+  <div class="accions">{% if shown %}<a class="boto boto-text" href="{% url 'administration:website_news' %}">{% translate "Totes les notícies" %}</a>{% else %}<a class="boto boto-text" href="{% url 'administration:website_news' %}?estat=esborrany">{% translate "Només els esborranys" %}</a>{% endif %}</div>
   <table class="taula">
-    <caption>{% translate "De la més recent a la més antiga." %}</caption>
+    <caption>{% if shown %}{% translate "Esborranys." %} {% endif %}{% translate "De la més recent a la més antiga." %}</caption>
     <thead><tr><th scope="col">{% translate "Títol" %}</th><th scope="col">{% translate "Data" %}</th><th scope="col">{% translate "Estat" %}</th></tr></thead>
     <tbody>
       {% for item in items %}
@@ -21,7 +22,7 @@
           <td data-etiqueta="{% translate 'Estat' %}">{% if item.status == "published" %}<span class="estat estat-ok"><span aria-hidden="true">✓</span> {{ item.get_status_display }}</span>{% elif item.status == "retired" %}<span class="estat estat-neutre"><span aria-hidden="true">■</span> {{ item.get_status_display }}</span>{% else %}<span class="estat estat-avis"><span aria-hidden="true">◷</span> {{ item.get_status_display }}</span>{% endif %}</td>
         </tr>
       {% empty %}
-        <tr><td colspan="3">{% translate "Encara no hi ha cap notícia." %}</td></tr>
+        <tr><td colspan="3">{% if shown %}{% translate "Cap notícia en esborrany." %}{% else %}{% translate "Encara no hi ha cap notícia." %}{% endif %}</td></tr>
       {% endfor %}
     </tbody>
   </table>

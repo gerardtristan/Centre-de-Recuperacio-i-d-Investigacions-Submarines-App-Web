@@ -31,24 +31,29 @@ def listed(client, *addresses):
     return sum(client.get(url).context["listing"].page.paginator.count for url in addresses)
 
 
+def to_close(account):
+    """Cursos i activitats: dues línies de la cua des de MAN-91 (ENC-184)."""
+    return sum(closing.to_close_count(account, kind) for kind in Activity.Kind)
+
+
 # --- Activitats fetes i no tancades ---------------------------------------------------------------
 
 
 def test_done_activities_are_the_rows_of_the_list(login_as, manager):
     client = login_as(manager, AREA_ADMIN)
     done = [url + "?estat=done" for url in (COURSES, ACTIVITIES)]  # dos llistats (ENC-143)
-    assert closing.to_close_count(manager) == listed(client, *done) == 0
+    assert to_close(manager) == listed(client, *done) == 0
     opened(a_course(manager), Activity.Status.DONE)
     opened(an_outing(manager), Activity.Status.DONE)
     opened(an_outing(manager), Activity.Status.CLOSED)
     opened(a_course(manager), Activity.Status.IN_PROGRESS)
-    assert closing.to_close_count(manager) == listed(client, *done) == 2
+    assert to_close(manager) == listed(client, *done) == 2
 
 
 def test_without_ac7_there_is_nothing_to_close(manager, make_admin):
     opened(a_course(manager), Activity.Status.DONE)
-    assert closing.to_close_count(make_admin(R.INSTRUCTOR)) == 0
-    assert closing.to_close_count(a_member("Pau")) == 0
+    assert to_close(make_admin(R.INSTRUCTOR)) == 0
+    assert to_close(a_member("Pau")) == 0
 
 
 # --- Reforç per resoldre --------------------------------------------------------------------------

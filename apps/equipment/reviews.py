@@ -178,6 +178,18 @@ def overdue_count(account) -> int:
     return overdue_items(timezone.localdate()).count()
 
 
+def soon_items(today):
+    """Les de `due_items` que encara no han vençut (MAN-91)."""
+    return due_items(today).filter(next_review_on__gte=today)
+
+
+def soon_count(account) -> int:
+    """Cua de feina de l'Inici (MAN-91): el filtre «Només les que vencen aviat». Sense MT11, 0."""
+    if not has_perm(account, REVIEWS):
+        return 0
+    return soon_items(timezone.localdate()).count()
+
+
 def reviews_with_cost(starts_on, ends_on):
     """`equipment.reviews_with_cost` (M03-8): revisions tancades amb cost dins un període, per
     casar-les amb les factures (09)."""

@@ -22,9 +22,10 @@ from . import blocks as catalog
 from . import editor, library, media, menus, page_editors, page_templates, pages, review, video
 from . import render as renderer
 from .editor_forms import KINDS, SYNONYMS, BlockForm, PhotoForm, groups, icon, summary
-from .models import Page, PageDraft, PageVersion, Pattern, SharedBlock
+from .models import Page, Pattern, SharedBlock
 
 TO_REVIEW = "per-revisar"  # ENC-029: `?estat=per-revisar`
+DRAFTS, SCHEDULED = "esborrany", "programades"  # MAN-91, també on porta «Per fer ara»
 NewPageForm = forms.modelform_factory(Page, fields=["title", "slug", "template"])
 DetailsForm = forms.modelform_factory(  # ENC-030 (b)
     Page,
@@ -50,29 +51,21 @@ def pages_view(request):
         pages.save_draft(page, page_templates.example(page.template), request.user)
         messages.success(request, _("Pàgina creada en esborrany."))
         return redirect("administration:website_page_editor", page.pk)
-    # «Amb canvis sense publicar»: l'esborrany (que es queda en publicar) no és l'última versió, o
-    # el seu aspecte no és el que veu el públic.
-    drafts = {d.page_id: d for d in PageDraft.objects.all()}
-    latest = PageVersion.objects.order_by("page_id", "-number").distinct("page_id")
-    published = {v.page_id: catalog.upgrade_all(v.blocks) for v in latest}
     waiting = set(pages.sent_to_review(request.user).values_list("pk", flat=True))
     publishable = pages.editable(request.user, pages.PUBLISH_PERMISSION)
     can_review = pages.review_flow() and publishable.exists()
-    only_review = can_review and request.GET.get("estat") == TO_REVIEW
-    listed = pages.to_review(request.user) if only_review else pages.editable(request.user)
-
-    def pending(page) -> bool:
-        draft, look = drafts.get(page.pk), pages.page_look(page)
-        return draft is not None and (
-            draft.blocks != published.get(page.pk) or {**look, **draft.look} != look
-        )
-
-    rows = [(page, pending(page), page.pk in waiting) for page in listed]
+    filters = {DRAFTS: pages.drafts, SCHEDULED: pages.scheduled}
+    if can_review:
+        filters[TO_REVIEW] = pages.to_review
+    shown = request.GET.get("estat") if request.GET.get("estat") in filters else ""
+    listed = filters.get(shown, pages.editable)(request.user)
+    changed = pages.unpublished(listed)
+    rows = [(page, page.pk in changed, page.pk in waiting) for page in listed]
     # T-M07-26b-2: l'enllaç a «Qui l'edita», només per a l'administrador (el servidor ho torna
     # a comprovar a la pantalla).
     can_assign = has_perm(request.user, page_editors.MANAGE)
     context = {"rows": rows, "form": form, "can_assign": can_assign,
-               "can_review": can_review, "only_review": only_review}  # fmt: skip
+               "can_review": can_review, "shown": shown}  # fmt: skip
     return render(request, "website/admin/pages.html", context)
 
 

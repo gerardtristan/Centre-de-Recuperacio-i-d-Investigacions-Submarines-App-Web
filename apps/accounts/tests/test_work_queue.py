@@ -80,7 +80,10 @@ def test_the_secretary_sees_her_counters_with_singular_and_plural(make_admin):  
     found = queue(make_admin(R.SECRETARY))
     assert found["altes pendents"] == (2, reverse("administration:join_requests"))
     assert found["sol·licitud de canvi o baixa"] == (1, reverse("administration:member_requests"))
-    assert found["missatge de contacte nou"] == (1, reverse("administration:website_contact"))
+    assert found["missatge de contacte nou"] == (
+        1,
+        reverse("administration:website_contact") + "?estat=new",
+    )
     assert not any("per confirmar" in text for text in found)  # un comptador a 0 no surt
 
 
@@ -143,7 +146,10 @@ def test_the_administrator_sees_the_gdpr_requests_and_the_contact_messages(make_
     found = queue(administrator)
     gdpr = reverse("administration:gdpr_requests") + "#pendents-titol"
     assert found["sol·licitud RGPD pendent"] == (1, gdpr)
-    assert found["missatge de contacte nou"] == (1, reverse("administration:website_contact"))
+    assert found["missatge de contacte nou"] == (
+        1,
+        reverse("administration:website_contact") + "?estat=new",
+    )
     listed = admin_client(administrator).get(reverse("administration:gdpr_requests"))
     assert len(listed.context["pending"]) == 1
     assert "sol·licitud RGPD pendent" not in queue(make_admin(R.SECRETARY))  # sense M11
@@ -284,10 +290,13 @@ def test_the_president_sees_the_joins_and_changes(make_admin):  # noqa: F811
     assert found["sol·licitud de canvi o baixa"][0] == 1
 
 
-def test_the_web_manager_has_no_queue_yet(make_admin):  # noqa: F811
-    """Els missatges de contacte són de la secretaria (WP5) i una pàgina sense publicar és un
-    inventari, no feina: sense xifres reals, una cua que diu «Res pendent ara» enganyaria."""
+def test_the_web_manager_has_the_drafts_but_not_the_messages(make_admin):  # noqa: F811
+    """Els missatges de contacte són de la secretaria (WP5); una pàgina sense publicar sí que és
+    feina seva (MAN-91)."""
     a_message()
     Page.objects.create(slug="prova-esborrany", title="Prova en esborrany")
-    account = make_admin(R.COMMUNICATIONS_MANAGER)
-    assert 'id="cua-de-feina"' not in home(account)
+    found = queue(make_admin(R.COMMUNICATIONS_MANAGER))
+    drafts = Page.objects.filter(status=Page.Status.DRAFT).count()
+    assert {text: number for text, (number, _url) in found.items()} == {
+        "pàgines per publicar": drafts
+    }

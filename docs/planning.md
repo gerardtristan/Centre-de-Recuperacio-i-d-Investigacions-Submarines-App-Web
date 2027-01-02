@@ -7403,6 +7403,7 @@ Llegenda de la columna **Canvi**: **—** ja és com ha de ser; **058** vol dir 
 | VC-96 | 02 | `activities.instructor_max_sessions_week`: sessions que pot fer, com a màxim, un instructor en una setmana, a la proposta del quadrant | — | Ajustos | 0 (sense límit) | 0 a 50 | Responsable de cursos i sortides o administrador (AJ02-35) | Sí | — | 134 (ENC-171) |
 | VC-97 | 02 | `activities.availability_keep_days`: dies que es guarda la disponibilitat passada dels instructors abans d'esborrar-la | — | Ajustos | 90 | 7 a 365 | Responsable de cursos i sortides o administrador (AJ02-36) | Sí | — | 134 (ENC-171) |
 | VC-98 | 00 | `core.club_postal_address`: l'adreça postal del club, que surt ja posada a les signatures de correu; buida, com fins ara | — | Ajustos (secció AJ01) | Buit | Fins a 120 caràcters | Secretaria o administrador (AJ01-24) | Sí | — | 142 (P-1398) |
+| VC-99 | 00 | `core.work_queue_days`: fins a quants dies una sessió o una activitat compta com a propera a «Per fer ara» | — | Ajustos (secció AJ00) | 14 | Entre 1 i 90 dies | Administrador (AJ00-7) | Sí | — | MAN-91 (ENC-184) |
 
 **Fora d'aquesta llista.** Els valors de la spec 00 són a la [spec 00](../specs/00-base-comuna/spec.md) fins que la 00 tingui secció. Els rols i els permisos són dades editables per l'administrador ([059](decisions/059-rols-i-permisos-editables.md)): la configuració inicial és a l'[apèndix de rols i permisos](#rols-i-permisos-059-matriu), i qui canvia cada valor d'aquesta llista és un permís `settings.edit.<clau>` (RN-RP-17). La peça comuna d'ajustos (model, pantalla base, registre i data d'entrada en vigor) és de la 00 i és a la [055](#valors-configurables-055).
 
@@ -7553,6 +7554,7 @@ Per la RN-RP-23, l'administrador té «Sí» a 18 accions que no tenia: M9, M14,
 | AJ00-4 | Editar `core.search_per_minute`: cerques globals per compte i minut (VC-89) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-153); també l'edita qui té «Sí» a AJ00 (els altres rols, cap d'inici) |
 | AJ00-5 | Editar `core.search_results_per_group`: resultats de cada grup de la cerca global (VC-90) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-153); també l'edita qui té «Sí» a AJ00 (els altres rols, cap d'inici) |
 | AJ00-6 | Editar `core.search_synonyms`: les paraules que porten a una pantalla a la cerca global (VC-91) | — | — | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-153); també l'edita qui té «Sí» a AJ00 (els altres rols, cap d'inici) |
+| AJ00-7 | Editar `core.work_queue_days`: els dies que compten com a propers a «Per fer ara» (VC-99) | — | — | — | — | — | — | Sí | — | — | Nou (MAN-91, ENC-184); també l'edita qui té «Sí» a AJ00 (els altres rols, cap d'inici) |
 | AJ00-C | Ajustos › Calendari del club: els festius i els dies tancats (`settings.section.calendar`; «Cons.» veu, «Sí» veu i edita) (VC-81) | — | Sí | — | — | — | — | Sí | — | — | Nou (decisió 134, ENC-170): els festius els hi posa la secretaria |
 
 ### 01 Socis i carnet

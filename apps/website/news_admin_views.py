@@ -46,6 +46,9 @@ class NewsForm(forms.ModelForm):
         )
 
 
+DRAFTS = "esborrany"  # MAN-91: `?estat=esborrany`, on porta «Per fer ara»
+
+
 class RetireForm(forms.Form):
     reason = forms.CharField(label=gettext_lazy("Motiu de la retirada"), max_length=300)
 
@@ -54,8 +57,10 @@ class RetireForm(forms.Form):
 @require_GET
 def admin_list_view(request):
     require_perm(request, news.PERMISSION)
+    shown = DRAFTS if request.GET.get("estat") == DRAFTS else ""
     context = {
-        "items": NewsItem.objects.all(),
+        "items": news.drafts() if shown else NewsItem.objects.all(),
+        "shown": shown,
         "can_write": has_perm(request.user, news.PERMISSION, write=True),
     }
     return render(request, "website/admin/news_list.html", context)

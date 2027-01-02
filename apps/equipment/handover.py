@@ -18,10 +18,12 @@ import datetime
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Exists, OuterRef
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
-from apps.activities.models import Enrolment
+from apps.activities.models import Activity, Enrolment
+from apps.activities.states import EDITABLE_STATUSES
 from apps.core import audit, business_settings
 from apps.core.models import AuditEntry
 from apps.core.permissions import has_perm
@@ -30,7 +32,7 @@ from . import inventory, need_changes, rental_charges
 from .access import require
 from .assignments import blocked, taken
 from .detail import PARTICIPANTS
-from .models import EquipmentAssignment, EquipmentItem
+from .models import EquipmentAssignment, EquipmentItem, EquipmentNeed
 
 ASSIGN = "equipment.assignments.manage"  # MT6
 ACTUAL = "equipment.actual_quantities"  # MT10
@@ -195,3 +197,35 @@ def unreturned_activities(account) -> list:
 def unreturned_count(account) -> int:
     """Cua de feina de l'Inici (ENC-029): activitats, com les files de la llista, i no peces."""
     return len(unreturned_activities(account))
+
+
+def to_prepare(account) -> list:
+    """Les activitats publicades que comencen dins dels dies de VC-99, o que ja es fan, on algú amb
+    plaça va dir que necessita material i encara no en té cap d'aquell tipus (MAN-91): «Material
+    dels participants» amb el filtre «Material per preparar». Només les que el compte pot veure.
+
+    shortcut: no mira si en calen dues unitats; la graella de l'activitat (`grid`) ja ho diu. Si cal
+    saber-ho des d'aquí, comptar les quantitats de `typical.activity_lines`."""
+    if not has_perm(account, PARTICIPANTS):
+        return []
+    today = timezone.localdate()
+    until = today + datetime.timedelta(
+        days=business_settings.get(business_settings.WORK_QUEUE_DAYS)
+    )
+    given = EquipmentAssignment.objects.filter(
+        enrolment=OuterRef("enrolment"), equipment_type=OuterRef("equipment_type"),
+        status__in=(S.PLANNED, S.DELIVERED, S.RETURNED), session__reinforcement_for=None,
+    )  # fmt: skip
+    missing = EquipmentNeed.objects.filter(
+        ~Exists(given), enrolment__activity=OuterRef("pk"), brings_own=False, enough=False,
+        enrolment__status=Enrolment.Status.CONFIRMED,
+    )  # fmt: skip
+    found = Activity.objects.filter(
+        Exists(missing), status__in=EDITABLE_STATUSES, starts_on__lte=until, ends_on__gte=today
+    ).order_by("starts_on", "pk")
+    return [activity for activity in found if has_perm(account, PARTICIPANTS, activity)]
+
+
+def to_prepare_count(account) -> int:
+    """Cua de feina de l'Inici (MAN-91): activitats, com les files de la llista, i no peces."""
+    return len(to_prepare(account))
