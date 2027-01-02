@@ -2,6 +2,7 @@
 enllaços trencats, on no arriba ningú, i l'avís en retirar una pàgina enllaçada. Només dades
 inventades."""
 
+import sys
 import time
 
 import pytest
@@ -214,9 +215,16 @@ def test_criterion_5_a_hundred_pages_in_less_than_a_second_with_the_same_queries
     few = queries()
     grow(3, 100)
     assert queries() == few
-    started = time.perf_counter()
-    built = link_map.build(admin)
-    assert time.perf_counter() - started < 1
+    # El segon és del mapa, no de la mesura de la cobertura del CI, que l'allarga: aquí s'atura.
+    tracer = sys.gettrace()
+    sys.settrace(None)
+    try:
+        started = time.perf_counter()
+        built = link_map.build(admin)
+        seconds = time.perf_counter() - started
+    finally:
+        sys.settrace(tracer)
+    assert seconds < 1
     assert sum(len(card.links) for card in built.values()) >= 2700
 
 

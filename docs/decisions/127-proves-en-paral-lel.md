@@ -43,6 +43,30 @@ Abans, el CI de la #940, amb el mateix codi que `master`. Després, les dues pri
 
 La diferència de cobertura són dues línies i una branca de `monograma.py`, el dibuix de l'avatar. Només corren amb algunes llavors, i les llavors de les proves són a l'atzar.
 
+## Ampliació del 02/01/2027: parts per temps, i la demostració carregada menys vegades
+
+El 01/01/2027 la demostració va passar a tenir dos anys de dades, i la part que la carrega tardava de 21 a 27 minuts. Instrucció del propietari del 02/01/2027: repartir millor les proves i carregar la demostració el mínim de vegades, sense treure cap comprovació. Canvia el punt 1:
+
+1. **Cinc parts, repartides pel temps mesurat.** `tools/pesos_proves.json` té els segons dels fitxers lents. Cada un va sencer a la part que té menys feina, i la resta omple el que falta, pel nom de la prova. Una prova nova continua entrant sola en una part i només en una. L'any de dades té la primera part per a ell sol.
+2. **Les lentes, primer.** Cada procés agafa un fitxer sencer cada vegada (`--dist loadfile --no-loadscope-reorder`), i els lents van al davant. Abans quedaven al final, i la part s'esperava per una sola prova.
+3. **Les migracions, un cop per màquina.** Es passen en una base, i cada procés la copia. Abans els quatre les passaven alhora, i la primera prova no començava fins al cap de 3,5 a 5,5 minuts; ara, entre 2 i 3,5, comptant-hi les migracions. També a les e2e.
+4. **La base, pel sòcol** i no per la xarxa de Docker, a `proves-parts`. Una consulta passa de 0,41 a 0,26 ms, i l'any de dades en fa unes 620.000.
+5. **Les proves que miren el mateix que deixa `seed_demo_data` el carreguen un sol cop** (`loaded_demo`, a `apps/core/tests/conftest.py`): cinc fitxers passen de 26 càrregues a 11.
+
+| | Abans ([53262384518](https://github.com/gerardtristan/Centre-de-Recuperacio-i-d-Investigacions-Submarines-App-Web/actions/runs/53262384518)) | Després ([53342422342](https://github.com/gerardtristan/Centre-de-Recuperacio-i-d-Investigacions-Submarines-App-Web/actions/runs/53342422342)) |
+|---|---|---|
+| Del principi al final | 28,8 min | 14,9 min |
+| La part més lenta | 27,1 min | 13,5 min |
+| Parts de `proves` | 12,5 · 20,0 · 16,3 · 27,1 | 11,3 · 9,6 · 9,7 · 13,2 · 13,5 |
+| Minuts de màquina, parts de `proves` | 75,9 | 57,3 |
+| Minuts de màquina, parts d'`e2e` | 25,9 | 24,5 |
+| Proves unitàries | 22.381 | 22.386 (les 5 noves són d'aquest canvi) |
+| Cobertura | 98,16 % | 98,16 % |
+
+**Les màquines de GitHub no són totes iguals:** la mateixa part, amb el mateix codi, ha tardat 10,8 minuts en una i 16,9 en una altra. Per això el temps balla d'una execució a l'altra.
+
+**Posar els pesos al dia:** quan una part s'allargui, els temps són al final de «Proves i cobertura» (`--durations`). Un fitxer que no hi és compta com la resta; no cal tocar-lo per cada prova nova.
+
 ## El que no canvia
 
 - Les proves que es passen, el llindar de cobertura, l'auditoria de dependències i la seva excepció, gitleaks i la protecció de la branca.
@@ -51,7 +75,7 @@ La diferència de cobertura són dues línies i una branca de `monograma.py`, el
 
 ## Conseqüències
 
-- Una PR ocupa fins a nou màquines alhora. El pla gratuït de GitHub en dona 20 a la vegada: amb més de dues PR de codi alhora, alguna part farà cua.
+- Una PR ocupa fins a deu màquines alhora (nou abans del 02/01/2027). El pla gratuït de GitHub en dona 20 a la vegada: amb més de dues PR de codi alhora, alguna part farà cua.
 - El CI falla més tard si l'error és de lint o de migracions: aquests passos són a `proves`, que ara espera les parts. En local, `ruff` ho diu abans.
 - Les captures de les e2e que fallen ara sí que es pugen. La carpeta `.e2e-captures/` comença per punt i l'acció de GitHub se la saltava sense avisar (CA-M00-07e).
 

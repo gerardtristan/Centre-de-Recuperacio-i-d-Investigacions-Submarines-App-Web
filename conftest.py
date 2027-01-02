@@ -1,11 +1,16 @@
 """Fixtures comunes de les proves. Només dades inventades."""
 
+import json
 import os
 import threading
 import time
 import zlib
+from bisect import bisect
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from functools import cache
+from itertools import accumulate
+from pathlib import Path
 from unittest import mock
 
 import pytest
@@ -31,21 +36,60 @@ NEW_PASSWORD = "contrasenya-de-proves-1954-nova"  # noqa: S105 gitleaks:allow (2
 OTHER_PASSWORD = "contrasenya-de-proves-1954-altra"  # noqa: S105 gitleaks:allow (3a contrasenya de proves)
 
 
+# Segons de cada fitxer lent, mesurats al CI, i els de la resta junts (decisió 127).
+WEIGHTS = json.loads((Path(__file__).parent / "tools" / "pesos_proves.json").read_text("utf-8"))
+
+
+@cache
+def _parts(total):
+    """({fitxer lent: part}, límits de la resta). Els fitxers lents, del que més tarda al que menys,
+    cadascun sencer a la part que fins llavors té menys feina; la resta omple el que falta a cada
+    part per arribar on la que més en té."""
+    load, slow = [0] * total, {}
+    for file, seconds in sorted(WEIGHTS["fitxers"].items(), key=lambda entry: (-entry[1], entry)):
+        slow[file] = load.index(min(load))
+        load[slow[file]] += seconds
+    level = max((sum(load) + WEIGHTS["resta"]) / total, *load)
+    return slow, list(accumulate(level - seconds for seconds in load))
+
+
 def in_part(nodeid, part):
-    """El repartiment del CI en parts (decisió 127): «2/3» és la segona de tres. Va pel nom de la
-    prova, no per l'ordre: cada prova és en una part i només en una. Els fitxers `test_demo_year…`
-    hi van sencers: cadascun carrega un any de dades, i repartits el carregarien a cada part."""
+    """El repartiment del CI en parts (decisió 127): «2/3» és la segona de tres. Surt del nom de la
+    prova: cada una és en una part i només en una, i una de nova hi entra sola. Els fitxers lents
+    hi van sencers, i així les dades que carreguen es carreguen un sol cop."""
     number, total = map(int, part.split("/"))
-    file = nodeid.partition("::")[0]
-    name = file if "test_demo_year" in file else nodeid
-    return zlib.crc32(name.encode()) % total == number - 1
+    file, code = nodeid.partition("::")[0], zlib.crc32(nodeid.encode())
+    if "/e2e/" in file:  # tenen les seves parts al CI, i cap fitxer hi tarda prou per pesar-lo
+        return code % total == number - 1
+    slow, room = _parts(total)
+    if file in slow:
+        return slow[file] == number - 1
+    return bisect(room, code / 2**32 * room[-1]) == number - 1
+
+
+def may_be_in_part(file, part):
+    """Si alguna prova del fitxer pot ser a la part."""
+    number, total = map(int, part.split("/"))
+    slow, room = _parts(total)
+    if "/e2e/" in file:
+        return True
+    return slow[file] == number - 1 if file in slow else room[number - 1] > [0, *room][number - 1]
+
+
+def pytest_ignore_collect(collection_path, config):
+    """Un fitxer sense cap prova de la part no cal ni llegir-lo: la part de l'any de dades només en
+    llegeix un, i no els centenars que passen les altres."""
+    part = os.environ.get("PROVES_PART")
+    if part and collection_path.name.startswith("test_"):
+        file = collection_path.relative_to(config.rootpath).as_posix()
+        return None if may_be_in_part(file, part) else True
 
 
 def pytest_collection_modifyitems(items):
     if part := os.environ.get("PROVES_PART"):
         items[:] = [item for item in items if in_part(item.nodeid, part)]
-    # L'any de dades, primer: xdist reparteix el final de la cua, i cada procés el carregaria.
-    items.sort(key=lambda item: "test_demo_year" not in item.nodeid)
+    # Els fitxers lents, primer: si en quedés un per al final, la part s'esperaria només per ell.
+    items.sort(key=lambda item: -WEIGHTS["fitxers"].get(item.nodeid.partition("::")[0], 0))
 
 
 @pytest.fixture
