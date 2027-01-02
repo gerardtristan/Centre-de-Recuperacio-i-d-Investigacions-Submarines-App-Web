@@ -40,3 +40,7 @@ PAYMENTS_LIVE_CHARGES_ALLOWED = False
 
 # Com al CI: el .env local no encén «En construcció»; la prova que ho vol ho diu (T-DX-91).
 SHOW_UNDER_CONSTRUCTION = False
+
+# Al CI, la base de cada procés és una còpia d'una que ja té les migracions (decisió 127).
+if os.environ.get("PROVES_PLANTILLA"):
+    DATABASES["default"]["TEST"] = {"TEMPLATE": os.environ["PROVES_PLANTILLA"]}  # noqa: F405

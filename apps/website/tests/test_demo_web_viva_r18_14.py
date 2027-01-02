@@ -16,7 +16,7 @@ from apps.activities.models import EnvironmentalPhoto
 from apps.core import business_settings
 from apps.core.management.commands.seed_demo_data import is_demo_environment
 from apps.core.models import Person, Role, SettingVersion
-from apps.core.tests.conftest import make_admin  # noqa: F401 (fixture)
+from apps.core.tests.conftest import loaded_demo, make_admin  # noqa: F401 (fixture)
 from apps.core.tests.test_seed_demo_data_staging import staging
 from apps.website import demo_data, initial_pages, pages
 from apps.website.models import MediaAsset, Page
@@ -38,45 +38,47 @@ def published():
     return set(Page.objects.filter(status=Page.Status.PUBLISHED).values_list("slug", flat=True))
 
 
-def test_the_demo_publishes_the_initial_pages_and_turns_the_home_on(tmp_path, client):
-    assert not business_settings.get(HOME_ENABLED)
-    with DEV:
-        output = run(tmp_path)
-    assert published() == set(SLUGS)  # totes, també les d'avís legal i galetes (demo)
-    assert business_settings.get(HOME_ENABLED) is True
-    assert f"Web pública: {len(SLUGS)} pàgines publicades i la portada encesa." in output
-    assert "No s'han pogut publicar" not in output
-    # Una persona sense sessió veu la web: la portada a `/` i una pàgina pel seu nom.
-    home = client.get("/")
-    assert home.status_code == 200 and b"Qui som" in home.content
-    assert client.get("/avis-legal/").status_code == 200
+class TestLoadedDemo:
+    @pytest.fixture(scope="class")
+    @classmethod
+    def demo(cls, django_db_setup, django_db_blocker, tmp_path_factory):
+        with django_db_blocker.unblock():
+            assert not business_settings.get(HOME_ENABLED)
+        with loaded_demo(django_db_blocker, tmp_path_factory.mktemp("demo")) as demo:
+            yield demo
 
+    def test_the_demo_publishes_the_initial_pages_and_turns_the_home_on(self, demo, client):
+        assert published() == set(SLUGS)  # totes, també les d'avís legal i galetes (demo)
+        assert business_settings.get(HOME_ENABLED) is True
+        assert f"Web pública: {len(SLUGS)} pàgines publicades i la portada encesa." in demo.output
+        assert "No s'han pogut publicar" not in demo.output
+        # Una persona sense sessió veu la web: la portada a `/` i una pàgina pel seu nom.
+        home = client.get("/")
+        assert home.status_code == 200 and b"Qui som" in home.content
+        assert client.get("/avis-legal/").status_code == 200
 
-def test_only_the_home_and_the_photo_switches_change(tmp_path):
-    with DEV:
-        run(tmp_path)
-    changed = set(SettingVersion.objects.values_list("setting__key", flat=True))
-    assert changed == {HOME_ENABLED, IMAGES}
-    for key in ("website.youtube_enabled", "website.newsletter_enabled",
-                "website.contact_enabled",
-                "website.review_flow_enabled"):  # fmt: skip
-        assert business_settings.get(key) is False, key
+    def test_only_the_home_and_the_photo_switches_change(self, demo):
+        changed = set(SettingVersion.objects.values_list("setting__key", flat=True))
+        assert changed == {HOME_ENABLED, IMAGES}
+        for key in ("website.youtube_enabled", "website.newsletter_enabled",
+                    "website.contact_enabled",
+                    "website.review_flow_enabled"):  # fmt: skip
+            assert business_settings.get(key) is False, key
 
-
-def test_the_photos_are_the_ones_already_in_the_repository_with_their_permission(tmp_path, client):
-    """P-1130 B: la web surt amb les fotos del club que ja són al repositori, i cap altra."""
-    with DEV:
-        run(tmp_path)
-    assets = MediaAsset.objects.all()
-    known = demo_data._entries((demo_data.PHOTOS / "fotos.yml").read_text(encoding="utf-8"))
-    assert sorted(a.alt_text for a in assets) == sorted(entry["alt"][:300] for entry in known)
-    assert not EnvironmentalPhoto.objects.exists()
-    photo = pages.current_version(Page.objects.get(slug="inici")).blocks[0]["media"]
-    assert photo in client.get("/").content.decode()
-    assert client.get(reverse("website:media", args=[photo])).status_code == 200
-    for asset in assets:
-        assert "decisió 107" in asset.licence_note and asset.alt_text and asset.author
-        assert not asset.shows_people or asset.people_consent
+    def test_the_photos_are_the_ones_already_in_the_repository_with_their_permission(
+        self, demo, client
+    ):
+        """P-1130 B: la web surt amb les fotos del club que ja són al repositori, i cap altra."""
+        assets = MediaAsset.objects.all()
+        known = demo_data._entries((demo_data.PHOTOS / "fotos.yml").read_text(encoding="utf-8"))
+        assert sorted(a.alt_text for a in assets) == sorted(entry["alt"][:300] for entry in known)
+        assert not EnvironmentalPhoto.objects.exists()
+        photo = pages.current_version(Page.objects.get(slug="inici")).blocks[0]["media"]
+        assert photo in client.get("/").content.decode()
+        assert client.get(reverse("website:media", args=[photo])).status_code == 200
+        for asset in assets:
+            assert "decisió 107" in asset.licence_note and asset.alt_text and asset.author
+            assert not asset.shows_people or asset.people_consent
 
 
 @pytest.mark.parametrize("module", ["config.settings.prod", "config.settings.base", None])
